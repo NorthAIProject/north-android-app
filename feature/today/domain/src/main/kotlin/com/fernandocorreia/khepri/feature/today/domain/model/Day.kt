@@ -26,6 +26,7 @@ data class Day(
     val timeline: List<TimelineEntry>,
     val checkIn: CheckInTile?,
     val milestones: List<DayMilestone> = emptyList(),
+    val markers: List<DayMarker> = emptyList(),
 )
 
 /** A tracked "every N months" item, such as the dentist; [fraction] is how far into its interval it is. */
@@ -109,6 +110,9 @@ data class TimelineEntry(
     val detail: String?,
     val href: String?,
 )
+
+/** A day rule's moment, such as the kitchen closing; [passed] once the day is past it. */
+data class DayMarker(val kind: String, val label: String, val at: Instant, val passed: Boolean)
 
 /** The check-in streak tile, with today's answer when there is one. */
 data class CheckInTile(val streak: Int, val today: CheckInMoment?)

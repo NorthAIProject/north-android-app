@@ -32,6 +32,9 @@ sealed interface TodayEvent {
      */
     data class StartFast(val hours: Int) : TodayEvent
 
+    /** Opens a timeline entry's link; a path this build does not map does nothing. */
+    data class OpenLink(val href: String) : TodayEvent
+
     /** Ends the running fast. Ignored off today, with no running fast, or while one is saving. */
     data object StopFast : TodayEvent
 }

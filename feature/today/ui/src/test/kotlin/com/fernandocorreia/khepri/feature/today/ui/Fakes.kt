@@ -7,6 +7,7 @@ import com.fernandocorreia.khepri.core.navigation.AppTab
 import com.fernandocorreia.khepri.core.navigation.Navigator
 import com.fernandocorreia.khepri.core.navigation.Route
 import com.fernandocorreia.khepri.feature.today.domain.model.Day
+import com.fernandocorreia.khepri.feature.today.domain.model.DayTrends
 import com.fernandocorreia.khepri.feature.today.domain.model.Today
 import com.fernandocorreia.khepri.feature.today.domain.repository.TodayRepository
 import java.time.Clock
@@ -18,8 +19,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 
 /**
- * Stored values are set by hand; refreshes count their calls and answer [todayResult] / [dayResult]; fast writes are
- * recorded and answer [fastResult].
+ * Stored values are set by hand; refreshes count their calls and answer [todayResult] / [dayResult] / [trendsResult];
+ * fast writes are recorded and answer [fastResult].
  */
 class FakeTodayRepository : TodayRepository {
     val today = MutableStateFlow<Cached<Today>?>(null)
@@ -52,6 +53,15 @@ class FakeTodayRepository : TodayRepository {
         dayRefreshes += date
         gate?.await()
         return dayResult
+    }
+
+    var trendRequests = 0
+    var trendsResult: Outcome<DayTrends> = Outcome.Ok(DayTrends(emptyList(), emptyList()))
+
+    override suspend fun trends(): Outcome<DayTrends> {
+        trendRequests++
+        gate?.await()
+        return trendsResult
     }
 
     val startedFasts = mutableListOf<Int>()

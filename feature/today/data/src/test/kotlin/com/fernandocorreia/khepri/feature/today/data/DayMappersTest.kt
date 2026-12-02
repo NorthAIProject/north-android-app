@@ -13,6 +13,7 @@ import com.fernandocorreia.khepri.feature.today.domain.model.Caffeine
 import com.fernandocorreia.khepri.feature.today.domain.model.CheckInMoment
 import com.fernandocorreia.khepri.feature.today.domain.model.CheckInTile
 import com.fernandocorreia.khepri.feature.today.domain.model.DayFast
+import com.fernandocorreia.khepri.feature.today.domain.model.DayMarker
 import com.fernandocorreia.khepri.feature.today.domain.model.DayMilestone
 import com.fernandocorreia.khepri.feature.today.domain.model.DaySleep
 import com.fernandocorreia.khepri.feature.today.domain.model.FastPhase
@@ -75,6 +76,9 @@ class DayMappersTest {
         val at = Instant.parse("2026-09-26T15:30:00Z")
         val entry = TimelineEntry("food", at, "Chicken rice bowl", "utensils", "650 kcal", "/app/nutrition/log")
         assertEquals(listOf(entry), day.timeline)
+        val kitchen =
+            DayMarker("kitchen_closes", "Kitchen closes", Instant.parse("2026-09-26T20:00:00Z"), passed = false)
+        assertEquals(listOf(kitchen), day.markers)
         assertEquals(CheckInTile(91, CheckInMoment(4, 3, Instant.parse("2026-09-26T08:00:00Z"))), day.checkIn)
     }
 

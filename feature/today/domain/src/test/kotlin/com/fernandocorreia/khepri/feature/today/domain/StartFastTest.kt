@@ -6,6 +6,7 @@ import com.fernandocorreia.khepri.core.model.DataScope
 import com.fernandocorreia.khepri.core.model.Outcome
 import com.fernandocorreia.khepri.core.testing.FakeDataChangeBus
 import com.fernandocorreia.khepri.feature.today.domain.model.Day
+import com.fernandocorreia.khepri.feature.today.domain.model.DayTrends
 import com.fernandocorreia.khepri.feature.today.domain.model.Today
 import com.fernandocorreia.khepri.feature.today.domain.repository.TodayRepository
 import com.fernandocorreia.khepri.feature.today.domain.usecase.StartFast
@@ -62,4 +63,6 @@ private class FakeTodayRepository : TodayRepository {
     }
 
     override suspend fun stopFast(): Outcome<Unit> = result
+
+    override suspend fun trends(): Outcome<DayTrends> = error("not used")
 }

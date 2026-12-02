@@ -11,6 +11,7 @@ import com.fernandocorreia.khepri.core.testing.MainDispatcherExtension
 import com.fernandocorreia.khepri.core.ui.ActionState
 import com.fernandocorreia.khepri.core.ui.Loadable
 import com.fernandocorreia.khepri.feature.today.domain.model.Day
+import com.fernandocorreia.khepri.feature.today.domain.usecase.LoadDayTrends
 import com.fernandocorreia.khepri.feature.today.domain.usecase.ObserveDay
 import com.fernandocorreia.khepri.feature.today.domain.usecase.ObserveToday
 import com.fernandocorreia.khepri.feature.today.domain.usecase.RefreshDay
@@ -28,6 +29,7 @@ import com.fernandocorreia.khepri.feature.today.ui.emptyToday
 import com.fernandocorreia.khepri.feature.today.ui.fullDay
 import com.fernandocorreia.khepri.feature.today.ui.myday.DayCardKind
 import com.fernandocorreia.khepri.feature.today.ui.today
+import com.fernandocorreia.khepri.feature.today.ui.trends
 import java.time.Duration
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -64,6 +66,7 @@ class TodayViewModelTest {
             RefreshDay(repository),
             StartFast(repository, bus),
             StopFast(repository, bus),
+            LoadDayTrends(repository),
             navigator,
             clock,
             bus,
@@ -311,6 +314,62 @@ class TodayViewModelTest {
             listOf("/app/training/next", AppDestination.CheckInFlow, AppDestination.CheckInFlow),
             navigator.opened,
         )
+    }
+
+    @Test
+    fun `trends load in the same round as the day, and every refresh loads them again`() {
+        val first = trends(headline = 72.4)
+        repository.trendsResult = Outcome.Ok(first)
+        showing(day())
+        assertEquals(Loadable.Content(first), state.trends)
+        assertEquals(1, repository.trendRequests)
+        val second = trends(headline = 72.1)
+        repository.trendsResult = Outcome.Ok(second)
+        model.onEvent(TodayEvent.Refresh)
+        settle()
+        assertEquals(Loadable.Content(second), state.trends)
+        assertEquals(2, repository.trendRequests)
+        assertEquals(2, repository.dayRefreshes.size)
+    }
+
+    @Test
+    fun `a failed trends refresh keeps the trends on screen`() {
+        val loaded = trends(headline = 72.4)
+        repository.trendsResult = Outcome.Ok(loaded)
+        showing(day())
+        repository.trendsResult = Outcome.Err(AppError.Network(interrupted = false))
+        model.onEvent(TodayEvent.Refresh)
+        settle()
+        assertEquals(Loadable.Content(loaded), state.trends)
+        assertEquals(Loadable.Content(day()), state.day)
+    }
+
+    @Test
+    fun `trends that never loaded fail quietly, and a sign-out mid-load changes nothing`() {
+        repository.trendsResult = Outcome.Err(AppError.SignedOut)
+        showing(day())
+        assertEquals(Loadable.Loading, state.trends)
+        repository.trendsResult = Outcome.Err(AppError.Network(interrupted = false))
+        model.onEvent(TodayEvent.Refresh)
+        settle()
+        assertInstanceOf(Loadable.Failed::class.java, state.trends)
+        assertEquals(Loadable.Content(day()), state.day)
+    }
+
+    @Test
+    fun `a timeline entry's link opens through the navigator`() {
+        showing(day())
+        model.onEvent(TodayEvent.OpenLink("/app/nutrition/log"))
+        assertEquals(listOf<Any>("/app/nutrition/log"), navigator.opened)
+    }
+
+    @Test
+    fun `today's timeline reads now from the app clock`() {
+        showing(day())
+        clock.now = NOW.plus(Duration.ofMinutes(5))
+        main.dispatcher.scheduler.advanceTimeBy(5 * 60_000L)
+        settle()
+        assertEquals(NOW.plus(Duration.ofMinutes(5)), (state.day as Loadable.Content).value.now)
     }
 
     private fun showing(value: Day) {

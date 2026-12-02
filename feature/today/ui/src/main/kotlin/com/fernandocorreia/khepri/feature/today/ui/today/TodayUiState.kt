@@ -3,6 +3,7 @@ package com.fernandocorreia.khepri.feature.today.ui.today
 import com.fernandocorreia.khepri.core.ui.ActionState
 import com.fernandocorreia.khepri.core.ui.Loadable
 import com.fernandocorreia.khepri.feature.today.domain.model.Day
+import com.fernandocorreia.khepri.feature.today.domain.model.DayTrends
 import com.fernandocorreia.khepri.feature.today.domain.model.Today
 import com.fernandocorreia.khepri.feature.today.ui.myday.DaySheet
 import java.time.Instant
@@ -16,6 +17,10 @@ import java.time.LocalDate
 data class TodayUiState(
     val today: Loadable<Today> = Loadable.Loading,
     val day: Loadable<Day> = Loadable.Loading,
+    /**
+     * iOS `DayStore.trends`: not tied to [date]; a failed refresh keeps what loaded, and one with nothing shows none.
+     */
+    val trends: Loadable<DayTrends> = Loadable.Loading,
     val date: LocalDate,
     /** The calendar day now, from the app clock: the header's date. */
     val calendarDay: LocalDate = date,

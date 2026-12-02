@@ -8,6 +8,9 @@ import com.fernandocorreia.khepri.feature.today.domain.model.Day
 import com.fernandocorreia.khepri.feature.today.domain.model.DayFast
 import com.fernandocorreia.khepri.feature.today.domain.model.DayMilestone
 import com.fernandocorreia.khepri.feature.today.domain.model.DaySleep
+import com.fernandocorreia.khepri.feature.today.domain.model.DayTrend
+import com.fernandocorreia.khepri.feature.today.domain.model.DayTrends
+import com.fernandocorreia.khepri.feature.today.domain.model.FastBar
 import com.fernandocorreia.khepri.feature.today.domain.model.FastPhase
 import com.fernandocorreia.khepri.feature.today.domain.model.Food
 import com.fernandocorreia.khepri.feature.today.domain.model.Hydration
@@ -19,6 +22,8 @@ import com.fernandocorreia.khepri.feature.today.domain.model.SleepBlock
 import com.fernandocorreia.khepri.feature.today.domain.model.SleepSummary
 import com.fernandocorreia.khepri.feature.today.domain.model.Today
 import com.fernandocorreia.khepri.feature.today.domain.model.TodayCheckIn
+import com.fernandocorreia.khepri.feature.today.domain.model.TrendKey
+import com.fernandocorreia.khepri.feature.today.domain.model.TrendSample
 import com.fernandocorreia.khepri.feature.today.domain.model.Vitals
 import com.fernandocorreia.khepri.feature.today.domain.model.Water
 import com.fernandocorreia.khepri.feature.today.domain.model.Workouts
@@ -144,3 +149,20 @@ fun night(start: Instant): List<SleepBlock> {
     }
     return blocks + SleepBlock("awake", start.plus(Duration.ofHours(7)), start.plus(Duration.ofMinutes(433)))
 }
+
+/** One weight series ending on [headline], and one met fast. */
+fun trends(headline: Double = 72.4): DayTrends =
+    DayTrends(
+        series =
+            listOf(
+                DayTrend(
+                    TrendKey.Weight,
+                    "kg",
+                    listOf(TrendSample(NOW.minus(Duration.ofDays(3)), 72.9), TrendSample(NOW, headline)),
+                    headline = headline,
+                    count = 2,
+                    windowDays = 90,
+                )
+            ),
+        fasts = listOf(FastBar(NOW.minus(Duration.ofDays(1)), 16.4, 16, met = true)),
+    )

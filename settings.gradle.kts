@@ -29,7 +29,7 @@ include(
     ":core:session",
 )
 
-include(":core:designsystem", ":core:ui", ":core:testing", ":core:screenshot", ":core:navigation")
+include(":core:designsystem", ":core:ui", ":core:testing", ":core:screenshot", ":core:navigation", ":core:charts")
 
 include(":feature:auth:domain", ":feature:auth:data", ":feature:auth:ui")
 

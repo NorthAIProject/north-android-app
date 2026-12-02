@@ -8,7 +8,10 @@ sheet draw the hypnogram (`Hypnogram`, `SleepStages`). The fast sheet starts and
 `TodayEvent.StartFast` / `StopFast`; `DaySheets` runs one write at a time, keeps it Running until the day has reloaded
 (`RefreshRounds`), and keeps the open card in `SavedStateHandle` by its ordinal, beside the stepped-to day. A running
 fast's clock ticks from the app clock (`FastMath`). `DayFormat`, `FastMath` and `SleepStages` hold the tested
-`DayMath` port. The timeline, trends and body sheet come later.
+`DayMath` port. Under the body card, `DayTimeline` (iOS `DayTimeline`: entries, the day's rules, the now line and the
+sleep and fast bands, from `TimelineRows`; an entry with a link opens it through `TodayEvent.OpenLink`) and, once
+loaded with anything in it, `TrendsSection` (a `TrendLineChart` card per series, then `RecentFasts`). Trends load live
+in every refresh round (`TrendsHolder`), never stored; a failed load keeps what showed. The body sheet comes later.
 
 Spec: `docs/feature-specs/today.md`. iOS: `K/khepri/Features/Today/TodayScreen.swift`, `TodayView.swift`,
-`K/khepri/Features/Day/DayViews.swift`, `DayMath.swift`.
+`K/khepri/Features/Day/DayViews.swift`, `DayMath.swift`, `TrendsSection.swift`.

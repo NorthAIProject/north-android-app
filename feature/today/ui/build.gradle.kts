@@ -1,6 +1,7 @@
 plugins { id("khepri.feature.ui") }
 
 dependencies {
+    implementation(project(":core:charts"))
     implementation(project(":core:common"))
     implementation(project(":core:navigation"))
     implementation(libs.compose.ui.tooling.preview)

@@ -17,6 +17,7 @@ import com.fernandocorreia.khepri.feature.today.domain.model.CheckInMoment
 import com.fernandocorreia.khepri.feature.today.domain.model.CheckInTile
 import com.fernandocorreia.khepri.feature.today.domain.model.Day
 import com.fernandocorreia.khepri.feature.today.domain.model.DayFast
+import com.fernandocorreia.khepri.feature.today.domain.model.DayMarker
 import com.fernandocorreia.khepri.feature.today.domain.model.DayMilestone
 import com.fernandocorreia.khepri.feature.today.domain.model.DaySleep
 import com.fernandocorreia.khepri.feature.today.domain.model.FastPhase
@@ -50,6 +51,7 @@ internal fun DayResponseDto.toDay(): Day =
         timeline = timeline.map { TimelineEntry(it.kind, it.at, it.title, it.icon, it.detail, it.href) },
         checkIn = checkIn?.toTile(),
         milestones = milestones.map { DayMilestone(it.id, it.name, it.monthsSince, it.fraction, it.due) },
+        markers = markers.map { DayMarker(it.kind, it.label, it.at, it.passed) },
     )
 
 /**

@@ -27,16 +27,25 @@ import com.fernandocorreia.khepri.core.ui.Loadable
 import com.fernandocorreia.khepri.core.ui.R
 import com.fernandocorreia.khepri.core.ui.description
 import com.fernandocorreia.khepri.feature.today.domain.model.Day
+import com.fernandocorreia.khepri.feature.today.domain.model.DayTrends
 import com.fernandocorreia.khepri.feature.today.ui.today.TodayEvent
+import java.time.ZoneId
 
 /**
  * iOS `DayDashboard`, Phase 2 subset: the vitals strip, the eight cards two by two (one column from font scale
- * [ONE_COLUMN_SCALE]; side by side they share a row's height) and the body card. A card opens its sheet through
- * [TodayEvent.OpenCard]; [sheet] draws the open one. While the day loads a small placeholder shows; a day that failed
- * says why, with Try Again.
+ * [ONE_COLUMN_SCALE]; side by side they share a row's height), the body card, the day's timeline and, once loaded with
+ * anything in them, the trends. A card opens its sheet through [TodayEvent.OpenCard]; [sheet] draws the open one. While
+ * the day loads a small placeholder shows; a day that failed says why, with Try Again. Trends that failed or have
+ * nothing to show are left out, as iOS.
  */
 @Composable
-fun MyDaySection(day: Loadable<Day>, sheet: DaySheet, onEvent: (TodayEvent) -> Unit, modifier: Modifier = Modifier) {
+fun MyDaySection(
+    day: Loadable<Day>,
+    sheet: DaySheet,
+    onEvent: (TodayEvent) -> Unit,
+    modifier: Modifier = Modifier,
+    trends: Loadable<DayTrends> = Loadable.Loading,
+) {
     when (day) {
         Loadable.Loading ->
             Box(modifier.fillMaxWidth().padding(vertical = 24.dp).testTag("my-day-loading"), Alignment.Center) {
@@ -57,14 +66,20 @@ fun MyDaySection(day: Loadable<Day>, sheet: DaySheet, onEvent: (TodayEvent) -> U
                 }
             }
         is Loadable.Content -> {
-            MyDay(day.value, onOpen = { onEvent(TodayEvent.OpenCard(it)) }, modifier)
+            MyDay(day.value, (trends as? Loadable.Content)?.value, sheet.zone, onEvent, modifier)
             sheet.openCard?.let { DayCardDetailSheet(it, day.value, sheet, onEvent) }
         }
     }
 }
 
 @Composable
-private fun MyDay(day: Day, onOpen: (DayCardKind) -> Unit, modifier: Modifier = Modifier) {
+private fun MyDay(
+    day: Day,
+    trends: DayTrends?,
+    zone: ZoneId,
+    onEvent: (TodayEvent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val spacing = KhepriTheme.spacing.md
     Column(modifier.testTag("my-day"), verticalArrangement = Arrangement.spacedBy(KhepriTheme.spacing.lg)) {
         VitalsStrip(day)
@@ -77,7 +92,7 @@ private fun MyDay(day: Day, onOpen: (DayCardKind) -> Unit, modifier: Modifier = 
                         DayCard(
                             kind,
                             meta = cardMeta(kind, day),
-                            onClick = { onOpen(kind) },
+                            onClick = { onEvent(TodayEvent.OpenCard(kind)) },
                             modifier = Modifier.weight(1f).fillMaxHeight(),
                         ) {
                             DayCardBody(kind, day)
@@ -87,6 +102,8 @@ private fun MyDay(day: Day, onOpen: (DayCardKind) -> Unit, modifier: Modifier = 
             }
         }
         BodyCard(day.body)
+        DayTimeline(day, zone, onOpen = { onEvent(TodayEvent.OpenLink(it)) })
+        if (trends != null && (trends.series.isNotEmpty() || trends.fasts.isNotEmpty())) TrendsSection(trends, zone)
     }
 }
 
@@ -95,5 +112,12 @@ private const val ONE_COLUMN_SCALE = 1.5f
 @Preview
 @Composable
 private fun MyDaySectionPreview() {
-    KhepriTheme { MyDaySection(Loadable.Content(previewDay()), DaySheet(), onEvent = {}) }
+    KhepriTheme {
+        MyDaySection(
+            Loadable.Content(previewDay()),
+            DaySheet(),
+            onEvent = {},
+            trends = Loadable.Content(previewTrends()),
+        )
+    }
 }

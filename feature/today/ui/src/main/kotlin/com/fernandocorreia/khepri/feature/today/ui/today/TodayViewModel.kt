@@ -13,7 +13,9 @@ import com.fernandocorreia.khepri.core.navigation.AppDestination
 import com.fernandocorreia.khepri.core.navigation.Navigator
 import com.fernandocorreia.khepri.core.ui.Loadable
 import com.fernandocorreia.khepri.feature.today.domain.model.Day
+import com.fernandocorreia.khepri.feature.today.domain.model.DayTrends
 import com.fernandocorreia.khepri.feature.today.domain.model.Today
+import com.fernandocorreia.khepri.feature.today.domain.usecase.LoadDayTrends
 import com.fernandocorreia.khepri.feature.today.domain.usecase.ObserveDay
 import com.fernandocorreia.khepri.feature.today.domain.usecase.ObserveToday
 import com.fernandocorreia.khepri.feature.today.domain.usecase.RefreshDay
@@ -24,6 +26,7 @@ import com.fernandocorreia.khepri.feature.today.ui.myday.FastControls
 import com.fernandocorreia.khepri.feature.today.ui.myday.at
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Clock
+import java.time.Instant
 import java.time.LocalDate
 import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -62,6 +65,7 @@ constructor(
     private val refreshDay: RefreshDay,
     private val startFast: StartFast,
     private val stopFast: StopFast,
+    loadTrends: LoadDayTrends,
     private val navigator: Navigator,
     private val clock: Clock,
     bus: DataChangeBus,
@@ -85,6 +89,7 @@ constructor(
     private var patience: Job? = null
     private val rounds = RefreshRounds()
     private val sheets = DaySheets(saved, viewModelScope, rounds) { launchRefresh(rerun = true) }
+    private val trends = TrendsHolder(loadTrends)
 
     private val date: Flow<LocalDate> =
         combine(saved.getStateFlow<String?>(SELECTED_DAY, null), tick) { picked, _ ->
@@ -102,9 +107,18 @@ constructor(
     private val day: Flow<Pair<LocalDate, Cached<Day>?>> = date.flatMapLatest { d -> observeDay(d).map { d to it } }
 
     private val inputs: Flow<Inputs> =
-        combine(observeToday(), day, todayError, dayErrors, pulling) { today, (date, day), todayError, dayErrors, pull
-            ->
-            Inputs(today, todayError, date, day, dayErrors[date], pull)
+        combine(
+            combine(observeToday(), day, todayError, dayErrors, pulling) {
+                today,
+                (date, day),
+                todayError,
+                dayErrors,
+                pull ->
+                Inputs(today, todayError, date, day, dayErrors[date], pull)
+            },
+            trends.state,
+        ) { inputs, trends ->
+            inputs.copy(trends = trends)
         }
 
     val state: StateFlow<TodayUiState> =
@@ -148,6 +162,7 @@ constructor(
             is TodayEvent.StartFast ->
                 sheets.saveFast(shownDay, FastControls.Start, event.hours) { startFast(event.hours) }
             TodayEvent.StopFast -> sheets.saveFast(shownDay, FastControls.End, hours = null) { stopFast() }
+            is TodayEvent.OpenLink -> navigator.open(event.href)
         }
     }
 
@@ -194,8 +209,10 @@ constructor(
                 tick.update { it + 1 }
                 val date = shown()
                 val today = launch { loadToday() }
+                val trend = launch { trends.refresh() }
                 loadDay(date)
                 today.join()
+                trend.join()
                 rounds.finished(mark)
             } while (again)
             pulling.value = false
@@ -225,7 +242,7 @@ constructor(
         val instant = clock.instant()
         val day =
             when (val loaded = loadable(inputs.day, inputs.dayError)) {
-                is Loadable.Content -> loaded.copy(value = loaded.value.copy(fast = loaded.value.fast?.at(instant)))
+                is Loadable.Content -> loaded.copy(value = loaded.value.live(instant))
                 else -> loaded
             }
         val ready = revealed || today is Loadable.Failed || (today !is Loadable.Loading && day !is Loadable.Loading)
@@ -239,6 +256,7 @@ constructor(
         return TodayUiState(
             today = if (ready) today else Loadable.Loading,
             day = if (ready) day else Loadable.Loading,
+            trends = if (ready) inputs.trends else Loadable.Loading,
             date = inputs.date,
             calendarDay = now,
             isToday = inputs.date == now,
@@ -253,6 +271,7 @@ constructor(
         val day: Cached<Day>?,
         val dayError: AppError?,
         val pulling: Boolean,
+        val trends: Loadable<DayTrends> = Loadable.Loading,
     )
 
     internal companion object {
@@ -263,6 +282,12 @@ constructor(
         const val MINUTE_MS = 60_000L
     }
 }
+
+/**
+ * A running fast and, on today, the timeline's now worked out from the app clock rather than when the day was fetched.
+ */
+private fun Day.live(instant: Instant): Day =
+    copy(fast = fast?.at(instant), now = if (isToday) maxOf(now, instant) else now)
 
 private fun <T> loadable(cached: Cached<T>?, error: AppError?, refreshing: Boolean = false): Loadable<T> =
     when {

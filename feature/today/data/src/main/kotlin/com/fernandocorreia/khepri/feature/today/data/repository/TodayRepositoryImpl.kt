@@ -22,7 +22,9 @@ import com.fernandocorreia.khepri.feature.today.data.local.TodayMemory
 import com.fernandocorreia.khepri.feature.today.data.remote.forCache
 import com.fernandocorreia.khepri.feature.today.data.remote.toDay
 import com.fernandocorreia.khepri.feature.today.data.remote.toToday
+import com.fernandocorreia.khepri.feature.today.data.remote.toTrends
 import com.fernandocorreia.khepri.feature.today.domain.model.Day
+import com.fernandocorreia.khepri.feature.today.domain.model.DayTrends
 import com.fernandocorreia.khepri.feature.today.domain.model.Today
 import com.fernandocorreia.khepri.feature.today.domain.repository.TodayRepository
 import java.time.Clock
@@ -75,7 +77,7 @@ constructor(
     override fun observeDay(date: LocalDate): Flow<Cached<Day>?> =
         observeStored(CacheKeys.day(date), DayResponseDto.serializer(), { it.toDay() }) { disk ->
             combine(disk, memory.day(date)) { stored, held -> listOfNotNull(held, stored).maxByOrNull { it.fetchedAt } }
-                .map { it?.let { day -> StoredValue(day.value.copy(isToday = date == today()), day.fetchedAt) } }
+                .map { it?.let { day -> StoredValue(day.value.copy(isToday = date == today), day.fetchedAt) } }
         }
 
     override suspend fun refreshToday(): Outcome<Unit> =
@@ -89,7 +91,7 @@ constructor(
     override suspend fun refreshDay(date: LocalDate): Outcome<Unit> {
         val key = CacheKeys.day(date)
         // Today goes without a date, as on iOS: the server picks the day in the profile's time zone.
-        val fetch = suspend { apiCall(map = { it to it.toDay() }) { dayApi.getDay(date.takeIf { it != today() }) } }
+        val fetch = suspend { apiCall(map = { it to it.toDay() }) { dayApi.getDay(date.takeIf { it != today }) } }
         return refresh(key, fetch) { account, (response, day) ->
             val kept = CacheKeys.keptDays(clock)
             val stored =
@@ -110,6 +112,9 @@ constructor(
         apiCall(map = {}) { fastingApi.startFast(FastStartInputDto(targetHours = hours)) }
 
     override suspend fun stopFast(): Outcome<Unit> = apiCall(map = {}) { fastingApi.stopFast() }
+
+    /** Live only, as iOS `DayService.trends`: never written to disk or held in memory. */
+    override suspend fun trends(): Outcome<DayTrends> = apiCall(map = { it.toTrends() }) { dayApi.getDayTrends() }
 
     override suspend fun afterLogout(reason: SignOutReason) = memory.clear()
 
@@ -159,7 +164,8 @@ constructor(
 
     private fun current(account: String) = signedIn.account.value == account
 
-    private fun today() = LocalDate.now(clock)
+    private val today: LocalDate
+        get() = LocalDate.now(clock)
 
     private companion object {
         val SIGNED_OUT = AppError.SignedOut
