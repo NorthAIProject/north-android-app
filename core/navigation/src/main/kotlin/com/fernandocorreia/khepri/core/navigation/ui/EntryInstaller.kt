@@ -17,6 +17,13 @@ public interface EntryInstaller {
      */
     public val roots: Map<AppTab, @Composable () -> Unit>
         get() = emptyMap()
+
+    /**
+     * More's sections this feature draws, by web name (`check-ins`). `Route.Section` is one route for every section, so
+     * `TabHost` registers it and shows the section from here; never register `Route.Section` in [install].
+     */
+    public val sections: Map<String, @Composable () -> Unit>
+        get() = emptyMap()
 }
 
 /** Registers a screen for [T] under [contentKey], as a bottom sheet when [T] is a [Sheet]. */

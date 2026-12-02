@@ -319,13 +319,29 @@ class SaveTodayCheckIn(repo: CheckInRepository, bus: DataChangeBus) { suspend op
 
 - Read first: `K/khepri/Features/CheckIns/CheckInsScreen.swift`, `CheckInCelebration.swift`, `CheckInPresentation.swift`, `CheckInsService.swift`.
 
-- [ ] **Step 1:** `CheckInRepositoryImplTest` (MockWebServer): the request body has exactly the form's keys plus `"source":"android"` (no nulls for unset optionals unless iOS sends them); `RequestSchemaTest` key check passes; 422 maps to `FieldValidation`; reply 200 maps `kind`/`text`; reply 403 with `ai_consent_required` → `Ok(null)`; reply with blank text → `Ok(null)` (iOS `CheckInReplyNote`).
-- [ ] **Step 2:** `SaveTodayCheckInTest`: Ok emits `DataScope.Day` once; Err emits nothing.
-- [ ] **Step 3:** `CheckInViewModelTest`: prefills from today's existing check-in; `ScreenAsk.CheckInMood(4)` presets mood 4 and is consumed; Save is disabled until mood and energy are set; a double Save sends one request; a failed save keeps every field, shows the error inline and plays the error haptic; Ok shows the celebration (success haptic) then asks for the reply, showing the pending bubble, then the text or nothing; a declined user (`reply` → `Ok(null)`) sees no bubble and no error.
-- [ ] **Step 4:** Implement. Run; expect PASS.
-- [ ] **Step 5:** UI as iOS: mood and energy 1–5, optional stress and sleep quality, tag chips, goal link picker, notes, Save; celebration respects reduce motion. Tags: `check-in-mood-<n>`, `check-in-energy-<n>`, `check-in-save`, `check-in-celebration`, `check-in-reply`.
-- [ ] **Step 6:** Screenshots: empty form, filled, saving, failed, celebration with reply, celebration pending; dark, font scale 2.0, pt-PT for the filled form.
+- [x] **Step 1:** `CheckInRepositoryImplTest` (MockWebServer): the request body has exactly the form's keys plus `"source":"android"` (no nulls for unset optionals unless iOS sends them); `RequestSchemaTest` key check passes; 422 maps to `FieldValidation`; reply 200 maps `kind`/`text`; reply 403 with `ai_consent_required` → `Ok(null)`; reply with blank text → `Ok(null)` (iOS `CheckInReplyNote`).
+- [x] **Step 2:** `SaveTodayCheckInTest`: Ok emits `DataScope.Day` once; Err emits nothing.
+- [x] **Step 3:** `CheckInViewModelTest`: prefills from today's existing check-in; `ScreenAsk.CheckInMood(4)` presets mood 4 and is consumed; Save is disabled until mood and energy are set; a double Save sends one request; a failed save keeps every field, shows the error inline and plays the error haptic; Ok shows the celebration (success haptic) then asks for the reply, showing the pending bubble, then the text or nothing; a declined user (`reply` → `Ok(null)`) sees no bubble and no error.
+- [x] **Step 4:** Implement. Run; expect PASS.
+- [x] **Step 5:** UI as iOS: mood and energy 1–5, optional stress and sleep quality, tag chips, goal link picker, notes, Save; celebration respects reduce motion. Tags: `check-in-mood-<n>`, `check-in-energy-<n>`, `check-in-save`, `check-in-celebration`, `check-in-reply`.
+- [x] **Step 6:** Screenshots: empty form, filled, saving, failed, celebration with reply, celebration pending; dark, font scale 2.0, pt-PT for the filled form.
 - [ ] **Step 7:** `./gradlew check`; commit.
+
+Done 2026-12-02 (uncommitted). Tests: 10 in `CheckInRepositoryImplTest`, 2 in `SaveTodayCheckInTest`, 2 in `CheckInPresentationTest` (tags, edited), 16 in `CheckInViewModelTest`, 3 in `CheckInFormTest` (selectable groups, 48 dp, goal picker, events), 3 in `CheckInScreenScreenshotTest` (17 images), and a new `TabHostTest` case; previews for loading, empty, failed, saving, summary and both celebration states in `CheckInScreenPreviews.kt`. `ConsumeAsks(CheckInMood)` is tested only at the ViewModel (`PresetMood`); `RequestSchemaTest` covers `CheckInRequest`.
+
+Source: neither the pinned contract nor `origin/main` of north-client knows `android`. The deployed server's `input()` stores anything outside siri/widget/notification/web as `ios`, so `"source":"android"` is accepted (never rejected) and recorded as `ios` until B4 (north-client #179) ships. The summary labels sources as iOS `CheckInSource` does, plus `android` as "Android" (`check_in_source_android`, Android-only, untranslated); an unknown source reads "Elsewhere". Until B4 an Android check-in reads "iPhone".
+
+Deviations from the plan or iOS:
+- `CheckInForm` also carries `wins` and `challenges`, as non-null strings, and always sends them with `notes`, `tags` and `source`: `PUT /check-ins/today` overwrites every content field, so leaving one out would erase it. Unset stress and sleep quality are omitted, as iOS does.
+- Mood and energy start at 3 (iOS `ScalePicker` defaults), so Save is never disabled; the plan's "disabled until set" does not exist on iOS.
+- `MoodPicker` and `EnergyPicker` are one `ScalePicker` (Material segmented row, a selectable group with a state description, 48 dp numbers). Tags are a comma-separated text field whose hint is a placeholder, as iOS (as a floating label it wrapped at font scale 2.0); `TagChips` draws them in the summary. Added `CheckInFormSections.kt` and `CheckInSummary.kt` to keep files under detekt's size limits.
+- Only the save that creates today's check-in celebrates and asks for the coach's note (iOS shows the moment from the create response); an edit saves quietly. The note waits at most 8 s; a failure, a timeout, a consent refusal or blank text show nothing. Tapping a written note opens the Coach tab.
+- Today's check-in shows as a summary with Edit, as iOS; Edit fills the form and clears the celebration. The streak headline, week dots and the Earlier list are Phase 3.
+- The KhepriEmblem stands in for the mascot in the celebration until the mascot art is ported.
+- `EntryInstaller` gained `sections` (More › section id → screen) and `TabHost` draws `Route.Section` from it, falling back to the unported screen; `ErrorState` gained an optional `title` ("Check-ins did not load").
+- The screen reloads on any `DataScope` (iOS reloads on appear); a load that started before a save never undoes it; goals that fail keep the ones shown; a linked goal that is no longer active stays in the picker while editing.
+- `check_in_reply_pending` came from the stale iOS catalog entry into `tools/strings-android.json`.
+
 
 ---
 

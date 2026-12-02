@@ -1,5 +1,9 @@
 # :feature:checkins:data
 
-DTO mappers, Room entities and DAOs, repository implementations, Hilt module.
+DTO mappers, repository implementation, Hilt module. Nothing is cached.
 
-Empty until Phase 2. Spec: `docs/feature-specs/checkins.md`.
+`CheckInRepositoryImpl`: today's check-in from `GET /check-ins` (`today`, or none), `PUT /check-ins/today` (a full
+overwrite: wins, challenges, notes, tags and `source = "android"` are always sent, unset stress and sleep quality are
+left out), the coach's note from `POST /check-ins/today/reply` (a consent refusal or blank text is no note), and the
+active goals from `GET /goals`. The deployed server stores `android` as `ios` until backend B4 ships. Spec:
+`docs/feature-specs/checkins.md`.

@@ -11,6 +11,15 @@
   "brand_tagline": {
     "en": "Your AI operating system for personal growth."
   },
+  "check_in_reply_pending": {
+    "en": "The coach is reading your check-in and writing a note.",
+    "es": "El entrenador está leyendo tu registro y escribiendo una nota.",
+    "pt-PT": "O treinador está a ler o teu registo e a escrever uma nota.",
+    "pt-BR": "O treinador está lendo seu registro e escrevendo uma nota."
+  },
+  "check_in_source_android": {
+    "en": "Android"
+  },
   "error_generic_body": {
     "en": "Something went wrong on our side. Try again in a moment.",
     "es": "Algo ha fallado por nuestra parte. Inténtalo de nuevo en un momento.",

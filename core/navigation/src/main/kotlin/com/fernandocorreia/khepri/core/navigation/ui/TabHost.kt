@@ -26,7 +26,8 @@ import com.fernandocorreia.khepri.core.navigation.contentKey
  * The selected tab's stack (design 8.2): one `NavDisplay` per tab under `key(tab)`, the tab's composed state kept in a
  * `SaveableStateHolder` while another tab shows, and the tab's ViewModels in its own store, so a tab switch keeps both.
  * Back pops, then returns to Today, then leaves the app. A reset drops everything composed. A route no installer
- * registers shows [unported], so a link to a screen not built yet lands somewhere instead of crashing.
+ * registers, or a More section no installer draws, shows [unported], so a link to a screen not built yet lands
+ * somewhere instead of crashing.
  */
 @Composable
 public fun TabHost(
@@ -45,10 +46,17 @@ public fun TabHost(
                     check(twice.isEmpty()) { "Two features draw the root of $twice" }
                     all + installer.roots
                 }
+            val sections =
+                installers.fold(emptyMap<String, @Composable () -> Unit>()) { all, installer ->
+                    val twice = all.keys intersect installer.sections.keys
+                    check(twice.isEmpty()) { "Two features draw the section $twice" }
+                    all + installer.sections
+                }
             entryProvider<Route>(
                 fallback = { route -> NavEntry(route, contentKey = route.contentKey()) { latestUnported(route) } }
             ) {
                 screen<Route.TabRoot> { root -> roots[root.tab]?.invoke() ?: UnportedRoot(root, latestUnported) }
+                screen<Route.Section> { section -> sections[section.id]?.invoke() ?: latestUnported(section) }
                 installers.forEach { with(it) { install() } }
             }
         }

@@ -34,7 +34,6 @@ class TabHostTest {
     private val installer =
         object : EntryInstaller {
             override fun EntryProviderScope<Route>.install() {
-                screen<Route.Section> { Text("section ${it.id}") }
                 screen<Route.Decision> { Text("decision ${it.id}") }
                 screen<Route.Goal> { goal ->
                     var taps by rememberSaveable { mutableIntStateOf(0) }
@@ -44,6 +43,8 @@ class TabHostTest {
 
             override val roots: Map<AppTab, @Composable () -> Unit> =
                 AppTab.entries.filter { it != AppTab.More }.associateWith { tab -> { Root(tab) } }
+
+            override val sections: Map<String, @Composable () -> Unit> = mapOf("goals" to { Text("section goals") })
         }
 
     private fun state(): NavigationState {
@@ -114,5 +115,15 @@ class TabHostTest {
             assertEquals(emptyList<ScreenRequest>(), state.requests.value)
             assertEquals(listOf(AppTab.Today, AppTab.Today), reloads)
         }
+    }
+
+    @Test
+    fun `a section shows what its feature draws, and one nobody draws shows unported`() {
+        val state = state()
+        compose.setContent { TabHost(state, setOf(installer), unported = { route -> Text("unported $route") }) }
+        compose.runOnIdle { state.apply(NavCommand.Open(AppDestination.Section("goals"))) }
+        compose.onNodeWithText("section goals").assertIsDisplayed()
+        compose.runOnIdle { state.apply(NavCommand.Open(AppDestination.Section("care"))) }
+        compose.onNodeWithText("unported ${Route.Section("care")}").assertIsDisplayed()
     }
 }

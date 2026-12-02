@@ -1,5 +1,8 @@
 # :feature:checkins:domain
 
-Models, repository interfaces, use cases. Pure Kotlin.
+Models, repository interface, use cases. Pure Kotlin.
 
-Empty until Phase 2. Spec: `docs/feature-specs/checkins.md`.
+`CheckInForm` (what a save sends; `CheckInTags` parses the comma-separated tags as iOS), `SavedCheckIn` with the
+celebration a created check-in brings (`CheckInCelebration`, `CheckInMoment`), `CheckInReply` (the coach's note),
+`GoalOption`; `CheckInRepository`; `LoadTodayCheckIn`, `LoadCheckInGoals`, `AskForReply`, and `SaveTodayCheckIn`,
+which emits `DataScope.Day` on success. Spec: `docs/feature-specs/checkins.md`.

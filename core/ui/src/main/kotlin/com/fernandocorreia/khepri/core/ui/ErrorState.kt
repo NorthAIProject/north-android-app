@@ -24,9 +24,10 @@ import com.fernandocorreia.khepri.core.model.AppError
 
 /**
  * An empty screen that could not load: an offline icon when there is no connection, the server's message, Try Again.
+ * [title] replaces the generic heading where iOS names what failed ("Check-ins did not load").
  */
 @Composable
-public fun ErrorState(error: AppError, onRetry: () -> Unit, modifier: Modifier = Modifier) {
+public fun ErrorState(error: AppError, onRetry: () -> Unit, modifier: Modifier = Modifier, title: String? = null) {
     val offline = error is AppError.Network
     Column(
         modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(KhepriTheme.spacing.xxl),
@@ -40,7 +41,7 @@ public fun ErrorState(error: AppError, onRetry: () -> Unit, modifier: Modifier =
             tint = KhepriTheme.colors.mutedForeground,
         )
         Text(
-            stringResource(if (offline) R.string.error_offline_title else R.string.error_generic_title),
+            title ?: stringResource(if (offline) R.string.error_offline_title else R.string.error_generic_title),
             style = MaterialTheme.typography.titleMedium,
             textAlign = TextAlign.Center,
         )
