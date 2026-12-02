@@ -5,8 +5,6 @@ import com.fernandocorreia.khepri.core.ui.R
 import com.fernandocorreia.khepri.feature.today.domain.model.BmiCategory
 import com.fernandocorreia.khepri.feature.today.domain.model.FastPhase
 
-// iOS `DayMath`'s names for the server's values, as catalog strings.
-
 /** The phase's name; null for a phase this build does not know, which then shows nothing. */
 @StringRes
 internal fun phaseName(phase: FastPhase): Int? =

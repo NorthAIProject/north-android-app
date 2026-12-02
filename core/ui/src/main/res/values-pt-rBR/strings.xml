@@ -1092,6 +1092,7 @@
     <string name="oauth_sign_in_was_cancelled">O login com OAuth foi cancelado.</string>
     <string name="obese">Obesidade</string>
     <string name="observation_from_photos_not_a">Observação a partir de fotos, não uma medição · %1$s</string>
+    <string name="of_amount_ml" formatted="false">de %1$s ml</string>
     <string name="of_the_x_replies_you_rated">Das %1$d respostas que você avaliou.</string>
     <string name="of_x_kcal">de %1$d kcal</string>
     <string name="of_x_l">de %1$s L</string>

@@ -1,13 +1,20 @@
 package com.fernandocorreia.khepri.feature.today.ui.myday
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -19,8 +26,11 @@ import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.font.FontWeight
@@ -43,7 +53,7 @@ import com.fernandocorreia.khepri.feature.today.ui.today.TodayEvent
 internal fun DayCardDetailSheet(
     kind: DayCardKind,
     day: Day,
-    fastAction: ActionState,
+    sheet: DaySheet,
     onEvent: (TodayEvent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -54,7 +64,7 @@ internal fun DayCardDetailSheet(
         containerColor = KhepriTheme.colors.card,
         contentColor = KhepriTheme.colors.cardForeground,
     ) {
-        DayCardDetail(kind, day, fastAction, onEvent, Modifier.verticalScroll(rememberScrollState()))
+        DayCardDetail(kind, day, sheet, onEvent, Modifier.verticalScroll(rememberScrollState()))
     }
 }
 
@@ -63,7 +73,7 @@ internal fun DayCardDetailSheet(
 internal fun DayCardDetail(
     kind: DayCardKind,
     day: Day,
-    fastAction: ActionState,
+    sheet: DaySheet,
     onEvent: (TodayEvent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -88,15 +98,15 @@ internal fun DayCardDetail(
             }
         }
         when (kind) {
-            DayCardKind.Fast -> FastDetail(day, fastAction, onEvent)
+            DayCardKind.Fast -> FastDetail(day, sheet, onEvent)
             DayCardKind.Streak -> StreakDetail(day, onCheckIn = { onEvent(TodayEvent.OpenCheckIn) })
-            else -> ReadOnlyDetail(kind, day)
+            else -> ReadOnlyDetail(kind, day, sheet.zone)
         }
     }
 }
 
 @Composable
-private fun FastDetail(day: Day, fastAction: ActionState, onEvent: (TodayEvent) -> Unit) {
+private fun FastDetail(day: Day, sheet: DaySheet, onEvent: (TodayEvent) -> Unit) {
     DetailColumn {
         day.fast?.let { fast ->
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -105,7 +115,7 @@ private fun FastDetail(day: Day, fastAction: ActionState, onEvent: (TodayEvent) 
                 if (phase != null) Quiet(stringResource(R.string.x_target_x_h, phase, fast.targetHours))
             }
         }
-        val running = fastAction == ActionState.Running
+        val running = sheet.fastAction == ActionState.Running
         when (fastControls(day)) {
             FastControls.End ->
                 ProminentButton(
@@ -114,27 +124,67 @@ private fun FastDetail(day: Day, fastAction: ActionState, onEvent: (TodayEvent) 
                     loading = running,
                     modifier = Modifier.testTag("fast-stop"),
                 )
-            FastControls.Start ->
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FAST_PRESETS.forEach { hours ->
-                        OutlinedButton(
-                            onClick = { onEvent(TodayEvent.StartFast(hours)) },
-                            enabled = !running,
-                            modifier = Modifier.weight(1f).testTag("fast-start-$hours"),
-                        ) {
-                            ShrinkingText(stringResource(R.string.x_h_3, hours), MaterialTheme.typography.labelLarge)
-                        }
-                    }
-                }
-            FastControls.None -> Unit
+            FastControls.Start -> FastPresets(starting = sheet.startingHours.takeIf { running }, running, onEvent)
         }
-        if (fastAction is ActionState.Failed) {
+        val action = sheet.fastAction
+        if (action is ActionState.Failed) {
             Text(
-                fastAction.error.description(),
+                action.error.description(),
                 style = MaterialTheme.typography.bodyMedium,
                 color = KhepriTheme.colors.destructive,
                 modifier = Modifier.testTag("fast-error"),
             )
+        }
+    }
+}
+
+/**
+ * iOS's start presets, four to a row, or two from font scale [TWO_PER_ROW_SCALE] so the labels never cramp. While a
+ * start saves every preset is off and the one being started ([starting]) spins.
+ */
+@Composable
+private fun FastPresets(starting: Int?, running: Boolean, onEvent: (TodayEvent) -> Unit) {
+    val perRow = if (LocalDensity.current.fontScale >= TWO_PER_ROW_SCALE) 2 else FAST_PRESETS.size
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        maxItemsInEachRow = perRow,
+    ) {
+        FAST_PRESETS.forEach { hours ->
+            val label = stringResource(R.string.x_h_3, hours)
+            OutlinedButton(
+                onClick = { onEvent(TodayEvent.StartFast(hours)) },
+                enabled = !running,
+                colors =
+                    ButtonDefaults.outlinedButtonColors(
+                        containerColor = KhepriTheme.colors.signal.copy(alpha = TINT_ALPHA),
+                        contentColor = KhepriTheme.colors.signal,
+                    ),
+                border =
+                    BorderStroke(
+                        1.dp,
+                        KhepriTheme.colors.signal.copy(alpha = if (running) DIM_ALPHA else BORDER_ALPHA),
+                    ),
+                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
+                modifier = Modifier.weight(1f).testTag("fast-start-$hours"),
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    val spinning = hours == starting
+                    ShrinkingText(
+                        label,
+                        MaterialTheme.typography.labelLarge,
+                        modifier = Modifier.alpha(if (spinning) 0f else 1f),
+                    )
+                    if (spinning) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(20.dp).semantics { contentDescription = label },
+                            color = KhepriTheme.colors.signal,
+                            trackColor = KhepriTheme.colors.signal.copy(alpha = TINT_ALPHA),
+                            strokeWidth = 2.dp,
+                        )
+                    }
+                }
+            }
         }
     }
 }
@@ -161,11 +211,12 @@ internal fun DetailColumn(content: @Composable ColumnScope.() -> Unit) {
 @Composable
 private fun DayCardDetailPreview() {
     KhepriTheme {
-        DayCardDetail(
-            DayCardKind.Fast,
-            previewDay(),
-            ActionState.Idle,
-            onEvent = {},
-        )
+        DayCardDetail(DayCardKind.Fast, previewDay(), DaySheet(), onEvent = {})
     }
 }
+
+private const val TWO_PER_ROW_SCALE = 1.5f
+
+private const val TINT_ALPHA = 0.10f
+private const val BORDER_ALPHA = 0.35f
+private const val DIM_ALPHA = 0.15f

@@ -21,6 +21,7 @@ import com.fernandocorreia.khepri.feature.today.domain.usecase.RefreshToday
 import com.fernandocorreia.khepri.feature.today.domain.usecase.StartFast
 import com.fernandocorreia.khepri.feature.today.domain.usecase.StopFast
 import com.fernandocorreia.khepri.feature.today.ui.myday.FastControls
+import com.fernandocorreia.khepri.feature.today.ui.myday.at
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Clock
 import java.time.LocalDate
@@ -35,6 +36,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
@@ -45,8 +47,9 @@ import kotlinx.coroutines.launch
 /**
  * iOS `TodayScreen`: Today and My Day's day load beside each other, cache first. The screen waits for both, or
  * [PATIENCE_MS], before showing content. Refreshes run one at a time; a reason to refresh that lands during one runs
- * one more afterwards, so a write is never left showing its old value. The open My Day card is kept in
- * [SavedStateHandle] by its ordinal; a fast started or ended from its sheet closes the sheet when it saves.
+ * one more afterwards, so a write is never left showing its old value. The stepped-to day and the open My Day card are
+ * kept in [SavedStateHandle]; a fast started or ended from its sheet closes the sheet once the day has reloaded. A
+ * running fast's clock is worked out from the app clock, once a minute while the screen is watched.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
@@ -65,7 +68,11 @@ constructor(
     private val saved: SavedStateHandle,
 ) : ViewModel() {
     /** The stepped-to date; null follows today, so a screen left open over midnight moves on with it. */
-    private val selection = MutableStateFlow<LocalDate?>(null)
+    private var selected: LocalDate?
+        get() = saved.get<String>(SELECTED_DAY)?.let(LocalDate::parse)
+        set(value) {
+            saved[SELECTED_DAY] = value?.toString()
+        }
 
     /** Bumped on every refresh, so "today" is read again after midnight. */
     private val tick = MutableStateFlow(0)
@@ -76,10 +83,21 @@ constructor(
     private var refreshing: Job? = null
     private var again = false
     private var patience: Job? = null
-    private val sheets = DaySheets(saved, viewModelScope)
+    private val rounds = RefreshRounds()
+    private val sheets = DaySheets(saved, viewModelScope, rounds) { launchRefresh(rerun = true) }
 
     private val date: Flow<LocalDate> =
-        combine(selection, tick) { picked, _ -> picked ?: today() }.distinctUntilChanged()
+        combine(saved.getStateFlow<String?>(SELECTED_DAY, null), tick) { picked, _ ->
+                picked?.let(LocalDate::parse) ?: today()
+            }
+            .distinctUntilChanged()
+
+    private val minutes: Flow<Unit> = flow {
+        while (true) {
+            emit(Unit)
+            delay(MINUTE_MS - clock.millis() % MINUTE_MS)
+        }
+    }
 
     private val day: Flow<Pair<LocalDate, Cached<Day>?>> = date.flatMapLatest { d -> observeDay(d).map { d to it } }
 
@@ -90,20 +108,23 @@ constructor(
         }
 
     val state: StateFlow<TodayUiState> =
-        // tick: a midnight crossed with the same date shown still turns isToday and the header over.
-        combine(inputs, revealed, tick, sheets.state) { inputs, revealed, _, (card, action) ->
-                render(inputs, revealed).copy(openCard = card, fastAction = action)
+        combine(inputs, revealed, tick, sheets.state, minutes) { inputs, revealed, _, sheet, _ ->
+                render(inputs, revealed).copy(sheet = sheet.copy(zone = clock.zone))
             }
             .onEach { if (it.today !is Loadable.Loading) revealed.value = true }
             .onStart {
                 launchRefresh(rerun = false)
                 startPatience()
             }
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), TodayUiState(date = today()))
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), TodayUiState(date = shown()))
 
     init {
+        if (selected == today()) selected = null
         viewModelScope.launch {
-            bus.reloads(*DataScope.entries.toTypedArray()).collect { launchRefresh(rerun = true) }
+            bus.reloads(*DataScope.entries.toTypedArray()).collect {
+                rounds.asked()
+                launchRefresh(rerun = true)
+            }
         }
     }
 
@@ -115,23 +136,24 @@ constructor(
             }
             TodayEvent.Reload -> launchRefresh(rerun = false)
             TodayEvent.PreviousDay -> step { pick(shown().minusDays(1)) }
-            TodayEvent.NextDay -> step { if (shown() < today()) pick(shown().plusDays(1)) }
+            TodayEvent.NextDay -> step { pick(shown().plusDays(1)) }
             TodayEvent.GoToToday -> step { pick(today()) }
             TodayEvent.OpenNextStep -> openNextStep()
             TodayEvent.OpenCheckIn -> {
-                sheets.open(null)
+                sheets.close()
                 navigator.open(AppDestination.CheckInFlow)
             }
             is TodayEvent.OpenCard -> sheets.open(event.kind)
-            TodayEvent.CloseCard -> sheets.open(null)
-            is TodayEvent.StartFast -> sheets.saveFast(shownDay, FastControls.Start) { startFast(event.hours) }
-            TodayEvent.StopFast -> sheets.saveFast(shownDay, FastControls.End) { stopFast() }
+            TodayEvent.CloseCard -> sheets.close()
+            is TodayEvent.StartFast ->
+                sheets.saveFast(shownDay, FastControls.Start, event.hours) { startFast(event.hours) }
+            TodayEvent.StopFast -> sheets.saveFast(shownDay, FastControls.End, hours = null) { stopFast() }
         }
     }
 
     private fun today(): LocalDate = LocalDate.now(clock)
 
-    private fun shown(): LocalDate = selection.value ?: today()
+    private fun shown(): LocalDate = selected ?: today()
 
     private val shownDay: Day?
         get() = (state.value.day as? Loadable.Content)?.value
@@ -144,8 +166,8 @@ constructor(
 
     private fun pick(date: LocalDate) {
         val next = date.takeIf { it != today() }
-        if (next == selection.value) return
-        selection.value = next
+        if (next == selected) return
+        selected = next
         viewModelScope.launch { loadDay(date) }
     }
 
@@ -168,11 +190,13 @@ constructor(
         refreshing = viewModelScope.launch {
             do {
                 again = false
+                val mark = rounds.mark()
                 tick.update { it + 1 }
                 val date = shown()
                 val today = launch { loadToday() }
                 loadDay(date)
                 today.join()
+                rounds.finished(mark)
             } while (again)
             pulling.value = false
         }
@@ -198,7 +222,12 @@ constructor(
 
     private fun render(inputs: Inputs, revealed: Boolean): TodayUiState {
         val today = loadable(inputs.today, inputs.todayError, refreshing = inputs.pulling)
-        val day = loadable(inputs.day, inputs.dayError)
+        val instant = clock.instant()
+        val day =
+            when (val loaded = loadable(inputs.day, inputs.dayError)) {
+                is Loadable.Content -> loaded.copy(value = loaded.value.copy(fast = loaded.value.fast?.at(instant)))
+                else -> loaded
+            }
         val ready = revealed || today is Loadable.Failed || (today !is Loadable.Loading && day !is Loadable.Loading)
         val now = today()
         val stale =
@@ -230,6 +259,8 @@ constructor(
         const val PATIENCE_MS = 2_000L
         const val STOP_TIMEOUT_MS = 5_000L
         const val CHECK_IN = "check_in"
+        const val SELECTED_DAY = "selected-day"
+        const val MINUTE_MS = 60_000L
     }
 }
 

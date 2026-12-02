@@ -6,6 +6,8 @@ import com.fernandocorreia.khepri.core.api.model.DayFastDto
 import com.fernandocorreia.khepri.core.api.model.DayFoodDto
 import com.fernandocorreia.khepri.core.api.model.DayResponseDto
 import com.fernandocorreia.khepri.core.api.model.DayRingDto
+import com.fernandocorreia.khepri.core.api.model.DaySleepBlockDto
+import com.fernandocorreia.khepri.core.api.model.DaySleepDto
 import com.fernandocorreia.khepri.core.api.model.DayStreakTileDto
 import com.fernandocorreia.khepri.feature.today.domain.model.Activity
 import com.fernandocorreia.khepri.feature.today.domain.model.BmiCategory
@@ -15,12 +17,14 @@ import com.fernandocorreia.khepri.feature.today.domain.model.CheckInMoment
 import com.fernandocorreia.khepri.feature.today.domain.model.CheckInTile
 import com.fernandocorreia.khepri.feature.today.domain.model.Day
 import com.fernandocorreia.khepri.feature.today.domain.model.DayFast
+import com.fernandocorreia.khepri.feature.today.domain.model.DayMilestone
 import com.fernandocorreia.khepri.feature.today.domain.model.DaySleep
 import com.fernandocorreia.khepri.feature.today.domain.model.FastPhase
 import com.fernandocorreia.khepri.feature.today.domain.model.Food
 import com.fernandocorreia.khepri.feature.today.domain.model.MacroGoal
 import com.fernandocorreia.khepri.feature.today.domain.model.Nutrients
 import com.fernandocorreia.khepri.feature.today.domain.model.Ring
+import com.fernandocorreia.khepri.feature.today.domain.model.SleepBlock
 import com.fernandocorreia.khepri.feature.today.domain.model.TimelineEntry
 import com.fernandocorreia.khepri.feature.today.domain.model.Vitals
 import com.fernandocorreia.khepri.feature.today.domain.model.Water
@@ -41,20 +45,36 @@ internal fun DayResponseDto.toDay(): Day =
         level = level,
         caffeine = Caffeine(caffeine.totalMg, caffeine.activeMg, caffeine.limitMg, caffeine.afterCutoff),
         nutrients = Nutrients(nutrients.covered, nutrients.missing, nutrients.total),
-        sleep = sleep?.let { DaySleep(it.totalMinutes, it.source, it.start, it.end, it.quality) },
+        sleep = sleep?.toSleep(),
         fast = fast?.toFast(),
         timeline = timeline.map { TimelineEntry(it.kind, it.at, it.title, it.icon, it.detail, it.href) },
         checkIn = checkIn?.toTile(),
+        milestones = milestones.map { DayMilestone(it.id, it.name, it.monthsSince, it.fraction, it.due) },
     )
 
 /**
  * The response as it may be stored (design 6.5): no blood pressure, no sleep stages or blocks. Stages and blocks are
- * required fields, so they are stored empty; a sheet that needs them reads a live response.
+ * required fields, so they are stored empty; the live day, with them, is held in memory until sign-out.
  */
 internal fun DayResponseDto.forCache(): DayResponseDto =
     copy(
         body = body.copy(bloodPressure = null),
         sleep = sleep?.copy(stages = emptyMap(), blocks = emptyList()),
+    )
+
+/** A stage this build does not know keeps the key `unknown`, which the hypnogram draws as iOS draws its default. */
+private fun DaySleepDto.toSleep() =
+    DaySleep(
+        totalMinutes,
+        source,
+        start,
+        end,
+        quality,
+        stages,
+        blocks.map { block ->
+            val stage = if (block.stage == DaySleepBlockDto.Stage.UNKNOWN) "unknown" else block.stage.value
+            SleepBlock(stage, block.start, block.end)
+        },
     )
 
 private fun DayFoodDto.toFood() =

@@ -26,9 +26,7 @@ import com.fernandocorreia.khepri.core.ui.Loadable
 import com.fernandocorreia.khepri.feature.today.domain.model.Day
 import com.fernandocorreia.khepri.feature.today.ui.day
 import com.fernandocorreia.khepri.feature.today.ui.fullDay
-import java.util.TimeZone
-import org.junit.After
-import org.junit.Before
+import java.time.ZoneOffset
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -49,19 +47,14 @@ class MyDayScreenshotTest {
     private var section by mutableStateOf<Loadable<Day>>(Loadable.Content(fullDay()))
     private var sheet by mutableStateOf(DayCardKind.Fast)
     private var sheetDay by mutableStateOf(fullDay())
-    private var fastAction by mutableStateOf<ActionState>(ActionState.Idle)
-    private val zone = TimeZone.getDefault()
-
-    @Before fun fixZone() = TimeZone.setDefault(TimeZone.getTimeZone("UTC"))
-
-    @After fun restoreZone() = TimeZone.setDefault(zone)
+    private var sheetState by mutableStateOf(DaySheet(zone = ZoneOffset.UTC))
 
     private fun showSection() = shots.show {
         Surface(color = KhepriTheme.colors.background, contentColor = KhepriTheme.colors.foreground) {
             Column(
                 Modifier.fillMaxSize().testTag("my-day-scroll").verticalScroll(rememberScrollState()).padding(16.dp)
             ) {
-                MyDaySection(section, openCard = null, ActionState.Idle, onEvent = {})
+                MyDaySection(section, DaySheet(zone = ZoneOffset.UTC), onEvent = {})
             }
         }
     }
@@ -80,10 +73,27 @@ class MyDayScreenshotTest {
         shots.appearance = Appearance.Dark
         shots.capture("my_day_content_dark")
         shots.appearance = Appearance.Light
+        shots.fontScale = 1.3f
+        shots.capture("my_day_content_1_3x")
+        bottom()
+        shots.capture("my_day_content_1_3x_end")
+        top()
         shots.fontScale = 2f
         shots.capture("my_day_content_2x")
         bottom()
         shots.capture("my_day_content_2x_end")
+    }
+
+    @Test
+    fun `content in European Portuguese, with four-digit numbers`() {
+        showSection()
+        shots.language = "pt-PT"
+        shots.capture("my_day_content_pt_pt")
+        bottom()
+        shots.capture("my_day_content_pt_pt_end")
+        top()
+        shots.fontScale = 1.3f
+        shots.capture("my_day_content_pt_pt_1_3x")
     }
 
     @Test
@@ -101,7 +111,7 @@ class MyDayScreenshotTest {
     fun `each sheet once`() {
         shots.show {
             Surface(color = KhepriTheme.colors.card, contentColor = KhepriTheme.colors.cardForeground) {
-                DayCardDetail(sheet, sheetDay, fastAction, onEvent = {}, Modifier.padding(top = 16.dp))
+                DayCardDetail(sheet, sheetDay, sheetState, onEvent = {}, Modifier.padding(top = 16.dp))
             }
         }
         DayCardKind.entries.forEach { kind ->
@@ -110,11 +120,23 @@ class MyDayScreenshotTest {
         }
         sheet = DayCardKind.Fast
         sheetDay = day()
-        fastAction = ActionState.Failed(AppError.Network(interrupted = false))
+        sheetState = sheetState.copy(fastAction = ActionState.Failed(AppError.Network(interrupted = false)))
         shots.capture("my_day_sheet_fast_start_failed")
-        sheetDay = day().copy(sleep = null)
+        sheetState = sheetState.copy(fastAction = ActionState.Running, startingHours = 16)
+        shots.capture("my_day_sheet_fast_starting")
+        shots.fontScale = 2f
+        shots.capture("my_day_sheet_fast_starting_2x")
+        sheetState = sheetState.copy(fastAction = ActionState.Idle, startingHours = null)
+        shots.capture("my_day_sheet_fast_start_2x")
+        shots.fontScale = 1f
         sheet = DayCardKind.Sleep
-        fastAction = ActionState.Idle
+        sheetDay = fullDay()
+        shots.appearance = Appearance.Dark
+        shots.capture("my_day_sheet_sleep_dark")
+        shots.appearance = Appearance.Light
+        sheetDay = day().copy(sleep = fullDay().sleep?.copy(stages = emptyMap(), blocks = emptyList()))
+        shots.capture("my_day_sheet_sleep_manual")
+        sheetDay = day().copy(sleep = null)
         shots.capture("my_day_sheet_sleep_empty")
     }
 }

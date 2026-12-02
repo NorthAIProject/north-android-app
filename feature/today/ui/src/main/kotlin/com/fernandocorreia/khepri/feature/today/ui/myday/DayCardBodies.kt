@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -121,6 +122,9 @@ private fun SleepBody(day: Day) {
         Quiet(stringResource(R.string.not_logged_2))
     } else {
         ShrinkingText(durationText(sleep.totalMinutes), MaterialTheme.typography.headlineMedium)
+        if (sleep.blocks.isNotEmpty()) {
+            Hypnogram(hypnogram(sleep), Modifier.fillMaxWidth().height(32.dp).padding(top = 2.dp))
+        }
     }
 }
 

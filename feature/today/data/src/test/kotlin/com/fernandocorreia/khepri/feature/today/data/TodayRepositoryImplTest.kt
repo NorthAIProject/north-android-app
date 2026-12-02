@@ -183,6 +183,21 @@ class TodayRepositoryImplTest {
     }
 
     @Test
+    fun `today's sleep blocks come from memory, not disk, and go with sign-out`() = runTest {
+        answer(Goldens.text("day"))
+        repository.refreshDay(today)
+        val sleep = repository.observeDay(today).first()?.value?.sleep
+        assertEquals(1, sleep?.blocks?.size)
+        assertEquals(64, sleep?.stages?.get("deep"))
+
+        repository.afterLogout(SignOutReason.Explicit)
+
+        val stored = repository.observeDay(today).first()?.value?.sleep
+        assertEquals(433, stored?.totalMinutes)
+        assertEquals(0, stored?.blocks?.size)
+    }
+
+    @Test
     fun `refreshing today keeps only today's and yesterday's day rows`() = runTest {
         listOf("day:2026-11-23", "day:2026-11-24", "day:2026-11-25", "today").forEach {
             rows.put(CachedSnapshot("a", it, "{}", Instant.EPOCH))

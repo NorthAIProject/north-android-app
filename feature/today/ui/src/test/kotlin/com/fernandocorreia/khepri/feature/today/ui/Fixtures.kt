@@ -6,6 +6,7 @@ import com.fernandocorreia.khepri.feature.today.domain.model.Body
 import com.fernandocorreia.khepri.feature.today.domain.model.Caffeine
 import com.fernandocorreia.khepri.feature.today.domain.model.Day
 import com.fernandocorreia.khepri.feature.today.domain.model.DayFast
+import com.fernandocorreia.khepri.feature.today.domain.model.DayMilestone
 import com.fernandocorreia.khepri.feature.today.domain.model.DaySleep
 import com.fernandocorreia.khepri.feature.today.domain.model.FastPhase
 import com.fernandocorreia.khepri.feature.today.domain.model.Food
@@ -14,6 +15,7 @@ import com.fernandocorreia.khepri.feature.today.domain.model.MacroGoal
 import com.fernandocorreia.khepri.feature.today.domain.model.NextStep
 import com.fernandocorreia.khepri.feature.today.domain.model.Nutrients
 import com.fernandocorreia.khepri.feature.today.domain.model.Ring
+import com.fernandocorreia.khepri.feature.today.domain.model.SleepBlock
 import com.fernandocorreia.khepri.feature.today.domain.model.SleepSummary
 import com.fernandocorreia.khepri.feature.today.domain.model.Today
 import com.fernandocorreia.khepri.feature.today.domain.model.TodayCheckIn
@@ -90,7 +92,10 @@ fun day(date: LocalDate = TODAY): Day =
         checkIn = null,
     )
 
-/** A day with every card filled in: a fast running for 13 h 05, last night's sleep, food against a plan. */
+/**
+ * A day with every card filled in: a fast running for 13 h 05, last night's tracked sleep, food against a plan, and a
+ * dentist milestone in the vitals strip.
+ */
 fun fullDay(date: LocalDate = TODAY): Day =
     day(date)
         .copy(
@@ -116,6 +121,8 @@ fun fullDay(date: LocalDate = TODAY): Day =
                     start = Instant.parse("2026-11-25T23:20:00Z"),
                     end = Instant.parse("2026-11-26T06:33:00Z"),
                     quality = 4,
+                    stages = mapOf("deep" to 64, "rem" to 109, "core" to 222, "awake" to 38),
+                    blocks = night(Instant.parse("2026-11-25T23:20:00Z")),
                 ),
             fast =
                 DayFast(
@@ -126,4 +133,14 @@ fun fullDay(date: LocalDate = TODAY): Day =
                     fraction = 785.0 / 960,
                     endedAt = null,
                 ),
+            milestones = listOf(DayMilestone("m1", "Dentist", monthsSince = 4, fraction = 0.67, due = false)),
         )
+
+/** Seven hours of tracked sleep from [start], one stage an hour, then 13 minutes awake. */
+fun night(start: Instant): List<SleepBlock> {
+    val stages = listOf("core", "deep", "core", "rem", "core", "awake", "rem")
+    val blocks = stages.mapIndexed { i, stage ->
+        SleepBlock(stage, start.plus(Duration.ofHours(i.toLong())), start.plus(Duration.ofHours(i + 1L)))
+    }
+    return blocks + SleepBlock("awake", start.plus(Duration.ofHours(7)), start.plus(Duration.ofMinutes(433)))
+}

@@ -215,12 +215,18 @@ class TodayViewModelTest {
     }
 
     @Test
-    fun `stepping days observes each day, and next does nothing on today`() {
+    fun `stepping days observes each day, next steps past today, and stepping onto today follows it again`() {
         stored(today)
         watch()
         model.onEvent(TodayEvent.NextDay)
         settle()
+        assertEquals(TODAY.plusDays(1), state.date)
+        assertEquals(false, state.isToday)
+        assertTrue(TODAY.plusDays(1) in repository.dayRefreshes)
+        model.onEvent(TodayEvent.PreviousDay)
+        settle()
         assertEquals(TODAY, state.date)
+        assertNull(saved.get<String>(TodayViewModel.SELECTED_DAY))
         model.onEvent(TodayEvent.PreviousDay)
         settle()
         assertEquals(TODAY.minusDays(1), state.date)
@@ -314,22 +320,52 @@ class TodayViewModelTest {
     }
 
     @Test
-    fun `starting a fast runs once, shows Running, then closes the sheet and reloads the day`() {
+    fun `starting a fast runs once and stays Running until the day has reloaded, then closes the sheet`() {
         showing(day())
         model.onEvent(TodayEvent.OpenCard(DayCardKind.Fast))
         repository.fastGate = CompletableDeferred()
         model.onEvent(TodayEvent.StartFast(16))
         model.onEvent(TodayEvent.StartFast(16))
         settle()
-        assertEquals(ActionState.Running, state.fastAction)
-        assertEquals(DayCardKind.Fast, state.openCard)
+        assertEquals(ActionState.Running, state.sheet.fastAction)
+        assertEquals(16, state.sheet.startingHours)
+        assertEquals(DayCardKind.Fast, state.sheet.openCard)
+        repository.gate = CompletableDeferred()
         repository.fastGate?.complete(Unit)
         settle()
         assertEquals(listOf(16), repository.startedFasts)
-        assertEquals(ActionState.Idle, state.fastAction)
-        assertNull(state.openCard)
+        assertEquals(2, repository.todayRefreshes)
+        assertEquals(ActionState.Running, state.sheet.fastAction, "the reload has not answered yet")
+        assertEquals(DayCardKind.Fast, state.sheet.openCard)
+        repository.gate?.complete(Unit)
+        settle()
+        assertEquals(ActionState.Idle, state.sheet.fastAction)
+        assertNull(state.sheet.startingHours)
+        assertNull(state.sheet.openCard)
         assertEquals(listOf(DataScope.Day), bus.emitted)
         assertEquals(2, repository.todayRefreshes)
+    }
+
+    @Test
+    fun `a write that lands during a refresh waits for the round after it`() {
+        showing(day())
+        model.onEvent(TodayEvent.OpenCard(DayCardKind.Fast))
+        repository.gate = CompletableDeferred()
+        model.onEvent(TodayEvent.Reload)
+        settle()
+        assertEquals(2, repository.todayRefreshes)
+        model.onEvent(TodayEvent.StartFast(16))
+        settle()
+        val first = repository.gate
+        repository.gate = CompletableDeferred()
+        first?.complete(Unit)
+        settle()
+        assertEquals(3, repository.todayRefreshes, "one more round for the write")
+        assertEquals(ActionState.Running, state.sheet.fastAction)
+        repository.gate?.complete(Unit)
+        settle()
+        assertEquals(ActionState.Idle, state.sheet.fastAction)
+        assertNull(state.sheet.openCard)
     }
 
     @Test
@@ -340,15 +376,19 @@ class TodayViewModelTest {
         repository.fastResult = Outcome.Err(offline)
         model.onEvent(TodayEvent.StartFast(16))
         settle()
-        assertEquals(ActionState.Failed(offline), state.fastAction)
-        assertEquals(DayCardKind.Fast, state.openCard)
+        assertEquals(ActionState.Failed(offline), state.sheet.fastAction)
+        assertEquals(DayCardKind.Fast, state.sheet.openCard)
         assertEquals(Loadable.Content(day()), state.day)
         assertTrue(bus.emitted.isEmpty())
-        assertEquals(1, repository.todayRefreshes)
+        assertEquals(2, repository.todayRefreshes, "a failed write still reloads, as iOS")
+        assertEquals(listOf(TODAY, TODAY), repository.dayRefreshes)
+        model.onEvent(TodayEvent.OpenCard(DayCardKind.Fast))
+        settle()
+        assertEquals(ActionState.Failed(offline), state.sheet.fastAction, "opening keeps it")
         model.onEvent(TodayEvent.CloseCard)
         settle()
-        assertEquals(ActionState.Idle, state.fastAction)
-        assertNull(state.openCard)
+        assertEquals(ActionState.Idle, state.sheet.fastAction)
+        assertNull(state.sheet.openCard)
     }
 
     @Test
@@ -359,25 +399,25 @@ class TodayViewModelTest {
         repository.fastGate = CompletableDeferred()
         model.onEvent(TodayEvent.StopFast)
         settle()
-        assertEquals(ActionState.Running, state.fastAction)
+        assertEquals(ActionState.Running, state.sheet.fastAction)
         repository.fastGate?.complete(Unit)
         settle()
         assertEquals(1, repository.fastStops)
         assertTrue(repository.startedFasts.isEmpty(), "a running fast offers no start")
-        assertNull(state.openCard)
+        assertNull(state.sheet.openCard)
         val refused = AppError.Server(status = 500, message = null, code = null)
         repository.fastGate = null
         repository.fastResult = Outcome.Err(refused)
         model.onEvent(TodayEvent.OpenCard(DayCardKind.Fast))
         model.onEvent(TodayEvent.StopFast)
         settle()
-        assertEquals(ActionState.Failed(refused), state.fastAction)
-        assertEquals(DayCardKind.Fast, state.openCard)
+        assertEquals(ActionState.Failed(refused), state.sheet.fastAction)
+        assertEquals(DayCardKind.Fast, state.sheet.openCard)
         assertEquals(Loadable.Content(fullDay()), state.day)
     }
 
     @Test
-    fun `a past day offers no fast actions`() {
+    fun `a past day offers the presets, as iOS, but never End`() {
         stored(today)
         watch()
         model.onEvent(TodayEvent.PreviousDay)
@@ -390,8 +430,107 @@ class TodayViewModelTest {
         model.onEvent(TodayEvent.StartFast(16))
         settle()
         assertEquals(0, repository.fastStops)
-        assertTrue(repository.startedFasts.isEmpty())
-        assertEquals(ActionState.Idle, state.fastAction)
+        assertEquals(listOf(16), repository.startedFasts)
+        assertEquals(ActionState.Idle, state.sheet.fastAction)
+        assertNull(state.sheet.openCard)
+        assertEquals(yesterday, repository.dayRefreshes.last(), "the day on screen reloads")
+    }
+
+    @Test
+    fun `a failure that lands after the sheet was dismissed stays until the next close or write`() {
+        val offline = AppError.Network(interrupted = false)
+        showing(day())
+        model.onEvent(TodayEvent.OpenCard(DayCardKind.Fast))
+        repository.fastGate = CompletableDeferred()
+        repository.fastResult = Outcome.Err(offline)
+        model.onEvent(TodayEvent.StartFast(18))
+        settle()
+        model.onEvent(TodayEvent.CloseCard)
+        repository.fastGate?.complete(Unit)
+        settle()
+        assertEquals(ActionState.Failed(offline), state.sheet.fastAction)
+        model.onEvent(TodayEvent.OpenCard(DayCardKind.Sleep))
+        model.onEvent(TodayEvent.CloseCard)
+        model.onEvent(TodayEvent.OpenCheckIn)
+        settle()
+        assertEquals(ActionState.Failed(offline), state.sheet.fastAction, "no other sheet clears it")
+        model.onEvent(TodayEvent.OpenCard(DayCardKind.Fast))
+        settle()
+        assertEquals(ActionState.Failed(offline), state.sheet.fastAction)
+        repository.fastGate = null
+        repository.fastResult = Outcome.Ok(Unit)
+        model.onEvent(TodayEvent.StartFast(18))
+        settle()
+        assertEquals(ActionState.Idle, state.sheet.fastAction)
+        assertNull(state.sheet.openCard)
+    }
+
+    @Test
+    fun `a write that saves while another card is open leaves that card open`() {
+        showing(day())
+        model.onEvent(TodayEvent.OpenCard(DayCardKind.Fast))
+        repository.fastGate = CompletableDeferred()
+        model.onEvent(TodayEvent.StartFast(12))
+        settle()
+        model.onEvent(TodayEvent.CloseCard)
+        model.onEvent(TodayEvent.OpenCard(DayCardKind.Sleep))
+        repository.fastGate?.complete(Unit)
+        settle()
+        assertEquals(ActionState.Idle, state.sheet.fastAction)
+        assertEquals(DayCardKind.Sleep, state.sheet.openCard)
+    }
+
+    @Test
+    fun `a write dropped by sign-out shows nothing and reloads nothing`() {
+        showing(day())
+        model.onEvent(TodayEvent.OpenCard(DayCardKind.Fast))
+        repository.fastResult = Outcome.Err(AppError.SignedOut)
+        model.onEvent(TodayEvent.StartFast(16))
+        settle()
+        assertEquals(ActionState.Idle, state.sheet.fastAction)
+        assertEquals(DayCardKind.Fast, state.sheet.openCard)
+        assertEquals(1, repository.todayRefreshes)
+    }
+
+    @Test
+    fun `a running fast keeps counting while the screen is watched`() {
+        showing(fullDay())
+        assertEquals(785, (state.day as Loadable.Content).value.fast?.elapsedMinutes)
+        clock.now = NOW.plus(Duration.ofMinutes(2))
+        main.dispatcher.scheduler.advanceTimeBy(60_001)
+        settle()
+        assertEquals(787, (state.day as Loadable.Content).value.fast?.elapsedMinutes)
+    }
+
+    @Test
+    fun `the stepped-to day is kept in saved state`() {
+        stored(today)
+        watch()
+        model.onEvent(TodayEvent.PreviousDay)
+        settle()
+        assertEquals(TODAY.minusDays(1).toString(), saved.get<String>(TodayViewModel.SELECTED_DAY))
+    }
+
+    @Test
+    fun `a restored day opens on that day with its sheet`() {
+        saved[TodayViewModel.SELECTED_DAY] = TODAY.minusDays(2).toString()
+        saved[DaySheets.OPEN_CARD] = DayCardKind.Sleep.ordinal
+        showing(fullDay(TODAY.minusDays(2)))
+        assertEquals(TODAY.minusDays(2), state.date)
+        assertEquals(DayCardKind.Sleep, state.sheet.openCard)
+        assertTrue(state.day is Loadable.Content)
+    }
+
+    @Test
+    fun `a restored today follows today across midnight`() {
+        saved[TodayViewModel.SELECTED_DAY] = TODAY.toString()
+        stored(today)
+        watch()
+        assertNull(saved.get<String>(TodayViewModel.SELECTED_DAY))
+        clock.now = NOW.plus(Duration.ofDays(1))
+        model.onEvent(TodayEvent.Reload)
+        settle()
+        assertEquals(TODAY.plusDays(1), state.date)
     }
 
     @Test
@@ -400,10 +539,10 @@ class TodayViewModelTest {
         model.onEvent(TodayEvent.OpenCard(DayCardKind.Streak))
         settle()
         assertEquals(DayCardKind.Streak.ordinal, saved.get<Int>(DaySheets.OPEN_CARD))
-        assertEquals(DayCardKind.Streak, state.openCard)
+        assertEquals(DayCardKind.Streak, state.sheet.openCard)
         model.onEvent(TodayEvent.OpenCheckIn)
         settle()
-        assertNull(state.openCard)
+        assertNull(state.sheet.openCard)
         assertEquals(listOf<Any>(AppDestination.CheckInFlow), navigator.opened)
     }
 
@@ -411,7 +550,7 @@ class TodayViewModelTest {
     fun `a card saved before a restart opens again`() {
         saved[DaySheets.OPEN_CARD] = DayCardKind.Sleep.ordinal
         showing(day())
-        assertEquals(DayCardKind.Sleep, state.openCard)
+        assertEquals(DayCardKind.Sleep, state.sheet.openCard)
     }
 
     private companion object {

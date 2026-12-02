@@ -11,7 +11,7 @@ sealed interface TodayEvent {
 
     data object PreviousDay : TodayEvent
 
-    /** Does nothing on today: the future has no day. */
+    /** Steps one day on, past today too, as iOS. */
     data object NextDay : TodayEvent
 
     data object GoToToday : TodayEvent
@@ -27,9 +27,11 @@ sealed interface TodayEvent {
     /** Closes the open sheet. */
     data object CloseCard : TodayEvent
 
-    /** Starts a fast of [hours] from the fast sheet. Ignored on a past day, during a fast, or while one is saving. */
+    /**
+     * Starts a fast of [hours] from the fast sheet, on any day as iOS. Ignored during today's fast or while one saves.
+     */
     data class StartFast(val hours: Int) : TodayEvent
 
-    /** Ends the running fast. Ignored on a past day, with no running fast, or while one is saving. */
+    /** Ends the running fast. Ignored off today, with no running fast, or while one is saving. */
     data object StopFast : TodayEvent
 }

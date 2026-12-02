@@ -3,6 +3,7 @@ package com.fernandocorreia.khepri.feature.today.ui.myday
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -16,17 +17,17 @@ import com.fernandocorreia.khepri.core.designsystem.component.Eyebrow
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 import com.fernandocorreia.khepri.core.ui.R
 import com.fernandocorreia.khepri.feature.today.domain.model.Day
-import com.fernandocorreia.khepri.feature.today.domain.model.DaySleep
 import com.fernandocorreia.khepri.feature.today.domain.model.Ring as DayRing
+import java.time.ZoneId
 
 /** The sheets with nothing to do: iOS `DayCardDetail` for food, water, activity, sleep, workouts and nutrients. */
 @Composable
-internal fun ReadOnlyDetail(kind: DayCardKind, day: Day) {
+internal fun ReadOnlyDetail(kind: DayCardKind, day: Day, zone: ZoneId) {
     when (kind) {
         DayCardKind.Food -> FoodDetail(day)
         DayCardKind.Water -> WaterDetail(day)
         DayCardKind.Activity -> ActivityDetail(day)
-        DayCardKind.Sleep -> SleepDetail(day)
+        DayCardKind.Sleep -> SleepDetail(day, zone)
         DayCardKind.Workouts -> WorkoutsDetail(day)
         DayCardKind.Nutrients -> NutrientsDetail(day)
         DayCardKind.Fast,
@@ -78,7 +79,7 @@ private fun WaterDetail(day: Day) {
             withUnit(oneDecimal(day.water.totalMl / ML_PER_LITRE), stringResource(R.string.l)),
             MaterialTheme.typography.displaySmall,
         )
-        Quiet(stringResource(R.string.of_x_ml, day.water.targetMl))
+        Quiet(stringResource(R.string.of_amount_ml, wholeNumber(day.water.targetMl.toDouble())))
     }
 }
 
@@ -106,35 +107,6 @@ private fun RingRow(label: String, ring: DayRing, unit: String, color: Color) {
         "${ring.percent}%",
         trailingColor = color,
     )
-}
-
-/** Phase 2 shows the night's summary; the hypnogram and stages need a live call and come later. */
-@Composable
-private fun SleepDetail(day: Day) {
-    val sleep = day.sleep
-    if (sleep == null) {
-        Quiet(stringResource(R.string.no_sleep_recorded_for_last_night))
-    } else {
-        SleepSummary(sleep)
-    }
-}
-
-@Composable
-private fun SleepSummary(sleep: DaySleep) {
-    DetailColumn {
-        ShrinkingText(durationText(sleep.totalMinutes), MaterialTheme.typography.displaySmall)
-        val start = sleep.start
-        val end = sleep.end
-        if (start != null && end != null) {
-            Quiet(stringResource(R.string.x_x, timeOfDay(start), timeOfDay(end)))
-        }
-        sleep.quality?.let { quality ->
-            Row(Modifier.semantics(mergeDescendants = true) {}, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(stringResource(R.string.sleep_quality), color = KhepriTheme.colors.mutedForeground)
-                Text(outOfFive(quality))
-            }
-        }
-    }
 }
 
 @Composable

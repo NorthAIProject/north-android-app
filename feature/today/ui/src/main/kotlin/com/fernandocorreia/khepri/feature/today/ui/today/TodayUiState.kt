@@ -4,7 +4,7 @@ import com.fernandocorreia.khepri.core.ui.ActionState
 import com.fernandocorreia.khepri.core.ui.Loadable
 import com.fernandocorreia.khepri.feature.today.domain.model.Day
 import com.fernandocorreia.khepri.feature.today.domain.model.Today
-import com.fernandocorreia.khepri.feature.today.ui.myday.DayCardKind
+import com.fernandocorreia.khepri.feature.today.ui.myday.DaySheet
 import java.time.Instant
 import java.time.LocalDate
 
@@ -21,10 +21,12 @@ data class TodayUiState(
     val calendarDay: LocalDate = date,
     val isToday: Boolean = true,
     val stale: Staleness? = null,
-    /** The My Day card whose sheet is open; it survives a configuration change and process death. */
-    val openCard: DayCardKind? = null,
-    /** Starting or ending a fast: [ActionState.Failed] shows inside the fast sheet, and the day stays on screen. */
-    val fastAction: ActionState = ActionState.Idle,
+    /**
+     * The open My Day sheet (it survives a configuration change and process death) and the fast write: Running until
+     * the day has reloaded after it, [ActionState.Failed] shown inside the fast sheet until it closes or another write
+     * starts. The day stays on screen either way.
+     */
+    val sheet: DaySheet = DaySheet(),
 )
 
 /**

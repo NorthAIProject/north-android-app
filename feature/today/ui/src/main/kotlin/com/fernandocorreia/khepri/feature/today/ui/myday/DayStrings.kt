@@ -50,11 +50,11 @@ internal fun oneDecimal(value: Double): String =
         }
         .format(value)
 
-/** Hours and minutes of [at] as the device shows them, 24 h or 12 h. */
+/** Hours and minutes of [at] in [zone] as the device shows them, 24 h or 12 h. */
 @Composable
-internal fun timeOfDay(at: Instant): String {
+internal fun timeOfDay(at: Instant, zone: ZoneId): String {
     val use24Hour = DateFormat.is24HourFormat(LocalContext.current)
-    return clockTime(dayLocale(), use24Hour).format(at.atZone(ZoneId.systemDefault()))
+    return clockTime(dayLocale(), use24Hour).format(at.atZone(zone))
 }
 
 /** A big number with a smaller, quiet unit after it: "45 min", "1/2". */

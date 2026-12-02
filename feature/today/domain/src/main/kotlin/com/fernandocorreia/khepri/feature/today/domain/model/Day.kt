@@ -4,8 +4,8 @@ import java.time.Instant
 import java.time.LocalDate
 
 /**
- * One day from `GET /day`: what iOS `DayViews` cards read in Phase 2. Blood pressure, sleep stages and blocks are left
- * out: they are never cached, and the sheets that show them read a live response.
+ * One day from `GET /day`: what iOS `DayViews` cards read in Phase 2. Blood pressure is left out. Sleep stages and
+ * blocks are never written to disk, so a day read back from storage has them empty until a refresh lands.
  */
 data class Day(
     val date: LocalDate,
@@ -25,7 +25,11 @@ data class Day(
     val fast: DayFast?,
     val timeline: List<TimelineEntry>,
     val checkIn: CheckInTile?,
+    val milestones: List<DayMilestone> = emptyList(),
 )
+
+/** A tracked "every N months" item, such as the dentist; [fraction] is how far into its interval it is. */
+data class DayMilestone(val id: String, val name: String, val monthsSince: Int, val fraction: Double, val due: Boolean)
 
 data class Vitals(val energyPercent: Int?, val daylightMinutes: Int?, val screenMinutes: Int?)
 
@@ -69,7 +73,14 @@ data class DaySleep(
     val start: Instant?,
     val end: Instant?,
     val quality: Int?,
+    /** Minutes per stage key (`deep`, `rem`, `core`, `awake`); empty for a manual log. */
+    val stages: Map<String, Int> = emptyMap(),
+    /** The night's stages in order; empty for a manual log. */
+    val blocks: List<SleepBlock> = emptyList(),
 )
+
+/** One stretch of the night in one stage. [stage] is open: a stage this build does not know draws as awake. */
+data class SleepBlock(val stage: String, val start: Instant, val end: Instant)
 
 data class DayFast(
     val startedAt: Instant,

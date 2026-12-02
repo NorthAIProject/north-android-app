@@ -15,8 +15,9 @@ import kotlinx.coroutines.flow.update
 
 /**
  * What Today keeps in memory for the signed-in account: the last refresh failure per cache key, cleared by the next
- * success, and days other than today and yesterday, which are never written to disk. A write lands only while
- * [isCurrent] holds for the account that asked, under the lock [clear] takes, so nothing survives a sign-out.
+ * success, and every fetched day as it came, sleep stages and blocks included (the disk copy has none). A write lands
+ * only while [isCurrent] holds for the account that asked, under the lock [clear] takes, so nothing survives a
+ * sign-out.
  */
 internal class TodayMemory(private val isCurrent: (account: String) -> Boolean, private val clock: Clock) {
     /** Never held across a call. */

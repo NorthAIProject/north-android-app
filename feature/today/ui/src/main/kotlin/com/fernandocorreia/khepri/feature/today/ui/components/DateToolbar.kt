@@ -27,7 +27,7 @@ import java.time.format.DateTimeFormatter
 
 /**
  * iOS `TodayScreen`'s title and toolbar: "Today", or the stepped-to day ("Wed 25 Nov"), with previous and next, and
- * Today while on another day. Next is off on today: there is no tomorrow to show.
+ * Today while on another day. Next always steps on, into future days too, as iOS.
  */
 @Composable
 fun DateToolbar(
@@ -58,7 +58,7 @@ fun DateToolbar(
                 Text(stringResource(R.string.today), color = KhepriTheme.colors.signal)
             }
         }
-        IconButton(onClick = onNext, enabled = !isToday, modifier = Modifier.testTag("day-next")) {
+        IconButton(onClick = onNext, modifier = Modifier.testTag("day-next")) {
             Icon(painterResource(TodayR.drawable.ic_chevron_right), stringResource(R.string.next_day))
         }
     }

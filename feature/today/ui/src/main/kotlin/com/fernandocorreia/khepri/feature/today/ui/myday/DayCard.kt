@@ -4,10 +4,12 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.TextAutoSize
@@ -39,8 +41,9 @@ import com.fernandocorreia.khepri.core.ui.R
 import com.fernandocorreia.khepri.feature.today.domain.model.Day
 
 /**
- * iOS `DayCardView`'s frame: the kind's icon and title in its colour, a quiet [meta] on the right, then [content]. The
- * whole card is one button and one accessibility element.
+ * iOS `DayCardView`'s frame: the kind's icon and title in its colour, a quiet [meta] on the right, then [content]. A
+ * meta that does not fit beside the title moves to its own line under it, full size, instead of shrinking. The whole
+ * card is one button and one accessibility element.
  */
 @Composable
 internal fun DayCard(
@@ -59,43 +62,49 @@ internal fun DayCard(
                 .testTag("day-card-${kind.tag}"),
         contentPadding = KhepriTheme.spacing.md,
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(
-                painterResource(kind.icon),
-                contentDescription = null,
-                tint = kind.color,
-                modifier = Modifier.size(16.dp),
-            )
-            Spacer(Modifier.width(6.dp))
-            Text(
-                stringResource(kind.title),
-                style = MaterialTheme.typography.titleSmall,
-                color = kind.color,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            // The title wins the line; the meta shrinks into what is left.
-            Spacer(Modifier.width(4.dp))
-            ShrinkingText(
-                meta,
-                MaterialTheme.typography.labelMedium,
-                color = KhepriTheme.colors.mutedForeground,
-                fontWeight = null,
-                textAlign = TextAlign.End,
-                modifier = Modifier.weight(1f),
-            )
+        FlowRow(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    painterResource(kind.icon),
+                    contentDescription = null,
+                    tint = kind.color,
+                    modifier = Modifier.size(16.dp),
+                )
+                Spacer(Modifier.width(6.dp))
+                Text(
+                    stringResource(kind.title),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = kind.color,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            if (meta.isNotEmpty()) {
+                Text(
+                    meta,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = KhepriTheme.colors.mutedForeground,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(start = 4.dp),
+                )
+            }
         }
         Spacer(Modifier.size(10.dp))
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp), content = content)
     }
 }
 
-/** The quiet text at the top right of a card, as iOS `DayCardView.meta`. */
+/** The quiet text at the top right of a card, as iOS `DayCardView.meta`: kcal round half up and group like iOS. */
 @Composable
 internal fun cardMeta(kind: DayCardKind, day: Day): String =
     when (kind) {
-        // iOS interpolates the number into "%d kcal" with the language's grouping ("1,750 kcal"); %d here would not.
-        DayCardKind.Food -> "${wholeNumber(day.food.calories)} ${stringResource(R.string.kcal)}"
+        DayCardKind.Food -> "${wholeNumber(Math.round(day.food.calories).toDouble())} ${stringResource(R.string.kcal)}"
         DayCardKind.Workouts -> day.workouts.count.toString()
         DayCardKind.Sleep -> day.sleep?.quality?.let { outOfFive(it) }.orEmpty()
         DayCardKind.Fast -> day.fast?.let { phaseName(it.phase) }?.let { stringResource(it) }.orEmpty()
@@ -106,7 +115,7 @@ internal fun cardMeta(kind: DayCardKind, day: Day): String =
     }
 
 /**
- * One line that shrinks to fit instead of clipping, down to [MIN_SHRINK]'s share of [style]'s size. The colour comes
+ * One line that shrinks to fit instead of clipping, down to [minShrink]'s share of [style]'s size. The colour comes
  * from [color] or, unset, the surrounding content colour, so it reads in dark mode.
  */
 @Composable
@@ -117,6 +126,7 @@ internal fun ShrinkingText(
     color: Color = Color.Unspecified,
     fontWeight: FontWeight? = FontWeight.SemiBold,
     textAlign: TextAlign? = null,
+    minShrink: Float = MIN_SHRINK,
 ) {
     val size = style.fontSize.takeIf(TextUnit::isSpecified) ?: DEFAULT_SIZE
     Text(
@@ -129,7 +139,7 @@ internal fun ShrinkingText(
         softWrap = false,
         overflow = TextOverflow.Ellipsis,
         textAlign = textAlign ?: TextAlign.Unspecified,
-        autoSize = TextAutoSize.StepBased(minFontSize = size * MIN_SHRINK, maxFontSize = size, stepSize = 1.sp),
+        autoSize = TextAutoSize.StepBased(minFontSize = size * minShrink, maxFontSize = size, stepSize = 1.sp),
     )
 }
 

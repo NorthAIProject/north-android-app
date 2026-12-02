@@ -13,6 +13,7 @@ import com.fernandocorreia.khepri.feature.today.domain.model.Caffeine
 import com.fernandocorreia.khepri.feature.today.domain.model.CheckInMoment
 import com.fernandocorreia.khepri.feature.today.domain.model.CheckInTile
 import com.fernandocorreia.khepri.feature.today.domain.model.DayFast
+import com.fernandocorreia.khepri.feature.today.domain.model.DayMilestone
 import com.fernandocorreia.khepri.feature.today.domain.model.DaySleep
 import com.fernandocorreia.khepri.feature.today.domain.model.FastPhase
 import com.fernandocorreia.khepri.feature.today.domain.model.Food
@@ -20,6 +21,7 @@ import com.fernandocorreia.khepri.feature.today.domain.model.Hydration
 import com.fernandocorreia.khepri.feature.today.domain.model.MacroGoal
 import com.fernandocorreia.khepri.feature.today.domain.model.NextStep
 import com.fernandocorreia.khepri.feature.today.domain.model.Ring
+import com.fernandocorreia.khepri.feature.today.domain.model.SleepBlock
 import com.fernandocorreia.khepri.feature.today.domain.model.SleepSummary
 import com.fernandocorreia.khepri.feature.today.domain.model.TimelineEntry
 import com.fernandocorreia.khepri.feature.today.domain.model.Today
@@ -62,7 +64,12 @@ class DayMappersTest {
         assertEquals("vitamin_a", day.nutrients.missing.first())
         assertEquals(3, day.nutrients.total)
         val sleepStart = Instant.parse("2026-09-25T23:00:00Z")
-        assertEquals(DaySleep(433, "apple_health", sleepStart, Instant.parse("2026-09-26T07:13:00Z"), 4), day.sleep)
+        val stages = mapOf("awake" to 38, "core" to 260, "deep" to 64, "rem" to 109)
+        val block = SleepBlock("core", sleepStart, Instant.parse("2026-09-26T01:00:00Z"))
+        val sleepEnd = Instant.parse("2026-09-26T07:13:00Z")
+        assertEquals(DaySleep(433, "apple_health", sleepStart, sleepEnd, 4, stages, listOf(block)), day.sleep)
+        val dentist = DayMilestone("77777777-7777-7777-7777-777777777777", "Dentist", 4, 0.67, due = false)
+        assertEquals(listOf(dentist), day.milestones)
         val fastStart = Instant.parse("2026-09-26T02:00:00Z")
         assertEquals(DayFast(fastStart, 16, 766, FastPhase.FatBurning, 0.8, null), day.fast)
         val at = Instant.parse("2026-09-26T15:30:00Z")
@@ -79,11 +86,16 @@ class DayMappersTest {
                     root
                         .edit("body") { it.with("bmiCategory", JsonPrimitive("athletic")) }
                         .edit("fast") { it.with("phase", JsonPrimitive("autophagy")) }
+                        .edit("sleep") { sleep ->
+                            val block = sleep.getValue("blocks").jsonArray.first().jsonObject
+                            sleep.with("blocks", JsonArray(listOf(block.with("stage", JsonPrimitive("light")))))
+                        }
                         .with("timeline", JsonArray(listOf(entry.with("kind", JsonPrimitive("meditation")))))
                 }
                 .toDay()
         assertEquals(BmiCategory.Unknown, day.body.bmiCategory)
         assertEquals(FastPhase.Unknown, day.fast?.phase)
+        assertEquals("unknown", day.sleep?.blocks?.single()?.stage)
         assertEquals("meditation", day.timeline.single().kind)
     }
 
@@ -93,7 +105,8 @@ class DayMappersTest {
         assertNull(stored.body.bloodPressure)
         assertEquals(emptyMap<String, Int>(), stored.sleep?.stages)
         assertEquals(0, stored.sleep?.blocks?.size)
-        assertEquals(Goldens.day().toDay(), stored.toDay())
+        val live = Goldens.day().toDay()
+        assertEquals(live.copy(sleep = live.sleep?.copy(stages = emptyMap(), blocks = emptyList())), stored.toDay())
     }
 
     @Test

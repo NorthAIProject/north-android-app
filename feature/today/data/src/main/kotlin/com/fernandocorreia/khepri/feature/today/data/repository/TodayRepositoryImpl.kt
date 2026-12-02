@@ -68,13 +68,13 @@ constructor(
         observeStored(CacheKeys.TODAY, TodayResponseDto.serializer(), { it.toToday() })
 
     /**
-     * Today and yesterday are written to disk and other days to memory, but a flow started before midnight outlives
-     * that split, so both are read and the newer wins. `isToday` is worked out on read: a stored day stops being today
-     * at midnight.
+     * Today and yesterday are written to disk, without sleep stages and blocks; every fetched day, with them, is held
+     * in memory. Both are read and the newer wins, memory on a tie, so the sleep card draws its hypnogram until
+     * sign-out or process death. `isToday` is worked out on read: a stored day stops being today at midnight.
      */
     override fun observeDay(date: LocalDate): Flow<Cached<Day>?> =
         observeStored(CacheKeys.day(date), DayResponseDto.serializer(), { it.toDay() }) { disk ->
-            combine(disk, memory.day(date)) { stored, held -> listOfNotNull(stored, held).maxByOrNull { it.fetchedAt } }
+            combine(disk, memory.day(date)) { stored, held -> listOfNotNull(held, stored).maxByOrNull { it.fetchedAt } }
                 .map { it?.let { day -> StoredValue(day.value.copy(isToday = date == today()), day.fetchedAt) } }
         }
 
@@ -92,12 +92,17 @@ constructor(
         val fetch = suspend { apiCall(map = { it to it.toDay() }) { dayApi.getDay(date.takeIf { it != today() }) } }
         return refresh(key, fetch) { account, (response, day) ->
             val kept = CacheKeys.keptDays(clock)
-            if (date in kept) {
-                val prune = Prune(CacheKeys.DAY_PREFIX, kept.map(CacheKeys::day).toSet())
-                cache.putIf({ current(account) }, account, key, response.forCache(), DayResponseDto.serializer(), prune)
-            } else {
-                memory.rememberDay(account, date, day)
-            }
+            val stored =
+                date !in kept ||
+                    cache.putIf(
+                        { current(account) },
+                        account,
+                        key,
+                        response.forCache(),
+                        DayResponseDto.serializer(),
+                        Prune(CacheKeys.DAY_PREFIX, kept.map(CacheKeys::day).toSet()),
+                    )
+            stored && memory.rememberDay(account, date, day)
         }
     }
 
