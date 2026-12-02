@@ -56,6 +56,12 @@
   "placeholder_body": {
     "en": "This screen arrives in a later phase."
   },
+  "range_x_to_y": {
+    "en": "Range %1$s to %2$s",
+    "es": "Intervalo de %1$s a %2$s",
+    "pt-PT": "Intervalo de %1$s a %2$s",
+    "pt-BR": "Intervalo de %1$s a %2$s"
+  },
   "showing_x": {
     "en": "Showing %1$s",
     "es": "Mostrando %1$s",

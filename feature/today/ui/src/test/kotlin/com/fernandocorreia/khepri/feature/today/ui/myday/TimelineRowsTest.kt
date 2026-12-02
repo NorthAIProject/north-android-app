@@ -1,10 +1,12 @@
 package com.fernandocorreia.khepri.feature.today.ui.myday
 
+import com.fernandocorreia.khepri.feature.today.domain.model.Day
 import com.fernandocorreia.khepri.feature.today.domain.model.DayFast
 import com.fernandocorreia.khepri.feature.today.domain.model.DayMarker
 import com.fernandocorreia.khepri.feature.today.domain.model.DaySleep
 import com.fernandocorreia.khepri.feature.today.domain.model.FastPhase
 import com.fernandocorreia.khepri.feature.today.domain.model.TimelineEntry
+import com.fernandocorreia.khepri.feature.today.domain.model.TrendKey
 import com.fernandocorreia.khepri.feature.today.domain.model.TrendSample
 import com.fernandocorreia.khepri.feature.today.ui.day
 import java.time.Duration
@@ -13,6 +15,7 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZoneOffset
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
@@ -69,7 +72,32 @@ class TimelineRowsTest {
     }
 
     @Test
-    fun `a day with two readings keeps its latest on the chart, by the local day`() {
+    fun `a rule dims once today's now reaches it, and keeps what the server said on any day`() {
+        fun passed(day: Day, at: Instant) =
+            timelineRows(day, at).map { it.kind }.filterIsInstance<TimelineRowKind.Marker>().single().passed
+        assertFalse(passed(response(), now))
+        assertTrue(passed(response(), hour(5)))
+        assertFalse(passed(response(isToday = false), hour(6)))
+        val told = response(isToday = false).let { it.copy(markers = it.markers.map { m -> m.copy(passed = true) }) }
+        assertTrue(passed(told, now))
+    }
+
+    @Test
+    fun `an entry links only where this build leads somewhere off the Today tab`() {
+        val hrefs =
+            listOf("/app/nutrition/log", "/app", "/app/today", "", null, "/app/unknown-place", "https://example.com")
+        val day =
+            response()
+                .copy(
+                    timeline = hrefs.map { TimelineEntry("food", hour(-1), "Lunch", "utensils", null, it) },
+                    markers = emptyList(),
+                )
+        val links = timelineRows(day, now).mapNotNull { it.kind as? TimelineRowKind.Entry }.map { it.link }
+        assertEquals(listOf("/app/nutrition/log", null, null, null, null, null, null), links)
+    }
+
+    @Test
+    fun `readings keep every reading at its instant, and a daily series keeps its latest a day`() {
         val lisbon = ZoneId.of("Europe/Lisbon")
         val samples =
             listOf(
@@ -77,9 +105,13 @@ class TimelineRowsTest {
                 TrendSample(Instant.parse("2026-11-25T07:00:00Z"), 72.9),
                 TrendSample(Instant.parse("2026-11-26T07:00:00Z"), 72.1),
             )
-        val points = chartPoints(samples, lisbon)
-        assertEquals(listOf(LocalDate.of(2026, 11, 25), LocalDate.of(2026, 11, 26)), points.map { it.at })
-        assertEquals(listOf(72.6, 72.1), points.map { it.value })
-        assertEquals(listOf(72.9, 72.1), chartPoints(samples, ZoneOffset.ofHours(4)).map { it.value })
+        val weight = chartPoints(TrendKey.Weight, samples, lisbon)
+        assertEquals(samples.map { it.at }.sorted(), weight.map { it.at })
+        assertEquals(listOf(72.9, 72.6, 72.1), weight.map { it.value })
+        assertEquals(listOf(72.6, 72.1), chartPoints(TrendKey.Sleep, samples, lisbon).map { it.value })
+        assertEquals(
+            listOf(72.9, 72.1),
+            chartPoints(TrendKey.Caffeine, samples, ZoneOffset.ofHours(4)).map { it.value },
+        )
     }
 }

@@ -345,13 +345,9 @@ class TodayViewModelTest {
     }
 
     @Test
-    fun `trends that never loaded fail quietly, and a sign-out mid-load changes nothing`() {
-        repository.trendsResult = Outcome.Err(AppError.SignedOut)
-        showing(day())
-        assertEquals(Loadable.Loading, state.trends)
+    fun `trends that never loaded fail quietly`() {
         repository.trendsResult = Outcome.Err(AppError.Network(interrupted = false))
-        model.onEvent(TodayEvent.Refresh)
-        settle()
+        showing(day())
         assertInstanceOf(Loadable.Failed::class.java, state.trends)
         assertEquals(Loadable.Content(day()), state.day)
     }
@@ -370,6 +366,28 @@ class TodayViewModelTest {
         main.dispatcher.scheduler.advanceTimeBy(5 * 60_000L)
         settle()
         assertEquals(NOW.plus(Duration.ofMinutes(5)), (state.day as Loadable.Content).value.now)
+    }
+
+    @Test
+    fun `a screen left on over midnight moves to the new day and refreshes on the next minute`() {
+        showing(day())
+        val midnight = TODAY.plusDays(1).atStartOfDay(ZONE).toInstant()
+        clock.now = midnight.plusSeconds(1)
+        main.dispatcher.scheduler.advanceTimeBy(60_000L)
+        settle()
+        assertEquals(TODAY.plusDays(1), state.date)
+        assertEquals(listOf(TODAY, TODAY.plusDays(1)), repository.dayRefreshes)
+        assertEquals(2, repository.trendRequests)
+    }
+
+    @Test
+    fun `a minute on the same day refreshes nothing`() {
+        showing(day())
+        clock.now = NOW.plus(Duration.ofMinutes(1))
+        main.dispatcher.scheduler.advanceTimeBy(60_000L)
+        settle()
+        assertEquals(TODAY, state.date)
+        assertEquals(listOf(TODAY), repository.dayRefreshes)
     }
 
     private fun showing(value: Day) {

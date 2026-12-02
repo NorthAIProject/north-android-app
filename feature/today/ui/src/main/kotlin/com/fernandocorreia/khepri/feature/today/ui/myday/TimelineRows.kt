@@ -1,5 +1,8 @@
 package com.fernandocorreia.khepri.feature.today.ui.myday
 
+import com.fernandocorreia.khepri.core.navigation.AppDestination
+import com.fernandocorreia.khepri.core.navigation.AppTab
+import com.fernandocorreia.khepri.core.navigation.DeepLinkParser
 import com.fernandocorreia.khepri.feature.today.domain.model.Day
 import com.fernandocorreia.khepri.feature.today.domain.model.DayMarker
 import com.fernandocorreia.khepri.feature.today.domain.model.TimelineEntry
@@ -19,9 +22,14 @@ internal enum class BandKind {
 internal data class TimelineRow(val id: String, val at: Instant, val kind: TimelineRowKind, val bands: List<Band>)
 
 internal sealed interface TimelineRowKind {
-    data class Entry(val entry: TimelineEntry) : TimelineRowKind
+    /**
+     * [link] is the entry's href when this build maps it somewhere other than the Today tab this timeline is on (the
+     * server sends `/app` for caffeine, supplements and fasts).
+     */
+    data class Entry(val entry: TimelineEntry, val link: String?) : TimelineRowKind
 
-    data class Marker(val marker: DayMarker) : TimelineRowKind
+    /** [passed] as the server sent it, or, on today, once now has reached it. */
+    data class Marker(val marker: DayMarker, val passed: Boolean) : TimelineRowKind
 
     data object Now : TimelineRowKind
 
@@ -44,13 +52,16 @@ internal fun bands(day: Day, now: Instant): List<Band> = buildList {
 
 /**
  * iOS `DayMath.timeline`: entries, markers, the now line (today only) and the bands' edges in one list, latest first.
- * Rows at the same moment keep that order. The ids are iOS's (`e0`, `m0`, `now`, `b0s`, `b0e`).
+ * Rows at the same moment keep that order. The ids are iOS's (`e0`, `m0`, `now`, `b0s`, `b0e`). Pass the now the now
+ * line is drawn at, so a rule dims as that line passes it.
  */
 internal fun timelineRows(day: Day, now: Instant): List<TimelineRow> {
     val spans = bands(day, now)
     val rows = buildList {
-        day.timeline.forEachIndexed { i, e -> add(Triple("e$i", e.at, TimelineRowKind.Entry(e))) }
-        day.markers.forEachIndexed { i, m -> add(Triple("m$i", m.at, TimelineRowKind.Marker(m))) }
+        day.timeline.forEachIndexed { i, e -> add(Triple("e$i", e.at, TimelineRowKind.Entry(e, link(e)))) }
+        day.markers.forEachIndexed { i, m ->
+            add(Triple("m$i", m.at, TimelineRowKind.Marker(m, m.passed || (day.isToday && !m.at.isAfter(now)))))
+        }
         if (day.isToday) add(Triple("now", now, TimelineRowKind.Now))
         spans.forEachIndexed { i, band ->
             add(Triple("b${i}s", band.start, TimelineRowKind.BandEdge(band, starts = true)))
@@ -61,3 +72,8 @@ internal fun timelineRows(day: Day, now: Instant): List<TimelineRow> {
         .map { (id, at, kind) -> TimelineRow(id, at, kind, spans.filter { it.covers(at) }) }
         .sortedByDescending { it.at }
 }
+
+private fun link(entry: TimelineEntry): String? =
+    entry.href?.takeIf { href ->
+        DeepLinkParser.parse(href).let { it != null && it != AppDestination.Tab(AppTab.Today) }
+    }

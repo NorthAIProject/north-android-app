@@ -7,6 +7,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
@@ -46,12 +47,20 @@ class DayTimelineTest {
     private val clickable = SemanticsMatcher.keyIsDefined(SemanticsActions.OnClick)
 
     @Test
-    fun `a row with a link opens it, and a row without one is not a button`() {
+    fun `a row with a link opens it, and a row without one or with the app root is not a button`() {
         show(Loadable.Loading)
         compose.onNodeWithTag("timeline-row-e3").performScrollTo().assert(clickable).performClick()
         assertEquals(listOf<TodayEvent>(TodayEvent.OpenLink("/app/nutrition/log")), events)
+        compose.onNodeWithTag("timeline-row-e4").performScrollTo().assert(!clickable)
         compose.onNodeWithTag("timeline-row-e2").assert(!clickable)
         compose.onNodeWithTag("timeline-row-m0").assert(!clickable)
+    }
+
+    @Test
+    fun `a trend's chart reads its range in the app's language`() {
+        show(Loadable.Content(previewTrends()))
+        compose.onNodeWithTag("trend-weight").performScrollTo().assert(hasContentDescription("Range 71.4 to 72.9 kg"))
+        compose.onNodeWithTag("trend-systolic").assert(hasContentDescription("Range 118 to 124 mmHg"))
     }
 
     @Test

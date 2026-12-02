@@ -28,16 +28,21 @@ import com.patrykandpatrick.vico.compose.common.Fill
 import com.patrykandpatrick.vico.compose.common.component.ShapeComponent
 import com.patrykandpatrick.vico.compose.common.data.ExtraStore
 import java.text.NumberFormat
+import java.time.Duration
+import java.time.Instant
 import java.util.Locale
 
 /**
- * A line through [points] by day, oldest on the left, filling the space it is given: no axes, no gestures, and a y
- * range from the lowest value to the highest rather than from zero, as iOS's trend charts draw. One point draws a dot;
- * none draws nothing. Accessibility services read the range with [unit] ("118–122 mmHg").
+ * A line through [points] at their own moments, oldest on the left and spaced by time, filling the space it is given:
+ * no axes, no gestures, a monotone curve (iOS `.monotone`), and a y range from the lowest value to the highest rather
+ * than from zero, as iOS's trend charts draw. One point draws a dot; none draws nothing. Accessibility services read
+ * the range through [rangeLabel], given the lowest value and the highest with [unit] ("Range 118 to 122 mmHg"); a
+ * single value reads alone ("72.4 kg").
  */
 @Composable
 public fun TrendLineChart(
     points: List<TrendPoint>,
+    rangeLabel: (low: String, high: String) -> String,
     modifier: Modifier = Modifier,
     unit: String? = null,
     color: Color = KhepriTheme.colors.signal,
@@ -47,12 +52,13 @@ public fun TrendLineChart(
         Box(modifier)
         return
     }
-    val description = rangeDescription(sorted, unit, LocalConfiguration.current.locales[0])
+    val description = rangeDescription(sorted, unit, LocalConfiguration.current.locales[0], rangeLabel)
     val model =
         remember(sorted) {
+            val first = sorted.first().at
             CartesianChartModel(
                 LineCartesianLayerModel.build {
-                    series(x = sorted.map { it.at.toEpochDay() }, y = sorted.map { it.value })
+                    series(x = sorted.map { hoursBetween(first, it.at) }, y = sorted.map { it.value })
                 }
             )
         }
@@ -70,7 +76,7 @@ public fun TrendLineChart(
                         null
                     }
                 },
-            interpolator = remember { LineCartesianLayer.Interpolator.cubic() },
+            interpolator = MonotoneInterpolator,
         )
     val layer =
         rememberLineCartesianLayer(
@@ -81,30 +87,46 @@ public fun TrendLineChart(
         rememberCartesianChart(
             layer,
             layerPadding = { CartesianLayerPadding(unscalableStart = EDGE, unscalableEnd = EDGE) },
+            getXStep = { _, _, _ -> HOURS_PER_DAY },
         )
     CartesianChartHost(
         chart = chart,
         model = model,
         modifier = modifier.clearAndSetSemantics { contentDescription = description },
         scrollState = rememberVicoScrollState(scrollEnabled = false),
-        zoomState = rememberVicoZoomState(zoomEnabled = false, initialZoom = Zoom.Content),
+        zoomState =
+            rememberVicoZoomState(
+                zoomEnabled = false,
+                initialZoom = Zoom.Content,
+                minZoom = Zoom.Content,
+                maxZoom = Zoom.Content,
+            ),
     )
 }
 
-/** "118–122 mmHg", or "72.4 kg" when every value is the same. */
-internal fun rangeDescription(points: List<TrendPoint>, unit: String?, locale: Locale): String {
+/** [rangeLabel] of the lowest value and the highest with [unit], or the one value with [unit] when they match. */
+internal fun rangeDescription(
+    points: List<TrendPoint>,
+    unit: String?,
+    locale: Locale,
+    rangeLabel: (low: String, high: String) -> String,
+): String {
     val format = NumberFormat.getNumberInstance(locale).apply { maximumFractionDigits = 1 }
     val low = format.format(points.minOf { it.value })
     val high = format.format(points.maxOf { it.value })
-    val range = if (low == high) low else "$low–$high"
-    return listOfNotNull(range, unit?.takeIf { it.isNotBlank() }).joinToString(" ")
+    val suffix = unit?.takeIf { it.isNotBlank() }?.let { " $it" }.orEmpty()
+    return if (low == high) "$low$suffix" else rangeLabel(low, "$high$suffix")
 }
 
+private fun hoursBetween(from: Instant, to: Instant): Double =
+    Duration.between(from, to).toMillis().toDouble() / Duration.ofHours(1).toMillis()
+
+private const val HOURS_PER_DAY = 24.0
 private val EDGE = 3.dp
 
 /**
  * The values' own span with a little room above and below, so the stroke is never cut; a flat line sits mid-height and
- * a single day sits mid-width.
+ * a single point sits mid-width.
  */
 private object SpanRange : CartesianLayerRangeProvider {
     override fun getMinX(minX: Double, maxX: Double, extraStore: ExtraStore): Double =

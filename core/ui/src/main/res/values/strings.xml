@@ -1236,6 +1236,7 @@
     <string name="queued_to_read_again">Queued to Read Again</string>
     <string name="quiet_hours">Quiet hours</string>
     <string name="range">Range</string>
+    <string name="range_x_to_y" formatted="false">Range %1$s to %2$s</string>
     <string name="rate_khepri_on_the_app_store">Rate Khepri on the App Store</string>
     <string name="re_read_everything">Re-read Everything</string>
     <string name="react">React</string>

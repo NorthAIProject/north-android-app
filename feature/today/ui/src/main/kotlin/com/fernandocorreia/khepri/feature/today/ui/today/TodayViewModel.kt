@@ -52,7 +52,8 @@ import kotlinx.coroutines.launch
  * [PATIENCE_MS], before showing content. Refreshes run one at a time; a reason to refresh that lands during one runs
  * one more afterwards, so a write is never left showing its old value. The stepped-to day and the open My Day card are
  * kept in [SavedStateHandle]; a fast started or ended from its sheet closes the sheet once the day has reloaded. A
- * running fast's clock is worked out from the app clock, once a minute while the screen is watched.
+ * running fast's clock is worked out from the app clock, once a minute while the screen is watched; a minute that
+ * crosses midnight moves the screen to the new day and refreshes.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
@@ -98,9 +99,15 @@ constructor(
             .distinctUntilChanged()
 
     private val minutes: Flow<Unit> = flow {
+        var seen = today()
         while (true) {
             emit(Unit)
             delay(MINUTE_MS - clock.millis() % MINUTE_MS)
+            if (today() != seen) {
+                seen = today()
+                tick.update { it + 1 }
+                launchRefresh(rerun = true)
+            }
         }
     }
 

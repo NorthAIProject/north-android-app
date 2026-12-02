@@ -71,7 +71,10 @@ internal fun previewDay(): Day {
     )
 }
 
-/** Five kinds of logged moment on the morning of 2026-11-26 (UTC); the meal links to its log. */
+/**
+ * Five kinds of logged moment on the morning of 2026-11-26 (UTC); the meal links to its log, and the espresso to
+ * `/app`, as the server sends for caffeine.
+ */
 internal fun previewTimeline(): List<TimelineEntry> =
     listOf(
         TimelineEntry("activity", Instant.parse("2026-11-26T06:45:00Z"), "Morning walk", "walk", "25 min", null),
@@ -85,12 +88,21 @@ internal fun previewTimeline(): List<TimelineEntry> =
             "420 kcal",
             "/app/nutrition/log",
         ),
-        TimelineEntry("caffeine", Instant.parse("2026-11-26T08:50:00Z"), "Espresso", "coffee", "63 mg", null),
+        TimelineEntry("caffeine", Instant.parse("2026-11-26T08:50:00Z"), "Espresso", "coffee", "63 mg", "/app"),
     )
 
 /** Every series and three recent fasts: what previews and screenshots draw. */
 internal fun previewTrends(): DayTrends {
-    val weight = daily(values = doubleArrayOf(72.9, 72.6, 72.4, 72.1, 71.8, 71.4))
+    val weight =
+        listOf(
+                "13T07:10" to 72.9,
+                "15T07:30" to 72.6,
+                "15T20:40" to 72.8,
+                "18T07:05" to 72.1,
+                "22T06:50" to 71.8,
+                "26T07:00" to 71.4,
+            )
+            .map { (at, kilos) -> TrendSample(Instant.parse("2026-11-$at:00Z"), kilos) }
     val systolic = daily(values = doubleArrayOf(118.0, 124.0, 119.0, 122.0))
     val energy = daily(values = doubleArrayOf(380.0, 520.0, 410.0, 610.0, 300.0, 450.0, 520.0))
     val sleep = daily(values = doubleArrayOf(6.8, 7.4, 7.1, 6.5, 7.9, 7.3, 7.2))

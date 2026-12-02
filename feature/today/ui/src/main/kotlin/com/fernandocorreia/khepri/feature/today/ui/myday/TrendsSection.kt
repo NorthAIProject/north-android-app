@@ -17,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -95,9 +96,11 @@ private fun TrendCard(trend: DayTrend, zone: ZoneId, modifier: Modifier = Modifi
             MaterialTheme.typography.titleLarge.copy(fontFeatureSettings = "tnum"),
         )
         Spacer(Modifier.height(6.dp))
+        val resources = LocalResources.current
         TrendLineChart(
-            chartPoints(trend.points, zone),
-            Modifier.fillMaxWidth().height(CHART_HEIGHT),
+            chartPoints(trend.key, trend.points, zone),
+            rangeLabel = { low, high -> resources.getString(R.string.range_x_to_y, low, high) },
+            modifier = Modifier.fillMaxWidth().height(CHART_HEIGHT),
             unit = trend.unit,
             color = color,
         )
@@ -105,14 +108,19 @@ private fun TrendCard(trend: DayTrend, zone: ZoneId, modifier: Modifier = Modifi
 }
 
 /**
- * The readings by day for the chart: a day with several readings (two weigh-ins) keeps its latest, the number the
- * headline leads with.
+ * The chart's points at their own instants, as iOS plots them. Weight and blood pressure are single readings, so two
+ * weigh-ins on one day are both drawn; a daily series keeps one point a day (its latest, by the day in [zone]).
  */
-internal fun chartPoints(samples: List<TrendSample>, zone: ZoneId): List<TrendPoint> =
-    samples
-        .sortedBy { it.at }
-        .associateBy { it.at.atZone(zone).toLocalDate() }
-        .map { (date, sample) -> TrendPoint(date, sample.value) }
+internal fun chartPoints(key: TrendKey, samples: List<TrendSample>, zone: ZoneId): List<TrendPoint> {
+    val sorted = samples.sortedBy { it.at }
+    val kept =
+        if (key == TrendKey.Weight || key == TrendKey.Systolic) {
+            sorted
+        } else {
+            sorted.associateBy { it.at.atZone(zone).toLocalDate() }.values.toList()
+        }
+    return kept.map { TrendPoint(it.at, it.value) }
+}
 
 /** Weight and sleep with one decimal, the others whole, grouped in the app's language. */
 @Composable

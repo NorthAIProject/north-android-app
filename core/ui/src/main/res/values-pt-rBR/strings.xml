@@ -1233,6 +1233,7 @@
     <string name="queued_to_read_again">Na fila para ler de novo</string>
     <string name="quiet_hours">Horário de silêncio</string>
     <string name="range">Intervalo</string>
+    <string name="range_x_to_y" formatted="false">Intervalo de %1$s a %2$s</string>
     <string name="rate_khepri_on_the_app_store">Avalie o Khepri na App Store</string>
     <string name="re_read_everything">Ler tudo de novo</string>
     <string name="react">Reagir</string>
