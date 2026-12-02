@@ -1,5 +1,6 @@
 package com.fernandocorreia.khepri.feature.today.ui.today
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.fernandocorreia.khepri.core.common.Cached
@@ -17,6 +18,9 @@ import com.fernandocorreia.khepri.feature.today.domain.usecase.ObserveDay
 import com.fernandocorreia.khepri.feature.today.domain.usecase.ObserveToday
 import com.fernandocorreia.khepri.feature.today.domain.usecase.RefreshDay
 import com.fernandocorreia.khepri.feature.today.domain.usecase.RefreshToday
+import com.fernandocorreia.khepri.feature.today.domain.usecase.StartFast
+import com.fernandocorreia.khepri.feature.today.domain.usecase.StopFast
+import com.fernandocorreia.khepri.feature.today.ui.myday.FastControls
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Clock
 import java.time.LocalDate
@@ -41,7 +45,8 @@ import kotlinx.coroutines.launch
 /**
  * iOS `TodayScreen`: Today and My Day's day load beside each other, cache first. The screen waits for both, or
  * [PATIENCE_MS], before showing content. Refreshes run one at a time; a reason to refresh that lands during one runs
- * one more afterwards, so a write is never left showing its old value.
+ * one more afterwards, so a write is never left showing its old value. The open My Day card is kept in
+ * [SavedStateHandle] by its ordinal; a fast started or ended from its sheet closes the sheet when it saves.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
@@ -52,9 +57,12 @@ constructor(
     private val observeDay: ObserveDay,
     private val refreshToday: RefreshToday,
     private val refreshDay: RefreshDay,
+    private val startFast: StartFast,
+    private val stopFast: StopFast,
     private val navigator: Navigator,
     private val clock: Clock,
     bus: DataChangeBus,
+    private val saved: SavedStateHandle,
 ) : ViewModel() {
     /** The stepped-to date; null follows today, so a screen left open over midnight moves on with it. */
     private val selection = MutableStateFlow<LocalDate?>(null)
@@ -68,6 +76,7 @@ constructor(
     private var refreshing: Job? = null
     private var again = false
     private var patience: Job? = null
+    private val sheets = DaySheets(saved, viewModelScope)
 
     private val date: Flow<LocalDate> =
         combine(selection, tick) { picked, _ -> picked ?: today() }.distinctUntilChanged()
@@ -82,7 +91,9 @@ constructor(
 
     val state: StateFlow<TodayUiState> =
         // tick: a midnight crossed with the same date shown still turns isToday and the header over.
-        combine(inputs, revealed, tick) { inputs, revealed, _ -> render(inputs, revealed) }
+        combine(inputs, revealed, tick, sheets.state) { inputs, revealed, _, (card, action) ->
+                render(inputs, revealed).copy(openCard = card, fastAction = action)
+            }
             .onEach { if (it.today !is Loadable.Loading) revealed.value = true }
             .onStart {
                 launchRefresh(rerun = false)
@@ -107,13 +118,23 @@ constructor(
             TodayEvent.NextDay -> step { if (shown() < today()) pick(shown().plusDays(1)) }
             TodayEvent.GoToToday -> step { pick(today()) }
             TodayEvent.OpenNextStep -> openNextStep()
-            TodayEvent.OpenCheckIn -> navigator.open(AppDestination.CheckInFlow)
+            TodayEvent.OpenCheckIn -> {
+                sheets.open(null)
+                navigator.open(AppDestination.CheckInFlow)
+            }
+            is TodayEvent.OpenCard -> sheets.open(event.kind)
+            TodayEvent.CloseCard -> sheets.open(null)
+            is TodayEvent.StartFast -> sheets.saveFast(shownDay, FastControls.Start) { startFast(event.hours) }
+            TodayEvent.StopFast -> sheets.saveFast(shownDay, FastControls.End) { stopFast() }
         }
     }
 
     private fun today(): LocalDate = LocalDate.now(clock)
 
     private fun shown(): LocalDate = selection.value ?: today()
+
+    private val shownDay: Day?
+        get() = (state.value.day as? Loadable.Content)?.value
 
     /** Re-reads "today" first, so a screen that crossed midnight steps from the date it now shows. */
     private inline fun step(move: () -> Unit) {

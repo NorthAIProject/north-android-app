@@ -17,7 +17,10 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 
-/** Stored values are set by hand; refreshes count their calls and answer [todayResult] / [dayResult]. */
+/**
+ * Stored values are set by hand; refreshes count their calls and answer [todayResult] / [dayResult]; fast writes are
+ * recorded and answer [fastResult].
+ */
 class FakeTodayRepository : TodayRepository {
     val today = MutableStateFlow<Cached<Today>?>(null)
     private val days = mutableMapOf<LocalDate, MutableStateFlow<Cached<Day>?>>()
@@ -51,9 +54,24 @@ class FakeTodayRepository : TodayRepository {
         return dayResult
     }
 
-    override suspend fun startFast(hours: Int): Outcome<Unit> = Outcome.Ok(Unit)
+    val startedFasts = mutableListOf<Int>()
+    var fastStops = 0
+    var fastResult: Outcome<Unit> = Outcome.Ok(Unit)
 
-    override suspend fun stopFast(): Outcome<Unit> = Outcome.Ok(Unit)
+    /** When set, fast writes wait for it. */
+    var fastGate: CompletableDeferred<Unit>? = null
+
+    override suspend fun startFast(hours: Int): Outcome<Unit> {
+        startedFasts += hours
+        fastGate?.await()
+        return fastResult
+    }
+
+    override suspend fun stopFast(): Outcome<Unit> {
+        fastStops++
+        fastGate?.await()
+        return fastResult
+    }
 }
 
 class FakeNavigator : Navigator {

@@ -34,11 +34,12 @@ import com.fernandocorreia.khepri.feature.today.ui.components.NextStepCard
 import com.fernandocorreia.khepri.feature.today.ui.components.StalenessLine
 import com.fernandocorreia.khepri.feature.today.ui.components.StatGrid
 import com.fernandocorreia.khepri.feature.today.ui.components.TodayHeader
+import com.fernandocorreia.khepri.feature.today.ui.myday.MyDaySection
 import java.time.LocalDate
 
 /**
- * The Today tab's root. Refreshes on appear, on pull, when the app returns to the foreground, when the tab is picked
- * again and after any write, as iOS.
+ * The Today tab's root: Today's column with My Day under it. Refreshes on appear, on pull, when the app returns to the
+ * foreground, when the tab is picked again and after any write, as iOS.
  */
 @Composable
 fun TodayScreen(modifier: Modifier = Modifier, viewModel: TodayViewModel = hiltViewModel()) {
@@ -103,6 +104,7 @@ private fun TodayColumn(today: Today, state: TodayUiState, onEvent: (TodayEvent)
         TodayHeader(today.briefing, state.calendarDay)
         StatGrid(today, onCheckIn = { onEvent(TodayEvent.OpenCheckIn) })
         today.nextStep?.let { NextStepCard(it, onAction = { onEvent(TodayEvent.OpenNextStep) }) }
+        MyDaySection(state.day, state.openCard, state.fastAction, onEvent)
     }
 }
 

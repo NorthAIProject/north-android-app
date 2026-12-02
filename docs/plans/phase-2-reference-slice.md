@@ -238,16 +238,25 @@ Done (Task 4): the harness lives in a new test-only `:core:screenshot` module, n
 - Produces: `enum class DayCardKind { Fast, Food, Water, Activity, Sleep, Workouts, Nutrients, Streak }`, keyed by ordinal for `rememberSaveable` (never by class).
 - Read first: `K/khepri/Features/Day/DayViews.swift` (cards, `DayCardDetail` lines 300–420), `DayMath.swift`, `DayStore.swift`.
 
-- [ ] **Step 1:** `DayFormatTest`: port the `DayMath` functions the cards and sheets use, with iOS's values (durations, ml, kcal, macro split, caffeine active/limit, fast elapsed and remaining). Values come from `K/khepriTests` where a DayMath test exists.
-- [ ] **Step 2:** `TodayViewModelTest` additions: `StartFast(16)` calls the use case once and the sheet shows `Running` then closes on Ok; a failed start shows the error inside the sheet and leaves the day on screen; `StopFast` likewise.
-- [ ] **Step 3:** Implement: vitals strip (energy, daylight, screen time; hidden when all null), eight cards in iOS order, each opening `DayCardDetailSheet` (a `ModalBottomSheet` with its own `testTagsAsResourceId`). The fast sheet offers End the fast or the iOS presets; the streak sheet's Check in opens `AppDestination.CheckInFlow`; the others are read-only. The body card shows the flat body image (3D in Phase 5) with weight and BMI; the body sheet is Phase 3.
-- [ ] **Step 4:** Run tests; expect PASS. Tags: `day-card-<kind>`, `day-sheet-<kind>`, `fast-start-<hours>`, `fast-stop`.
-- [ ] **Step 5:** Screenshots: My Day with data, an empty day, each sheet once in light; content in dark and font scale 2.0.
-- [ ] **Step 6:** `./gradlew check`; commit.
+- [x] **Step 1:** `DayFormatTest`: port the `DayMath` functions the cards and sheets use, with iOS's values (durations, ml, kcal, macro split, caffeine active/limit, fast elapsed and remaining). Values come from `K/khepriTests` where a DayMath test exists.
+- [x] **Step 2:** `TodayViewModelTest` additions: `StartFast(16)` calls the use case once and the sheet shows `Running` then closes on Ok; a failed start shows the error inside the sheet and leaves the day on screen; `StopFast` likewise.
+- [x] **Step 3:** Implement: vitals strip (energy, daylight, screen time; hidden when all null), eight cards in iOS order, each opening `DayCardDetailSheet` (a `ModalBottomSheet` with its own `testTagsAsResourceId`). The fast sheet offers End the fast or the iOS presets; the streak sheet's Check in opens `AppDestination.CheckInFlow`; the others are read-only. The body card shows the flat body image (3D in Phase 5) with weight and BMI; the body sheet is Phase 3.
+- [x] **Step 4:** Run tests; expect PASS. Tags: `day-card-<kind>`, `day-sheet-<kind>`, `fast-start-<hours>`, `fast-stop`.
+- [x] **Step 5:** Screenshots: My Day with data, an empty day, each sheet once in light; content in dark and font scale 2.0.
+- [ ] **Step 6:** `./gradlew check`; commit. (`check` passes; the commit is the owner's.)
 
-From the Task 3 review: `Day` has no sleep stages or blocks, so the sleep sheet's hypnogram (`DayViews.swift` sleep detail) needs a live call: add `sleepDetail(date): Outcome<SleepDetail>` to `TodayRepository`, never cached or held in memory, and show the sheet's stages only from it. `Day.isToday` is recomputed on read, so yesterday's cached day never offers End the fast.
+From the Task 3 review: `Day` has no sleep stages or blocks, so the sleep sheet's hypnogram (`DayViews.swift` sleep detail) needs a live call (`sleepDetail(date): Outcome<SleepDetail>` on `TodayRepository`, never cached or held in memory). **Deferred:** Task 5 adds no repository call; the sleep sheet shows the summary only (see below). `Day.isToday` is recomputed on read, so yesterday's cached day never offers End the fast.
 
----
+Done (Task 5, not committed): cards, sheets and the body card live in `feature/today/ui/.../myday/` (`MyDaySection`, `VitalsStrip`, `DayCard` + `DayCardBodies`, `DayCardKind`, `DayCardDetailSheet` + `DayDetails`, `BodyCard`, `DayRings`, `DayFormat` + `DayNames`, `DayStrings`). `TodayViewModel` takes `StartFast`, `StopFast` and `SavedStateHandle`; `DaySheets` (today package) holds the open card (saved by ordinal under `open-card`) and the fast write, so the ViewModel stays under detekt's function limit. Decisions and deviations:
+- Vitals strip: energy, sunlight and screen only, hidden when all three are null. iOS also always shows caffeine and a streak/milestone tile; `caffeineFraction` is ported and tested for when caffeine joins.
+- Sleep sheet: total, window and quality ("Sleep quality 4/5"; iOS's sheet does not show quality); hypnogram and stages deferred with `sleepDetail` (above). The sleep card shows no hypnogram either.
+- Fast sheet: End the fast on a running fast, iOS's presets (12, 16, 18, 24 h) otherwise, nothing on a past day (iOS shows presets there). One rule, `fastControls(day)`, drives the sheet and the ViewModel's guard. Running disables the buttons; Ok closes the sheet (only if it is still the fast sheet); a failure shows inside it and clears when the sheet closes or another opens; a write dropped by sign-out shows nothing. iOS has no "remaining" figure, so none was added.
+- Check in from the streak sheet closes the sheet first, so the check-in is not drawn under it.
+- Body card: weight (and kg to goal) and BMI with its category only; no flat figure asset exists, so no image, and no Update body / Add height (the body sheet is Phase 3).
+- Cards: one column from font scale 1.5 (equal heights only side by side: intrinsics undersized shrinking text); values shrink (material3 `Text` `autoSize`, down to 60 %) and ellipsize only below that; the title wins the header line and the meta shrinks; each card is one merged, clickable element. Ring and glass drawings have no semantics.
+- New icons (`ic_fast`, `ic_food`, `ic_activity`, `ic_workout`, `ic_nutrients`) are Material shapes standing in for iOS's SF Symbols. No new strings: all copy was in the iOS catalog.
+- Screenshots: a `ModalBottomSheet` is a second window the harness cannot capture, so `MyDayScreenshotTest` draws each sheet's content (`DayCardDetail`) on the sheet colours; `MyDaySectionTest` drives the real sheet (tags, presets, End, Check in, past day). The Today goldens with content changed because My Day now draws under the next-step card.
+- Tests: 8 in `DayFormatTest`, 6 new in `TodayViewModelTest` (23 total), 4 in `MyDaySectionTest`, 3 in `MyDayScreenshotTest` (18 images).
 
 ### Task 6: Day timeline, trends and `:core:charts`
 

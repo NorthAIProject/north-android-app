@@ -1,5 +1,6 @@
 package com.fernandocorreia.khepri.feature.today.ui.today
 
+import androidx.lifecycle.SavedStateHandle
 import com.fernandocorreia.khepri.core.common.Cached
 import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.DataScope
@@ -7,11 +8,15 @@ import com.fernandocorreia.khepri.core.model.Outcome
 import com.fernandocorreia.khepri.core.navigation.AppDestination
 import com.fernandocorreia.khepri.core.testing.FakeDataChangeBus
 import com.fernandocorreia.khepri.core.testing.MainDispatcherExtension
+import com.fernandocorreia.khepri.core.ui.ActionState
 import com.fernandocorreia.khepri.core.ui.Loadable
+import com.fernandocorreia.khepri.feature.today.domain.model.Day
 import com.fernandocorreia.khepri.feature.today.domain.usecase.ObserveDay
 import com.fernandocorreia.khepri.feature.today.domain.usecase.ObserveToday
 import com.fernandocorreia.khepri.feature.today.domain.usecase.RefreshDay
 import com.fernandocorreia.khepri.feature.today.domain.usecase.RefreshToday
+import com.fernandocorreia.khepri.feature.today.domain.usecase.StartFast
+import com.fernandocorreia.khepri.feature.today.domain.usecase.StopFast
 import com.fernandocorreia.khepri.feature.today.ui.FakeNavigator
 import com.fernandocorreia.khepri.feature.today.ui.FakeTodayRepository
 import com.fernandocorreia.khepri.feature.today.ui.MovableClock
@@ -20,6 +25,8 @@ import com.fernandocorreia.khepri.feature.today.ui.TODAY
 import com.fernandocorreia.khepri.feature.today.ui.ZONE
 import com.fernandocorreia.khepri.feature.today.ui.day
 import com.fernandocorreia.khepri.feature.today.ui.emptyToday
+import com.fernandocorreia.khepri.feature.today.ui.fullDay
+import com.fernandocorreia.khepri.feature.today.ui.myday.DayCardKind
 import com.fernandocorreia.khepri.feature.today.ui.today
 import java.time.Duration
 import kotlinx.coroutines.CompletableDeferred
@@ -46,6 +53,7 @@ class TodayViewModelTest {
     private val bus = FakeDataChangeBus()
     private val clock = MovableClock(NOW, ZONE)
     private val watching = CoroutineScope(SupervisorJob())
+    private val saved = SavedStateHandle()
 
     /** Built inside each test, after the extension has set Main. */
     private val model by lazy {
@@ -54,9 +62,12 @@ class TodayViewModelTest {
             ObserveDay(repository),
             RefreshToday(repository),
             RefreshDay(repository),
+            StartFast(repository, bus),
+            StopFast(repository, bus),
             navigator,
             clock,
             bus,
+            saved,
         )
     }
 
@@ -294,6 +305,113 @@ class TodayViewModelTest {
             listOf("/app/training/next", AppDestination.CheckInFlow, AppDestination.CheckInFlow),
             navigator.opened,
         )
+    }
+
+    private fun showing(value: Day) {
+        stored(today)
+        repository.day(value.date).value = Cached(value, NOW)
+        watch()
+    }
+
+    @Test
+    fun `starting a fast runs once, shows Running, then closes the sheet and reloads the day`() {
+        showing(day())
+        model.onEvent(TodayEvent.OpenCard(DayCardKind.Fast))
+        repository.fastGate = CompletableDeferred()
+        model.onEvent(TodayEvent.StartFast(16))
+        model.onEvent(TodayEvent.StartFast(16))
+        settle()
+        assertEquals(ActionState.Running, state.fastAction)
+        assertEquals(DayCardKind.Fast, state.openCard)
+        repository.fastGate?.complete(Unit)
+        settle()
+        assertEquals(listOf(16), repository.startedFasts)
+        assertEquals(ActionState.Idle, state.fastAction)
+        assertNull(state.openCard)
+        assertEquals(listOf(DataScope.Day), bus.emitted)
+        assertEquals(2, repository.todayRefreshes)
+    }
+
+    @Test
+    fun `a failed start shows the error in the sheet and keeps the day`() {
+        val offline = AppError.Network(interrupted = false)
+        showing(day())
+        model.onEvent(TodayEvent.OpenCard(DayCardKind.Fast))
+        repository.fastResult = Outcome.Err(offline)
+        model.onEvent(TodayEvent.StartFast(16))
+        settle()
+        assertEquals(ActionState.Failed(offline), state.fastAction)
+        assertEquals(DayCardKind.Fast, state.openCard)
+        assertEquals(Loadable.Content(day()), state.day)
+        assertTrue(bus.emitted.isEmpty())
+        assertEquals(1, repository.todayRefreshes)
+        model.onEvent(TodayEvent.CloseCard)
+        settle()
+        assertEquals(ActionState.Idle, state.fastAction)
+        assertNull(state.openCard)
+    }
+
+    @Test
+    fun `ending a running fast runs once and closes the sheet, and a failed end stays in it`() {
+        showing(fullDay())
+        model.onEvent(TodayEvent.OpenCard(DayCardKind.Fast))
+        model.onEvent(TodayEvent.StartFast(12))
+        repository.fastGate = CompletableDeferred()
+        model.onEvent(TodayEvent.StopFast)
+        settle()
+        assertEquals(ActionState.Running, state.fastAction)
+        repository.fastGate?.complete(Unit)
+        settle()
+        assertEquals(1, repository.fastStops)
+        assertTrue(repository.startedFasts.isEmpty(), "a running fast offers no start")
+        assertNull(state.openCard)
+        val refused = AppError.Server(status = 500, message = null, code = null)
+        repository.fastGate = null
+        repository.fastResult = Outcome.Err(refused)
+        model.onEvent(TodayEvent.OpenCard(DayCardKind.Fast))
+        model.onEvent(TodayEvent.StopFast)
+        settle()
+        assertEquals(ActionState.Failed(refused), state.fastAction)
+        assertEquals(DayCardKind.Fast, state.openCard)
+        assertEquals(Loadable.Content(fullDay()), state.day)
+    }
+
+    @Test
+    fun `a past day offers no fast actions`() {
+        stored(today)
+        watch()
+        model.onEvent(TodayEvent.PreviousDay)
+        settle()
+        val yesterday = TODAY.minusDays(1)
+        repository.day(yesterday).value = Cached(fullDay(yesterday), NOW)
+        settle()
+        model.onEvent(TodayEvent.OpenCard(DayCardKind.Fast))
+        model.onEvent(TodayEvent.StopFast)
+        model.onEvent(TodayEvent.StartFast(16))
+        settle()
+        assertEquals(0, repository.fastStops)
+        assertTrue(repository.startedFasts.isEmpty())
+        assertEquals(ActionState.Idle, state.fastAction)
+    }
+
+    @Test
+    fun `the open card is kept by its ordinal, and check-in from the streak sheet closes it first`() {
+        showing(day())
+        model.onEvent(TodayEvent.OpenCard(DayCardKind.Streak))
+        settle()
+        assertEquals(DayCardKind.Streak.ordinal, saved.get<Int>(DaySheets.OPEN_CARD))
+        assertEquals(DayCardKind.Streak, state.openCard)
+        model.onEvent(TodayEvent.OpenCheckIn)
+        settle()
+        assertNull(state.openCard)
+        assertEquals(listOf<Any>(AppDestination.CheckInFlow), navigator.opened)
+    }
+
+    @Test
+    fun `a card saved before a restart opens again`() {
+        saved[DaySheets.OPEN_CARD] = DayCardKind.Sleep.ordinal
+        showing(day())
+        assertEquals(DayCardKind.Sleep, state.openCard)
     }
 
     private companion object {

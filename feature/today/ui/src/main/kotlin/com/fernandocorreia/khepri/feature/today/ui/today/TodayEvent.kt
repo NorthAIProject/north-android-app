@@ -1,5 +1,7 @@
 package com.fernandocorreia.khepri.feature.today.ui.today
 
+import com.fernandocorreia.khepri.feature.today.ui.myday.DayCardKind
+
 sealed interface TodayEvent {
     /** Pull to refresh: shows the indicator while it runs. */
     data object Refresh : TodayEvent
@@ -16,5 +18,18 @@ sealed interface TodayEvent {
 
     data object OpenNextStep : TodayEvent
 
+    /** Opens the check-in, closing a card sheet first so it does not cover it. */
     data object OpenCheckIn : TodayEvent
+
+    /** Opens [kind]'s sheet. */
+    data class OpenCard(val kind: DayCardKind) : TodayEvent
+
+    /** Closes the open sheet. */
+    data object CloseCard : TodayEvent
+
+    /** Starts a fast of [hours] from the fast sheet. Ignored on a past day, during a fast, or while one is saving. */
+    data class StartFast(val hours: Int) : TodayEvent
+
+    /** Ends the running fast. Ignored on a past day, with no running fast, or while one is saving. */
+    data object StopFast : TodayEvent
 }
