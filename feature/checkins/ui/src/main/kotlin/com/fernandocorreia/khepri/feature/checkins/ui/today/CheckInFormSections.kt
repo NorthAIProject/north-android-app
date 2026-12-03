@@ -15,6 +15,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.snapshotFlow
@@ -172,16 +173,21 @@ private fun WordsFields(draft: CheckInDraft, onEvent: (CheckInEvent) -> Unit, on
     }
 }
 
+/** It appears under the button at the end of the form, so it scrolls itself into view. */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun SaveError(error: AppError) {
+    val requester = remember { BringIntoViewRequester() }
+    LaunchedEffect(error) { requester.bringIntoView() }
     Text(
         error.description(),
         style = MaterialTheme.typography.bodyMedium,
         color = KhepriTheme.colors.destructive,
         modifier =
-            Modifier.padding(horizontal = KhepriTheme.spacing.xs).testTag("check-in-save-error").semantics {
-                liveRegion = LiveRegionMode.Polite
-            },
+            Modifier.bringIntoViewRequester(requester)
+                .padding(horizontal = KhepriTheme.spacing.xs)
+                .testTag("check-in-save-error")
+                .semantics { liveRegion = LiveRegionMode.Polite },
     )
 }
 

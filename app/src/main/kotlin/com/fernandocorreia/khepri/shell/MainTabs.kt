@@ -1,8 +1,10 @@
 package com.fernandocorreia.khepri.shell
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
@@ -10,7 +12,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import com.fernandocorreia.khepri.R as AppR
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 import com.fernandocorreia.khepri.core.navigation.AppTab
 import com.fernandocorreia.khepri.core.navigation.NavigationState
@@ -19,9 +23,9 @@ import com.fernandocorreia.khepri.core.navigation.ui.TabHost
 import com.fernandocorreia.khepri.core.ui.R
 
 /**
- * iOS `MainTabView`: five tabs, one stack each. The bar hides under a full-screen route. Labels only until the icon set
- * lands (Phase 2). The insets the scaffold pads are consumed, so a screen's `imePadding` adds only what the keyboard
- * covers beyond the bar, and a top app bar inside does not pad the status bar again.
+ * iOS `MainTabView`: five tabs, one stack each. The bar hides under a full-screen route. The selected tab's icon is
+ * filled, as Android bars do. The insets the scaffold pads are consumed, so a screen's `imePadding` adds only what the
+ * keyboard covers beyond the bar, and a top app bar inside does not pad the status bar again.
  */
 @Composable
 internal fun MainTabs(state: NavigationState, installers: Set<EntryInstaller>, modifier: Modifier = Modifier) {
@@ -43,13 +47,25 @@ private fun TabBar(selected: AppTab, onSelect: (AppTab) -> Unit) {
             NavigationBarItem(
                 selected = tab == selected,
                 onClick = { onSelect(tab) },
-                icon = {},
+                // Decorative: the label names the tab.
+                icon = { Icon(painterResource(tab.icon(tab == selected)), contentDescription = null) },
                 label = { Text(stringResource(tab.label())) },
                 modifier = Modifier.testTag("tab-${tab.name.lowercase()}"),
             )
         }
     }
 }
+
+/** Material Symbols for iOS's SF Symbols; `trending_up` has no filled form. */
+@DrawableRes
+private fun AppTab.icon(selected: Boolean): Int =
+    when (this) {
+        AppTab.Today -> if (selected) AppR.drawable.ic_tab_today_selected else AppR.drawable.ic_tab_today
+        AppTab.Coach -> if (selected) AppR.drawable.ic_tab_coach_selected else AppR.drawable.ic_tab_coach
+        AppTab.Training -> if (selected) AppR.drawable.ic_tab_training_selected else AppR.drawable.ic_tab_training
+        AppTab.Progress -> AppR.drawable.ic_tab_progress
+        AppTab.More -> if (selected) AppR.drawable.ic_tab_more_selected else AppR.drawable.ic_tab_more
+    }
 
 internal fun AppTab.label(): Int =
     when (this) {

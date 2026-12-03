@@ -69,6 +69,6 @@ Kotlin + Jetpack Compose port of the iOS app in `../north-ios-app/khepri` (abbre
 
 ## Known limitations
 
-- Phase 1: a cold launch with no connection shows the `Failed` screen (Try Again, Sign Out) until the Phase 2 cache exists.
+- A launch with no connection opens on what is stored only for an account the server once said finished onboarding (`Session.onboarded`, sealed with the token); `/me` is checked behind it. Any other launch waits for `/me` and shows `Failed` (Try Again, Sign Out).
 - An explicit sign-out gives the server steps (push unregister, logout) 5 s, then signs out locally; on a dead network the token stays valid on the server until it expires. iOS waits for the request instead.
 - Local builds (`debug`, `minified`) need `ACCESS_LOCAL_NETWORK` granted on API 37+ to reach `10.0.2.2`; without it calls time out silently.

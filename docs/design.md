@@ -74,7 +74,7 @@ About 41k lines of app Swift, 13k lines of tests, 334 API operations used by iOS
 | Area | iOS | Android |
 |---|---|---|
 | Offline reads | Nothing cached; offline shows an error | Room caches a short list (section 6.5); offline shows last-known content with "Offline, showing HH:mm" |
-| Cold launch offline with a valid token | `failed` phase | Lands on cached Today once the profile cache exists (Phase 2). In Phase 1 it shows `Failed`, as iOS does |
+| Cold launch offline with a valid token | `failed` phase | Opens at once on cached Today and checks `/me` behind it, for an account known to be onboarded (a flag sealed with the session). An account not yet known shows `Failed`, as iOS does |
 | Lock-screen widgets, Dynamic Island | Present | Not available. Ongoing workout notification covers the lock screen |
 | Spotlight entities | Exercises and goals indexed | Dynamic launcher shortcuts for recent exercises |
 | Siri phrases with confirmation | Five phrases | Launcher shortcuts through deep links; assistant voice invocation only if the spike proves it |

@@ -12,6 +12,7 @@ import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -22,7 +23,9 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.screenshot.ScreenshotHarness
+import com.fernandocorreia.khepri.core.ui.ActionState
 import com.fernandocorreia.khepri.core.ui.Loadable
 import com.fernandocorreia.khepri.feature.checkins.domain.model.CheckInStreak
 import com.fernandocorreia.khepri.feature.checkins.ui.created
@@ -30,6 +33,7 @@ import com.fernandocorreia.khepri.feature.checkins.ui.filed
 import com.fernandocorreia.khepri.feature.checkins.ui.goals
 import com.fernandocorreia.khepri.feature.checkins.ui.note
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -103,6 +107,18 @@ class CheckInFormTest {
             sent,
         )
         compose.onAllNodesWithTag("check-in-goal-g1").assertCountEquals(0)
+    }
+
+    @Test
+    fun `a failed save scrolls its error into view under the button`() {
+        var state by mutableStateOf(form)
+        shots.show { CheckInContent(state, onEvent = { sent += it }) }
+        compose.onNodeWithTag("check-ins-scroll").performScrollToNode(hasTestTag("check-in-save"))
+        state = state.copy(save = ActionState.Failed(AppError.Network(interrupted = false)))
+        compose.waitForIdle()
+        val error = compose.onNodeWithTag("check-in-save-error").getUnclippedBoundsInRoot()
+        val page = compose.onNodeWithTag("check-ins-scroll").getUnclippedBoundsInRoot()
+        assertTrue("$error in $page", error.bottom <= page.bottom)
     }
 
     @Test
