@@ -67,7 +67,7 @@ fun MyDaySection(
             }
         is Loadable.Content -> {
             MyDay(day.value, (trends as? Loadable.Content)?.value, sheet.zone, onEvent, modifier)
-            sheet.openCard?.let { DayCardDetailSheet(it, day.value, sheet, onEvent) }
+            DayCardDetailSheet(sheet.openCard, day.value, sheet, onEvent)
         }
     }
 }

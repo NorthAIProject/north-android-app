@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
@@ -28,6 +29,9 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.paneTitle
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fernandocorreia.khepri.core.designsystem.component.SurfaceCard
@@ -46,46 +50,53 @@ import com.fernandocorreia.khepri.feature.checkins.ui.components.CheckInStreakSe
 import com.fernandocorreia.khepri.feature.checkins.ui.components.CheckInSummary
 
 /**
- * More › Check-ins (`Route.Section("check-ins")`): the streak, then today's check-in, filed or to fill in. A nudge's or
- * a link's mood arrives as `ScreenAsk.CheckInMood` and presets the form. The week dots and the earlier days come in
- * Phase 3.
+ * Today's check-in: the streak, then today's check-in, filed or to fill in. As More › Check-ins
+ * (`Route.Section("check-ins")`) a nudge's or a link's mood arrives as `ScreenAsk.CheckInMood` and presets the form
+ * (the sheet leaves those asks to the section, where `AppDestination.CheckIn` lands); as the sheet
+ * (`Sheet.CheckInFlow`) it stays up after a save with the celebration, as iOS, until Done, Back or a swipe. The week
+ * dots and the earlier days come in Phase 3.
  */
 @Composable
-fun CheckInScreen(modifier: Modifier = Modifier, viewModel: CheckInViewModel = hiltViewModel()) {
+fun CheckInScreen(
+    presentation: CheckInPresentation,
+    modifier: Modifier = Modifier,
+    viewModel: CheckInViewModel = hiltViewModel(),
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val view = LocalView.current
-    ConsumeAsks(pick = { (it as? ScreenAsk.CheckInMood)?.mood }) { viewModel.onEvent(CheckInEvent.PresetMood(it)) }
+    if (presentation == CheckInPresentation.Section) {
+        ConsumeAsks(pick = { (it as? ScreenAsk.CheckInMood)?.mood }) { viewModel.onEvent(CheckInEvent.PresetMood(it)) }
+    }
     CollectEffects(viewModel.effects) { effect ->
         when (effect) {
             is CheckInEffect.Play -> view.perform(effect.haptic)
         }
     }
-    CheckInContent(state, viewModel::onEvent, modifier)
+    CheckInContent(state, viewModel::onEvent, modifier, presentation)
 }
 
+/** The sheet names itself to TalkBack as it opens (its pane title); the section is announced by its title. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun CheckInContent(state: CheckInUiState, onEvent: (CheckInEvent) -> Unit, modifier: Modifier = Modifier) {
+fun CheckInContent(
+    state: CheckInUiState,
+    onEvent: (CheckInEvent) -> Unit,
+    modifier: Modifier = Modifier,
+    presentation: CheckInPresentation = CheckInPresentation.Section,
+) {
+    val title = stringResource(R.string.check_ins)
+    val role =
+        when (presentation) {
+            CheckInPresentation.Section -> Modifier.testTag("check-ins-screen")
+            CheckInPresentation.Sheet -> Modifier.testTag("check-in-sheet").semantics { paneTitle = title }
+        }
     Surface(
-        modifier.fillMaxSize().testTag("check-ins-screen"),
+        modifier.fillMaxSize().then(role),
         color = KhepriTheme.colors.background,
         contentColor = KhepriTheme.colors.foreground,
     ) {
         Column {
-            TopAppBar(
-                title = { Text(stringResource(R.string.check_ins)) },
-                navigationIcon = {
-                    IconButton(onClick = { onEvent(CheckInEvent.Back) }) {
-                        Icon(painterResource(CheckInsR.drawable.ic_arrow_back), stringResource(R.string.back))
-                    }
-                },
-                colors =
-                    TopAppBarDefaults.topAppBarColors(
-                        containerColor = KhepriTheme.colors.background,
-                        titleContentColor = KhepriTheme.colors.foreground,
-                        navigationIconContentColor = KhepriTheme.colors.foreground,
-                    ),
-            )
+            CheckInTopBar(title, presentation, onEvent)
             when (val page = state.page) {
                 Loadable.Loading ->
                     Box(Modifier.fillMaxSize().testTag("check-ins-loading"), contentAlignment = Alignment.Center) {
@@ -149,5 +160,43 @@ private fun CheckInColumn(state: CheckInUiState, onEvent: (CheckInEvent) -> Unit
                 }
             }
         }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun CheckInTopBar(title: String, presentation: CheckInPresentation, onEvent: (CheckInEvent) -> Unit) {
+    val colors =
+        TopAppBarDefaults.topAppBarColors(
+            containerColor = KhepriTheme.colors.background,
+            titleContentColor = KhepriTheme.colors.foreground,
+            navigationIconContentColor = KhepriTheme.colors.foreground,
+        )
+    when (presentation) {
+        CheckInPresentation.Section ->
+            TopAppBar(
+                title = { Text(title) },
+                navigationIcon = {
+                    IconButton(onClick = { onEvent(CheckInEvent.Back) }) {
+                        Icon(painterResource(CheckInsR.drawable.ic_arrow_back), stringResource(R.string.back))
+                    }
+                },
+                colors = colors,
+            )
+        CheckInPresentation.Sheet ->
+            TopAppBar(
+                title = { Text(title) },
+                actions = {
+                    TextButton(onClick = { onEvent(CheckInEvent.Back) }, modifier = Modifier.testTag("check-in-done")) {
+                        Text(
+                            stringResource(R.string.done),
+                            color = KhepriTheme.colors.signal,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                    }
+                },
+                windowInsets = WindowInsets(0),
+                colors = colors,
+            )
     }
 }

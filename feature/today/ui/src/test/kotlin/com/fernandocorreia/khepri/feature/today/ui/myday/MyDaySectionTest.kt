@@ -26,6 +26,7 @@ import com.fernandocorreia.khepri.feature.today.ui.fullDay
 import com.fernandocorreia.khepri.feature.today.ui.today.TodayEvent
 import java.time.ZoneOffset
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -99,6 +100,43 @@ class MyDaySectionTest {
     }
 
     @Test
+    fun `a sheet closed by state slides away before it leaves, and one reopened as it slides comes back up`() {
+        sheet = sheet.copy(openCard = DayCardKind.Streak)
+        show()
+        val shownTop = checkNotNull(streakSheetTop())
+        compose.mainClock.autoAdvance = false
+        sheet = sheet.copy(openCard = null)
+        val tops = generateSequence { compose.mainClock.advanceTimeByFrame() }.take(MAX_FRAMES).map { streakSheetTop() }
+        val sliding = tops.takeWhile { it != null }.filterNotNull().toList()
+        assertTrue("the sheet slides down frame by frame: $sliding", sliding.zipWithNext().all { (a, b) -> b >= a })
+        assertTrue(
+            "the sheet slides down frame by frame: $sliding",
+            sliding.filter { it > shownTop }.distinct().size >= 3,
+        )
+        assertEquals(null, streakSheetTop())
+        sheet = sheet.copy(openCard = DayCardKind.Streak)
+        compose.mainClock.autoAdvance = true
+        compose.waitForIdle()
+        compose.mainClock.autoAdvance = false
+        sheet = sheet.copy(openCard = null)
+        val slid = generateSequence {
+            compose.mainClock.advanceTimeByFrame()
+        }
+            .take(MAX_FRAMES)
+            .map { streakSheetTop() }
+            .first { it == null || it > shownTop }
+        assertTrue("still on screen, part way down: $slid", slid != null)
+        sheet = sheet.copy(openCard = DayCardKind.Streak)
+        compose.mainClock.autoAdvance = true
+        compose.waitForIdle()
+        assertEquals(shownTop, streakSheetTop())
+        assertTrue(events.isEmpty())
+    }
+
+    private fun streakSheetTop(): Float? =
+        compose.onAllNodes(hasTestTag("day-sheet-streak")).fetchSemanticsNodes().firstOrNull()?.positionInRoot?.y
+
+    @Test
     fun `the vitals strip always shows, with the streak until a milestone takes its place`() {
         show()
         compose.onNodeWithTag("vitals-strip").assertExists()
@@ -123,3 +161,5 @@ class MyDaySectionTest {
         compose.onNodeWithText("REM", useUnmergedTree = true).assertDoesNotExist()
     }
 }
+
+private const val MAX_FRAMES = 120

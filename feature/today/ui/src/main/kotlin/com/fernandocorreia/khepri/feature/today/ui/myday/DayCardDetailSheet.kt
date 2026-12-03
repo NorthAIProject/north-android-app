@@ -24,6 +24,11 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -45,22 +50,36 @@ import com.fernandocorreia.khepri.feature.today.domain.model.Day
 import com.fernandocorreia.khepri.feature.today.ui.today.TodayEvent
 
 /**
- * iOS's card sheet: the card's [kind] in detail. A sheet is its own window, so it sets `testTagsAsResourceId` again for
- * UI Automator. Dismissing it sends [TodayEvent.CloseCard].
+ * iOS's card sheet: the [open] card in detail. A sheet is its own window, so it sets `testTagsAsResourceId` again for
+ * UI Automator. Dismissing it sends [TodayEvent.CloseCard]. Closed by state (Done, a saved fast, Check in), it slides
+ * away still showing its card before it leaves; reopened while it slides, it comes back up.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun DayCardDetailSheet(
-    kind: DayCardKind,
+    open: DayCardKind?,
     day: Day,
     sheet: DaySheet,
     onEvent: (TodayEvent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
+    var lastOpen by remember { mutableStateOf<DayCardKind?>(null) }
+    LaunchedEffect(open) {
+        if (open != null) {
+            val interrupted = lastOpen != null
+            lastOpen = open
+            if (interrupted) sheetState.show()
+        } else {
+            sheetState.hide()
+            lastOpen = null
+        }
+    }
+    val kind = open ?: lastOpen ?: return
     ModalBottomSheet(
         onDismissRequest = { onEvent(TodayEvent.CloseCard) },
         modifier = modifier.semantics { testTagsAsResourceId = true },
-        sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden),
+        sheetState = sheetState,
         containerColor = KhepriTheme.colors.card,
         contentColor = KhepriTheme.colors.cardForeground,
     ) {

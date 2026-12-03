@@ -3,7 +3,9 @@
 The Today tab root (`TodayEntries` supplies it through `EntryInstaller.roots`): `TodayScreen`, `TodayViewModel`,
 the header, stat grid, next-step card, date toolbar (Next steps into future days, as iOS) and staleness line, then My
 Day (`myday/`): the five-tile vitals strip (caffeine, energy, sunlight, screen, then a milestone or the streak), the
-eight day cards (`DayCardKind`, iOS order) each opening `DayCardDetailSheet`, and the body card. The sleep card and
+eight day cards (`DayCardKind`, iOS order) each opening `DayCardDetailSheet` (closed by state, it slides away before
+it leaves), and the body card. The check-in tile, the streak sheet's Check in and a `check_in` next step open
+`AppDestination.CheckInFlow`, the check-in sheet `:feature:checkins` draws. The sleep card and
 sheet draw the hypnogram (`Hypnogram`, `SleepStages`). The fast sheet starts and ends fasts through
 `TodayEvent.StartFast` / `StopFast`; `DaySheets` runs one write at a time, keeps it Running until the day has reloaded
 (`RefreshRounds`), and keeps the open card in `SavedStateHandle` by its ordinal, beside the stepped-to day. A running

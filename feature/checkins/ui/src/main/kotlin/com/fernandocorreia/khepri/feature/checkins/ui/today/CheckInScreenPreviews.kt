@@ -55,8 +55,8 @@ private val previewCelebrated =
     )
 
 @Composable
-private fun Preview(state: CheckInUiState) {
-    KhepriTheme { CheckInContent(state, onEvent = {}) }
+private fun Preview(state: CheckInUiState, presentation: CheckInPresentation = CheckInPresentation.Section) {
+    KhepriTheme { CheckInContent(state, onEvent = {}, presentation = presentation) }
 }
 
 @Preview @Composable private fun LoadingPreview() = Preview(CheckInUiState())
@@ -83,3 +83,7 @@ private fun CelebrationReplyPreview() =
     Preview(
         previewCelebrated.copy(reply = ReplyState.Shown(CheckInReply("Protect tonight's sleep.", isPattern = true)))
     )
+
+@Preview @Composable private fun SheetPreview() = Preview(previewEmpty, CheckInPresentation.Sheet)
+
+@Preview @Composable private fun SheetCelebrationPreview() = Preview(previewCelebrated, CheckInPresentation.Sheet)

@@ -145,4 +145,19 @@ class CheckInScreenScreenshotTest {
         screen = summary.copy(loadError = AppError.Network(interrupted = false))
         shots.capture("check_in_summary_offline_pt_pt")
     }
+
+    @Test
+    fun `as the sheet over Today, with Done in place of Back`() {
+        shots.show { CheckInContent(screen, onEvent = {}, presentation = CheckInPresentation.Sheet) }
+        screen = empty
+        shots.capture("check_in_sheet_light")
+        screen = celebrated.copy(reply = ReplyState.Shown(note))
+        shots.capture("check_in_sheet_celebration_light")
+        shots.appearance = Appearance.Dark
+        shots.capture("check_in_sheet_celebration_dark")
+        shots.appearance = Appearance.Light
+        shots.fontScale = 2f
+        screen = empty
+        shots.capture("check_in_sheet_2x")
+    }
 }

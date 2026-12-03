@@ -239,7 +239,8 @@ private class TabMemory {
 
 /**
  * The stacks as JSON in [SavedStateHandle], for process death, with the account they belong to and the host's epoch.
- * Sheets are not saved: iOS never restores one. Anything unreadable starts from the roots.
+ * Sheets are not saved, as iOS restores none, except one holding a form ([Sheet.survivesProcessDeath]), whose entry's
+ * saved state comes back with it. Anything unreadable starts from the roots.
  */
 private object SavedStacks {
     private const val KEY = "navigation"
@@ -261,7 +262,10 @@ private object SavedStacks {
     )
 
     fun write(handle: SavedStateHandle, snapshot: Snapshot) {
-        val stacks = snapshot.state.stacks.mapValues { (_, stack) -> stack.dropLastWhile { it is Sheet } }
+        val stacks =
+            snapshot.state.stacks.mapValues { (_, stack) ->
+                stack.dropLastWhile { it is Sheet && !it.survivesProcessDeath }
+            }
         handle[KEY] = json.encodeToString(Saved(snapshot.selected, stacks, snapshot.owner, snapshot.epoch))
     }
 

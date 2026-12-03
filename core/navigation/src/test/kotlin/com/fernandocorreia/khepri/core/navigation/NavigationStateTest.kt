@@ -216,6 +216,15 @@ class NavigationStateTest {
     }
 
     @Test
+    fun `the check-in sheet, which holds a form, survives process death with its stack`() = runTest {
+        val handle = SavedStateHandle()
+        val state = state(handle)
+        state.apply(NavCommand.Open(AppDestination.CheckInFlow))
+        val restored = state(SavedStateHandle(mapOf("navigation" to handle.get<String>("navigation"))))
+        assertEquals(listOf(Route.TabRoot(Today), Sheet.CheckInFlow), restored.stack(Today))
+    }
+
+    @Test
     fun `a composed tab popped in the frame it leaves is cleared when it leaves`() = runTest {
         val state = state()
         state.apply(NavCommand.Open(AppDestination.Goal("g1")))
