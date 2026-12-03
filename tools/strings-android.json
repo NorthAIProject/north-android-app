@@ -17,6 +17,12 @@
     "pt-PT": "O treinador está a ler o teu registo e a escrever uma nota.",
     "pt-BR": "O treinador está lendo seu registro e escrevendo uma nota."
   },
+  "check_in_scale_value": {
+    "en": "%1$s, %2$d of %3$d",
+    "es": "%1$s, %2$d de %3$d",
+    "pt-PT": "%1$s, %2$d de %3$d",
+    "pt-BR": "%1$s, %2$d de %3$d"
+  },
   "check_in_source_android": {
     "en": "Android"
   },

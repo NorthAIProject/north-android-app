@@ -9,22 +9,24 @@ import com.fernandocorreia.khepri.feature.checkins.data.remote.toGoalOptions
 import com.fernandocorreia.khepri.feature.checkins.data.remote.toReply
 import com.fernandocorreia.khepri.feature.checkins.data.remote.toRequest
 import com.fernandocorreia.khepri.feature.checkins.data.remote.toSavedCheckIn
+import com.fernandocorreia.khepri.feature.checkins.data.remote.toTodayCheckIns
 import com.fernandocorreia.khepri.feature.checkins.domain.model.CheckInForm
 import com.fernandocorreia.khepri.feature.checkins.domain.model.CheckInReply
 import com.fernandocorreia.khepri.feature.checkins.domain.model.GoalOption
 import com.fernandocorreia.khepri.feature.checkins.domain.model.SavedCheckIn
+import com.fernandocorreia.khepri.feature.checkins.domain.model.TodayCheckIns
 import com.fernandocorreia.khepri.feature.checkins.domain.repository.CheckInRepository
 import javax.inject.Inject
 
 /**
  * iOS `CheckInsService` and `GoalsService.goals`, live only: nothing is stored, so there is no account state to clear.
- * Today's check-in is read from `GET /check-ins`, which carries it beside the recent days.
+ * Today's check-in and the streak are read from `GET /check-ins`, which carries them beside the recent days.
  */
 internal class CheckInRepositoryImpl
 @Inject
 constructor(private val checkInsApi: CheckInsApi, private val goalsApi: GoalsApi) : CheckInRepository {
-    override suspend fun today(): Outcome<SavedCheckIn?> =
-        apiCall(map = { it.today?.toSavedCheckIn() }) { checkInsApi.listCheckIns() }
+    override suspend fun today(): Outcome<TodayCheckIns> =
+        apiCall(map = { it.toTodayCheckIns() }) { checkInsApi.listCheckIns() }
 
     override suspend fun saveToday(form: CheckInForm): Outcome<SavedCheckIn> =
         apiCall(map = { it.toSavedCheckIn() }) { checkInsApi.saveTodayCheckIn(form.toRequest()) }

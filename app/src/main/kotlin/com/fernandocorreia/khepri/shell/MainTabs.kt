@@ -1,6 +1,7 @@
 package com.fernandocorreia.khepri.shell
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -19,7 +20,8 @@ import com.fernandocorreia.khepri.core.ui.R
 
 /**
  * iOS `MainTabView`: five tabs, one stack each. The bar hides under a full-screen route. Labels only until the icon set
- * lands (Phase 2).
+ * lands (Phase 2). The insets the scaffold pads are consumed, so a screen's `imePadding` adds only what the keyboard
+ * covers beyond the bar, and a top app bar inside does not pad the status bar again.
  */
 @Composable
 internal fun MainTabs(state: NavigationState, installers: Set<EntryInstaller>, modifier: Modifier = Modifier) {
@@ -28,7 +30,7 @@ internal fun MainTabs(state: NavigationState, installers: Set<EntryInstaller>, m
         containerColor = KhepriTheme.colors.background,
         bottomBar = { if (!state.hidesTabBar) TabBar(state.selected, onSelect = state::select) },
     ) { padding ->
-        Box(Modifier.padding(padding)) {
+        Box(Modifier.padding(padding).consumeWindowInsets(padding)) {
             TabHost(state, installers, unported = { route -> PlaceholderScreen(route) })
         }
     }

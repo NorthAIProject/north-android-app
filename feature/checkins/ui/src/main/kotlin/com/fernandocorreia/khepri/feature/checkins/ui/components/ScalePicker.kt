@@ -17,7 +17,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
@@ -41,7 +40,7 @@ fun ScalePicker(title: String, value: Int, onChange: (Int) -> Unit, tag: String,
     }
 }
 
-/** The five numbers as one selectable group; the row says what is picked, or "None". */
+/** The five numbers as one selectable group; each reads as "Mood, 3 of 5" with its selected state. */
 @Composable
 internal fun ScaleRow(
     title: String,
@@ -51,17 +50,14 @@ internal fun ScaleRow(
     modifier: Modifier = Modifier,
 ) {
     val colors = KhepriTheme.colors
-    val none = stringResource(R.string.none)
-    SingleChoiceSegmentedButtonRow(
-        modifier.fillMaxWidth().semantics { stateDescription = selected?.toString() ?: none }
-    ) {
+    SingleChoiceSegmentedButtonRow(modifier.fillMaxWidth()) {
         for (n in 1..SCALE_TOP) {
+            val label = stringResource(R.string.check_in_scale_value, title, n, SCALE_TOP)
             SegmentedButton(
                 selected = n == selected,
                 onClick = { onPick(n) },
                 shape = SegmentedButtonDefaults.itemShape(index = n - 1, count = SCALE_TOP),
-                modifier =
-                    Modifier.heightIn(min = 48.dp).testTag("$tag-$n").semantics { contentDescription = "$title, $n" },
+                modifier = Modifier.heightIn(min = 48.dp).testTag("$tag-$n").semantics { contentDescription = label },
                 colors =
                     SegmentedButtonDefaults.colors(
                         activeContainerColor = colors.signal,

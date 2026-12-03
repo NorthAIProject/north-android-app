@@ -1,6 +1,7 @@
 package com.fernandocorreia.khepri.feature.checkins.data.remote
 
 import com.fernandocorreia.khepri.core.api.model.CheckInDto
+import com.fernandocorreia.khepri.core.api.model.CheckInListDto
 import com.fernandocorreia.khepri.core.api.model.CheckInReplyDto
 import com.fernandocorreia.khepri.core.api.model.CheckInRequestDto
 import com.fernandocorreia.khepri.core.api.model.GoalListDto
@@ -10,8 +11,10 @@ import com.fernandocorreia.khepri.feature.checkins.domain.model.CheckInCelebrati
 import com.fernandocorreia.khepri.feature.checkins.domain.model.CheckInForm
 import com.fernandocorreia.khepri.feature.checkins.domain.model.CheckInMoment
 import com.fernandocorreia.khepri.feature.checkins.domain.model.CheckInReply
+import com.fernandocorreia.khepri.feature.checkins.domain.model.CheckInStreak
 import com.fernandocorreia.khepri.feature.checkins.domain.model.GoalOption
 import com.fernandocorreia.khepri.feature.checkins.domain.model.SavedCheckIn
+import com.fernandocorreia.khepri.feature.checkins.domain.model.TodayCheckIns
 import java.time.LocalDate
 
 /**
@@ -52,6 +55,13 @@ internal fun CheckInDto.toSavedCheckIn(): SavedCheckIn =
         source = source,
         createdAt = createdAt,
         updatedAt = updatedAt,
+    )
+
+/** As iOS `CheckInStreak(list)`, without the week. */
+internal fun CheckInListDto.toTodayCheckIns(): TodayCheckIns =
+    TodayCheckIns(
+        today = today?.toSavedCheckIn(),
+        streak = CheckInStreak(days = streak, best = bestStreak, restsHeld = restDaysHeld, restsUsed = restDaysUsed),
     )
 
 /** As iOS `CheckInCelebration(saved:)`: only the save that created the day's check-in celebrates. */

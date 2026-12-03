@@ -259,6 +259,7 @@
     <string name="check_in_3">Check-in</string>
     <string name="check_in_at_x_mood_x_energy_x">Check-in at %1$s: mood %2$d, energy %3$d</string>
     <string name="check_in_reply_pending">The coach is reading your check-in and writing a note.</string>
+    <string name="check_in_scale_value">%1$s, %2$d of %3$d</string>
     <string name="check_in_source_android" translatable="false">Android</string>
     <string name="check_in_streak">Check-in streak</string>
     <string name="check_in_streak_2">Check-in Streak</string>

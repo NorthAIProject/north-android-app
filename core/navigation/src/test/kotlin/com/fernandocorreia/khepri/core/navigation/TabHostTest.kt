@@ -22,6 +22,7 @@ import com.fernandocorreia.khepri.core.navigation.ui.screen
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertThrows
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -125,5 +126,19 @@ class TabHostTest {
         compose.onNodeWithText("section goals").assertIsDisplayed()
         compose.runOnIdle { state.apply(NavCommand.Open(AppDestination.Section("care"))) }
         compose.onNodeWithText("unported ${Route.Section("care")}").assertIsDisplayed()
+    }
+
+    @Test
+    fun `two features drawing the same section fail fast`() {
+        val twin =
+            object : EntryInstaller {
+                override val sections: Map<String, @Composable () -> Unit> = mapOf("goals" to { Text("twin goals") })
+            }
+        val failure =
+            assertThrows(IllegalStateException::class.java) {
+                compose.setContent { TabHost(state(), setOf(installer, twin)) }
+                compose.waitForIdle()
+            }
+        assertEquals("Two features draw the section [goals]", failure.message)
     }
 }

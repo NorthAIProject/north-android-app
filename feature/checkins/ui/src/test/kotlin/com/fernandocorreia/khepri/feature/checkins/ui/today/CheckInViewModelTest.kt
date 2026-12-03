@@ -1,5 +1,6 @@
 package com.fernandocorreia.khepri.feature.checkins.ui.today
 
+import androidx.lifecycle.SavedStateHandle
 import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.DataScope
 import com.fernandocorreia.khepri.core.model.Outcome
@@ -11,16 +12,20 @@ import com.fernandocorreia.khepri.core.ui.ActionState
 import com.fernandocorreia.khepri.core.ui.Haptic
 import com.fernandocorreia.khepri.core.ui.Loadable
 import com.fernandocorreia.khepri.feature.checkins.domain.model.CheckInForm
+import com.fernandocorreia.khepri.feature.checkins.domain.model.CheckInStreak
 import com.fernandocorreia.khepri.feature.checkins.domain.usecase.AskForReply
 import com.fernandocorreia.khepri.feature.checkins.domain.usecase.LoadCheckInGoals
 import com.fernandocorreia.khepri.feature.checkins.domain.usecase.LoadTodayCheckIn
 import com.fernandocorreia.khepri.feature.checkins.domain.usecase.SaveTodayCheckIn
 import com.fernandocorreia.khepri.feature.checkins.ui.FakeCheckInRepository
 import com.fernandocorreia.khepri.feature.checkins.ui.FakeNavigator
+import com.fernandocorreia.khepri.feature.checkins.ui.TODAY
 import com.fernandocorreia.khepri.feature.checkins.ui.created
 import com.fernandocorreia.khepri.feature.checkins.ui.filed
 import com.fernandocorreia.khepri.feature.checkins.ui.goals
 import com.fernandocorreia.khepri.feature.checkins.ui.note
+import java.time.Clock
+import java.time.ZoneOffset
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
@@ -47,9 +52,12 @@ class CheckInViewModelTest {
     private var saveBus = bus
     private val watching = CoroutineScope(SupervisorJob())
     private val played = mutableListOf<Haptic>()
+    private val saved = SavedStateHandle()
 
     /** Built inside each test, after the extension has set Main. */
-    private val model by lazy {
+    private val model by lazy { build(saved) }
+
+    private fun build(handle: SavedStateHandle, clock: Clock = noonOn(0)) =
         CheckInViewModel(
             LoadTodayCheckIn(repository),
             LoadCheckInGoals(repository),
@@ -57,8 +65,15 @@ class CheckInViewModelTest {
             AskForReply(repository),
             navigator,
             bus,
+            clock,
+            handle,
         )
-    }
+
+    private fun noonOn(daysAfterToday: Long): Clock =
+        Clock.fixed(TODAY.plusDays(daysAfterToday).atTime(12, 0).toInstant(ZoneOffset.UTC), ZoneOffset.UTC)
+
+    /** What the process saved, as a new process reads it back. */
+    private fun afterProcessDeath() = SavedStateHandle(saved.keys().associateWith { saved.get<Any?>(it) })
 
     private val state
         get() = model.state.value
@@ -108,7 +123,7 @@ class CheckInViewModelTest {
     }
 
     @Test
-    fun `a nudge's mood presets a new check-in and is ignored while editing today's`() {
+    fun `a nudge's mood presets a new check-in and is ignored once today's is filed`() {
         watch()
         send(CheckInEvent.PresetMood(4))
         assertEquals(4, state.draft.mood)
@@ -266,25 +281,107 @@ class CheckInViewModelTest {
     }
 
     @Test
-    fun `a write anywhere reloads`() {
+    fun `a write to the day or to goals reloads, any other does not`() {
         watch()
         bus.changed(DataScope.Training)
         settle()
+        assertEquals(1, repository.loads)
+        bus.changed(DataScope.Goals)
+        settle()
         assertEquals(2, repository.loads)
+        bus.changed(DataScope.Day)
+        settle()
+        assertEquals(3, repository.loads)
     }
 
     @Test
-    fun `a load that started before a save does not undo it`() {
+    fun `the save announces the day, reloads once for the streak, and the celebration and note survive it`() {
+        repository.streakAfterSave = CheckInStreak(days = 1, best = 1)
+        watch()
+        assertEquals(CheckInStreak.None, state.streak)
+        send(CheckInEvent.Save)
+        assertEquals(listOf(DataScope.Day), bus.emitted)
+        assertEquals(2, repository.loads)
+        assertEquals(CheckInStreak(days = 1, best = 1), state.streak)
+        assertEquals(created.celebration, state.celebration)
+        assertEquals(ReplyState.Shown(note), state.reply)
+        assertFalse(state.showsForm)
+        bus.changed(DataScope.Day)
+        settle()
+        assertEquals(3, repository.loads, "only the save's own announcement is skipped")
+    }
+
+    @Test
+    fun `a reload while editing keeps what was typed`() {
+        repository.todayResult = Outcome.Ok(filed)
+        watch()
+        send(CheckInEvent.Edit, CheckInEvent.WinsChanged("Long run done. PB."))
+        bus.changed(DataScope.Day)
+        settle()
+        assertEquals(2, repository.loads)
+        assertTrue(state.editing)
+        assertEquals("Long run done. PB.", state.draft.wins)
+    }
+
+    @Test
+    fun `past midnight while editing, the form keeps its words and files a new day, as iOS`() {
+        repository.todayResult = Outcome.Ok(filed)
+        watch()
+        send(CheckInEvent.Edit, CheckInEvent.MoodChanged(1))
+        repository.todayResult = Outcome.Ok(null)
+        send(CheckInEvent.Refresh)
+        assertNull(state.today)
+        assertTrue(state.showsForm)
+        assertEquals(CheckInDraft.of(filed).copy(mood = 1), state.draft)
+        send(CheckInEvent.Save)
+        assertEquals(1, repository.saves.single().mood)
+        assertEquals(created.celebration, state.celebration)
+    }
+
+    @Test
+    fun `the form survives process death the same day, and is dropped on another`() {
+        repository.todayResult = Outcome.Ok(filed)
+        watch()
+        send(CheckInEvent.Edit, CheckInEvent.MoodChanged(5), CheckInEvent.TagsChanged("travel"))
+        val restored = build(afterProcessDeath()).state.value
+        assertTrue(restored.editing)
+        assertEquals(CheckInDraft.of(filed).copy(mood = 5, tags = "travel"), restored.draft)
+        val nextDay = build(afterProcessDeath(), noonOn(1)).state.value
+        assertFalse(nextDay.editing)
+        assertEquals(CheckInDraft(), nextDay.draft)
+    }
+
+    @Test
+    fun `a saved form is not restored`() {
+        watch()
+        send(CheckInEvent.MoodChanged(5), CheckInEvent.Save)
+        val restored = build(afterProcessDeath()).state.value
+        assertEquals(CheckInDraft(), restored.draft)
+        assertFalse(restored.editing)
+    }
+
+    @Test
+    fun `the goal menu opens, and a pick closes it`() {
+        watch()
+        send(CheckInEvent.GoalMenu(open = true))
+        assertTrue(state.goalMenuOpen)
+        send(CheckInEvent.GoalChanged("g2"))
+        assertFalse(state.goalMenuOpen)
+        assertEquals("g2", state.draft.goalId)
+    }
+
+    @Test
+    fun `a load that started before a save gives way to the save's own reload`() {
         saveBus = FakeDataChangeBus()
         watch()
         repository.loadGate = CompletableDeferred()
         send(CheckInEvent.Refresh, CheckInEvent.Save)
         assertEquals(created.id, state.today?.id)
-        repository.todayResult = Outcome.Ok(null)
         repository.loadGate?.complete(Unit)
         settle()
         assertEquals(created.id, state.today?.id)
         assertFalse((state.page as Loadable.Content).refreshing)
+        assertEquals(3, repository.loads)
     }
 
     @Test

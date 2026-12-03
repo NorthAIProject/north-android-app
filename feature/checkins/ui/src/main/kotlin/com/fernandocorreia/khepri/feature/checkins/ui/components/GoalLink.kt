@@ -11,10 +11,6 @@ import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -24,19 +20,21 @@ import com.fernandocorreia.khepri.core.ui.R
 import com.fernandocorreia.khepri.feature.checkins.domain.model.GoalOption
 
 /**
- * iOS's "About a goal" picker: None, then each goal. Tagged `check-in-goal`; each choice `check-in-goal-<id>`, None
- * `check-in-goal-none`.
+ * iOS's "About a goal" picker: None, then each goal, in a menu open while [expanded]. A pick calls only [onPick]; the
+ * owner closes the menu with it. Tagged `check-in-goal`; each choice `check-in-goal-<id>`, None `check-in-goal-none`.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun GoalLink(goals: List<GoalOption>, selectedId: String?, onPick: (String?) -> Unit, modifier: Modifier = Modifier) {
-    var expanded by rememberSaveable { mutableStateOf(false) }
+fun GoalLink(
+    goals: List<GoalOption>,
+    selectedId: String?,
+    expanded: Boolean,
+    onExpandedChange: (Boolean) -> Unit,
+    onPick: (String?) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val none = stringResource(R.string.none)
-    val choose = { id: String? ->
-        expanded = false
-        onPick(id)
-    }
-    ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }, modifier = modifier) {
+    ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = onExpandedChange, modifier = modifier) {
         OutlinedTextField(
             value = goals.firstOrNull { it.id == selectedId }?.title ?: none,
             onValueChange = {},
@@ -51,18 +49,18 @@ fun GoalLink(goals: List<GoalOption>, selectedId: String?, onPick: (String?) -> 
         )
         DropdownMenu(
             expanded = expanded,
-            onDismissRequest = { expanded = false },
+            onDismissRequest = { onExpandedChange(false) },
             modifier = Modifier.exposedDropdownSize(),
         ) {
             DropdownMenuItem(
                 text = { Text(none) },
-                onClick = { choose(null) },
+                onClick = { onPick(null) },
                 modifier = Modifier.testTag("check-in-goal-none"),
             )
             goals.forEach { goal ->
                 DropdownMenuItem(
                     text = { Text(goal.title) },
-                    onClick = { choose(goal.id) },
+                    onClick = { onPick(goal.id) },
                     modifier = Modifier.testTag("check-in-goal-${goal.id}"),
                 )
             }
@@ -73,5 +71,13 @@ fun GoalLink(goals: List<GoalOption>, selectedId: String?, onPick: (String?) -> 
 @Preview
 @Composable
 private fun GoalLinkPreview() {
-    KhepriTheme { GoalLink(listOf(GoalOption("g1", "Run a half marathon")), selectedId = "g1", onPick = {}) }
+    KhepriTheme {
+        GoalLink(
+            listOf(GoalOption("g1", "Run a half marathon")),
+            selectedId = "g1",
+            expanded = false,
+            onExpandedChange = {},
+            onPick = {},
+        )
+    }
 }

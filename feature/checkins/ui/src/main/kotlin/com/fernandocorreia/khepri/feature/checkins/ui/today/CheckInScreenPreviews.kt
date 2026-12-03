@@ -9,6 +9,7 @@ import com.fernandocorreia.khepri.core.ui.Loadable
 import com.fernandocorreia.khepri.feature.checkins.domain.model.CheckInCelebration
 import com.fernandocorreia.khepri.feature.checkins.domain.model.CheckInMoment
 import com.fernandocorreia.khepri.feature.checkins.domain.model.CheckInReply
+import com.fernandocorreia.khepri.feature.checkins.domain.model.CheckInStreak
 import com.fernandocorreia.khepri.feature.checkins.domain.model.GoalOption
 import com.fernandocorreia.khepri.feature.checkins.domain.model.SavedCheckIn
 import java.time.Instant
@@ -42,9 +43,13 @@ private val previewFilled =
         draft = CheckInDraft(mood = 4, energy = 2, stress = 3, wins = "Long run done.", tags = "travel", goalId = "g1")
     )
 
+private val previewStreak = CheckInStreak(days = 7, best = 7, restsHeld = 1, restsUsed = 1)
+
+private val previewSummary =
+    CheckInUiState(page = Loadable.Content(CheckInPage(previewToday, previewGoals, previewStreak)))
+
 private val previewCelebrated =
-    CheckInUiState(
-        page = Loadable.Content(CheckInPage(previewToday, previewGoals)),
+    previewSummary.copy(
         celebration = CheckInCelebration(CheckInMoment("streak", "A full week", "Seven days in a row.")),
         reply = ReplyState.Pending,
     )
@@ -64,9 +69,11 @@ private fun FailedPreview() = Preview(CheckInUiState(page = Loadable.Failed(AppE
 
 @Preview @Composable private fun SavingPreview() = Preview(previewFilled.copy(save = ActionState.Running))
 
+@Preview @Composable private fun SummaryPreview() = Preview(previewSummary)
+
 @Preview
 @Composable
-private fun SummaryPreview() = Preview(CheckInUiState(page = Loadable.Content(CheckInPage(previewToday, previewGoals))))
+private fun EditingPreview() = Preview(previewSummary.copy(editing = true, draft = CheckInDraft.of(previewToday)))
 
 @Preview @Composable private fun CelebrationPendingPreview() = Preview(previewCelebrated)
 

@@ -10,7 +10,9 @@ import com.fernandocorreia.khepri.feature.checkins.domain.model.CheckInCelebrati
 import com.fernandocorreia.khepri.feature.checkins.domain.model.CheckInForm
 import com.fernandocorreia.khepri.feature.checkins.domain.model.CheckInMoment
 import com.fernandocorreia.khepri.feature.checkins.domain.model.CheckInReply
+import com.fernandocorreia.khepri.feature.checkins.domain.model.CheckInStreak
 import com.fernandocorreia.khepri.feature.checkins.domain.model.GoalOption
+import com.fernandocorreia.khepri.feature.checkins.domain.model.TodayCheckIns
 import java.time.Instant
 import java.time.LocalDate
 import java.util.concurrent.TimeUnit
@@ -118,14 +120,16 @@ class CheckInRepositoryImplTest {
     }
 
     @Test
-    fun `today's check-in maps from the list, and none is null`() = runTest {
+    fun `today's check-in and the streak map from the list, and no check-in is null`() = runTest {
         answer(golden("check-ins"))
         answer(
             """
             {"recent":[],"streak":0,"bestStreak":0,"restDaysHeld":0,"restDaysUsed":0,"perfectWeek":false,"week":[]}
             """
         )
-        val checkIn = requireNotNull(repository.today().value())
+        val loaded = repository.today().value()
+        assertEquals(CheckInStreak(days = 6, best = 23, restsHeld = 0, restsUsed = 1), loaded.streak)
+        val checkIn = requireNotNull(loaded.today)
         assertEquals(LocalDate.of(2026, 9, 24), checkIn.date)
         assertEquals(listOf(4, 3, 2, 4), listOf(checkIn.mood, checkIn.energy, checkIn.stress, checkIn.sleepQuality))
         assertEquals(
@@ -137,7 +141,7 @@ class CheckInRepositoryImplTest {
         assertEquals("siri", checkIn.source)
         assertEquals(Instant.parse("2026-09-24T07:30:00Z"), checkIn.createdAt)
         assertNull(checkIn.celebration, "a load never celebrates")
-        assertEquals(Outcome.Ok(null), repository.today())
+        assertEquals(Outcome.Ok(TodayCheckIns(null, CheckInStreak.None)), repository.today())
     }
 
     @Test

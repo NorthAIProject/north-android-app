@@ -35,8 +35,9 @@ import com.fernandocorreia.khepri.feature.checkins.ui.R
 private const val ENTRY_SCALE = 0.92f
 
 /**
- * iOS `CheckInMomentCard`: the card a new check-in's moment earns, Khepri's emblem (standing in for the mascot), the
- * moment's icon, a title and a line. It grows in once when it appears; with reduce motion it is simply there.
+ * iOS `CheckInMomentCard`: the row a new check-in's moment earns at the top of the streak section, Khepri's emblem
+ * (standing in for the mascot), the moment's icon, a title and a line, read as one. It grows in once when it appears;
+ * with reduce motion it is simply there.
  */
 @Composable
 fun CheckInCelebration(moment: CheckInMoment, modifier: Modifier = Modifier) {
@@ -47,38 +48,39 @@ fun CheckInCelebration(moment: CheckInMoment, modifier: Modifier = Modifier) {
         enter = fadeIn() + scaleIn(initialScale = ENTRY_SCALE),
         modifier = modifier.testTag("check-in-celebration"),
     ) {
-        SurfaceCard(Modifier.semantics(mergeDescendants = true) {}) {
-            Row(horizontalArrangement = Arrangement.spacedBy(KhepriTheme.spacing.md)) {
-                Box(
-                    Modifier.size(44.dp).background(KhepriTheme.colors.muted, CircleShape),
-                    contentAlignment = Alignment.Center,
+        Row(
+            Modifier.semantics(mergeDescendants = true) {},
+            horizontalArrangement = Arrangement.spacedBy(KhepriTheme.spacing.md),
+        ) {
+            Box(
+                Modifier.size(44.dp).background(KhepriTheme.colors.muted, CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                KhepriEmblem(size = 30.dp)
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(KhepriTheme.spacing.xs)) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    KhepriEmblem(size = 30.dp)
-                }
-                Column(verticalArrangement = Arrangement.spacedBy(KhepriTheme.spacing.xs)) {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Icon(
-                            painterResource(momentIcon(moment.kind)),
-                            contentDescription = null,
-                            tint = KhepriTheme.colors.ember,
-                            modifier = Modifier.size(18.dp),
-                        )
-                        Text(
-                            moment.title,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            color = KhepriTheme.colors.ember,
-                        )
-                    }
+                    Icon(
+                        painterResource(momentIcon(moment.kind)),
+                        contentDescription = null,
+                        tint = KhepriTheme.colors.ember,
+                        modifier = Modifier.size(18.dp),
+                    )
                     Text(
-                        moment.body,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = KhepriTheme.colors.mutedForeground,
+                        moment.title,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = KhepriTheme.colors.ember,
                     )
                 }
+                Text(
+                    moment.body,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = KhepriTheme.colors.mutedForeground,
+                )
             }
         }
     }
@@ -98,5 +100,5 @@ internal fun momentIcon(kind: String): Int =
 @Preview
 @Composable
 private fun CheckInCelebrationPreview() {
-    KhepriTheme { CheckInCelebration(CheckInMoment("streak", "A full week", "Seven days in a row.")) }
+    KhepriTheme { SurfaceCard { CheckInCelebration(CheckInMoment("streak", "A full week", "Seven days in a row.")) } }
 }

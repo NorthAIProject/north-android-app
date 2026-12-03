@@ -8,6 +8,7 @@ import com.fernandocorreia.khepri.feature.checkins.domain.model.CheckInForm
 import com.fernandocorreia.khepri.feature.checkins.domain.model.CheckInReply
 import com.fernandocorreia.khepri.feature.checkins.domain.model.GoalOption
 import com.fernandocorreia.khepri.feature.checkins.domain.model.SavedCheckIn
+import com.fernandocorreia.khepri.feature.checkins.domain.model.TodayCheckIns
 import com.fernandocorreia.khepri.feature.checkins.domain.repository.CheckInRepository
 import com.fernandocorreia.khepri.feature.checkins.domain.usecase.SaveTodayCheckIn
 import java.time.Instant
@@ -59,7 +60,7 @@ private class FakeCheckInRepository : CheckInRepository {
     var result: Outcome<SavedCheckIn> = Outcome.Ok(saved)
     val saves = mutableListOf<CheckInForm>()
 
-    override suspend fun today(): Outcome<SavedCheckIn?> = error("not used")
+    override suspend fun today(): Outcome<TodayCheckIns> = error("not used")
 
     override suspend fun saveToday(form: CheckInForm): Outcome<SavedCheckIn> {
         saves += form

@@ -4,7 +4,7 @@ sealed interface CheckInEvent {
     /** Pull to refresh: shows the indicator while it runs. */
     data object Refresh : CheckInEvent
 
-    /** A nudge's or a link's mood (1 to 5) for a check-in not filed yet. Ignored while editing today's. */
+    /** A nudge's or a link's mood (1 to 5) for a check-in not filed yet. Ignored once today's is filed, as iOS. */
     data class PresetMood(val mood: Int) : CheckInEvent
 
     /** Opens today's check-in in the form, filled; the celebration and note go away. */
@@ -17,6 +17,9 @@ sealed interface CheckInEvent {
     data object OpenCoach : CheckInEvent
 
     data object Back : CheckInEvent
+
+    /** The goal picker's menu opened or closed. */
+    data class GoalMenu(val open: Boolean) : CheckInEvent
 
     /** A change to one field of the form. */
     sealed interface Field : CheckInEvent

@@ -9,8 +9,10 @@ import com.fernandocorreia.khepri.feature.checkins.domain.model.CheckInCelebrati
 import com.fernandocorreia.khepri.feature.checkins.domain.model.CheckInForm
 import com.fernandocorreia.khepri.feature.checkins.domain.model.CheckInMoment
 import com.fernandocorreia.khepri.feature.checkins.domain.model.CheckInReply
+import com.fernandocorreia.khepri.feature.checkins.domain.model.CheckInStreak
 import com.fernandocorreia.khepri.feature.checkins.domain.model.GoalOption
 import com.fernandocorreia.khepri.feature.checkins.domain.model.SavedCheckIn
+import com.fernandocorreia.khepri.feature.checkins.domain.model.TodayCheckIns
 import com.fernandocorreia.khepri.feature.checkins.domain.repository.CheckInRepository
 import java.time.Instant
 import java.time.LocalDate
@@ -18,10 +20,12 @@ import kotlinx.coroutines.CompletableDeferred
 
 /**
  * Answers are set by hand; every call is counted. A gate, when set, holds that call until completed. A save that
- * succeeds is what the next load returns, as on the server.
+ * succeeds is what the next load returns, as on the server, with [streakAfterSave] when set.
  */
 class FakeCheckInRepository : CheckInRepository {
     var todayResult: Outcome<SavedCheckIn?> = Outcome.Ok(null)
+    var streak: CheckInStreak = CheckInStreak.None
+    var streakAfterSave: CheckInStreak? = null
     var goalsResult: Outcome<List<GoalOption>> = Outcome.Ok(goals)
     var saveResult: Outcome<SavedCheckIn> = Outcome.Ok(created)
     var replyResult: Outcome<CheckInReply?> = Outcome.Ok(note)
@@ -32,17 +36,23 @@ class FakeCheckInRepository : CheckInRepository {
     var saveGate: CompletableDeferred<Unit>? = null
     var replyGate: CompletableDeferred<Unit>? = null
 
-    override suspend fun today(): Outcome<SavedCheckIn?> {
+    override suspend fun today(): Outcome<TodayCheckIns> {
         loads++
         loadGate?.await()
-        return todayResult
+        return when (val result = todayResult) {
+            is Outcome.Ok -> Outcome.Ok(TodayCheckIns(result.value, streak))
+            is Outcome.Err -> result
+        }
     }
 
     override suspend fun saveToday(form: CheckInForm): Outcome<SavedCheckIn> {
         saves += form
         saveGate?.await()
         return saveResult.also { result ->
-            if (result is Outcome.Ok) todayResult = Outcome.Ok(result.value.copy(celebration = null))
+            if (result is Outcome.Ok) {
+                todayResult = Outcome.Ok(result.value.copy(celebration = null))
+                streakAfterSave?.let { streak = it }
+            }
         }
     }
 

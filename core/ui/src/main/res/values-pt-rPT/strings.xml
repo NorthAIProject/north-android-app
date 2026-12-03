@@ -257,6 +257,7 @@
     <string name="check_in_3">Registo</string>
     <string name="check_in_at_x_mood_x_energy_x">Registo às %1$s: humor %2$d, energia %3$d</string>
     <string name="check_in_reply_pending">O treinador está a ler o teu registo e a escrever uma nota.</string>
+    <string name="check_in_scale_value">%1$s, %2$d de %3$d</string>
     <string name="check_in_streak">Sequência de registos</string>
     <string name="check_in_streak_2">Sequência de registos</string>
     <string name="check_in_streak_days_from_day_3">Dias de sequência de registos (a partir do dia 3)</string>

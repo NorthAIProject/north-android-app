@@ -309,7 +309,7 @@ From Fable's Task 6 review (supersedes "keeps its latest on the chart" and "a cu
 data class GoalOption(val id: String, val title: String)
 data class CheckInForm(val mood: Int, val energy: Int, val stress: Int?, val sleepQuality: Int?, val tags: List<String>, val relatedGoalId: String?, val notes: String?)
 interface CheckInRepository {
-    suspend fun today(): Outcome<SavedCheckIn?>
+    suspend fun today(): Outcome<TodayCheckIns>                       // today's check-in (null before one is filed) and the streak
     suspend fun saveToday(form: CheckInForm): Outcome<SavedCheckIn>   // sends source = "android"
     suspend fun reply(): Outcome<CheckInReply?>                       // 403 ai_consent_required → Ok(null)
     suspend fun goals(): Outcome<List<GoalOption>>
@@ -325,22 +325,33 @@ class SaveTodayCheckIn(repo: CheckInRepository, bus: DataChangeBus) { suspend op
 - [x] **Step 4:** Implement. Run; expect PASS.
 - [x] **Step 5:** UI as iOS: mood and energy 1–5, optional stress and sleep quality, tag chips, goal link picker, notes, Save; celebration respects reduce motion. Tags: `check-in-mood-<n>`, `check-in-energy-<n>`, `check-in-save`, `check-in-celebration`, `check-in-reply`.
 - [x] **Step 6:** Screenshots: empty form, filled, saving, failed, celebration with reply, celebration pending; dark, font scale 2.0, pt-PT for the filled form.
-- [ ] **Step 7:** `./gradlew check`; commit.
+- [x] **Step 7:** `./gradlew check`; commit.
 
-Done 2026-12-02 (uncommitted). Tests: 10 in `CheckInRepositoryImplTest`, 2 in `SaveTodayCheckInTest`, 2 in `CheckInPresentationTest` (tags, edited), 16 in `CheckInViewModelTest`, 3 in `CheckInFormTest` (selectable groups, 48 dp, goal picker, events), 3 in `CheckInScreenScreenshotTest` (17 images), and a new `TabHostTest` case; previews for loading, empty, failed, saving, summary and both celebration states in `CheckInScreenPreviews.kt`. `ConsumeAsks(CheckInMood)` is tested only at the ViewModel (`PresetMood`); `RequestSchemaTest` covers `CheckInRequest`.
+Done 2026-12-02, committed as 08d0d96. Tests: 10 in `CheckInRepositoryImplTest`, 2 in `SaveTodayCheckInTest`, 2 in `CheckInPresentationTest` (tags, edited), 16 in `CheckInViewModelTest`, 3 in `CheckInFormTest` (selectable groups, 48 dp, goal picker, events), 3 in `CheckInScreenScreenshotTest` (17 images), and a new `TabHostTest` case; previews for loading, empty, failed, saving, summary and both celebration states in `CheckInScreenPreviews.kt`. `ConsumeAsks(CheckInMood)` is tested only at the ViewModel (`PresetMood`); `RequestSchemaTest` covers `CheckInRequest`.
 
-Source: neither the pinned contract nor `origin/main` of north-client knows `android`. The deployed server's `input()` stores anything outside siri/widget/notification/web as `ios`, so `"source":"android"` is accepted (never rejected) and recorded as `ios` until B4 (north-client #179) ships. The summary labels sources as iOS `CheckInSource` does, plus `android` as "Android" (`check_in_source_android`, Android-only, untranslated); an unknown source reads "Elsewhere". Until B4 an Android check-in reads "iPhone".
+Source: neither the pinned contract nor `origin/main` of north-client knows `android`. The deployed server's `input()` stores anything outside siri/widget/notification/web as `ios`, so `"source":"android"` is accepted (never rejected) and recorded as `ios` until B4 (north-client #179) ships. The summary labels sources as iOS `CheckInSource` does, plus `android` as "Android" (`check_in_source_android`, Android-only, untranslated); an unknown source reads "Elsewhere". Until B4 an Android check-in reads "iPhone". Release gate: B4 must be live before any release (Phase 6 "Done when"); no code change here.
 
 Deviations from the plan or iOS:
 - `CheckInForm` also carries `wins` and `challenges`, as non-null strings, and always sends them with `notes`, `tags` and `source`: `PUT /check-ins/today` overwrites every content field, so leaving one out would erase it. Unset stress and sleep quality are omitted, as iOS does.
 - Mood and energy start at 3 (iOS `ScalePicker` defaults), so Save is never disabled; the plan's "disabled until set" does not exist on iOS.
-- `MoodPicker` and `EnergyPicker` are one `ScalePicker` (Material segmented row, a selectable group with a state description, 48 dp numbers). Tags are a comma-separated text field whose hint is a placeholder, as iOS (as a floating label it wrapped at font scale 2.0); `TagChips` draws them in the summary. Added `CheckInFormSections.kt` and `CheckInSummary.kt` to keep files under detekt's size limits.
+- `MoodPicker` and `EnergyPicker` are one `ScalePicker` (Material segmented row, a selectable group, 48 dp numbers). Tags are a comma-separated text field; `TagChips` draws them in the summary. Added `CheckInFormSections.kt` and `CheckInSummary.kt` to keep files under detekt's size limits.
 - Only the save that creates today's check-in celebrates and asks for the coach's note (iOS shows the moment from the create response); an edit saves quietly. The note waits at most 8 s; a failure, a timeout, a consent refusal or blank text show nothing. Tapping a written note opens the Coach tab.
-- Today's check-in shows as a summary with Edit, as iOS; Edit fills the form and clears the celebration. The streak headline, week dots and the Earlier list are Phase 3.
+- Today's check-in shows as a summary with Edit, as iOS; Edit fills the form and clears the celebration. The week dots and the Earlier list are Phase 3.
 - The KhepriEmblem stands in for the mascot in the celebration until the mascot art is ported.
 - `EntryInstaller` gained `sections` (More › section id → screen) and `TabHost` draws `Route.Section` from it, falling back to the unported screen; `ErrorState` gained an optional `title` ("Check-ins did not load").
-- The screen reloads on any `DataScope` (iOS reloads on appear); a load that started before a save never undoes it; goals that fail keep the ones shown; a linked goal that is no longer active stays in the picker while editing.
+- `SaveTodayCheckIn` emits only `DataScope.Day`. A load that started before a save never undoes it; goals that fail keep the ones shown; a linked goal that is no longer active stays in the picker while editing.
 - `check_in_reply_pending` came from the stale iOS catalog entry into `tools/strings-android.json`.
+
+From Fable's Task 7 review (2026-12-02):
+- The half-filled form and `editing` survive process death: `CheckInDraftStore` keeps them in the screen's `SavedStateHandle`, which the per-tab store saves with the back stack (the Phase 1 `am kill` check proved this path; `ScopedViewModels` handles are not involved). Each write stamps the day; a form kept on another day is dropped. A save clears it.
+- Keyboard: the check-ins column has `imePadding`, and `MainTabs` consumes the scaffold's insets so the padding is only what the keyboard covers beyond the tab bar (by inference, not checked on a device, the top app bar should no longer pad the status bar twice). Tags is the one single-line field: Done closes the keyboard; once the keyboard has risen for it, Check In scrolls into view. The multi-line fields keep the newline key.
+- The streak section is ported as iOS draws it: shown only when the headline has words, the moment card inside it, the flame lit while a run is on, the headline and the rest days in hand (`CheckInStreakSection`, `GET /check-ins` now maps `TodayCheckIns(today, streak)`). A save reloads by itself, as iOS `didWrite`, and skips its own bus announcement, so the first save shows the streak after one reload.
+- The screen reloads on `DataScope.Day` and `DataScope.Goals` only. A preset mood is ignored once today's check-in exists (iOS), not only while editing.
+- Each scale number reads "Mood, 3 of 5" (`check_in_scale_value`, Android-only) with its selected state; the row's unspoken state description is gone. The tags hint is a floating label, a caption above the field from font scale 1.5. `GoalLink`'s menu state is hoisted into `CheckInUiState.goalMenuOpen`.
+- Past midnight while editing, the form keeps its words, the button turns to Check In and the save files the new day with its celebration, as iOS.
+- Tests: 22 in `CheckInViewModelTest` (real bus path, reload while editing, rollover, process death, goal menu), 4 in `CheckInFormTest` (scale semantics, tags IME), 3 in `CheckInStreakTest` and 1 in `CheckInSourceTest` (iOS values), 4 in `CheckInScreenScreenshotTest` (18 images, adds `check_in_editing_end`), a `TabHostTest` case for two features drawing one section.
+- Not checked on a device: `am kill` on this screen (tested at the store and ViewModel level; the Phase 1 emulator check proved the same `SavedStateHandle` path), the keyboard behaviour and the `MainTabs` inset change, which touches every tab.
+- Not changed: fields stay editable while a save runs, as iOS. Task 8's sheet will not restore a draft after process death: sheets are never saved.
 
 
 ---

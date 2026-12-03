@@ -1,21 +1,28 @@
 package com.fernandocorreia.khepri.feature.checkins.ui.today
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.imeAnimationTarget
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -31,25 +38,47 @@ import com.fernandocorreia.khepri.core.ui.description
 import com.fernandocorreia.khepri.feature.checkins.ui.components.GoalLink
 import com.fernandocorreia.khepri.feature.checkins.ui.components.OptionalScale
 import com.fernandocorreia.khepri.feature.checkins.ui.components.ScalePicker
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
+
+private const val IME_SETTLE_MS = 1_000L
 
 /**
  * iOS `CheckInForm`, in its order: mood and energy under "Today", the optional stress and sleep quality, the words, the
- * tags and the goal, then Check In (Save Changes for today's existing one) with the save's error under it.
+ * tags and the goal, then Check In (Save Changes for today's existing one) with the save's error under it. Once the
+ * keyboard has risen for the tags, the last field, Check In scrolls up above it too.
  */
+@OptIn(ExperimentalFoundationApi::class, ExperimentalLayoutApi::class)
 @Composable
 internal fun CheckInFormSections(
     state: CheckInUiState,
     onEvent: (CheckInEvent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val save = remember { BringIntoViewRequester() }
+    val scope = rememberCoroutineScope()
+    val density = LocalDensity.current
+    val ime = WindowInsets.ime
+    val imeTarget = WindowInsets.imeAnimationTarget
+    val showSave = {
+        scope.launch {
+            withTimeoutOrNull(IME_SETTLE_MS) {
+                snapshotFlow { ime.getBottom(density) to imeTarget.getBottom(density) }
+                    .first { (now, target) -> target > 0 && now == target }
+            } ?: return@launch
+            save.bringIntoView()
+        }
+        Unit
+    }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(KhepriTheme.spacing.xl)) {
-        Sections(state, onEvent)
-        SaveButton(state, onEvent)
+        Sections(state, onEvent, onTagsFocus = showSave)
+        SaveButton(state, onEvent, Modifier.bringIntoViewRequester(save))
     }
 }
 
 @Composable
-private fun Sections(state: CheckInUiState, onEvent: (CheckInEvent) -> Unit) {
+private fun Sections(state: CheckInUiState, onEvent: (CheckInEvent) -> Unit, onTagsFocus: () -> Unit) {
     val draft = state.draft
     Column(verticalArrangement = Arrangement.spacedBy(KhepriTheme.spacing.xl)) {
         FormSection(
@@ -84,17 +113,23 @@ private fun Sections(state: CheckInUiState, onEvent: (CheckInEvent) -> Unit) {
             )
         }
         FormSection {
-            WordsFields(draft, onEvent)
+            WordsFields(draft, onEvent, onTagsFocus)
             if (state.goalOptions.isNotEmpty()) {
-                GoalLink(state.goalOptions, draft.goalId, onPick = { onEvent(CheckInEvent.GoalChanged(it)) })
+                GoalLink(
+                    state.goalOptions,
+                    draft.goalId,
+                    expanded = state.goalMenuOpen,
+                    onExpandedChange = { onEvent(CheckInEvent.GoalMenu(it)) },
+                    onPick = { onEvent(CheckInEvent.GoalChanged(it)) },
+                )
             }
         }
     }
 }
 
 @Composable
-private fun SaveButton(state: CheckInUiState, onEvent: (CheckInEvent) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(KhepriTheme.spacing.sm)) {
+private fun SaveButton(state: CheckInUiState, onEvent: (CheckInEvent) -> Unit, modifier: Modifier = Modifier) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(KhepriTheme.spacing.sm)) {
         ProminentButton(
             text = stringResource(if (state.today == null) R.string.check_in_2 else R.string.save_changes),
             onClick = { onEvent(CheckInEvent.Save) },
@@ -106,7 +141,7 @@ private fun SaveButton(state: CheckInUiState, onEvent: (CheckInEvent) -> Unit) {
 }
 
 @Composable
-private fun WordsFields(draft: CheckInDraft, onEvent: (CheckInEvent) -> Unit) {
+private fun WordsFields(draft: CheckInDraft, onEvent: (CheckInEvent) -> Unit, onTagsFocus: () -> Unit) {
     val sentences = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences)
     Column(verticalArrangement = Arrangement.spacedBy(KhepriTheme.spacing.md)) {
         KhepriTextField(
@@ -133,26 +168,8 @@ private fun WordsFields(draft: CheckInDraft, onEvent: (CheckInEvent) -> Unit) {
             keyboardOptions = sentences,
             modifier = Modifier.testTag("check-in-notes"),
         )
-        TagsField(draft.tags, onChange = { onEvent(CheckInEvent.TagsChanged(it)) })
+        TagsField(draft.tags, onChange = { onEvent(CheckInEvent.TagsChanged(it)) }, onFocus = onTagsFocus)
     }
-}
-
-/**
- * iOS's tags field: the hint is a placeholder, as there, because as a floating label it wraps at large text sizes.
- * TalkBack reads it whether or not the field is filled.
- */
-@Composable
-private fun TagsField(tags: String, onChange: (String) -> Unit) {
-    val hint = stringResource(R.string.tags_separated_by_commas)
-    OutlinedTextField(
-        value = tags,
-        onValueChange = onChange,
-        placeholder = { Text(hint) },
-        singleLine = true,
-        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false),
-        shape = RoundedCornerShape(KhepriTheme.radii.control),
-        modifier = Modifier.fillMaxWidth().testTag("check-in-tags").semantics { contentDescription = hint },
-    )
 }
 
 @Composable

@@ -13,6 +13,7 @@ import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.screenshot.ScreenshotHarness
 import com.fernandocorreia.khepri.core.ui.ActionState
 import com.fernandocorreia.khepri.core.ui.Loadable
+import com.fernandocorreia.khepri.feature.checkins.domain.model.CheckInStreak
 import com.fernandocorreia.khepri.feature.checkins.ui.created
 import com.fernandocorreia.khepri.feature.checkins.ui.filed
 import com.fernandocorreia.khepri.feature.checkins.ui.goals
@@ -36,6 +37,7 @@ class CheckInScreenScreenshotTest {
     private val empty = CheckInUiState(page = Loadable.Content(CheckInPage(null, goals)))
     private val filled =
         empty.copy(
+            page = Loadable.Content(CheckInPage(null, goals, CheckInStreak(days = 0, best = 23))),
             draft =
                 CheckInDraft(
                     mood = 4,
@@ -47,12 +49,22 @@ class CheckInScreenScreenshotTest {
                     notes = "",
                     tags = "travel, race week",
                     goalId = "g1",
-                )
+                ),
         )
-    private val summary = CheckInUiState(page = Loadable.Content(CheckInPage(filed, goals)))
+    private val summary =
+        CheckInUiState(
+            page = Loadable.Content(CheckInPage(filed, goals, CheckInStreak(days = 6, best = 23, restsUsed = 1)))
+        )
     private val celebrated =
         CheckInUiState(
-            page = Loadable.Content(CheckInPage(created.copy(celebration = null), goals)),
+            page =
+                Loadable.Content(
+                    CheckInPage(
+                        created.copy(celebration = null),
+                        goals,
+                        CheckInStreak(days = 7, best = 7, restsHeld = 1, restsUsed = 1),
+                    )
+                ),
             celebration = created.celebration,
             reply = ReplyState.Pending,
         )
@@ -103,6 +115,14 @@ class CheckInScreenScreenshotTest {
         screen = filled.copy(save = ActionState.Failed(AppError.Server(500, "The server is busy. Try again.", null)))
         compose.onNodeWithTag("check-ins-scroll").performScrollToNode(hasTestTag("check-in-save-error"))
         shots.capture("check_in_save_failed")
+    }
+
+    @Test
+    fun `editing today's check-in saves changes`() {
+        show()
+        screen = summary.copy(editing = true, draft = CheckInDraft.of(filed))
+        scrollToSave()
+        shots.capture("check_in_editing_end")
     }
 
     @Test

@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -40,13 +41,14 @@ import com.fernandocorreia.khepri.core.ui.R
 import com.fernandocorreia.khepri.core.ui.description
 import com.fernandocorreia.khepri.core.ui.perform
 import com.fernandocorreia.khepri.feature.checkins.ui.R as CheckInsR
-import com.fernandocorreia.khepri.feature.checkins.ui.components.CheckInCelebration
 import com.fernandocorreia.khepri.feature.checkins.ui.components.CheckInReplyBubble
+import com.fernandocorreia.khepri.feature.checkins.ui.components.CheckInStreakSection
 import com.fernandocorreia.khepri.feature.checkins.ui.components.CheckInSummary
 
 /**
- * More › Check-ins (`Route.Section("check-ins")`): today's check-in, filed or to fill in. A nudge's or a link's mood
- * arrives as `ScreenAsk.CheckInMood` and presets the form. The earlier days, week dots and streak line come later.
+ * More › Check-ins (`Route.Section("check-ins")`): the streak, then today's check-in, filed or to fill in. A nudge's or
+ * a link's mood arrives as `ScreenAsk.CheckInMood` and presets the form. The week dots and the earlier days come in
+ * Phase 3.
  */
 @Composable
 fun CheckInScreen(modifier: Modifier = Modifier, viewModel: CheckInViewModel = hiltViewModel()) {
@@ -113,6 +115,7 @@ private fun CheckInColumn(state: CheckInUiState, onEvent: (CheckInEvent) -> Unit
     val spacing = KhepriTheme.spacing
     Column(
         Modifier.fillMaxSize()
+            .imePadding()
             .testTag("check-ins-scroll")
             .verticalScroll(rememberScrollState())
             .padding(horizontal = spacing.lg)
@@ -127,7 +130,7 @@ private fun CheckInColumn(state: CheckInUiState, onEvent: (CheckInEvent) -> Unit
                 modifier = Modifier.testTag("check-ins-load-error"),
             )
         }
-        state.celebration?.moment?.let { CheckInCelebration(it) }
+        if (state.streak.hasHeadline) CheckInStreakSection(state.streak, state.celebration?.moment)
         if (state.celebration != null && state.reply != ReplyState.None) {
             CheckInReplyBubble((state.reply as? ReplyState.Shown)?.reply, onOpen = { onEvent(CheckInEvent.OpenCoach) })
         }

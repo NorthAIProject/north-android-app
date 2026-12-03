@@ -182,8 +182,10 @@ Add a row when you find an iOS behaviour that is missing here; the Swift code is
 |---|---|---|---|
 | ☐ | Today's check-in form | 2 | M |
 | ☐ | Celebration and coach reply bubble | 2 | M |
+| ☐ | Streak headline, rest days in hand, moment card inside the streak section | 2 | M |
+| ☐ | Half-filled check-in survives process death the same day | 2 | D |
 | ☐ | Mood preset from a link | 2 | U |
-| ☐ | Past days: edit, delete; week dots | 3 | M |
+| ☐ | Earlier list: past days with swipe edit and delete; week dots under the streak headline | 3 | M |
 | ☐ | Check-in recorded with source `android` | 2 | U |
 | ☐ | Capture: parse, preview, commit | 3 | M |
 | ☐ | Inbox: add, file as suggested, file elsewhere, dismiss | 3 | M |

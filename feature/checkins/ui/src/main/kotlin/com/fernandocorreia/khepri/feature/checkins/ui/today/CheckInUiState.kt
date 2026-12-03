@@ -7,6 +7,7 @@ import com.fernandocorreia.khepri.core.ui.Loadable
 import com.fernandocorreia.khepri.feature.checkins.domain.model.CheckInCelebration
 import com.fernandocorreia.khepri.feature.checkins.domain.model.CheckInForm
 import com.fernandocorreia.khepri.feature.checkins.domain.model.CheckInReply
+import com.fernandocorreia.khepri.feature.checkins.domain.model.CheckInStreak
 import com.fernandocorreia.khepri.feature.checkins.domain.model.CheckInTags
 import com.fernandocorreia.khepri.feature.checkins.domain.model.GoalOption
 import com.fernandocorreia.khepri.feature.checkins.domain.model.SavedCheckIn
@@ -14,7 +15,7 @@ import com.fernandocorreia.khepri.feature.checkins.domain.model.SavedCheckIn
 /**
  * More › Check-ins, today's part (iOS `CheckInsScreen`): today's check-in as a summary, or the form when there is none
  * yet or it is being edited. [loadError] is a reload that failed over content, shown above it. [celebration] and
- * [reply] belong to the save that created today's check-in, until Edit.
+ * [reply] belong to the save that created today's check-in, until Edit. [goalMenuOpen] is the goal picker's menu.
  */
 data class CheckInUiState(
     val page: Loadable<CheckInPage> = Loadable.Loading,
@@ -24,9 +25,13 @@ data class CheckInUiState(
     val save: ActionState = ActionState.Idle,
     val celebration: CheckInCelebration? = null,
     val reply: ReplyState = ReplyState.None,
+    val goalMenuOpen: Boolean = false,
 ) {
     val today: SavedCheckIn?
         get() = (page as? Loadable.Content)?.value?.today
+
+    val streak: CheckInStreak
+        get() = (page as? Loadable.Content)?.value?.streak ?: CheckInStreak.None
 
     val showsForm: Boolean
         get() = page is Loadable.Content && (today == null || editing)
@@ -45,7 +50,11 @@ data class CheckInUiState(
         }
 }
 
-data class CheckInPage(val today: SavedCheckIn?, val goals: List<GoalOption>)
+data class CheckInPage(
+    val today: SavedCheckIn?,
+    val goals: List<GoalOption>,
+    val streak: CheckInStreak = CheckInStreak.None,
+)
 
 /** The form as typed. Mood and energy start at 3, as iOS; tags are one comma-separated field. */
 data class CheckInDraft(
@@ -71,6 +80,20 @@ data class CheckInDraft(
             challenges = challenges,
             notes = notes,
         )
+
+    /** This draft with one field changed. */
+    fun with(change: CheckInEvent.Field): CheckInDraft =
+        when (change) {
+            is CheckInEvent.MoodChanged -> copy(mood = change.value)
+            is CheckInEvent.EnergyChanged -> copy(energy = change.value)
+            is CheckInEvent.StressChanged -> copy(stress = change.value)
+            is CheckInEvent.SleepQualityChanged -> copy(sleepQuality = change.value)
+            is CheckInEvent.WinsChanged -> copy(wins = change.value)
+            is CheckInEvent.ChallengesChanged -> copy(challenges = change.value)
+            is CheckInEvent.NotesChanged -> copy(notes = change.value)
+            is CheckInEvent.TagsChanged -> copy(tags = change.value)
+            is CheckInEvent.GoalChanged -> copy(goalId = change.goalId)
+        }
 
     companion object {
         const val MIDDLE = 3
