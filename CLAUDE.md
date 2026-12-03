@@ -7,6 +7,7 @@ Kotlin + Jetpack Compose port of the iOS app in `../north-ios-app/khepri` (abbre
 - Behaviour: the iOS Swift code. Read the file before porting a screen; `docs/feature-specs/<module>.md` lists them.
 - Contract: `../north-client/docs/api/openapi.yaml` at the SHA in `core/api/contract.sha` (the newest commit deployed to production), copied into `core/api/contract/` and committed. The local `north-client` checkout may be on a stale branch; read backend code with `git -C ../north-client show origin/main:<path>`.
 - Do not trust `../docs/ios/*.md`, `../ARCHITECTURE.md`, or `../.planning/`. They are out of date.
+- How a feature is built: `docs/feature-template.md`, written from `feature/today` and `feature/checkins`. Copy it for every new feature; if the code moves on, fix the template.
 
 ## Architecture rules
 
@@ -23,7 +24,10 @@ Kotlin + Jetpack Compose port of the iOS app in `../north-ios-app/khepri` (abbre
 - `UiState` lives in a private `MutableStateFlow` (or is combined from the repository's flows). A screen that loads exposes it with `onStart { launchRefresh() }.stateIn(viewModelScope, WhileSubscribed(5_000), initial)`, where `launchRefresh` launches and returns at once (never await in `onStart`: stored content must reach the screen before the network answers); a form with no load (sign-in) exposes it as is.
 - A tab root is drawn by its feature's `EntryInstaller.roots`, never by registering `Route.TabRoot`. A screen takes its `ScreenAsk`s (`ReloadRoot`, payloads) with `ConsumeAsks`.
 - A More section root is drawn by its feature's `EntryInstaller.sections`, never by registering `Route.Section`.
-- Screenshot tests draw through `ScreenshotHarness` (`:core:screenshot`, test-only): one `show` per test, then change settings or state and `capture`.
+- A `Sheet` route is registered with `screen<Sheet.X>(sheetTitle = ...)` (the pane title TalkBack reads). Its Done calls `Navigator.close(route)`, never `pop()`. A sheet closed by state slides away through `hideFully()` before it leaves composition. Only a sheet holding a form sets `survivesProcessDeath`.
+- State that must survive process death goes in the screen's `SavedStateHandle`: a tab stack entry's is saved with the back stack; one under `ScopedViewModels` (signed-out, consent) is not.
+- Screens show nothing for `AppError.SignedOut` (a refresh dropped by sign-out).
+- Screenshot tests draw through `ScreenshotHarness` (`:core:screenshot`, test-only): one `show` per test, then change settings or state and `capture`; a sheet's own window needs `captureScreen`.
 
 ## Traps
 
@@ -39,13 +43,16 @@ Kotlin + Jetpack Compose port of the iOS app in `../north-ios-app/khepri` (abbre
 - Room is Room 3 (`androidx.room3`): `ColumnTypeConverter`, not `TypeConverter`, and a driver is required (`AndroidSQLiteDriver`). Every table holds account data; `DatabaseCleaner` empties them all at sign-out.
 - A refresh captures `SignedInState.account` before the call and writes only if it is unchanged: on disk through `SnapshotCache.putIf` (checked inside the write transaction), in memory under the lock its `SignOutCleaner` clears under. Sign-out clears `account` before the cleaners run. A `SignOutCleaner` takes `Provider<SignedInState>`: the session holds the cleaner set, so a direct injection is a Hilt cycle.
 - A ViewModel test that relies on `stateIn` or `viewModelScope.launch` runs as a plain test, not inside `runTest`: under `runTest` the test Main queues those launches and they never run before the assertions.
+- Never on disk (design 6.5): blood pressure, sleep stages and blocks (`DayResponseDto.forCache()` strips them), health samples, trends. Map a response before `putIf`, so one this build cannot map is never cached.
 
 ## Code style
 
 - Spotless + ktfmt, width 120, indent 4. detekt with Compose rules, zero issues, no baseline. Android Lint warnings are errors.
 - Name by role, not type. Document public declarations whose behaviour is not obvious from the name; no other comments.
 - No `!!`. No `GlobalScope`. Inject dispatchers. `collectAsStateWithLifecycle` in screens.
-- Composables below screen level are stateless. Every screen has previews and screenshot tests for loading, content, empty and failed.
+- Composables below screen level are stateless. Every screen has previews and screenshot tests for loading, content, empty and failed, and goldens in dark, font scale 2.0 and pt-PT.
+- Numbers and times follow the app's language (`LocalConfiguration.current.locales[0]`) and the device's 24 h setting (`DateFormat.is24HourFormat`). Dates and zones come from the injected `Clock` through state, never `LocalDate.now()` or `ZoneId.systemDefault()` in a composable (three older sites still do; see the template's exceptions before touching them).
+- Text shrinks (`TextAutoSize`) before it ellipsizes; from font scale 1.5 grids drop to one column. A tile or card reads as one element (`mergeDescendants`).
 - Strings in en, es, pt-PT and pt-BR; a missing translation fails the build. No em dashes in copy.
 - No version outside the version catalog. Look up the current stable version when adding a dependency, and vet it first.
 - Test tags are kebab-case (`coach-orb`, `rest-countdown`).

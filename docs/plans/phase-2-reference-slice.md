@@ -418,9 +418,11 @@ From Fable's Task 8 review:
 - Create: `docs/feature-template.md`.
 - Modify: `CLAUDE.md` (point at the template; any rule that changed in this phase).
 
-- [ ] **Step 1:** Write the template from the code, not from the design: module and package layout (`today` and `checkins` as the examples), naming, the cache-then-refresh repository (`SnapshotCache`, account check, `refreshError`, what is never cached), the uncached repository (`trends`, `reply`), the ViewModel skeleton (private `MutableStateFlow`, `onStart { launchRefresh() }`, `stateIn`, `onEvent`, effects channel, `CollectEffects`, `bus.reloads`), write use cases emitting `DataScope`, entry installers, test file names and what each covers, the screenshot harness call.
-- [ ] **Step 2:** Check every code path the template names exists (`rg` each symbol); fix the template or the code until they agree.
-- [ ] **Step 3:** Commit.
+- [x] **Step 1:** Write the template from the code, not from the design: module and package layout (`today` and `checkins` as the examples), naming, the cache-then-refresh repository (`SnapshotCache`, account check, `refreshError`, what is never cached), the uncached repository (`trends`, `reply`), the ViewModel skeleton (private `MutableStateFlow`, `onStart { launchRefresh() }`, `stateIn`, `onEvent`, effects channel, `CollectEffects`, `bus.reloads`), write use cases emitting `DataScope`, entry installers, test file names and what each covers, the screenshot harness call.
+- [x] **Step 2:** Check every code path the template names exists (`rg` each symbol); fix the template or the code until they agree.
+- [x] **Step 3:** Commit.
+
+Done (Task 10): `docs/feature-template.md` covers modules, naming, domain, data (cached and live), the ViewModel, the screen and navigation (tab roots, sections, asks, sheets), formatting and layout, strings, tests and a porting checklist. Every backticked token was checked by a script: paths with `test -e`, identifiers and kebab strings with `rg -F -w` over the sources (`build/`, `docs/` and `*.md` excluded). The only words not found are name fragments (`<X>DataModule`, `<Screen>UiState`, `Observe*`), golden suffixes, `5_000L` split at its underscore, and `./gradlew`; 44 paths and 458 identifiers or strings checked. Known gap the template states: `StalenessLine`, `StatGrid` and `CheckInSummary` still read `ZoneId.systemDefault()` in a composable (their goldens pin the default zone); new code takes the zone from the app clock through state. `CLAUDE.md` points at the template and gained the sheet, process-death, `SignedOut`, never-cached, formatting and large-text rules.
 
 ## Done when
 

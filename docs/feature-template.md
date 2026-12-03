@@ -1,0 +1,284 @@
+# Feature template
+
+How a feature is built, written from the code of Phase 2. Two worked examples:
+
+- `feature/today`: a cached read path (Today and My Day), one write (fasts), a tab root, sheets drawn by the screen.
+- `feature/checkins`: an uncached read and write path, a More section and a navigation sheet (`Sheet.CheckInFlow`).
+
+Copy what they do. Where this file and the code disagree, the code wins and this file is fixed.
+
+## 1. Modules
+
+```
+feature/<x>/domain   plugins { id("khepri.feature.domain") }   pure Kotlin
+feature/<x>/data     plugins { id("khepri.feature.data") }     Android library + Hilt
+feature/<x>/ui       plugins { id("khepri.feature.ui") }       Android library + Compose + Hilt + Roborazzi
+```
+
+The plugins live in `build-logic/convention/.../FeaturePlugins.kt` and add the fixed edges: domain gets `:core:model` and `:core:common`; data gets its `domain`, `:core:model`, `:core:api`, `:core:network` and Retrofit; ui gets its `domain`, `:core:ui` and `:core:designsystem`. Add the rest per module, as used: data adds `:core:common`, `:core:database` (cached features only); ui adds `:core:common`, `:core:navigation`, `:core:charts`. Test-only: `:core:testing` (domain, ui), `:core:screenshot` (ui), `libs.mockwebserver` (data). A data module whose tests read the contract goldens adds:
+
+```kotlin
+android { sourceSets.getByName("test").resources.srcDir(rootProject.file("core/api/contract/golden")) }
+```
+
+`ModuleGraphPlugin` (`assertModuleGraph`, part of `check`) enforces `docs/design.md` 6.1: ui may reach only its own domain and `:core:(model|common|ui|designsystem|navigation|charts|scene3d|speech)`, and no ui reaches any `data`, `:core:api`, `:core:network` or `:core:session` by any path. A new edge that fails here is a design question, not a regex to widen.
+
+Register the three modules in `settings.gradle.kts` (`include(":feature:<x>:domain", ":feature:<x>:data", ":feature:<x>:ui")`) and add `data` and `ui` to `app/build.gradle.kts`. Hilt finds the rest.
+
+Each module has a `README.md`: one line of what the module holds, then a paragraph naming the main types and behaviour, then the spec (`docs/feature-specs/<x>.md`) and the iOS files it ports. Keep it current when the module changes.
+
+Packages, under `com.fernandocorreia.khepri.feature.<x>`:
+
+| Module | Package | Today | Check-ins |
+|---|---|---|---|
+| domain | `.domain.model` | `Today.kt`, `Day.kt`, `DayTrends.kt` | `CheckInForm.kt`, `SavedCheckIn.kt`, `CheckInReply.kt`, `CheckInStreak.kt` |
+| domain | `.domain.repository` | `TodayRepository.kt` | `CheckInRepository.kt` |
+| domain | `.domain.usecase` | `ObserveToday`, `RefreshToday`, `ObserveDay`, `RefreshDay`, `LoadDayTrends`, `StartFast`, `StopFast` | `LoadTodayCheckIn`, `LoadCheckInGoals`, `AskForReply`, `SaveTodayCheckIn` |
+| data | `.data.remote` | `TodayMappers.kt`, `DayMappers.kt`, `TrendMappers.kt` | `CheckInMappers.kt` |
+| data | `.data.local` | `CacheKeys.kt`, `TodayMemory.kt` | none (nothing stored) |
+| data | `.data.repository` | `TodayRepositoryImpl.kt` | `CheckInRepositoryImpl.kt` |
+| data | `.data.di` | `TodayDataModule.kt` | `CheckInsDataModule.kt` |
+| ui | `.ui.<screen>` | `today/`: `TodayScreen`, `TodayViewModel`, `TodayUiState`, `TodayEvent`, helpers (`DaySheets`, `TrendsHolder`) | `today/`: `CheckInScreen`, `CheckInViewModel`, `CheckInUiState` (holds `CheckInEffect`), `CheckInEvent`, `CheckInDraftStore`, `CheckInScreenPreviews.kt` |
+| ui | `.ui.components` | `StatGrid`, `StalenessLine`, `DateToolbar`, ... | `ScalePicker`, `GoalLink`, `CheckInCelebration`, ... |
+| ui | `.ui.<section>` | `myday/`: cards, sheets, `DayFormat.kt`, `TimelineRows.kt` | |
+| ui | `.ui.navigation` | `TodayEntries.kt` | `CheckInsEntries.kt` |
+
+## 2. Naming
+
+- Name by role, not type: `TodayMemory`, `CacheKeys`, `DaySheets`, `RefreshRounds`, not a Manager or Helper suffix.
+- Use cases are verb phrases: `Observe*` returns a `Flow`, `Refresh*` returns `Outcome<Unit>` and only writes the cache, `Load*` returns `Outcome<T>` live, and a write is named for what it does (`StartFast`, `SaveTodayCheckIn`).
+- Screen types: `<Screen>Screen` (stateful, takes the ViewModel), `<Screen>Content` (stateless, takes state and `onEvent`), `<Screen>ViewModel`, `<Screen>UiState`, `<Screen>Event`, `<Screen>Effect`.
+- Repository implementations are `internal`; Hilt modules are `internal abstract class <X>DataModule` / `<X>EntriesModule`.
+- Test tags are kebab-case and match iOS accessibility identifiers where iOS has one: `today-screen`, `day-card-<kind>`, `fast-start-<hours>`, `check-in-save`, `check-in-sheet`.
+- `SavedStateHandle` keys are kebab-case constants: `selected-day`, `open-card`, `check-in-opened`.
+
+## 3. Domain
+
+- Models hold only what this phase's screens read (read the iOS view first). Enums from the server stay open: a value this build does not know maps to a default, never fails the response.
+- The repository interface returns `Outcome<T>` or `Flow<Cached<T>?>`; nothing throws. Document what is live and what is stored on the interface (see `TodayRepository`, `CheckInRepository`).
+- A read use case is a one-line pass-through with `@Inject constructor`:
+
+```kotlin
+class ObserveToday @Inject constructor(private val repository: TodayRepository) {
+    operator fun invoke(): Flow<Cached<Today>?> = repository.observeToday()
+}
+```
+
+### Write use cases
+
+Every write emits its `DataScope` on `DataChangeBus` on `Ok`, and nothing on `Err`. Reads never emit.
+
+```kotlin
+class SaveTodayCheckIn @Inject constructor(private val repository: CheckInRepository, private val bus: DataChangeBus) {
+    suspend operator fun invoke(form: CheckInForm): Outcome<SavedCheckIn> =
+        repository.saveToday(form).also { if (it is Outcome.Ok) bus.changed(DataScope.Day) }
+}
+```
+
+Emit the scope of what changed on the server (a check-in and a fast both change the day: `DataScope.Day`), not of the screen that saved.
+
+## 4. Data
+
+### Mapping
+
+Map every response with `apiCall(map = { it.to<X>() }) { api.call() }`: a mapper that throws becomes `AppError.InvalidResponse`. Never `apiCall { }.map { }`. A write with no body to read uses `apiCall(map = {}) { ... }`. Mappers are `internal fun <X>Dto.to<X>()` in `remote/`. A request is built by a mapper too (`CheckInForm.toRequest()`); never add a request field by hand (the server rejects unknown fields).
+
+APIs come from `ApiServices` in the feature's Hilt module:
+
+```kotlin
+@Module @InstallIn(SingletonComponent::class)
+internal abstract class CheckInsDataModule {
+    @Binds internal abstract fun repository(impl: CheckInRepositoryImpl): CheckInRepository
+    internal companion object {
+        @Provides internal fun checkInsApi(services: ApiServices): CheckInsApi = services.create()
+    }
+}
+```
+
+### The uncached repository (check-ins, trends)
+
+Live calls only, no account state, so no `SignOutCleaner` and no `@Singleton`:
+
+```kotlin
+internal class CheckInRepositoryImpl @Inject constructor(private val checkInsApi: CheckInsApi, private val goalsApi: GoalsApi) : CheckInRepository {
+    override suspend fun today(): Outcome<TodayCheckIns> = apiCall(map = { it.toTodayCheckIns() }) { checkInsApi.listCheckIns() }
+}
+```
+
+- A `PUT` that overwrites the resource sends every content field, empty or not (`CheckInForm` always sends wins, challenges, notes and tags), or a save from Android erases what another device wrote. Optional scores iOS leaves out stay out.
+- An expected refusal becomes a value, not an error: `reply()` maps 403 `ai_consent_required` (`AppError.Refused` with that `code`) and blank text to `Ok(null)`.
+- `TodayRepository.trends()` is a live call inside a cached repository: `apiCall(map = { it.toTrends() }) { dayApi.getDayTrends() }`, never written to disk or memory. `TrendsTest` asserts the snapshot table is unchanged after `Ok` and after a failure.
+
+### The cache-then-refresh repository (Today)
+
+`TodayRepositoryImpl` is the model. It is `@Singleton`, implements `SignOutCleaner`, and takes:
+
+```kotlin
+private val cache: SnapshotCache,
+signedInState: Provider<SignedInState>,          // a Provider: the session holds the cleaner set, a direct injection is a Hilt cycle
+@AccountScope private val accountScope: CoroutineScope,
+private val clock: Clock,
+```
+
+Read side, `observeStored(key, serializer, map)`:
+
+- `signedIn.account.flatMapLatest { account -> ... }`: null account emits `null`; otherwise `cache.observe(account, key, serializer)`.
+- The cache stores the response DTO as JSON and maps on read (`mapOrNull`): a row this build cannot decode or map is treated as nothing stored, never a crash. `SnapshotCache.observe` deletes an undecodable row.
+- `memory.withError(key, stored)` combines the stored value with the last refresh failure for that key into `Cached(value, fetchedAt, refreshError)`.
+- Values that depend on the clock are recomputed on read (`Day.isToday`), since a stored day stops being today at midnight.
+
+Write side, `refresh(key, fetch, store)`:
+
+```kotlin
+val account = signedIn.account.value ?: return Outcome.Err(AppError.SignedOut)
+val work = accountScope.async {
+    when (val result = fetch()) {
+        is Outcome.Ok -> if (store(account, result.value) && memory.recordError(account, key, null)) Outcome.Ok(Unit) else Outcome.Err(SIGNED_OUT)
+        is Outcome.Err -> result.also { memory.recordError(account, key, it.error) }
+    }
+}
+return try { work.await() } catch (expected: CancellationException) { currentCoroutineContext().ensureActive(); Outcome.Err(SIGNED_OUT) }
+```
+
+- Capture the account before the call; run on `@AccountScope` so leaving the screen does not cancel it; a sign-out cancels it and the caller gets `AppError.SignedOut`, which screens ignore.
+- Map before storing (`apiCall(map = { it.also(TodayResponseDto::toToday) })`), so a response this build cannot map is never cached.
+- Store with `SnapshotCache.putIf(stillCurrent = { current(account) }, account, key, value, serializer, prune)`: the account check, the upsert and the `Prune` run in one write transaction, and sign-out's wipe takes the same lock, so a write lands before the wipe or is dropped.
+- Keys live in `CacheKeys` (`today`, `day:<yyyy-MM-dd>`); `CacheKeys.keptDays(clock)` is today and yesterday, and `Prune(CacheKeys.DAY_PREFIX, kept)` drops the rest.
+
+In-memory state (`TodayMemory`): the refresh errors per key and every fetched day as it came. Writes go through `write(account) { ... }`, which checks `isCurrent(account)` under the same lock `clear()` takes; `afterLogout` calls `memory.clear()`. Any `MutableStateFlow` or map in a `@Singleton` needs this (`AccountStateNeedsCleaner` fails detekt otherwise).
+
+Never stored on disk: blood pressure, sleep stages and blocks (`DayResponseDto.forCache()` strips them before `putIf`), health samples, trends. Design 6.5 lists them without giving a reason; trends are live as iOS `DayService.trends` is. Sleep stages reach the screen only from memory (`TodayMemory.rememberDay`, the newer of disk and memory wins, memory on a tie), so they are gone after process death until the next refresh. Trends are never held at all.
+
+## 5. ViewModel
+
+```kotlin
+@HiltViewModel
+class CheckInViewModel @Inject constructor(
+    private val loadToday: LoadTodayCheckIn, ..., private val navigator: Navigator,
+    bus: DataChangeBus, clock: Clock, saved: SavedStateHandle,
+) : ViewModel() {
+    private val mutableState = MutableStateFlow(CheckInUiState())
+    val state: StateFlow<CheckInUiState> =
+        mutableState
+            .onStart { launchRefresh(pull = false) }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), mutableState.value)
+
+    private val effectChannel = Channel<CheckInEffect>(Channel.BUFFERED)
+    val effects: Flow<CheckInEffect> = effectChannel.receiveAsFlow()
+
+    init { viewModelScope.launch { bus.reloads(DataScope.Day, DataScope.Goals).collect { ... launchRefresh(pull = false) } } }
+
+    fun onEvent(event: CheckInEvent) { when (event) { ... } }
+}
+```
+
+- State: a private `MutableStateFlow`, or `combine(...)` of the repository flows and local flows (`TodayViewModel` combines `observeToday()`, the day, errors, `pulling`, `trends.state`, `revealed`, `tick`, `sheets.state`, `minutes`). `STOP_TIMEOUT_MS = 5_000L`.
+- `onStart { launchRefresh() }`: `launchRefresh` launches and returns at once, so stored content reaches the screen before the network answers. Never await in `onStart`.
+- Inject `Clock` (the app's is `SystemZoneClock`) and use `LocalDate.now(clock)`, `clock.instant()`, `clock.zone`.
+- One `onEvent(event)`; events are a `sealed interface <Screen>Event` with a KDoc line on each that is not obvious.
+- Nothing stored emits `null` with no error, so the ViewModel keeps the refresh `Outcome`'s failure itself (`todayError`, `dayErrors`); without it an empty screen that failed stays `Loading` forever.
+- Failure: a failed refresh with content keeps the content (`Loadable.Content`, staleness through `Cached.refreshError`, or `loadError` beside the content); only an empty screen is `Loadable.Failed`. A failed save is `ActionState.Failed` inline and never blanks the screen. `AppError.SignedOut` shows nothing.
+- A screen with more than one concern splits helpers out of the ViewModel to stay under detekt's limits: `DaySheets` (open sheet and the fast write), `TrendsHolder` (live trends), `RefreshRounds`, `CheckInDraftStore`.
+
+### Refresh, two patterns
+
+1. Single flight with one rerun (Today, several sources and writes from other screens): `launchRefresh(rerun: Boolean)` returns if one is running, setting `again = true` only when `rerun` (a bus reload); appear, pull, foreground and tab return join the running round. The round loops `do { ... } while (again)`. A write waiting for its own result waits on `RefreshRounds.awaitAfter(mark)`.
+2. Latest wins (check-ins, one source, edits on screen): `refreshing?.cancel()` then launch; a `saves` counter stops a load that started before a save from putting back what the save replaced.
+
+### Bus reloads
+
+Collect `bus.reloads(scopes)` in `init`, never `DataChangeBus.changes`, limited to the scopes the screen shows: check-ins uses `DataScope.Day, DataScope.Goals`. Today passes every `DataScope.entries`, deliberately, as iOS reloads Today on any write.
+
+Own save skips its echo: a screen that reloads by itself after its own save sets `ownEcho = true` before calling the use case and drops the next reload it hears (`if (ownEcho) ownEcho = false else launchRefresh(...)`); on `Err` nothing was announced, so it clears the flag and reloads if a foreign write took it meanwhile.
+
+### Effects
+
+One-shot outcomes (haptics, close a sheet) go through `Channel<Effect>(Channel.BUFFERED)` exposed with `receiveAsFlow()`, collected in the screen with `CollectEffects`. Navigation is not an effect: the ViewModel calls `Navigator` (`open`, `pop`, `close`). A screen with no one-shot outcome (Today) has no channel.
+
+### SavedStateHandle and process death
+
+State that must survive process death goes in the screen's `SavedStateHandle`: the stepped-to day (`selected-day`, ISO string), the open My Day card (`open-card`, by enum ordinal, never by class), the half-filled check-in (`CheckInDraftStore`, stamped with its day and dropped on another day). These survive because a tab stack entry's ViewModel store is saved with the back stack. A `SavedStateHandle` under `ScopedViewModels` (signed-out and consent screens) is not saved across process death. A sheet entry survives only if its route says `survivesProcessDeath`. A restored sheet with nothing kept closes itself: `CheckInDraftStore.revived()` marks the handle on first open, and a revived screen with no form for today sends `CheckInEffect.NothingKept`, which the sheet answers with Done.
+
+## 6. Screen
+
+```kotlin
+@Composable
+fun CheckInScreen(presentation: CheckInPresentation, modifier: Modifier = Modifier, viewModel: CheckInViewModel = hiltViewModel()) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    ConsumeAsks(pick = { (it as? ScreenAsk.CheckInMood)?.mood }) { viewModel.onEvent(CheckInEvent.PresetMood(it)) }
+    CollectEffects(viewModel.effects) { effect -> ... }
+    CheckInContent(state, viewModel::onEvent, modifier, presentation)
+}
+```
+
+- `<Screen>Content(state, onEvent, modifier)` is stateless and is what previews and screenshot tests draw. Composables below it are stateless.
+- `Loadable.Loading` / `Failed` (`ErrorState(error, onRetry)`) / `Content` inside `PullToRefreshBox(isRefreshing = content.refreshing)`.
+- A tab root that should reload on every start uses `LifecycleStartEffect(viewModel) { viewModel.onEvent(TodayEvent.Reload); onStopOrDispose {} }`.
+- A form: the scrolling column takes `imePadding()`; a single-line field uses `ImeAction.Done` to close the keyboard; multi-line fields keep the newline key.
+- Previews for loading, content, empty and failed (`CheckInScreenPreviews.kt`, or at the end of the screen file).
+
+### Tab roots, More sections, asks
+
+```kotlin
+class TodayEntries @Inject constructor() : EntryInstaller {
+    override val roots: Map<AppTab, @Composable () -> Unit> = mapOf(AppTab.Today to { TodayScreen() })
+}
+@Module @InstallIn(SingletonComponent::class)
+internal abstract class TodayEntriesModule { @Binds @IntoSet abstract fun entries(entries: TodayEntries): EntryInstaller }
+```
+
+- A tab root comes from `EntryInstaller.roots`; a More section from `EntryInstaller.sections` (by web name: `check-ins`). Never register `Route.TabRoot` or `Route.Section`; `TabHost` does, and fails fast if two features draw the same one.
+- Other screens register in `EntryProviderScope<Route>.install()` with `screen<T> { ... }`.
+- An installer whose tests drive the real registration takes its ViewModel as a lambda: `CheckInsEntries internal constructor(private val model: @Composable () -> CheckInViewModel)` with `@Inject constructor() : this({ hiltViewModel() })`.
+- A one-shot ask (`ScreenAsk.ReloadRoot(tab)`, `ScreenAsk.CheckInMood(mood)`) is taken with `ConsumeAsks(pick) { ... }`, which removes it so it runs once. Only the screen meant for it picks it (the check-in section takes `CheckInMood`, the sheet does not).
+
+### Sheets
+
+Two kinds:
+
+1. A navigation sheet: a `Sheet` route in `:core:navigation` (`Sheet.CheckInFlow`), opened with `Navigator.open(AppDestination.CheckInFlow)`, registered with `screen<Sheet.CheckInFlow>(sheetTitle = R.string.check_ins) { ... }`. `screen` puts `BottomSheetSceneStrategy.bottomSheet(paneTitle)` in the entry metadata; the scene opens fully, on `colorScheme.background`, sets `testTagsAsResourceId` (its own window), names itself to TalkBack with the pane title, and on `onRemove` slides away with `hideFully()`. Done sends `Navigator.close(route)`, which pops only if that route is on top, never the screen under it. `Sheet.survivesProcessDeath` is true only for a sheet holding a form, and keeps it on its tab when a link selects another (`NavPlanner.leaveSheets`).
+2. A screen-owned sheet (My Day's `DayCardDetailSheet`): a `ModalBottomSheet` driven by state (`open: DayCardKind?`), with `Modifier.semantics { testTagsAsResourceId = true }`. Closed by state, it keeps its last content composed, calls `sheetState.hideFully()`, then lets the content go; reopened while sliding, it calls `show()`.
+
+## 7. Formatting, layout, accessibility
+
+- Locale: `LocalConfiguration.current.locales[0]` (`dayLocale()`), the app's language, so numbers read as the copy around them ("1,5" in pt-PT). Never `Locale.getDefault()`.
+- Numbers: `NumberFormat.getNumberInstance(locale)`; whole numbers group (`wholeNumber`: "2,500"), one decimal is `oneDecimal`.
+- Times: `DateFormat.is24HourFormat(LocalContext.current)` picks the skeleton (`clockTime(locale, use24Hour)`); weekdays and dates from the locale, never a fixed pattern.
+- Dates and zones: never `LocalDate.now()` or `ZoneId.systemDefault()` in a composable. The ViewModel reads the app `Clock` and passes the date (`TodayUiState.calendarDay`) or the zone (`DaySheet.zone`) in state; formatters take them as parameters (`timeOfDay(at, zone)`, `stalenessTime(..., zone, ...)`). Known exceptions still reading `ZoneId.systemDefault()`: `StalenessLine`, `StatGrid` (check-in time), `CheckInSummary`; their screenshot tests pin the default zone with `TimeZone.setDefault`. Moving them to the clock's zone is a separate change that must keep the goldens.
+- Text that can be long shrinks before it clips: `ShrinkingText` (material3 `TextAutoSize.StepBased`, down to 60 %; the vitals strip 45 %), ellipsis only below that. A meta that does not fit beside its title moves under it at full size (`FlowRow`).
+- Large text: from `LocalDensity.current.fontScale >= 1.5f` grids drop to one column (`StatGrid`, `MyDaySection`, `TrendsSection`), the timeline stacks time above the row, presets go two per row, a field hint moves above the field (`TagsField`). Every screen has a 2.0 golden.
+- Accessibility: a tile or card reads as one element (`Modifier.semantics(mergeDescendants = true) {}`, as iOS `.combine`); decorative drawings (rings, gauges) have no semantics; a chart reads its range (`rangeLabel`); a scale is a selectable group whose 48 dp numbers read "Mood, 3 of 5" with their selected state.
+- Reduce motion: every animation checks `LocalReduceMotion`.
+
+## 8. Strings
+
+- Copy comes from the iOS catalogs: `python3 tools/convert_strings.py` writes `core/ui/src/main/res/values*/strings.xml` (never edit those) and names keys through `tools/strings-keys.json`. Use the iOS key's resource (`R.string.check_ins`, `R.string.level_x`) from `com.fernandocorreia.khepri.core.ui.R`.
+- Android-only copy goes in `tools/strings-android.json` with en, es, pt-PT and pt-BR (`offline_showing_x`, `of_amount_ml`, `range_x_to_y`, `check_in_scale_value`), then rerun the converter. `checkTranslations` fails a missing locale. No em dashes; no hard-coded UI text (`NoHardcodedUiText`).
+
+## 9. Tests
+
+| File | Kind | Covers |
+|---|---|---|
+| `TodayRepositoryImplTest`, `CheckInRepositoryImplTest`, `TrendsTest` (data) | MockWebServer; a cached repository on Robolectric (JUnit 4) with an in-memory `KhepriDatabase`, an uncached one plain JUnit 5 with `runTest` | path and method; request body keys exactly (`body.keys`, `source = "android"`, no nulls for unset optionals); goldens from `core/api/contract/golden` map; 422 is `FieldValidation`; cache first then refreshed; failed refresh keeps value and sets `refreshError`; nothing stored for never-cached data; a refresh whose account signed out writes nothing; `afterLogout` clears memory |
+| `DayMappersTest` (data) | plain | every field the screens read from a golden; unknown open values map |
+| `StartFastTest`, `SaveTodayCheckInTest` (domain) | `runTest`, `FakeDataChangeBus` | `Ok` emits the scope once; `Err` emits nothing |
+| `TodayViewModelTest`, `CheckInViewModelTest` (ui) | JUnit 5, plain (not `runTest`), `@JvmField @RegisterExtension val main = MainDispatcherExtension(StandardTestDispatcher())`, `settle()` = `main.dispatcher.scheduler.runCurrent()` | state transitions, single-flight and reruns, bus reloads, failures keep content, double save sends once, effects, `SavedStateHandle` restore (`afterProcessDeath()` copies the handle) |
+| `DayFormatTest`, `StalenessLineTest`, `TimelineRowsTest`, `CheckInStreakTest`, `CheckInSourceTest` (ui) | pure | formatting and presentation logic with iOS's test values |
+| `StatGridTest`, `MyDaySectionTest`, `DayTimelineTest`, `CheckInFormTest` (ui) | Robolectric compose, `@Config(qualifiers = "w360dp-h800dp-xhdpi")` | layout at font scale 1.0 and 1.5+, semantics, tags, events sent |
+| `CheckInFlowTest`, `DayCardSheetLeavingTest` (ui) | Robolectric, the real `TabHost` and `QueuedNavigator`, the feature's real installer beside a stand-in for the other feature's screen | opening a sheet over a tab, Done, Back, swipe, slide-away, process death, deep links |
+| `TodayScreenScreenshotTest`, `MyDayScreenshotTest`, `DayTimelineScreenshotTest`, `CheckInScreenScreenshotTest`, `CheckInSheetChromeScreenshotTest` (ui) | Roborazzi through `ScreenshotHarness`, `@GraphicsMode(GraphicsMode.Mode.NATIVE)` | goldens |
+
+Fakes live in each ui module's `src/test/.../Fakes.kt` (`FakeTodayRepository`, `FakeCheckInRepository`, `FakeNavigator`, `MovableClock`); `FakeDataChangeBus` and `MainDispatcherExtension` in `:core:testing`.
+
+Screenshot tests: one `shots.show { <Screen>Content(state, onEvent = {}) }` per test, then change `shots.appearance`, `shots.fontScale`, `shots.language` or the `mutableStateOf` state and `shots.capture("<name>")`. A sheet's own window (handle, corners, scrim) needs `shots.captureScreen(name)`; `capture` sees only the first window. Goldens go to `src/test/screenshots/<name>.png`, named `<screen>_<state>` plus `_light`, `_dark`, `_2x`, `_1_3x`, `_pt_pt` or `_end` as needed (`today_content_2x`, `my_day_content_pt_pt_1_3x`). The matrix per screen: loading, content, empty, failed; content also dark, font scale 2.0 and pt-PT; `_end` captures after scrolling to the bottom. Re-record with `./gradlew :<module>:recordRoborazziDebug` only for an intended change.
+
+## 10. Porting checklist
+
+1. Read the iOS files first (`docs/feature-specs/<x>.md` lists them; `K/khepri/Features/...`) and the contract operations in `core/api/contract/`.
+2. Match iOS behaviour and copy. Where Android must differ, or the plan was wrong, record the deviation in the phase plan's "Done (Task N)" note, with the iOS file that says otherwise.
+3. Domain and data first, with their tests; then the ViewModel test; then the UI, previews and goldens.
+4. Decide per resource: cached (copy `TodayRepositoryImpl`) or live (copy `CheckInRepositoryImpl`); never cache what design 6.5 lists.
+5. Each write use case emits its `DataScope`; each screen reloads on only the scopes it shows.
+6. Strings from the iOS catalog; Android-only copy in `tools/strings-android.json` in four locales.
+7. Update the module READMEs and `docs/parity-checklist.md`.
+8. `./gradlew check` green, then a Fable review at the end of the task; fold its findings into the plan's Done note.
