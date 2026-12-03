@@ -17,7 +17,9 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.Density
 import com.fernandocorreia.khepri.core.designsystem.theme.Appearance
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
+import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.captureRoboImage
+import com.github.takahirom.roborazzi.captureScreenRoboImage
 import java.util.Locale
 
 /**
@@ -44,6 +46,16 @@ public class ScreenshotHarness(private val compose: ComposeContentTestRule) {
     public fun capture(name: String) {
         compose.waitForIdle()
         compose.onRoot().captureRoboImage("src/test/screenshots/$name.png")
+    }
+
+    /**
+     * Captures every window as the screen shows them, so a bottom sheet or a dialog is drawn with its own chrome
+     * (handle, corners, scrim, insets) over the screen below; [capture] sees only the first window.
+     */
+    @OptIn(ExperimentalRoborazziApi::class)
+    public fun captureScreen(name: String) {
+        compose.waitForIdle()
+        captureScreenRoboImage("src/test/screenshots/$name.png")
     }
 }
 

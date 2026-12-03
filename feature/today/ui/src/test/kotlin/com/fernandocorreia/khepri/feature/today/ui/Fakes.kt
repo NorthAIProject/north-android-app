@@ -101,6 +101,8 @@ class FakeNavigator : Navigator {
 
     override fun pop() = Unit
 
+    override fun close(route: Route) = Unit
+
     override fun popToRoot() = Unit
 
     override fun select(tab: AppTab) = Unit

@@ -29,8 +29,6 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.paneTitle
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -53,8 +51,9 @@ import com.fernandocorreia.khepri.feature.checkins.ui.components.CheckInSummary
  * Today's check-in: the streak, then today's check-in, filed or to fill in. As More › Check-ins
  * (`Route.Section("check-ins")`) a nudge's or a link's mood arrives as `ScreenAsk.CheckInMood` and presets the form
  * (the sheet leaves those asks to the section, where `AppDestination.CheckIn` lands); as the sheet
- * (`Sheet.CheckInFlow`) it stays up after a save with the celebration, as iOS, until Done, Back or a swipe. The week
- * dots and the earlier days come in Phase 3.
+ * (`Sheet.CheckInFlow`) it stays up after a save with the celebration, as iOS, until Done, Back or a swipe, and closes
+ * itself when it comes back after process death with no form to show. The week dots and the earlier days come in
+ * Phase 3.
  */
 @Composable
 fun CheckInScreen(
@@ -70,12 +69,17 @@ fun CheckInScreen(
     CollectEffects(viewModel.effects) { effect ->
         when (effect) {
             is CheckInEffect.Play -> view.perform(effect.haptic)
+            CheckInEffect.NothingKept ->
+                if (presentation == CheckInPresentation.Sheet) viewModel.onEvent(CheckInEvent.Done)
         }
     }
     CheckInContent(state, viewModel::onEvent, modifier, presentation)
 }
 
-/** The sheet names itself to TalkBack as it opens (its pane title); the section is announced by its title. */
+/**
+ * The sheet is named to TalkBack as it opens by its scene (the pane title `CheckInsEntries` registers); the section is
+ * announced by its title.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CheckInContent(
@@ -88,7 +92,7 @@ fun CheckInContent(
     val role =
         when (presentation) {
             CheckInPresentation.Section -> Modifier.testTag("check-ins-screen")
-            CheckInPresentation.Sheet -> Modifier.testTag("check-in-sheet").semantics { paneTitle = title }
+            CheckInPresentation.Sheet -> Modifier.testTag("check-in-sheet")
         }
     Surface(
         modifier.fillMaxSize().then(role),
@@ -187,7 +191,7 @@ private fun CheckInTopBar(title: String, presentation: CheckInPresentation, onEv
             TopAppBar(
                 title = { Text(title) },
                 actions = {
-                    TextButton(onClick = { onEvent(CheckInEvent.Back) }, modifier = Modifier.testTag("check-in-done")) {
+                    TextButton(onClick = { onEvent(CheckInEvent.Done) }, modifier = Modifier.testTag("check-in-done")) {
                         Text(
                             stringResource(R.string.done),
                             color = KhepriTheme.colors.signal,

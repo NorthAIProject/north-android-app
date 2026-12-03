@@ -11,11 +11,13 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.SemanticsPropertiesAndroid
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -26,7 +28,11 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.swipeDown
 import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.createSavedStateHandle
+import androidx.lifecycle.viewmodel.CreationExtras
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -54,6 +60,7 @@ import com.fernandocorreia.khepri.feature.checkins.ui.TODAY
 import com.fernandocorreia.khepri.feature.checkins.ui.today.CheckInViewModel
 import java.time.Clock
 import java.time.ZoneOffset
+import kotlin.reflect.KClass
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -125,12 +132,23 @@ class CheckInFlowTest {
         }
     }
 
+    /** Each host's store; the last process's host is cleared as the next launches, so it takes no more commands. */
+    private val stores = mutableListOf<ViewModelStore>()
+
     /** A host as a launch makes one: from what the last one saved, or fresh. */
     private fun newHost(): NavigationState {
         val saved = handles.lastOrNull()?.get<String>("navigation")
         val handle = SavedStateHandle(listOfNotNull(saved?.let { "navigation" to it }).toMap())
         handles += handle
-        return NavigationState(handle, navigator, signedIn, NavigationRegistry()).also { hosts += it }
+        stores.lastOrNull()?.clear()
+        val factory =
+            object : ViewModelProvider.Factory {
+                @Suppress("UNCHECKED_CAST")
+                override fun <T : ViewModel> create(modelClass: KClass<T>, extras: CreationExtras): T =
+                    NavigationState(handle, navigator, signedIn, NavigationRegistry()) as T
+            }
+        val store = ViewModelStore().also { stores += it }
+        return ViewModelProvider.create(store, factory)[NavigationState::class].also { hosts += it }
     }
 
     private val host
@@ -161,8 +179,12 @@ class CheckInFlowTest {
         openFromToday()
         sheet
             .assertIsDisplayed()
-            .assert(SemanticsMatcher.expectValue(SemanticsProperties.PaneTitle, "Check-ins"))
             .assert(hasAnyAncestor(SemanticsMatcher.expectValue(SemanticsPropertiesAndroid.TestTagsAsResourceId, true)))
+        val titled = SemanticsMatcher.keyIsDefined(SemanticsProperties.PaneTitle)
+        compose.onAllNodes(titled, useUnmergedTree = true).assertCountEquals(1)
+        compose
+            .onAllNodes(titled, useUnmergedTree = true)[0]
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.PaneTitle, "Check-ins"))
         compose.onNodeWithText("today root").assertExists()
         assertEquals(AppTab.Today, host.selected)
         assertEquals(listOf(Route.TabRoot(AppTab.Today), Sheet.CheckInFlow), host.stack(AppTab.Today))
@@ -270,6 +292,80 @@ class CheckInFlowTest {
         assertEquals(listOf(Route.TabRoot(AppTab.More), Route.Section("check-ins")), host.stack(AppTab.More))
         compose.onNodeWithTag("check-ins-screen").assertIsDisplayed()
         compose.onNodeWithTag("check-in-mood-2").assertIsSelected()
+        sheet.assertDoesNotExist()
+    }
+
+    @Test
+    fun `a link to More's check-ins leaves the half-filled sheet waiting on Today, form and all`() {
+        show()
+        openFromToday()
+        compose.onNodeWithTag("check-in-mood-5").performClick()
+        assertTrue(navigator.open("khepri://check-ins?mood=2"))
+        compose.waitForIdle()
+        assertEquals(AppTab.More, host.selected)
+        compose.onNodeWithTag("check-in-mood-2").assertIsSelected()
+        compose.onAllNodes(isDialog()).assertCountEquals(0)
+        compose.runOnIdle { host.select(AppTab.Today) }
+        compose.waitForIdle()
+        sheet.assertIsDisplayed()
+        compose.onNodeWithTag("check-in-mood-5").assertIsSelected()
+    }
+
+    @Test
+    fun `the coach's note closes the sheet first, then opens Coach`() {
+        show()
+        openFromToday()
+        compose.onNodeWithTag("check-ins-scroll").performScrollToNode(hasTestTag("check-in-save"))
+        compose.onNodeWithTag("check-in-save").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("check-in-reply").performClick()
+        compose.waitForIdle()
+        assertEquals(AppTab.Coach, host.selected)
+        assertEquals(listOf(Route.TabRoot(AppTab.Today)), host.stack(AppTab.Today))
+        compose.runOnIdle { host.select(AppTab.Today) }
+        sheet.assertDoesNotExist()
+        openFromToday()
+        sheet.assertIsDisplayed()
+        assertEquals(listOf(Route.TabRoot(AppTab.Today), Sheet.CheckInFlow), host.stack(AppTab.Today))
+    }
+
+    @Test
+    fun `Done tapped twice closes the sheet once and keeps the section under it`() {
+        show()
+        assertTrue(navigator.open("khepri://check-ins"))
+        compose.waitForIdle()
+        navigator.open(AppDestination.CheckInFlow)
+        compose.waitForIdle()
+        compose.mainClock.autoAdvance = false
+        compose.onNodeWithTag("check-in-done").performClick()
+        compose.mainClock.advanceTimeByFrame()
+        compose.onNodeWithTag("check-in-done").performClick()
+        compose.mainClock.autoAdvance = true
+        compose.waitForIdle()
+        assertEquals(listOf(Route.TabRoot(AppTab.More), Route.Section("check-ins")), host.stack(AppTab.More))
+        sheet.assertDoesNotExist()
+        compose.onNodeWithTag("check-ins-screen").assertIsDisplayed()
+    }
+
+    @Test
+    fun `a sheet saved, or never touched, before process death does not come back`() {
+        val restorer = StateRestorationTester(compose)
+        restorer.setContent { App() }
+        openFromToday()
+        compose.onNodeWithTag("check-ins-scroll").performScrollToNode(hasTestTag("check-in-save"))
+        compose.onNodeWithTag("check-in-save").performClick()
+        compose.waitForIdle()
+        restorer.emulateSavedInstanceStateRestore()
+        compose.waitForIdle()
+        assertEquals(listOf(Route.TabRoot(AppTab.Today)), host.stack(AppTab.Today))
+        sheet.assertDoesNotExist()
+        compose.onAllNodes(isDialog()).assertCountEquals(0)
+        openFromToday()
+        sheet.assertIsDisplayed()
+        assertEquals(listOf(Route.TabRoot(AppTab.Today), Sheet.CheckInFlow), host.stack(AppTab.Today))
+        restorer.emulateSavedInstanceStateRestore()
+        compose.waitForIdle()
+        assertEquals(listOf(Route.TabRoot(AppTab.Today)), host.stack(AppTab.Today))
         sheet.assertDoesNotExist()
     }
 

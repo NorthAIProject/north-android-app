@@ -10,6 +10,7 @@ import com.fernandocorreia.khepri.core.model.Outcome
 import com.fernandocorreia.khepri.core.navigation.AppDestination
 import com.fernandocorreia.khepri.core.navigation.AppTab
 import com.fernandocorreia.khepri.core.navigation.Navigator
+import com.fernandocorreia.khepri.core.navigation.Sheet
 import com.fernandocorreia.khepri.core.ui.ActionState
 import com.fernandocorreia.khepri.core.ui.Haptic
 import com.fernandocorreia.khepri.core.ui.Loadable
@@ -44,7 +45,8 @@ import kotlinx.coroutines.withTimeoutOrNull
  * tapped; a failure keeps the form and shows inline; a success reloads, as iOS `didWrite`. The save that creates
  * today's check-in celebrates (success haptic) and asks the coach for a note once, giving up after [REPLY_PATIENCE_MS];
  * no note, a refusal or a failure shows nothing. The form survives process death through [CheckInDraftStore]; a reload,
- * even one past midnight, never touches it.
+ * even one past midnight, never touches it. Back after process death with no form kept, it says
+ * [CheckInEffect.NothingKept].
  */
 @HiltViewModel
 class CheckInViewModel
@@ -60,10 +62,10 @@ constructor(
     saved: SavedStateHandle,
 ) : ViewModel() {
     private val drafts = CheckInDraftStore(saved, clock)
+    private val kept = drafts.restore()
+    private val revived = drafts.revived()
     private val mutableState =
-        MutableStateFlow(
-            drafts.restore()?.let { CheckInUiState(editing = it.editing, draft = it.draft) } ?: CheckInUiState()
-        )
+        MutableStateFlow(kept?.let { CheckInUiState(editing = it.editing, draft = it.draft) } ?: CheckInUiState())
     val state: StateFlow<CheckInUiState> =
         mutableState
             .onStart { launchRefresh(pull = false) }
@@ -86,6 +88,7 @@ constructor(
     private var ownEcho = false
 
     init {
+        if (revived && kept == null) effectChannel.trySend(CheckInEffect.NothingKept)
         viewModelScope.launch {
             bus.reloads(DataScope.Day, DataScope.Goals).collect {
                 if (ownEcho) ownEcho = false else launchRefresh(pull = false)
@@ -99,8 +102,12 @@ constructor(
             is CheckInEvent.PresetMood -> preset(event.mood)
             CheckInEvent.Edit -> edit()
             CheckInEvent.Save -> save()
-            CheckInEvent.OpenCoach -> navigator.open(AppDestination.Tab(AppTab.Coach))
+            CheckInEvent.OpenCoach -> {
+                navigator.close(Sheet.CheckInFlow)
+                navigator.open(AppDestination.Tab(AppTab.Coach))
+            }
             CheckInEvent.Back -> navigator.pop()
+            CheckInEvent.Done -> navigator.close(Sheet.CheckInFlow)
             is CheckInEvent.GoalMenu -> mutableState.update { it.copy(goalMenuOpen = event.open) }
             is CheckInEvent.GoalChanged -> updateForm { it.copy(draft = it.draft.with(event), goalMenuOpen = false) }
             is CheckInEvent.Field -> updateForm { it.copy(draft = it.draft.with(event)) }

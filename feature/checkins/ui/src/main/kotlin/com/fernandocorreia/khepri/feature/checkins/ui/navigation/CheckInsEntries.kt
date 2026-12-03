@@ -7,6 +7,7 @@ import com.fernandocorreia.khepri.core.navigation.Route
 import com.fernandocorreia.khepri.core.navigation.Sheet
 import com.fernandocorreia.khepri.core.navigation.ui.EntryInstaller
 import com.fernandocorreia.khepri.core.navigation.ui.screen
+import com.fernandocorreia.khepri.core.ui.R
 import com.fernandocorreia.khepri.feature.checkins.ui.today.CheckInPresentation
 import com.fernandocorreia.khepri.feature.checkins.ui.today.CheckInScreen
 import com.fernandocorreia.khepri.feature.checkins.ui.today.CheckInViewModel
@@ -25,7 +26,9 @@ class CheckInsEntries internal constructor(private val model: @Composable () -> 
     @Inject constructor() : this({ hiltViewModel() })
 
     override fun EntryProviderScope<Route>.install() {
-        screen<Sheet.CheckInFlow> { CheckInScreen(CheckInPresentation.Sheet, viewModel = model()) }
+        screen<Sheet.CheckInFlow>(sheetTitle = R.string.check_ins) {
+            CheckInScreen(CheckInPresentation.Sheet, viewModel = model())
+        }
     }
 
     override val sections: Map<String, @Composable () -> Unit> =

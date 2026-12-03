@@ -43,6 +43,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.fernandocorreia.khepri.core.designsystem.component.ProminentButton
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
+import com.fernandocorreia.khepri.core.navigation.ui.hideFully
 import com.fernandocorreia.khepri.core.ui.ActionState
 import com.fernandocorreia.khepri.core.ui.R
 import com.fernandocorreia.khepri.core.ui.description
@@ -52,7 +53,9 @@ import com.fernandocorreia.khepri.feature.today.ui.today.TodayEvent
 /**
  * iOS's card sheet: the [open] card in detail. A sheet is its own window, so it sets `testTagsAsResourceId` again for
  * UI Automator. Dismissing it sends [TodayEvent.CloseCard]. Closed by state (Done, a saved fast, Check in), it slides
- * away still showing its card before it leaves; reopened while it slides, it comes back up.
+ * away still showing its card before it leaves, even when a drag, a scrim tap or Back takes it on the way; reopened
+ * while it slides, it comes back up. The card is dropped only once the sheet is hidden: `hideFully` throws only when
+ * the card is reopened, and then the card must stay for `show`.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -71,7 +74,7 @@ internal fun DayCardDetailSheet(
             lastOpen = open
             if (interrupted) sheetState.show()
         } else {
-            sheetState.hide()
+            sheetState.hideFully()
             lastOpen = null
         }
     }

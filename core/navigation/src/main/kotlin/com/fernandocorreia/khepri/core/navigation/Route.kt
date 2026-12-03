@@ -35,8 +35,9 @@ public sealed interface Route : NavKey {
 @Serializable
 public sealed interface Sheet : Route {
     /**
-     * Kept with its stack across process death, as Android restores a dialog with what was typed in it. Only a sheet
-     * holding a form says so; iOS restores no sheet, and the others may act on opening.
+     * Kept with its stack across process death, as Android restores a dialog with what was typed in it, and kept on its
+     * tab when a link selects another. Only a sheet holding a form says so; iOS restores no sheet, and the others may
+     * act on opening.
      */
     public val survivesProcessDeath: Boolean
         get() = false

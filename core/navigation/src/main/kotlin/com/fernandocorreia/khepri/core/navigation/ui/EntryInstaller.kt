@@ -1,5 +1,6 @@
 package com.fernandocorreia.khepri.core.navigation.ui
 
+import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.navigation3.runtime.EntryProviderScope
 import com.fernandocorreia.khepri.core.navigation.AppTab
@@ -26,12 +27,18 @@ public interface EntryInstaller {
         get() = emptyMap()
 }
 
-/** Registers a screen for [T] under [contentKey], as a bottom sheet when [T] is a [Sheet]. */
-public inline fun <reified T : Route> EntryProviderScope<Route>.screen(noinline content: @Composable (T) -> Unit) {
+/**
+ * Registers a screen for [T] under [contentKey], as a bottom sheet when [T] is a [Sheet]; a sheet names itself to
+ * TalkBack with [sheetTitle] as it opens.
+ */
+public inline fun <reified T : Route> EntryProviderScope<Route>.screen(
+    @StringRes sheetTitle: Int? = null,
+    noinline content: @Composable (T) -> Unit,
+) {
     entry<T>(
         clazzContentKey = { it.contentKey() },
         metadata =
-            if (Sheet::class.java.isAssignableFrom(T::class.java)) BottomSheetSceneStrategy.bottomSheet()
+            if (Sheet::class.java.isAssignableFrom(T::class.java)) BottomSheetSceneStrategy.bottomSheet(sheetTitle)
             else emptyMap(),
         content = content,
     )

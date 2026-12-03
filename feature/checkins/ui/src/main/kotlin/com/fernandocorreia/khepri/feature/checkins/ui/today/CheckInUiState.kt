@@ -125,4 +125,10 @@ sealed interface ReplyState {
 
 sealed interface CheckInEffect {
     data class Play(val haptic: Haptic) : CheckInEffect
+
+    /**
+     * Back after process death with no form kept for today (it was saved, never touched, or typed on another day): the
+     * sheet closes itself instead of coming up unasked; the section stays.
+     */
+    data object NothingKept : CheckInEffect
 }

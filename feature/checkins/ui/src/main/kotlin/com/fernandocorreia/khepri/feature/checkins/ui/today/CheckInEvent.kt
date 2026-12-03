@@ -13,10 +13,14 @@ sealed interface CheckInEvent {
     /** Files the form. Ignored while a save runs, so a double tap saves once. */
     data object Save : CheckInEvent
 
-    /** The coach's note was tapped. */
+    /** The coach's note was tapped: closes the sheet, as iOS, and opens Coach. */
     data object OpenCoach : CheckInEvent
 
+    /** The section's Back. */
     data object Back : CheckInEvent
+
+    /** The sheet's Done: closes the sheet if it is still up, so a second tap never pops the screen under it. */
+    data object Done : CheckInEvent
 
     /** The goal picker's menu opened or closed. */
     data class GoalMenu(val open: Boolean) : CheckInEvent

@@ -28,6 +28,9 @@ public interface Navigator {
 
     public fun pop()
 
+    /** Closes [route] if it is on top of the selected tab, as a sheet's Done; never pops what is under it. */
+    public fun close(route: Route)
+
     public fun popToRoot()
 
     public fun select(tab: AppTab)
@@ -80,6 +83,10 @@ constructor(private val pendingLinks: PendingLinks, @ApplicationScope scope: Cor
 
     override fun pop() {
         send(NavCommand.Pop)
+    }
+
+    override fun close(route: Route) {
+        send(NavCommand.Close(route))
     }
 
     override fun popToRoot() {

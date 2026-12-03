@@ -13,6 +13,12 @@ internal data class KeptForm(val draft: CheckInDraft, val editing: Boolean)
  * dropped, so yesterday's answers are never filed as today's.
  */
 internal class CheckInDraftStore(private val saved: SavedStateHandle, private val clock: Clock) {
+    /**
+     * True when the screen was up before process death: a new screen starts with nothing saved. Marks the screen, so
+     * the next process sees it.
+     */
+    fun revived(): Boolean = saved.contains(OPENED).also { saved[OPENED] = true }
+
     fun restore(): KeptForm? {
         val day = saved.get<String>(DAY)?.let(LocalDate::parse)
         if (day != LocalDate.now(clock)) {
@@ -54,6 +60,7 @@ internal class CheckInDraftStore(private val saved: SavedStateHandle, private va
     }
 
     private companion object {
+        const val OPENED = "check-in-opened"
         const val DAY = "check-in-draft-day"
         const val EDITING = "check-in-draft-editing"
         const val MOOD = "check-in-draft-mood"

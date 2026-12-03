@@ -6,6 +6,8 @@ import com.fernandocorreia.khepri.core.model.DataScope
 import com.fernandocorreia.khepri.core.model.Outcome
 import com.fernandocorreia.khepri.core.navigation.AppDestination
 import com.fernandocorreia.khepri.core.navigation.AppTab
+import com.fernandocorreia.khepri.core.navigation.Route
+import com.fernandocorreia.khepri.core.navigation.Sheet
 import com.fernandocorreia.khepri.core.testing.FakeDataChangeBus
 import com.fernandocorreia.khepri.core.testing.MainDispatcherExtension
 import com.fernandocorreia.khepri.core.ui.ActionState
@@ -52,6 +54,7 @@ class CheckInViewModelTest {
     private var saveBus = bus
     private val watching = CoroutineScope(SupervisorJob())
     private val played = mutableListOf<Haptic>()
+    private var nothingKept = 0
     private val saved = SavedStateHandle()
 
     /** Built inside each test, after the extension has set Main. */
@@ -86,6 +89,7 @@ class CheckInViewModelTest {
             model.effects.collect { effect ->
                 when (effect) {
                     is CheckInEffect.Play -> played += effect.haptic
+                    CheckInEffect.NothingKept -> nothingKept++
                 }
             }
         }
@@ -385,10 +389,43 @@ class CheckInViewModelTest {
     }
 
     @Test
-    fun `the note opens the coach and Back pops`() {
+    fun `the note closes the sheet and opens the coach, Back pops and Done only closes the sheet`() {
         watch()
         send(CheckInEvent.OpenCoach, CheckInEvent.Back)
         assertEquals(listOf<AppDestination>(AppDestination.Tab(AppTab.Coach)), navigator.opened)
+        assertEquals(listOf<Route>(Sheet.CheckInFlow), navigator.closed)
         assertEquals(1, navigator.pops)
+        send(CheckInEvent.Done, CheckInEvent.Done)
+        assertEquals(listOf<Route>(Sheet.CheckInFlow, Sheet.CheckInFlow, Sheet.CheckInFlow), navigator.closed)
+        assertEquals(1, navigator.pops)
+    }
+
+    @Test
+    fun `a new screen keeps nothing to say, and one back with a half-filled form brings it back`() {
+        watch()
+        send(CheckInEvent.MoodChanged(2))
+        assertEquals(0, nothingKept)
+        val revived = build(afterProcessDeath())
+        assertEquals(2, revived.state.value.draft.mood)
+        assertNothingKept(revived, expected = 0)
+    }
+
+    @Test
+    fun `back after process death with nothing typed, after a save, or with yesterday's form, nothing is kept`() {
+        watch()
+        assertNothingKept(build(afterProcessDeath()), expected = 1)
+        send(CheckInEvent.MoodChanged(2), CheckInEvent.Save)
+        assertNothingKept(build(afterProcessDeath()), expected = 1)
+        val typedYesterday = SavedStateHandle()
+        build(typedYesterday).onEvent(CheckInEvent.MoodChanged(2))
+        val stale = SavedStateHandle(typedYesterday.keys().associateWith { typedYesterday.get<Any?>(it) })
+        assertNothingKept(build(stale, clock = noonOn(1)), expected = 1)
+    }
+
+    private fun assertNothingKept(model: CheckInViewModel, expected: Int) {
+        var said = 0
+        watching.launch(main.dispatcher) { model.effects.collect { if (it == CheckInEffect.NothingKept) said++ } }
+        settle()
+        assertEquals(expected, said)
     }
 }

@@ -67,6 +67,7 @@ class FakeCheckInRepository : CheckInRepository {
 
 class FakeNavigator : Navigator {
     val opened = mutableListOf<AppDestination>()
+    val closed = mutableListOf<Route>()
     var pops = 0
 
     override fun open(destination: AppDestination) {
@@ -79,6 +80,10 @@ class FakeNavigator : Navigator {
 
     override fun pop() {
         pops++
+    }
+
+    override fun close(route: Route) {
+        closed += route
     }
 
     override fun popToRoot() = Unit
