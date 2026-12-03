@@ -81,6 +81,7 @@
     <string name="agent">Agent</string>
     <string name="agents">Agents</string>
     <string name="agents_act_on_your_behalf_with_the_same">Agents act on your behalf with the same tools the coach has. Revoke one to cut it off at once.</string>
+    <string name="ai_consent_health_connect">Health and fitness: workouts, sleep, weight, measurements, nutrition, medications and data you share from Health Connect</string>
     <string name="ai_data_sharing">AI Data Sharing</string>
     <string name="ai_is_off">AI is off</string>
     <string name="ai_provider">AI Provider</string>
@@ -257,6 +258,9 @@
     <string name="check_in_2">Check In</string>
     <string name="check_in_3">Check-in</string>
     <string name="check_in_at_x_mood_x_energy_x">Check-in at %1$s: mood %2$d, energy %3$d</string>
+    <string name="check_in_reply_pending">The coach is reading your check-in and writing a note.</string>
+    <string name="check_in_scale_value">%1$s, %2$d of %3$d</string>
+    <string name="check_in_source_android" translatable="false">Android</string>
     <string name="check_in_streak">Check-in streak</string>
     <string name="check_in_streak_2">Check-in Streak</string>
     <string name="check_in_streak_days_from_day_3">Check-in streak days (from day 3)</string>
@@ -495,6 +499,7 @@
     <string name="error_generic_title">Couldn\'t load this</string>
     <string name="error_offline_body">Check your connection and try again.</string>
     <string name="error_offline_title">Offline</string>
+    <string name="error_storage_body">Your phone could not save this. Free up some space and try again.</string>
     <string name="error_try_again">Try Again</string>
     <string name="espresso">Espresso</string>
     <string name="est_1rm">est. 1RM</string>
@@ -1093,12 +1098,14 @@
     <string name="oauth_sign_in_was_cancelled">OAuth sign in was cancelled.</string>
     <string name="obese">Obese</string>
     <string name="observation_from_photos_not_a">Observation from photos, not a measurement · %1$s</string>
+    <string name="of_amount_ml" formatted="false">of %1$s ml</string>
     <string name="of_the_x_replies_you_rated">Of the %1$d replies you rated.</string>
     <string name="of_x_kcal">of %1$d kcal</string>
     <string name="of_x_l">of %1$s L</string>
     <string name="of_x_ml">of %1$d ml</string>
     <string name="off">Off</string>
     <string name="offline">Offline</string>
+    <string name="offline_showing_x" formatted="false">Offline, showing %1$s</string>
     <string name="ok">OK</string>
     <string name="okay">Okay</string>
     <string name="omega_3">Omega-3</string>
@@ -1233,6 +1240,7 @@
     <string name="queued_to_read_again">Queued to Read Again</string>
     <string name="quiet_hours">Quiet hours</string>
     <string name="range">Range</string>
+    <string name="range_x_to_y" formatted="false">Range %1$s to %2$s</string>
     <string name="rate_khepri_on_the_app_store">Rate Khepri on the App Store</string>
     <string name="re_read_everything">Re-read Everything</string>
     <string name="react">React</string>
@@ -1399,6 +1407,7 @@
     <string name="show_me_around">Show Me Around</string>
     <string name="show_password">Show password</string>
     <string name="showing_the_most_recent_entries_pick_a">Showing the most recent entries. Pick a shorter window to see the rest.</string>
+    <string name="showing_x" formatted="false">Showing %1$s</string>
     <string name="shown_once_if_you_lose_it_revoke_this">Shown once. If you lose it, revoke this connection and create another.</string>
     <string name="shows_this_lifts_history_and_forecast">Shows this lift\'s history and forecast</string>
     <string name="shows_this_moment_in_the_clip">Shows this moment in the clip</string>

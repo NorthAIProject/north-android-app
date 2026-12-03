@@ -8,6 +8,7 @@ import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.Outcome
 import com.fernandocorreia.khepri.core.model.Session
 import java.time.Instant
+import kotlinx.coroutines.CompletableDeferred
 
 internal val session = Session("t0ken", "u1", Instant.parse("2030-01-01T00:00:00Z"))
 
@@ -44,12 +45,17 @@ internal class FakeStore(private val journal: Journal, var stored: Session? = nu
 
 internal class FakeRemote(private val journal: Journal, private val store: FakeStore) : SessionRemote {
     var me: Outcome<Boolean> = Outcome.Ok(true)
+
+    /** Holds the answer to `me` back until it is completed. */
+    var meGate: CompletableDeferred<Unit>? = null
     var logoutFails = false
     var logoutHangs = false
 
     override suspend fun onboardingComplete(): Outcome<Boolean> {
         journal += "me"
-        return me
+        val answer = me
+        meGate?.await()
+        return answer
     }
 
     override suspend fun logout(): Outcome<Unit> {

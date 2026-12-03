@@ -1,0 +1,12 @@
+# Fills in and sends the sign-in form on screen.
+appId: ${APP_ID}
+---
+- tapOn:
+    id: "login-email"
+- inputText: ${EMAIL}
+- tapOn:
+    id: "login-password"
+- inputText: ${PASSWORD}
+- hideKeyboard
+- tapOn:
+    id: "login-submit"
