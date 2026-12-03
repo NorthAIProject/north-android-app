@@ -443,4 +443,5 @@ Done (Task 10): `docs/feature-template.md` covers modules, naming, domain, data 
 - [x] Offline shows cached Today with the staleness line; a failed check-in save shows inline without blanking either screen.
 - [x] `docs/feature-template.md` exists and every symbol it names exists.
 - [ ] Parity rows tagged 2 for Root and shell (consent), Today and My Day (except 3D), and Check-ins are ticked. Open: the `S` rows, which need a side-by-side look against the iOS app.
-- [ ] `./gradlew check` is green locally and in CI.
+- [x] `./gradlew check` is green locally and in CI (`b6b6ad5`).
+- [ ] Fable review of Task 9, Task 10 and the whole phase. An advisor review stood in on 2026-12-03 (Fable quota, back 2026-12-09).
