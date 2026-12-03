@@ -1,0 +1,56 @@
+# A half-filled check-in comes back, in its sheet over Today, after the system
+# killed the app in the background. Needs a new account that has consented and
+# not checked in; see ../README.md.
+appId: ${APP_ID}
+---
+- runFlow: ../common/sign-in.yaml
+- extendedWaitUntil:
+    visible:
+      id: "stat-check-in"
+    timeout: 20000
+- tapOn:
+    id: "stat-check-in"
+- extendedWaitUntil:
+    visible:
+      id: "check-in-mood-2"
+    timeout: 10000
+- tapOn:
+    id: "check-in-mood-2"
+- scrollUntilVisible:
+    element:
+      id: "check-in-wins"
+- tapOn:
+    id: "check-in-wins"
+- inputText: "Walked to work"
+# The keyboard must not cover the field being typed in.
+- assertVisible:
+    id: "check-in-wins"
+- takeScreenshot: typing
+- hideKeyboard
+- pressKey: Home
+- killApp
+- launchApp:
+    stopApp: false
+- extendedWaitUntil:
+    visible:
+      id: "check-in-sheet"
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      text: "Walked to work"
+- scrollUntilVisible:
+    element:
+      id: "check-in-mood-2"
+    direction: UP
+- assertVisible:
+    id: "check-in-mood-2"
+    checked: true
+- takeScreenshot: restored
+- tapOn:
+    id: "check-in-done"
+- extendedWaitUntil:
+    notVisible:
+      id: "check-in-sheet"
+    timeout: 5000
+- assertVisible:
+    id: "stat-check-in"

@@ -2,24 +2,7 @@
 # command line (-e EMAIL=… -e PASSWORD=…); never write them here. See ../README.md.
 appId: ${APP_ID}
 ---
-- launchApp:
-    clearState: true
-    # Local builds reach the backend on 10.0.2.2 only with ACCESS_LOCAL_NETWORK (API 37+).
-    permissions:
-      all: allow
-- extendedWaitUntil:
-    visible:
-      id: "login-email"
-    timeout: 20000
-- tapOn:
-    id: "login-email"
-- inputText: ${EMAIL}
-- tapOn:
-    id: "login-password"
-- inputText: ${PASSWORD}
-- hideKeyboard
-- tapOn:
-    id: "login-submit"
+- runFlow: ../common/sign-in.yaml
 # A new account is asked about AI data sharing once; the server keeps the answer.
 - extendedWaitUntil:
     visible:

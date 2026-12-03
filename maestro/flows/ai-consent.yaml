@@ -4,23 +4,7 @@
 # from the command line; see ../README.md.
 appId: ${APP_ID}
 ---
-- launchApp:
-    clearState: true
-    permissions:
-      all: allow
-- extendedWaitUntil:
-    visible:
-      id: "login-email"
-    timeout: 20000
-- tapOn:
-    id: "login-email"
-- inputText: ${EMAIL}
-- tapOn:
-    id: "login-password"
-- inputText: ${PASSWORD}
-- hideKeyboard
-- tapOn:
-    id: "login-submit"
+- runFlow: ../common/sign-in.yaml
 - extendedWaitUntil:
     visible:
       id: "ai-consent-decline"
@@ -50,15 +34,7 @@ appId: ${APP_ID}
     visible:
       id: "login-email"
     timeout: 20000
-- tapOn:
-    id: "login-email"
-- inputText: ${EMAIL}
-- tapOn:
-    id: "login-password"
-- inputText: ${PASSWORD}
-- hideKeyboard
-- tapOn:
-    id: "login-submit"
+- runFlow: ../common/sign-in-form.yaml
 - extendedWaitUntil:
     visible:
       id: "tab-today"

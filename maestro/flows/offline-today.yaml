@@ -1,0 +1,86 @@
+# Offline: a check-in that cannot be saved says so in the form and keeps what was
+# picked; a cold launch with no connection opens on the stored Today with the
+# staleness line; back online, a pull takes the line away. Needs a new account
+# that has consented and not checked in; see ../README.md. If it stops halfway,
+# turn airplane mode off: adb shell cmd connectivity airplane-mode disable
+appId: ${APP_ID}
+---
+- runFlow: ../common/sign-in.yaml
+- extendedWaitUntil:
+    visible:
+      id: "stat-check-in"
+    timeout: 20000
+- assertNotVisible:
+    id: "staleness-line"
+- tapOn:
+    id: "stat-check-in"
+- extendedWaitUntil:
+    visible:
+      id: "check-in-mood-2"
+    timeout: 10000
+- tapOn:
+    id: "check-in-mood-2"
+- tapOn:
+    id: "check-in-energy-3"
+- setAirplaneMode: enabled
+- scrollUntilVisible:
+    element:
+      id: "check-in-save"
+# To the end: a sliver of the button above the gesture bar counts as visible.
+- scroll
+- tapOn:
+    id: "check-in-save"
+- extendedWaitUntil:
+    visible:
+      id: "check-in-save-error"
+    timeout: 40000
+- takeScreenshot: save-failed
+- scrollUntilVisible:
+    element:
+      id: "check-in-mood-2"
+    direction: UP
+- assertVisible:
+    id: "check-in-mood-2"
+    checked: true
+- tapOn:
+    id: "check-in-done"
+- extendedWaitUntil:
+    notVisible:
+      id: "check-in-sheet"
+    timeout: 5000
+- assertVisible:
+    id: "stat-check-in"
+# The system kills the app in the background; the launch is cold and offline.
+- pressKey: Home
+- killApp
+- launchApp:
+    stopApp: false
+- extendedWaitUntil:
+    visible:
+      id: "staleness-line"
+    timeout: 30000
+- assertVisible:
+    text: "Offline, showing.*"
+- assertVisible:
+    text: "Open"
+    childOf:
+      id: "stat-check-in"
+- takeScreenshot: today-offline
+- setAirplaneMode: disabled
+# The radio takes a few seconds to come back; a pull before that keeps the line.
+- repeat:
+    while:
+      visible:
+        id: "staleness-line"
+    times: 8
+    commands:
+      - swipe:
+          start: 50%, 35%
+          end: 50%, 85%
+          duration: 600
+      - waitForAnimationToEnd:
+          timeout: 5000
+- assertNotVisible:
+    id: "staleness-line"
+- assertVisible:
+    id: "stat-check-in"

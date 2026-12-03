@@ -1,43 +1,67 @@
 # UI flows
 
 [Maestro](https://maestro.mobile.dev) flows run against an emulator and a local backend.
-They are not part of `./gradlew check`.
+They are not part of `./gradlew check`. Run every flow on both `debug` and `minified` before a phase closes.
 
-## Smoke: sign in, tabs, a link, sign out
+| Flow | Proves | Account |
+|---|---|---|
+| `smoke-sign-in` | Sign in, every tab, a link, sign out | Any |
+| `ai-consent` | The AI data sharing question: asked once, not dismissable | New |
+| `daily-loop` | Check in from Today's tile: celebration, the coach's note, Done, the tile is done without a refresh | New, `--past-days 2` |
+| `my-day` | Yesterday, tomorrow and back; a fast started and ended; every card's sheet; the streak sheet to the check-in | New, `--consented` |
+| `check-in-draft` | A half-filled check-in comes back after the system killed the app | New, `--consented` |
+| `offline-today` | A failed save stays in the form; a cold offline launch opens on the stored Today; a pull back online clears the line | New, `--consented` |
+
+Steps several flows share are in `common/`.
+
+## Run them
 
 1. Start the backend at the pinned contract SHA (`core/api/contract.sha`) on port 8090, from its own worktree, not the working `north-client` checkout:
 
    ```sh
    git -C ../north-client worktree add --detach ../north-client-pinned "$(cat core/api/contract.sha)"
    (cd ../north-client-pinned && docker compose up -d postgres)
+   maestro/stub-ai.py &
    ```
 
-   Then run `./cmd/api` there with `DATABASE_URL=postgres://north:north@localhost:5434/north?sslmode=disable`.
-   In development the backend refuses to start without `POSTHOG_API_KEY`. Give it a dummy key and point `POSTHOG_HOST` at a closed local port, so no events leave the machine.
-
-2. Seed a throwaway account. The script generates the password into the file and never prints it:
+   Then run `./cmd/api` there with
 
    ```sh
-   ../north-ios-app/khepri/scripts/seed-review-account.sh http://localhost:8090 <throwaway-email> <password-file>
+   DATABASE_URL='postgres://north:north@localhost:5434/north?sslmode=disable'
+   AI_PROVIDER_CHAIN=xai AI_PROVIDER_CHAIN_FREE=xai
+   XAI_API_KEY=local XAI_BASE_URL=http://127.0.0.1:8099/v1
    ```
 
-   The model-backed steps answer 503 without AI keys. The smoke flow does not need them.
+   - `stub-ai.py` stands in for the model and answers everything with one fixed note. Without it the backend's fake provider answers the coach but not the check-in, and `daily-loop` has no note to find. New accounts are on the free chain, so set both.
+   - In development the backend refuses to start without `POSTHOG_API_KEY`. Give it a dummy key and point `POSTHOG_HOST` at a closed local port, so no events leave the machine.
 
-3. Install a build that points at `10.0.2.2:8090`. These builds declare `ACCESS_LOCAL_NETWORK`: from API 37 an app cannot reach a private address without it, and the connection times out silently. The flow grants it at launch; by hand, run `adb shell pm grant <app id> android.permission.ACCESS_LOCAL_NETWORK`. Builds: `debug` (`com.fernandocorreia.khepri.debug`) or `minified` (`com.fernandocorreia.khepri.minified`, release code under R8).
+2. Create a throwaway account for each run. A check-in and a consent answer cannot be taken back, so a used account fails the flow. The script generates the password into the file, never prints it, and refuses a host that is not local:
+
+   ```sh
+   maestro/new-account.py <throwaway-email> <password-file> --consented
+   ```
+
+3. Install a build that points at `10.0.2.2:8090`: `debug` (`com.fernandocorreia.khepri.debug`) or `minified` (`com.fernandocorreia.khepri.minified`, release code under R8). These builds declare `ACCESS_LOCAL_NETWORK`: from API 37 an app cannot reach a private address without it, and the connection times out silently. The flows grant it at launch; by hand, run `adb shell pm grant <app id> android.permission.ACCESS_LOCAL_NETWORK`.
 
    Install only that one build. With two apps claiming `khepri://`, the link step stops at Android's "Open with" chooser.
 
 4. Run:
 
    ```sh
+   adb logcat -c
    MAESTRO_CLI_NO_ANALYTICS=1 maestro test \
      -e APP_ID=com.fernandocorreia.khepri.minified \
      -e EMAIL=<throwaway-email> -e PASSWORD="$(cat <password-file>)" \
-     maestro/flows/smoke-sign-in.yaml
+     --test-output-dir <folder for screenshots> \
+     maestro/flows/daily-loop.yaml
+   adb logcat -d | grep -E 'StrictMode|FATAL EXCEPTION|ANR in com.fernando'   # expect nothing
    ```
 
 Never commit credentials, and never point a flow at production.
 
-## AI consent: asked once, not dismissable
+## When a flow fails
 
-`maestro/flows/ai-consent.yaml` signs in an account that has never answered, checks that Back leaves the question open, answers Don't allow, then signs out and in again and checks it is not asked twice. The server cannot unset an answer, so seed a new throwaway account (step 2 above) for every run. The smoke flow answers Allow when it is asked, so run this flow first on a fresh account, or seed a separate one.
+- `offline-today` turns airplane mode on. If it stops halfway, run `adb shell cmd connectivity airplane-mode disable`.
+- "System UI isn't responding" after a cold boot is the emulator, not the app: `adb shell settings put global hide_error_dialogs 1`, wait a minute, run again.
+- A tile or card is one node for TalkBack, with its text in child nodes: match `text` with `childOf: { id: … }`. A scale's number reports `checked`, not `selected`.
+- A sliver of a button counts as visible to `scrollUntilVisible`; add a `scroll`, or `centerElement: true`, before tapping something at the end of a list.

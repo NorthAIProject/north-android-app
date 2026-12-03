@@ -1,0 +1,19 @@
+# Opens one My Day card's sheet and closes it. CARD is the card's tag.
+appId: ${APP_ID}
+---
+- scrollUntilVisible:
+    element:
+      id: "day-card-${CARD}"
+    centerElement: true
+- tapOn:
+    id: "day-card-${CARD}"
+- extendedWaitUntil:
+    visible:
+      id: "day-sheet-${CARD}"
+    timeout: 10000
+- tapOn:
+    id: "day-sheet-done"
+- extendedWaitUntil:
+    notVisible:
+      id: "day-sheet-${CARD}"
+    timeout: 10000
