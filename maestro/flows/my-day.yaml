@@ -41,6 +41,7 @@ appId: ${APP_ID}
 - scrollUntilVisible:
     element:
       id: "day-card-fast"
+    timeout: 60000
     centerElement: true
 - tapOn:
     id: "day-card-fast"
@@ -86,6 +87,7 @@ appId: ${APP_ID}
 - scrollUntilVisible:
     element:
       id: "day-card-streak"
+    timeout: 60000
     centerElement: true
 - tapOn:
     id: "day-card-streak"
@@ -108,4 +110,12 @@ appId: ${APP_ID}
 - scrollUntilVisible:
     element:
       id: "trends"
+    timeout: 60000
 - takeScreenshot: trends
+# The tab tapped again goes back to the top.
+- tapOn:
+    id: "tab-today"
+- extendedWaitUntil:
+    visible:
+      id: "stat-check-in"
+    timeout: 10000

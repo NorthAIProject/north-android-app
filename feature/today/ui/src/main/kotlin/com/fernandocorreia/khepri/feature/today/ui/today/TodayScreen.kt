@@ -1,5 +1,6 @@
 package com.fernandocorreia.khepri.feature.today.ui.today
 
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,6 +14,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -26,6 +28,7 @@ import com.fernandocorreia.khepri.core.navigation.ScreenAsk
 import com.fernandocorreia.khepri.core.navigation.ui.ConsumeAsks
 import com.fernandocorreia.khepri.core.ui.ErrorState
 import com.fernandocorreia.khepri.core.ui.Loadable
+import com.fernandocorreia.khepri.core.ui.LocalReduceMotion
 import com.fernandocorreia.khepri.feature.today.domain.model.Hydration
 import com.fernandocorreia.khepri.feature.today.domain.model.SleepSummary
 import com.fernandocorreia.khepri.feature.today.domain.model.Today
@@ -36,6 +39,7 @@ import com.fernandocorreia.khepri.feature.today.ui.components.StatGrid
 import com.fernandocorreia.khepri.feature.today.ui.components.TodayHeader
 import com.fernandocorreia.khepri.feature.today.ui.myday.MyDaySection
 import java.time.LocalDate
+import kotlinx.coroutines.launch
 
 /**
  * The Today tab's root: Today's column with My Day under it. Refreshes on appear, on pull, when the app returns to the
@@ -44,20 +48,30 @@ import java.time.LocalDate
 @Composable
 fun TodayScreen(modifier: Modifier = Modifier, viewModel: TodayViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val scroll = rememberScrollState()
+    val scope = rememberCoroutineScope()
+    val reduceMotion = LocalReduceMotion.current
+    // The tab tapped again: back to the top, as Android tabs do, and reloaded.
     ConsumeAsks(pick = { (it as? ScreenAsk.ReloadRoot)?.takeIf { ask -> ask.tab == AppTab.Today } }) {
         viewModel.onEvent(TodayEvent.Reload)
+        scope.launch { if (reduceMotion) scroll.scrollTo(0) else scroll.animateScrollTo(0) }
     }
     // Every start: back in the foreground, or back on the tab. A refresh already running is joined, not repeated.
     LifecycleStartEffect(viewModel) {
         viewModel.onEvent(TodayEvent.Reload)
         onStopOrDispose {}
     }
-    TodayContent(state, viewModel::onEvent, modifier)
+    TodayContent(state, viewModel::onEvent, modifier, scroll)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun TodayContent(state: TodayUiState, onEvent: (TodayEvent) -> Unit, modifier: Modifier = Modifier) {
+fun TodayContent(
+    state: TodayUiState,
+    onEvent: (TodayEvent) -> Unit,
+    modifier: Modifier = Modifier,
+    scroll: ScrollState = rememberScrollState(),
+) {
     Surface(
         modifier.fillMaxSize().testTag("today-screen"),
         color = KhepriTheme.colors.background,
@@ -83,7 +97,7 @@ fun TodayContent(state: TodayUiState, onEvent: (TodayEvent) -> Unit, modifier: M
                         onRefresh = { onEvent(TodayEvent.Refresh) },
                         modifier = Modifier.fillMaxSize(),
                     ) {
-                        TodayColumn(today.value, state, onEvent)
+                        TodayColumn(today.value, state, onEvent, scroll)
                     }
             }
         }
@@ -91,11 +105,12 @@ fun TodayContent(state: TodayUiState, onEvent: (TodayEvent) -> Unit, modifier: M
 }
 
 @Composable
-private fun TodayColumn(today: Today, state: TodayUiState, onEvent: (TodayEvent) -> Unit) {
+private fun TodayColumn(today: Today, state: TodayUiState, onEvent: (TodayEvent) -> Unit, scroll: ScrollState) {
     val spacing = KhepriTheme.spacing
     Column(
         Modifier.fillMaxSize()
-            .verticalScroll(rememberScrollState())
+            .testTag("today-scroll")
+            .verticalScroll(scroll)
             .padding(horizontal = spacing.lg)
             .padding(top = spacing.sm, bottom = spacing.xxl),
         verticalArrangement = Arrangement.spacedBy(spacing.lg),

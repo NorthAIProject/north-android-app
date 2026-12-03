@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Creates a throwaway account that has not checked in today, for the daily-loop and offline flows.
 
-  maestro/new-account.py <email> <password-file> [--checked-in] [--consented] [--past-days N] [--base URL]
+  maestro/new-account.py <email> <password-file> [--checked-in] [--consented] [--past-days N] [--briefing] [--base URL]
 
 The password is generated into the file (mode 600) and never printed. The account
 has finished onboarding. It is created on a local backend only: any other host is refused.
-The API files check-ins for today only, so --past-days writes to the local database
-container (--db-container) directly; with 2, today's check-in is the third in a row,
-which earns a celebration card.
+The API files check-ins for today only and the worker writes briefings, so --past-days
+and --briefing write to the local database container (--db-container) directly. With 2
+past days, today's check-in is the third in a row, which earns a celebration card.
 """
 
 import argparse
@@ -22,6 +22,7 @@ import urllib.request
 import uuid
 
 LOCAL = {"localhost", "127.0.0.1"}
+BRIEFING = "You slept well. A short run before lunch fits today."
 
 
 def main() -> None:
@@ -31,6 +32,7 @@ def main() -> None:
     parser.add_argument("--checked-in", action="store_true", help="file today's check-in, with no coach note")
     parser.add_argument("--consented", action="store_true", help="answer Allow to the AI data sharing question")
     parser.add_argument("--past-days", type=int, default=0, help="file a check-in on each of the N days before today")
+    parser.add_argument("--briefing", action="store_true", help="file this morning's briefing from the coach")
     parser.add_argument("--db-container", default="north-client-pinned-postgres-1")
     parser.add_argument("--base", default="http://localhost:8090")
     args = parser.parse_args()
@@ -80,16 +82,23 @@ def main() -> None:
     )
     if args.consented:
         call("PUT", "/ai-consent", {"decision": "granted"}, token)
-    if args.past_days:
-        user = call("GET", "/me", None, token)["user"]["id"]
-        sql = (
-            "INSERT INTO check_ins (user_id, local_date, mood, energy) "
-            f"SELECT '{uuid.UUID(user)}', (now() AT TIME ZONE 'Europe/London')::date - d, 4, 4 "
-            f"FROM generate_series(1, {args.past_days}) d;"
-        )
+    if args.past_days or args.briefing:
+        user = uuid.UUID(call("GET", "/me", None, token)["user"]["id"])
+        today = "(now() AT TIME ZONE 'Europe/London')::date"
+        sql = ""
+        if args.past_days:
+            sql += (
+                "INSERT INTO check_ins (user_id, local_date, mood, energy) "
+                f"SELECT '{user}', {today} - d, 4, 4 FROM generate_series(1, {args.past_days}) d;"
+            )
+        if args.briefing:
+            sql += (
+                "INSERT INTO reports (user_id, kind, period_start, period_end, title, body, status, generated_at) "
+                f"VALUES ('{user}', 'daily', {today}, {today}, 'Today', '{BRIEFING}', 'ready', now());"
+            )
         psql = ["docker", "exec", args.db_container, "psql", "-q", "-v", "ON_ERROR_STOP=1", "-U", "north", "-d", "north"]
         subprocess.run([*psql, "-c", sql], check=True)
-        print(f"ok   {args.past_days} earlier check-ins")
+        print("ok   rows written to the local database")
     if args.checked_in:
         call("PUT", "/check-ins/today", {"mood": 4, "energy": 3}, token)
 

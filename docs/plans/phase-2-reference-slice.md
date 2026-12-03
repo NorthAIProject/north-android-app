@@ -18,7 +18,7 @@ Ask once, at plan handoff:
 
 1. **Room:** 2.8.5 (`androidx.room`, the plain reading of "Room" in the design; recommended) or Room 3.0.3 (`androidx.room3`, the new line). Task 2's first step compiles a one-entity database against the pinned Kotlin 2.4.21 + KSP 2.3.14 and falls back to the other line if it fails.
 2. **Vico 3.3.1** (`com.patrykandpatrick.vico:compose-m3`) for `:core:charts`. Blocks Task 6 only.
-3. **B4 promotion** (north-client #179 merge + manual infra tag bump) is the owner's call whenever convenient; nothing in this plan blocks on it.
+3. **B4 promotion**: done 2026-12-03, production runs `3378f9d3`.
 
 Task 1 needs no new dependency.
 
@@ -404,11 +404,21 @@ From Fable's Task 8 review:
 - Create: `maestro/flows/daily-loop.yaml`, `maestro/flows/offline-today.yaml`.
 - Modify: `maestro/README.md` (consent step, fake AI provider note: the local backend replies with canned text when no provider key is set, which is enough for the reply bubble), `docs/parity-checklist.md`.
 
-- [ ] **Step 1:** `daily-loop.yaml`: sign in (consent handled), Today shows the check-in tile as not done, open the check-in flow, pick mood and energy, save, see the celebration and a reply bubble, tap Done (the sheet stays up after a save, as iOS), sheet closes, Today's check-in tile shows done without a manual refresh.
-- [ ] **Step 2:** `offline-today.yaml` (or a scripted adb sequence if Maestro cannot toggle the network on API 37): load Today online, `adb shell cmd connectivity airplane-mode enable`, `am kill` the app, relaunch, assert Today's content and `staleness-line`; re-enable the network, pull to refresh, the line disappears.
-- [ ] **Step 3:** Run both, plus `smoke-sign-in.yaml` and `ai-consent.yaml`, on the `minified` build (R8) and the debug build against the local backend at the pinned SHA. Zero StrictMode lines and no crashes in logcat.
-- [ ] **Step 4:** Tick the parity rows this phase proves (rows tagged 2 in Root and shell, Today and My Day, Check-ins), each with the flow or test that proves it. Leave "Check-in recorded with source `android`" unticked until B4 is live; its unit test (Task 7 Step 1) is noted beside it.
-- [ ] **Step 5:** Commit.
+- [x] **Step 1:** `daily-loop.yaml`: sign in (consent handled), Today shows the check-in tile as not done, open the check-in flow, pick mood and energy, save, see the celebration and a reply bubble, tap Done (the sheet stays up after a save, as iOS), sheet closes, Today's check-in tile shows done without a manual refresh.
+- [x] **Step 2:** `offline-today.yaml` (or a scripted adb sequence if Maestro cannot toggle the network on API 37): load Today online, `adb shell cmd connectivity airplane-mode enable`, `am kill` the app, relaunch, assert Today's content and `staleness-line`; re-enable the network, pull to refresh, the line disappears.
+- [x] **Step 3:** Run both, plus `smoke-sign-in.yaml` and `ai-consent.yaml`, on the `minified` build (R8) and the debug build against the local backend at the pinned SHA. Zero StrictMode lines and no crashes in logcat.
+- [x] **Step 4:** Tick the parity rows this phase proves (rows tagged 2 in Root and shell, Today and My Day, Check-ins), each with the flow or test that proves it. Leave "Check-in recorded with source `android`" unticked until B4 is live; its unit test (Task 7 Step 1) is noted beside it.
+- [x] **Step 5:** Commit.
+
+Done (Task 9), on the API 37 emulator against north-client `3378f9d3` (production since 2026-12-03, now the contract pin), debug and `minified`, no StrictMode line, crash or ANR of the app:
+
+- Flows: `daily-loop`, `my-day` (day steps, a fast started and ended, every card's sheet, the streak sheet into the check-in, the tab tapped again), `check-in-draft` (`am kill` with the sheet half filled) and `offline-today`, beside `smoke-sign-in` and `ai-consent`. Shared steps are in `maestro/common`.
+- **The canned reply is not enough for the note**, against this plan: with no provider the server answers the check-in reply with 204. `maestro/stub-ai.py` stands in for the model. `maestro/new-account.py` makes the accounts (the seed script files today's check-in, so its account cannot check in), and writes earlier check-ins and a briefing to the local database, as no API can.
+- **A cold offline launch showed `Failed`**: design section 4 promised the cached Today, and no task had built it. `Session.onboarded`, sealed with the token, is set once `/me` says onboarding is complete; a launch with it opens at once and checks `/me` behind. A flag, not the profile cache the design named: the phase needs nothing else from `/me`. It also takes the wait for `/me` off every launch.
+- Also found on the device: the tab bar had no icons; a failed save's message appeared below the fold; the Today tab tapped again did not go back to the top. All three are fixed with tests, except the icons.
+- B4 is live, so "Check-in recorded with source `android`" is ticked: `daily-loop` reads "Android" back from the server.
+- Parity rows tagged `S` (cards appear together, next step, vitals strip, timeline and trends) stay open: they need a side-by-side look against the iOS app. They are drawn by `my-day`'s screenshots and the goldens.
+- Not checked: TalkBack on a real device (focus on opening and closing a sheet).
 
 ---
 
@@ -426,8 +436,8 @@ Done (Task 10): `docs/feature-template.md` covers modules, naming, domain, data 
 
 ## Done when
 
-- [ ] The daily loop (`daily-loop.yaml`) passes on the emulator against the seeded local backend, on debug and `minified`.
-- [ ] Offline shows cached Today with the staleness line; a failed check-in save shows inline without blanking either screen.
-- [ ] `docs/feature-template.md` exists and every symbol it names exists.
+- [x] The daily loop (`daily-loop.yaml`) passes on the emulator against the seeded local backend, on debug and `minified`.
+- [x] Offline shows cached Today with the staleness line; a failed check-in save shows inline without blanking either screen.
+- [x] `docs/feature-template.md` exists and every symbol it names exists.
 - [ ] Parity rows tagged 2 for Root and shell (consent), Today and My Day (except 3D), and Check-ins are ticked, except the B4 row.
 - [ ] `./gradlew check` is green locally and in CI.

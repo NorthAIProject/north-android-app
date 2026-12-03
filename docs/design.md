@@ -139,6 +139,8 @@ A separate track with its own PRs. The Android app cannot be finished without th
 
 ### B4. Check-in source (`north-client`)
 
+Done: north-client #179, in production since 2026-12-03 (`3378f9d3`).
+
 - `internal/checkins/api.go` records any unknown `source` as `ios`. Add `android` to the allowed values (`internal/checkins/checkin/checkin.go`).
 - Verified on `origin/main`: the response field is an open string ("clients show values they do not know generically"), so this does not break shipped iOS builds.
 

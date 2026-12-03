@@ -27,4 +27,4 @@
 - The parity checklist has no open rows other than the documented differences in `docs/design.md` section 3.
 - The device-only checks in `docs/design.md` section 14 pass on a Pixel and one other manufacturer.
 - A closed-testing build is live on Play.
-- Release gate: backend B4 (north-client #179, the `android` check-in source) is live in production. Until it is, the server stores an Android check-in as `ios` and every client labels it "iPhone".
+- Release gate met 2026-12-03: backend B4 (north-client #179, the `android` check-in source) is live in production (`3378f9d3`).

@@ -1,8 +1,8 @@
-# The daily loop: sign in, Today's check-in tile is open, check in from it, the
-# celebration and the coach's note show and the sheet stays up, Done closes it,
-# and the tile is done without a refresh. Needs a new account with two earlier
-# check-ins (a third day in a row earns the celebration) and the stub model; see
-# ../README.md.
+# The daily loop: sign in, Today has the coach's briefing and an open check-in
+# tile, check in from it, the celebration and the coach's note show and the sheet
+# stays up, Done closes it, and the tile is done without a refresh. Needs a new
+# account with two earlier check-ins (a third day in a row earns the celebration)
+# and a briefing, and the stub model; see ../README.md.
 appId: ${APP_ID}
 ---
 - runFlow: ../common/sign-in.yaml
@@ -17,6 +17,8 @@ appId: ${APP_ID}
     visible:
       id: "stat-check-in"
     timeout: 20000
+- assertVisible:
+    text: "You slept well. A short run before lunch fits today."
 - assertVisible:
     text: "Open"
     childOf:
@@ -35,6 +37,7 @@ appId: ${APP_ID}
 - scrollUntilVisible:
     element:
       id: "check-in-save"
+    timeout: 60000
 # To the end: a sliver of the button above the gesture bar counts as visible.
 - scroll
 - tapOn:

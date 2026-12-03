@@ -7,7 +7,7 @@ They are not part of `./gradlew check`. Run every flow on both `debug` and `mini
 |---|---|---|
 | `smoke-sign-in` | Sign in, every tab, a link, sign out | Any |
 | `ai-consent` | The AI data sharing question: asked once, not dismissable | New |
-| `daily-loop` | Check in from Today's tile: celebration, the coach's note, Done, the tile is done without a refresh | New, `--past-days 2` |
+| `daily-loop` | The coach's briefing; check in from Today's tile: celebration, the coach's note, Done, the tile is done without a refresh | New, `--past-days 2 --briefing` |
 | `my-day` | Yesterday, tomorrow and back; a fast started and ended; every card's sheet; the streak sheet to the check-in | New, `--consented` |
 | `check-in-draft` | A half-filled check-in comes back after the system killed the app | New, `--consented` |
 | `offline-today` | A failed save stays in the form; a cold offline launch opens on the stored Today; a pull back online clears the line | New, `--consented` |
@@ -61,7 +61,8 @@ Never commit credentials, and never point a flow at production.
 
 ## When a flow fails
 
-- `offline-today` turns airplane mode on. If it stops halfway, run `adb shell cmd connectivity airplane-mode disable`.
+- `offline-today` turns airplane mode on and off again, even when it fails. If Maestro itself was killed, run `adb shell cmd connectivity airplane-mode disable`.
+- On a busy machine the emulator starves: a `start timeout` in logcat means Android gave up on the process before any app code ran. Check `uptime` and run again.
 - "System UI isn't responding" after a cold boot is the emulator, not the app: `adb shell settings put global hide_error_dialogs 1`, wait a minute, run again.
 - A tile or card is one node for TalkBack, with its text in child nodes: match `text` with `childOf: { id: … }`. A scale's number reports `checked`, not `selected`.
 - A sliver of a button counts as visible to `scrollUntilVisible`; add a `scroll`, or `centerElement: true`, before tapping something at the end of a list.

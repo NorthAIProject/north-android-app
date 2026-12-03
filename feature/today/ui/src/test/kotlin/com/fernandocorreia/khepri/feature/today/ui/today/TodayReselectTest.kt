@@ -1,0 +1,113 @@
+package com.fernandocorreia.khepri.feature.today.ui.today
+
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotDisplayed
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performScrollTo
+import androidx.lifecycle.SavedStateHandle
+import androidx.navigation3.runtime.EntryProviderScope
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.fernandocorreia.khepri.core.common.Cached
+import com.fernandocorreia.khepri.core.common.SignedInState
+import com.fernandocorreia.khepri.core.navigation.AppDestination
+import com.fernandocorreia.khepri.core.navigation.AppTab
+import com.fernandocorreia.khepri.core.navigation.NavigationRegistry
+import com.fernandocorreia.khepri.core.navigation.NavigationState
+import com.fernandocorreia.khepri.core.navigation.PendingLinks
+import com.fernandocorreia.khepri.core.navigation.QueuedNavigator
+import com.fernandocorreia.khepri.core.navigation.Route
+import com.fernandocorreia.khepri.core.navigation.ui.EntryInstaller
+import com.fernandocorreia.khepri.core.navigation.ui.TabHost
+import com.fernandocorreia.khepri.core.screenshot.ScreenshotHarness
+import com.fernandocorreia.khepri.core.testing.FakeDataChangeBus
+import com.fernandocorreia.khepri.feature.today.domain.usecase.LoadDayTrends
+import com.fernandocorreia.khepri.feature.today.domain.usecase.ObserveDay
+import com.fernandocorreia.khepri.feature.today.domain.usecase.ObserveToday
+import com.fernandocorreia.khepri.feature.today.domain.usecase.RefreshDay
+import com.fernandocorreia.khepri.feature.today.domain.usecase.RefreshToday
+import com.fernandocorreia.khepri.feature.today.domain.usecase.StartFast
+import com.fernandocorreia.khepri.feature.today.domain.usecase.StopFast
+import com.fernandocorreia.khepri.feature.today.ui.FakeTodayRepository
+import com.fernandocorreia.khepri.feature.today.ui.MovableClock
+import com.fernandocorreia.khepri.feature.today.ui.NOW
+import com.fernandocorreia.khepri.feature.today.ui.TODAY
+import com.fernandocorreia.khepri.feature.today.ui.ZONE
+import com.fernandocorreia.khepri.feature.today.ui.day
+import com.fernandocorreia.khepri.feature.today.ui.today as storedToday
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+
+/** Tapping the Today tab while on it, through the real `TabHost`: back to the top, and reloaded. */
+@RunWith(AndroidJUnit4::class)
+@Config(qualifiers = "w360dp-h800dp-xhdpi")
+class TodayReselectTest {
+    @get:Rule val compose = createComposeRule()
+
+    private val repository =
+        FakeTodayRepository().apply {
+            today.value = Cached(storedToday, NOW)
+            day(TODAY).value = Cached(day(), NOW)
+        }
+    private val bus = FakeDataChangeBus()
+    private val navigator =
+        QueuedNavigator(
+            object : PendingLinks {
+                override suspend fun put(destination: AppDestination) = Unit
+
+                override suspend fun take(): List<AppDestination> = emptyList()
+            },
+            CoroutineScope(Dispatchers.Unconfined),
+        )
+    private val host =
+        NavigationState(
+            SavedStateHandle(),
+            navigator,
+            object : SignedInState {
+                override val account = MutableStateFlow<String?>("u1")
+            },
+            NavigationRegistry(),
+        )
+    private val model by lazy {
+        TodayViewModel(
+            ObserveToday(repository),
+            ObserveDay(repository),
+            RefreshToday(repository),
+            RefreshDay(repository),
+            StartFast(repository, bus),
+            StopFast(repository, bus),
+            LoadDayTrends(repository),
+            navigator,
+            MovableClock(NOW, ZONE),
+            bus,
+            SavedStateHandle(),
+        )
+    }
+    private val installers =
+        setOf(
+            object : EntryInstaller {
+                override fun EntryProviderScope<Route>.install() = Unit
+
+                override val roots: Map<AppTab, @Composable () -> Unit> =
+                    mapOf(AppTab.Today to { TodayScreen(viewModel = model) })
+            }
+        )
+
+    @Test
+    fun `the tab tapped again goes back to the top and reloads`() {
+        ScreenshotHarness(compose).show { TabHost(host, installers) }
+        compose.onNodeWithTag("day-card-streak").performScrollTo()
+        compose.onNodeWithTag("stat-check-in").assertIsNotDisplayed()
+        val before = repository.todayRefreshes
+        compose.runOnIdle { host.select(AppTab.Today) }
+        compose.onNodeWithTag("stat-check-in").assertIsDisplayed()
+        assertTrue(repository.todayRefreshes > before)
+    }
+}

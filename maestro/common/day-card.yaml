@@ -4,6 +4,7 @@ appId: ${APP_ID}
 - scrollUntilVisible:
     element:
       id: "day-card-${CARD}"
+    timeout: 60000
     centerElement: true
 - tapOn:
     id: "day-card-${CARD}"

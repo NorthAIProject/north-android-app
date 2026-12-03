@@ -63,7 +63,7 @@ Kotlin + Jetpack Compose port of the iOS app in `../north-ios-app/khepri` (abbre
 - `./gradlew syncContract [--check]` copies the spec, medals and golden fixtures at `core/api/contract.sha` from `../north-client`; `--check` fails if the committed copies differ.
 - `./gradlew :<module>:recordRoborazziDebug` re-records a module's screenshots after an intended visual change.
 - `./gradlew :app:assembleDebug`, `:app:assembleMinified` (release code under R8, debug-signed, local backend) and `:app:assembleRelease`.
-- `maestro/README.md`: the smoke flow against a local backend at the pinned SHA. Never with real credentials or production.
+- `maestro/README.md`: the device flows against a local backend at the pinned SHA, on `debug` and `minified` before a phase closes. Never with real credentials or production.
 - `python3 tools/convert_strings.py [--check]` regenerates `core/ui` strings from the iOS catalogs. Never edit the generated `strings.xml`; Android-only copy goes in `tools/strings-android.json`.
 - `python3 tools/sync_theme.py` copies colours from the iOS asset catalog; `python3 tools/emblem_to_vector.py` regenerates the emblem drawables from the web's SVGs.
 

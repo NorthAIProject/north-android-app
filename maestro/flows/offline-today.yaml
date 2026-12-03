@@ -1,9 +1,10 @@
 # Offline: a check-in that cannot be saved says so in the form and keeps what was
 # picked; a cold launch with no connection opens on the stored Today with the
 # staleness line; back online, a pull takes the line away. Needs a new account
-# that has consented and not checked in; see ../README.md. If it stops halfway,
-# turn airplane mode off: adb shell cmd connectivity airplane-mode disable
+# that has consented and not checked in; see ../README.md.
 appId: ${APP_ID}
+onFlowComplete:
+  - setAirplaneMode: disabled
 ---
 - runFlow: ../common/sign-in.yaml
 - extendedWaitUntil:
@@ -26,6 +27,7 @@ appId: ${APP_ID}
 - scrollUntilVisible:
     element:
       id: "check-in-save"
+    timeout: 60000
 # To the end: a sliver of the button above the gesture bar counts as visible.
 - scroll
 - tapOn:
@@ -38,6 +40,7 @@ appId: ${APP_ID}
 - scrollUntilVisible:
     element:
       id: "check-in-mood-2"
+    timeout: 60000
     direction: UP
 - assertVisible:
     id: "check-in-mood-2"
