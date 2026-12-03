@@ -47,7 +47,13 @@ public fun ErrorState(error: AppError, onRetry: () -> Unit, modifier: Modifier =
         )
         Text(
             error.serverMessage()
-                ?: stringResource(if (offline) R.string.error_offline_body else R.string.error_generic_body),
+                ?: stringResource(
+                    when (error) {
+                        is AppError.Network -> R.string.error_offline_body
+                        AppError.Storage -> R.string.error_storage_body
+                        else -> R.string.error_generic_body
+                    }
+                ),
             style = MaterialTheme.typography.bodyMedium,
             color = KhepriTheme.colors.mutedForeground,
             textAlign = TextAlign.Center,

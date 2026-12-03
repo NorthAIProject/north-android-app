@@ -7,7 +7,7 @@ They are not part of `./gradlew check`. Run every flow on both `debug` and `mini
 |---|---|---|
 | `smoke-sign-in` | Sign in, every tab, a link, sign out | Any |
 | `ai-consent` | The AI data sharing question: asked once, not dismissable | New |
-| `daily-loop` | The coach's briefing; check in from Today's tile: celebration, the coach's note, Done, the tile is done without a refresh | New, `--past-days 2 --briefing` |
+| `daily-loop` | The coach's briefing; check in from Today's tile: celebration, the coach's note, Done, the tile is done without a refresh | New, `--past-days 6 --briefing` |
 | `my-day` | Yesterday, tomorrow and back; a fast started and ended; every card's sheet; the streak sheet to the check-in | New, `--consented` |
 | `check-in-draft` | A half-filled check-in comes back after the system killed the app | New, `--consented` |
 | `offline-today` | A failed save stays in the form; a cold offline launch opens on the stored Today; a pull back online clears the line | New, `--consented` |

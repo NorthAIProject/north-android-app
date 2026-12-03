@@ -6,8 +6,9 @@
 The password is generated into the file (mode 600) and never printed. The account
 has finished onboarding. It is created on a local backend only: any other host is refused.
 The API files check-ins for today only and the worker writes briefings, so --past-days
-and --briefing write to the local database container (--db-container) directly. With 2
-past days, today's check-in is the third in a row, which earns a celebration card.
+and --briefing write to the local database container (--db-container) directly. With 6
+past days, today's check-in is the seventh in a row, which earns a moment card and a
+rest day.
 """
 
 import argparse

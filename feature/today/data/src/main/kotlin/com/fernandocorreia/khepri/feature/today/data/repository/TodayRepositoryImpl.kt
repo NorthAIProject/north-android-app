@@ -1,5 +1,6 @@
 package com.fernandocorreia.khepri.feature.today.data.repository
 
+import android.database.SQLException
 import com.fernandocorreia.khepri.core.api.endpoint.DayApi
 import com.fernandocorreia.khepri.core.api.endpoint.FastingApi
 import com.fernandocorreia.khepri.core.api.endpoint.TodayApi
@@ -94,17 +95,23 @@ constructor(
         val fetch = suspend { apiCall(map = { it to it.toDay() }) { dayApi.getDay(date.takeIf { it != today }) } }
         return refresh(key, fetch) { account, (response, day) ->
             val kept = CacheKeys.keptDays(clock)
-            val stored =
-                date !in kept ||
-                    cache.putIf(
-                        { current(account) },
-                        account,
-                        key,
-                        response.forCache(),
-                        DayResponseDto.serializer(),
-                        Prune(CacheKeys.DAY_PREFIX, kept.map(CacheKeys::day).toSet()),
-                    )
-            stored && memory.rememberDay(account, date, day)
+            try {
+                val stored =
+                    date !in kept ||
+                        cache.putIf(
+                            { current(account) },
+                            account,
+                            key,
+                            response.forCache(),
+                            DayResponseDto.serializer(),
+                            Prune(CacheKeys.DAY_PREFIX, kept.map(CacheKeys::day).toSet()),
+                        )
+                stored && memory.rememberDay(account, date, day)
+            } catch (e: SQLException) {
+                // Still shown, until sign-out or process death.
+                memory.rememberDay(account, date, day)
+                throw e
+            }
         }
     }
 
@@ -135,7 +142,8 @@ constructor(
 
     /**
      * Fetches on the account scope and stores the result through [store], which returns whether it wrote. Cancelled by
-     * a sign-out, it returns an error instead of throwing into a caller that is still running.
+     * a sign-out, or with a disk that is full, it returns an error instead of throwing into a caller that is still
+     * running.
      */
     private suspend fun <D> refresh(
         key: String,
@@ -146,10 +154,15 @@ constructor(
         val work = accountScope.async {
             when (val result = fetch()) {
                 is Outcome.Ok ->
-                    if (store(account, result.value) && memory.recordError(account, key, null)) {
-                        Outcome.Ok(Unit)
-                    } else {
-                        Outcome.Err(SIGNED_OUT)
+                    try {
+                        if (store(account, result.value) && memory.recordError(account, key, null)) {
+                            Outcome.Ok(Unit)
+                        } else {
+                            Outcome.Err(SIGNED_OUT)
+                        }
+                    } catch (expected: SQLException) {
+                        memory.recordError(account, key, AppError.Storage)
+                        Outcome.Err(AppError.Storage)
                     }
                 is Outcome.Err -> result.also { memory.recordError(account, key, it.error) }
             }

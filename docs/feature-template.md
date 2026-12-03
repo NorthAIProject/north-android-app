@@ -133,7 +133,13 @@ Write side, `refresh(key, fetch, store)`:
 val account = signedIn.account.value ?: return Outcome.Err(AppError.SignedOut)
 val work = accountScope.async {
     when (val result = fetch()) {
-        is Outcome.Ok -> if (store(account, result.value) && memory.recordError(account, key, null)) Outcome.Ok(Unit) else Outcome.Err(SIGNED_OUT)
+        is Outcome.Ok ->
+            try {
+                if (store(account, result.value) && memory.recordError(account, key, null)) Outcome.Ok(Unit) else Outcome.Err(SIGNED_OUT)
+            } catch (expected: SQLException) {
+                memory.recordError(account, key, AppError.Storage)
+                Outcome.Err(AppError.Storage)
+            }
         is Outcome.Err -> result.also { memory.recordError(account, key, it.error) }
     }
 }
@@ -141,6 +147,7 @@ return try { work.await() } catch (expected: CancellationException) { currentCor
 ```
 
 - Capture the account before the call; run on `@AccountScope` so leaving the screen does not cancel it; a sign-out cancels it and the caller gets `AppError.SignedOut`, which screens ignore.
+- A full or broken disk throws `android.database.SQLException` from `putIf`. Catch it as above, or the app crashes; a value also held in memory is still remembered (`refreshDay`). `SnapshotCache.observe` guards the read side itself.
 - Map before storing (`apiCall(map = { it.also(TodayResponseDto::toToday) })`), so a response this build cannot map is never cached.
 - Store with `SnapshotCache.putIf(stillCurrent = { current(account) }, account, key, value, serializer, prune)`: the account check, the upsert and the `Prune` run in one write transaction, and sign-out's wipe takes the same lock, so a write lands before the wipe or is dropped.
 - Keys live in `CacheKeys` (`today`, `day:<yyyy-MM-dd>`); `CacheKeys.keptDays(clock)` is today and yesterday, and `Prune(CacheKeys.DAY_PREFIX, kept)` drops the rest.

@@ -496,6 +496,7 @@
     <string name="error_generic_title">No se pudo cargar</string>
     <string name="error_offline_body">Comprueba tu conexión e inténtalo de nuevo.</string>
     <string name="error_offline_title">Sin conexión</string>
+    <string name="error_storage_body">Tu teléfono no ha podido guardar esto. Libera espacio e inténtalo de nuevo.</string>
     <string name="error_try_again">Reintentar</string>
     <string name="espresso">Expreso</string>
     <string name="est_1rm">1RM est.</string>

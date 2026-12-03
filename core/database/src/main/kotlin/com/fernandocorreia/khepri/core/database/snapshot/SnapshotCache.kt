@@ -1,5 +1,6 @@
 package com.fernandocorreia.khepri.core.database.snapshot
 
+import android.database.SQLException
 import androidx.room3.withWriteTransaction
 import com.fernandocorreia.khepri.core.common.DispatcherProvider
 import com.fernandocorreia.khepri.core.common.WireJson
@@ -7,10 +8,12 @@ import com.fernandocorreia.khepri.core.database.KhepriDatabase
 import java.time.Clock
 import java.time.Instant
 import javax.inject.Inject
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.retryWhen
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.json.Json
@@ -36,12 +39,20 @@ constructor(
     /**
      * Emits the stored value and every change to it. Room re-queries on any write to the table, so unchanged rows are
      * dropped before decoding, and decoding runs off the collector's thread. An unreadable row and its deletion emit
-     * one `null`, not two.
+     * one `null`, not two. A disk that cannot be read is observed as no value too, and read again every [REREAD_MS].
      */
     public fun <T> observe(accountId: String, key: String, serializer: KSerializer<T>): Flow<StoredValue<T>?> =
         dao.observe(accountId, key)
             .distinctUntilChanged()
             .map { row -> row?.let { decode(it, serializer) } }
+            .retryWhen { cause, _ ->
+                (cause is SQLException).also {
+                    if (it) {
+                        emit(null)
+                        delay(REREAD_MS)
+                    }
+                }
+            }
             .distinctUntilChanged()
             .flowOn(dispatchers.default)
 
@@ -51,7 +62,7 @@ constructor(
      * Stores [value] as fetched now, then applies [prune], in one write transaction and only if [stillCurrent] holds
      * inside it (the account the value was fetched for is still signed in). Sign-out clears the tables in a write
      * transaction after the account is gone, so a write either lands first and is wiped, or is dropped. Returns whether
-     * it wrote.
+     * it wrote. Throws [SQLException] when the disk is full or broken: a repository answers `AppError.Storage`.
      */
     public suspend fun <T> putIf(
         stillCurrent: () -> Boolean,
@@ -78,4 +89,8 @@ constructor(
             dao.deleteIfUnchanged(row.accountId, row.key, row.json)
             null
         }
+
+    private companion object {
+        const val REREAD_MS = 1_000L
+    }
 }

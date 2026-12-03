@@ -1,8 +1,8 @@
 # The daily loop: sign in, Today has the coach's briefing and an open check-in
 # tile, check in from it, the celebration and the coach's note show and the sheet
 # stays up, Done closes it, and the tile is done without a refresh. Needs a new
-# account with two earlier check-ins (a third day in a row earns the celebration)
-# and a briefing, and the stub model; see ../README.md.
+# account with six earlier check-ins (the seventh day in a row earns the moment card
+# and a rest day) and a briefing, and the stub model; see ../README.md.
 appId: ${APP_ID}
 ---
 - runFlow: ../common/sign-in.yaml
@@ -48,8 +48,12 @@ appId: ${APP_ID}
     timeout: 10000
 - extendedWaitUntil:
     visible:
-      text: "Three days in a row, and your energy is holding.*"
+      text: "A week in a row, and your energy is holding.*"
     timeout: 15000
+- assertVisible:
+    text: ".*7 days in a row.*"
+- assertVisible:
+    text: ".*1 rest day in hand.*"
 - takeScreenshot: check-in-saved
 # It stays up until it is closed, as on iOS.
 - assertVisible:

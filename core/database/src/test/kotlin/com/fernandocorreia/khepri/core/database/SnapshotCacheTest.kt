@@ -1,5 +1,7 @@
 package com.fernandocorreia.khepri.core.database
 
+import androidx.room3.executeSQL
+import androidx.room3.useWriterConnection
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.cash.turbine.test
 import com.fernandocorreia.khepri.core.common.DispatcherProvider
@@ -57,6 +59,18 @@ class SnapshotCacheTest {
             cancelAndIgnoreRemainingEvents()
         }
         assertNull(database.snapshots().observe("a", "today").first())
+    }
+
+    @Test
+    fun `storage that fails is observed as nothing, and the value comes back with the storage`() = runTest {
+        cache.putIf({ true }, "a", "today", Day("2026-11-26", 4200), Day.serializer())
+        database.useWriterConnection { it.executeSQL("ALTER TABLE snapshots RENAME TO gone") }
+        cache.observe("a", "today", Day.serializer()).test {
+            assertNull(awaitItem())
+            database.useWriterConnection { it.executeSQL("ALTER TABLE gone RENAME TO snapshots") }
+            assertEquals(Day("2026-11-26", 4200), awaitItem()?.value)
+            cancelAndIgnoreRemainingEvents()
+        }
     }
 
     @Test

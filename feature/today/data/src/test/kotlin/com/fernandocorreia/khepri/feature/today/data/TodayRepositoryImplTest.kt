@@ -1,6 +1,8 @@
 package com.fernandocorreia.khepri.feature.today.data
 
 import androidx.room3.Room
+import androidx.room3.executeSQL
+import androidx.room3.useWriterConnection
 import androidx.sqlite.driver.AndroidSQLiteDriver
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -37,6 +39,7 @@ import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
@@ -131,6 +134,27 @@ class TodayRepositoryImplTest {
 
     private suspend fun awaitRequests(count: Int) =
         withContext(Dispatchers.Default) { withTimeout(5_000) { while (server.requestCount < count) delay(10) } }
+
+    /** Every statement on the table now fails, as it does on a full or broken disk. */
+    private suspend fun breakStorage() = database.useWriterConnection {
+        it.executeSQL("ALTER TABLE snapshots RENAME TO gone")
+    }
+
+    @Test
+    fun `an answer that cannot be stored is an error, not a crash, and leaves the account's work running`() = runTest {
+        breakStorage()
+        answer(todayJson(7))
+        assertEquals(Outcome.Err(AppError.Storage), repository.refreshToday())
+        assertTrue(accountScope.isActive)
+    }
+
+    @Test
+    fun `a day that cannot be stored is still shown from memory`() = runTest {
+        breakStorage()
+        answer(ApiJson.default.encodeToString(DayResponseDto.serializer(), Goldens.day()))
+        assertEquals(Outcome.Err(AppError.Storage), repository.refreshDay(today))
+        assertNotNull(repository.observeDay(today).first { it != null })
+    }
 
     @Test
     fun `observing Today emits the cached value first, then the refreshed one, which replaces the row`() = runTest {

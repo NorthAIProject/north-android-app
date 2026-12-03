@@ -499,6 +499,7 @@
     <string name="error_generic_title">Couldn\'t load this</string>
     <string name="error_offline_body">Check your connection and try again.</string>
     <string name="error_offline_title">Offline</string>
+    <string name="error_storage_body">Your phone could not save this. Free up some space and try again.</string>
     <string name="error_try_again">Try Again</string>
     <string name="espresso">Espresso</string>
     <string name="est_1rm">est. 1RM</string>

@@ -15,9 +15,12 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.Density
+import com.dropbox.differ.SimpleImageComparator
 import com.fernandocorreia.khepri.core.designsystem.theme.Appearance
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
+import com.github.takahirom.roborazzi.RoborazziOptions
+import com.github.takahirom.roborazzi.ThresholdValidator
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.github.takahirom.roborazzi.captureScreenRoboImage
 import java.util.Locale
@@ -45,7 +48,7 @@ public class ScreenshotHarness(private val compose: ComposeContentTestRule) {
 
     public fun capture(name: String) {
         compose.waitForIdle()
-        compose.onRoot().captureRoboImage("src/test/screenshots/$name.png")
+        compose.onRoot().captureRoboImage("src/test/screenshots/$name.png", roborazziOptions = OPTIONS)
     }
 
     /**
@@ -55,7 +58,22 @@ public class ScreenshotHarness(private val compose: ComposeContentTestRule) {
     @OptIn(ExperimentalRoborazziApi::class)
     public fun captureScreen(name: String) {
         compose.waitForIdle()
-        captureScreenRoboImage("src/test/screenshots/$name.png")
+        captureScreenRoboImage("src/test/screenshots/$name.png", roborazziOptions = OPTIONS)
+    }
+
+    private companion object {
+        /**
+         * Linux and macOS antialias a curve up to 2 levels in 255 apart per channel (measured on CI), just over
+         * Roborazzi's 0.007. Two levels on all four channels are 0.0157; no pixel may differ by more.
+         */
+        val OPTIONS =
+            RoborazziOptions(
+                compareOptions =
+                    RoborazziOptions.CompareOptions(
+                        imageComparator = SimpleImageComparator(maxDistance = 0.016F),
+                        resultValidator = ThresholdValidator(0F),
+                    )
+            )
     }
 }
 

@@ -496,6 +496,7 @@
     <string name="error_generic_title">Não foi possível carregar</string>
     <string name="error_offline_body">Verifica a ligação e tenta outra vez.</string>
     <string name="error_offline_title">Sem ligação</string>
+    <string name="error_storage_body">O telemóvel não conseguiu guardar isto. Liberta espaço e tenta outra vez.</string>
     <string name="error_try_again">Tentar outra vez</string>
     <string name="espresso">Café expresso</string>
     <string name="est_1rm">1RM est.</string>

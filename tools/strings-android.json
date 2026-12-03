@@ -44,6 +44,12 @@
     "pt-PT": "Verifica a ligação e tenta outra vez.",
     "pt-BR": "Verifique sua conexão e tente de novo."
   },
+  "error_storage_body": {
+    "en": "Your phone could not save this. Free up some space and try again.",
+    "es": "Tu teléfono no ha podido guardar esto. Libera espacio e inténtalo de nuevo.",
+    "pt-PT": "O telemóvel não conseguiu guardar isto. Liberta espaço e tenta outra vez.",
+    "pt-BR": "O celular não conseguiu salvar isto. Libere espaço e tente de novo."
+  },
   "error_offline_title": {
     "en": "Offline",
     "es": "Sin conexión",

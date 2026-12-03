@@ -23,6 +23,9 @@ public sealed interface AppError {
     /** A stored token exists but cannot be read now (Keystore failure). The user stays signed in. */
     public data object Locked : AppError
 
+    /** The server answered, but the phone could not store the answer (no space left, a broken disk). */
+    public data object Storage : AppError
+
     /** The response could not be decoded. */
     public data object InvalidResponse : AppError
 

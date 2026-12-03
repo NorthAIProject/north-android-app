@@ -8,7 +8,7 @@ Answers every chat completion with the same two sentences. Point the backend at 
 import json
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-NOTE = "Three days in a row, and your energy is holding. Keep today's run easy."
+NOTE = "A week in a row, and your energy is holding. Keep today's run easy."
 
 
 class Stub(BaseHTTPRequestHandler):
