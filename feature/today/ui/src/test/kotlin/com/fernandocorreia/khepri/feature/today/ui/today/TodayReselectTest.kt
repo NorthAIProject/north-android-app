@@ -22,6 +22,7 @@ import com.fernandocorreia.khepri.core.navigation.ui.EntryInstaller
 import com.fernandocorreia.khepri.core.navigation.ui.TabHost
 import com.fernandocorreia.khepri.core.screenshot.ScreenshotHarness
 import com.fernandocorreia.khepri.core.testing.FakeDataChangeBus
+import com.fernandocorreia.khepri.core.testing.immediateAccountWrites
 import com.fernandocorreia.khepri.feature.today.domain.usecase.LoadDayTrends
 import com.fernandocorreia.khepri.feature.today.domain.usecase.ObserveDay
 import com.fernandocorreia.khepri.feature.today.domain.usecase.ObserveToday
@@ -81,8 +82,8 @@ class TodayReselectTest {
             ObserveDay(repository),
             RefreshToday(repository),
             RefreshDay(repository),
-            StartFast(repository, bus),
-            StopFast(repository, bus),
+            StartFast(repository, bus, immediateAccountWrites()),
+            StopFast(repository, bus, immediateAccountWrites()),
             LoadDayTrends(repository),
             navigator,
             MovableClock(NOW, ZONE),

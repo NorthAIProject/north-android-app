@@ -16,7 +16,7 @@ Kotlin + Jetpack Compose port of the iOS app in `../north-ios-app/khepri` (abbre
 - No feature depends on another feature. Reach other screens through `Navigator.open(destination)`.
 - One immutable `UiState` per screen as `StateFlow`; user intents through one `onEvent`; one-shot outcomes through an `Effect` channel.
 - A failed refresh keeps what is on screen. A failed save never blanks the screen.
-- Every write use case emits its `DataScope` on `DataChangeBus`. A screen never emits from its own load.
+- Every write use case runs through `AccountWrites` (so a closed sheet does not cancel the save) and emits its `DataScope` on `DataChangeBus` inside it. A screen never emits from its own load. A `204` is `apiCallUnit`, never `apiCall`.
 - Nothing throws across a layer boundary; repositories return `Outcome<T>`. Map a response with `apiCall(map = { it.toX() }) { ... }` so a mapper that throws becomes `InvalidResponse`; never `apiCall { }.map { }`.
 - Coroutine scopes: a screen's work on `viewModelScope`; work that outlives a screen but belongs to the account on `@AccountScope` (cancelled at sign-out and at the next sign-in); only sign-out and retry on `@ApplicationScope`.
 - Account-bound state held in a singleton (a cache, an in-memory `StateFlow`) registers a `SignOutCleaner` that clears it. Cancelling `@AccountScope` stops work; it does not clear memory.

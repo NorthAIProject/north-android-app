@@ -10,6 +10,7 @@ import com.fernandocorreia.khepri.core.navigation.Route
 import com.fernandocorreia.khepri.core.navigation.Sheet
 import com.fernandocorreia.khepri.core.testing.FakeDataChangeBus
 import com.fernandocorreia.khepri.core.testing.MainDispatcherExtension
+import com.fernandocorreia.khepri.core.testing.immediateAccountWrites
 import com.fernandocorreia.khepri.core.ui.ActionState
 import com.fernandocorreia.khepri.core.ui.Haptic
 import com.fernandocorreia.khepri.core.ui.Loadable
@@ -64,7 +65,7 @@ class CheckInViewModelTest {
         CheckInViewModel(
             LoadTodayCheckIn(repository),
             LoadCheckInGoals(repository),
-            SaveTodayCheckIn(repository, saveBus),
+            SaveTodayCheckIn(repository, saveBus, immediateAccountWrites()),
             AskForReply(repository),
             navigator,
             bus,

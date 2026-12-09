@@ -50,6 +50,7 @@ import com.fernandocorreia.khepri.core.navigation.Sheet
 import com.fernandocorreia.khepri.core.navigation.ui.EntryInstaller
 import com.fernandocorreia.khepri.core.navigation.ui.TabHost
 import com.fernandocorreia.khepri.core.testing.FakeDataChangeBus
+import com.fernandocorreia.khepri.core.testing.immediateAccountWrites
 import com.fernandocorreia.khepri.feature.checkins.domain.model.CheckInStreak
 import com.fernandocorreia.khepri.feature.checkins.domain.usecase.AskForReply
 import com.fernandocorreia.khepri.feature.checkins.domain.usecase.LoadCheckInGoals
@@ -104,7 +105,7 @@ class CheckInFlowTest {
             CheckInViewModel(
                 LoadTodayCheckIn(repository),
                 LoadCheckInGoals(repository),
-                SaveTodayCheckIn(repository, bus),
+                SaveTodayCheckIn(repository, bus, immediateAccountWrites()),
                 AskForReply(repository),
                 navigator,
                 bus,

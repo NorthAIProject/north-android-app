@@ -8,6 +8,7 @@ import com.fernandocorreia.khepri.core.model.Outcome
 import com.fernandocorreia.khepri.core.navigation.AppDestination
 import com.fernandocorreia.khepri.core.testing.FakeDataChangeBus
 import com.fernandocorreia.khepri.core.testing.MainDispatcherExtension
+import com.fernandocorreia.khepri.core.testing.immediateAccountWrites
 import com.fernandocorreia.khepri.core.ui.ActionState
 import com.fernandocorreia.khepri.core.ui.Loadable
 import com.fernandocorreia.khepri.feature.today.domain.model.Day
@@ -64,8 +65,8 @@ class TodayViewModelTest {
             ObserveDay(repository),
             RefreshToday(repository),
             RefreshDay(repository),
-            StartFast(repository, bus),
-            StopFast(repository, bus),
+            StartFast(repository, bus, immediateAccountWrites()),
+            StopFast(repository, bus, immediateAccountWrites()),
             LoadDayTrends(repository),
             navigator,
             clock,

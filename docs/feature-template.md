@@ -15,7 +15,7 @@ feature/<x>/data     plugins { id("khepri.feature.data") }     Android library +
 feature/<x>/ui       plugins { id("khepri.feature.ui") }       Android library + Compose + Hilt + Roborazzi
 ```
 
-The plugins live in `build-logic/convention/.../FeaturePlugins.kt` and add the fixed edges: domain gets `:core:model` and `:core:common`; data gets its `domain`, `:core:model`, `:core:api`, `:core:network` and Retrofit; ui gets its `domain`, `:core:ui` and `:core:designsystem`. Add the rest per module, as used: data adds `:core:common`, `:core:database` (cached features only); ui adds `:core:common`, `:core:navigation`, `:core:charts`. Test-only: `:core:testing` (domain, ui), `:core:screenshot` (ui), `libs.mockwebserver` (data). A data module whose tests read the contract goldens adds:
+The plugins live in `build-logic/convention/.../FeaturePlugins.kt` and add the fixed edges: domain gets `:core:model` and `:core:common`; data gets its `domain`, `:core:model`, `:core:api`, `:core:network` and Retrofit; ui gets its `domain`, `:core:ui` and `:core:designsystem`. Add the rest per module, as used: data adds `:core:common`, `:core:database` (cached features only); ui adds `:core:common`, `:core:navigation`, `:core:charts`. Test-only: `:core:testing` (domain, ui), `:core:screenshot` (ui), `libs.mockwebserver` (data). A cached data module also tests on Robolectric with Room and Turbine: copy the test block of `feature/today/data/build.gradle.kts` (Robolectric, the vintage engine, androidx test, Room, Turbine). A data module whose tests read the contract goldens adds:
 
 ```kotlin
 android { sourceSets.getByName("test").resources.srcDir(rootProject.file("core/api/contract/golden")) }
@@ -66,14 +66,20 @@ class ObserveToday @Inject constructor(private val repository: TodayRepository) 
 
 ### Write use cases
 
-Every write emits its `DataScope` on `DataChangeBus` on `Ok`, and nothing on `Err`. Reads never emit.
+Every write runs through `AccountWrites` and emits its `DataScope` on `DataChangeBus` on `Ok`, and nothing on `Err`. Reads never emit.
 
 ```kotlin
-class SaveTodayCheckIn @Inject constructor(private val repository: CheckInRepository, private val bus: DataChangeBus) {
+class SaveTodayCheckIn @Inject constructor(
+    private val repository: CheckInRepository,
+    private val bus: DataChangeBus,
+    private val writes: AccountWrites,
+) {
     suspend operator fun invoke(form: CheckInForm): Outcome<SavedCheckIn> =
-        repository.saveToday(form).also { if (it is Outcome.Ok) bus.changed(DataScope.Day) }
+        writes.run { repository.saveToday(form).also { if (it is Outcome.Ok) bus.changed(DataScope.Day) } }
 }
 ```
+
+`AccountWrites` runs the write on `@AccountScope`: a sheet swiped away or a Back during the save cancels the screen, not the write, so the server's change is still announced and Today does not keep the old value (iOS reloads when any sheet closes). A sign-out cancels it and the caller gets `AppError.SignedOut`. The emit sits inside `run`, so it happens even when the screen is gone. Tests pass `immediateAccountWrites()` from `:core:testing`, or `AccountWrites(scope)` with a test scope to cancel the caller mid-write (`SaveTodayCheckInTest`).
 
 Emit the scope of what changed on the server (a check-in and a fast both change the day: `DataScope.Day`), not of the screen that saved.
 
@@ -81,7 +87,7 @@ Emit the scope of what changed on the server (a check-in and a fast both change 
 
 ### Mapping
 
-Map every response with `apiCall(map = { it.to<X>() }) { api.call() }`: a mapper that throws becomes `AppError.InvalidResponse`. Never `apiCall { }.map { }`. A write with no body to read uses `apiCall(map = {}) { ... }`. Mappers are `internal fun <X>Dto.to<X>()` in `remote/`. A request is built by a mapper too (`CheckInForm.toRequest()`); never add a request field by hand (the server rejects unknown fields).
+Map every response with `apiCall(map = { it.to<X>() }) { api.call() }`: a mapper that throws becomes `AppError.InvalidResponse`. Never `apiCall { }.map { }`. A write whose answer has a body the screen does not need uses `apiCall(map = {}) { ... }`; a `204` (no body; about 60 operations in the spec, most deletes) uses `apiCallUnit { ... }`, because `apiCall` answers `InvalidResponse` to a missing body. Mappers are `internal fun <X>Dto.to<X>()` in `remote/`. A request is built by a mapper too (`CheckInForm.toRequest()`); never add a request field by hand (the server rejects unknown fields).
 
 APIs come from `ApiServices` in the feature's Hilt module:
 
@@ -285,7 +291,7 @@ Screenshot tests: one `shots.show { <Screen>Content(state, onEvent = {}) }` per 
 2. Match iOS behaviour and copy. Where Android must differ, or the plan was wrong, record the deviation in the phase plan's "Done (Task N)" note, with the iOS file that says otherwise.
 3. Domain and data first, with their tests; then the ViewModel test; then the UI, previews and goldens.
 4. Decide per resource: cached (copy `TodayRepositoryImpl`) or live (copy `CheckInRepositoryImpl`); never cache what design 6.5 lists.
-5. Each write use case emits its `DataScope`; each screen reloads on only the scopes it shows.
+5. Each write use case runs through `AccountWrites` and emits its `DataScope`; each screen reloads on only the scopes it shows.
 6. Strings from the iOS catalog; Android-only copy in `tools/strings-android.json` in four locales.
 7. Update the module READMEs and `docs/parity-checklist.md`.
 8. `./gradlew check` green, then a Fable review at the end of the task; fold its findings into the plan's Done note.

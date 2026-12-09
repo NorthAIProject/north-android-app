@@ -5,6 +5,7 @@ import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.DataScope
 import com.fernandocorreia.khepri.core.model.Outcome
 import com.fernandocorreia.khepri.core.testing.FakeDataChangeBus
+import com.fernandocorreia.khepri.core.testing.immediateAccountWrites
 import com.fernandocorreia.khepri.feature.today.domain.model.Day
 import com.fernandocorreia.khepri.feature.today.domain.model.DayTrends
 import com.fernandocorreia.khepri.feature.today.domain.model.Today
@@ -24,7 +25,7 @@ class StartFastTest {
 
     @Test
     fun `a started fast reloads the day once`() = runTest {
-        assertEquals(Outcome.Ok(Unit), StartFast(repository, bus)(16))
+        assertEquals(Outcome.Ok(Unit), StartFast(repository, bus, immediateAccountWrites())(16))
         assertEquals(listOf(16), repository.started)
         assertEquals(listOf(DataScope.Day), bus.emitted)
     }
@@ -32,15 +33,15 @@ class StartFastTest {
     @Test
     fun `a failed start reloads nothing`() = runTest {
         repository.result = Outcome.Err(AppError.Network(interrupted = false))
-        StartFast(repository, bus)(16)
+        StartFast(repository, bus, immediateAccountWrites())(16)
         assertEquals(emptyList<DataScope>(), bus.emitted)
     }
 
     @Test
     fun `a stopped fast reloads the day, a failed stop does not`() = runTest {
-        StopFast(repository, bus)()
+        StopFast(repository, bus, immediateAccountWrites())()
         repository.result = Outcome.Err(AppError.Network(interrupted = false))
-        StopFast(repository, bus)()
+        StopFast(repository, bus, immediateAccountWrites())()
         assertEquals(listOf(DataScope.Day), bus.emitted)
     }
 }
