@@ -177,6 +177,8 @@ constructor(
                 phase == AppPhase.SignedIn -> session?.userId
                 // A Locked over an open app keeps its account; one at launch has no session to read.
                 phase == AppPhase.Locked && accountFlow.value != null -> accountFlow.value
+                // The server sent an open app back to onboarding: the same account, its screens wait behind it.
+                phase == AppPhase.Onboarding && accountFlow.value == session?.userId -> accountFlow.value
                 else -> null
             }
     }

@@ -284,6 +284,24 @@ class SessionManagerTest {
     }
 
     @Test
+    fun `an open app sent back to onboarding keeps the account, and one that starts there has none`() = runTest {
+        store.stored = session.copy(onboarded = true)
+        remote.me = Outcome.Ok(false)
+        val open = manager()
+        open.start()
+        runCurrent()
+        assertEquals(AppPhase.Onboarding, open.phase.value)
+        assertEquals(session.userId, open.account.value)
+
+        store.stored = session
+        val fresh = manager()
+        fresh.start()
+        runCurrent()
+        assertEquals(AppPhase.Onboarding, fresh.phase.value)
+        assertNull(fresh.account.value)
+    }
+
+    @Test
     fun `a Locked at launch has no account`() = runTest {
         store.readFailure = java.io.IOException("disk")
         val manager = manager()
@@ -298,12 +316,6 @@ class SessionManagerTest {
         assertNull(manager.account.value)
         manager.start()
         assertEquals(session.userId, manager.account.value)
-        remote.me = Outcome.Ok(false)
-        manager.start()
-        runCurrent()
-        assertNull(manager.account.value)
-        remote.me = Outcome.Ok(true)
-        manager.start()
         manager.signOut(SignOutReason.Explicit)
         assertNull(manager.account.value)
     }

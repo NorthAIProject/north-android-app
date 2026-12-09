@@ -41,6 +41,7 @@ Kotlin + Jetpack Compose port of the iOS app in `../north-ios-app/khepri` (abbre
 - No paid speech API. Use on-device recognition or the backend's `/voice/transcribe`.
 - Tests never use a real API key; use stub servers.
 - Room is Room 3 (`androidx.room3`): `ColumnTypeConverter`, not `TypeConverter`, and a driver is required (`AndroidSQLiteDriver`). Every table holds account data; `DatabaseCleaner` empties them all at sign-out.
+- `SignedInState.account` stays set through a `Locked` or `Onboarding` that interrupts an open app (stacks, drafts and cached screens survive it); it is null at sign-out and in those phases when reached at launch.
 - A cached repository is built on `AccountSnapshots`, which captures `SignedInState.account` before the call and writes only if it is unchanged: on disk through `SnapshotCache.putIf` (checked inside the write transaction), in memory under the lock its `SignOutCleaner` clears under. Sign-out clears `account` before the cleaners run. A `SignOutCleaner` takes `Provider<SignedInState>`: the session holds the cleaner set, so a direct injection is a Hilt cycle.
 - A ViewModel test that relies on `stateIn` or `viewModelScope.launch` runs as a plain test, not inside `runTest`: under `runTest` the test Main queues those launches and they never run before the assertions.
 - `SnapshotCache.putIf` throws `SQLException` on a full disk: a repository answers `AppError.Storage`.
@@ -52,7 +53,7 @@ Kotlin + Jetpack Compose port of the iOS app in `../north-ios-app/khepri` (abbre
 - Name by role, not type. Document public declarations whose behaviour is not obvious from the name; no other comments.
 - No `!!`. No `GlobalScope`. Inject dispatchers. `collectAsStateWithLifecycle` in screens.
 - Composables below screen level are stateless. Every screen has previews and screenshot tests for loading, content, empty and failed, and goldens in dark, font scale 2.0 and pt-PT.
-- Numbers and times follow the app's language (`LocalConfiguration.current.locales[0]`) and the device's 24 h setting (`DateFormat.is24HourFormat`). Dates and zones come from the injected `Clock` through state, never `LocalDate.now()` or `ZoneId.systemDefault()` in a composable (three older sites still do; see the template's exceptions before touching them).
+- Numbers and times follow the app's language (`LocalConfiguration.current.locales[0]`) and the device's 24 h setting (`DateFormat.is24HourFormat`). Dates and zones come from the injected `Clock` through state, never `LocalDate.now()` or `ZoneId.systemDefault()` in a composable (two older sites still do, `StatGrid` and `CheckInSummary`; see the template's exceptions before touching them).
 - Text shrinks (`TextAutoSize`) before it ellipsizes; from font scale 1.5 grids drop to one column. A tile or card reads as one element (`mergeDescendants`).
 - Strings in en, es, pt-PT and pt-BR; a missing translation fails the build. No em dashes in copy.
 - No version outside the version catalog. Look up the current stable version when adding a dependency, and vet it first.
@@ -64,7 +65,7 @@ Kotlin + Jetpack Compose port of the iOS app in `../north-ios-app/khepri` (abbre
 - `./gradlew syncContract [--check]` copies the spec, medals and golden fixtures at `core/api/contract.sha` from `../north-client`; `--check` fails if the committed copies differ.
 - `./gradlew :<module>:recordRoborazziDebug` re-records a module's screenshots after an intended visual change.
 - `./gradlew :app:assembleDebug`, `:app:assembleMinified` (release code under R8, debug-signed, local backend) and `:app:assembleRelease`.
-- `maestro/README.md`: the device flows against a local backend at the pinned SHA, on `debug` and `minified` before a phase closes. Never with real credentials or production.
+- `maestro/run.sh <debug|minified> <flow>...`: the device flows against a local backend at the pinned SHA (setup in `maestro/README.md`), on `debug` and `minified` before a phase closes. Never with real credentials or production.
 - `python3 tools/convert_strings.py [--check]` regenerates `core/ui` strings from the iOS catalogs. Never edit the generated `strings.xml`; Android-only copy goes in `tools/strings-android.json`.
 - `python3 tools/sync_theme.py` copies colours from the iOS asset catalog; `python3 tools/emblem_to_vector.py` regenerates the emblem drawables from the web's SVGs.
 
