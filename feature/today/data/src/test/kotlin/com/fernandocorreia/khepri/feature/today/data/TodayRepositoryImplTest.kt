@@ -17,6 +17,7 @@ import com.fernandocorreia.khepri.core.common.DispatcherProvider
 import com.fernandocorreia.khepri.core.common.SignOutReason
 import com.fernandocorreia.khepri.core.common.SignedInState
 import com.fernandocorreia.khepri.core.database.KhepriDatabase
+import com.fernandocorreia.khepri.core.database.snapshot.AccountSnapshots
 import com.fernandocorreia.khepri.core.database.snapshot.CachedSnapshot
 import com.fernandocorreia.khepri.core.database.snapshot.SnapshotCache
 import com.fernandocorreia.khepri.core.model.AppError
@@ -82,6 +83,7 @@ class TodayRepositoryImplTest {
         }
     private val cache = SnapshotCache(database, ApiJson.default, clock, dispatchers)
     private val accountScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val snapshots by lazy { AccountSnapshots(cache, Provider { signedIn }, accountScope, clock) }
     private lateinit var repository: TodayRepositoryImpl
 
     @Before
@@ -94,9 +96,7 @@ class TodayRepositoryImplTest {
                 retrofit.create(TodayApi::class.java),
                 retrofit.create(DayApi::class.java),
                 retrofit.create(FastingApi::class.java),
-                cache,
-                Provider { signedIn },
-                accountScope,
+                snapshots,
                 clock,
             )
     }
@@ -141,11 +141,14 @@ class TodayRepositoryImplTest {
     }
 
     @Test
-    fun `an answer that cannot be stored is an error, not a crash, and leaves the account's work running`() = runTest {
+    fun `an answer that cannot be stored is an error, not a crash, and is still shown from memory`() = runTest {
         breakStorage()
         answer(todayJson(7))
         assertEquals(Outcome.Err(AppError.Storage), repository.refreshToday())
         assertTrue(accountScope.isActive)
+        val shown = repository.observeToday().first { it != null }
+        assertEquals(7, shown?.value?.streak)
+        assertEquals(AppError.Storage, shown?.refreshError)
     }
 
     @Test
@@ -214,7 +217,7 @@ class TodayRepositoryImplTest {
         assertEquals(1, sleep?.blocks?.size)
         assertEquals(64, sleep?.stages?.get("deep"))
 
-        repository.afterLogout(SignOutReason.Explicit)
+        snapshots.afterLogout(SignOutReason.Explicit)
 
         val stored = repository.observeDay(today).first()?.value?.sleep
         assertEquals(433, stored?.totalMinutes)
@@ -248,7 +251,7 @@ class TodayRepositoryImplTest {
             val late = async(Dispatchers.Default) { repository.refreshToday() }
             awaitRequests(1)
             account.value = null
-            repository.afterLogout(SignOutReason.Explicit)
+            snapshots.afterLogout(SignOutReason.Explicit)
             database.clearAllTables()
             account.value = "b"
             assertTrue(late.await() is Outcome.Err)
@@ -279,7 +282,7 @@ class TodayRepositoryImplTest {
         assertNotNull(repository.observeDay(older).first()?.refreshError)
         assertNotNull(repository.observeToday().first()?.refreshError)
 
-        repository.afterLogout(SignOutReason.Explicit)
+        snapshots.afterLogout(SignOutReason.Explicit)
 
         assertNull(repository.observeDay(older).first())
         assertNull(repository.observeToday().first()?.refreshError)
@@ -329,7 +332,7 @@ class TodayRepositoryImplTest {
         val failed = async(Dispatchers.Default) { repository.refreshToday() }
         awaitRequests(2)
         account.value = null
-        repository.afterLogout(SignOutReason.Explicit)
+        snapshots.afterLogout(SignOutReason.Explicit)
         account.value = "b"
         // Which reply each call gets depends on arrival order; neither may leave anything behind.
         assertTrue(day.await() is Outcome.Err)

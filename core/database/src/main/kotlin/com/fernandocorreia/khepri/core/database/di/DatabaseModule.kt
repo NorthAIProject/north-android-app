@@ -7,6 +7,7 @@ import com.fernandocorreia.khepri.core.common.DispatcherProvider
 import com.fernandocorreia.khepri.core.common.SignOutCleaner
 import com.fernandocorreia.khepri.core.database.DatabaseCleaner
 import com.fernandocorreia.khepri.core.database.KhepriDatabase
+import com.fernandocorreia.khepri.core.database.snapshot.AccountSnapshots
 import com.fernandocorreia.khepri.core.database.snapshot.SnapshotDao
 import dagger.Binds
 import dagger.Module
@@ -21,6 +22,8 @@ import javax.inject.Singleton
 @InstallIn(SingletonComponent::class)
 internal abstract class DatabaseModule {
     @Binds @IntoSet internal abstract fun cleaner(cleaner: DatabaseCleaner): SignOutCleaner
+
+    @Binds @IntoSet internal abstract fun snapshots(snapshots: AccountSnapshots): SignOutCleaner
 
     internal companion object {
         /** Version 1 has nothing to migrate from; a later version adds migrations and a test for each. */

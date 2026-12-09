@@ -61,9 +61,11 @@ class HiltGraphTest {
     }
 
     @Test
-    fun `sign-out empties the database and forgets the consent answer and Today's memory`() {
+    fun `sign-out empties the database and forgets the consent answer and every cached screen's memory`() {
+        // Every class that holds account state in memory is listed here: implementing SignOutCleaner without binding
+        // it into the set compiles and passes detekt, and leaves the last account's data for the next.
         val kinds = cleaners.map { it::class.java.simpleName }
-        val expected = listOf("DatabaseCleaner", "AiConsentRepositoryImpl", "TodayRepositoryImpl")
+        val expected = listOf("DatabaseCleaner", "AiConsentRepositoryImpl", "AccountSnapshots")
         assertTrue(kinds.toString(), kinds.containsAll(expected))
     }
 }

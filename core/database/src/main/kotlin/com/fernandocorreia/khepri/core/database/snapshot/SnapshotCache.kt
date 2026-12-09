@@ -39,17 +39,18 @@ constructor(
     /**
      * Emits the stored value and every change to it. Room re-queries on any write to the table, so unchanged rows are
      * dropped before decoding, and decoding runs off the collector's thread. An unreadable row and its deletion emit
-     * one `null`, not two. A disk that cannot be read is observed as no value too, and read again every [REREAD_MS].
+     * one `null`, not two. A disk that cannot be read is observed as no value too, and read again after 1 s, doubling
+     * to [REREAD_MAX_MS].
      */
     public fun <T> observe(accountId: String, key: String, serializer: KSerializer<T>): Flow<StoredValue<T>?> =
         dao.observe(accountId, key)
             .distinctUntilChanged()
             .map { row -> row?.let { decode(it, serializer) } }
-            .retryWhen { cause, _ ->
+            .retryWhen { cause, attempt ->
                 (cause is SQLException).also {
                     if (it) {
                         emit(null)
-                        delay(REREAD_MS)
+                        delay(minOf(REREAD_FIRST_MS shl attempt.coerceAtMost(MAX_DOUBLINGS).toInt(), REREAD_MAX_MS))
                     }
                 }
             }
@@ -91,6 +92,8 @@ constructor(
         }
 
     private companion object {
-        const val REREAD_MS = 1_000L
+        const val REREAD_FIRST_MS = 1_000L
+        const val REREAD_MAX_MS = 60_000L
+        const val MAX_DOUBLINGS = 6L
     }
 }

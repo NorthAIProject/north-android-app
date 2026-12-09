@@ -2,4 +2,4 @@
 
 DTO mappers, Room entities and DAOs, repository implementations, Hilt module.
 
-Today and the days behind My Day, cache first: `TodayRepositoryImpl` stores `GET /today` and today's and yesterday's `GET /day` per account (stripped of blood pressure and sleep stages), keeps other days in memory, and writes only while the account that asked is signed in. `trends()` (`GET /day/trends`) is live only: never written to disk or memory; a series under a key this build does not know is left out. Spec: `docs/feature-specs/today.md`.
+Today and the days behind My Day, cache first: `TodayRepositoryImpl` stores `GET /today` and today's and yesterday's `GET /day` per account (stripped of blood pressure and sleep stages), keeps every fetched day in memory with its sleep stages, all through `AccountSnapshots` (`:core:database`), which writes only while the account that asked is signed in. `trends()` (`GET /day/trends`) is live only: never written to disk or memory; a series under a key this build does not know is left out. Spec: `docs/feature-specs/today.md`.

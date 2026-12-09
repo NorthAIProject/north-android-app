@@ -7,6 +7,7 @@ plugins {
 
 dependencies {
     implementation(project(":core:common"))
+    implementation(project(":core:model"))
     implementation(libs.sqlite)
     implementation(libs.sqlite.framework)
     implementation(libs.kotlinx.serialization.json)

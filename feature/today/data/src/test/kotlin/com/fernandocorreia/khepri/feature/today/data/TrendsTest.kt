@@ -13,6 +13,7 @@ import com.fernandocorreia.khepri.core.api.model.TodayResponseDto
 import com.fernandocorreia.khepri.core.common.DispatcherProvider
 import com.fernandocorreia.khepri.core.common.SignedInState
 import com.fernandocorreia.khepri.core.database.KhepriDatabase
+import com.fernandocorreia.khepri.core.database.snapshot.AccountSnapshots
 import com.fernandocorreia.khepri.core.database.snapshot.SnapshotCache
 import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.Outcome
@@ -67,6 +68,7 @@ class TrendsTest {
         }
     private val cache = SnapshotCache(database, ApiJson.default, clock, dispatchers)
     private val accountScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val snapshots by lazy { AccountSnapshots(cache, Provider { signedIn }, accountScope, clock) }
     private lateinit var repository: TodayRepositoryImpl
 
     @Before
@@ -79,9 +81,7 @@ class TrendsTest {
                 retrofit.create(TodayApi::class.java),
                 retrofit.create(DayApi::class.java),
                 retrofit.create(FastingApi::class.java),
-                cache,
-                Provider { signedIn },
-                accountScope,
+                snapshots,
                 clock,
             )
     }

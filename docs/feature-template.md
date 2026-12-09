@@ -35,7 +35,7 @@ Packages, under `com.fernandocorreia.khepri.feature.<x>`:
 | domain | `.domain.repository` | `TodayRepository.kt` | `CheckInRepository.kt` |
 | domain | `.domain.usecase` | `ObserveToday`, `RefreshToday`, `ObserveDay`, `RefreshDay`, `LoadDayTrends`, `StartFast`, `StopFast` | `LoadTodayCheckIn`, `LoadCheckInGoals`, `AskForReply`, `SaveTodayCheckIn` |
 | data | `.data.remote` | `TodayMappers.kt`, `DayMappers.kt`, `TrendMappers.kt` | `CheckInMappers.kt` |
-| data | `.data.local` | `CacheKeys.kt`, `TodayMemory.kt` | none (nothing stored) |
+| data | `.data.local` | `CacheKeys.kt` (its `Snapshot`s) | none (nothing stored) |
 | data | `.data.repository` | `TodayRepositoryImpl.kt` | `CheckInRepositoryImpl.kt` |
 | data | `.data.di` | `TodayDataModule.kt` | `CheckInsDataModule.kt` |
 | ui | `.ui.<screen>` | `today/`: `TodayScreen`, `TodayViewModel`, `TodayUiState`, `TodayEvent`, helpers (`DaySheets`, `TrendsHolder`) | `today/`: `CheckInScreen`, `CheckInViewModel`, `CheckInUiState` (holds `CheckInEffect`), `CheckInEvent`, `CheckInDraftStore`, `CheckInScreenPreviews.kt` |
@@ -45,7 +45,7 @@ Packages, under `com.fernandocorreia.khepri.feature.<x>`:
 
 ## 2. Naming
 
-- Name by role, not type: `TodayMemory`, `CacheKeys`, `DaySheets`, `RefreshRounds`, not a Manager or Helper suffix.
+- Name by role, not type: `AccountSnapshots`, `CacheKeys`, `DaySheets`, `RefreshRounds`, not a Manager or Helper suffix.
 - Use cases are verb phrases: `Observe*` returns a `Flow`, `Refresh*` returns `Outcome<Unit>` and only writes the cache, `Load*` returns `Outcome<T>` live, and a write is named for what it does (`StartFast`, `SaveTodayCheckIn`).
 - Screen types: `<Screen>Screen` (stateful, takes the ViewModel), `<Screen>Content` (stateless, takes state and `onEvent`), `<Screen>ViewModel`, `<Screen>UiState`, `<Screen>Event`, `<Screen>Effect`.
 - Repository implementations are `internal`; Hilt modules are `internal abstract class <X>DataModule` / `<X>EntriesModule`.
@@ -117,50 +117,37 @@ internal class CheckInRepositoryImpl @Inject constructor(private val checkInsApi
 
 ### The cache-then-refresh repository (Today)
 
-`TodayRepositoryImpl` is the model. It is `@Singleton`, implements `SignOutCleaner`, and takes:
+Build it on `AccountSnapshots` (`:core:database`), never by hand: it holds the account capture, the account-scope refresh, the write guard, the errors and the memory, and it is the `SignOutCleaner` for all of them. `TodayRepositoryImpl` is the model; it is not `@Singleton` and holds no state:
 
 ```kotlin
-private val cache: SnapshotCache,
-signedInState: Provider<SignedInState>,          // a Provider: the session holds the cleaner set, a direct injection is a Hilt cycle
-@AccountScope private val accountScope: CoroutineScope,
-private val clock: Clock,
-```
-
-Read side, `observeStored(key, serializer, map)`:
-
-- `signedIn.account.flatMapLatest { account -> ... }`: null account emits `null`; otherwise `cache.observe(account, key, serializer)`.
-- The cache stores the response DTO as JSON and maps on read (`mapOrNull`): a row this build cannot decode or map is treated as nothing stored, never a crash. `SnapshotCache.observe` deletes an undecodable row.
-- `memory.withError(key, stored)` combines the stored value with the last refresh failure for that key into `Cached(value, fetchedAt, refreshError)`.
-- Values that depend on the clock are recomputed on read (`Day.isToday`), since a stored day stops being today at midnight.
-
-Write side, `refresh(key, fetch, store)`:
-
-```kotlin
-val account = signedIn.account.value ?: return Outcome.Err(AppError.SignedOut)
-val work = accountScope.async {
-    when (val result = fetch()) {
-        is Outcome.Ok ->
-            try {
-                if (store(account, result.value) && memory.recordError(account, key, null)) Outcome.Ok(Unit) else Outcome.Err(SIGNED_OUT)
-            } catch (expected: SQLException) {
-                memory.recordError(account, key, AppError.Storage)
-                Outcome.Err(AppError.Storage)
-            }
-        is Outcome.Err -> result.also { memory.recordError(account, key, it.error) }
-    }
+internal object CacheKeys {
+    val TODAY: Snapshot<TodayResponseDto, Today> = Snapshot("today", TodayResponseDto.serializer(), TodayResponseDto::toToday)
+    fun day(date: LocalDate): Snapshot<DayResponseDto, Day> = Snapshot("day:$date", DayResponseDto.serializer(), DayResponseDto::toDay)
 }
-return try { work.await() } catch (expected: CancellationException) { currentCoroutineContext().ensureActive(); Outcome.Err(SIGNED_OUT) }
+
+internal class TodayRepositoryImpl @Inject constructor(..., private val snapshots: AccountSnapshots, private val clock: Clock) : TodayRepository {
+    override fun observeToday() = snapshots.observe(CacheKeys.TODAY)
+    override fun observeDay(date: LocalDate) = snapshots.observe(CacheKeys.day(date)) { it.copy(isToday = date == today) }
+    override suspend fun refreshToday() =
+        snapshots.refresh(CacheKeys.TODAY, fetch = { apiCall(map = { it.also(TodayResponseDto::toToday) }) { todayApi.getToday() } })
+    override suspend fun refreshDay(date: LocalDate) = snapshots.refresh(
+        CacheKeys.day(date),
+        fetch = { apiCall(map = { it.also(DayResponseDto::toDay) }) { dayApi.getDay(...) } },
+        toDisk = { response -> response.forCache().takeIf { date in kept } },
+        prune = Prune(CacheKeys.DAY_PREFIX, keptKeys),
+        hold = true,
+    )
+}
 ```
 
-- Capture the account before the call; run on `@AccountScope` so leaving the screen does not cancel it; a sign-out cancels it and the caller gets `AppError.SignedOut`, which screens ignore.
-- A full or broken disk throws `android.database.SQLException` from `putIf`. Catch it as above, or the app crashes; a value also held in memory is still remembered (`refreshDay`). `SnapshotCache.observe` guards the read side itself.
-- Map before storing (`apiCall(map = { it.also(TodayResponseDto::toToday) })`), so a response this build cannot map is never cached.
-- Store with `SnapshotCache.putIf(stillCurrent = { current(account) }, account, key, value, serializer, prune)`: the account check, the upsert and the `Prune` run in one write transaction, and sign-out's wipe takes the same lock, so a write lands before the wipe or is dropped.
-- Keys live in `CacheKeys` (`today`, `day:<yyyy-MM-dd>`); `CacheKeys.keptDays(clock)` is today and yesterday, and `Prune(CacheKeys.DAY_PREFIX, kept)` drops the rest.
+- A `Snapshot` is a key, the response's serializer and the mapper. The cache stores the response DTO as JSON and maps on read: a row this build cannot decode or map is nothing stored, never a crash.
+- `observe(snapshot, onRead)` emits `Cached(value, fetchedAt, refreshError)`: the newer of disk and memory, memory on a tie, and the last refresh failure. Values that depend on the clock are worked out in `onRead` (`Day.isToday`), since a stored day stops being today at midnight.
+- `refresh(snapshot, fetch, toDisk, prune, hold)` captures the account, runs on `@AccountScope` (leaving the screen does not cancel it), and writes only while that account is signed in: on disk inside the write transaction, in memory under the lock sign-out takes. A sign-out answers `AppError.SignedOut`, which screens ignore.
+- `fetch` maps once inside `apiCall` (`it.also(TodayResponseDto::toToday)`), so a response this build cannot map is never stored.
+- `toDisk` returns what goes on disk (stripped, or `null` for nothing); `hold = true` also keeps the full mapped value in memory (a day with its sleep stages). A full or broken disk answers `AppError.Storage` and holds the value in memory, so the screen still shows what the server sent.
+- A feature that keeps other account state in a singleton (a map, a `MutableStateFlow`) implements `SignOutCleaner` **and** binds it with `@Binds @IntoSet` in its data module, and adds its class to `HiltGraphTest`'s list: an unbound cleaner compiles and passes detekt, and the next account sees the last one's data.
 
-In-memory state (`TodayMemory`): the refresh errors per key and every fetched day as it came. Writes go through `write(account) { ... }`, which checks `isCurrent(account)` under the same lock `clear()` takes; `afterLogout` calls `memory.clear()`. Any `MutableStateFlow` or map in a `@Singleton` needs this (`AccountStateNeedsCleaner` fails detekt otherwise).
-
-Never stored on disk: blood pressure, sleep stages and blocks (`DayResponseDto.forCache()` strips them before `putIf`), health samples, trends. Design 6.5 lists them without giving a reason; trends are live as iOS `DayService.trends` is. Sleep stages reach the screen only from memory (`TodayMemory.rememberDay`, the newer of disk and memory wins, memory on a tie), so they are gone after process death until the next refresh. Trends are never held at all.
+Never stored on disk: blood pressure, sleep stages and blocks (`DayResponseDto.forCache()` strips them before `putIf`), health samples, trends. Design 6.5 lists them without giving a reason; trends are live as iOS `DayService.trends` is. Sleep stages reach the screen only from memory (`hold = true`, the newer of disk and memory wins, memory on a tie), so they are gone after process death until the next refresh. Trends are never held at all.
 
 ## 5. ViewModel
 
