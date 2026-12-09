@@ -23,6 +23,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
+import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.navigation.AppTab
 import com.fernandocorreia.khepri.core.navigation.ScreenAsk
 import com.fernandocorreia.khepri.core.navigation.ui.ConsumeAsks
@@ -141,6 +142,27 @@ private fun TodayContentPreview() {
                             nextStep = null,
                         )
                     ),
+                date = LocalDate.of(2026, 11, 26),
+            ),
+            onEvent = {},
+        )
+    }
+}
+
+/** Today has no empty state: the server always answers a Today, so loading, content and failed are all there is. */
+@Preview
+@Composable
+private fun TodayLoadingPreview() {
+    KhepriTheme { TodayContent(TodayUiState(date = LocalDate.of(2026, 11, 26)), onEvent = {}) }
+}
+
+@Preview
+@Composable
+private fun TodayFailedPreview() {
+    KhepriTheme {
+        TodayContent(
+            TodayUiState(
+                today = Loadable.Failed(AppError.Network(interrupted = false)),
                 date = LocalDate.of(2026, 11, 26),
             ),
             onEvent = {},

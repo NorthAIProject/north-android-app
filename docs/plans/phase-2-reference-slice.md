@@ -444,4 +444,24 @@ Done (Task 10): `docs/feature-template.md` covers modules, naming, domain, data 
 - [x] `docs/feature-template.md` exists and every symbol it names exists.
 - [ ] Parity rows tagged 2 for Root and shell (consent), Today and My Day (except 3D), and Check-ins are ticked. Open: the `S` rows, which need a side-by-side look against the iOS app.
 - [x] `./gradlew check` is green locally and in CI (`b6b6ad5`).
-- [ ] Fable review of Task 9, Task 10 and the whole phase. An advisor review stood in on 2026-12-03 (Fable quota, back 2026-12-09).
+- [x] Fable review of Task 9, Task 10 and the whole phase (2026-12-09), findings fixed below.
+
+### Fable review of Tasks 9, 10 and the phase (2026-12-09)
+
+Fixed:
+
+- **A write died with its screen.** Closing the check-in sheet or the fast sheet mid-save cancelled the request. Writes now run through `AccountWrites` on `@AccountScope`; a sign-out answers `AppError.SignedOut`.
+- **The cache plumbing lived in Today.** `AccountSnapshots` in `:core:database` now owns the account check, the disk-or-memory choice and the storage failure; `TodayRepositoryImpl` is a few lines over it. It is the one `SignOutCleaner` for held values, and `HiltGraphTest` lists every cleaner so a missing binding fails.
+- **A full disk lost a fresh Today.** It is shown from memory with `AppError.Storage`, and the staleness line names its reason: Offline, Not updated, or nothing for storage (the answer is current). The line reads the app clock's zone.
+- **A background `Locked` reset navigation** (stacks and a half-filled check-in). The account now stays through a `Locked` over an open app.
+- **The template** had a 204 recipe that decoded a body, an unguarded `ConsumeAsks`, helpers presented as shared that are internal to `:feature:today:ui`, and no traps. Fixed, with a Traps section and the recipes Phase 2 never built.
+- **The flows proved less than the proof list said.** `maestro/run.sh` runs them with a fresh account each, fails StrictMode, crash and ANR lines, checks the second start of the process-death flows, and refuses a build that is not local. `smoke-sign-in`, `daily-loop` and `my-day` assert what they claimed. All six pass on debug and `minified`.
+- **Phase 3's plan** now opens with the work before the lanes (shared helpers and a zone lint, seeding inventory, a scripted AI stub, turn-taking on shared files) and states what counts as proof.
+
+Noted, not fixed:
+
+- After a cold offline open, AI consent is read once the network is back (on the next activity start), not while offline; the gate cannot show without the server's answer.
+- A full disk at sign-in, when the session cannot be stored, answers `Locked`, as an unreadable Keystore does.
+- Roborazzi's colour distance (`com.dropbox.differ` 0.3.0) is Euclidean over RGBA scaled to 0 to 1: 0.016 allows about 4 levels in 255 on one channel, or about 2.3 on each of R, G and B together. A change smaller than that passes unseen.
+- The flows assume the emulator's zone and English; `new-account.py` dates past check-ins in `Europe/London`. A different zone near midnight can put a seeded check-in on the wrong day.
+- `Day.checkIn` (the day's check-in tile) is mapped but not drawn; the `S` pass decides whether iOS shows it in My Day.

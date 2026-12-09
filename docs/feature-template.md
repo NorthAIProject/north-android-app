@@ -205,7 +205,9 @@ State that must survive process death goes in the screen's `SavedStateHandle`: t
 @Composable
 fun CheckInScreen(presentation: CheckInPresentation, modifier: Modifier = Modifier, viewModel: CheckInViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    ConsumeAsks(pick = { (it as? ScreenAsk.CheckInMood)?.mood }) { viewModel.onEvent(CheckInEvent.PresetMood(it)) }
+    if (presentation == CheckInPresentation.Section) {
+        ConsumeAsks(pick = { (it as? ScreenAsk.CheckInMood)?.mood }) { viewModel.onEvent(CheckInEvent.PresetMood(it)) }
+    }
     CollectEffects(viewModel.effects) { effect -> ... }
     CheckInContent(state, viewModel::onEvent, modifier, presentation)
 }
@@ -215,7 +217,7 @@ fun CheckInScreen(presentation: CheckInPresentation, modifier: Modifier = Modifi
 - `Loadable.Loading` / `Failed` (`ErrorState(error, onRetry)`) / `Content` inside `PullToRefreshBox(isRefreshing = content.refreshing)`.
 - A tab root that should reload on every start uses `LifecycleStartEffect(viewModel) { viewModel.onEvent(TodayEvent.Reload); onStopOrDispose {} }`.
 - A form: the scrolling column takes `imePadding()`; a single-line field uses `ImeAction.Done` to close the keyboard; multi-line fields keep the newline key.
-- Previews for loading, content, empty and failed (`CheckInScreenPreviews.kt`, or at the end of the screen file).
+- Previews for loading, content, empty and failed (`CheckInScreenPreviews.kt`, or at the end of the screen file). A screen with no empty state says so in a KDoc on its previews (Today).
 
 ### Tab roots, More sections, asks
 
@@ -244,11 +246,12 @@ Two kinds:
 - Locale: `LocalConfiguration.current.locales[0]` (`dayLocale()`), the app's language, so numbers read as the copy around them ("1,5" in pt-PT). Never `Locale.getDefault()`.
 - Numbers: `NumberFormat.getNumberInstance(locale)`; whole numbers group (`wholeNumber`: "2,500"), one decimal is `oneDecimal`.
 - Times: `DateFormat.is24HourFormat(LocalContext.current)` picks the skeleton (`clockTime(locale, use24Hour)`); weekdays and dates from the locale, never a fixed pattern.
-- Dates and zones: never `LocalDate.now()` or `ZoneId.systemDefault()` in a composable. The ViewModel reads the app `Clock` and passes the date (`TodayUiState.calendarDay`) or the zone (`DaySheet.zone`) in state; formatters take them as parameters (`timeOfDay(at, zone)`, `stalenessTime(..., zone, ...)`). Known exceptions still reading `ZoneId.systemDefault()`: `StalenessLine`, `StatGrid` (check-in time), `CheckInSummary`; their screenshot tests pin the default zone with `TimeZone.setDefault`. Moving them to the clock's zone is a separate change that must keep the goldens.
+- Dates and zones: never `LocalDate.now()` or `ZoneId.systemDefault()` in a composable. The ViewModel reads the app `Clock` and passes the date (`TodayUiState.calendarDay`) or the zone (`DaySheet.zone`) in state; formatters take them as parameters (`timeOfDay(at, zone)`, `stalenessTime(..., zone, ...)`). Known exceptions still reading `ZoneId.systemDefault()`: `StatGrid` (check-in time) and `CheckInSummary`; their screenshot tests pin the default zone with `TimeZone.setDefault`. Moving them to the clock's zone is a separate change that must keep the goldens (`StalenessLine` moved: `Staleness.zone`).
 - Text that can be long shrinks before it clips: `ShrinkingText` (material3 `TextAutoSize.StepBased`, down to 60 %; the vitals strip 45 %), ellipsis only below that. A meta that does not fit beside its title moves under it at full size (`FlowRow`).
 - Large text: from `LocalDensity.current.fontScale >= 1.5f` grids drop to one column (`StatGrid`, `MyDaySection`, `TrendsSection`), the timeline stacks time above the row, presets go two per row, a field hint moves above the field (`TagsField`). Every screen has a 2.0 golden.
 - Accessibility: a tile or card reads as one element (`Modifier.semantics(mergeDescendants = true) {}`, as iOS `.combine`); decorative drawings (rings, gauges) have no semantics; a chart reads its range (`rangeLabel`); a scale is a selectable group whose 48 dp numbers read "Mood, 3 of 5" with their selected state.
 - Reduce motion: every animation checks `LocalReduceMotion`.
+- Where the helpers live: `dayLocale`, `wholeNumber`, `oneDecimal`, `timeOfDay` (`myday/DayStrings.kt`), `clockTime` (`components/StalenessLine.kt`) and `ShrinkingText` (`myday/DayCard.kt`) are `internal` to `:feature:today:ui`. A second feature that needs one moves it to `:core:ui` first, in its own commit; never copy it.
 
 ## 8. Strings
 
@@ -263,16 +266,35 @@ Two kinds:
 | `DayMappersTest` (data) | plain | every field the screens read from a golden; unknown open values map |
 | `StartFastTest`, `SaveTodayCheckInTest` (domain) | `runTest`, `FakeDataChangeBus` | `Ok` emits the scope once; `Err` emits nothing |
 | `TodayViewModelTest`, `CheckInViewModelTest` (ui) | JUnit 5, plain (not `runTest`), `@JvmField @RegisterExtension val main = MainDispatcherExtension(StandardTestDispatcher())`, `settle()` = `main.dispatcher.scheduler.runCurrent()` | state transitions, single-flight and reruns, bus reloads, failures keep content, double save sends once, effects, `SavedStateHandle` restore (`afterProcessDeath()` copies the handle) |
-| `DayFormatTest`, `StalenessLineTest`, `TimelineRowsTest`, `CheckInStreakTest`, `CheckInSourceTest` (ui) | pure | formatting and presentation logic with iOS's test values |
+| `DayFormatTest`, `StalenessLineTest`, `TimelineRowsTest`, `CheckInSourceTest` (ui) | pure (`CheckInStreakTest` is on Robolectric: it reads string resources) | formatting and presentation logic with iOS's test values |
 | `StatGridTest`, `MyDaySectionTest`, `DayTimelineTest`, `CheckInFormTest` (ui) | Robolectric compose, `@Config(qualifiers = "w360dp-h800dp-xhdpi")` | layout at font scale 1.0 and 1.5+, semantics, tags, events sent |
 | `CheckInFlowTest`, `DayCardSheetLeavingTest` (ui) | Robolectric, the real `TabHost` and `QueuedNavigator`, the feature's real installer beside a stand-in for the other feature's screen | opening a sheet over a tab, Done, Back, swipe, slide-away, process death, deep links |
 | `TodayScreenScreenshotTest`, `MyDayScreenshotTest`, `DayTimelineScreenshotTest`, `CheckInScreenScreenshotTest`, `CheckInSheetChromeScreenshotTest` (ui) | Roborazzi through `ScreenshotHarness`, `@GraphicsMode(GraphicsMode.Mode.NATIVE)` | goldens |
 
-Fakes live in each ui module's `src/test/.../Fakes.kt` (`FakeTodayRepository`, `FakeCheckInRepository`, `FakeNavigator`, `MovableClock`); `FakeDataChangeBus` and `MainDispatcherExtension` in `:core:testing`.
+Fakes live in each ui module's `src/test/.../Fakes.kt` (`FakeTodayRepository`, `FakeCheckInRepository`, `FakeNavigator`); `FakeDataChangeBus`, `MainDispatcherExtension` and `immediateAccountWrites()` in `:core:testing`. Two helpers exist in one feature each and are copied until a third needs them: `MovableClock` (`:feature:today:ui` `Fakes.kt`) and `afterProcessDeath()` (`CheckInViewModelTest`).
 
 Screenshot tests: one `shots.show { <Screen>Content(state, onEvent = {}) }` per test, then change `shots.appearance`, `shots.fontScale`, `shots.language` or the `mutableStateOf` state and `shots.capture("<name>")`. A sheet's own window (handle, corners, scrim) needs `shots.captureScreen(name)`; `capture` sees only the first window. Goldens go to `src/test/screenshots/<name>.png`, named `<screen>_<state>` plus `_light`, `_dark`, `_2x`, `_1_3x`, `_pt_pt` or `_end` as needed (`today_content_2x`, `my_day_content_pt_pt_1_3x`). The matrix per screen: loading, content, empty, failed; content also dark, font scale 2.0 and pt-PT; `_end` captures after scrolling to the bottom. Re-record with `./gradlew :<module>:recordRoborazziDebug` only for an intended change.
 
-## 10. Porting checklist
+## 10. Traps
+
+- **A refresh must not overwrite a form.** Split the state into what the server sent and what the user is typing: `CheckInUiState.page` is replaced by every load, `draft` and `editing` never are (`loaded()` copies `page` and `loadError` only). An `onStart` refresh then cannot wipe edits, on return from the background or after process death.
+- **`AppError.SignedOut` is not a failure.** A refresh cut by sign-out answers it; filter it out before choosing between content, `Failed` and a staleness line (`TodayViewModel.render`); `ErrorText` would show it as a generic error.
+- **One staleness signal per screen, chosen by how it loads.** A cached screen shows `Cached.refreshError` through `StalenessLine` with a `StaleReason` (Offline for `AppError.Network`, Not updated for any other failure, nothing for `AppError.Storage`, Earlier for yesterday's value while it refreshes). An uncached screen with content shows `loadError` above it (check-ins). A section that is never cached and secondary (trends) keeps its last content and says nothing. Never two on one screen.
+- **Patience before content.** A screen that loads two sources shows content when both arrive or after `PATIENCE_MS`, whichever comes first (`TodayViewModel.revealed`), so the layout does not jump card by card. A failure ends the wait at once.
+- **Midnight.** "Today" is read from the `Clock` at render time, and something must make the screen render again: Today bumps `tick` on each refresh and its minute ticker refreshes when a minute crosses midnight. A screen that shows "today" without one stays on yesterday until reopened.
+- **The tab tapped again.** The selected tab's re-tap pops to the root and sends `ScreenAsk.ReloadRoot(tab)`; the root takes it with `ConsumeAsks`, scrolls to the top and refreshes (`TodayReselectTest`). Coming back from another tab is `LifecycleStartEffect`, not the ask.
+
+### No recipe yet
+
+Phase 2 built none of these. The first feature that needs one writes the recipe here and has it reviewed before a second copies it:
+
+- Relational tables and a write outbox (offline writes): only `snapshots` exists.
+- Event streams (`replyInConversation`, `resumeConversation`, `streamCrewLive`, `parseMealFoods`): excluded from the generated client; never retried.
+- Multipart uploads: the nine multipart operations are excluded from the generated client.
+- A `409` on a stale write: the network layer already answers `AppError.Conflict(message, newerVersionJson)`, and no screen handles it yet (it shows as a generic error inline).
+- Paged lists.
+
+## 11. Porting checklist
 
 1. Read the iOS files first (`docs/feature-specs/<x>.md` lists them; `K/khepri/Features/...`) and the contract operations in `core/api/contract/`.
 2. Match iOS behaviour and copy. Where Android must differ, or the plan was wrong, record the deviation in the phase plan's "Done (Task N)" note, with the iOS file that says otherwise.
