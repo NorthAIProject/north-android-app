@@ -5,16 +5,20 @@ They are not part of `./gradlew check`. Run every flow on both `debug` and `mini
 
 | Flow | Proves | Account |
 |---|---|---|
-| `smoke-sign-in` | Sign in, every tab, a link, sign out | Any |
+| `smoke-sign-in` | Sign in, every tab drawn, a link, sign out | Any |
 | `ai-consent` | The AI data sharing question: asked once, not dismissable | New |
-| `daily-loop` | The coach's briefing; check in from Today's tile: celebration, the coach's note, Done, the tile is done without a refresh | New, `--past-days 6 --briefing` |
-| `my-day` | Yesterday, tomorrow and back; a fast started and ended; every card's sheet; the streak sheet to the check-in | New, `--consented` |
+| `daily-loop` | The coach's briefing and the stat grid; check in from Today's tile: celebration, the coach's note, Done, the tile is done without a refresh | New, `--past-days 6 --briefing` |
+| `my-day` | Yesterday (its own timeline), tomorrow and back; a fast started and ended, read from its sheet; every card's sheet; the streak sheet to the check-in | New, `--consented --past-days 1` |
 | `check-in-draft` | A half-filled check-in comes back after the system killed the app | New, `--consented` |
 | `offline-today` | A failed save stays in the form; a cold offline launch opens on the stored Today; a pull back online clears the line | New, `--consented` |
 
 Steps several flows share are in `common/`.
 
 ## Run them
+
+`maestro/run.sh <debug|minified> <flow>...` does steps 2 and 4 for each flow once the backend runs and the build is installed: it seeds a new account with the right options, runs the flow, and fails it on a StrictMode line, a crash or an ANR, or, for `check-in-draft` and `offline-today`, when the app did not start a second time (the flow passed on a warm app). It refuses any build but the two local ones. `ADB`, `MAESTRO` and `MAESTRO_OUT` override the tools and the output folder (`build/maestro`).
+
+By hand:
 
 1. Start the backend at the pinned contract SHA (`core/api/contract.sha`) on port 8090, from its own worktree, not the working `north-client` checkout:
 

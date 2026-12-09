@@ -19,6 +19,15 @@ appId: ${APP_ID}
     timeout: 20000
 - assertVisible:
     text: "You slept well. A short run before lunch fits today."
+# The grid's four tiles; the streak counts the six earlier days.
+- assertVisible:
+    text: ".*6.*"
+    childOf:
+      id: "stat-streak"
+- assertVisible:
+    id: "stat-water"
+- assertVisible:
+    id: "stat-sleep"
 - assertVisible:
     text: "Open"
     childOf:

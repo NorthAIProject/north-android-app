@@ -19,16 +19,27 @@ appId: ${APP_ID}
     visible:
       id: "tab-today"
     timeout: 20000
+# Every tab draws its screen: the ones later phases build show their placeholder.
 - tapOn:
     id: "tab-coach"
+- assertVisible:
+    id: "placeholder"
 - tapOn:
     id: "tab-training"
+- assertVisible:
+    id: "placeholder"
 - tapOn:
     id: "tab-progress"
+- assertVisible:
+    id: "placeholder"
 - tapOn:
     id: "tab-more"
+- assertNotVisible:
+    id: "today-screen"
 - tapOn:
     id: "tab-today"
+- assertVisible:
+    id: "today-screen"
 - openLink: khepri://more
 - extendedWaitUntil:
     visible:
