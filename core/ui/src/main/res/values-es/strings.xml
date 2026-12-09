@@ -1044,6 +1044,7 @@
     <string name="not_today">Hoy no toca</string>
     <string name="not_trained_yet">Aún sin entrenar</string>
     <string name="not_understood_x">No entendido: %1$s</string>
+    <string name="not_updated_showing_x" formatted="false">Sin actualizar, mostrando %1$s</string>
     <string name="not_used">Sin usar</string>
     <string name="not_useful">No sirve</string>
     <string name="not_yet">Todavía no</string>

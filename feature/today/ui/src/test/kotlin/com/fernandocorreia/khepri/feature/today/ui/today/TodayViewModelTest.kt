@@ -122,7 +122,7 @@ class TodayViewModelTest {
         repository.todayResult = Outcome.Err(AppError.Network(interrupted = false))
         watch()
         assertEquals(Loadable.Content(today), state.today)
-        assertEquals(Staleness(NOW.minus(Duration.ofHours(11)), offline = true), state.stale)
+        assertEquals(Staleness(NOW.minus(Duration.ofHours(11)), StaleReason.Offline, ZONE), state.stale)
     }
 
     @Test
@@ -131,7 +131,19 @@ class TodayViewModelTest {
         repository.day(TODAY).value = Cached(day(), NOW)
         repository.gate = CompletableDeferred()
         watch()
-        assertEquals(Staleness(NOW.minus(Duration.ofHours(11)), offline = false), state.stale)
+        assertEquals(Staleness(NOW.minus(Duration.ofHours(11)), StaleReason.Earlier, ZONE), state.stale)
+    }
+
+    @Test
+    fun `a server failure says not updated, and a storage failure shows the answer as current`() {
+        repository.today.value = Cached(today, NOW.minus(HOUR), refreshError = AppError.Server(500, null, null))
+        repository.day(TODAY).value = Cached(day(), NOW)
+        repository.gate = CompletableDeferred()
+        watch()
+        assertEquals(Staleness(NOW.minus(HOUR), StaleReason.NotUpdated, ZONE), state.stale)
+        repository.today.value = Cached(today, NOW, refreshError = AppError.Storage)
+        main.dispatcher.scheduler.runCurrent()
+        assertEquals(null, state.stale)
     }
 
     @Test
@@ -141,7 +153,7 @@ class TodayViewModelTest {
         repository.day(TODAY).value = Cached(day(), NOW)
         repository.gate = CompletableDeferred()
         watch()
-        assertEquals(Staleness(NOW.minus(HOUR), offline = true), state.stale)
+        assertEquals(Staleness(NOW.minus(HOUR), StaleReason.Offline, ZONE), state.stale)
     }
 
     @Test

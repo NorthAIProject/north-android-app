@@ -256,9 +256,20 @@ constructor(
         val now = today()
         val stale =
             inputs.today?.let { cached ->
-                val failed = (cached.refreshError ?: inputs.todayError)?.let { it !is AppError.SignedOut } == true
+                // A storage error shows the server's answer from memory: nothing on screen is out of date.
+                val error =
+                    (cached.refreshError ?: inputs.todayError)?.takeUnless {
+                        it is AppError.SignedOut || it is AppError.Storage
+                    }
                 val earlier = cached.fetchedAt.atZone(clock.zone).toLocalDate() != now
-                Staleness(cached.fetchedAt, offline = failed).takeIf { failed || earlier }
+                val reason =
+                    when {
+                        error is AppError.Network -> StaleReason.Offline
+                        error != null -> StaleReason.NotUpdated
+                        earlier -> StaleReason.Earlier
+                        else -> null
+                    }
+                reason?.let { Staleness(cached.fetchedAt, it, clock.zone) }
             }
         return TodayUiState(
             today = if (ready) today else Loadable.Loading,

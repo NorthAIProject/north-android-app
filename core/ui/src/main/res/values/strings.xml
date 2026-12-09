@@ -1047,6 +1047,7 @@
     <string name="not_today">Not today</string>
     <string name="not_trained_yet">Not trained yet</string>
     <string name="not_understood_x">Not understood: %1$s</string>
+    <string name="not_updated_showing_x" formatted="false">Not updated, showing %1$s</string>
     <string name="not_used">Not used</string>
     <string name="not_useful">Not useful</string>
     <string name="not_yet">Not yet</string>

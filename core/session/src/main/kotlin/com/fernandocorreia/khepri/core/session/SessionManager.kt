@@ -172,7 +172,13 @@ constructor(
 
     private fun moveTo(phase: AppPhase) {
         current.value = phase
-        accountFlow.value = session?.userId.takeIf { phase == AppPhase.SignedIn }
+        accountFlow.value =
+            when {
+                phase == AppPhase.SignedIn -> session?.userId
+                // A Locked over an open app keeps its account; one at launch has no session to read.
+                phase == AppPhase.Locked && accountFlow.value != null -> accountFlow.value
+                else -> null
+            }
     }
 
     private companion object {

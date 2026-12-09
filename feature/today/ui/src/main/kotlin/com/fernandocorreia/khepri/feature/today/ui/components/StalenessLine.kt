@@ -12,6 +12,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 import com.fernandocorreia.khepri.core.ui.R
+import com.fernandocorreia.khepri.feature.today.ui.today.StaleReason
 import com.fernandocorreia.khepri.feature.today.ui.today.Staleness
 import java.time.Instant
 import java.time.LocalDate
@@ -27,9 +28,16 @@ import java.util.Locale
 fun StalenessLine(stale: Staleness, today: LocalDate, modifier: Modifier = Modifier) {
     val locale = LocalConfiguration.current.locales[0]
     val use24Hour = DateFormat.is24HourFormat(LocalContext.current)
-    val time = stalenessTime(stale.fetchedAt, today, ZoneId.systemDefault(), locale, use24Hour)
+    val time = stalenessTime(stale.fetchedAt, today, stale.zone, locale, use24Hour)
     Text(
-        stringResource(if (stale.offline) R.string.offline_showing_x else R.string.showing_x, time),
+        stringResource(
+            when (stale.reason) {
+                StaleReason.Offline -> R.string.offline_showing_x
+                StaleReason.NotUpdated -> R.string.not_updated_showing_x
+                StaleReason.Earlier -> R.string.showing_x
+            },
+            time,
+        ),
         modifier = modifier.fillMaxWidth().testTag("staleness-line"),
         style = MaterialTheme.typography.bodySmall,
         color = KhepriTheme.colors.mutedForeground,

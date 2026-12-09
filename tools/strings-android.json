@@ -62,6 +62,12 @@
     "pt-PT": "Tentar outra vez",
     "pt-BR": "Tentar de novo"
   },
+  "not_updated_showing_x": {
+    "en": "Not updated, showing %1$s",
+    "es": "Sin actualizar, mostrando %1$s",
+    "pt-PT": "Não atualizado, a mostrar %1$s",
+    "pt-BR": "Não atualizado, mostrando %1$s"
+  },
   "of_amount_ml": {
     "en": "of %1$s ml",
     "es": "de %1$s ml",

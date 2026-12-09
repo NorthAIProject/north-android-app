@@ -46,7 +46,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 
-/** Tapping the Today tab while on it, through the real `TabHost`: back to the top, and reloaded. */
+/** The Today tab through the real `TabHost`: tapped again, back to the top and reloaded; returned to, reloaded. */
 @RunWith(AndroidJUnit4::class)
 @Config(qualifiers = "w360dp-h800dp-xhdpi")
 class TodayReselectTest {
@@ -106,6 +106,18 @@ class TodayReselectTest {
         ScreenshotHarness(compose).show { TabHost(host, installers) }
         compose.onNodeWithTag("day-card-streak").performScrollTo()
         compose.onNodeWithTag("stat-check-in").assertIsNotDisplayed()
+        val before = repository.todayRefreshes
+        compose.runOnIdle { host.select(AppTab.Today) }
+        compose.onNodeWithTag("stat-check-in").assertIsDisplayed()
+        assertTrue(repository.todayRefreshes > before)
+    }
+
+    @Test
+    fun `coming back from another tab reloads, as iOS does on appear`() {
+        ScreenshotHarness(compose).show { TabHost(host, installers) }
+        compose.onNodeWithTag("stat-check-in").assertIsDisplayed()
+        compose.runOnIdle { host.select(AppTab.Coach) }
+        compose.waitForIdle()
         val before = repository.todayRefreshes
         compose.runOnIdle { host.select(AppTab.Today) }
         compose.onNodeWithTag("stat-check-in").assertIsDisplayed()

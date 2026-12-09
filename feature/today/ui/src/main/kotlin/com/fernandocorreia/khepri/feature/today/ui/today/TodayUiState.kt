@@ -8,6 +8,7 @@ import com.fernandocorreia.khepri.feature.today.domain.model.Today
 import com.fernandocorreia.khepri.feature.today.ui.myday.DaySheet
 import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 
 /**
  * The Today tab: Today's snapshot, the day My Day shows ([date], today unless stepped back), and [stale] while Today
@@ -35,7 +36,18 @@ data class TodayUiState(
 )
 
 /**
- * Today on screen was fetched at [fetchedAt]: shown after a failed refresh ([offline]), and also while a refresh runs
- * when it is from an earlier day, so yesterday's numbers never read as today's.
+ * Today on screen was fetched at [fetchedAt], shown with the [reason]: after a failed refresh, and also while a refresh
+ * runs when it is from an earlier day, so yesterday's numbers never read as today's. [zone] is the app clock's.
  */
-data class Staleness(val fetchedAt: Instant, val offline: Boolean)
+data class Staleness(val fetchedAt: Instant, val reason: StaleReason, val zone: ZoneId)
+
+enum class StaleReason {
+    /** No connection: "Offline, showing 09:10". */
+    Offline,
+
+    /** The server or the answer failed: "Not updated, showing 09:10". */
+    NotUpdated,
+
+    /** Nothing failed, the value is from an earlier day: "Showing Tue 21:40". */
+    Earlier,
+}

@@ -11,6 +11,7 @@ import com.fernandocorreia.khepri.core.screenshot.ScreenshotHarness
 import com.fernandocorreia.khepri.core.ui.Loadable
 import com.fernandocorreia.khepri.feature.today.ui.NOW
 import com.fernandocorreia.khepri.feature.today.ui.TODAY
+import com.fernandocorreia.khepri.feature.today.ui.ZONE
 import com.fernandocorreia.khepri.feature.today.ui.day
 import com.fernandocorreia.khepri.feature.today.ui.emptyToday
 import com.fernandocorreia.khepri.feature.today.ui.today
@@ -64,7 +65,7 @@ class TodayScreenScreenshotTest {
         shots.capture("today_empty")
         screen = TodayUiState(Loadable.Failed(AppError.Network(interrupted = false)), date = TODAY)
         shots.capture("today_failed")
-        screen = content.copy(stale = Staleness(NOW.minus(Duration.ofHours(11)), offline = true))
+        screen = content.copy(stale = Staleness(NOW.minus(Duration.ofHours(11)), StaleReason.Offline, ZONE))
         shots.capture("today_stale_yesterday")
         screen = content.copy(date = TODAY.minusDays(1), isToday = false)
         shots.capture("today_previous_day")

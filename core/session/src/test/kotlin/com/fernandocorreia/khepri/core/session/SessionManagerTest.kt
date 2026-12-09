@@ -273,7 +273,27 @@ class SessionManagerTest {
     }
 
     @Test
-    fun `account is the session's user exactly while the phase is SignedIn`() = runTest {
+    fun `a Locked over an open app keeps the account, so its screens are there after the unlock`() = runTest {
+        store.stored = session.copy(onboarded = true)
+        remote.me = Outcome.Err(AppError.Locked)
+        val manager = manager()
+        manager.start()
+        runCurrent()
+        assertEquals(AppPhase.Locked, manager.phase.value)
+        assertEquals(session.userId, manager.account.value)
+    }
+
+    @Test
+    fun `a Locked at launch has no account`() = runTest {
+        store.readFailure = java.io.IOException("disk")
+        val manager = manager()
+        manager.start()
+        assertEquals(AppPhase.Locked, manager.phase.value)
+        assertNull(manager.account.value)
+    }
+
+    @Test
+    fun `account is the session's user while the phase is SignedIn`() = runTest {
         val manager = manager()
         assertNull(manager.account.value)
         manager.start()
