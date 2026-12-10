@@ -8,19 +8,19 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.fernandocorreia.khepri.core.designsystem.component.Eyebrow
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
+import com.fernandocorreia.khepri.core.ui.appLocale
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
 /** iOS `Header`: today's date as an eyebrow ("Thursday, November 26"), then the coach's briefing when there is one. */
 @Composable
 fun TodayHeader(briefing: String?, date: LocalDate, modifier: Modifier = Modifier) {
-    val locale = LocalConfiguration.current.locales[0]
+    val locale = appLocale()
     val pattern = DateFormat.getBestDateTimePattern(locale, "EEEEMMMMd")
     Column(modifier.padding(horizontal = 4.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Eyebrow(DateTimeFormatter.ofPattern(pattern, locale).format(date))

@@ -36,7 +36,7 @@ class TodayScreenScreenshotTest {
     private var screen by mutableStateOf(content)
     private val zone = TimeZone.getDefault()
 
-    @Before fun fixZone() = TimeZone.setDefault(TimeZone.getTimeZone("UTC"))
+    @Before fun fixZone() = TimeZone.setDefault(TimeZone.getTimeZone("Asia/Tokyo"))
 
     @After fun restoreZone() = TimeZone.setDefault(zone)
 

@@ -51,7 +51,7 @@ class DayTimelineScreenshotTest {
     private var shown by mutableStateOf<Day>(timelineDay())
     private var trends by mutableStateOf(previewTrends())
 
-    @Before fun fixZone() = TimeZone.setDefault(TimeZone.getTimeZone("UTC"))
+    @Before fun fixZone() = TimeZone.setDefault(TimeZone.getTimeZone("Asia/Tokyo"))
 
     @After fun restoreZone() = TimeZone.setDefault(zone)
 
