@@ -243,15 +243,15 @@ Two kinds:
 
 ## 7. Formatting, layout, accessibility
 
-- Locale: `LocalConfiguration.current.locales[0]` (`dayLocale()`), the app's language, so numbers read as the copy around them ("1,5" in pt-PT). Never `Locale.getDefault()`.
+- Locale: `LocalConfiguration.current.locales[0]` (`appLocale()` in `:core:ui`), the app's language, so numbers read as the copy around them ("1,5" in pt-PT). Never `Locale.getDefault()`.
 - Numbers: `NumberFormat.getNumberInstance(locale)`; whole numbers group (`wholeNumber`: "2,500"), one decimal is `oneDecimal`.
 - Times: `DateFormat.is24HourFormat(LocalContext.current)` picks the skeleton (`clockTime(locale, use24Hour)`); weekdays and dates from the locale, never a fixed pattern.
-- Dates and zones: never `LocalDate.now()` or `ZoneId.systemDefault()` in a composable. The ViewModel reads the app `Clock` and passes the date (`TodayUiState.calendarDay`) or the zone (`DaySheet.zone`) in state; formatters take them as parameters (`timeOfDay(at, zone)`, `stalenessTime(..., zone, ...)`). Known exceptions still reading `ZoneId.systemDefault()`: `StatGrid` (check-in time) and `CheckInSummary`; their screenshot tests pin the default zone with `TimeZone.setDefault`. Moving them to the clock's zone is a separate change that must keep the goldens (`StalenessLine` moved: `Staleness.zone`).
+- Dates and zones: never `LocalDate.now()` or `ZoneId.systemDefault()` in a composable. The ViewModel reads the app `Clock` and passes the date (`TodayUiState.calendarDay`) or the zone (`DaySheet.zone`) in state; formatters take them as parameters (`timeOfDay(at, zone)`, `stalenessTime(..., zone, ...)`). Every screen's state carries the clock's zone (`TodayUiState.zone`, `CheckInUiState.zone`, default UTC so previews and goldens read the same everywhere). detekt's `UseAppClock` fails `ZoneId.systemDefault()`, `TimeZone.getDefault()`, `Locale.getDefault()` and a clockless `now()` in `feature/**` and `core/ui/**`.
 - Text that can be long shrinks before it clips: `ShrinkingText` (material3 `TextAutoSize.StepBased`, down to 60 %; the vitals strip 45 %), ellipsis only below that. A meta that does not fit beside its title moves under it at full size (`FlowRow`).
 - Large text: from `LocalDensity.current.fontScale >= 1.5f` grids drop to one column (`StatGrid`, `MyDaySection`, `TrendsSection`), the timeline stacks time above the row, presets go two per row, a field hint moves above the field (`TagsField`). Every screen has a 2.0 golden.
 - Accessibility: a tile or card reads as one element (`Modifier.semantics(mergeDescendants = true) {}`, as iOS `.combine`); decorative drawings (rings, gauges) have no semantics; a chart reads its range (`rangeLabel`); a scale is a selectable group whose 48 dp numbers read "Mood, 3 of 5" with their selected state.
 - Reduce motion: every animation checks `LocalReduceMotion`.
-- Where the helpers live: `dayLocale`, `wholeNumber`, `oneDecimal`, `timeOfDay` (`myday/DayStrings.kt`), `clockTime` (`components/StalenessLine.kt`) and `ShrinkingText` (`myday/DayCard.kt`) are `internal` to `:feature:today:ui`. A second feature that needs one moves it to `:core:ui` first, in its own commit; never copy it.
+- Where the helpers live: `appLocale`, `wholeNumber`, `oneDecimal`, `timeOfDay`, `clockTime` (`core/ui/Formats.kt`) and `ShrinkingText` (`core/ui/ShrinkingText.kt`). A feature-local helper a second feature needs moves to `:core:ui` first, in its own commit; never copy it.
 
 ## 8. Strings
 

@@ -37,8 +37,9 @@ import com.fernandocorreia.khepri.core.designsystem.component.Eyebrow
 import com.fernandocorreia.khepri.core.designsystem.component.SurfaceCard
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 import com.fernandocorreia.khepri.core.ui.R
+import com.fernandocorreia.khepri.core.ui.appLocale
+import com.fernandocorreia.khepri.core.ui.clockTime
 import com.fernandocorreia.khepri.feature.today.domain.model.Day
-import com.fernandocorreia.khepri.feature.today.ui.components.clockTime
 import java.time.Duration
 import java.time.ZoneId
 
@@ -52,7 +53,7 @@ import java.time.ZoneId
 @Composable
 internal fun DayTimeline(day: Day, zone: ZoneId, onOpen: (String) -> Unit, modifier: Modifier = Modifier) {
     val rows = remember(day) { timelineRows(day, day.now) }
-    val formatter = clockTime(dayLocale(), DateFormat.is24HourFormat(LocalContext.current))
+    val formatter = clockTime(appLocale(), DateFormat.is24HourFormat(LocalContext.current))
     val times = rows.map { formatter.format(it.at.atZone(zone)) }
     val timeWidth = columnWidth(times, timelineTimeStyle())
     val stacked = LocalDensity.current.fontScale >= STACKED_SCALE

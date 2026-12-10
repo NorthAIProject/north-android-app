@@ -154,7 +154,7 @@ private fun CheckInColumn(state: CheckInUiState, onEvent: (CheckInEvent) -> Unit
             CheckInFormSections(state, onEvent)
         } else {
             SurfaceCard(Modifier.testTag("check-in-today"), contentPadding = spacing.lg) {
-                CheckInSummary(today)
+                CheckInSummary(today, state.zone)
                 TextButton(
                     onClick = { onEvent(CheckInEvent.Edit) },
                     contentPadding = PaddingValues(vertical = spacing.sm),

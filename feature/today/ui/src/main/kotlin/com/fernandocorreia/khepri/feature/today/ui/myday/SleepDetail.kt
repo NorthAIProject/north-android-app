@@ -22,6 +22,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 import com.fernandocorreia.khepri.core.ui.R
+import com.fernandocorreia.khepri.core.ui.ShrinkingText
+import com.fernandocorreia.khepri.core.ui.timeOfDay
 import com.fernandocorreia.khepri.feature.today.domain.model.Day
 import com.fernandocorreia.khepri.feature.today.domain.model.DaySleep
 import java.time.ZoneId

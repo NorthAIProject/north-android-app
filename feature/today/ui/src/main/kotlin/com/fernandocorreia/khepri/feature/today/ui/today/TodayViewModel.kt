@@ -130,7 +130,7 @@ constructor(
 
     val state: StateFlow<TodayUiState> =
         combine(inputs, revealed, tick, sheets.state, minutes) { inputs, revealed, _, sheet, _ ->
-                render(inputs, revealed).copy(sheet = sheet.copy(zone = clock.zone))
+                render(inputs, revealed).copy(sheet = sheet.copy(zone = clock.zone), zone = clock.zone)
             }
             .onEach { if (it.today !is Loadable.Loading) revealed.value = true }
             .onStart {

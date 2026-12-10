@@ -15,6 +15,7 @@ class KhepriRuleSetProvider : RuleSetProvider {
                 RuleName("AccountStateNeedsCleaner") to ::AccountStateNeedsCleaner,
                 RuleName("NoHardcodedUiText") to ::NoHardcodedUiText,
                 RuleName("NoNotNullAssertion") to ::NoNotNullAssertion,
+                RuleName("UseAppClock") to ::UseAppClock,
             ),
         )
 }

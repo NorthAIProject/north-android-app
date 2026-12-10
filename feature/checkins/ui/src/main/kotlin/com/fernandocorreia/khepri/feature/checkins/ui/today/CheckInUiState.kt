@@ -11,11 +11,14 @@ import com.fernandocorreia.khepri.feature.checkins.domain.model.CheckInStreak
 import com.fernandocorreia.khepri.feature.checkins.domain.model.CheckInTags
 import com.fernandocorreia.khepri.feature.checkins.domain.model.GoalOption
 import com.fernandocorreia.khepri.feature.checkins.domain.model.SavedCheckIn
+import java.time.ZoneId
+import java.time.ZoneOffset
 
 /**
  * More › Check-ins, today's part (iOS `CheckInsScreen`): today's check-in as a summary, or the form when there is none
  * yet or it is being edited. [loadError] is a reload that failed over content, shown above it. [celebration] and
  * [reply] belong to the save that created today's check-in, until Edit. [goalMenuOpen] is the goal picker's menu.
+ * [zone] is the app clock's: the summary's times read in it, never the device default.
  */
 data class CheckInUiState(
     val page: Loadable<CheckInPage> = Loadable.Loading,
@@ -26,6 +29,7 @@ data class CheckInUiState(
     val celebration: CheckInCelebration? = null,
     val reply: ReplyState = ReplyState.None,
     val goalMenuOpen: Boolean = false,
+    val zone: ZoneId = ZoneOffset.UTC,
 ) {
     val today: SavedCheckIn?
         get() = (page as? Loadable.Content)?.value?.today

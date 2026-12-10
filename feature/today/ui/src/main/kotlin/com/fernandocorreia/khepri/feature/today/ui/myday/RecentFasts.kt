@@ -26,6 +26,8 @@ import androidx.compose.ui.unit.dp
 import com.fernandocorreia.khepri.core.designsystem.component.SurfaceCard
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 import com.fernandocorreia.khepri.core.ui.R
+import com.fernandocorreia.khepri.core.ui.appLocale
+import com.fernandocorreia.khepri.core.ui.oneDecimal
 import com.fernandocorreia.khepri.feature.today.domain.model.FastBar
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -37,7 +39,7 @@ import java.time.format.DateTimeFormatter
  */
 @Composable
 internal fun RecentFasts(fasts: List<FastBar>, zone: ZoneId, modifier: Modifier = Modifier) {
-    val locale = dayLocale()
+    val locale = appLocale()
     val dates = DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "EEEdMMM"), locale)
     val days = fasts.map { dates.format(it.startedAt.atZone(zone)) }
     val hours = fasts.map { "${oneDecimal(it.hours)}h" }

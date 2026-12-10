@@ -12,6 +12,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 import com.fernandocorreia.khepri.core.ui.R
+import com.fernandocorreia.khepri.core.ui.clockTime
 import com.fernandocorreia.khepri.feature.today.ui.today.StaleReason
 import com.fernandocorreia.khepri.feature.today.ui.today.Staleness
 import java.time.Instant
@@ -68,7 +69,3 @@ internal fun stalenessTime(
 }
 
 private const val WEEK = 7
-
-/** Hours and minutes as the device shows them: 24 h or 12 h, in [locale]. */
-internal fun clockTime(locale: Locale, use24Hour: Boolean): DateTimeFormatter =
-    DateTimeFormatter.ofPattern(if (use24Hour) "HH:mm" else "h:mm a", locale)

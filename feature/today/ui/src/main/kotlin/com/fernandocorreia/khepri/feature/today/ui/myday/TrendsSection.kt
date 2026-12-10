@@ -32,6 +32,8 @@ import com.fernandocorreia.khepri.core.designsystem.component.Eyebrow
 import com.fernandocorreia.khepri.core.designsystem.component.SurfaceCard
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 import com.fernandocorreia.khepri.core.ui.R
+import com.fernandocorreia.khepri.core.ui.ShrinkingText
+import com.fernandocorreia.khepri.core.ui.appLocale
 import com.fernandocorreia.khepri.feature.today.domain.model.DayTrend
 import com.fernandocorreia.khepri.feature.today.domain.model.DayTrends
 import com.fernandocorreia.khepri.feature.today.domain.model.TrendKey
@@ -126,7 +128,7 @@ internal fun chartPoints(key: TrendKey, samples: List<TrendSample>, zone: ZoneId
 @Composable
 private fun headline(trend: DayTrend): String {
     val decimals = if (trend.key == TrendKey.Weight || trend.key == TrendKey.Sleep) 1 else 0
-    return NumberFormat.getNumberInstance(dayLocale())
+    return NumberFormat.getNumberInstance(appLocale())
         .apply {
             minimumFractionDigits = decimals
             maximumFractionDigits = decimals

@@ -118,7 +118,7 @@ private fun TodayColumn(today: Today, state: TodayUiState, onEvent: (TodayEvent)
     ) {
         state.stale?.let { StalenessLine(it, today = state.calendarDay) }
         TodayHeader(today.briefing, state.calendarDay)
-        StatGrid(today, onCheckIn = { onEvent(TodayEvent.OpenCheckIn) })
+        StatGrid(today, state.zone, onCheckIn = { onEvent(TodayEvent.OpenCheckIn) })
         today.nextStep?.let { NextStepCard(it, onAction = { onEvent(TodayEvent.OpenNextStep) }) }
         MyDaySection(state.day, state.sheet, onEvent, trends = state.trends)
     }

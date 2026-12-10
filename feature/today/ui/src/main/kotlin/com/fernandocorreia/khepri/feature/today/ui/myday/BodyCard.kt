@@ -20,6 +20,8 @@ import androidx.compose.ui.unit.dp
 import com.fernandocorreia.khepri.core.designsystem.component.SurfaceCard
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 import com.fernandocorreia.khepri.core.ui.R
+import com.fernandocorreia.khepri.core.ui.ShrinkingText
+import com.fernandocorreia.khepri.core.ui.oneDecimal
 import com.fernandocorreia.khepri.feature.today.domain.model.BmiCategory
 import com.fernandocorreia.khepri.feature.today.domain.model.Body
 

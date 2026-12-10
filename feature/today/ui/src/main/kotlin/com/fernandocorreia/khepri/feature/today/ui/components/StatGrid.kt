@@ -1,6 +1,5 @@
 package com.fernandocorreia.khepri.feature.today.ui.components
 
-import android.text.format.DateFormat
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -22,8 +21,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -39,21 +36,26 @@ import com.fernandocorreia.khepri.core.designsystem.component.Eyebrow
 import com.fernandocorreia.khepri.core.designsystem.component.SurfaceCard
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 import com.fernandocorreia.khepri.core.ui.R
+import com.fernandocorreia.khepri.core.ui.appLocale
+import com.fernandocorreia.khepri.core.ui.timeOfDay
 import com.fernandocorreia.khepri.feature.today.domain.model.Hydration
 import com.fernandocorreia.khepri.feature.today.domain.model.SleepSummary
 import com.fernandocorreia.khepri.feature.today.domain.model.Today
 import com.fernandocorreia.khepri.feature.today.ui.R as TodayR
 import java.text.NumberFormat
 import java.time.ZoneId
-import java.util.Locale
+import java.time.ZoneOffset
 
-/** iOS `StatGrid`: streak, check-in, water and sleep, two by two; one column from font scale [ONE_COLUMN_SCALE]. */
+/**
+ * iOS `StatGrid`: streak, check-in, water and sleep, two by two; one column from font scale [ONE_COLUMN_SCALE]. Times
+ * read in [zone], the app clock's.
+ */
 @Composable
-fun StatGrid(today: Today, onCheckIn: () -> Unit, modifier: Modifier = Modifier) {
+fun StatGrid(today: Today, zone: ZoneId, onCheckIn: () -> Unit, modifier: Modifier = Modifier) {
     val tiles: List<@Composable (Modifier) -> Unit> =
         listOf(
             { StreakTile(today.streak, it) },
-            { CheckInTile(today, onCheckIn, it) },
+            { CheckInTile(today, zone, onCheckIn, it) },
             { WaterTile(today.hydration, it) },
             { SleepTile(today.sleep, it) },
         )
@@ -79,20 +81,19 @@ private fun StreakTile(streak: Int, modifier: Modifier = Modifier) {
         title = stringResource(R.string.streak),
         icon = TodayR.drawable.ic_streak,
         tint = KhepriTheme.colors.ember,
-        value = NumberFormat.getIntegerInstance(locale()).format(streak),
+        value = NumberFormat.getIntegerInstance(appLocale()).format(streak),
         unit = stringResource(if (streak == 1) R.string.day else R.string.days),
         modifier = modifier.testTag("stat-streak"),
     )
 }
 
 @Composable
-private fun CheckInTile(today: Today, onCheckIn: () -> Unit, modifier: Modifier = Modifier) {
+private fun CheckInTile(today: Today, zone: ZoneId, onCheckIn: () -> Unit, modifier: Modifier = Modifier) {
     val checkIn = today.checkIn
     val tag = modifier.testTag("stat-check-in")
     when {
         checkIn != null -> {
-            val use24Hour = DateFormat.is24HourFormat(LocalContext.current)
-            val time = clockTime(locale(), use24Hour).format(checkIn.at.atZone(ZoneId.systemDefault()))
+            val time = timeOfDay(checkIn.at, zone)
             val label = stringResource(R.string.check_in_at_x_mood_x_energy_x, time, checkIn.mood, checkIn.energy)
             StatTile(
                 title = stringResource(R.string.check_in_3),
@@ -127,9 +128,9 @@ private fun CheckInTile(today: Today, onCheckIn: () -> Unit, modifier: Modifier 
 
 @Composable
 private fun WaterTile(hydration: Hydration, modifier: Modifier = Modifier) {
-    val litres = NumberFormat.getNumberInstance(locale()).apply { maximumFractionDigits = 1 }
+    val litres = NumberFormat.getNumberInstance(appLocale()).apply { maximumFractionDigits = 1 }
     val drunk =
-        NumberFormat.getNumberInstance(locale()).apply {
+        NumberFormat.getNumberInstance(appLocale()).apply {
             minimumFractionDigits = 1
             maximumFractionDigits = 1
         }
@@ -147,7 +148,7 @@ private fun WaterTile(hydration: Hydration, modifier: Modifier = Modifier) {
 @Composable
 private fun SleepTile(sleep: SleepSummary, modifier: Modifier = Modifier) {
     val hours =
-        NumberFormat.getNumberInstance(locale()).apply {
+        NumberFormat.getNumberInstance(appLocale()).apply {
             minimumFractionDigits = 1
             maximumFractionDigits = 1
         }
@@ -235,9 +236,6 @@ private fun StatTile(
     }
 }
 
-/** The app's language, so numbers and times follow it (pt-PT reads "1,2"), as the copy around them does. */
-@Composable private fun locale(): Locale = LocalConfiguration.current.locales[0]
-
 private const val ONE_COLUMN_SCALE = 1.5f
 private const val ML_PER_LITRE = 1000.0
 private const val MINUTES_PER_HOUR = 60.0
@@ -256,6 +254,7 @@ private fun StatGridPreview() {
                 sleep = SleepSummary(logged = true, durationMinutes = 445, quality = 4),
                 nextStep = null,
             ),
+            ZoneOffset.UTC,
             onCheckIn = {},
         )
     }

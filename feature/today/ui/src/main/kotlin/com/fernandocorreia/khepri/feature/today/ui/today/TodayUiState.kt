@@ -9,6 +9,7 @@ import com.fernandocorreia.khepri.feature.today.ui.myday.DaySheet
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import java.time.ZoneOffset
 
 /**
  * The Today tab: Today's snapshot, the day My Day shows ([date], today unless stepped back), and [stale] while Today
@@ -33,6 +34,8 @@ data class TodayUiState(
      * starts. The day stays on screen either way.
      */
     val sheet: DaySheet = DaySheet(),
+    /** The app clock's zone: every time on screen reads in it, never the device default. */
+    val zone: ZoneId = ZoneOffset.UTC,
 )
 
 /**

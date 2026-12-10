@@ -8,6 +8,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.fernandocorreia.khepri.core.screenshot.ScreenshotHarness
 import com.fernandocorreia.khepri.feature.today.ui.emptyToday
 import com.fernandocorreia.khepri.feature.today.ui.today
+import java.time.ZoneOffset
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -23,7 +24,7 @@ class StatGridTest {
 
     @Test
     fun `two columns at normal text, one from font scale 1_5`() {
-        shots.show { StatGrid(today, onCheckIn = {}) }
+        shots.show { StatGrid(today, ZoneOffset.UTC, onCheckIn = {}) }
         compose.onNodeWithTag("stat-grid-two-columns").assertExists()
         shots.fontScale = 1.5f
         compose.onNodeWithTag("stat-grid-one-column").assertExists()
@@ -33,7 +34,7 @@ class StatGridTest {
     @Test
     fun `the check-in tile opens the check-in, done or not`() {
         var opened = 0
-        shots.show { StatGrid(emptyToday, onCheckIn = { opened++ }) }
+        shots.show { StatGrid(emptyToday, ZoneOffset.UTC, onCheckIn = { opened++ }) }
         compose.onNodeWithTag("stat-check-in").performClick()
         assertEquals(1, opened)
     }
@@ -42,7 +43,7 @@ class StatGridTest {
     fun `tiles say one day, done and not logged as iOS does`() {
         val quiet =
             today.copy(streak = 1, checkIn = null, checkedInToday = true, sleep = today.sleep.copy(logged = false))
-        shots.show { StatGrid(quiet, onCheckIn = {}) }
+        shots.show { StatGrid(quiet, ZoneOffset.UTC, onCheckIn = {}) }
         compose.onNodeWithText("day").assertExists()
         compose.onNodeWithText("Done").assertExists()
         compose.onNodeWithText("not logged").assertExists()
@@ -51,7 +52,7 @@ class StatGridTest {
 
     @Test
     fun `numbers follow the app's language`() {
-        shots.show { StatGrid(today, onCheckIn = {}) }
+        shots.show { StatGrid(today, ZoneOffset.UTC, onCheckIn = {}) }
         shots.language = "pt-PT"
         compose.onNodeWithText("1,2").assertExists()
         compose.onNodeWithText("de 2,5 L").assertExists()

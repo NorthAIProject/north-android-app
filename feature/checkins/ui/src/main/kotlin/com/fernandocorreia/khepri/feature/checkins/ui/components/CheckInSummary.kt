@@ -1,6 +1,5 @@
 package com.fernandocorreia.khepri.feature.checkins.ui.components
 
-import android.text.format.DateFormat
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
@@ -16,8 +15,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -25,18 +22,17 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 import com.fernandocorreia.khepri.core.ui.R
+import com.fernandocorreia.khepri.core.ui.timeOfDay
 import com.fernandocorreia.khepri.feature.checkins.domain.model.SavedCheckIn
 import com.fernandocorreia.khepri.feature.checkins.ui.R as CheckInsR
-import java.time.Instant
 import java.time.ZoneId
-import java.time.format.DateTimeFormatter
 
 /**
  * iOS `CheckInSummary` for today's check-in: the two numbers, stress and sleep when given, the words, the goal, the
- * tags, and when and where it was filed ("08:15 · iPhone · edited 21:40").
+ * tags, and when and where it was filed ("08:15 · iPhone · edited 21:40"), its times in [zone], the app clock's.
  */
 @Composable
-fun CheckInSummary(checkIn: SavedCheckIn, modifier: Modifier = Modifier) {
+fun CheckInSummary(checkIn: SavedCheckIn, zone: ZoneId, modifier: Modifier = Modifier) {
     val muted = KhepriTheme.colors.mutedForeground
     val body = MaterialTheme.typography.bodyMedium
     Column(modifier, verticalArrangement = Arrangement.spacedBy(KhepriTheme.spacing.xs)) {
@@ -58,7 +54,7 @@ fun CheckInSummary(checkIn: SavedCheckIn, modifier: Modifier = Modifier) {
         if (checkIn.notes.isNotEmpty()) Text(checkIn.notes, style = body, color = muted)
         checkIn.relatedGoalTitle?.takeIf { it.isNotEmpty() }?.let { IconLine(CheckInsR.drawable.ic_goal, it) }
         if (checkIn.tags.isNotEmpty()) TagChips(checkIn.tags, Modifier.padding(top = 2.dp))
-        IconLine(sourceIcon(checkIn.source), provenance(checkIn))
+        IconLine(sourceIcon(checkIn.source), provenance(checkIn, zone))
     }
 }
 
@@ -85,20 +81,10 @@ private fun extras(checkIn: SavedCheckIn): String? =
         ?.joinToString(" · ")
 
 @Composable
-private fun provenance(checkIn: SavedCheckIn): String {
-    val time = clockTime()
-    val parts = mutableListOf(time(checkIn.createdAt), stringResource(sourceLabel(checkIn.source)))
-    if (checkIn.wasEdited) parts += stringResource(R.string.edited_x, time(checkIn.updatedAt))
+private fun provenance(checkIn: SavedCheckIn, zone: ZoneId): String {
+    val parts = mutableListOf(timeOfDay(checkIn.createdAt, zone), stringResource(sourceLabel(checkIn.source)))
+    if (checkIn.wasEdited) parts += stringResource(R.string.edited_x, timeOfDay(checkIn.updatedAt, zone))
     return parts.joinToString(" · ")
-}
-
-/** A time of day in the app's language and the device's 24-hour setting, in the device's zone. */
-@Composable
-private fun clockTime(): (Instant) -> String {
-    val locale = LocalConfiguration.current.locales[0]
-    val skeleton = if (DateFormat.is24HourFormat(LocalContext.current)) "Hm" else "hm"
-    val formatter = DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, skeleton), locale)
-    return { instant -> formatter.format(instant.atZone(ZoneId.systemDefault())) }
 }
 
 /** iOS `CheckInSource.label`: the sources this build knows by name, the rest "Elsewhere". */

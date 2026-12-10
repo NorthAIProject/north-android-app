@@ -65,7 +65,9 @@ constructor(
     private val kept = drafts.restore()
     private val revived = drafts.revived()
     private val mutableState =
-        MutableStateFlow(kept?.let { CheckInUiState(editing = it.editing, draft = it.draft) } ?: CheckInUiState())
+        MutableStateFlow(
+            CheckInUiState(editing = kept?.editing ?: false, draft = kept?.draft ?: CheckInDraft(), zone = clock.zone)
+        )
     val state: StateFlow<CheckInUiState> =
         mutableState
             .onStart { launchRefresh(pull = false) }

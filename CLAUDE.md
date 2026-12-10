@@ -53,7 +53,7 @@ Kotlin + Jetpack Compose port of the iOS app in `../north-ios-app/khepri` (abbre
 - Name by role, not type. Document public declarations whose behaviour is not obvious from the name; no other comments.
 - No `!!`. No `GlobalScope`. Inject dispatchers. `collectAsStateWithLifecycle` in screens.
 - Composables below screen level are stateless. Every screen has previews and screenshot tests for loading, content, empty and failed, and goldens in dark, font scale 2.0 and pt-PT.
-- Numbers and times follow the app's language (`LocalConfiguration.current.locales[0]`) and the device's 24 h setting (`DateFormat.is24HourFormat`). Dates and zones come from the injected `Clock` through state, never `LocalDate.now()` or `ZoneId.systemDefault()` in a composable (two older sites still do, `StatGrid` and `CheckInSummary`; see the template's exceptions before touching them).
+- Numbers and times follow the app's language (`LocalConfiguration.current.locales[0]`) and the device's 24 h setting (`DateFormat.is24HourFormat`). Dates and zones come from the injected `Clock` through state, never `LocalDate.now()` or `ZoneId.systemDefault()` in a composable, nor `Locale.getDefault()`; detekt's `UseAppClock` fails them in `feature/**` and `core/ui/**`. Shared formatters (`appLocale`, `wholeNumber`, `oneDecimal`, `timeOfDay`, `clockTime`, `ShrinkingText`) live in `:core:ui`.
 - Text shrinks (`TextAutoSize`) before it ellipsizes; from font scale 1.5 grids drop to one column. A tile or card reads as one element (`mergeDescendants`).
 - Strings in en, es, pt-PT and pt-BR; a missing translation fails the build. No em dashes in copy.
 - No version outside the version catalog. Look up the current stable version when adding a dependency, and vet it first.
