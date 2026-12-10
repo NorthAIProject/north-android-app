@@ -45,6 +45,8 @@ By hand:
    maestro/new-account.py <throwaway-email> <password-file> --consented
    ```
 
+   `--help` lists the other seeds (past check-ins, a briefing, an account mid-onboarding, a friend, a crew, a training plan, weeks of history). The inventory of what each lane needs, and how each seed is created and read back, is in `docs/plans/phase-3-feature-lanes.md`. A new seed is added only after it has been read back through the API on the local backend.
+
 3. Install a build that points at `10.0.2.2:8090`: `debug` (`com.fernandocorreia.khepri.debug`) or `minified` (`com.fernandocorreia.khepri.minified`, release code under R8). These builds declare `ACCESS_LOCAL_NETWORK`: from API 37 an app cannot reach a private address without it, and the connection times out silently. The flows grant it at launch; by hand, run `adb shell pm grant <app id> android.permission.ACCESS_LOCAL_NETWORK`.
 
    Install only that one build. With two apps claiming `khepri://`, the link step stops at Android's "Open with" chooser.

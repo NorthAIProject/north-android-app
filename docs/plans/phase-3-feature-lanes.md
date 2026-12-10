@@ -10,8 +10,30 @@
 
 ## Before the lanes (from the Phase 2 review)
 
-1. [x] **Shared helpers to `:core:ui`.** Move `dayLocale`, `wholeNumber`, `oneDecimal`, `timeOfDay`, `clockTime` and `ShrinkingText` out of `:feature:today:ui`, and move `StatGrid` and `CheckInSummary` to the clock's zone (goldens unchanged). Then add a detekt rule that fails `ZoneId.systemDefault()`, `LocalDate.now()` without a clock and `Locale.getDefault()` in feature code. One commit, before any lane starts. Done 2026-12-10: `dayLocale` became `appLocale`; `TodayUiState.zone` and `CheckInUiState.zone` carry the clock's zone (tests in a non-UTC zone prove it); detekt `UseAppClock` covers `feature/**` and `core/ui/**`, and also `Clock.systemDefaultZone()`. Open gap, not fixed here: iOS writes every time with `time: .shortened`, the language's own short style; `CheckInSummary` matches it (`getBestDateTimePattern`), but the shared `clockTime` used by `StatGrid`, the timeline and the staleness line is fixed `HH:mm` / `h:mm a`, which differs in languages whose short style differs. Moving it needs a JVM-testable formatter; check it in the `S` pass.
-2. **Seeding inventory.** List, per lane, what its flows need on a new account that no API can create (past check-ins, briefings, plans, friends, crews) and add it to `maestro/new-account.py` up front, so lanes do not each grow the script.
+1. [x] **Shared helpers to `:core:ui`.** Move `dayLocale`, `wholeNumber`, `oneDecimal`, `timeOfDay`, `clockTime` and `ShrinkingText` out of `:feature:today:ui`, and move `StatGrid` and `CheckInSummary` to the clock's zone (goldens unchanged). Then add a detekt rule that fails `ZoneId.systemDefault()`, `LocalDate.now()` without a clock and `Locale.getDefault()` in feature code. One commit, before any lane starts. Done 2026-12-10: `dayLocale` became `appLocale`; `TodayUiState.zone` and `CheckInUiState.zone` carry the clock's zone (tests in a non-UTC zone prove it); detekt `UseAppClock` covers `feature/**` and `core/ui/**`, and also `Clock.systemDefaultZone()`. After Fable's review: `timeOfDay` uses the language's short style (iOS `time: .shortened`), shared by `StatGrid`, `CheckInSummary` and the sleep window; the timeline column and the staleness line keep the fixed `clockTime` (the staleness line is plain JVM code). `CheckInViewModel` re-reads the zone on every emission; screenshot tests pin the device default to Asia/Tokyo so a device-zone read changes a golden; `UseAppClock` also covers member imports, callable references, `now(zone)`, `Clock.systemUTC()`, `System.currentTimeMillis()`, `Calendar`, `Date()` and default-locale formatters.
+2. [x] **Seeding inventory.** List, per lane, what its flows need on a new account that no API can create (past check-ins, briefings, plans, friends, crews) and add it to `maestro/new-account.py` up front, so lanes do not each grow the script.
+
+   Done 2026-12-10 for everything a flow can verify today. Each option ran against the pinned backend and was read back through a GET; existing options seed as before (streak 7, consent granted, onboarded).
+
+   | Lane | A flow needs | How | Option | Read back |
+   |---|---|---|---|---|
+   | All | a fresh, onboarded account | API | (default) | `/me` |
+   | F | an account mid-onboarding | API, stop before `/onboarding` | `--not-onboarded` | `/me` `needsOnboarding: true` |
+   | C, D | past check-ins | SQL (`/check-ins/today` only) | `--past-days N` | `/today` streak |
+   | A, D | this morning's briefing | SQL (worker output) | `--briefing` | `/today` |
+   | E | a friend who follows back | API as a second account (`+friend`, same password), handles, `/follows` both ways | `--friend` | `/social` followers and following |
+   | E | a crew with two members | API, `/crews` then `/crews/join/{code}` as the friend | `--crew` | `/crews` `memberCount: 2` |
+   | B | an active training plan | API, `/training/import` with a draft (no model) | `--plan` | `/training/plans` `active: true` |
+   | C, B | weeks of weight and steps | API, `/health/samples` with past `startedAt` | `--history N` | `/insights/health` |
+   | C, B | past runs | API, `/calculator/biometrics` then `/activity/log` with past `startedAt` (the local health sync refuses workouts) | `--history N` | `/activity` |
+   | C, D | past sleep | SQL (`/care/sleep` is today only) | `--history N` | `/day?date=` sleep |
+
+   Open, added by the lane that first needs it, under the same read-back rule (SQL only for past-dated rows or server-job output, never a `generate*` call):
+
+   - A: conversations with history, memories, decisions. Memories and decisions have write endpoints; a conversation needs the scripted stub (step 3) or rows.
+   - C: weekly review and recap (`reports`, kinds other than `daily`), progress checks with photos (multipart), goals with milestones (API).
+   - D: past food logs (`/nutrition/log/*` is today only: SQL into `food_logs`), a meal plan (API), inbox items (API), nudges and the daily post (server jobs: SQL into `user_nudges`, `daily_posts`), journal entries (API).
+   - E: crew messages, reactions and pins (API as both accounts), awards unlocked (derived from data; check which rows the award job reads).
 3. **A scripted AI stub.** `maestro/stub-ai.py` answers one fixed note. Lane A needs scripted answers (streamed tokens, an `approval` event, an `error`, a stalled stream for resume): extend the stub as Lane A's step 0, before any coach screen.
 4. **Turn-taking on shared files.** Lanes in parallel touch the same files: `core/navigation` routes and destinations, `tools/strings-android.json`, `docs/parity-checklist.md`, the version catalog, `maestro/new-account.py`. One lane at a time changes each, merged before the next starts; a lane never reformats a shared file.
 
