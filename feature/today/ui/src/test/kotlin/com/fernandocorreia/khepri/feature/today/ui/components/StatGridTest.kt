@@ -1,5 +1,7 @@
 package com.fernandocorreia.khepri.feature.today.ui.components
 
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -8,6 +10,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.fernandocorreia.khepri.core.screenshot.ScreenshotHarness
 import com.fernandocorreia.khepri.feature.today.ui.emptyToday
 import com.fernandocorreia.khepri.feature.today.ui.today
+import java.time.ZoneId
 import java.time.ZoneOffset
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -48,6 +51,16 @@ class StatGridTest {
         compose.onNodeWithText("Done").assertExists()
         compose.onNodeWithText("not logged").assertExists()
         compose.onNodeWithText("of 2.5 L").assertExists()
+    }
+
+    @Test
+    fun `the check-in time reads in the zone it is given, not the device's`() {
+        shots.show { StatGrid(today, ZoneId.of("Asia/Tokyo"), onCheckIn = {}) }
+        // 09:30 UTC is 18:30 in Tokyo, whichever clock style the device uses.
+        compose
+            .onNodeWithTag("stat-check-in")
+            .assert(hasContentDescription("18:30", substring = true) or hasContentDescription("6:30", substring = true))
+            .assert(!hasContentDescription("9:30", substring = true))
     }
 
     @Test

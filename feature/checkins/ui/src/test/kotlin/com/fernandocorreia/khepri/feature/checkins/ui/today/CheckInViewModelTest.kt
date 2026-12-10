@@ -28,6 +28,7 @@ import com.fernandocorreia.khepri.feature.checkins.ui.filed
 import com.fernandocorreia.khepri.feature.checkins.ui.goals
 import com.fernandocorreia.khepri.feature.checkins.ui.note
 import java.time.Clock
+import java.time.ZoneId
 import java.time.ZoneOffset
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -103,6 +104,13 @@ class CheckInViewModelTest {
     }
 
     @AfterEach fun stopWatching() = watching.cancel()
+
+    @Test
+    fun `the summary reads times in the app clock's zone`() {
+        val tokyo = ZoneId.of("Asia/Tokyo")
+        val model = build(SavedStateHandle(), Clock.fixed(TODAY.atTime(12, 0).atZone(tokyo).toInstant(), tokyo))
+        assertEquals(tokyo, model.state.value.zone)
+    }
 
     @Test
     fun `a day with no check-in shows the form at 3 and 3, with the active goals`() {

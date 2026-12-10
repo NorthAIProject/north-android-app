@@ -32,6 +32,7 @@ import com.fernandocorreia.khepri.feature.today.ui.myday.DayCardKind
 import com.fernandocorreia.khepri.feature.today.ui.today
 import com.fernandocorreia.khepri.feature.today.ui.trends
 import java.time.Duration
+import java.time.ZoneId
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -54,7 +55,7 @@ class TodayViewModelTest {
     private val repository = FakeTodayRepository()
     private val navigator = FakeNavigator()
     private val bus = FakeDataChangeBus()
-    private val clock = MovableClock(NOW, ZONE)
+    private var clock = MovableClock(NOW, ZONE)
     private val watching = CoroutineScope(SupervisorJob())
     private val saved = SavedStateHandle()
 
@@ -195,6 +196,15 @@ class TodayViewModelTest {
         settle()
         assertEquals(TODAY, state.date)
         assertEquals(false, state.isToday)
+    }
+
+    @Test
+    fun `the screen reads every time in the app clock's zone`() {
+        clock = MovableClock(NOW, ZoneId.of("Asia/Tokyo"))
+        stored(today)
+        watch()
+        assertEquals(ZoneId.of("Asia/Tokyo"), state.zone)
+        assertEquals(ZoneId.of("Asia/Tokyo"), state.sheet.zone)
     }
 
     @Test

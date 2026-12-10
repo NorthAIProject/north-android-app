@@ -1,5 +1,6 @@
 package com.fernandocorreia.khepri.feature.checkins.ui.components
 
+import android.text.format.DateFormat
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
@@ -15,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -22,10 +24,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 import com.fernandocorreia.khepri.core.ui.R
-import com.fernandocorreia.khepri.core.ui.timeOfDay
+import com.fernandocorreia.khepri.core.ui.appLocale
 import com.fernandocorreia.khepri.feature.checkins.domain.model.SavedCheckIn
 import com.fernandocorreia.khepri.feature.checkins.ui.R as CheckInsR
+import java.time.Instant
 import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 
 /**
  * iOS `CheckInSummary` for today's check-in: the two numbers, stress and sleep when given, the words, the goal, the
@@ -82,9 +86,22 @@ private fun extras(checkIn: SavedCheckIn): String? =
 
 @Composable
 private fun provenance(checkIn: SavedCheckIn, zone: ZoneId): String {
-    val parts = mutableListOf(timeOfDay(checkIn.createdAt, zone), stringResource(sourceLabel(checkIn.source)))
-    if (checkIn.wasEdited) parts += stringResource(R.string.edited_x, timeOfDay(checkIn.updatedAt, zone))
+    val time = shortTime(zone)
+    val parts = mutableListOf(time(checkIn.createdAt), stringResource(sourceLabel(checkIn.source)))
+    if (checkIn.wasEdited) parts += stringResource(R.string.edited_x, time(checkIn.updatedAt))
     return parts.joinToString(" · ")
+}
+
+/**
+ * iOS `formatted(date: .omitted, time: .shortened)`: the language's own short time ("8:15" in es) with the device's 24
+ * h setting, in [zone].
+ */
+@Composable
+private fun shortTime(zone: ZoneId): (Instant) -> String {
+    val locale = appLocale()
+    val skeleton = if (DateFormat.is24HourFormat(LocalContext.current)) "Hm" else "hm"
+    val formatter = DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, skeleton), locale)
+    return { instant -> formatter.format(instant.atZone(zone)) }
 }
 
 /** iOS `CheckInSource.label`: the sources this build knows by name, the rest "Elsewhere". */

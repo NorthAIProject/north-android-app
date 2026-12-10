@@ -15,6 +15,7 @@ class UseAppClockTest {
         assertEquals(1, findings("fun f() = java.time.ZoneId.systemDefault()"))
         assertEquals(1, findings("import java.time.ZoneId\nfun f() = ZoneId.systemDefault()"))
         assertEquals(1, findings("fun f() = java.util.TimeZone.getDefault()"))
+        assertEquals(1, findings("fun f() = java.time.LocalDate.now(java.time.Clock.systemDefaultZone())"))
     }
 
     @Test
