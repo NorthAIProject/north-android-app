@@ -1,6 +1,7 @@
 package com.fernandocorreia.khepri.core.session
 
 import com.fernandocorreia.khepri.core.common.SignOutReason
+import com.fernandocorreia.khepri.core.model.AccountProfile
 import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.Outcome
 import java.time.Instant
@@ -299,6 +300,74 @@ class SessionManagerTest {
         runCurrent()
         assertEquals(AppPhase.Onboarding, fresh.phase.value)
         assertNull(fresh.account.value)
+    }
+
+    @Test
+    fun `onboarding keeps the profile the server sent`() = runTest {
+        remote.me = Outcome.Ok(false)
+        val manager = manager()
+        assertNull(manager.onboardingProfile())
+        manager.start()
+        assertEquals(AppPhase.Onboarding, manager.phase.value)
+        assertEquals(AccountProfile("u1", "Alex"), manager.onboardingProfile())
+    }
+
+    @Test
+    fun `the profile is gone outside onboarding`() = runTest {
+        remote.me = Outcome.Ok(false)
+        val manager = manager()
+        manager.start()
+        manager.onboardingDone()
+        assertNull(manager.onboardingProfile())
+
+        manager.signOut(SignOutReason.Explicit)
+        manager.signedIn(session)
+        assertEquals(AppPhase.Onboarding, manager.phase.value)
+        manager.signOut(SignOutReason.Explicit)
+        assertNull(manager.onboardingProfile())
+    }
+
+    @Test
+    fun `saved answers survive an offline relaunch`() = runTest {
+        remote.me = Outcome.Ok(false)
+        val manager = manager()
+        manager.start()
+        manager.answersSaved()
+        assertEquals(AppPhase.Onboarding, manager.phase.value)
+        assertEquals(session.copy(onboarded = true), store.stored)
+
+        remote.me = Outcome.Err(AppError.Network(interrupted = false))
+        val relaunched = manager()
+        relaunched.start()
+        assertEquals(AppPhase.SignedIn, relaunched.phase.value)
+    }
+
+    @Test
+    fun `done opens the tabs on the same account`() = runTest {
+        remote.me = Outcome.Ok(false)
+        val manager = manager()
+        manager.start()
+        assertNull(manager.account.value)
+        manager.onboardingDone()
+        assertEquals(AppPhase.SignedIn, manager.phase.value)
+        assertEquals(session.userId, manager.account.value)
+        assertEquals(listOf("me"), journal.entries.filter { it == "me" })
+    }
+
+    @Test
+    fun `done and saved do nothing outside onboarding`() = runTest {
+        store.stored = null
+        val manager = manager()
+        manager.start()
+        manager.onboardingDone()
+        manager.answersSaved()
+        assertEquals(AppPhase.SignedOut, manager.phase.value)
+        assertNull(store.stored)
+
+        remote.me = Outcome.Err(AppError.Network(interrupted = false))
+        manager.signedIn(session)
+        manager.onboardingDone()
+        assertEquals(AppPhase.Failed(AppError.Network(interrupted = false)), manager.phase.value)
     }
 
     @Test

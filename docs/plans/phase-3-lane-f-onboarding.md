@@ -4,7 +4,7 @@
 
 **Goal:** a new account goes through iOS's six-step wizard instead of the onboarding placeholder, then gets the three-step guided tour over the tabs.
 
-**Architecture:** `:core:session` learns the account's display name from the `/me` it already asks, and `SessionGateway` gains two calls: answers saved, wizard done. A new `:feature:onboarding` (domain, data, ui) holds the wizard: a per-user draft on disk, the `POST /onboarding` submit through `AccountWrites`, and the six screens. The tour is a state machine and anchor registry in `:core:navigation` (so feature screens can mark anchors), drawn by an overlay over the whole `MainTabs` scaffold in `:app`.
+**Architecture:** `:core:session` learns the account's display name from the `/me` it already asks, and a new `OnboardingGateway` (implemented by `SessionManager`) gives the wizard that profile and two calls: answers saved, wizard done. A new `:feature:onboarding` (domain, data, ui) holds the wizard: a per-user draft on disk, the `POST /onboarding` submit through `AccountWrites`, and the six screens. The tour is a state machine and anchor registry in `:core:navigation` (so feature screens can mark anchors), drawn by an overlay over the whole `MainTabs` scaffold in `:app`.
 
 **Tech Stack:** Phase 2's stack. No new dependency: `activity-compose` (already in the catalog) is added to `:feature:onboarding:ui` for `BackHandler` and the permission launcher.
 
@@ -30,7 +30,7 @@
 // :core:model
 data class AccountProfile(val userId: String, val displayName: String)
 
-// :core:common, SessionGateway gains
+// :core:common, a new OnboardingGateway (SessionManager implements it; SessionGateway keeps only signedIn, so the auth fakes do not change)
 fun onboardingProfile(): AccountProfile?   // the /me answer that put the app in Onboarding; null in any other phase
 suspend fun answersSaved()                 // server has the answers: Session.onboarded = true (stored), phase unchanged
 suspend fun onboardingDone()               // last wizard step: phase SignedIn, account = session.userId
@@ -87,10 +87,11 @@ fun Modifier.tourAnchor(step: TourStep): Modifier   // reports bounds in window 
 
 **Files:**
 - Create: `core/model/src/main/kotlin/com/fernandocorreia/khepri/core/model/AccountProfile.kt`.
-- Modify: `core/common/.../SessionGateway.kt`, `core/session/.../SessionRemote.kt`, `core/session/.../SessionManager.kt`, `core/testing/...` fake gateway if any.
-- Test: `core/session/src/test/.../SessionManagerTest.kt`, `SessionRemoteImplTest` if present (else MockWebServer case in `SessionManagerTest`'s remote fake only).
+- Create: `core/common/.../OnboardingGateway.kt`.
+- Modify: `core/session/.../SessionRemote.kt`, `core/session/.../SessionManager.kt`, `core/session/.../di/SessionModule.kt`.
+- Test: `core/session/src/test/.../SessionManagerTest.kt`, new `SessionRemoteImplTest.kt` (MockWebServer on `me.golden.json`; an empty display name stays empty).
 
-**Interfaces:** Produces `AccountProfile`, `AccountCheck`, `SessionRemote.account()`, `SessionGateway.onboardingProfile()`, `answersSaved()`, `onboardingDone()` as fixed above.
+**Interfaces:** Produces `AccountProfile`, `AccountCheck`, `SessionRemote.account()`, `OnboardingGateway.onboardingProfile()`, `answersSaved()`, `onboardingDone()` as fixed above.
 
 - [ ] **Step 1:** Tests in `SessionManagerTest`:
   - `onboarding keeps the profile the server sent`: remote answers `AccountCheck(false, AccountProfile("u1", "Alex"))` → phase `Onboarding`, `onboardingProfile() == AccountProfile("u1", "Alex")`.
@@ -112,7 +113,7 @@ fun Modifier.tourAnchor(step: TourStep): Modifier   // reports bounds in window 
 - Test: `domain/src/test/.../WizardDraftTest.kt`, `SubmitOnboardingTest.kt`; `data/src/test/.../OnboardingRepositoryImplTest.kt` (MockWebServer), `WizardDraftStoreTest.kt`.
 
 **Interfaces:**
-- Consumes: Task 1's gateway; `AccountWrites`; generated `OnboardingApi.completeOnboarding(OnboardingRequestDto)`.
+- Consumes: Task 1's `OnboardingGateway`; `AccountWrites`; generated `OnboardingApi.completeOnboarding(OnboardingRequestDto)`.
 - Produces: `OnboardingRepository` (fixed above); `SubmitOnboarding(draft): Outcome<Unit>` runs `repository.submit` through `AccountWrites` and on `Ok`, inside it, emits `DataScope.Goals` and `DataScope.Profile` (the server made the first goal and set the coaching style; an Onboarding that interrupted an open app has a cached Today behind it) and calls `gateway.answersSaved()`; `FinishOnboarding(userId)` clears the draft then calls `gateway.onboardingDone()`.
 
 - [ ] **Step 1:** `WizardDraftTest`: Welcome always continues; FocusAreas needs one area; CoachingStyle needs a style, and `Custom` needs `customStyle.trim()` of 8+ characters ("short" no, "blunt, but ask first" yes); FirstGoal needs `goal.trim()` not empty; `previous` of Health is null once `submitted` (iOS `goBack` rule); `stepFor("focus_areas") == FocusAreas`, `"coaching_style"` → CoachingStyle, `"goal_title"` → FirstGoal, unknown → null.
@@ -129,7 +130,7 @@ fun Modifier.tourAnchor(step: TourStep): Modifier   // reports bounds in window 
 - Test: `ui/src/test/.../WizardViewModelTest.kt`.
 
 **Interfaces:**
-- Consumes: Task 2 use cases; `SessionGateway.onboardingProfile()`.
+- Consumes: Task 2 use cases; `OnboardingGateway.onboardingProfile()`.
 - Produces:
 
 ```kotlin

@@ -1,6 +1,7 @@
 package com.fernandocorreia.khepri.core.session.di
 
 import com.fernandocorreia.khepri.core.common.AccountScope
+import com.fernandocorreia.khepri.core.common.OnboardingGateway
 import com.fernandocorreia.khepri.core.common.SessionGateway
 import com.fernandocorreia.khepri.core.common.SignOutCleaner
 import com.fernandocorreia.khepri.core.common.SignedInState
@@ -26,6 +27,8 @@ internal abstract class SessionModule {
     @Binds abstract fun sessionGateway(manager: SessionManager): SessionGateway
 
     @Binds abstract fun signedInState(manager: SessionManager): SignedInState
+
+    @Binds abstract fun onboardingGateway(manager: SessionManager): OnboardingGateway
 
     @Binds abstract fun sessionRemote(remote: SessionRemoteImpl): SessionRemote
 
