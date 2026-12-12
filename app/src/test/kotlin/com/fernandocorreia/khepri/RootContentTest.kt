@@ -8,6 +8,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -56,6 +57,7 @@ class RootContentTest {
                             BackHandler { appBacks++ }
                             Text("tabs", Modifier.fillMaxSize().clickable { appTaps++ })
                         },
+                        onboarding = { Text("wizard", Modifier.testTag("wizard-screen")) },
                         asksConsent = asksConsent.value,
                         consent = { Text("consent") },
                     )
@@ -79,7 +81,7 @@ class RootContentTest {
         phase.value = AppPhase.SignedIn
         compose.onNodeWithText("tabs").assertExists()
         phase.value = AppPhase.Onboarding
-        compose.onNodeWithTag("phase-onboarding").assertExists()
+        compose.onNodeWithTag("wizard-screen").assertExists()
     }
 
     @Test

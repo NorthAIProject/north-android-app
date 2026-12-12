@@ -16,7 +16,7 @@ Steps several flows share are in `common/`.
 
 ## Run them
 
-`maestro/run.sh <debug|minified> <flow>...` does steps 2 and 4 for each flow once the backend runs and the build is installed: it seeds a new account with the right options, runs the flow, and fails it on a StrictMode line, a crash or an ANR, or, for `check-in-draft` and `offline-today`, when the app did not start a second time (the flow passed on a warm app). It refuses any build but the two local ones. `ADB`, `MAESTRO` and `MAESTRO_OUT` override the tools and the output folder (`build/maestro`).
+`maestro/run.sh <debug|minified> <flow>...` does steps 2 and 4 for each flow once the backend runs and the build is installed: it seeds a new account with the right options, runs the flow, and fails it on a StrictMode line, a crash or an ANR, or, for `check-in-draft`, `offline-today` and `onboarding-resume`, when the app did not start a second time (the flow passed on a warm app). It refuses any build but the two local ones. `ADB`, `MAESTRO` and `MAESTRO_OUT` override the tools and the output folder (`build/maestro`).
 
 By hand:
 

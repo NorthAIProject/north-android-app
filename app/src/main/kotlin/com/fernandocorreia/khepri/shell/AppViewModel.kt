@@ -45,6 +45,12 @@ constructor(
      */
     val consentStore: ViewModelStore = ViewModelStore()
 
+    /**
+     * The wizard's ViewModel, cleared when onboarding leaves, so the next account's wizard starts from its own draft.
+     * Not saved across process death: the draft on disk is what resumes it.
+     */
+    val onboardingStore: ViewModelStore = ViewModelStore()
+
     /** The activity came to the foreground. */
     fun onForeground() = consentGate.foreground()
 
@@ -60,5 +66,6 @@ constructor(
     override fun onCleared() {
         signedOutStore.clear()
         consentStore.clear()
+        onboardingStore.clear()
     }
 }

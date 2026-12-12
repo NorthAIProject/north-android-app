@@ -1,0 +1,45 @@
+# A wizard quit halfway opens again where it stopped, with its answers, and the
+# menu's Sign Out leaves it for the sign-in form. Needs --not-onboarded
+# --consented. Credentials come from the command line; see ../README.md.
+appId: ${APP_ID}
+---
+- runFlow: ../common/sign-in.yaml
+- extendedWaitUntil:
+    visible: "Welcome, Alex"
+    timeout: 20000
+- tapOn:
+    id: "wizard-continue"
+- extendedWaitUntil:
+    visible:
+      id: "focus-fitness"
+    timeout: 10000
+- tapOn:
+    id: "focus-fitness"
+- tapOn:
+    id: "wizard-continue"
+- extendedWaitUntil:
+    visible:
+      id: "style-direct"
+    timeout: 10000
+# A new process: only the draft on disk can bring the step back.
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: "style-direct"
+    timeout: 30000
+- tapOn:
+    id: "wizard-back"
+- extendedWaitUntil:
+    visible:
+      id: "focus-fitness"
+      checked: true
+    timeout: 10000
+- tapOn:
+    id: "wizard-more"
+- tapOn:
+    id: "wizard-sign-out"
+- extendedWaitUntil:
+    visible:
+      id: "login-email"
+    timeout: 20000
