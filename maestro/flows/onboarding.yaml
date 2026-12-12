@@ -1,6 +1,7 @@
 # The first-run wizard on an account that has not onboarded: each step, the
 # answers sent on leaving the goal, the two primers, and the system's own
-# notification question, then Today. Needs --not-onboarded --consented.
+# notification question, then the three-step tour over the tabs. Needs
+# --not-onboarded --consented.
 # Credentials come from the command line; see ../README.md.
 appId: ${APP_ID}
 ---
@@ -64,9 +65,36 @@ appId: ${APP_ID}
     timeout: 10000
 - tapOn:
     id: "com.android.permissioncontroller:id/permission_allow_button"
+# Today, with the tour over it: three steps, each on its own tab.
 - extendedWaitUntil:
     visible:
-      id: "tab-today"
+      id: "tour-callout"
+    timeout: 30000
+- assertVisible: "Your day, at a glance"
+- assertNotVisible:
+    id: "tab-coach"
+- tapOn:
+    id: "tour-next"
+- extendedWaitUntil:
+    visible: "Your coach"
+    timeout: 10000
+- tapOn:
+    id: "tour-next"
+- extendedWaitUntil:
+    visible: "Your plan, each workout.*"
+    timeout: 10000
+- tapOn:
+    id: "tour-next"
+- extendedWaitUntil:
+    notVisible:
+      id: "tour-callout"
+    timeout: 10000
+# The tabs take touches again.
+- tapOn:
+    id: "tab-today"
+- extendedWaitUntil:
+    visible:
+      id: "today-screen"
     timeout: 20000
 - assertNotVisible:
     id: "wizard-screen"

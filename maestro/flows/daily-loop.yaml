@@ -13,6 +13,7 @@ appId: ${APP_ID}
 # Allowed, or the coach writes no note.
 - tapOn:
     id: "ai-consent-allow"
+- runFlow: ../common/skip-tour.yaml
 - extendedWaitUntil:
     visible:
       id: "stat-check-in"

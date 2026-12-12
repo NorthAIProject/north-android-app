@@ -5,6 +5,7 @@
 appId: ${APP_ID}
 ---
 - runFlow: ../common/sign-in.yaml
+- runFlow: ../common/skip-tour.yaml
 - extendedWaitUntil:
     visible:
       id: "stat-check-in"

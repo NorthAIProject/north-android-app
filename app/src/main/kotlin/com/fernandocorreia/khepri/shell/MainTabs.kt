@@ -18,6 +18,7 @@ import com.fernandocorreia.khepri.R as AppR
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 import com.fernandocorreia.khepri.core.navigation.AppTab
 import com.fernandocorreia.khepri.core.navigation.NavigationState
+import com.fernandocorreia.khepri.core.navigation.tour.GuidedTour
 import com.fernandocorreia.khepri.core.navigation.ui.EntryInstaller
 import com.fernandocorreia.khepri.core.navigation.ui.TabHost
 import com.fernandocorreia.khepri.core.ui.R
@@ -25,17 +26,32 @@ import com.fernandocorreia.khepri.core.ui.R
 /**
  * iOS `MainTabView`: five tabs, one stack each. The bar hides under a full-screen route. The selected tab's icon is
  * filled, as Android bars do. The insets the scaffold pads are consumed, so a screen's `imePadding` adds only what the
- * keyboard covers beyond the bar, and a top app bar inside does not pad the status bar again.
+ * keyboard covers beyond the bar, and a top app bar inside does not pad the status bar again. The guided tour draws
+ * over the whole of it, tab bar included, unless the consent question [covered] it.
  */
 @Composable
-internal fun MainTabs(state: NavigationState, installers: Set<EntryInstaller>, modifier: Modifier = Modifier) {
-    Scaffold(
+internal fun MainTabs(
+    state: NavigationState,
+    installers: Set<EntryInstaller>,
+    tour: GuidedTour,
+    covered: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    GuidedTourHost(
+        tour = tour,
+        selected = state.selected,
+        atRoot = state.stack(state.selected).size == 1,
+        covered = covered,
+        onSelect = state::select,
         modifier = modifier,
-        containerColor = KhepriTheme.colors.background,
-        bottomBar = { if (!state.hidesTabBar) TabBar(state.selected, onSelect = state::select) },
-    ) { padding ->
-        Box(Modifier.padding(padding).consumeWindowInsets(padding)) {
-            TabHost(state, installers, unported = { route -> PlaceholderScreen(route) })
+    ) {
+        Scaffold(
+            containerColor = KhepriTheme.colors.background,
+            bottomBar = { if (!state.hidesTabBar) TabBar(state.selected, onSelect = state::select) },
+        ) { padding ->
+            Box(Modifier.padding(padding).consumeWindowInsets(padding)) {
+                TabHost(state, installers, unported = { route -> PlaceholderScreen(route) })
+            }
         }
     }
 }

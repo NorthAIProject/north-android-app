@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.viewModelScope
 import com.fernandocorreia.khepri.core.common.ApplicationScope
 import com.fernandocorreia.khepri.core.common.SignOutReason
+import com.fernandocorreia.khepri.core.navigation.tour.GuidedTour
 import com.fernandocorreia.khepri.core.session.AppPhase
 import com.fernandocorreia.khepri.core.session.SessionManager
 import com.fernandocorreia.khepri.feature.auth.domain.usecase.LoadAiConsent
@@ -24,6 +25,8 @@ constructor(
     loadConsent: LoadAiConsent,
     observeConsent: ObserveAiConsent,
     @ApplicationScope private val scope: CoroutineScope,
+    /** The guided tour over the tabs; built here, at launch, so its flag is read before the tabs draw. */
+    val tour: GuidedTour,
 ) : ViewModel() {
     val phase: StateFlow<AppPhase> = session.phase
 

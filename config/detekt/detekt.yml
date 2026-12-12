@@ -51,3 +51,4 @@ Compose:
       - LocalTextStyles
       - LocalReduceMotion
       - LocalScreenAsks
+      - LocalTourAnchors
