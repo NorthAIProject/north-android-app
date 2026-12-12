@@ -25,6 +25,7 @@ By hand:
    ```sh
    git -C ../north-client worktree add --detach ../north-client-pinned "$(cat core/api/contract.sha)"
    (cd ../north-client-pinned && docker compose up -d postgres)
+   A backend on another Postgres container (one of its own, say, while other work hammers the shared one) needs `KHEPRI_DB_CONTAINER=<name>` exported for `run.sh`: `new-account.py` writes past days straight into the database.
    maestro/stub-ai.py &
    ```
 
