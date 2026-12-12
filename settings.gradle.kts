@@ -37,6 +37,8 @@ include(":feature:today:domain", ":feature:today:data", ":feature:today:ui")
 
 include(":feature:checkins:domain", ":feature:checkins:data", ":feature:checkins:ui")
 
+include(":feature:onboarding:domain", ":feature:onboarding:data")
+
 include(":detekt-rules")
 
 project(":detekt-rules").projectDir = file("build-logic/detekt-rules")
