@@ -1,6 +1,7 @@
 package com.fernandocorreia.khepri.shell
 
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -18,6 +19,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.testTag
@@ -67,18 +69,30 @@ internal class FakeTourFlags : TourFlagStore {
     }
 }
 
-/** Tabs standing in for `MainTabs`: a Today card marked as the tour's anchor and a bar of tab buttons. */
+/**
+ * Tabs standing in for `MainTabs`: a Today card marked as the tour's anchor (at the top, or [anchorLow] near the
+ * bottom), a bar of tab buttons, and TabHost's Back, which on another tab's root selects Today.
+ */
 @Composable
-internal fun FakeTabs(selected: AppTab, onTap: (AppTab) -> Unit) {
+internal fun FakeTabs(
+    selected: AppTab,
+    onTap: (AppTab) -> Unit,
+    onBack: () -> Unit = {},
+    anchorLow: Boolean = false,
+) {
+    BackHandler(enabled = selected != AppTab.Today, onBack = onBack)
     Surface(color = KhepriTheme.colors.background, contentColor = KhepriTheme.colors.foreground) {
-        FakeTabBody(selected, onTap)
+        FakeTabBody(selected, onTap, anchorLow)
     }
 }
 
 @Composable
-private fun FakeTabBody(selected: AppTab, onTap: (AppTab) -> Unit) {
+private fun FakeTabBody(selected: AppTab, onTap: (AppTab) -> Unit, anchorLow: Boolean) {
     Column(Modifier.fillMaxSize()) {
-        Box(Modifier.weight(1f).fillMaxWidth().padding(16.dp)) {
+        Box(
+            Modifier.weight(1f).fillMaxWidth().padding(16.dp),
+            contentAlignment = if (anchorLow) Alignment.BottomCenter else Alignment.TopCenter,
+        ) {
             if (selected == AppTab.Today) {
                 Text(
                     "Check in",
@@ -115,8 +129,10 @@ class TourOverlayTest {
     private var selected by mutableStateOf(AppTab.Today)
     private var atRoot by mutableStateOf(true)
     private var covered by mutableStateOf(false)
+    private var anchorLow by mutableStateOf(false)
     private val selects = mutableListOf<AppTab>()
     private var taps = 0
+    private var tabBacks = 0
 
     @After fun tearDown() = scope.cancel()
 
@@ -134,10 +150,18 @@ class TourOverlayTest {
                             selected = it
                         },
                     ) {
-                        FakeTabs(selected) {
-                            taps++
-                            selected = it
-                        }
+                        FakeTabs(
+                            selected,
+                            onTap = {
+                                taps++
+                                selected = it
+                            },
+                            onBack = {
+                                tabBacks++
+                                selected = AppTab.Today
+                            },
+                            anchorLow = anchorLow,
+                        )
                     }
                 }
             }
@@ -204,6 +228,38 @@ class TourOverlayTest {
     }
 
     @Test
+    fun `Back on Coach skips the tour rather than going to Today under it`() {
+        show()
+        next()
+        assertEquals(AppTab.Coach, selected)
+        compose.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+        compose.waitForIdle()
+        compose.onNodeWithTag("tour-callout").assertDoesNotExist()
+        assertTrue(flags.flag)
+        assertEquals(0, tabBacks)
+        assertEquals(AppTab.Coach, selected)
+    }
+
+    @Test
+    fun `a tab selected under a running step goes back to the step's tab`() {
+        show()
+        selected = AppTab.More
+        compose.waitForIdle()
+        assertEquals(AppTab.Today, selected)
+        assertEquals(listOf(AppTab.Today), selects)
+        compose.onNodeWithText("1 OF 3").assertExists()
+    }
+
+    @Test
+    fun `the callout moves to the top when the light is below the middle`() {
+        show()
+        compose.onNodeWithTag("tour-callout-top", useUnmergedTree = true).assertDoesNotExist()
+        anchorLow = true
+        compose.waitForIdle()
+        compose.onNodeWithTag("tour-callout-top", useUnmergedTree = true).assertExists()
+    }
+
+    @Test
     fun `the callout stays until the flag is written`() {
         show()
         flags.writeGate = CompletableDeferred()
@@ -244,7 +300,7 @@ class TourOverlayTest {
         compose.setContent {
             KhepriTheme {
                 GuidedTourHost(finished, AppTab.Today, atRoot = true, covered = false, onSelect = {}) {
-                    FakeTabs(AppTab.Today) {}
+                    FakeTabs(AppTab.Today, onTap = {})
                 }
             }
         }

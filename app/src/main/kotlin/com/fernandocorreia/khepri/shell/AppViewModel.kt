@@ -35,6 +35,9 @@ constructor(
     /** Whether the AI consent question covers the app. */
     val asksConsent: StateFlow<Boolean> = consentGate.asks
 
+    /** Whether [asksConsent] is known yet: the guided tour waits for it, so the question never lands on top of it. */
+    val consentSettled: StateFlow<Boolean> = consentGate.settled
+
     /**
      * The signed-out screens' ViewModels. It outlives rotation and is cleared when those screens leave
      * (`ScopedViewModels`), so nothing typed on the login screen is there after the next sign-out (on iOS the screen's

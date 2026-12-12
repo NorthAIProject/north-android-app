@@ -13,6 +13,7 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,7 +27,9 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -34,12 +37,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -104,23 +110,29 @@ internal fun GuidedTourHost(
     val current by rememberUpdatedState(selected)
     val select by rememberUpdatedState(onSelect)
     LaunchedEffect(allowed) { if (allowed) tour.startIfNeeded() }
-    LaunchedEffect(step) { step?.let { if (it.tab != current) select(it.tab) } }
     val shown = step?.takeIf { allowed }
-    BackHandler(enabled = shown != null) { tour.skip() }
+    // Whenever the step on screen and the tab part ways (a step changes, a link selects another tab, the tour comes
+    // back over another tab's root), the step's tab wins.
+    LaunchedEffect(shown, selected) { shown?.let { if (it.tab != current) select(it.tab) } }
     CompositionLocalProvider(LocalTourAnchors provides anchors) {
         Box(modifier) {
-            Box(if (shown != null) Modifier.clearAndSetSemantics {} else Modifier) { content() }
+            Box(if (shown != null) Modifier.clearAndSetSemantics {}.blockFocus() else Modifier) { content() }
             val reduceMotion = LocalReduceMotion.current
             AnimatedContent(
                 targetState = shown,
                 transitionSpec = {
                     val spec = if (reduceMotion) snap<Float>() else tween(TOUR_FADE_MS)
-                    fadeIn(spec) togetherWith fadeOut(spec)
+                    // No size animation: the empty state measures 0 by 0, and growing from it would wipe the dim layer
+                    // in from a corner.
+                    (fadeIn(spec) togetherWith fadeOut(spec)) using null
                 },
                 // Steps swap in place; only the tour starting and ending fades.
                 contentKey = { it != null },
             ) { visible ->
                 if (visible != null) {
+                    // Composed after the tabs, and again on each tab change, so its Back registers after theirs and
+                    // wins: TabHost's Back on Coach or Training would select Today under the callout.
+                    key(selected) { BackHandler { tour.skip() } }
                     TourOverlay(visible, anchors, onNext = { tour.advance(visible) }, onSkip = tour::skip)
                 }
             }
@@ -131,18 +143,27 @@ internal fun GuidedTourHost(
 @Composable
 private fun TourOverlay(step: TourStep, anchors: TourAnchors, onNext: () -> Unit, onSkip: () -> Unit) {
     var origin by remember { mutableStateOf(Offset.Zero) }
+    var height by remember { mutableIntStateOf(0) }
     val dim = if (highContrastText()) DIM_HIGH_CONTRAST else DIM
-    Box(Modifier.fillMaxSize().onGloballyPositioned { origin = it.positionInWindow() }.testTag("tour-overlay")) {
+    // A scrolled-away anchor reports empty bounds: no hole then, rather than a notch in the corner.
+    val hole = anchors[step]?.takeIf { !it.isEmpty }?.translate(-origin)
+    // The callout keeps clear of the light: below the middle, it moves to the top.
+    val onTop = hole != null && hole.center.y > height / 2f
+    Box(
+        Modifier.fillMaxSize()
+            .onGloballyPositioned {
+                origin = it.positionInWindow()
+                height = it.size.height
+            }
+            .testTag("tour-overlay")
+    ) {
         // Takes every touch: the callout's buttons are the only way on, so nobody skips by accident.
         Canvas(Modifier.fillMaxSize().testTag("tour-dim").pointerInput(Unit) {}) {
             val path =
                 Path().apply {
                     fillType = PathFillType.EvenOdd
                     addRect(Rect(Offset.Zero, size))
-                    anchors[step]?.let { bounds ->
-                        val hole = bounds.translate(-origin).inflate(8.dp.toPx())
-                        addRoundRect(RoundRect(hole, CornerRadius(10.dp.toPx())))
-                    }
+                    hole?.let { addRoundRect(RoundRect(it.inflate(8.dp.toPx()), CornerRadius(10.dp.toPx()))) }
                 }
             drawPath(path, Color.Black.copy(alpha = dim))
         }
@@ -150,10 +171,17 @@ private fun TourOverlay(step: TourStep, anchors: TourAnchors, onNext: () -> Unit
             step,
             onNext,
             onSkip,
-            Modifier.align(Alignment.BottomCenter)
-                .windowInsetsPadding(WindowInsets.safeDrawing)
-                .padding(KhepriTheme.spacing.lg)
-                .padding(bottom = TabBarHeight),
+            if (onTop) {
+                Modifier.align(Alignment.TopCenter)
+                    .windowInsetsPadding(WindowInsets.safeDrawing)
+                    .padding(KhepriTheme.spacing.lg)
+                    .testTag("tour-callout-top")
+            } else {
+                Modifier.align(Alignment.BottomCenter)
+                    .windowInsetsPadding(WindowInsets.safeDrawing)
+                    .padding(KhepriTheme.spacing.lg)
+                    .padding(bottom = TabBarHeight)
+            },
         )
     }
 }
@@ -181,6 +209,19 @@ private fun TourCallout(step: TourStep, onNext: () -> Unit, onSkip: () -> Unit, 
             .testTag("tour-callout"),
         verticalArrangement = Arrangement.spacedBy(spacing.sm),
     ) {
+        // The words scroll in a short window (landscape, large text); the buttons always show.
+        CalloutText(step, title, Modifier.weight(1f, fill = false))
+        CalloutButtons(step, skip, onNext, onSkip)
+    }
+}
+
+@Composable
+private fun CalloutText(step: TourStep, title: String, modifier: Modifier = Modifier) {
+    val colors = KhepriTheme.colors
+    Column(
+        modifier.verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(KhepriTheme.spacing.sm),
+    ) {
         Eyebrow(stringResource(R.string.x_of_x, step.ordinal + 1, TourStep.entries.size), color = colors.signal)
         // Over the scaffold, not in it: nothing provides a content colour here.
         Text(
@@ -194,22 +235,30 @@ private fun TourCallout(step: TourStep, onNext: () -> Unit, onSkip: () -> Unit, 
             style = MaterialTheme.typography.bodyMedium,
             color = colors.mutedForeground,
         )
-        Row(
-            Modifier.fillMaxWidth().padding(top = spacing.sm),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            TextButton(onClick = onSkip, modifier = Modifier.weight(1f, fill = false).testTag("tour-skip")) {
-                Text(skip, color = colors.mutedForeground)
-            }
-            ProminentButton(
-                text = stringResource(if (step == TourStep.entries.last()) R.string.done else R.string.next),
-                onClick = onNext,
-                modifier = Modifier.width(IntrinsicSize.Max).testTag("tour-next"),
-            )
-        }
     }
 }
+
+@Composable
+private fun CalloutButtons(step: TourStep, skip: String, onNext: () -> Unit, onSkip: () -> Unit) {
+    val colors = KhepriTheme.colors
+    Row(
+        Modifier.fillMaxWidth().padding(top = KhepriTheme.spacing.sm),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        TextButton(onClick = onSkip, modifier = Modifier.weight(1f, fill = false).testTag("tour-skip")) {
+            Text(skip, color = colors.mutedForeground)
+        }
+        ProminentButton(
+            text = stringResource(if (step == TourStep.entries.last()) R.string.done else R.string.next),
+            onClick = onNext,
+            modifier = Modifier.width(IntrinsicSize.Max).testTag("tour-next"),
+        )
+    }
+}
+
+/** Keyboard and switch focus stay out of what the tour covers, as touch and TalkBack do. */
+private fun Modifier.blockFocus(): Modifier = focusProperties { onEnter = { cancelFocusChange() } }.focusGroup()
 
 /** Android's high contrast text, the nearest it has to iOS's Reduce Transparency; readable from API 36. */
 @Composable

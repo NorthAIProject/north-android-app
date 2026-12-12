@@ -42,7 +42,7 @@ class TourOverlayScreenshotTest {
         shots.show {
             CompositionLocalProvider(LocalReduceMotion provides true) {
                 GuidedTourHost(tour, selected, atRoot = true, covered = false, onSelect = { selected = it }) {
-                    FakeTabs(selected) {}
+                    FakeTabs(selected, onTap = {})
                 }
             }
         }

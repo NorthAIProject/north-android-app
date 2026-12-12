@@ -22,9 +22,13 @@ class ConsentGateTest {
         override val consent: StateFlow<AiConsent> = flow
         var loads = 0
         var answer = AiConsent(ConsentChoice.Unanswered, listOf("Anthropic"))
+        var gate: kotlinx.coroutines.CompletableDeferred<Unit>? = null
+        var fails = false
 
         override suspend fun load(): Outcome<Unit> {
             loads++
+            gate?.await()
+            if (fails) return Outcome.Err(com.fernandocorreia.khepri.core.model.AppError.Network(interrupted = false))
             flow.value = answer
             return Outcome.Ok(Unit)
         }
@@ -57,6 +61,29 @@ class ConsentGateTest {
         phase.value = AppPhase.SignedIn
         assertEquals(1, repository.loads)
         assertTrue(gate.asks.value)
+    }
+
+    @Test
+    fun `the answer is not settled until the read comes back, failed or not`() = runTest {
+        repository.gate = kotlinx.coroutines.CompletableDeferred()
+        val gate = gate()
+        assertTrue("nothing to wait for outside the app", gate.settled.value)
+        phase.value = AppPhase.SignedIn
+        assertFalse(gate.settled.value)
+        assertFalse(gate.asks.value)
+        repository.gate?.complete(Unit)
+        assertTrue(gate.settled.value)
+        assertTrue(gate.asks.value)
+
+        phase.value = AppPhase.SignedOut
+        repository.reset()
+        repository.fails = true
+        repository.gate = kotlinx.coroutines.CompletableDeferred()
+        phase.value = AppPhase.SignedIn
+        assertFalse(gate.settled.value)
+        repository.gate?.complete(Unit)
+        assertTrue("a failed read asks nothing, and holds nothing back", gate.settled.value)
+        assertFalse(gate.asks.value)
     }
 
     @Test
