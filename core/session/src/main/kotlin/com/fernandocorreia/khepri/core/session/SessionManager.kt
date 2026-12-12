@@ -51,7 +51,7 @@ constructor(
     private val accountFlow = MutableStateFlow<String?>(null)
 
     /** The stored session, once it is read or saved; null after sign-out. */
-    private var session: Session? = null
+    @Volatile private var session: Session? = null
 
     /** The account `/me` sent to onboarding; set only with that phase, cleared by any other. Read off the lock. */
     @Volatile private var profile: AccountProfile? = null
@@ -94,6 +94,8 @@ constructor(
     public suspend fun signOut(reason: SignOutReason): Unit = transition { endSession(reason) }
 
     override fun onboardingProfile(): AccountProfile? = profile
+
+    override fun answersKept(userId: String): Boolean = onboarding(userId) && session?.onboarded == true
 
     override suspend fun answersSaved(userId: String): Unit = transition {
         if (onboarding(userId)) remember(onboarded = true)

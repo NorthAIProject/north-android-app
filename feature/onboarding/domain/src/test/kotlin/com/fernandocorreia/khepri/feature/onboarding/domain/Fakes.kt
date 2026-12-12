@@ -34,6 +34,8 @@ class FakeOnboardingGateway(
 ) : OnboardingGateway {
     override fun onboardingProfile(): AccountProfile? = profile
 
+    override fun answersKept(userId: String): Boolean = "saved:$userId" in journal
+
     override suspend fun answersSaved(userId: String) {
         journal += "saved:$userId"
     }

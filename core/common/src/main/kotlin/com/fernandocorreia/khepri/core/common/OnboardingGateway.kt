@@ -11,6 +11,13 @@ public interface OnboardingGateway {
     public fun onboardingProfile(): AccountProfile?
 
     /**
+     * Whether the server already has [userId]'s answers: true in `Onboarding` after [answersSaved], so a wizard opened
+     * again in the same process resumes at the primers instead of asking again. False when the server sent the account
+     * back, and in any other phase.
+     */
+    public fun answersKept(userId: String): Boolean
+
+    /**
      * The server has the answers: the session remembers the account as onboarded, so a relaunch opens the tabs without
      * the primers, as iOS does when `/me` says onboarded; offline too, which iOS does not. The phase stays `Onboarding`
      * for the wizard's last steps.

@@ -16,24 +16,28 @@ import com.fernandocorreia.khepri.feature.onboarding.domain.usecase.SubmitOnboar
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
- * iOS `WizardModel`. The draft and the profile are read once, when the wizard opens: after the answers are saved a
- * re-read would find a submitted draft and start over. Every change is saved, so a quit resumes where it stopped.
+ * iOS `WizardModel`. The draft and the profile are read once, when the wizard opens. Every change is saved, in order,
+ * by one writer, so a quit resumes where it stopped.
  */
 @HiltViewModel
 class WizardViewModel
 @Inject
 constructor(
-    gateway: OnboardingGateway,
+    private val gateway: OnboardingGateway,
     load: LoadWizardDraft,
     private val save: SaveWizardDraft,
     private val submit: SubmitOnboarding,
@@ -48,20 +52,36 @@ constructor(
     private val effectChannel = Channel<WizardEffect>(Channel.BUFFERED)
     val effects: Flow<WizardEffect> = effectChannel.receiveAsFlow()
 
-    private var saving: Job? = null
+    /** The newest draft to write. Conflated: a burst of edits writes the last one, never an older one after it. */
+    private val unsaved = MutableStateFlow<WizardDraft?>(null)
+    private var writer: Job? = null
+    private var asking = false
 
     init {
         // No profile: the phase is already leaving onboarding (a sign-out began); draw nothing.
         if (profile != null) {
             viewModelScope.launch(dispatchers.io) {
-                val stored = load(profile.userId)
-                // A submitted draft while the server still asks for onboarding: the account was sent back.
-                val draft = stored?.takeUnless { it.submitted } ?: WizardDraft()
-                if (stored != null && stored.submitted) save(profile.userId, draft)
+                val draft = opening(profile.userId, load(profile.userId))
+                // Before `loaded` is published: no event can arrive before there is a writer to wait for.
+                writer = launch {
+                    unsaved.filterNotNull().collect { withContext(NonCancellable) { save(profile.userId, it) } }
+                }
                 mutable.update { it.copy(loaded = true, draft = draft) }
             }
         }
     }
+
+    /**
+     * Where the wizard opens. The server has the answers (saved earlier in this process): at the primers. A submitted
+     * draft the server does not have: the account was sent back, so it starts over.
+     */
+    private suspend fun opening(userId: String, stored: WizardDraft?): WizardDraft =
+        when {
+            gateway.answersKept(userId) ->
+                stored?.takeIf { it.submitted } ?: WizardDraft(step = WizardStep.Health, submitted = true)
+            stored?.submitted == true -> WizardDraft().also { save(userId, it) }
+            else -> stored ?: WizardDraft()
+        }
 
     fun onEvent(event: WizardEvent) {
         if (!mutable.value.loaded || profile == null) return
@@ -82,9 +102,16 @@ constructor(
         if (!state.canContinue) return
         when {
             state.step == WizardStep.FirstGoal && !state.draft.submitted -> send(userId, state.draft)
-            state.step == WizardStep.Notifications -> effectChannel.trySend(WizardEffect.AskNotifications)
+            state.step == WizardStep.Notifications -> askNotifications()
             else -> state.draft.next?.let { next -> edit("") { it.copy(step = next) } }
         }
+    }
+
+    /** Once per answer: a second tap while the system dialog opens does not ask again. */
+    private fun askNotifications() {
+        if (asking) return
+        asking = true
+        effectChannel.trySend(WizardEffect.AskNotifications)
     }
 
     private fun send(userId: String, draft: WizardDraft) {
@@ -92,8 +119,10 @@ constructor(
         viewModelScope.launch {
             when (val result = submit(userId, draft)) {
                 is Outcome.Ok -> {
-                    mutable.update { it.copy(working = false) }
-                    edit("") { it.copy(step = WizardStep.Health, submitted = true) }
+                    mutable.update {
+                        it.copy(working = false, draft = it.draft.copy(step = WizardStep.Health, submitted = true))
+                    }
+                    persist()
                 }
                 is Outcome.Err -> refused(result.error)
             }
@@ -101,13 +130,19 @@ constructor(
     }
 
     private fun refused(error: AppError) {
+        // Sign-out is under way (or about to be, for a 401): the wizard is leaving, so nothing to show or save.
+        if (error == AppError.SignedOut || error is AppError.Unauthorized) {
+            mutable.update { it.copy(working = false) }
+            return
+        }
         mutable.update { state ->
             val fields = (error as? AppError.FieldValidation)?.fields.orEmpty()
             val step = fields.keys.mapNotNull(WizardStep::forField).minOrNull()
             state.copy(
                 working = false,
                 fieldErrors = fields,
-                submitError = error.takeIf { fields.isEmpty() && it != AppError.SignedOut },
+                // A refusal naming no field this wizard asks for still has to say something.
+                submitError = error.takeIf { step == null },
                 draft = step?.let { state.draft.copy(step = it) } ?: state.draft,
             )
         }
@@ -115,9 +150,16 @@ constructor(
     }
 
     private fun finishWizard(userId: String) {
+        asking = false
         if (mutable.value.working || mutable.value.step != WizardStep.Notifications) return
         mutable.update { it.copy(working = true) }
-        viewModelScope.launch { finish(userId) }
+        viewModelScope.launch {
+            // The last write lands before the draft is cleared, never after it.
+            writer?.cancelAndJoin()
+            finish(userId)
+            // Still here: the session dropped the call (it left onboarding some other way); let the person try again.
+            if (gateway.onboardingProfile()?.userId == userId) mutable.update { it.copy(working = false) }
+        }
     }
 
     /** Applies [change], clears the error of the field it answers, and saves the draft. */
@@ -127,10 +169,7 @@ constructor(
     }
 
     private fun persist() {
-        val userId = profile?.userId ?: return
-        val draft = mutable.value.draft
-        saving?.cancel()
-        saving = viewModelScope.launch(dispatchers.io) { save(userId, draft) }
+        unsaved.value = mutable.value.draft
     }
 }
 

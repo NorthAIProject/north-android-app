@@ -344,6 +344,19 @@ class SessionManagerTest {
     }
 
     @Test
+    fun `answers are kept only for this account, after they were saved, until onboarding ends`() = runTest {
+        remote.me = Outcome.Ok(false)
+        val manager = manager()
+        manager.start()
+        assertFalse(manager.answersKept("u1"), "the server sent the account to onboarding without them")
+        manager.answersSaved("u1")
+        assertTrue(manager.answersKept("u1"))
+        assertFalse(manager.answersKept("u2"))
+        manager.onboardingDone("u1")
+        assertFalse(manager.answersKept("u1"), "outside onboarding")
+    }
+
+    @Test
     fun `done remembers the account and opens the tabs on it`() = runTest {
         remote.me = Outcome.Ok(false)
         val manager = manager()
