@@ -1,0 +1,72 @@
+# The first-run wizard on an account that has not onboarded: each step, the
+# answers sent on leaving the goal, the two primers, and the system's own
+# notification question, then Today. Needs --not-onboarded --consented.
+# Credentials come from the command line; see ../README.md.
+appId: ${APP_ID}
+---
+- launchApp:
+    clearState: true
+    # Local builds reach the backend on 10.0.2.2 only with ACCESS_LOCAL_NETWORK (API 37+). Notifications
+    # stay unanswered, so the primer's Continue opens the real system question.
+    permissions:
+      all: allow
+      notifications: unset
+- extendedWaitUntil:
+    visible:
+      id: "login-email"
+    timeout: 30000
+- runFlow: ../common/sign-in-form.yaml
+- extendedWaitUntil:
+    visible: "Welcome, Alex"
+    timeout: 20000
+- tapOn:
+    id: "wizard-continue"
+- extendedWaitUntil:
+    visible:
+      id: "focus-fitness"
+    timeout: 10000
+- tapOn:
+    id: "focus-fitness"
+- tapOn:
+    id: "wizard-continue"
+- extendedWaitUntil:
+    visible:
+      id: "style-direct"
+    timeout: 10000
+- tapOn:
+    id: "style-direct"
+- tapOn:
+    id: "wizard-continue"
+- extendedWaitUntil:
+    visible:
+      id: "goal-text"
+    timeout: 10000
+- tapOn:
+    id: "goal-text"
+- inputText: "Run a half marathon"
+- hideKeyboard
+- tapOn:
+    id: "wizard-continue"
+# The answers are with the server: the Health primer, with no way back to them.
+- extendedWaitUntil:
+    visible: "Bring in Health Connect"
+    timeout: 20000
+- tapOn:
+    id: "wizard-continue"
+- extendedWaitUntil:
+    visible: "A nudge before it matters"
+    timeout: 10000
+- tapOn:
+    id: "wizard-continue"
+- extendedWaitUntil:
+    visible:
+      id: "com.android.permissioncontroller:id/permission_allow_button"
+    timeout: 10000
+- tapOn:
+    id: "com.android.permissioncontroller:id/permission_allow_button"
+- extendedWaitUntil:
+    visible:
+      id: "tab-today"
+    timeout: 20000
+- assertNotVisible:
+    id: "wizard-screen"

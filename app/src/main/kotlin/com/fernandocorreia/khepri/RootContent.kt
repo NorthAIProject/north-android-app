@@ -20,7 +20,6 @@ import com.fernandocorreia.khepri.core.session.AppPhase
 import com.fernandocorreia.khepri.core.ui.LocalReduceMotion
 import com.fernandocorreia.khepri.shell.FailedScreen
 import com.fernandocorreia.khepri.shell.LockedScreen
-import com.fernandocorreia.khepri.shell.OnboardingPlaceholder
 import com.fernandocorreia.khepri.shell.coveredByConsent
 
 private const val PHASE_FADE_MS = 250
@@ -35,6 +34,7 @@ internal fun RootContent(
     onSignOut: () -> Unit,
     signedOut: @Composable () -> Unit,
     signedIn: @Composable () -> Unit,
+    onboarding: @Composable () -> Unit,
     asksConsent: Boolean,
     consent: @Composable () -> Unit,
     modifier: Modifier = Modifier,
@@ -44,7 +44,7 @@ internal fun RootContent(
     Box(modifier) {
         // While gated, TalkBack must not reach what the question covers.
         Box(if (gated) Modifier.clearAndSetSemantics {} else Modifier) {
-            Phases(phase, onRetry, onSignOut, signedOut, signedIn)
+            Phases(phase, onRetry, onSignOut, signedOut, signedIn, onboarding)
         }
         if (gated) ConsentCover(consent)
     }
@@ -64,6 +64,7 @@ private fun Phases(
     onSignOut: () -> Unit,
     signedOut: @Composable () -> Unit,
     signedIn: @Composable () -> Unit,
+    onboarding: @Composable () -> Unit,
 ) {
     val reduceMotion = LocalReduceMotion.current
     AnimatedContent(
@@ -81,7 +82,7 @@ private fun Phases(
                 }
             AppPhase.Locked -> LockedScreen()
             AppPhase.SignedOut -> signedOut()
-            AppPhase.Onboarding -> OnboardingPlaceholder(onSignOut)
+            AppPhase.Onboarding -> onboarding()
             AppPhase.SignedIn -> signedIn()
             is AppPhase.Failed -> FailedScreen(shown.error, onRetry, onSignOut)
         }

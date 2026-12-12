@@ -67,23 +67,6 @@ internal fun FailedScreen(error: AppError, onRetry: () -> Unit, onSignOut: () ->
     }
 }
 
-/** Until onboarding is ported (Phase 3): the way out iOS's wizard also offers. */
-@Composable
-internal fun OnboardingPlaceholder(onSignOut: () -> Unit, modifier: Modifier = Modifier) {
-    PhaseColumn(modifier.testTag("phase-onboarding")) {
-        KhepriEmblem(size = KhepriTheme.spacing.xxl * 3)
-        Text(
-            text = stringResource(R.string.placeholder_body),
-            style = MaterialTheme.typography.bodyMedium,
-            color = KhepriTheme.colors.mutedForeground,
-            textAlign = TextAlign.Center,
-        )
-        TextButton(onClick = onSignOut) {
-            Text(stringResource(R.string.sign_out), color = KhepriTheme.colors.destructive)
-        }
-    }
-}
-
 @Composable
 private fun PhaseColumn(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     Column(

@@ -44,11 +44,12 @@ for flow in "$@"; do
     daily-loop) seed=(--past-days 6 --briefing) ;;
     my-day) seed=(--consented --past-days 1) ;;
     ai-consent) seed=() ;;
+    onboarding | onboarding-resume) seed=(--not-onboarded --consented) ;;
     *) seed=(--consented) ;;
     esac
     # Flows that kill the app must see it start again, or they passed on a warm app.
     case $flow in
-    check-in-draft | offline-today) starts=2 ;;
+    check-in-draft | offline-today | onboarding-resume) starts=2 ;;
     *) starts=1 ;;
     esac
     [ -f "maestro/flows/$flow.yaml" ] || {

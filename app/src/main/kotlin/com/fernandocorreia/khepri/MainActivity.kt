@@ -22,6 +22,7 @@ import com.fernandocorreia.khepri.core.navigation.ui.EntryInstaller
 import com.fernandocorreia.khepri.core.ui.ProvideReduceMotion
 import com.fernandocorreia.khepri.feature.auth.ui.consent.AiConsentScreen
 import com.fernandocorreia.khepri.feature.auth.ui.navigation.SignedOutRoot
+import com.fernandocorreia.khepri.feature.onboarding.ui.wizard.WizardScreen
 import com.fernandocorreia.khepri.shell.AppViewModel
 import com.fernandocorreia.khepri.shell.MainTabs
 import com.fernandocorreia.khepri.shell.ScopedViewModels
@@ -88,6 +89,7 @@ internal fun AppRoot(
         onSignOut = app::signOut,
         signedOut = { ScopedViewModels(app.signedOutStore) { SignedOutRoot() } },
         signedIn = { MainTabs(navigation, installers) },
+        onboarding = { ScopedViewModels(app.onboardingStore) { WizardScreen(onSignOut = app::signOut) } },
         asksConsent = asksConsent,
         consent = { ScopedViewModels(app.consentStore) { AiConsentScreen() } },
     )

@@ -94,5 +94,11 @@
     "es": "Mostrando %1$s",
     "pt-PT": "A mostrar %1$s",
     "pt-BR": "Mostrando %1$s"
+  },
+  "wizard_health_title": {
+    "en": "Bring in Health Connect",
+    "es": "Traer Health Connect",
+    "pt-PT": "Trazer o Health Connect",
+    "pt-BR": "Trazer o Health Connect"
   }
 }
