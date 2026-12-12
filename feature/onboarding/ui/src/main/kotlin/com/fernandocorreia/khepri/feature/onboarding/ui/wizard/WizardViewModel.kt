@@ -55,7 +55,9 @@ constructor(
     /** The newest draft to write. Conflated: a burst of edits writes the last one, never an older one after it. */
     private val unsaved = MutableStateFlow<WizardDraft?>(null)
     private var writer: Job? = null
-    private var asking = false
+
+    /** The permission was answered before the draft was read (the activity was recreated while the dialog was up). */
+    @Volatile private var earlyAnswer = false
 
     init {
         // No profile: the phase is already leaving onboarding (a sign-out began); draw nothing.
@@ -67,6 +69,8 @@ constructor(
                     unsaved.filterNotNull().collect { withContext(NonCancellable) { save(profile.userId, it) } }
                 }
                 mutable.update { it.copy(loaded = true, draft = draft) }
+                // Checked after `loaded` is published, so an answer arriving now is either seen here or taken normally.
+                if (earlyAnswer && draft.step == WizardStep.Notifications) finishWizard(profile.userId)
             }
         }
     }
@@ -84,9 +88,13 @@ constructor(
         }
 
     fun onEvent(event: WizardEvent) {
-        if (!mutable.value.loaded || profile == null) return
+        if (profile == null) return
+        if (!mutable.value.loaded) {
+            if (event == WizardEvent.NotificationsAnswered) earlyAnswer = true
+            return
+        }
         when (event) {
-            WizardEvent.Continue -> proceed(profile.userId)
+            is WizardEvent.Continue -> if (event.step == mutable.value.step) proceed(profile.userId)
             WizardEvent.Back ->
                 if (mutable.value.canGoBack) mutable.value.draft.previous?.let { edit("") { d -> d.copy(step = it) } }
             is WizardEvent.Toggle -> edit("focus_areas") { it.copy(focusAreas = it.focusAreas.toggled(event.area)) }
@@ -109,8 +117,8 @@ constructor(
 
     /** Once per answer: a second tap while the system dialog opens does not ask again. */
     private fun askNotifications() {
-        if (asking) return
-        asking = true
+        if (mutable.value.asking) return
+        mutable.update { it.copy(asking = true) }
         effectChannel.trySend(WizardEffect.AskNotifications)
     }
 
@@ -150,7 +158,7 @@ constructor(
     }
 
     private fun finishWizard(userId: String) {
-        asking = false
+        mutable.update { it.copy(asking = false) }
         if (mutable.value.working || mutable.value.step != WizardStep.Notifications) return
         mutable.update { it.copy(working = true) }
         viewModelScope.launch {

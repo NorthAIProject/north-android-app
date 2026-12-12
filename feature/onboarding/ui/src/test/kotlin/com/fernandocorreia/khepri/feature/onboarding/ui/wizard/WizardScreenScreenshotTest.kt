@@ -90,12 +90,21 @@ class WizardScreenScreenshotTest {
         shots.capture("wizard_focus_dark")
         at(WizardStep.Notifications, answered.copy(submitted = true))
         shots.capture("wizard_notifications_dark")
+        screen = screen.copy(fieldErrors = mapOf("goal_title" to "Make it shorter."))
+        at(WizardStep.FirstGoal)
+        shots.capture("wizard_goal_error_dark")
+        screen = screen.copy(fieldErrors = emptyMap())
         shots.appearance = Appearance.Light
         shots.fontScale = 2f
         at(WizardStep.CoachingStyle)
         shots.capture("wizard_style_2x")
         at(WizardStep.Welcome)
         shots.capture("wizard_welcome_2x")
+        at(
+            WizardStep.CoachingStyle,
+            answered.copy(coachingStyle = CoachingStyle.Custom, customStyle = "Blunt, but ask first"),
+        )
+        shots.capture("wizard_style_custom_2x")
         shots.fontScale = 1f
         shots.language = "pt-PT"
         at(WizardStep.FirstGoal)

@@ -2,9 +2,11 @@ package com.fernandocorreia.khepri.feature.onboarding.ui.wizard
 
 import com.fernandocorreia.khepri.feature.onboarding.domain.model.CoachingStyle
 import com.fernandocorreia.khepri.feature.onboarding.domain.model.FocusArea
+import com.fernandocorreia.khepri.feature.onboarding.domain.model.WizardStep
 
 sealed interface WizardEvent {
-    data object Continue : WizardEvent
+    /** Continue on [step]: a tap that lands after the wizard moved on (a double tap mid-slide) is dropped. */
+    data class Continue(val step: WizardStep) : WizardEvent
 
     data object Back : WizardEvent
 

@@ -4,9 +4,12 @@ import androidx.activity.ComponentActivity
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertHasNoClickAction
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -18,10 +21,14 @@ import com.fernandocorreia.khepri.feature.onboarding.domain.model.FocusArea
 import com.fernandocorreia.khepri.feature.onboarding.domain.model.WizardDraft
 import com.fernandocorreia.khepri.feature.onboarding.domain.model.WizardStep
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
+
+private const val SLIDE_PEEK_MS = 60L
 
 @RunWith(AndroidJUnit4::class)
 @Config(qualifiers = "w360dp-h800dp-xhdpi")
@@ -31,9 +38,12 @@ class WizardScreenTest {
     private var screen by mutableStateOf(WizardUiState(loaded = true, displayName = "Alex"))
     private val events = mutableListOf<WizardEvent>()
     private var signOuts = 0
+    private var covered by mutableStateOf(false)
 
     private fun show() {
-        compose.setContent { KhepriTheme { WizardContent(screen, { events += it }, onSignOut = { signOuts++ }) } }
+        compose.setContent {
+            KhepriTheme { WizardContent(screen, { events += it }, onSignOut = { signOuts++ }, covered = covered) }
+        }
     }
 
     private fun at(step: WizardStep, draft: WizardDraft = WizardDraft()) {
@@ -78,7 +88,7 @@ class WizardScreenTest {
         assertEquals(listOf<WizardEvent>(WizardEvent.Toggle(FocusArea.Fitness)), events)
         at(WizardStep.FocusAreas, WizardDraft(focusAreas = listOf(FocusArea.Fitness)))
         compose.onNodeWithTag("wizard-continue").assertIsEnabled().performClick()
-        assertEquals(WizardEvent.Continue, events.last())
+        assertEquals(WizardEvent.Continue(WizardStep.FocusAreas), events.last())
     }
 
     @Test
@@ -118,9 +128,64 @@ class WizardScreenTest {
 
         events.clear()
         at(WizardStep.Health, WizardDraft(submitted = true))
-        compose.onNodeWithTag("wizard-back").assertIsNotEnabled()
+        compose.onNodeWithTag("wizard-back").assertHasNoClickAction()
         pressBack()
         assertEquals(emptyList<WizardEvent>(), events)
+        assertTrue("Back leaves the app", compose.activity.isFinishing)
+    }
+
+    @Test
+    fun `while the answers are sent, Back and Continue wait`() {
+        screen = screen.copy(working = true)
+        show()
+        at(WizardStep.FirstGoal, WizardDraft(goal = "Ship"))
+        compose.onNodeWithTag("wizard-continue").assertIsNotEnabled()
+        pressBack()
+        assertEquals(emptyList<WizardEvent>(), events)
+        assertFalse(compose.activity.isFinishing)
+    }
+
+    @Test
+    fun `back is hidden from TalkBack on the first step`() {
+        show()
+        compose.onNodeWithTag("wizard-back").assertHasNoClickAction()
+    }
+
+    @Test
+    fun `covered by the consent question, Back is not the wizard's`() {
+        show()
+        at(WizardStep.CoachingStyle)
+        covered = true
+        compose.waitForIdle()
+        pressBack()
+        assertEquals(emptyList<WizardEvent>(), events)
+    }
+
+    @Test
+    fun `a tap while a step slides in does nothing`() {
+        screen = screen.copy(draft = WizardDraft(step = WizardStep.FocusAreas, focusAreas = listOf(FocusArea.Fitness)))
+        show()
+        compose.mainClock.autoAdvance = false
+        compose.runOnIdle {
+            screen =
+                screen.copy(
+                    draft = screen.draft.copy(step = WizardStep.CoachingStyle, coachingStyle = CoachingStyle.Direct)
+                )
+        }
+        compose.waitForIdle()
+        compose.mainClock.advanceTimeByFrame()
+        compose.mainClock.advanceTimeByFrame()
+        compose.mainClock.advanceTimeBy(SLIDE_PEEK_MS)
+        val buttons = compose.onAllNodesWithTag("wizard-continue")
+        buttons.assertCountEquals(2)
+        buttons[0].performClick()
+        buttons[1].performClick()
+        assertEquals("nothing takes a tap mid-slide", emptyList<WizardEvent>(), events)
+
+        compose.mainClock.autoAdvance = true
+        compose.waitForIdle()
+        compose.onNodeWithTag("wizard-continue").performClick()
+        assertEquals(listOf<WizardEvent>(WizardEvent.Continue(WizardStep.CoachingStyle)), events)
     }
 
     @Test

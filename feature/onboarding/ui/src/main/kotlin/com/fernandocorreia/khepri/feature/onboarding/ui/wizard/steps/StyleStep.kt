@@ -18,7 +18,10 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -28,6 +31,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
@@ -56,6 +61,8 @@ internal fun StyleStep(
 ) {
     val focus = LocalFocusManager.current
     val customField = remember { FocusRequester() }
+    // Set by a tap on Custom only, as iOS does: a resumed draft or a step back does not open the keyboard.
+    var focusCustom by remember { mutableStateOf(false) }
     WizardChrome(
         headline = stringResource(R.string.how_should_your_coach_talk_to_you),
         primary = stringResource(R.string.continue_text),
@@ -83,7 +90,10 @@ internal fun StyleStep(
                     modifier =
                         Modifier.fillMaxWidth()
                             .heightIn(min = 48.dp)
-                            .selectable(selected = selected, role = Role.RadioButton) { onChoose(style) }
+                            .selectable(selected = selected, role = Role.RadioButton) {
+                                onChoose(style)
+                                focusCustom = style == CoachingStyle.Custom
+                            }
                             .padding(horizontal = KhepriTheme.spacing.lg, vertical = KhepriTheme.spacing.md)
                             .testTag("style-${style.wire}"),
                     verticalAlignment = Alignment.CenterVertically,
@@ -107,19 +117,28 @@ internal fun StyleStep(
             }
         }
         if (chosen == CoachingStyle.Custom) {
+            val hint = stringResource(R.string.for_example_blunt_but_ask_before_you)
             OutlinedTextField(
                 value = customStyle,
                 onValueChange = onCustomStyle,
-                placeholder = { Text(stringResource(R.string.for_example_blunt_but_ask_before_you)) },
+                placeholder = { Text(hint) },
                 minLines = CUSTOM_MIN_LINES,
                 maxLines = CUSTOM_MAX_LINES,
                 isError = error != null,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                 shape = RoundedCornerShape(KhepriTheme.radii.control),
-                modifier = Modifier.fillMaxWidth().focusRequester(customField).testTag("style-custom-text"),
+                modifier =
+                    Modifier.fillMaxWidth()
+                        .focusRequester(customField)
+                        .semantics { contentDescription = hint }
+                        .testTag("style-custom-text"),
             )
-            // Choosing Custom puts the cursor in its field, as iOS does; a resumed draft does too.
-            LaunchedEffect(Unit) { customField.requestFocus() }
+            LaunchedEffect(focusCustom) {
+                if (focusCustom) {
+                    customField.requestFocus()
+                    focusCustom = false
+                }
+            }
         }
         FieldError(error)
     }

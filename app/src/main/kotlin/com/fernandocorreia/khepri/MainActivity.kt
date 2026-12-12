@@ -89,7 +89,9 @@ internal fun AppRoot(
         onSignOut = app::signOut,
         signedOut = { ScopedViewModels(app.signedOutStore) { SignedOutRoot() } },
         signedIn = { MainTabs(navigation, installers) },
-        onboarding = { ScopedViewModels(app.onboardingStore) { WizardScreen(onSignOut = app::signOut) } },
+        onboarding = {
+            ScopedViewModels(app.onboardingStore) { WizardScreen(onSignOut = app::signOut, covered = asksConsent) }
+        },
         asksConsent = asksConsent,
         consent = { ScopedViewModels(app.consentStore) { AiConsentScreen() } },
     )

@@ -109,26 +109,28 @@ class WizardViewModelTest {
             )
             .also { model -> watching.launch(main.dispatcher) { model.effects.collect { effects += it } } }
 
+    private fun WizardViewModel.next() = onEvent(WizardEvent.Continue(state.value.step))
+
     private fun WizardViewModel.atGoal(): WizardViewModel = apply {
-        onEvent(WizardEvent.Continue)
+        next()
         onEvent(WizardEvent.Toggle(FocusArea.Fitness))
-        onEvent(WizardEvent.Continue)
+        next()
         onEvent(WizardEvent.Choose(CoachingStyle.Direct))
-        onEvent(WizardEvent.Continue)
+        next()
         onEvent(WizardEvent.Goal("Run a half marathon"))
     }
 
     @Test
     fun `each step waits for its answer`() {
         val model = model()
-        model.onEvent(WizardEvent.Continue)
+        model.next()
         assertEquals(WizardStep.FocusAreas, model.state.value.step)
         assertFalse(model.state.value.canContinue)
-        model.onEvent(WizardEvent.Continue)
+        model.next()
         assertEquals(WizardStep.FocusAreas, model.state.value.step)
 
         model.onEvent(WizardEvent.Toggle(FocusArea.Fitness))
-        model.onEvent(WizardEvent.Continue)
+        model.next()
         assertEquals(WizardStep.CoachingStyle, model.state.value.step)
 
         model.onEvent(WizardEvent.Choose(CoachingStyle.Custom))
@@ -141,7 +143,7 @@ class WizardViewModelTest {
     @Test
     fun `leaving the goal step sends the answers once`() {
         val model = model().atGoal()
-        model.onEvent(WizardEvent.Continue)
+        model.next()
         assertEquals(WizardStep.Health, model.state.value.step)
         assertEquals(1, repository.submits.size)
         assertEquals(listOf(FocusArea.Fitness), repository.submits.single().focusAreas)
@@ -151,10 +153,10 @@ class WizardViewModelTest {
         assertEquals(WizardStep.Health, repository.drafts["u1"]?.step)
         assertEquals(true, repository.drafts["u1"]?.submitted)
 
-        model.onEvent(WizardEvent.Continue)
+        model.next()
         assertEquals(WizardStep.Notifications, model.state.value.step)
         assertTrue(model.state.value.canGoBack)
-        model.onEvent(WizardEvent.Continue)
+        model.next()
         assertEquals(listOf<WizardEffect>(WizardEffect.AskNotifications), effects)
         model.onEvent(WizardEvent.NotificationsAnswered)
         assertEquals(listOf("saved:u1", "done:u1"), gateway.journal)
@@ -169,7 +171,7 @@ class WizardViewModelTest {
                 AppError.FieldValidation("Check the fields.", mapOf("focus_areas" to "Pick at least one focus area."))
             )
         val model = model().atGoal()
-        model.onEvent(WizardEvent.Continue)
+        model.next()
         assertEquals(WizardStep.FocusAreas, model.state.value.step)
         assertEquals("Pick at least one focus area.", model.state.value.fieldErrors["focus_areas"])
         assertNull(model.state.value.submitError, "a field error says it all")
@@ -190,12 +192,12 @@ class WizardViewModelTest {
                 )
             )
         val model = model().atGoal()
-        model.onEvent(WizardEvent.Continue)
+        model.next()
         assertEquals(WizardStep.FocusAreas, model.state.value.step)
         model.onEvent(WizardEvent.Toggle(FocusArea.Health))
         assertEquals(mapOf("goal_title" to "Make it shorter."), model.state.value.fieldErrors)
-        model.onEvent(WizardEvent.Continue)
-        model.onEvent(WizardEvent.Continue)
+        model.next()
+        model.next()
         assertEquals(WizardStep.FirstGoal, model.state.value.step)
         assertEquals("Make it shorter.", model.state.value.fieldErrors["goal_title"])
     }
@@ -205,7 +207,7 @@ class WizardViewModelTest {
         val error = AppError.FieldValidation("Check the fields.", mapOf("timezone" to "Unknown zone."))
         repository.answer = Outcome.Err(error)
         val model = model().atGoal()
-        model.onEvent(WizardEvent.Continue)
+        model.next()
         assertEquals(WizardStep.FirstGoal, model.state.value.step)
         assertEquals(error, model.state.value.submitError)
     }
@@ -213,9 +215,9 @@ class WizardViewModelTest {
     @Test
     fun `quitting halfway resumes where it stopped`() {
         val first = model()
-        first.onEvent(WizardEvent.Continue)
+        first.next()
         first.onEvent(WizardEvent.Toggle(FocusArea.Learning))
-        first.onEvent(WizardEvent.Continue)
+        first.next()
 
         val relaunched = model()
         assertEquals(WizardStep.CoachingStyle, relaunched.state.value.step)
@@ -226,11 +228,11 @@ class WizardViewModelTest {
     fun `continue while working does nothing`() {
         repository.submitGate = CompletableDeferred()
         val model = model().atGoal()
-        model.onEvent(WizardEvent.Continue)
+        model.next()
         assertTrue(model.state.value.working)
         assertFalse(model.state.value.canContinue)
         val saved = repository.saves.size
-        model.onEvent(WizardEvent.Continue)
+        model.next()
         model.onEvent(WizardEvent.Back)
         assertEquals(WizardStep.FirstGoal, model.state.value.step)
         assertEquals(saved, repository.saves.size)
@@ -244,7 +246,7 @@ class WizardViewModelTest {
         val error = AppError.Network(interrupted = false)
         repository.answer = Outcome.Err(error)
         val model = model().atGoal()
-        model.onEvent(WizardEvent.Continue)
+        model.next()
         assertEquals(WizardStep.FirstGoal, model.state.value.step)
         assertEquals(error, model.state.value.submitError)
         assertFalse(model.state.value.working)
@@ -252,7 +254,7 @@ class WizardViewModelTest {
         assertEquals(emptyList<String>(), gateway.journal)
 
         repository.answer = Outcome.Ok(Unit)
-        model.onEvent(WizardEvent.Continue)
+        model.next()
         assertNull(model.state.value.submitError)
         assertEquals(WizardStep.Health, model.state.value.step)
     }
@@ -263,7 +265,7 @@ class WizardViewModelTest {
             repository.answer = Outcome.Err(error)
             val model = model().atGoal()
             val saved = repository.saves.size
-            model.onEvent(WizardEvent.Continue)
+            model.next()
             assertNull(model.state.value.submitError, error.toString())
             assertFalse(model.state.value.working)
             assertEquals(WizardStep.FirstGoal, model.state.value.step)
@@ -274,7 +276,7 @@ class WizardViewModelTest {
 
     @Test
     fun `a wizard opened again after the answers were sent resumes at the primers`() {
-        model().atGoal().onEvent(WizardEvent.Continue)
+        model().atGoal().next()
         val again = model()
         assertEquals(WizardStep.Health, again.state.value.step)
         assertTrue(again.state.value.draft.submitted)
@@ -300,7 +302,7 @@ class WizardViewModelTest {
         repository.draftGate = CompletableDeferred()
         val model = model()
         assertFalse(model.state.value.loaded)
-        model.onEvent(WizardEvent.Continue)
+        model.next()
         model.onEvent(WizardEvent.Toggle(FocusArea.Work))
         model.onEvent(WizardEvent.Goal("Ship it"))
         repository.draftGate?.complete(Unit)
@@ -320,15 +322,48 @@ class WizardViewModelTest {
     fun `with no profile nothing is drawn or sent`() {
         gateway.profile = null
         val model = model()
-        model.onEvent(WizardEvent.Continue)
+        model.next()
         assertFalse(model.state.value.loaded)
         assertEquals(emptyList<WizardDraft>(), repository.saves)
     }
 
     @Test
+    fun `a continue meant for an earlier step is dropped`() {
+        val model = model()
+        model.next()
+        model.onEvent(WizardEvent.Toggle(FocusArea.Work))
+        model.onEvent(WizardEvent.Continue(WizardStep.Welcome))
+        assertEquals(WizardStep.FocusAreas, model.state.value.step)
+    }
+
+    @Test
+    fun `continue waits while the notification question is open`() {
+        val model = model().atGoal()
+        model.next()
+        model.next()
+        model.next()
+        assertTrue(model.state.value.asking)
+        assertFalse(model.state.value.canContinue)
+        model.onEvent(WizardEvent.NotificationsAnswered)
+        assertFalse(model.state.value.asking)
+    }
+
+    @Test
+    fun `an answer that arrives before the draft is read still finishes`() {
+        gateway.journal += "saved:u1"
+        repository.drafts["u1"] = WizardDraft(step = WizardStep.Notifications, submitted = true)
+        repository.draftGate = CompletableDeferred()
+        val model = model()
+        model.onEvent(WizardEvent.NotificationsAnswered)
+        repository.draftGate?.complete(Unit)
+        assertEquals(listOf("saved:u1", "done:u1"), gateway.journal)
+        assertTrue(model.state.value.loaded)
+    }
+
+    @Test
     fun `areas keep the order they were picked in`() {
         val model = model()
-        model.onEvent(WizardEvent.Continue)
+        model.next()
         model.onEvent(WizardEvent.Toggle(FocusArea.Work))
         model.onEvent(WizardEvent.Toggle(FocusArea.Fitness))
         model.onEvent(WizardEvent.Toggle(FocusArea.Health))
@@ -339,7 +374,7 @@ class WizardViewModelTest {
     @Test
     fun `every change is saved`() {
         val model = model()
-        model.onEvent(WizardEvent.Continue)
+        model.next()
         model.onEvent(WizardEvent.Toggle(FocusArea.Personal))
         assertEquals(
             WizardDraft(step = WizardStep.FocusAreas, focusAreas = listOf(FocusArea.Personal)),
@@ -354,10 +389,10 @@ class WizardViewModelTest {
         model.onEvent(WizardEvent.NotificationsAnswered)
         assertEquals(emptyList<String>(), gateway.journal)
 
-        model.atGoal().onEvent(WizardEvent.Continue)
-        model.onEvent(WizardEvent.Continue)
-        model.onEvent(WizardEvent.Continue)
-        model.onEvent(WizardEvent.Continue)
+        model.atGoal().next()
+        model.next()
+        model.next()
+        model.next()
         assertEquals(listOf<WizardEffect>(WizardEffect.AskNotifications), effects, "a second tap does not ask again")
         model.onEvent(WizardEvent.NotificationsAnswered)
         model.onEvent(WizardEvent.NotificationsAnswered)
@@ -368,9 +403,9 @@ class WizardViewModelTest {
     fun `a finish the session dropped can be tried again`() {
         gateway.dropsDone = true
         val model = model().atGoal()
-        model.onEvent(WizardEvent.Continue)
-        model.onEvent(WizardEvent.Continue)
-        model.onEvent(WizardEvent.Continue)
+        model.next()
+        model.next()
+        model.next()
         model.onEvent(WizardEvent.NotificationsAnswered)
         assertFalse(model.state.value.working)
         assertTrue(model.state.value.canContinue)
@@ -382,7 +417,7 @@ class WizardViewModelTest {
         val model = model(io)
         io.scheduler.runCurrent()
         repository.saveGate = CompletableDeferred()
-        model.onEvent(WizardEvent.Continue)
+        model.next()
         io.scheduler.runCurrent()
         model.onEvent(WizardEvent.Toggle(FocusArea.Work))
         model.onEvent(WizardEvent.Toggle(FocusArea.Learning))
@@ -403,7 +438,7 @@ class WizardViewModelTest {
         model.atGoal()
         repository.saveGate = CompletableDeferred()
         io.scheduler.runCurrent()
-        model.onEvent(WizardEvent.Continue)
+        model.next()
         repository.saveGate?.complete(Unit)
         io.scheduler.runCurrent()
         assertEquals(WizardStep.Health, repository.drafts["u1"]?.step)

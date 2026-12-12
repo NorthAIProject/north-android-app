@@ -32,14 +32,17 @@ private val notificationPrimers =
         ),
     )
 
-/** iOS `NotificationsStep`: one Continue that leads to the system's question, never past it. */
+/**
+ * iOS `NotificationsStep`: one Continue that leads to the system's question, never past it; [working] while it is open.
+ */
 @Composable
-internal fun NotificationsStep(onContinue: () -> Unit, modifier: Modifier = Modifier) {
+internal fun NotificationsStep(working: Boolean, onContinue: () -> Unit, modifier: Modifier = Modifier) {
     WizardChrome(
         headline = stringResource(R.string.a_nudge_before_it_matters),
         subhead = stringResource(R.string.only_the_reminders_you_set_up_nothing),
         primary = stringResource(R.string.continue_text),
         onPrimary = onContinue,
+        working = working,
         modifier = modifier,
     ) {
         PrimerList(notificationPrimers)

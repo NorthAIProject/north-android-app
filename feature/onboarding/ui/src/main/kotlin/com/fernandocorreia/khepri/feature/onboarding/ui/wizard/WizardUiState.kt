@@ -11,6 +11,8 @@ data class WizardUiState(
     /** The welcome's name; null when the account has none. */
     val displayName: String? = null,
     val working: Boolean = false,
+    /** The system's notification question is open: Continue waits for its answer, as iOS's does. */
+    val asking: Boolean = false,
     /** The server's message per refused field, by its key (`focus_areas`, `coaching_style`, `goal_title`). */
     val fieldErrors: Map<String, String> = emptyMap(),
     /** A failed submit with no field to point at. */
@@ -20,7 +22,7 @@ data class WizardUiState(
         get() = draft.step
 
     val canContinue: Boolean
-        get() = loaded && !working && draft.canContinue
+        get() = loaded && !working && !asking && draft.canContinue
 
     val canGoBack: Boolean
         get() = loaded && !working && draft.previous != null

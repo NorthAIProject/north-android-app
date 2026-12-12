@@ -39,9 +39,11 @@ private const val GOAL_MAX_LINES = 3
 internal fun GoalStep(
     goal: String,
     areas: List<FocusArea>,
-    error: String?,
+    fieldError: String?,
+    submitError: String?,
     canContinue: Boolean,
     working: Boolean,
+    autoFocus: Boolean,
     onGoal: (String) -> Unit,
     onContinue: () -> Unit,
     modifier: Modifier = Modifier,
@@ -65,16 +67,18 @@ internal fun GoalStep(
         OutlinedTextField(
             value = goal,
             onValueChange = onGoal,
-            placeholder = { Text(stringResource(R.string.a_goal_you_are_working_toward)) },
+            // A label rather than iOS's placeholder: it stays as the field's name once text is typed.
+            label = { Text(stringResource(R.string.a_goal_you_are_working_toward)) },
             maxLines = GOAL_MAX_LINES,
-            isError = error != null,
+            // Red for a refused goal only; a failed send is not the field's fault.
+            isError = fieldError != null,
             keyboardOptions =
                 KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
-            keyboardActions = KeyboardActions(onDone = { if (canContinue) submit() }),
+            keyboardActions = KeyboardActions(onDone = { if (canContinue) submit() else focus.clearFocus() }),
             shape = RoundedCornerShape(KhepriTheme.radii.control),
             modifier = Modifier.fillMaxWidth().focusRequester(field).testTag("goal-text"),
         )
-        FieldError(error)
+        FieldError(fieldError ?: submitError)
         Column(
             Modifier.padding(top = KhepriTheme.spacing.md),
             verticalArrangement = Arrangement.spacedBy(0.dp),
@@ -94,5 +98,5 @@ internal fun GoalStep(
         }
     }
     // As iOS: the keyboard opens for an empty goal only, so a resumed one shows its ideas first.
-    LaunchedEffect(Unit) { if (goal.isEmpty()) field.requestFocus() }
+    LaunchedEffect(Unit) { if (goal.isEmpty() && autoFocus) field.requestFocus() }
 }
