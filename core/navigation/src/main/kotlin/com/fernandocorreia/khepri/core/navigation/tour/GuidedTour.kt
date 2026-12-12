@@ -65,6 +65,11 @@ public class GuidedTour(private val store: TourFlagStore, private val scope: Cor
         }
     }
 
+    /** Takes the tour off screen without finishing it: at sign-out, so the next account does not open on "2 of 3". */
+    public suspend fun dismiss() {
+        lock.withLock { step.value = null }
+    }
+
     private suspend fun isFinished(): Boolean = finished ?: stored.await().also { finished = it }
 
     private suspend fun finish() {

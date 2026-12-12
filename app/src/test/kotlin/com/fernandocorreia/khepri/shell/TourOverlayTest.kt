@@ -136,9 +136,9 @@ class TourOverlayTest {
 
     @After fun tearDown() = scope.cancel()
 
-    private fun show() {
+    private fun show(reduceMotion: Boolean = true) {
         compose.setContent {
-            CompositionLocalProvider(LocalReduceMotion provides true) {
+            CompositionLocalProvider(LocalReduceMotion provides reduceMotion) {
                 KhepriTheme {
                     GuidedTourHost(
                         tour = tour,
@@ -238,6 +238,33 @@ class TourOverlayTest {
         assertTrue(flags.flag)
         assertEquals(0, tabBacks)
         assertEquals(AppTab.Coach, selected)
+    }
+
+    @Test
+    fun `Back while the tour fades away reaches the screen, and the tour is not finished`() {
+        show(reduceMotion = false)
+        next()
+        compose.mainClock.autoAdvance = false
+        compose.runOnIdle { atRoot = false }
+        compose.waitForIdle()
+        compose.mainClock.advanceTimeBy(80)
+        compose.onNodeWithTag("tour-overlay").assertExists()
+        compose.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+        compose.mainClock.autoAdvance = true
+        compose.waitForIdle()
+        assertEquals(1, tabBacks)
+        assertFalse(flags.flag)
+    }
+
+    @Test
+    fun `it starts over Today only, so nobody already in another tab is pulled back`() {
+        selected = AppTab.Coach
+        show()
+        compose.onNodeWithTag("tour-overlay").assertDoesNotExist()
+        assertEquals(AppTab.Coach, selected)
+        selected = AppTab.Today
+        compose.waitForIdle()
+        compose.onNodeWithTag("tour-callout").assertIsDisplayed()
     }
 
     @Test

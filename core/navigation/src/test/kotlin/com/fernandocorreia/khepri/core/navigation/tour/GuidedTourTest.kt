@@ -76,6 +76,23 @@ class GuidedTourTest {
     }
 
     @Test
+    fun `sign-out takes the step away without finishing, so the next account starts at step 1`() = runTest {
+        val tour = tour()
+        tour.startIfNeeded()
+        runCurrent()
+        tour.advance(TourStep.Today)
+        runCurrent()
+        assertEquals(TourStep.Coach, tour.current.value)
+
+        tour.dismiss()
+        assertNull(tour.current.value)
+        assertFalse(flags.flag)
+        tour.startIfNeeded()
+        runCurrent()
+        assertEquals(TourStep.Today, tour.current.value)
+    }
+
+    @Test
     fun `start waits for the stored flag`() = runTest {
         flags.readGate = CompletableDeferred()
         val tour = tour()

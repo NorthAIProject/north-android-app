@@ -89,10 +89,9 @@ constructor(
 
     fun onEvent(event: WizardEvent) {
         if (profile == null) return
-        if (!mutable.value.loaded) {
-            if (event == WizardEvent.NotificationsAnswered) earlyAnswer = true
-            return
-        }
+        // Set before `loaded` is read, as the opening reads them the other way round: one of the two sees the answer.
+        if (event == WizardEvent.NotificationsAnswered) earlyAnswer = true
+        if (!mutable.value.loaded) return
         when (event) {
             is WizardEvent.Continue -> if (event.step == mutable.value.step) proceed(profile.userId)
             WizardEvent.Back ->
@@ -158,9 +157,13 @@ constructor(
     }
 
     private fun finishWizard(userId: String) {
-        mutable.update { it.copy(asking = false) }
-        if (mutable.value.working || mutable.value.step != WizardStep.Notifications) return
-        mutable.update { it.copy(working = true) }
+        // Claimed in one update: the opening (on IO) and the answer (on Main) may both get here.
+        var claimed = false
+        mutable.update {
+            claimed = !it.working && it.step == WizardStep.Notifications
+            it.copy(asking = false, working = it.working || claimed)
+        }
+        if (!claimed) return
         viewModelScope.launch {
             // The last write lands before the draft is cleared, never after it.
             writer?.cancelAndJoin()

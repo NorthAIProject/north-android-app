@@ -13,7 +13,12 @@ import com.fernandocorreia.khepri.feature.auth.domain.usecase.ObserveAiConsent
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 /** The phase the root shows, and the actions the phase screens offer. */
@@ -28,20 +33,10 @@ constructor(
     /** The guided tour over the tabs; built here, at launch, so its flag is read before the tabs draw. */
     val tour: GuidedTour,
 ) : ViewModel() {
-    val phase: StateFlow<AppPhase> = session.phase
-
-    private val consentGate = ConsentGate(phase, observeConsent, loadConsent, viewModelScope)
-
-    /** Whether the AI consent question covers the app. */
-    val asksConsent: StateFlow<Boolean> = consentGate.asks
-
-    /** Whether [asksConsent] is known yet: the guided tour waits for it, so the question never lands on top of it. */
-    val consentSettled: StateFlow<Boolean> = consentGate.settled
-
     /**
      * The signed-out screens' ViewModels. It outlives rotation and is cleared when those screens leave
-     * (`ScopedViewModels`), so nothing typed on the login screen is there after the next sign-out (on iOS the screen's
-     * model goes with it).
+     * (`ScopedViewModels`) and again as the phase begins (`clearsOnEntry`), so nothing typed on the login screen is
+     * there after the next sign-out (on iOS the screen's model goes with it).
      */
     val signedOutStore: ViewModelStore = ViewModelStore()
 
@@ -56,6 +51,25 @@ constructor(
      * Not saved across process death: the draft on disk is what resumes it.
      */
     val onboardingStore: ViewModelStore = ViewModelStore()
+
+    val phase: StateFlow<AppPhase> =
+        session.phase
+            .clearsOnEntry {
+                if (it == AppPhase.SignedOut) signedOutStore
+                else if (it == AppPhase.Onboarding) onboardingStore else null
+            }
+            .stateIn(viewModelScope, SharingStarted.Eagerly, session.phase.value)
+
+    private val consentGate = ConsentGate(phase, observeConsent, loadConsent, viewModelScope)
+
+    /** Whether the AI consent question covers the app. */
+    val asksConsent: StateFlow<Boolean> =
+        consentGate.asks
+            .clearsOnEntry { if (it) consentStore else null }
+            .stateIn(viewModelScope, SharingStarted.Eagerly, consentGate.asks.value)
+
+    /** Whether [asksConsent] is known yet: the guided tour waits for it, so the question never lands on top of it. */
+    val consentSettled: StateFlow<Boolean> = consentGate.settled
 
     /** The activity came to the foreground. */
     fun onForeground() = consentGate.foreground()
@@ -75,3 +89,12 @@ constructor(
         onboardingStore.clear()
     }
 }
+
+/**
+ * Empties the ViewModel store of each state as it begins. `ScopedViewModels` clears a store when its screen leaves but
+ * keeps it through a rotation; a rotation just as the screen leaves (in the phase fade, or in the background while a
+ * sign-out finishes) would otherwise hand the old ViewModel, and the last account's answers, to the next screen of the
+ * kind.
+ */
+internal fun <T> Flow<T>.clearsOnEntry(storeFor: (T) -> ViewModelStore?): Flow<T> =
+    distinctUntilChanged().onEach { storeFor(it)?.clear() }

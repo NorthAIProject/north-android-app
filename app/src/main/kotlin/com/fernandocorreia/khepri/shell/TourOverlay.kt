@@ -109,7 +109,9 @@ internal fun GuidedTourHost(
     val allowed = !covered && atRoot
     val current by rememberUpdatedState(selected)
     val select by rememberUpdatedState(onSelect)
-    LaunchedEffect(allowed) { if (allowed) tour.startIfNeeded() }
+    // It starts over Today only: someone already in another tab is not pulled back when the consent read lands late.
+    val startable = allowed && selected == AppTab.Today
+    LaunchedEffect(startable) { if (startable) tour.startIfNeeded() }
     val shown = step?.takeIf { allowed }
     // Whenever the step on screen and the tab part ways (a step changes, a link selects another tab, the tour comes
     // back over another tab's root), the step's tab wins.
@@ -131,8 +133,10 @@ internal fun GuidedTourHost(
             ) { visible ->
                 if (visible != null) {
                     // Composed after the tabs, and again on each tab change, so its Back registers after theirs and
-                    // wins: TabHost's Back on Coach or Training would select Today under the callout.
-                    key(selected) { BackHandler { tour.skip() } }
+                    // wins: TabHost's Back on Coach or Training would select Today under the callout. Off while it
+                    // fades
+                    // away, so a Back then reaches the screen that ended it.
+                    key(selected) { BackHandler(enabled = shown != null) { tour.skip() } }
                     TourOverlay(visible, anchors, onNext = { tour.advance(visible) }, onSkip = tour::skip)
                 }
             }
@@ -148,7 +152,7 @@ private fun TourOverlay(step: TourStep, anchors: TourAnchors, onNext: () -> Unit
     // A scrolled-away anchor reports empty bounds: no hole then, rather than a notch in the corner.
     val hole = anchors[step]?.takeIf { !it.isEmpty }?.translate(-origin)
     // The callout keeps clear of the light: below the middle, it moves to the top.
-    val onTop = hole != null && hole.center.y > height / 2f
+    val onTop = hole != null && height > 0 && hole.center.y > height / 2f
     Box(
         Modifier.fillMaxSize()
             .onGloballyPositioned {
