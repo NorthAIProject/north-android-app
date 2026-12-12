@@ -3,14 +3,18 @@ package com.fernandocorreia.khepri.feature.onboarding.domain.model
 /** The wizard's answers so far, saved after every change so a quit resumes where it stopped (iOS `WizardDraft`). */
 data class WizardDraft(
     val step: WizardStep = WizardStep.Welcome,
-    val focusAreas: Set<FocusArea> = emptySet(),
+    /** In the order they were picked: the server files the first goal under the first area. */
+    val focusAreas: List<FocusArea> = emptyList(),
     val coachingStyle: CoachingStyle? = null,
     val customStyle: String = "",
     val goal: String = "",
     /** The server has the answers; the steps before Health can no longer change them. */
     val submitted: Boolean = false,
 ) {
-    /** Whether the current step has its answer; the server's own limits, so a refusal is rare. */
+    /**
+     * Whether the current step has its answer, by the server's minimums. Its maximums (a goal over 200 bytes, a style
+     * over 1000) come back as field errors, as on iOS.
+     */
     val canContinue: Boolean
         get() =
             when (step) {

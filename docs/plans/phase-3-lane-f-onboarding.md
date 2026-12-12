@@ -43,8 +43,9 @@ data class AccountCheck(val onboarded: Boolean, val profile: AccountProfile)   /
 enum class WizardStep { Welcome, FocusAreas, CoachingStyle, FirstGoal, Health, Notifications }
 enum class FocusArea(val wire: String) { Fitness("fitness"), Health("health"), Work("work"), Learning("learning"), Personal("personal") }
 enum class CoachingStyle(val wire: String) { Direct("direct"), Supportive("supportive"), Socratic("socratic"), Custom("custom") }
-data class WizardDraft(val step: WizardStep = WizardStep.Welcome, val focusAreas: Set<FocusArea> = emptySet(),
+data class WizardDraft(val step: WizardStep = WizardStep.Welcome, val focusAreas: List<FocusArea> = emptyList(),
     val coachingStyle: CoachingStyle? = null, val customStyle: String = "", val goal: String = "", val submitted: Boolean = false)
+// focusAreas is a List<FocusArea> in the order picked (Fable, Task 2): the server files the first goal under areas[0], as iOS sends them
 interface OnboardingRepository {
     suspend fun draft(userId: String): WizardDraft?
     suspend fun saveDraft(userId: String, draft: WizardDraft)
@@ -118,12 +119,14 @@ Done 2026-12-12 (c7ec949, CI green). Deviation: a new `OnboardingGateway` instea
 - Consumes: Task 1's `OnboardingGateway`; `AccountWrites`; generated `OnboardingApi.completeOnboarding(OnboardingRequestDto)`.
 - Produces: `OnboardingRepository` (fixed above); `SubmitOnboarding(userId, draft): Outcome<Unit>` runs `repository.submit` through `AccountWrites` and on `Ok`, inside it, emits `DataScope.Goals` and `DataScope.Profile` (the server made the first goal and set the coaching style; an Onboarding that interrupted an open app has a cached Today behind it) and calls `gateway.answersSaved(userId)`; `FinishOnboarding(userId)` clears the draft then calls `gateway.onboardingDone(userId)`.
 
-- [ ] **Step 1:** `WizardDraftTest`: Welcome always continues; FocusAreas needs one area; CoachingStyle needs a style, and `Custom` needs `customStyle.trim()` of 8+ characters ("short" no, "blunt, but ask first" yes); FirstGoal needs `goal.trim()` not empty; `previous` of Health is null once `submitted` (iOS `goBack` rule); `stepFor("focus_areas") == FocusAreas`, `"coaching_style"` → CoachingStyle, `"goal_title"` → FirstGoal, unknown → null.
-- [ ] **Step 2:** `OnboardingRepositoryImplTest`: the request body is exactly `{"focusAreas":["fitness"],"coachingStyle":"direct","nearTermGoal":"Run a half marathon"}` for a preset (no `coachingStyleCustom`, no `firstWeekTemplate`); for `Custom` it adds `"coachingStyleCustom":"blunt, but ask first"` with `coachingStyle:"custom"`; goal and custom text are trimmed; focus areas go in `FocusArea.entries` order; a 422 with `fields.focus_areas` comes back as `AppError.FieldValidation` with that key.
-- [ ] **Step 3:** `WizardDraftStoreTest` (temp-file DataStore, as `SessionStoreTest`): save then read per user; two users do not see each other's draft; `clearAll` empties both; an unreadable value reads as null.
-- [ ] **Step 4:** `SubmitOnboardingTest`: `Ok` calls `answersSaved()` once and emits `Goals` and `Profile`; `Err` does neither; `FinishOnboardingTest`: clears the draft before `onboardingDone()`.
-- [ ] **Step 5:** Implement; run the module tests; expect PASS. `./gradlew check` (module graph, `buildHealth`).
-- [ ] **Step 6:** Commit, push, check CI, Fable review, fix.
+- [x] **Step 1:** `WizardDraftTest`: Welcome always continues; FocusAreas needs one area; CoachingStyle needs a style, and `Custom` needs `customStyle.trim()` of 8+ characters ("short" no, "blunt, but ask first" yes); FirstGoal needs `goal.trim()` not empty; `previous` of Health is null once `submitted` (iOS `goBack` rule); `stepFor("focus_areas") == FocusAreas`, `"coaching_style"` → CoachingStyle, `"goal_title"` → FirstGoal, unknown → null.
+- [x] **Step 2:** `OnboardingRepositoryImplTest`: the request body is exactly `{"focusAreas":["fitness"],"coachingStyle":"direct","nearTermGoal":"Run a half marathon"}` for a preset (no `coachingStyleCustom`, no `firstWeekTemplate`); for `Custom` it adds `"coachingStyleCustom":"blunt, but ask first"` with `coachingStyle:"custom"`; goal and custom text are trimmed; focus areas go in `FocusArea.entries` order; a 422 with `fields.focus_areas` comes back as `AppError.FieldValidation` with that key.
+- [x] **Step 3:** `WizardDraftStoreTest` (temp-file DataStore, as `SessionStoreTest`): save then read per user; two users do not see each other's draft; `clearAll` empties both; an unreadable value reads as null.
+- [x] **Step 4:** `SubmitOnboardingTest`: `Ok` calls `answersSaved()` once and emits `Goals` and `Profile`; `Err` does neither; `FinishOnboardingTest`: clears the draft before `onboardingDone()`.
+- [x] **Step 5:** Implement; run the module tests; expect PASS. `./gradlew check` (module graph, `buildHealth`).
+- [x] **Step 6:** Commit, push, check CI, Fable review, fix.
+
+Done 2026-12-12 (a8df8a1). Fable review fixed: focus areas are a list in the order picked and sent that way (the plan's `Set` and `FocusArea.entries` order were wrong); the draft store is best effort (a full disk never throws into the wizard) and writes only while its account is the one in onboarding (`Provider<OnboardingGateway>`), so a late save cannot undo sign-out or finish; custom words go only with Custom; `canContinue` checks the server's minimums, its byte maximums come back as field errors as on iOS; `HiltGraphTest` expects `WizardDraftStore` among the cleaners. Accepted: a draft left by a kill after the answers were saved stays on disk until sign-out (the next wizard for that account starts over).
 
 ### Task 3: Wizard ViewModel
 

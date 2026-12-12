@@ -134,4 +134,5 @@ constructor(
     }
 }
 
-private fun Set<FocusArea>.toggled(area: FocusArea): Set<FocusArea> = if (area in this) this - area else this + area
+/** Picked areas keep their order: a new one goes last. */
+private fun List<FocusArea>.toggled(area: FocusArea): List<FocusArea> = if (area in this) this - area else this + area

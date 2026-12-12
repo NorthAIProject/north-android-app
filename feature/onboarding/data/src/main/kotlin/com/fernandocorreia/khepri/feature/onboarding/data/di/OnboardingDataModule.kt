@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.preferencesDataStoreFile
 import com.fernandocorreia.khepri.core.api.endpoint.OnboardingApi
 import com.fernandocorreia.khepri.core.common.ApplicationScope
+import com.fernandocorreia.khepri.core.common.OnboardingGateway
 import com.fernandocorreia.khepri.core.common.SignOutCleaner
 import com.fernandocorreia.khepri.core.network.di.ApiServices
 import com.fernandocorreia.khepri.feature.onboarding.data.local.WizardDraftStore
@@ -19,6 +20,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import dagger.multibindings.IntoSet
+import javax.inject.Provider
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -39,6 +41,7 @@ internal abstract class OnboardingDataModule {
         internal fun drafts(
             @ApplicationContext context: Context,
             @ApplicationScope scope: CoroutineScope,
+            gateway: Provider<OnboardingGateway>,
         ): WizardDraftStore =
             WizardDraftStore(
                 PreferenceDataStoreFactory.create(
@@ -46,7 +49,8 @@ internal abstract class OnboardingDataModule {
                     scope = scope + Dispatchers.IO,
                 ) {
                     context.preferencesDataStoreFile("onboarding_drafts")
-                }
+                },
+                gateway,
             )
     }
 }

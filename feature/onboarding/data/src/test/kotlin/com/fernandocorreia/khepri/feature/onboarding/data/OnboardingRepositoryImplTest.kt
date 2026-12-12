@@ -41,7 +41,8 @@ class OnboardingRepositoryImplTest {
         OnboardingRepositoryImpl(
             api,
             WizardDraftStore(
-                PreferenceDataStoreFactory.create(scope = backgroundScope) { File(dir, "d.preferences_pb") }
+                PreferenceDataStoreFactory.create(scope = backgroundScope) { File(dir, "d.preferences_pb") },
+                { OnboardingGatewayFake() },
             ),
         )
 
@@ -53,14 +54,19 @@ class OnboardingRepositoryImplTest {
     private fun golden(name: String): String =
         requireNotNull(javaClass.getResource("/$name.golden.json")) { name }.readText()
 
-    private fun sentBody(): String = requireNotNull(server.takeRequest(1, TimeUnit.SECONDS)).body?.utf8().orEmpty()
+    private fun sentBody(): String {
+        val request = requireNotNull(server.takeRequest(1, TimeUnit.SECONDS))
+        assertEquals("POST", request.method)
+        assertEquals("/api/v1/onboarding", request.url.encodedPath)
+        return request.body?.utf8().orEmpty()
+    }
 
     @Test
     fun `a preset style sends only the preset`() = runTest {
         answer(golden("onboarding"))
         val draft =
             WizardDraft(
-                focusAreas = setOf(FocusArea.Fitness),
+                focusAreas = listOf(FocusArea.Fitness),
                 coachingStyle = CoachingStyle.Direct,
                 goal = " Run a half marathon ",
             )
@@ -72,21 +78,28 @@ class OnboardingRepositoryImplTest {
     }
 
     @Test
-    fun `a custom style sends its words, trimmed`() = runTest {
+    fun `areas go in the order they were picked, and a custom style sends its words, trimmed`() = runTest {
         answer(golden("onboarding"))
         val draft =
             WizardDraft(
-                focusAreas = setOf(FocusArea.Personal, FocusArea.Health),
+                focusAreas = listOf(FocusArea.Personal, FocusArea.Health),
                 coachingStyle = CoachingStyle.Custom,
                 customStyle = "  blunt, but ask first ",
                 goal = "Sleep more",
             )
         repository().submit(draft)
         assertEquals(
-            """{"focusAreas":["health","personal"],"coachingStyle":"custom",""" +
+            """{"focusAreas":["personal","health"],"coachingStyle":"custom",""" +
                 """"coachingStyleCustom":"blunt, but ask first","nearTermGoal":"Sleep more"}""",
             sentBody(),
         )
+    }
+
+    @Test
+    fun `custom words are not sent unless Custom was chosen`() = runTest {
+        answer(golden("onboarding"))
+        repository().submit(WizardDraft(focusAreas = listOf(FocusArea.Work), customStyle = "left over", goal = "Ship"))
+        assertEquals("""{"focusAreas":["work"],"coachingStyle":"custom","nearTermGoal":"Ship"}""", sentBody())
     }
 
     @Test

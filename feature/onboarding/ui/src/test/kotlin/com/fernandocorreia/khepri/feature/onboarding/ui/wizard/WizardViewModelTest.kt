@@ -130,7 +130,7 @@ class WizardViewModelTest {
         model.onEvent(WizardEvent.Continue)
         assertEquals(WizardStep.Health, model.state.value.step)
         assertEquals(1, repository.submits.size)
-        assertEquals(setOf(FocusArea.Fitness), repository.submits.single().focusAreas)
+        assertEquals(listOf(FocusArea.Fitness), repository.submits.single().focusAreas)
         assertEquals("Run a half marathon", repository.submits.single().goal)
         assertFalse(model.state.value.canGoBack, "the answers are with the server")
         assertEquals(listOf("saved:u1"), gateway.journal)
@@ -171,7 +171,7 @@ class WizardViewModelTest {
 
         val relaunched = model()
         assertEquals(WizardStep.CoachingStyle, relaunched.state.value.step)
-        assertEquals(setOf(FocusArea.Learning), relaunched.state.value.draft.focusAreas)
+        assertEquals(listOf(FocusArea.Learning), relaunched.state.value.draft.focusAreas)
     }
 
     @Test
@@ -217,7 +217,7 @@ class WizardViewModelTest {
     @Test
     fun `a submitted draft the server sent back starts over`() {
         repository.drafts["u1"] =
-            WizardDraft(step = WizardStep.Health, focusAreas = setOf(FocusArea.Work), submitted = true)
+            WizardDraft(step = WizardStep.Health, focusAreas = listOf(FocusArea.Work), submitted = true)
         val model = model()
         assertEquals(WizardDraft(), model.state.value.draft)
         assertEquals(WizardDraft(), repository.drafts["u1"])
@@ -252,12 +252,23 @@ class WizardViewModelTest {
     }
 
     @Test
+    fun `areas keep the order they were picked in`() {
+        val model = model()
+        model.onEvent(WizardEvent.Continue)
+        model.onEvent(WizardEvent.Toggle(FocusArea.Work))
+        model.onEvent(WizardEvent.Toggle(FocusArea.Fitness))
+        model.onEvent(WizardEvent.Toggle(FocusArea.Health))
+        model.onEvent(WizardEvent.Toggle(FocusArea.Fitness))
+        assertEquals(listOf(FocusArea.Work, FocusArea.Health), model.state.value.draft.focusAreas)
+    }
+
+    @Test
     fun `every change is saved`() {
         val model = model()
         model.onEvent(WizardEvent.Continue)
         model.onEvent(WizardEvent.Toggle(FocusArea.Personal))
         assertEquals(
-            WizardDraft(step = WizardStep.FocusAreas, focusAreas = setOf(FocusArea.Personal)),
+            WizardDraft(step = WizardStep.FocusAreas, focusAreas = listOf(FocusArea.Personal)),
             repository.saves.last(),
         )
         assertEquals(2, repository.saves.size)

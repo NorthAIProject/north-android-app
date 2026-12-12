@@ -15,7 +15,7 @@ class WizardDraftTest {
     fun `each step waits for its answer`() {
         assertTrue(WizardDraft(step = WizardStep.Welcome).canContinue)
         assertFalse(WizardDraft(step = WizardStep.FocusAreas).canContinue)
-        assertTrue(WizardDraft(step = WizardStep.FocusAreas, focusAreas = setOf(FocusArea.Fitness)).canContinue)
+        assertTrue(WizardDraft(step = WizardStep.FocusAreas, focusAreas = listOf(FocusArea.Fitness)).canContinue)
         assertFalse(WizardDraft(step = WizardStep.CoachingStyle).canContinue)
         assertTrue(WizardDraft(step = WizardStep.CoachingStyle, coachingStyle = CoachingStyle.Direct).canContinue)
         assertFalse(WizardDraft(step = WizardStep.FirstGoal, goal = "   ").canContinue)
@@ -28,7 +28,9 @@ class WizardDraftTest {
     fun `a custom style needs eight characters, as the server does`() {
         val custom = WizardDraft(step = WizardStep.CoachingStyle, coachingStyle = CoachingStyle.Custom)
         assertFalse(custom.copy(customStyle = "short").canContinue)
-        assertFalse(custom.copy(customStyle = "  seven  ").canContinue)
+        assertFalse(custom.copy(customStyle = "  seven!  ").canContinue)
+        assertFalse(custom.copy(customStyle = " 1234567 ").canContinue)
+        assertTrue(custom.copy(customStyle = " 12345678 ").canContinue)
         assertTrue(custom.copy(customStyle = "blunt, but ask first").canContinue)
     }
 
