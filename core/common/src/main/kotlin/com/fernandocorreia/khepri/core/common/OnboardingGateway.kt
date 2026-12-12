@@ -2,17 +2,21 @@ package com.fernandocorreia.khepri.core.common
 
 import com.fernandocorreia.khepri.core.model.AccountProfile
 
-/** How the onboarding wizard moves the session on without seeing `:core:session`. */
+/**
+ * How the onboarding wizard moves the session on without seeing `:core:session`. The two calls do nothing outside
+ * `Onboarding` or for a [userId] that is not the session's (a call left over from a previous account).
+ */
 public interface OnboardingGateway {
-    /** The account the server sent to onboarding, from the `/me` that did it; null in any other phase. */
+    /** The account the server sent to onboarding, from that `/me`; null in any other phase and once sign-out begins. */
     public fun onboardingProfile(): AccountProfile?
 
     /**
-     * The server has the answers: the session remembers the account as onboarded, so a relaunch (offline included)
-     * opens the tabs, as iOS does once `/me` says so. The phase stays `Onboarding` for the wizard's last steps.
+     * The server has the answers: the session remembers the account as onboarded, so a relaunch opens the tabs without
+     * the primers, as iOS does when `/me` says onboarded; offline too, which iOS does not. The phase stays `Onboarding`
+     * for the wizard's last steps.
      */
-    public suspend fun answersSaved()
+    public suspend fun answersSaved(userId: String)
 
-    /** The wizard's last step: the tabs open on the same account. Does nothing outside `Onboarding`. */
-    public suspend fun onboardingDone()
+    /** The wizard's last step: the account is remembered as onboarded and the tabs open on it. */
+    public suspend fun onboardingDone(userId: String)
 }

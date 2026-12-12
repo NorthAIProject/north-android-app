@@ -17,16 +17,24 @@ public interface SessionRemote {
     public suspend fun logout(): Outcome<Unit>
 }
 
+/** The answer to `/me`: whether the account finished onboarding, and who it is. */
+public data class AccountCheck(val onboarded: Boolean, val profile: AccountProfile)
+
 internal class SessionRemoteImpl @Inject constructor(services: ApiServices) : SessionRemote {
     private val me = services.create<MeApi>()
     private val auth = services.create<AuthApi>()
 
     override suspend fun account(): Outcome<AccountCheck> =
-        apiCall(map = { AccountCheck(!it.user.needsOnboarding, AccountProfile(it.user.id, it.user.displayName)) }) {
+        apiCall(
+            map = {
+                AccountCheck(
+                    onboarded = !it.user.needsOnboarding,
+                    profile = AccountProfile(it.user.id, it.user.displayName),
+                )
+            }
+        ) {
             me.getMe()
         }
 
     override suspend fun logout(): Outcome<Unit> = apiCallUnit { auth.logOut() }
 }
-
-public data class AccountCheck(val onboarded: Boolean, val profile: AccountProfile)

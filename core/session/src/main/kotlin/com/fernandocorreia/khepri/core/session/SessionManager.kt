@@ -32,8 +32,8 @@ import kotlinx.coroutines.withTimeoutOrNull
  * cleaner tears down) never leaves a transition half done. A session past its `expiresAt` is kept: a 401 is the only
  * expiry signal.
  */
-// The session itself, not data of an account: it runs the cleaners and sets the phase and account at sign-out. Every
-// phase change goes through its one lock, so the transitions stay in one class.
+// AccountStateNeedsCleaner: the session itself, not data of an account; it runs the cleaners, sets the phase and clears
+// the account and its profile at sign-out. TooManyFunctions: every phase change takes its one private lock.
 @Suppress("AccountStateNeedsCleaner", "TooManyFunctions")
 @Singleton
 public class SessionManager
@@ -53,7 +53,7 @@ constructor(
     /** The stored session, once it is read or saved; null after sign-out. */
     private var session: Session? = null
 
-    /** The account `/me` last described; read by the wizard, so visible across threads. */
+    /** The account `/me` sent to onboarding; set only with that phase, cleared by any other. Read off the lock. */
     @Volatile private var profile: AccountProfile? = null
 
     public val phase: StateFlow<AppPhase> = current.asStateFlow()
@@ -93,15 +93,21 @@ constructor(
 
     public suspend fun signOut(reason: SignOutReason): Unit = transition { endSession(reason) }
 
-    override fun onboardingProfile(): AccountProfile? = profile.takeIf { current.value == AppPhase.Onboarding }
+    override fun onboardingProfile(): AccountProfile? = profile
 
-    override suspend fun answersSaved(): Unit = transition {
-        if (current.value == AppPhase.Onboarding) remember(onboarded = true)
+    override suspend fun answersSaved(userId: String): Unit = transition {
+        if (onboarding(userId)) remember(onboarded = true)
     }
 
-    override suspend fun onboardingDone(): Unit = transition {
-        if (current.value == AppPhase.Onboarding) moveTo(AppPhase.SignedIn)
+    override suspend fun onboardingDone(userId: String): Unit = transition {
+        if (onboarding(userId)) {
+            remember(onboarded = true)
+            moveTo(AppPhase.SignedIn)
+        }
     }
+
+    /** A wizard call is for this session's account only: one left over from a previous account is dropped. */
+    private fun onboarding(userId: String): Boolean = current.value == AppPhase.Onboarding && session?.userId == userId
 
     /** From `Locked`, reads the store again; from `Failed`, reloads the account. Otherwise does nothing. */
     public suspend fun retry(): Unit = transition {
@@ -145,9 +151,13 @@ constructor(
     private suspend fun settle(answer: Outcome<AccountCheck>) {
         when (answer) {
             is Outcome.Ok -> {
-                profile = answer.value.profile
                 remember(onboarded = answer.value.onboarded)
-                moveTo(if (answer.value.onboarded) AppPhase.SignedIn else AppPhase.Onboarding)
+                if (answer.value.onboarded) {
+                    moveTo(AppPhase.SignedIn)
+                } else {
+                    profile = answer.value.profile // before the phase, so the wizard finds it when it opens
+                    moveTo(AppPhase.Onboarding)
+                }
             }
             is Outcome.Err ->
                 when (val error = answer.error) {
@@ -180,7 +190,7 @@ constructor(
         }
         bestEffort { store.clear() }
         session = null
-        profile = null
+        profile = null // before the cleaners, with the account
         // Before the cleaners: a write that checks the account after this finds none, and one that checked before is
         // wiped by them. Not earlier, or navigation resets under the signed-in screen during the server steps.
         accountFlow.value = null
@@ -189,6 +199,7 @@ constructor(
     }
 
     private fun moveTo(phase: AppPhase) {
+        if (phase != AppPhase.Onboarding) profile = null
         current.value = phase
         accountFlow.value =
             when {

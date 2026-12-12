@@ -31,9 +31,9 @@
 data class AccountProfile(val userId: String, val displayName: String)
 
 // :core:common, a new OnboardingGateway (SessionManager implements it; SessionGateway keeps only signedIn, so the auth fakes do not change)
-fun onboardingProfile(): AccountProfile?   // the /me answer that put the app in Onboarding; null in any other phase
-suspend fun answersSaved()                 // server has the answers: Session.onboarded = true (stored), phase unchanged
-suspend fun onboardingDone()               // last wizard step: phase SignedIn, account = session.userId
+fun onboardingProfile(): AccountProfile?   // the /me answer that put the app in Onboarding; null in any other phase and once sign-out has begun
+suspend fun answersSaved(userId: String)   // server has the answers: Session.onboarded = true (stored), phase unchanged; ignored unless Onboarding and userId is the session's
+suspend fun onboardingDone(userId: String) // last wizard step: Session.onboarded = true, phase SignedIn, account = session.userId; same guard
 
 // :core:session
 interface SessionRemote { suspend fun account(): Outcome<AccountCheck>; suspend fun logout(): Outcome<Unit> }
@@ -93,16 +93,18 @@ fun Modifier.tourAnchor(step: TourStep): Modifier   // reports bounds in window 
 
 **Interfaces:** Produces `AccountProfile`, `AccountCheck`, `SessionRemote.account()`, `OnboardingGateway.onboardingProfile()`, `answersSaved()`, `onboardingDone()` as fixed above.
 
-- [ ] **Step 1:** Tests in `SessionManagerTest`:
+- [x] **Step 1:** Tests in `SessionManagerTest`:
   - `onboarding keeps the profile the server sent`: remote answers `AccountCheck(false, AccountProfile("u1", "Alex"))` → phase `Onboarding`, `onboardingProfile() == AccountProfile("u1", "Alex")`.
   - `the profile is gone outside onboarding`: after `onboardingDone()` and after sign-out, `onboardingProfile() == null`.
   - `saved answers survive an offline relaunch`: Onboarding, `answersSaved()` → phase still `Onboarding`; a new manager on the same store with the remote failing (`Network`) opens `SignedIn`.
   - `done opens the tabs on the same account`: `onboardingDone()` → `SignedIn`, `account.value == "u1"`, no extra `/me` call.
   - `done does nothing outside onboarding`: from `SignedIn` or `SignedOut`, `onboardingDone()` leaves the phase.
-- [ ] **Step 2:** Run: `./gradlew :core:session:testDebugUnitTest`. Expect FAIL (no such members).
-- [ ] **Step 3:** Implement. `SessionRemoteImpl.account()` maps `/me` with `apiCall(map = { AccountCheck(!it.user.needsOnboarding, AccountProfile(it.user.id, it.user.displayName)) })`. `settle` keeps the profile when it moves to `Onboarding` and drops it on any other phase. `answersSaved` is `transition { remember(onboarded = true) }`; `onboardingDone` is `transition { if (current.value == AppPhase.Onboarding) moveTo(AppPhase.SignedIn) }`.
-- [ ] **Step 4:** Run the session tests and `./gradlew check`; expect PASS.
-- [ ] **Step 5:** Commit, push, check CI, Fable review of the task, fix.
+- [x] **Step 2:** Run: `./gradlew :core:session:testDebugUnitTest`. Expect FAIL (no such members).
+- [x] **Step 3:** Implement. `SessionRemoteImpl.account()` maps `/me` with `apiCall(map = { AccountCheck(!it.user.needsOnboarding, AccountProfile(it.user.id, it.user.displayName)) })`. `settle` keeps the profile when it moves to `Onboarding` and drops it on any other phase. `moveTo` clears the profile for every phase but `Onboarding`. `answersSaved` and `onboardingDone` run under the lock only when the phase is `Onboarding` and `session?.userId == userId` (a call left over from a previous account is dropped); both `remember(onboarded = true)`, and `onboardingDone` then moves to `SignedIn`.
+- [x] **Step 4:** Run the session tests and `./gradlew check`; expect PASS.
+- [x] **Step 5:** Commit, push, check CI, Fable review of the task, fix.
+
+Done 2026-12-12 (c7ec949, CI green). Deviation: a new `OnboardingGateway` instead of growing `SessionGateway`. Fable review fixed: both calls take the user id and drop a call for another account; `onboardingDone` also remembers the account as onboarded (iOS `finish()`); the profile is set only with `Onboarding` and cleared by `moveTo` for any other phase; tests for the sent-back path, a save behind a sign-out, a failed flag write, Locked and SignedIn guards.
 
 ### Task 2: `:feature:onboarding` domain and data
 
@@ -114,7 +116,7 @@ fun Modifier.tourAnchor(step: TourStep): Modifier   // reports bounds in window 
 
 **Interfaces:**
 - Consumes: Task 1's `OnboardingGateway`; `AccountWrites`; generated `OnboardingApi.completeOnboarding(OnboardingRequestDto)`.
-- Produces: `OnboardingRepository` (fixed above); `SubmitOnboarding(draft): Outcome<Unit>` runs `repository.submit` through `AccountWrites` and on `Ok`, inside it, emits `DataScope.Goals` and `DataScope.Profile` (the server made the first goal and set the coaching style; an Onboarding that interrupted an open app has a cached Today behind it) and calls `gateway.answersSaved()`; `FinishOnboarding(userId)` clears the draft then calls `gateway.onboardingDone()`.
+- Produces: `OnboardingRepository` (fixed above); `SubmitOnboarding(userId, draft): Outcome<Unit>` runs `repository.submit` through `AccountWrites` and on `Ok`, inside it, emits `DataScope.Goals` and `DataScope.Profile` (the server made the first goal and set the coaching style; an Onboarding that interrupted an open app has a cached Today behind it) and calls `gateway.answersSaved(userId)`; `FinishOnboarding(userId)` clears the draft then calls `gateway.onboardingDone(userId)`.
 
 - [ ] **Step 1:** `WizardDraftTest`: Welcome always continues; FocusAreas needs one area; CoachingStyle needs a style, and `Custom` needs `customStyle.trim()` of 8+ characters ("short" no, "blunt, but ask first" yes); FirstGoal needs `goal.trim()` not empty; `previous` of Health is null once `submitted` (iOS `goBack` rule); `stepFor("focus_areas") == FocusAreas`, `"coaching_style"` → CoachingStyle, `"goal_title"` → FirstGoal, unknown → null.
 - [ ] **Step 2:** `OnboardingRepositoryImplTest`: the request body is exactly `{"focusAreas":["fitness"],"coachingStyle":"direct","nearTermGoal":"Run a half marathon"}` for a preset (no `coachingStyleCustom`, no `firstWeekTemplate`); for `Custom` it adds `"coachingStyleCustom":"blunt, but ask first"` with `coachingStyle:"custom"`; goal and custom text are trimmed; focus areas go in `FocusArea.entries` order; a 422 with `fields.focus_areas` comes back as `AppError.FieldValidation` with that key.
@@ -148,7 +150,7 @@ sealed interface WizardEffect { data object AskNotifications : WizardEffect }
 
 - [ ] **Step 1:** Port the four iOS tests: `each step waits for its answer`, `leaving the goal step sends the answers once` (step becomes Health, one submit with `["fitness"]` and the goal, `canGoBack == false`; Health and Notifications send nothing more; finishing calls `FinishOnboarding`), `a server field error returns to its step` (`focus_areas` → step FocusAreas, `fieldErrors["focus_areas"] == "Pick at least one focus area."`), `quitting halfway resumes where it stopped` (a second ViewModel on the same repository fake starts at CoachingStyle with `{Learning}`).
 - [ ] **Step 2:** Add: `Continue while working does nothing` (one submit for two taps); `a failed submit stays on the goal step` (`Network` → step FirstGoal, `submitError` set, `working == false`); `a submitted draft the server sent back starts over` (draft `submitted = true` at Health → state starts at Welcome with an empty draft); `nothing is drawn before the draft is read` (`loaded == false` until the fake answers); `the welcome uses the profile's name` (`displayName == "Alex"`; null when the profile is null or its name is blank: `User.displayName` is required but may be empty, and iOS falls back on `isEmpty`); `every change is saved` (a toggle saves the draft once); `Continue on Notifications asks for the permission` (effect `AskNotifications`, then `NotificationsAnswered` finishes; finishing does not wait for a grant).
-- [ ] **Step 3:** Implement as the template's form pattern (private `MutableStateFlow`, draft read on init on the injected IO dispatcher, `onEvent`, effects channel). Run; expect PASS.
+- [ ] **Step 3:** Implement as the template's form pattern (private `MutableStateFlow`, draft read once on init on the injected IO dispatcher, `onEvent`, effects channel). The profile is read once at init too. Never re-read the draft from disk mid-session: after `answersSaved` a re-read would find `submitted = true` and take the "sent back, start over" branch. Run; expect PASS.
 - [ ] **Step 4:** `./gradlew check`; commit, push, CI, Fable review, fix.
 
 ### Task 4: Wizard screens and the Onboarding phase
