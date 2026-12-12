@@ -37,7 +37,7 @@ include(":feature:today:domain", ":feature:today:data", ":feature:today:ui")
 
 include(":feature:checkins:domain", ":feature:checkins:data", ":feature:checkins:ui")
 
-include(":feature:onboarding:domain", ":feature:onboarding:data")
+include(":feature:onboarding:domain", ":feature:onboarding:data", ":feature:onboarding:ui")
 
 include(":detekt-rules")
 

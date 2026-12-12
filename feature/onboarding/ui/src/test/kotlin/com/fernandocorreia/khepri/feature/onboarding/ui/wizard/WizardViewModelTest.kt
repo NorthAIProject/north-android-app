@@ -1,0 +1,272 @@
+package com.fernandocorreia.khepri.feature.onboarding.ui.wizard
+
+import com.fernandocorreia.khepri.core.common.OnboardingGateway
+import com.fernandocorreia.khepri.core.model.AccountProfile
+import com.fernandocorreia.khepri.core.model.AppError
+import com.fernandocorreia.khepri.core.model.Outcome
+import com.fernandocorreia.khepri.core.testing.FakeDataChangeBus
+import com.fernandocorreia.khepri.core.testing.MainDispatcherExtension
+import com.fernandocorreia.khepri.core.testing.TestDispatcherProvider
+import com.fernandocorreia.khepri.core.testing.immediateAccountWrites
+import com.fernandocorreia.khepri.feature.onboarding.domain.model.CoachingStyle
+import com.fernandocorreia.khepri.feature.onboarding.domain.model.FocusArea
+import com.fernandocorreia.khepri.feature.onboarding.domain.model.WizardDraft
+import com.fernandocorreia.khepri.feature.onboarding.domain.model.WizardStep
+import com.fernandocorreia.khepri.feature.onboarding.domain.repository.OnboardingRepository
+import com.fernandocorreia.khepri.feature.onboarding.domain.usecase.FinishOnboarding
+import com.fernandocorreia.khepri.feature.onboarding.domain.usecase.LoadWizardDraft
+import com.fernandocorreia.khepri.feature.onboarding.domain.usecase.SaveWizardDraft
+import com.fernandocorreia.khepri.feature.onboarding.domain.usecase.SubmitOnboarding
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
+import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.extension.RegisterExtension
+
+class WizardViewModelTest {
+    @JvmField @RegisterExtension val main = MainDispatcherExtension()
+
+    private class FakeRepository : OnboardingRepository {
+        val drafts = mutableMapOf<String, WizardDraft>()
+        val saves = mutableListOf<WizardDraft>()
+        val submits = mutableListOf<WizardDraft>()
+        var answer: Outcome<Unit> = Outcome.Ok(Unit)
+        var submitGate: CompletableDeferred<Unit>? = null
+        var draftGate: CompletableDeferred<Unit>? = null
+
+        override suspend fun draft(userId: String): WizardDraft? {
+            draftGate?.await()
+            return drafts[userId]
+        }
+
+        override suspend fun saveDraft(userId: String, draft: WizardDraft) {
+            saves += draft
+            drafts[userId] = draft
+        }
+
+        override suspend fun clearDraft(userId: String) {
+            drafts.remove(userId)
+        }
+
+        override suspend fun submit(draft: WizardDraft): Outcome<Unit> {
+            submits += draft
+            submitGate?.await()
+            return answer
+        }
+    }
+
+    private class FakeGateway(var profile: AccountProfile? = AccountProfile("u1", "Alex")) : OnboardingGateway {
+        val journal = mutableListOf<String>()
+
+        override fun onboardingProfile(): AccountProfile? = profile
+
+        override suspend fun answersSaved(userId: String) {
+            journal += "saved:$userId"
+        }
+
+        override suspend fun onboardingDone(userId: String) {
+            journal += "done:$userId"
+        }
+    }
+
+    private val repository = FakeRepository()
+    private val gateway = FakeGateway()
+    private val effects = mutableListOf<WizardEffect>()
+    private val watching = CoroutineScope(SupervisorJob())
+
+    @AfterEach fun stopWatching() = watching.cancel()
+
+    /** Built inside each test, after the extension has set Main. */
+    private fun model(): WizardViewModel =
+        WizardViewModel(
+                gateway,
+                LoadWizardDraft(repository),
+                SaveWizardDraft(repository),
+                SubmitOnboarding(repository, FakeDataChangeBus(), gateway, immediateAccountWrites()),
+                FinishOnboarding(repository, gateway),
+                TestDispatcherProvider(main.dispatcher),
+            )
+            .also { model -> watching.launch(main.dispatcher) { model.effects.collect { effects += it } } }
+
+    private fun WizardViewModel.atGoal(): WizardViewModel = apply {
+        onEvent(WizardEvent.Continue)
+        onEvent(WizardEvent.Toggle(FocusArea.Fitness))
+        onEvent(WizardEvent.Continue)
+        onEvent(WizardEvent.Choose(CoachingStyle.Direct))
+        onEvent(WizardEvent.Continue)
+        onEvent(WizardEvent.Goal("Run a half marathon"))
+    }
+
+    @Test
+    fun `each step waits for its answer`() {
+        val model = model()
+        model.onEvent(WizardEvent.Continue)
+        assertEquals(WizardStep.FocusAreas, model.state.value.step)
+        assertFalse(model.state.value.canContinue)
+        model.onEvent(WizardEvent.Continue)
+        assertEquals(WizardStep.FocusAreas, model.state.value.step)
+
+        model.onEvent(WizardEvent.Toggle(FocusArea.Fitness))
+        model.onEvent(WizardEvent.Continue)
+        assertEquals(WizardStep.CoachingStyle, model.state.value.step)
+
+        model.onEvent(WizardEvent.Choose(CoachingStyle.Custom))
+        model.onEvent(WizardEvent.CustomStyle("short"))
+        assertFalse(model.state.value.canContinue)
+        model.onEvent(WizardEvent.CustomStyle("blunt, but ask first"))
+        assertTrue(model.state.value.canContinue)
+    }
+
+    @Test
+    fun `leaving the goal step sends the answers once`() {
+        val model = model().atGoal()
+        model.onEvent(WizardEvent.Continue)
+        assertEquals(WizardStep.Health, model.state.value.step)
+        assertEquals(1, repository.submits.size)
+        assertEquals(setOf(FocusArea.Fitness), repository.submits.single().focusAreas)
+        assertEquals("Run a half marathon", repository.submits.single().goal)
+        assertFalse(model.state.value.canGoBack, "the answers are with the server")
+        assertEquals(listOf("saved:u1"), gateway.journal)
+
+        model.onEvent(WizardEvent.Continue)
+        assertEquals(WizardStep.Notifications, model.state.value.step)
+        assertTrue(model.state.value.canGoBack)
+        model.onEvent(WizardEvent.Continue)
+        assertEquals(listOf<WizardEffect>(WizardEffect.AskNotifications), effects)
+        model.onEvent(WizardEvent.NotificationsAnswered)
+        assertEquals(listOf("saved:u1", "done:u1"), gateway.journal)
+        assertNull(repository.drafts["u1"])
+        assertEquals(1, repository.submits.size)
+    }
+
+    @Test
+    fun `a server field error returns to its step`() {
+        repository.answer =
+            Outcome.Err(
+                AppError.FieldValidation("Check the fields.", mapOf("focus_areas" to "Pick at least one focus area."))
+            )
+        val model = model().atGoal()
+        model.onEvent(WizardEvent.Continue)
+        assertEquals(WizardStep.FocusAreas, model.state.value.step)
+        assertEquals("Pick at least one focus area.", model.state.value.fieldErrors["focus_areas"])
+        assertNull(model.state.value.submitError, "a field error says it all")
+
+        model.onEvent(WizardEvent.Toggle(FocusArea.Health))
+        assertEquals(emptyMap<String, String>(), model.state.value.fieldErrors)
+    }
+
+    @Test
+    fun `quitting halfway resumes where it stopped`() {
+        val first = model()
+        first.onEvent(WizardEvent.Continue)
+        first.onEvent(WizardEvent.Toggle(FocusArea.Learning))
+        first.onEvent(WizardEvent.Continue)
+
+        val relaunched = model()
+        assertEquals(WizardStep.CoachingStyle, relaunched.state.value.step)
+        assertEquals(setOf(FocusArea.Learning), relaunched.state.value.draft.focusAreas)
+    }
+
+    @Test
+    fun `continue while working does nothing`() {
+        repository.submitGate = CompletableDeferred()
+        val model = model().atGoal()
+        model.onEvent(WizardEvent.Continue)
+        assertTrue(model.state.value.working)
+        assertFalse(model.state.value.canContinue)
+        model.onEvent(WizardEvent.Continue)
+        model.onEvent(WizardEvent.Back)
+        repository.submitGate?.complete(Unit)
+        assertEquals(1, repository.submits.size)
+        assertEquals(WizardStep.Health, model.state.value.step)
+    }
+
+    @Test
+    fun `a failed submit stays on the goal step and can be tried again`() {
+        val error = AppError.Network(interrupted = false)
+        repository.answer = Outcome.Err(error)
+        val model = model().atGoal()
+        model.onEvent(WizardEvent.Continue)
+        assertEquals(WizardStep.FirstGoal, model.state.value.step)
+        assertEquals(error, model.state.value.submitError)
+        assertFalse(model.state.value.working)
+        assertTrue(model.state.value.canContinue)
+        assertEquals(emptyList<String>(), gateway.journal)
+
+        repository.answer = Outcome.Ok(Unit)
+        model.onEvent(WizardEvent.Continue)
+        assertNull(model.state.value.submitError)
+        assertEquals(WizardStep.Health, model.state.value.step)
+    }
+
+    @Test
+    fun `a submit ended by sign-out shows nothing`() {
+        repository.answer = Outcome.Err(AppError.SignedOut)
+        val model = model().atGoal()
+        model.onEvent(WizardEvent.Continue)
+        assertNull(model.state.value.submitError)
+    }
+
+    @Test
+    fun `a submitted draft the server sent back starts over`() {
+        repository.drafts["u1"] =
+            WizardDraft(step = WizardStep.Health, focusAreas = setOf(FocusArea.Work), submitted = true)
+        val model = model()
+        assertEquals(WizardDraft(), model.state.value.draft)
+        assertEquals(WizardDraft(), repository.drafts["u1"])
+    }
+
+    @Test
+    fun `nothing is drawn before the draft is read`() {
+        repository.drafts["u1"] = WizardDraft(step = WizardStep.FirstGoal)
+        repository.draftGate = CompletableDeferred()
+        val model = model()
+        assertFalse(model.state.value.loaded)
+        model.onEvent(WizardEvent.Continue)
+        repository.draftGate?.complete(Unit)
+        assertTrue(model.state.value.loaded)
+        assertEquals(WizardStep.FirstGoal, model.state.value.step)
+    }
+
+    @Test
+    fun `the welcome uses the profile's name`() {
+        assertEquals("Alex", model().state.value.displayName)
+        gateway.profile = AccountProfile("u1", "  ")
+        assertNull(model().state.value.displayName)
+    }
+
+    @Test
+    fun `with no profile nothing is drawn or sent`() {
+        gateway.profile = null
+        val model = model()
+        model.onEvent(WizardEvent.Continue)
+        assertFalse(model.state.value.loaded)
+        assertEquals(emptyList<WizardDraft>(), repository.saves)
+    }
+
+    @Test
+    fun `every change is saved`() {
+        val model = model()
+        model.onEvent(WizardEvent.Continue)
+        model.onEvent(WizardEvent.Toggle(FocusArea.Personal))
+        assertEquals(
+            WizardDraft(step = WizardStep.FocusAreas, focusAreas = setOf(FocusArea.Personal)),
+            repository.saves.last(),
+        )
+        assertEquals(2, repository.saves.size)
+    }
+
+    @Test
+    fun `finishing happens once, from the last step only`() {
+        val model = model()
+        model.onEvent(WizardEvent.NotificationsAnswered)
+        assertEquals(emptyList<String>(), gateway.journal)
+    }
+}

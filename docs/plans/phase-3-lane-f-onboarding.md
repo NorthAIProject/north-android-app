@@ -142,9 +142,9 @@ data class WizardUiState(
     val displayName: String? = null,
     val working: Boolean = false,
     val fieldErrors: Map<String, String> = emptyMap(),
-    val submitError: String? = null,        // shown only when fieldErrors is empty
+    val submitError: AppError? = null,      // set only when fieldErrors is empty; never for SignedOut
 ) { val canContinue: Boolean; val canGoBack: Boolean; val progress: Float /* (ordinal + 1) / 6 */ }
-sealed interface WizardEvent { Continue, Back, Toggle(area), Choose(style), CustomStyle(text), Goal(text), Idea(text), NotificationsAnswered }
+sealed interface WizardEvent { Continue, Back, Toggle(area), Choose(style), CustomStyle(text), Goal(text), NotificationsAnswered }   // an idea sends Goal(text)
 sealed interface WizardEffect { data object AskNotifications : WizardEffect }
 ```
 
