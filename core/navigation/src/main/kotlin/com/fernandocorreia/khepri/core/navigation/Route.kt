@@ -34,9 +34,22 @@ public sealed interface Route : NavKey {
 /** A route shown as a bottom sheet over the screen below it. Back and swipe-down dismiss it. */
 @Serializable
 public sealed interface Sheet : Route {
+    /**
+     * Kept with its stack across process death, as Android restores a dialog with what was typed in it, and kept on its
+     * tab when a link selects another. Only a sheet holding a form says so; iOS restores no sheet, and the others may
+     * act on opening.
+     */
+    public val survivesProcessDeath: Boolean
+        get() = false
+
     @Serializable public data object Settings : Sheet
 
-    @Serializable public data object CheckInFlow : Sheet
+    /** Today's check-in over the current tab; its half-filled form survives process death. */
+    @Serializable
+    public data object CheckInFlow : Sheet {
+        override val survivesProcessDeath: Boolean
+            get() = true
+    }
 
     @Serializable public data object WeeklyReview : Sheet
 

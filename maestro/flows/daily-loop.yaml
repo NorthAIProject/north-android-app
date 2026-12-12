@@ -1,0 +1,85 @@
+# The daily loop: sign in, Today has the coach's briefing and an open check-in
+# tile, check in from it, the celebration and the coach's note show and the sheet
+# stays up, Done closes it, and the tile is done without a refresh. Needs a new
+# account with six earlier check-ins (the seventh day in a row earns the moment card
+# and a rest day) and a briefing, and the stub model; see ../README.md.
+appId: ${APP_ID}
+---
+- runFlow: ../common/sign-in.yaml
+- extendedWaitUntil:
+    visible:
+      id: "ai-consent-allow"
+    timeout: 20000
+# Allowed, or the coach writes no note.
+- tapOn:
+    id: "ai-consent-allow"
+- extendedWaitUntil:
+    visible:
+      id: "stat-check-in"
+    timeout: 20000
+- assertVisible:
+    text: "You slept well. A short run before lunch fits today."
+# The grid's four tiles; the streak counts the six earlier days.
+- assertVisible:
+    text: ".*6.*"
+    childOf:
+      id: "stat-streak"
+- assertVisible:
+    id: "stat-water"
+- assertVisible:
+    id: "stat-sleep"
+- assertVisible:
+    text: "Open"
+    childOf:
+      id: "stat-check-in"
+- tapOn:
+    id: "stat-check-in"
+- extendedWaitUntil:
+    visible:
+      id: "check-in-mood-4"
+    timeout: 10000
+- tapOn:
+    id: "check-in-mood-4"
+- tapOn:
+    id: "check-in-energy-3"
+- takeScreenshot: check-in-form
+- scrollUntilVisible:
+    element:
+      id: "check-in-save"
+    timeout: 60000
+# To the end: a sliver of the button above the gesture bar counts as visible.
+- scroll
+- tapOn:
+    id: "check-in-save"
+- extendedWaitUntil:
+    visible:
+      id: "check-in-celebration"
+    timeout: 10000
+- extendedWaitUntil:
+    visible:
+      text: "A week in a row, and your energy is holding.*"
+    timeout: 15000
+- assertVisible:
+    text: ".*7 days in a row.*"
+- assertVisible:
+    text: ".*1 rest day in hand.*"
+- takeScreenshot: check-in-saved
+# It stays up until it is closed, as on iOS.
+- assertVisible:
+    id: "check-in-today"
+# The server keeps where it was filed (north-client #179).
+- assertVisible:
+    text: ".*Android"
+    childOf:
+      id: "check-in-today"
+- tapOn:
+    id: "check-in-done"
+- extendedWaitUntil:
+    notVisible:
+      id: "check-in-sheet"
+    timeout: 5000
+- assertVisible:
+    text: ".*mood 4, energy 3"
+    childOf:
+      id: "stat-check-in"
+- takeScreenshot: today-checked-in

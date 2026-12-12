@@ -1,0 +1,81 @@
+#!/bin/bash
+# Runs flows on the emulator against the local backend, each on a new throwaway account:
+#
+#   maestro/run.sh <debug|minified> <flow>...        e.g. maestro/run.sh minified daily-loop my-day
+#
+# Only the two local builds are accepted. Both point at 10.0.2.2:8090; a flow signs in, files check-ins
+# and answers the AI question, so it must never run against the release build, which talks to production.
+# Prints one line per flow and exits non-zero if any flow failed, logged a StrictMode violation, a crash
+# or an ANR, or (for the flows that kill the app) did not start a second process.
+set -u
+cd "$(dirname "$0")/.." || exit 2
+
+variant=${1:-}
+shift || true
+case $variant in
+debug | minified) ;;
+*)
+    echo "refused: '$variant' is not a local build; use debug or minified" >&2
+    exit 2
+    ;;
+esac
+[ $# -gt 0 ] || {
+    echo "usage: maestro/run.sh <debug|minified> <flow>..." >&2
+    exit 2
+}
+
+app=com.fernandocorreia.khepri.$variant
+adb=${ADB:-adb}
+maestro=${MAESTRO:-maestro}
+out=${MAESTRO_OUT:-build/maestro}
+"$adb" shell pm path "$app" > /dev/null 2>&1 || {
+    echo "refused: $app is not installed on the device" >&2
+    exit 2
+}
+
+secrets=$(mktemp -d)
+trap 'rm -rf "$secrets"' EXIT
+mkdir -p "$out"
+run=$(date +%s)
+failed=0
+
+for flow in "$@"; do
+    case $flow in
+    daily-loop) seed=(--past-days 6 --briefing) ;;
+    my-day) seed=(--consented --past-days 1) ;;
+    ai-consent) seed=() ;;
+    *) seed=(--consented) ;;
+    esac
+    # Flows that kill the app must see it start again, or they passed on a warm app.
+    case $flow in
+    check-in-draft | offline-today) starts=2 ;;
+    *) starts=1 ;;
+    esac
+    [ -f "maestro/flows/$flow.yaml" ] || {
+        echo "$flow: no such flow"
+        failed=1
+        continue
+    }
+    email="r$run-$flow.$variant@example.test"
+    if ! python3 maestro/new-account.py "$email" "$secrets/$flow" ${seed[@]+"${seed[@]}"} > /dev/null; then
+        echo "$flow ($variant): seeding the account failed"
+        failed=1
+        continue
+    fi
+    "$adb" logcat -c
+    MAESTRO_CLI_NO_ANALYTICS=1 "$maestro" test \
+        -e APP_ID="$app" -e EMAIL="$email" -e PASSWORD="$(cat "$secrets/$flow")" \
+        --test-output-dir "$out/$variant-$flow" \
+        "maestro/flows/$flow.yaml" > "$out/$variant-$flow.log" 2>&1
+    code=$?
+    "$adb" logcat -d > "$out/$variant-$flow.logcat"
+    bad=$(grep -cE 'StrictMode|FATAL EXCEPTION|ANR in com\.fernandocorreia' "$out/$variant-$flow.logcat")
+    started=$(grep -cE "Start proc [0-9]+:$app/" "$out/$variant-$flow.logcat")
+    verdict=pass
+    [ "$code" -eq 0 ] || verdict="FAIL (maestro exit $code, see $out/$variant-$flow.log)"
+    [ "$bad" -eq 0 ] || verdict="FAIL ($bad StrictMode, crash or ANR lines)"
+    [ "$started" -ge "$starts" ] || verdict="FAIL (the app started $started times, expected $starts or more)"
+    echo "$flow ($variant): $verdict"
+    [ "$verdict" = pass ] || failed=1
+done
+exit $failed

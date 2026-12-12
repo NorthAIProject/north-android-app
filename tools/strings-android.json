@@ -1,9 +1,30 @@
 {
+  "ai_consent_health_connect": {
+    "en": "Health and fitness: workouts, sleep, weight, measurements, nutrition, medications and data you share from Health Connect",
+    "es": "Salud y forma física: entrenamientos, sueño, peso, medidas, nutrición, medicación y los datos que compartes desde Health Connect",
+    "pt-PT": "Saúde e condição física: treinos, sono, peso, medidas, nutrição, medicação e os dados que partilhas do Health Connect",
+    "pt-BR": "Saúde e condicionamento físico: treinos, sono, peso, medidas, nutrição, medicamentos e os dados que você compartilha do Health Connect"
+  },
   "brand_name": {
     "en": "Khepri"
   },
   "brand_tagline": {
     "en": "Your AI operating system for personal growth."
+  },
+  "check_in_reply_pending": {
+    "en": "The coach is reading your check-in and writing a note.",
+    "es": "El entrenador está leyendo tu registro y escribiendo una nota.",
+    "pt-PT": "O treinador está a ler o teu registo e a escrever uma nota.",
+    "pt-BR": "O treinador está lendo seu registro e escrevendo uma nota."
+  },
+  "check_in_scale_value": {
+    "en": "%1$s, %2$d of %3$d",
+    "es": "%1$s, %2$d de %3$d",
+    "pt-PT": "%1$s, %2$d de %3$d",
+    "pt-BR": "%1$s, %2$d de %3$d"
+  },
+  "check_in_source_android": {
+    "en": "Android"
   },
   "error_generic_body": {
     "en": "Something went wrong on our side. Try again in a moment.",
@@ -23,6 +44,12 @@
     "pt-PT": "Verifica a ligação e tenta outra vez.",
     "pt-BR": "Verifique sua conexão e tente de novo."
   },
+  "error_storage_body": {
+    "en": "Your phone could not save this. Free up some space and try again.",
+    "es": "Tu teléfono no ha podido guardar esto. Libera espacio e inténtalo de nuevo.",
+    "pt-PT": "O telemóvel não conseguiu guardar isto. Liberta espaço e tenta outra vez.",
+    "pt-BR": "O celular não conseguiu salvar isto. Libere espaço e tente de novo."
+  },
   "error_offline_title": {
     "en": "Offline",
     "es": "Sin conexión",
@@ -35,7 +62,37 @@
     "pt-PT": "Tentar outra vez",
     "pt-BR": "Tentar de novo"
   },
+  "not_updated_showing_x": {
+    "en": "Not updated, showing %1$s",
+    "es": "Sin actualizar, mostrando %1$s",
+    "pt-PT": "Não atualizado, a mostrar %1$s",
+    "pt-BR": "Não atualizado, mostrando %1$s"
+  },
+  "of_amount_ml": {
+    "en": "of %1$s ml",
+    "es": "de %1$s ml",
+    "pt-PT": "de %1$s ml",
+    "pt-BR": "de %1$s ml"
+  },
+  "offline_showing_x": {
+    "en": "Offline, showing %1$s",
+    "es": "Sin conexión, mostrando %1$s",
+    "pt-PT": "Sem ligação, a mostrar %1$s",
+    "pt-BR": "Sem conexão, mostrando %1$s"
+  },
   "placeholder_body": {
     "en": "This screen arrives in a later phase."
+  },
+  "range_x_to_y": {
+    "en": "Range %1$s to %2$s",
+    "es": "Intervalo de %1$s a %2$s",
+    "pt-PT": "Intervalo de %1$s a %2$s",
+    "pt-BR": "Intervalo de %1$s a %2$s"
+  },
+  "showing_x": {
+    "en": "Showing %1$s",
+    "es": "Mostrando %1$s",
+    "pt-PT": "A mostrar %1$s",
+    "pt-BR": "Mostrando %1$s"
   }
 }
