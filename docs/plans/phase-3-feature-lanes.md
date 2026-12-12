@@ -25,7 +25,7 @@
    | E | a crew with two members | API, `/crews` then `/crews/join/{code}` as the friend | `--crew` (implies `--friend`) | `/crews` `memberCount: 2` |
    | B | an active training plan with a session today | API, `/training/import` with a draft (no model), days today, +2, +4 | `--plan` | `/training/plans` `active: true` |
    | C, B | weeks of weight and steps | API, `/health/samples` readings with past `startedAt` | `--history N` | `/insights/health`, `/day?date=` body |
-   | C, B | past runs | API, `/health/samples` workouts (`externalId`, `endedAt`), as the iPhone syncs them | `--history N` | `/activity`, `/day?date=` workouts |
+   | C, B | past runs | API, `/calculator/biometrics` (calories), then `/health/samples` workouts (`endedAt`, an `externalId` unique across all accounts), as the iPhone syncs them | `--history N` | `/activity`, `/day?date=` workouts |
    | C, D | past sleep | API, `/capture/commit` sleep items with a `date` (`/care/sleep` is today only) | `--history N` | `/day?date=` sleep |
 
    Days are counted in the account's zone (Europe/London). Side effects a flow must expect: `--friend` unlocks `first_follower` and `--history` unlocks `workouts_1` (both in `/awards/unseen`); the inbox stays empty. Every sign-up, sign-in and password reset counts against the backend's 10 a minute per address, so a `--friend` flow spends three (two sign-ups and the app's sign-in).

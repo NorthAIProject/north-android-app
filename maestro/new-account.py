@@ -15,8 +15,9 @@ password, always onboarded) and the two follow each other; both handles are prin
 --crew starts a crew and implies --friend, who joins it. --plan saves a three-day
 training plan from an import draft (no model), training today and two and four days
 from now. --history N sends N past days of weight and steps through the health sync,
-as the iPhone does, with a run every other day as a synced workout, and logs each
-night's sleep with a date through the capture commit.
+as the iPhone does, with a run every other day as a synced workout (after the
+biometrics its calories need), and logs each night's sleep with a date through the
+capture commit.
 
 The API files check-ins for today only and the worker writes briefings, so
 --past-days and --briefing write to the local database container directly. With 6
@@ -82,7 +83,7 @@ def history(today: datetime.date, days: int) -> tuple[dict, dict]:
             workouts.append(
                 {
                     "activityCode": "running_9_8kmh",
-                    "externalId": f"seed-run-{day.isoformat()}",
+                    "externalId": f"seed-run-{uuid.uuid4()}",  # unique per (source, id) across all accounts
                     "startedAt": stamp(day, 18),
                     "endedAt": stamp(day, 18, 35),
                     "distanceM": 6000,
@@ -179,6 +180,8 @@ def main() -> None:
         call("POST", "/training/import", plan(today), token)
     if args.history:
         samples, nights = history(today, args.history)
+        biometrics = {"weightKg": 72.0, "heightCm": 178, "dateOfBirth": "1990-04-12", "sex": "male"}
+        call("PUT", "/calculator/biometrics", biometrics, token)
         call("POST", "/health/samples", samples, token)
         call("POST", "/capture/commit", nights, token)
     if args.consented:
