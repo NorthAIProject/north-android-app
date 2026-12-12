@@ -124,8 +124,8 @@ Depends on backend B2, B5, B6 and spike S5.
 1. Google sign-in with Credential Manager.
 2. Passkey sign-in and registration with Credential Manager.
 3. Apple sign-in: Custom Tab to `/auth/apple/start`, return on `khepri://auth/apple`, exchange the code.
-4. Onboarding wizard, six steps, draft persistence, notification-permission primer (Android 13+), Health primer (the permission request itself is wired in Phase 4). Flat mascot until Phase 5. Finishing it must set `Session.onboarded` through the session (as a `/me` answer does), or the next launch with no connection shows `Failed` instead of the stored Today.
-5. Guided tour overlay (Canvas cut-out from layout bounds) and "Show Me Around".
+4. **Done 2026-12-12** (PR #3; plan `phase-3-lane-f-onboarding.md`). Onboarding wizard, six steps, draft persistence, notification-permission primer (Android 13+), Health primer (the permission request itself is wired in Phase 4). Flat mascot until Phase 5. Finishing it must set `Session.onboarded` through the session (as a `/me` answer does), or the next launch with no connection shows `Failed` instead of the stored Today.
+5. Guided tour overlay (Canvas cut-out from layout bounds) and "Show Me Around". **Overlay done 2026-12-12** (PR #4); the Settings row lands with Lane D (`GuidedTour.restart()` is ready).
 
 ## Done when
 

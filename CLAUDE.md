@@ -25,7 +25,8 @@ Kotlin + Jetpack Compose port of the iOS app in `../north-ios-app/khepri` (abbre
 - A tab root is drawn by its feature's `EntryInstaller.roots`, never by registering `Route.TabRoot`. A screen takes its `ScreenAsk`s (`ReloadRoot`, payloads) with `ConsumeAsks`.
 - A More section root is drawn by its feature's `EntryInstaller.sections`, never by registering `Route.Section`.
 - A `Sheet` route is registered with `screen<Sheet.X>(sheetTitle = ...)` (the pane title TalkBack reads). Its Done calls `Navigator.close(route)`, never `pop()`. A sheet closed by state slides away through `hideFully()` before it leaves composition. Only a sheet holding a form sets `survivesProcessDeath`.
-- State that must survive process death goes in the screen's `SavedStateHandle`: a tab stack entry's is saved with the back stack; one under `ScopedViewModels` (signed-out, consent) is not.
+- State that must survive process death goes in the screen's `SavedStateHandle`: a tab stack entry's is saved with the back stack; one under `ScopedViewModels` (signed-out, consent, onboarding) is not.
+- A screen marks what a guided tour step lights up with `Modifier.tourAnchor(step)` (`:core:navigation`); only `GuidedTourHost` in `:app` draws the tour.
 - Screens show nothing for `AppError.SignedOut` (a refresh dropped by sign-out).
 - Screenshot tests draw through `ScreenshotHarness` (`:core:screenshot`, test-only): one `show` per test, then change settings or state and `capture`; a sheet's own window needs `captureScreen`.
 
@@ -44,6 +45,7 @@ Kotlin + Jetpack Compose port of the iOS app in `../north-ios-app/khepri` (abbre
 - `SignedInState.account` stays set through a `Locked` or `Onboarding` that interrupts an open app (stacks, drafts and cached screens survive it); it is null at sign-out and in those phases when reached at launch.
 - A cached repository is built on `AccountSnapshots`, which captures `SignedInState.account` before the call and writes only if it is unchanged: on disk through `SnapshotCache.putIf` (checked inside the write transaction), in memory under the lock its `SignOutCleaner` clears under. Sign-out clears `account` before the cleaners run. A `SignOutCleaner` takes `Provider<SignedInState>`: the session holds the cleaner set, so a direct injection is a Hilt cycle.
 - A ViewModel test that relies on `stateIn` or `viewModelScope.launch` runs as a plain test, not inside `runTest`: under `runTest` the test Main queues those launches and they never run before the assertions.
+- While the guided tour runs, the tabs are out of the accessibility tree, so Maestro cannot see them either: a flow runs `maestro/common/skip-tour.yaml` before it looks for anything on the tabs. Every flow starts from a cleared app, so the tour is always there the first time.
 - `SnapshotCache.putIf` throws `SQLException` on a full disk: a repository answers `AppError.Storage`.
 - Never on disk (design 6.5): blood pressure, sleep stages and blocks (`DayResponseDto.forCache()` strips them), health samples, trends. Map a response before `putIf`, so one this build cannot map is never cached.
 
@@ -71,6 +73,6 @@ Kotlin + Jetpack Compose port of the iOS app in `../north-ios-app/khepri` (abbre
 
 ## Known limitations
 
-- A launch with no connection opens on what is stored only for an account the server once said finished onboarding (`Session.onboarded`, sealed with the token); `/me` is checked behind it. Any other launch waits for `/me` and shows `Failed` (Try Again, Sign Out).
+- A launch with no connection opens on what is stored only for an account the server once said finished onboarding, or whose wizard answers this app has sent (`Session.onboarded`, sealed with the token); `/me` is checked behind it. Any other launch waits for `/me` and shows `Failed` (Try Again, Sign Out).
 - An explicit sign-out gives the server steps (push unregister, logout) 5 s, then signs out locally; on a dead network the token stays valid on the server until it expires. iOS waits for the request instead.
 - Local builds (`debug`, `minified`) need `ACCESS_LOCAL_NETWORK` granted on API 37+ to reach `10.0.2.2`; without it calls time out silently.
