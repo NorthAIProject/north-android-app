@@ -18,5 +18,6 @@ dependencies {
     testImplementation(libs.room3.runtime)
     testImplementation(libs.sqlite.framework)
     testRuntimeOnly(libs.robolectric)
+    testImplementation(libs.robolectric.annotations)
     testRuntimeOnly(libs.junit.vintage.engine)
 }

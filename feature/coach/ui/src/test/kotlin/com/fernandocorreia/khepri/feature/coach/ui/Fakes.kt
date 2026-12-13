@@ -11,10 +11,13 @@ import com.fernandocorreia.khepri.feature.coach.domain.model.CoachStreamExceptio
 import com.fernandocorreia.khepri.feature.coach.domain.model.ConversationDetail
 import com.fernandocorreia.khepri.feature.coach.domain.model.ConversationKind
 import com.fernandocorreia.khepri.feature.coach.domain.model.ConversationSummary
+import com.fernandocorreia.khepri.feature.coach.domain.model.ExerciseSummary
 import com.fernandocorreia.khepri.feature.coach.domain.model.PickedFile
 import com.fernandocorreia.khepri.feature.coach.domain.model.Role
 import com.fernandocorreia.khepri.feature.coach.domain.model.ToolApproval
 import com.fernandocorreia.khepri.feature.coach.domain.repository.CoachRepository
+import com.fernandocorreia.khepri.feature.coach.domain.repository.ExerciseCatalog
+import com.fernandocorreia.khepri.feature.coach.domain.repository.PickedFiles
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneId
@@ -145,4 +148,32 @@ internal class FakeGrace : BackgroundGrace {
     override suspend fun <T> run(name: String, work: suspend () -> T): T = work()
 
     override fun heldSince(since: Instant): Boolean = heldFrom?.let { !it.isAfter(since) } == true
+}
+
+/** What the picker "returned", by uri; a uri not here cannot be read. */
+internal class FakePickedFiles : PickedFiles {
+    val files = mutableMapOf<String, PickedFile>()
+    val released = mutableListOf<PickedFile>()
+
+    /** When set, a read waits for it, as a large photo being prepared does. */
+    var gate: CompletableDeferred<Unit>? = null
+
+    override suspend fun read(uri: String, photo: Boolean): PickedFile? {
+        gate?.await()
+        return files[uri]
+    }
+
+    override suspend fun release(file: PickedFile) {
+        released += file
+    }
+}
+
+/** Every exercise is a push-up; each lookup is recorded. */
+internal class FakeExerciseCatalog : ExerciseCatalog {
+    val lookups = mutableListOf<String>()
+
+    override suspend fun exercise(slug: String): Outcome<ExerciseSummary> {
+        lookups += slug
+        return Outcome.Ok(ExerciseSummary(slug, "Push-Up", listOf("chest"), listOf("triceps")))
+    }
 }

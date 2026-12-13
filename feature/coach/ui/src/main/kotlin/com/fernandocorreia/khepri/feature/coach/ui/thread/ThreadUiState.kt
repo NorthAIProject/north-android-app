@@ -5,6 +5,7 @@ import com.fernandocorreia.khepri.feature.coach.domain.model.Attachment
 import com.fernandocorreia.khepri.feature.coach.domain.model.ChatMessage
 import com.fernandocorreia.khepri.feature.coach.domain.model.CoachEvent
 import com.fernandocorreia.khepri.feature.coach.domain.model.ConversationDetail
+import com.fernandocorreia.khepri.feature.coach.domain.model.ExerciseSummary
 import com.fernandocorreia.khepri.feature.coach.domain.model.Role
 import com.fernandocorreia.khepri.feature.coach.domain.model.ToolApproval
 
@@ -33,6 +34,14 @@ data class DisplayMessage(
     /** Has a server id, so it can be rated. */
     val stored: Boolean = true,
 )
+
+/** An exercise card's content beyond its slug. */
+sealed interface ExerciseCard {
+    data class Found(val exercise: ExerciseSummary) : ExerciseCard
+
+    /** The lookup failed: the card shows the movement's name from its slug. */
+    data object Plain : ExerciseCard
+}
 
 /** Why the last reply failed, shown under the thread, apart from the messages. */
 sealed interface ReplyProblem {
@@ -85,18 +94,26 @@ data class ThreadUiState(
     val owed: Owed? = null,
     val attachment: Attachment? = null,
     val uploadingName: String? = null,
+    /** A picked file is being read (a photo prepared) before it uploads. */
+    val preparing: Boolean = false,
     val attachmentError: AttachmentProblem? = null,
     val composer: String = "",
     val loadError: AppError? = null,
+    /** What each exercise card shows, by slug; a slug not here is still being looked up. */
+    val exercises: Map<String, ExerciseCard> = emptyMap(),
 ) {
     val awaitingReply: Boolean
         get() = owed != null
 
     val uploading: Boolean
-        get() = uploadingName != null
+        get() = preparing || uploadingName != null
 
     val canSend: Boolean
         get() = phase == ThreadPhase.Ready && pendingApproval == null && !ended && owed == null
+
+    /** A reply that reached `done` asked nothing and failed in nothing: the header may say it is done. */
+    val earnsDone: Boolean
+        get() = pendingApproval == null && replyError == null
 
     /** A message needs words or an uploaded file, and waits for one still uploading. */
     val canSendMessage: Boolean
@@ -154,7 +171,7 @@ internal fun ThreadUiState.finishingReply(replyId: String?): ThreadUiState =
     )
 
 internal fun ThreadUiState.withoutAttachment(): ThreadUiState =
-    copy(attachment = null, uploadingName = null, attachmentError = null)
+    copy(attachment = null, uploadingName = null, preparing = false, attachmentError = null)
 
 /** An old server has no upload route (404/405): the generic "could not be found" would read as the thread gone. */
 internal fun AppError.toAttachmentProblem(): AttachmentProblem =

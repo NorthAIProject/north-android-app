@@ -4,7 +4,11 @@ import com.fernandocorreia.khepri.core.common.Cached
 import com.fernandocorreia.khepri.core.model.Outcome
 import com.fernandocorreia.khepri.feature.coach.domain.model.ConversationDetail
 import com.fernandocorreia.khepri.feature.coach.domain.model.ConversationSummary
+import com.fernandocorreia.khepri.feature.coach.domain.model.ExerciseSummary
+import com.fernandocorreia.khepri.feature.coach.domain.model.PickedFile
 import com.fernandocorreia.khepri.feature.coach.domain.repository.CoachRepository
+import com.fernandocorreia.khepri.feature.coach.domain.repository.ExerciseCatalog
+import com.fernandocorreia.khepri.feature.coach.domain.repository.PickedFiles
 import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 
@@ -24,4 +28,14 @@ class ObserveThread @Inject constructor(private val repository: CoachRepository)
 class LoadConversation @Inject constructor(private val repository: CoachRepository) {
     suspend operator fun invoke(id: String, before: String? = null): Outcome<ConversationDetail> =
         repository.conversation(id, before)
+}
+
+/** An exercise a reply names, for its card. */
+class LookUpExercise @Inject constructor(private val catalog: ExerciseCatalog) {
+    suspend operator fun invoke(slug: String): Outcome<ExerciseSummary> = catalog.exercise(slug)
+}
+
+/** What the person picked, read off the main thread; null when it cannot be read. */
+class ReadPickedFile @Inject constructor(private val files: PickedFiles) {
+    suspend operator fun invoke(uri: String, photo: Boolean): PickedFile? = files.read(uri, photo)
 }

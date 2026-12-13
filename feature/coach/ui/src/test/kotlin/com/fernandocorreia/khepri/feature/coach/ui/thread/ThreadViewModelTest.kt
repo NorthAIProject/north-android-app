@@ -10,6 +10,7 @@ import com.fernandocorreia.khepri.feature.coach.domain.model.Role
 import com.fernandocorreia.khepri.feature.coach.domain.model.ToolApproval
 import com.fernandocorreia.khepri.feature.coach.ui.FakeCoachRepository
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.launch
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
@@ -146,7 +147,7 @@ internal class ThreadViewModelTest : ThreadViewModelHarness() {
         coach.uploadGate = gate
         open()
 
-        model.onEvent(ThreadEvent.Attach(pdf))
+        attach(pdf)
         settle()
         assertTrue(state.uploading)
         model.onEvent(ThreadEvent.ComposerChanged("hello"))
@@ -175,7 +176,7 @@ internal class ThreadViewModelTest : ThreadViewModelHarness() {
     fun `a removed attachment is not sent`() {
         coach.reply = listOf(CoachEvent.Token("Hi."), CoachEvent.Done("stored-1"))
         open()
-        model.onEvent(ThreadEvent.Attach(pdf))
+        attach(pdf)
         settle()
         model.onEvent(ThreadEvent.RemoveAttachment)
         assertFalse(state.canSendMessage)
@@ -188,7 +189,7 @@ internal class ThreadViewModelTest : ThreadViewModelHarness() {
         val gate = CompletableDeferred<Unit>()
         coach.uploadGate = gate
         open()
-        model.onEvent(ThreadEvent.Attach(pdf))
+        attach(pdf)
         settle()
         model.onEvent(ThreadEvent.RemoveAttachment)
         assertFalse(state.uploading)
@@ -204,7 +205,7 @@ internal class ThreadViewModelTest : ThreadViewModelHarness() {
             "I can read PDF, Word (.docx), Excel (.xlsx), CSV, TSV, text, Markdown and JSON files, or a photo."
         coach.upload = Outcome.Err(AppError.FieldValidation(refusal, mapOf("attachment" to refusal)))
         open()
-        model.onEvent(ThreadEvent.Attach(pdf.copy(name = "notes.xls")))
+        attach(pdf.copy(name = "notes.xls"))
         settle()
         assertNull(state.attachment)
         assertEquals(AttachmentProblem.Refused(refusal), state.attachmentError)
@@ -216,7 +217,7 @@ internal class ThreadViewModelTest : ThreadViewModelHarness() {
         for (error in listOf(AppError.NotFound("That could not be found."), AppError.Server(405, null, null))) {
             coach.upload = Outcome.Err(error)
             open()
-            model.onEvent(ThreadEvent.Attach(pdf))
+            attach(pdf)
             settle()
             assertNull(state.attachment)
             assertEquals(AttachmentProblem.Unavailable, state.attachmentError, "$error")
@@ -226,7 +227,7 @@ internal class ThreadViewModelTest : ThreadViewModelHarness() {
     @Test
     fun `a file over the limit is not uploaded`() {
         open()
-        model.onEvent(ThreadEvent.Attach(pdf.copy(size = MAX_ATTACHMENT_BYTES + 1)))
+        attach(pdf.copy(size = MAX_ATTACHMENT_BYTES + 1))
         settle()
         assertTrue(coach.uploads.isEmpty())
         assertEquals(AttachmentProblem.TooLarge, state.attachmentError)
@@ -237,5 +238,86 @@ internal class ThreadViewModelTest : ThreadViewModelHarness() {
         open()
         model.onEvent(ThreadEvent.AttachFailed)
         assertEquals(AttachmentProblem.Unreadable, state.attachmentError)
+    }
+
+    // Task 3 groundwork
+
+    @Test
+    fun `only a reply that finishes by itself earns done`() {
+        coach.reply = listOf(CoachEvent.Token("Hi."), CoachEvent.Done("r1"))
+        open()
+        send("Hello")
+        assertEquals(listOf<ThreadEffect>(ThreadEffect.ReplyDone), effects)
+
+        coach.reply = listOf(CoachEvent.Approval(planApproval), CoachEvent.Done(null))
+        send("Make me a plan")
+        assertEquals(1, effects.size, "a turn that stops to ask is not done")
+    }
+
+    @Test
+    fun `a reply that ends in an error earns no done`() {
+        coach.reply = listOf(CoachEvent.Failed("The coach is busy right now."), CoachEvent.Done(null))
+        open()
+        send("Hello")
+        assertTrue(effects.isEmpty())
+    }
+
+    @Test
+    fun `a stopped reply earns no done`() {
+        coach.reply = listOf(CoachEvent.Token("Hands "))
+        coach.replyHangs = true
+        open()
+        send("How do I do a push-up?")
+        model.onEvent(ThreadEvent.Stop)
+        settle()
+        assertTrue(effects.isEmpty())
+    }
+
+    @Test
+    fun `each exercise in a reply is looked up once`() {
+        coach.reply = listOf(CoachEvent.Exercises(listOf("push-up")), CoachEvent.Done("r1"))
+        open()
+        send("How do I do a push-up?")
+        send("And again?")
+        assertEquals(listOf("push-up"), catalog.lookups)
+        assertEquals("Push-Up", (state.exercises["push-up"] as ExerciseCard.Found).exercise.name)
+    }
+
+    @Test
+    fun `a file the picker hands over that cannot be read says so`() {
+        open()
+        model.onEvent(ThreadEvent.Attach("content://picked/gone", photo = true))
+        settle()
+        assertEquals(AttachmentProblem.Unreadable, state.attachmentError)
+        assertTrue(coach.uploads.isEmpty())
+    }
+
+    @Test
+    fun `a failed send stays when the screen comes back`() {
+        coach.replyFailure = AppError.Server(503, "The coach is busy right now.", null)
+        open()
+        send("Hello")
+        collector?.cancel()
+        main.dispatcher.scheduler.advanceTimeBy(6_000)
+        settle()
+        collector = watching.launch(main.dispatcher) { model.state.collect {} }
+        settle()
+        assertEquals(listOf("Hello"), state.messages.map { it.text }, "the unsent question is still there")
+        assertEquals(1, coach.fetches, "coming back does not refetch")
+    }
+
+    @Test
+    fun `nothing sends while a photo is being prepared, and it is deleted once it has gone up`() {
+        open()
+        model.onEvent(ThreadEvent.ComposerChanged("What do you see?"))
+        picked.gate = CompletableDeferred()
+        attach(pdf)
+        settle()
+        assertTrue(state.uploading)
+        assertFalse(state.canSendMessage, "the message would go without the photo")
+        picked.gate?.complete(Unit)
+        settle()
+        assertEquals(pdf.name, state.attachment?.name)
+        assertEquals(listOf(pdf), picked.released)
     }
 }

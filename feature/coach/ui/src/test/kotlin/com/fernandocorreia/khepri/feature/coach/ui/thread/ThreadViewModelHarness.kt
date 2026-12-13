@@ -13,17 +13,22 @@ import com.fernandocorreia.khepri.feature.coach.domain.model.ToolApproval
 import com.fernandocorreia.khepri.feature.coach.domain.repository.CoachRepository
 import com.fernandocorreia.khepri.feature.coach.domain.usecase.DecideApproval
 import com.fernandocorreia.khepri.feature.coach.domain.usecase.LoadConversation
+import com.fernandocorreia.khepri.feature.coach.domain.usecase.LookUpExercise
 import com.fernandocorreia.khepri.feature.coach.domain.usecase.ObserveThread
 import com.fernandocorreia.khepri.feature.coach.domain.usecase.RateMessage
+import com.fernandocorreia.khepri.feature.coach.domain.usecase.ReadPickedFile
 import com.fernandocorreia.khepri.feature.coach.domain.usecase.ReplyToCoach
 import com.fernandocorreia.khepri.feature.coach.domain.usecase.ResumeReply
 import com.fernandocorreia.khepri.feature.coach.domain.usecase.UploadAttachment
 import com.fernandocorreia.khepri.feature.coach.ui.FakeCoachRepository
+import com.fernandocorreia.khepri.feature.coach.ui.FakeExerciseCatalog
 import com.fernandocorreia.khepri.feature.coach.ui.FakeGrace
+import com.fernandocorreia.khepri.feature.coach.ui.FakePickedFiles
 import com.fernandocorreia.khepri.feature.coach.ui.MovableClock
 import java.time.Instant
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
@@ -40,6 +45,10 @@ internal abstract class ThreadViewModelHarness {
     protected val bus = FakeDataChangeBus()
     protected val saved = SavedStateHandle()
     protected val grace = FakeGrace()
+    protected val picked = FakePickedFiles()
+    protected val catalog = FakeExerciseCatalog()
+    protected val effects = mutableListOf<ThreadEffect>()
+    protected var collector: Job? = null
     protected lateinit var model: ThreadViewModel
 
     /** What the screen shows once queued work has run (time does not move). */
@@ -62,12 +71,15 @@ internal abstract class ThreadViewModelHarness {
                 ResumeReply(repository, bus),
                 DecideApproval(repository, bus, writes),
                 RateMessage(repository, writes),
-                UploadAttachment(repository, writes),
+                UploadAttachment(repository, picked, writes),
+                ReadPickedFile(picked),
+                LookUpExercise(catalog),
                 grace,
                 clock,
                 handle,
             )
-        watching.launch(main.dispatcher) { model.state.collect {} }
+        collector = watching.launch(main.dispatcher) { model.state.collect {} }
+        watching.launch(main.dispatcher) { model.effects.collect { effects += it } }
         settle()
         return model
     }
@@ -78,6 +90,12 @@ internal abstract class ThreadViewModelHarness {
             override suspend fun conversation(id: String, before: String?) =
                 gate.await().let { coach.conversation(id, before) }
         }
+
+    /** Picks [file] as the document picker would. */
+    protected fun attach(file: PickedFile) {
+        picked.files[file.uri] = file
+        model.onEvent(ThreadEvent.Attach(file.uri, photo = false))
+    }
 
     protected fun settle() = main.dispatcher.scheduler.advanceUntilIdle()
 

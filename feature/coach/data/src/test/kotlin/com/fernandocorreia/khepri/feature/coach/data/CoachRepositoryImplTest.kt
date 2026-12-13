@@ -1,5 +1,7 @@
 package com.fernandocorreia.khepri.feature.coach.data
 
+import android.graphics.Bitmap
+import android.net.Uri
 import androidx.room3.Room
 import androidx.room3.executeSQL
 import androidx.room3.useWriterConnection
@@ -8,6 +10,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.fernandocorreia.khepri.core.api.ApiJson
 import com.fernandocorreia.khepri.core.api.endpoint.ConversationsApi
+import com.fernandocorreia.khepri.core.api.endpoint.ExercisesApi
 import com.fernandocorreia.khepri.core.api.model.ConversationDetailDto
 import com.fernandocorreia.khepri.core.api.model.ConversationListDto
 import com.fernandocorreia.khepri.core.common.DispatcherProvider
@@ -24,12 +27,17 @@ import com.fernandocorreia.khepri.core.network.sse.SseClient
 import com.fernandocorreia.khepri.feature.coach.data.remote.AttachmentBodies
 import com.fernandocorreia.khepri.feature.coach.data.remote.CoachStreams
 import com.fernandocorreia.khepri.feature.coach.data.remote.CoachUploadApi
+import com.fernandocorreia.khepri.feature.coach.data.remote.ContentAttachmentBodies
+import com.fernandocorreia.khepri.feature.coach.data.remote.ContentPickedFiles
 import com.fernandocorreia.khepri.feature.coach.data.repository.CoachRepositoryImpl
+import com.fernandocorreia.khepri.feature.coach.data.repository.RemoteExerciseCatalog
 import com.fernandocorreia.khepri.feature.coach.domain.model.Attachment
 import com.fernandocorreia.khepri.feature.coach.domain.model.CoachEvent
 import com.fernandocorreia.khepri.feature.coach.domain.model.CoachStreamException
 import com.fernandocorreia.khepri.feature.coach.domain.model.ConversationKind
+import com.fernandocorreia.khepri.feature.coach.domain.model.ExerciseSummary
 import com.fernandocorreia.khepri.feature.coach.domain.model.PickedFile
+import java.io.File
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneOffset
@@ -67,8 +75,10 @@ import org.junit.Assert.fail
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.annotation.GraphicsMode
 
 @RunWith(AndroidJUnit4::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 class CoachRepositoryImplTest {
     private val server = MockWebServer()
     private val account = MutableStateFlow<String?>("a")
@@ -92,6 +102,8 @@ class CoachRepositoryImplTest {
     private val accountScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val snapshots by lazy { AccountSnapshots(cache, Provider { signedIn }, accountScope, clock) }
     private lateinit var repository: CoachRepositoryImpl
+    private lateinit var exercises: RemoteExerciseCatalog
+    private var bodies = AttachmentBodies { _, type -> "%PDF-1.7".toRequestBody(type) }
 
     private val graced = mutableListOf<String>()
     private val grace =
@@ -109,12 +121,13 @@ class CoachRepositoryImplTest {
         val client = OkHttpClient.Builder().retryOnConnectionFailure(false).build()
         val base = server.url("/").toString()
         val retrofit = khepriRetrofit(base, client)
+        exercises = RemoteExerciseCatalog(retrofit.create(ExercisesApi::class.java))
         repository =
             CoachRepositoryImpl(
                 retrofit.create(ConversationsApi::class.java),
                 retrofit.create(CoachUploadApi::class.java),
                 CoachStreams(SseClient(client), base),
-                AttachmentBodies { _, type -> "%PDF-1.7".toRequestBody(type) },
+                AttachmentBodies { file, type -> bodies.body(file, type) },
                 snapshots,
                 grace,
             )
@@ -246,6 +259,16 @@ class CoachRepositoryImplTest {
     }
 
     @Test
+    fun `an exercise a reply names is looked up live for its card`() = runTest {
+        answer(golden("exercise"))
+        assertEquals(
+            Outcome.Ok(ExerciseSummary("push-up", "Push-Up", listOf("chest"), listOf("triceps", "shoulders"))),
+            exercises.exercise("push-up"),
+        )
+        assertEquals("/api/v1/exercises/push-up", server.takeRequest().url.encodedPath)
+    }
+
+    @Test
     fun `each long call holds a grace while it runs and lets it go`() = runTest {
         stream("token" to """{"text":"Hi"}""", "done" to """{"messageId":"m2"}""")
         repository.reply("c1", "Hello", null).collect {
@@ -355,6 +378,25 @@ class CoachRepositoryImplTest {
         assertTrue(body, body.contains("""Content-Disposition: form-data; name="file"; filename="dieta.pdf""""))
         assertTrue(body, body.contains("Content-Type: application/pdf"))
         assertTrue(body, body.contains("%PDF-1.7"))
+    }
+
+    @Test
+    fun `a prepared photo goes up whole as photo jpg`() = runTest {
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        bodies = ContentAttachmentBodies(context.contentResolver)
+        val picture = File(context.cacheDir, "IMG_0002.png")
+        picture.outputStream().use {
+            Bitmap.createBitmap(300, 200, Bitmap.Config.ARGB_8888).compress(Bitmap.CompressFormat.PNG, 100, it)
+        }
+        val photos = ContentPickedFiles(context.contentResolver, { File(context.cacheDir, "photos") }, dispatchers)
+        val photo = requireNotNull(photos.read(Uri.fromFile(picture).toString(), photo = true))
+        answer(golden("chat_attachment").toString(), code = 201)
+        repository.upload("c1", photo)
+        val text = String(server.takeRequest().body?.toByteArray() ?: ByteArray(0), Charsets.ISO_8859_1)
+        assertTrue(text, text.contains("""name="file"; filename="photo.jpg""""))
+        assertTrue(text, text.contains("Content-Type: image/jpeg"))
+        val jpeg = String(File(requireNotNull(Uri.parse(photo.uri).path)).readBytes(), Charsets.ISO_8859_1)
+        assertTrue("the whole JPEG goes up", jpeg.length.toLong() == photo.size && text.contains(jpeg))
     }
 
     @Test

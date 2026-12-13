@@ -6,6 +6,7 @@ import com.fernandocorreia.khepri.core.api.model.ChatMessageDto
 import com.fernandocorreia.khepri.core.api.model.ConversationDetailDto
 import com.fernandocorreia.khepri.core.api.model.ConversationListDto
 import com.fernandocorreia.khepri.core.api.model.ConversationSummaryDto
+import com.fernandocorreia.khepri.core.api.model.ExerciseDetailDto
 import com.fernandocorreia.khepri.core.api.model.ReplyRequestDto
 import com.fernandocorreia.khepri.core.api.model.StartConversationRequestDto
 import com.fernandocorreia.khepri.feature.coach.domain.model.ApprovalCall
@@ -14,6 +15,7 @@ import com.fernandocorreia.khepri.feature.coach.domain.model.ChatMessage
 import com.fernandocorreia.khepri.feature.coach.domain.model.ConversationDetail
 import com.fernandocorreia.khepri.feature.coach.domain.model.ConversationKind
 import com.fernandocorreia.khepri.feature.coach.domain.model.ConversationSummary
+import com.fernandocorreia.khepri.feature.coach.domain.model.ExerciseSummary
 import com.fernandocorreia.khepri.feature.coach.domain.model.Role
 import com.fernandocorreia.khepri.feature.coach.domain.model.ToolApproval
 
@@ -67,3 +69,6 @@ internal fun ConversationKind.toRequest() =
 
 /** iOS never sends `begin`. */
 internal fun replyRequest(text: String, mediaId: String?) = ReplyRequestDto(text = text, mediaId = mediaId)
+
+internal fun ExerciseDetailDto.toExercise() =
+    ExerciseSummary(slug = slug, name = name, primaryMuscles = primaryMuscles, secondaryMuscles = secondaryMuscles)

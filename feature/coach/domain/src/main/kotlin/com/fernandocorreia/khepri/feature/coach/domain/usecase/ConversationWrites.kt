@@ -12,7 +12,10 @@ import com.fernandocorreia.khepri.feature.coach.domain.model.ConversationSummary
 import com.fernandocorreia.khepri.feature.coach.domain.model.PickedFile
 import com.fernandocorreia.khepri.feature.coach.domain.model.ReplyRecovery
 import com.fernandocorreia.khepri.feature.coach.domain.repository.CoachRepository
+import com.fernandocorreia.khepri.feature.coach.domain.repository.PickedFiles
 import javax.inject.Inject
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 
 class StartConversation
 @Inject
@@ -51,9 +54,20 @@ class RateMessage @Inject constructor(private val repository: CoachRepository, p
     }
 }
 
-class UploadAttachment @Inject constructor(private val repository: CoachRepository, private val writes: AccountWrites) {
+/** Uploads [PickedFile] for the next message; a photo prepared for it is deleted once the upload ends. */
+class UploadAttachment
+@Inject
+constructor(
+    private val repository: CoachRepository,
+    private val files: PickedFiles,
+    private val writes: AccountWrites,
+) {
     suspend operator fun invoke(id: String, file: PickedFile): Outcome<Attachment> = writes.run {
-        repository.upload(id, file)
+        try {
+            repository.upload(id, file)
+        } finally {
+            withContext(NonCancellable) { files.release(file) }
+        }
     }
 }
 

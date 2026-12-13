@@ -253,7 +253,7 @@ internal class ThreadRecoveryTest : ThreadViewModelHarness() {
     fun `a file the server finds too large says so`() {
         coach.upload = Outcome.Err(AppError.Server(413, "That file is larger than 8 MB.", null))
         open()
-        model.onEvent(ThreadEvent.Attach(pdf.copy(size = -1)))
+        attach(pdf.copy(size = -1))
         settle()
         assertEquals(AttachmentProblem.TooLarge, state.attachmentError)
     }

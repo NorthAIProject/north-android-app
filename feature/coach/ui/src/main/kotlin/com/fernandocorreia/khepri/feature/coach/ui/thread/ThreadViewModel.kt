@@ -9,13 +9,14 @@ import com.fernandocorreia.khepri.core.model.Outcome
 import com.fernandocorreia.khepri.feature.coach.domain.model.CoachEvent
 import com.fernandocorreia.khepri.feature.coach.domain.model.CoachStreamException
 import com.fernandocorreia.khepri.feature.coach.domain.model.MAX_ATTACHMENT_BYTES
-import com.fernandocorreia.khepri.feature.coach.domain.model.PickedFile
 import com.fernandocorreia.khepri.feature.coach.domain.model.ReplyRecovery
 import com.fernandocorreia.khepri.feature.coach.domain.model.Role
 import com.fernandocorreia.khepri.feature.coach.domain.usecase.DecideApproval
 import com.fernandocorreia.khepri.feature.coach.domain.usecase.LoadConversation
+import com.fernandocorreia.khepri.feature.coach.domain.usecase.LookUpExercise
 import com.fernandocorreia.khepri.feature.coach.domain.usecase.ObserveThread
 import com.fernandocorreia.khepri.feature.coach.domain.usecase.RateMessage
+import com.fernandocorreia.khepri.feature.coach.domain.usecase.ReadPickedFile
 import com.fernandocorreia.khepri.feature.coach.domain.usecase.ReplyToCoach
 import com.fernandocorreia.khepri.feature.coach.domain.usecase.ResumeReply
 import com.fernandocorreia.khepri.feature.coach.domain.usecase.UploadAttachment
@@ -27,6 +28,7 @@ import java.time.Clock
 import java.time.Duration
 import java.time.Instant
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -35,6 +37,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -60,6 +63,8 @@ constructor(
     private val decideApproval: DecideApproval,
     private val rateMessage: RateMessage,
     private val uploadAttachment: UploadAttachment,
+    private val readPickedFile: ReadPickedFile,
+    private val lookUpExercise: LookUpExercise,
     private val grace: BackgroundGrace,
     private val clock: Clock,
     private val saved: SavedStateHandle,
@@ -71,14 +76,42 @@ constructor(
     val state: StateFlow<ThreadUiState> =
         mutable
             .onStart {
-                if (opened) {
-                    refresh(pulled = false)
-                } else {
+                // Only the first subscriber opens the thread. A later one (back after a while) does nothing:
+                // Foreground recovers what is owed, and a refresh would drop an unsent question or a stopped reply.
+                if (!opened) {
                     opened = true
                     load()
                 }
             }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), mutable.value)
+
+    private val effectChannel = Channel<ThreadEffect>(Channel.BUFFERED)
+    val effects: Flow<ThreadEffect> = effectChannel.receiveAsFlow()
+
+    /** Slugs already asked for, so each exercise card is looked up once. */
+    private val lookedUp = mutableSetOf<String>()
+
+    init {
+        // Each exercise a reply names is looked up once, for its card; a failed lookup leaves the plain card.
+        viewModelScope.launch {
+            mutable.collect { current ->
+                current.messages
+                    .flatMap { it.exercises }
+                    .filter { lookedUp.add(it) }
+                    .forEach { slug ->
+                        launch {
+                            val found = (lookUpExercise(slug) as? Outcome.Ok)?.value
+                            mutable.update {
+                                it.copy(
+                                    exercises =
+                                        it.exercises + (slug to (found?.let(ExerciseCard::Found) ?: ExerciseCard.Plain))
+                                )
+                            }
+                        }
+                    }
+            }
+        }
+    }
 
     private var replyJob: Job? = null
     private var pollJob: Job? = null
@@ -112,7 +145,7 @@ constructor(
             }
             is ThreadEvent.Decide -> decide(event.approve)
             is ThreadEvent.Rate -> rate(event.messageId, event.helpful)
-            is ThreadEvent.Attach -> attach(event.file)
+            is ThreadEvent.Attach -> attach(event.uri, event.photo)
             ThreadEvent.AttachFailed -> mutable.update { it.copy(attachmentError = AttachmentProblem.Unreadable) }
             ThreadEvent.RemoveAttachment -> {
                 uploadToken++
@@ -122,7 +155,7 @@ constructor(
                 if (mutable.value.phase is ThreadPhase.Failed) {
                     load()
                 } else {
-                    refresh(pulled = true)
+                    refresh()
                 }
             ThreadEvent.Foreground -> foreground()
             ThreadEvent.Background -> {
@@ -185,13 +218,13 @@ constructor(
         }
 
     /**
-     * Pull to refresh, or back after a while: the stored conversation, once, without waiting on a reply that is not
-     * there yet. An answer asked for before a reply, decision or recovery began is dropped, even if that one has ended:
-     * it would put back what the thread has moved past. Only a pull clears the gentle note.
+     * Pull to refresh: the stored conversation, once, without waiting on a reply that is not there yet. An answer asked
+     * for before a reply, decision or recovery began is dropped, even if that one has ended: it would put back what the
+     * thread has moved past. It clears the gentle note.
      */
-    private fun refresh(pulled: Boolean) {
+    private fun refresh() {
         if (!idle) return
-        if (pulled) mutable.update { it.copy(replyNote = false) }
+        mutable.update { it.copy(replyNote = false) }
         val asked = generation
         viewModelScope.launch {
             val detail =
@@ -302,15 +335,24 @@ constructor(
     }
 
     /** Uploads a file for the next message, replacing any pending one; sending does not wait on it. */
-    private fun attach(file: PickedFile) {
+    private fun attach(uri: String, photo: Boolean) {
         val token = ++uploadToken
-        mutable.update { it.withoutAttachment() }
-        if (file.size > MAX_ATTACHMENT_BYTES) {
-            mutable.update { it.copy(attachmentError = AttachmentProblem.TooLarge) }
-            return
-        }
-        mutable.update { it.copy(uploadingName = file.name) }
+        mutable.update { it.withoutAttachment().copy(preparing = true) }
         viewModelScope.launch {
+            val file = readPickedFile(uri, photo)
+            if (token != uploadToken) return@launch
+            mutable.update { it.copy(preparing = false) }
+            when {
+                file == null -> {
+                    mutable.update { it.copy(attachmentError = AttachmentProblem.Unreadable) }
+                    return@launch
+                }
+                file.size > MAX_ATTACHMENT_BYTES -> {
+                    mutable.update { it.copy(attachmentError = AttachmentProblem.TooLarge) }
+                    return@launch
+                }
+            }
+            mutable.update { it.copy(uploadingName = file.name) }
             val outcome = uploadAttachment(conversationId, file)
             // Removed or replaced while uploading: the person no longer wants it.
             if (token != uploadToken) return@launch
@@ -419,6 +461,10 @@ constructor(
                 if (finished) {
                     storeJob?.cancel()
                     storeJob = viewModelScope.launch { loadConversation(conversationId) }
+                    // Reached `done` (a Stop never does), with nothing asked and nothing wrong: the header says so.
+                    if (mutable.value.earnsDone) {
+                        effectChannel.trySend(ThreadEffect.ReplyDone)
+                    }
                 }
             }
         }
