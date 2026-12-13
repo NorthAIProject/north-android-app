@@ -3,8 +3,8 @@
 Models, repository interface, use cases. Pure Kotlin.
 
 `ConversationSummary`, `ConversationDetail` (a page, oldest first, with its `pendingApproval` and `awaitingResume`),
-`ChatMessage`, `Attachment`, `ToolApproval`; `CoachEvent`, what a reply stream says (`Done` always last), and
-`CoachStreamException`; `PickedFile`, `AttachmentError` and `MAX_ATTACHMENT_BYTES`; `ReplyRecovery`, the rules for
+`ChatMessage`, `Attachment`, `ToolApproval`; `CoachEvent`, what a reply stream says (`Working` for a status line, read for liveness only; `Done` always last), and
+`CoachStreamException`; `PickedFile` and `MAX_ATTACHMENT_BYTES`; `ReplyRecovery`, the rules for
 collecting a reply the app stopped hearing (iOS `ReplyRecovery`). `CoachRepository`; reads `ObserveConversations`,
 `RefreshConversations`, `ObserveThread`, `LoadConversation`; writes `StartConversation`, `DeleteConversation`,
 `RateMessage`, `UploadAttachment` and `DecideApproval`, which reloads every screen after an Allow (also one cut or

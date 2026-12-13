@@ -8,6 +8,9 @@ sealed interface CoachEvent {
 
     data class Exercises(val slugs: List<String>) : CoachEvent
 
+    /** A status line: the server is running tools. Nothing to show (iOS shows none); it says the stream is alive. */
+    data object Working : CoachEvent
+
     /** The turn stopped to ask; the reply continues through resume after the decision. */
     data class Approval(val approval: ToolApproval) : CoachEvent
 

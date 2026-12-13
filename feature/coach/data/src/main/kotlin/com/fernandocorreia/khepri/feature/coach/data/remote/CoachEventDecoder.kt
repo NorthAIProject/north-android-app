@@ -13,13 +13,15 @@ import kotlinx.serialization.KSerializer
 /** A reply stream's frames, by event name (iOS `CoachService.decode`). */
 internal object CoachEventDecoder {
     /**
-     * Null for `status` (the "is looking up exercises" line iOS does not show) and for any name this build does not
-     * know, so a server that adds one does not break it. Throws `SerializationException` on a frame it cannot read.
+     * `status` (the "is looking up exercises" line iOS does not show) is [CoachEvent.Working], read for liveness only.
+     * Null for any name this build does not know, so a server that adds one does not break it. Throws
+     * `SerializationException` on a frame it cannot read.
      */
     fun decode(event: SseEvent): CoachEvent? =
         when (event.name) {
             "token" -> CoachEvent.Token(read(ReplyTokenEventDto.serializer(), event).text)
             "exercises" -> CoachEvent.Exercises(read(ReplyExercisesEventDto.serializer(), event).slugs)
+            "status" -> CoachEvent.Working
             "approval" -> CoachEvent.Approval(read(ApprovalDto.serializer(), event).toApproval())
             "error" -> CoachEvent.Failed(read(ReplyErrorEventDto.serializer(), event).message)
             "done" -> CoachEvent.Done(read(ReplyDoneEventDto.serializer(), event).messageId)

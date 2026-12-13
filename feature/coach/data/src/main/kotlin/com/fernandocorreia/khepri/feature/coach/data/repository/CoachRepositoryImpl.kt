@@ -20,6 +20,7 @@ import com.fernandocorreia.khepri.feature.coach.data.remote.toDetail
 import com.fernandocorreia.khepri.feature.coach.data.remote.toMessage
 import com.fernandocorreia.khepri.feature.coach.data.remote.toRequest
 import com.fernandocorreia.khepri.feature.coach.data.remote.toSummary
+import com.fernandocorreia.khepri.feature.coach.data.remote.uploadName
 import com.fernandocorreia.khepri.feature.coach.data.remote.uploadType
 import com.fernandocorreia.khepri.feature.coach.domain.model.Attachment
 import com.fernandocorreia.khepri.feature.coach.domain.model.ChatMessage
@@ -111,12 +112,8 @@ constructor(
         }
 
     override suspend fun upload(id: String, file: PickedFile): Outcome<Attachment> {
-        val part =
-            MultipartBody.Part.createFormData(
-                FILE_FIELD,
-                file.name,
-                bodies.body(file, uploadType(file.name, file.mimeType)),
-            )
+        val type = uploadType(file.name, file.mimeType)
+        val part = MultipartBody.Part.createFormData(FILE_FIELD, uploadName(file.name, type), bodies.body(file, type))
         return apiCall(map = { it.toAttachment() }) { uploadApi.upload(id, part) }
     }
 

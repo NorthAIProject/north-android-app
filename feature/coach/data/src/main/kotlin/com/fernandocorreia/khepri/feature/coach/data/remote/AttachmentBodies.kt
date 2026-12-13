@@ -31,6 +31,17 @@ internal fun uploadType(name: String, reported: String): MediaType {
     return (byExtension ?: picked?.takeIf { runCatching { it.toMediaType() }.isSuccess } ?: OCTET_STREAM).toMediaType()
 }
 
+/**
+ * The name a file goes up under: its own, with the extension for [type] added when it has none the server knows. The
+ * server takes a document by its name's extension alone (a photo by its bytes), and a picker may report a name without
+ * one.
+ */
+internal fun uploadName(name: String, type: MediaType): String {
+    if (name.substringAfterLast('.', "").lowercase() in TYPES) return name
+    val extension = TYPES.entries.firstOrNull { it.value == "${type.type}/${type.subtype}" }?.key
+    return if (extension == null) name else "$name.$extension"
+}
+
 private const val OCTET_STREAM = "application/octet-stream"
 
 /** The server's documents (`media.allowedFileTypes`) and the photos it reads. */

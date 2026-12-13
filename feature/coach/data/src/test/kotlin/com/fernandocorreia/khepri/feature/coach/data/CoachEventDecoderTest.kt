@@ -2,6 +2,7 @@ package com.fernandocorreia.khepri.feature.coach.data
 
 import com.fernandocorreia.khepri.core.network.sse.SseEvent
 import com.fernandocorreia.khepri.feature.coach.data.remote.CoachEventDecoder
+import com.fernandocorreia.khepri.feature.coach.data.remote.uploadName
 import com.fernandocorreia.khepri.feature.coach.data.remote.uploadType
 import com.fernandocorreia.khepri.feature.coach.domain.model.ApprovalCall
 import com.fernandocorreia.khepri.feature.coach.domain.model.CoachEvent
@@ -30,11 +31,12 @@ class CoachEventDecoderTest {
         assertEquals(CoachEvent.Failed("The coach is busy."), decode("error", """{"message":"The coach is busy."}"""))
         assertEquals(CoachEvent.Done("m2"), decode("done", """{"messageId":"m2"}"""))
         assertEquals(CoachEvent.Done(null), decode("done", "{}"))
+        assertEquals(CoachEvent.Working, decode("status", """{"line":"is looking up exercises"}"""))
     }
 
     @Test
     fun `skips events it does not know`() {
-        assertNull(decode("status", """{"line":"is looking up exercises"}"""))
+        assertNull(decode("thinking", """{"line":"is looking up exercises"}"""))
         assertNull(decode("thinking", """{"anything":1}"""))
         assertNull(decode(null, "keep-alive"))
     }
@@ -58,6 +60,14 @@ class CoachEventDecoderTest {
         assertEquals("image/png", uploadType("1000012345", "image/png").toString())
         assertEquals("application/pdf", uploadType("scan.pdf", "image/png").toString())
         assertEquals("application/octet-stream", uploadType("mystery", "not a type").toString())
+    }
+
+    @Test
+    fun `a document without an extension goes up with its type's`() {
+        assertEquals("notes.pdf", uploadName("notes", uploadType("notes", "application/pdf")))
+        assertEquals("1000012345.png", uploadName("1000012345", uploadType("1000012345", "image/png")))
+        assertEquals("dieta.PDF", uploadName("dieta.PDF", uploadType("dieta.PDF", "")))
+        assertEquals("mystery", uploadName("mystery", uploadType("mystery", "")))
     }
 
     private fun decode(name: String?, data: String) = CoachEventDecoder.decode(SseEvent(name, data))

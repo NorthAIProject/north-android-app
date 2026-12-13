@@ -202,6 +202,7 @@ class CoachRepositoryImplTest {
         assertEquals(
             listOf(
                 CoachEvent.Token("Try"),
+                CoachEvent.Working,
                 CoachEvent.Token(" goblet squats."),
                 CoachEvent.Exercises(listOf("goblet-squat")),
                 CoachEvent.Done("m2"),
@@ -313,6 +314,14 @@ class CoachRepositoryImplTest {
         assertTrue(body, body.contains("""Content-Disposition: form-data; name="file"; filename="dieta.pdf""""))
         assertTrue(body, body.contains("Content-Type: application/pdf"))
         assertTrue(body, body.contains("%PDF-1.7"))
+    }
+
+    @Test
+    fun `a document the picker names without an extension goes up with one`() = runTest {
+        answer(golden("chat_attachment").toString(), code = 201)
+        repository.upload("c1", PickedFile("content://picked/2", "notes", "application/pdf", size = 8))
+        val body = server.takeRequest().body?.utf8().orEmpty()
+        assertTrue(body, body.contains("""name="file"; filename="notes.pdf""""))
     }
 
     @Test
