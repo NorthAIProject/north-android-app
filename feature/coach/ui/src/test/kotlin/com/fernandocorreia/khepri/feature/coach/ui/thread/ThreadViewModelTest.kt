@@ -10,6 +10,8 @@ import com.fernandocorreia.khepri.feature.coach.domain.model.Role
 import com.fernandocorreia.khepri.feature.coach.domain.model.ToolApproval
 import com.fernandocorreia.khepri.feature.coach.ui.FakeCoachRepository
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.consumeAsFlow
 import kotlinx.coroutines.launch
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -260,6 +262,21 @@ internal class ThreadViewModelTest : ThreadViewModelHarness() {
         open()
         send("Hello")
         assertTrue(effects.isEmpty())
+    }
+
+    @Test
+    fun `a reply that ends off screen earns no done`() {
+        val events = Channel<CoachEvent>(Channel.UNLIMITED)
+        coach.replyEvents = events.consumeAsFlow()
+        open()
+        events.trySend(CoachEvent.Token("Hi."))
+        send("Hello")
+        model.onEvent(ThreadEvent.Background)
+        events.trySend(CoachEvent.Done("r1"))
+        events.close()
+        settle()
+        assertEquals(ThreadPhase.Ready, state.phase)
+        assertTrue(effects.isEmpty(), "a flash buffered now would show on return")
     }
 
     @Test

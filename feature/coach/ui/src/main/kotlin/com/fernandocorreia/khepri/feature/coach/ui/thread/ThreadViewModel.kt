@@ -457,17 +457,20 @@ constructor(
                 replyJob = null
                 replyId = null
                 if (cutOff) recoverIfNeeded()
-                // The stored page gains the exchange, for the next open; the screen keeps what it shows.
-                if (finished) {
-                    storeJob?.cancel()
-                    storeJob = viewModelScope.launch { loadConversation(conversationId) }
-                    // Reached `done` (a Stop never does), with nothing asked and nothing wrong: the header says so.
-                    if (mutable.value.earnsDone) {
-                        effectChannel.trySend(ThreadEffect.ReplyDone)
-                    }
-                }
+                if (finished) finishedReply()
             }
         }
+    }
+
+    /**
+     * The stored page gains the exchange, for the next open; the screen keeps what it shows. A reply that reached
+     * `done` (a Stop never does) with nothing asked and nothing wrong earns the header's "is done", if the thread is on
+     * screen: iOS flashes only a visible header, and a buffered flash would show on return.
+     */
+    private fun finishedReply() {
+        storeJob?.cancel()
+        storeJob = viewModelScope.launch { loadConversation(conversationId) }
+        if (mutable.value.earnsDone && !inBackground) effectChannel.trySend(ThreadEffect.ReplyDone)
     }
 
     @AssistedFactory
