@@ -117,7 +117,7 @@ data class ThreadUiState(val title: String, val phase: ThreadPhase, val messages
   - `slow`: one chunk, a 20 s pause, the rest (Stop, backgrounding).
   - exercise and failure scripts per Step 1's findings.
 - [x] **Step 3:** `new-account.py`: `--declined`, `--conversation` (one chat with an exchange), `--reflection`, `--memories` (one proposed, one pinned), `--decision`; each read back via GET.
-- [ ] **Step 4:** Verify each script end to end with curl through the backend; note it in the README. Commit, push, open the draft PR (base `feat/phase-3-lane-f-onboarding`).
+- [x] **Step 4:** Verify each script end to end with curl through the backend; note it in the README. Commit, push, open the draft PR (base `feat/phase-3-lane-f-onboarding`).
 
 ### Task 1: Coach domain and data
 

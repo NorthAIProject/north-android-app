@@ -206,14 +206,18 @@ def main() -> None:
         call("PUT", "/ai-consent", {"decision": "granted"}, token)
     if args.declined:
         call("PUT", "/ai-consent", {"decision": "declined"}, token)
+        if call("GET", "/ai-consent", None, token)["status"] != "declined":
+            sys.exit("the declined answer did not read back")
     if args.conversation:
         chat = call("POST", "/conversations", {"kind": "chat"}, token)["id"]
         call("POST", f"/conversations/{chat}/reply", {"text": "How do I squat?"}, token)
-        if len(call("GET", f"/conversations/{chat}", None, token)["messages"]) < 2:
-            sys.exit("the coach did not answer: is maestro/stub-ai.py running and the backend pointed at it?")
+        answer = call("GET", f"/conversations/{chat}", None, token)["messages"][-1]
+        if answer["role"] != "coach" or "goblet-squat" not in answer["exercises"]:
+            sys.exit("no scripted answer: is maestro/stub-ai.py running and the backend pointed at it?")
     if args.reflection:
         reflection = call("POST", "/conversations", {"kind": "reflection"}, token)["id"]
-        call("GET", f"/conversations/{reflection}", None, token)
+        if call("GET", f"/conversations/{reflection}", None, token)["conversation"]["kind"] != "reflection":
+            sys.exit("the reflection did not read back")
     if args.decision:
         decision = {"title": "Run three days a week", "rationale": "It fits around work."}
         call("POST", "/decisions", decision, token)

@@ -13,6 +13,7 @@ Everything else, coach turns included, gets the same two sentences (the check-in
 """
 
 import json
+import re
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -49,22 +50,29 @@ def script(request: dict) -> list[str] | None:
     if not request.get("stream") or not request.get("tools"):
         return None
     messages = request.get("messages", [])
-    said = next((m.get("content") or "" for m in reversed(messages) if m.get("role") == "user"), "")
+    # Only this turn counts: the backend replays earlier turns' tool messages with the history.
+    last_user = max((i for i, m in enumerate(messages) if m.get("role") == "user"), default=-1)
+    said = messages[last_user].get("content") if last_user >= 0 else ""
     said = said.lower() if isinstance(said, str) else ""
-    tool_result = next((m.get("content") or "" for m in reversed(messages) if m.get("role") == "tool"), None)
-    if "water" in said:
+    turn = messages[last_user + 1 :]
+    tool_result = next((m.get("content") or "" for m in reversed(turn) if m.get("role") == "tool"), None)
+
+    def says(word: str) -> bool:
+        return re.search(rf"\b{word}\b", said) is not None
+
+    if says("water"):
         if tool_result is None:
             return tool_call_chunks("log_water", {"amount_ml": 250})
         if str(tool_result).startswith(DECLINED):
             return text_chunks("Okay, ", "I won't log it.")
         return text_chunks("Logged 250 ml ", "of water.")
-    if "squat" in said:
+    if says("squat"):
         if tool_result is None:
             return tool_call_chunks("get_exercise", {"slug": "goblet-squat"})
         return text_chunks("Try goblet squats: ", "chest up, ", "sit between your heels.")
-    if "slow" in said:
+    if says("slow"):
         return ["SLOW"]
-    if "fail" in said:
+    if says("fail"):
         return []
     return None
 
