@@ -3,6 +3,7 @@
 
   maestro/new-account.py <email> <password-file> [--checked-in] [--consented] [--past-days N] [--briefing]
                          [--not-onboarded] [--friend] [--crew] [--plan] [--history N]
+                         [--declined] [--conversation] [--reflection] [--memories] [--decision]
                          [--db-container NAME] [--base URL]
 
 Use a new email on every run: sign-up refuses an address that exists. The password is
@@ -18,6 +19,13 @@ from now. --history N sends N past days of weight and steps through the health s
 as the iPhone does, with a run every other day as a synced workout (after the
 biometrics its calories need), and logs each night's sleep with a date through the
 capture commit.
+
+--declined answers Decline to AI data sharing (the Coach tab shows AI is off).
+--conversation sends "How do I squat?" in a new chat and keeps the coach's answer
+(needs --consented and maestro/stub-ai.py, which answers with an exercise card).
+--reflection starts a reflection. --memories adds a pinned memory through the API and
+a proposal waiting for a verdict (proposals come only from the coach, so it is written
+to the database). --decision records one decision.
 
 The API files check-ins for today only and the worker writes briefings, so
 --past-days and --briefing write to the local database container directly. With 6
@@ -113,12 +121,21 @@ def main() -> None:
     parser.add_argument("--friend", action="store_true", help="a second account; the two follow each other")
     parser.add_argument("--crew", action="store_true", help="a crew this account owns, joined by the friend")
     parser.add_argument("--plan", action="store_true", help="a three-day training plan with a session today")
+    parser.add_argument("--declined", action="store_true", help="answer Decline to the AI data sharing question")
+    parser.add_argument("--conversation", action="store_true", help="a chat with one exchange (needs --consented)")
+    parser.add_argument("--reflection", action="store_true", help="a reflection conversation")
+    parser.add_argument("--memories", action="store_true", help="a pinned memory and one proposal awaiting a verdict")
+    parser.add_argument("--decision", action="store_true", help="one recorded decision")
     parser.add_argument("--history", type=count, default=0, help="N past days of weight, steps, runs and sleep")
     # The backend's Postgres container; KHEPRI_DB_CONTAINER points the seeding at another one.
     parser.add_argument("--db-container", default=os.environ.get("KHEPRI_DB_CONTAINER", "north-client-pinned-postgres-1"))
     parser.add_argument("--base", default="http://localhost:8090")
     args = parser.parse_args()
 
+    if args.consented and args.declined:
+        sys.exit("--consented and --declined are two answers to one question")
+    if args.conversation and not args.consented:
+        sys.exit("--conversation needs --consented: the coach answers only with consent")
     if urllib.parse.urlsplit(args.base).hostname not in LOCAL:
         sys.exit("refused: throwaway accounts are for a local backend only")
     if not os.path.exists(args.password_file):
@@ -187,8 +204,36 @@ def main() -> None:
         call("POST", "/capture/commit", nights, token)
     if args.consented:
         call("PUT", "/ai-consent", {"decision": "granted"}, token)
-    if args.past_days or args.briefing:
+    if args.declined:
+        call("PUT", "/ai-consent", {"decision": "declined"}, token)
+    if args.conversation:
+        chat = call("POST", "/conversations", {"kind": "chat"}, token)["id"]
+        call("POST", f"/conversations/{chat}/reply", {"text": "How do I squat?"}, token)
+        if len(call("GET", f"/conversations/{chat}", None, token)["messages"]) < 2:
+            sys.exit("the coach did not answer: is maestro/stub-ai.py running and the backend pointed at it?")
+    if args.reflection:
+        reflection = call("POST", "/conversations", {"kind": "reflection"}, token)["id"]
+        call("GET", f"/conversations/{reflection}", None, token)
+    if args.decision:
+        decision = {"title": "Run three days a week", "rationale": "It fits around work."}
+        call("POST", "/decisions", decision, token)
+        if not call("GET", "/decisions", None, token)["decisions"]:
+            sys.exit("the decision did not read back")
+    if args.past_days or args.briefing or args.memories:
         user = uuid.UUID(call("GET", "/me", None, token)["user"]["id"])
+    if args.memories:
+        kept = call("POST", "/memories", {"category": "preference", "content": "Prefers to run in the morning."}, token)
+        call("PUT", f"/memories/{kept['id']}/pinned", {"value": True}, token)
+        proposal = (
+            "INSERT INTO user_memories (user_id, category, content, status, source) "
+            f"VALUES ('{user}', 'injury', 'Has a sore left knee.', 'pending', 'extraction');"
+        )
+        psql = ["docker", "exec", args.db_container, "psql", "-q", "-v", "ON_ERROR_STOP=1", "-U", "north", "-d", "north"]
+        subprocess.run([*psql, "-c", proposal], check=True)
+        memories = call("GET", "/memories", None, token)
+        if not memories["pending"] or not any(m["pinned"] for m in memories["approved"]):
+            sys.exit("the memories did not read back")
+    if args.past_days or args.briefing:
         local_today = "(now() AT TIME ZONE 'Europe/London')::date"
         sql = ""
         if args.past_days:

@@ -37,7 +37,11 @@ By hand:
    XAI_API_KEY=local XAI_BASE_URL=http://127.0.0.1:8099/v1
    ```
 
-   - `stub-ai.py` stands in for the model and answers everything with one fixed note. Without it the backend's fake provider answers the coach but not the check-in, and `daily-loop` has no note to find. New accounts are on the free chain, so set both.
+   - `stub-ai.py` stands in for the model. Without it the backend's fake provider answers the coach but not the check-in, and `daily-loop` has no note to find. New accounts are on the free chain, so set both. Most requests get one fixed note; a coach turn (streamed, offering tools) is scripted by a word in the person's message, each checked end to end through the backend on 2026-12-13:
+     - `water`: the coach asks to run `log_water` (250 ml), so the app gets an `approval`; after Allow, `resume` streams "Logged 250 ml of water."; after Not Now, "Okay, I won't log it."
+     - `squat`: a `status` line, three `token`s, then `exercises` with `goblet-squat` (the coach looked it up with `get_exercise`).
+     - `slow`: a first sentence, 20 s of nothing, then the rest: for Stop and for leaving the app mid-reply.
+     - `fail`: the provider answers 500 and the backend refuses the turn before streaming: `503` "The coach is busy right now. Try again in a moment." A stream the provider cuts short is not an error to the backend: it stores what arrived and sends `done`, so no script produces an `error` event (unit tests cover it).
    - In development the backend refuses to start without `POSTHOG_API_KEY`. Give it a dummy key and point `POSTHOG_HOST` at a closed local port, so no events leave the machine.
 
 2. Create a throwaway account for each run. A check-in and a consent answer cannot be taken back, so a used account fails the flow. The script generates the password into the file, never prints it, and refuses a host that is not local:

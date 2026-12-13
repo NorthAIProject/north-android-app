@@ -31,6 +31,7 @@ No other gate: the background keep-alive is Lane A item 5 of the approved lanes 
 - `AppError.Network(interrupted)` is what `SseClient` gives an `IOException` (`interrupted = t.isInterruption()`); `DataScope` has `Day, Training, Nutrition, Social, Goals, Profile` and no `All`.
 - iOS opens Memories and Decisions from More (`MoreScreen.swift:199,204`); Android's More list is Lane D, but `khepri://memories` and `khepri://decisions` already parse to their sections (`DeepLinkParser.sections`), which is how flows reach them until then.
 - iOS keeps every reply, approval and upload alive in the background with `BackgroundActivity.run` (`Core/Background/BackgroundActivity.swift`, `beginBackgroundTask`), tested by `BackgroundActivityTests` (5 cases). `minSdk` is 28.
+- Probed 2026-12-13 through the local backend (Task 0): a coach turn reaches the model streamed with 59 tools; titles and notes are unstreamed and offer none. `log_water` takes `amount_ml`; its approval call reads `{"name":"log_water","summary":"Log water\nAmount ml: 250"}`. Exercise cards come from a `get_exercise` call in the turn (`exercises {"slugs":["goblet-squat"]}` after the tokens, with a `status` line first). A provider 500 is a `503` JSON error before any event ("The coach is busy right now..."); a provider stream cut short is stored and ends with `done`, so the `error` event is unit-tested only. Onboarding's `POST /onboarding` itself opens the account's first conversation (its opening message is the onboarding summary).
 - Routes exist: `Route.CoachThread(conversationId)` (full screen, tab bar hidden), `AppDestination.Conversation(id)`, `AppDestination.AskCoach(draft)` → `ScreenAsk.CoachDraft`, `AppDestination.Decision(id)` → More section `decisions`, `AppDestination.Exercise(slug)` → `Sheet.Exercise` (drawn by Lane B; until then the sheet's placeholder).
 
 ## Fixed interfaces
@@ -110,12 +111,12 @@ data class ThreadUiState(val title: String, val phase: ThreadPhase, val messages
 
 **Files:** Modify `maestro/stub-ai.py`, `maestro/new-account.py`, `maestro/README.md`.
 
-- [ ] **Step 1: Probe first.** Against the local backend with today's stub, record (curl `/conversations/{id}/reply`) what the backend sends the model for a coach turn (does the request carry `tools`; the system prompt's exercise-slug convention, if any), and what the app receives when the provider answers 500 with a one-provider chain (an `error` event, or a JSON error before the stream). Write the findings into this plan's Facts and adjust Steps 2-3.
-- [ ] **Step 2:** `stub-ai.py` picks a script from the last user message (lower case); everything else gets today's note (`daily-loop` unchanged):
+- [x] **Step 1: Probe first.** Against the local backend with today's stub, record (curl `/conversations/{id}/reply`) what the backend sends the model for a coach turn (does the request carry `tools`; the system prompt's exercise-slug convention, if any), and what the app receives when the provider answers 500 with a one-provider chain (an `error` event, or a JSON error before the stream). Write the findings into this plan's Facts and adjust Steps 2-3.
+- [x] **Step 2:** `stub-ai.py` picks a script from the last user message (lower case); everything else gets today's note (`daily-loop` unchanged):
   - `water`, and only when the request carries `tools`: stream a `tool_calls` delta for `log_water` (arguments per `internal/agent/logging.go:47`) in two fragments, `finish_reason: tool_calls`. When the request holds a `tool` message: if its content starts with the decline notice ("The user declined this."), stream "Okay, I won't log it."; otherwise "Logged 250 ml of water."
   - `slow`: one chunk, a 20 s pause, the rest (Stop, backgrounding).
   - exercise and failure scripts per Step 1's findings.
-- [ ] **Step 3:** `new-account.py`: `--declined`, `--conversation` (one chat with an exchange), `--reflection`, `--memories` (one proposed, one pinned), `--decision`; each read back via GET.
+- [x] **Step 3:** `new-account.py`: `--declined`, `--conversation` (one chat with an exchange), `--reflection`, `--memories` (one proposed, one pinned), `--decision`; each read back via GET.
 - [ ] **Step 4:** Verify each script end to end with curl through the backend; note it in the README. Commit, push, open the draft PR (base `feat/phase-3-lane-f-onboarding`).
 
 ### Task 1: Coach domain and data

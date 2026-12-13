@@ -1,30 +1,106 @@
 #!/usr/bin/env python3
-"""A stand-in OpenAI-compatible model on 127.0.0.1:8099, so the local backend writes a coach note without a real key.
+"""A stand-in OpenAI-compatible model on 127.0.0.1:8099, so the local backend runs the coach without a real key.
 
-Answers every chat completion with the same two sentences. Point the backend at it:
+Point the backend at it:
   AI_PROVIDER_CHAIN=xai XAI_API_KEY=local XAI_BASE_URL=http://127.0.0.1:8099/v1
+
+A coach turn (a streamed request that offers tools) is scripted by a word in the person's last message:
+  water  asks to run log_water (a write, so the backend stops for approval), then confirms or accepts the refusal
+  squat  looks up goblet-squat with get_exercise (read-only, so the reply carries an exercise card), then answers
+  slow   sends a first sentence, waits 20 s, then the rest (Stop, backgrounding)
+  fail   answers 500 (the backend refuses the turn before streaming: 503 "The coach is busy")
+Everything else, coach turns included, gets the same two sentences (the check-in note, titles, briefings).
 """
 
 import json
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 NOTE = "A week in a row, and your energy is holding. Keep today's run easy."
+DECLINED = "The user declined this."
+USAGE = {"prompt_tokens": 1, "completion_tokens": 1, "total_tokens": 2}
+SLOW_PAUSE_S = 20
+
+
+def chunk(delta: dict, finish: str | None = None) -> str:
+    body = {"choices": [{"index": 0, "delta": delta, "finish_reason": finish}]}
+    if finish:
+        body["usage"] = USAGE
+    return f"data: {json.dumps(body)}\n\n"
+
+
+def text_chunks(*parts: str) -> list[str]:
+    return [chunk({"content": p}, "stop" if i == len(parts) - 1 else None) for i, p in enumerate(parts)]
+
+
+def tool_call_chunks(name: str, arguments: dict) -> list[str]:
+    """The call in two fragments, as real providers send it: the backend joins them by index."""
+    args = json.dumps(arguments)
+    half = len(args) // 2
+    first = {"index": 0, "id": "call_stub", "type": "function", "function": {"name": name, "arguments": args[:half]}}
+    return [
+        chunk({"role": "assistant", "tool_calls": [first]}),
+        chunk({"tool_calls": [{"index": 0, "function": {"arguments": args[half:]}}]}, "tool_calls"),
+    ]
+
+
+def script(request: dict) -> list[str] | None:
+    """The scripted frames for a coach turn, None for the default note, or [] for a failure."""
+    if not request.get("stream") or not request.get("tools"):
+        return None
+    messages = request.get("messages", [])
+    said = next((m.get("content") or "" for m in reversed(messages) if m.get("role") == "user"), "")
+    said = said.lower() if isinstance(said, str) else ""
+    tool_result = next((m.get("content") or "" for m in reversed(messages) if m.get("role") == "tool"), None)
+    if "water" in said:
+        if tool_result is None:
+            return tool_call_chunks("log_water", {"amount_ml": 250})
+        if str(tool_result).startswith(DECLINED):
+            return text_chunks("Okay, ", "I won't log it.")
+        return text_chunks("Logged 250 ml ", "of water.")
+    if "squat" in said:
+        if tool_result is None:
+            return tool_call_chunks("get_exercise", {"slug": "goblet-squat"})
+        return text_chunks("Try goblet squats: ", "chest up, ", "sit between your heels.")
+    if "slow" in said:
+        return ["SLOW"]
+    if "fail" in said:
+        return []
+    return None
 
 
 class Stub(BaseHTTPRequestHandler):
     def do_POST(self) -> None:
         request = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
-        usage = {"prompt_tokens": 1, "completion_tokens": 1, "total_tokens": 2}
-        if request.get("stream"):
-            chunk = {"choices": [{"index": 0, "delta": {"content": NOTE}, "finish_reason": "stop"}], "usage": usage}
-            self.answer("text/event-stream", f"data: {json.dumps(chunk)}\n\ndata: [DONE]\n\n")
+        frames = script(request)
+        if frames == []:
+            self.answer("application/json", json.dumps({"error": {"message": "stub failure"}}), status=500)
+        elif frames == ["SLOW"]:
+            self.stream_slowly()
+        elif frames is not None:
+            self.answer("text/event-stream", "".join(frames) + "data: [DONE]\n\n")
+        elif request.get("stream"):
+            self.answer("text/event-stream", "".join(text_chunks(NOTE)) + "data: [DONE]\n\n")
         else:
             choice = {"index": 0, "message": {"role": "assistant", "content": NOTE}, "finish_reason": "stop"}
-            self.answer("application/json", json.dumps({"model": "stub", "choices": [choice], "usage": usage}))
+            self.answer("application/json", json.dumps({"model": "stub", "choices": [choice], "usage": USAGE}))
 
-    def answer(self, kind: str, body: str) -> None:
-        raw = body.encode()
+    def stream_slowly(self) -> None:
         self.send_response(200)
+        self.send_header("Content-Type", "text/event-stream")
+        self.end_headers()
+        first, rest = text_chunks("Let me think about that. ", "Start with ten minutes, easy.")
+        try:
+            self.wfile.write(first.encode())
+            self.wfile.flush()
+            time.sleep(SLOW_PAUSE_S)
+            self.wfile.write((rest + "data: [DONE]\n\n").encode())
+        except (BrokenPipeError, ConnectionResetError):
+            pass
+
+    def answer(self, kind: str, body: str, status: int = 200) -> None:
+        raw = body.encode()
+        self.send_response(status)
         self.send_header("Content-Type", kind)
         self.send_header("Content-Length", str(len(raw)))
         self.end_headers()
