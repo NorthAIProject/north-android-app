@@ -10,6 +10,7 @@ import com.fernandocorreia.khepri.core.common.SignOutReason
 import com.fernandocorreia.khepri.feature.coach.data.remote.ContentPickedFiles
 import com.fernandocorreia.khepri.feature.coach.domain.model.PickedFile
 import java.io.File
+import java.time.Clock
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -39,11 +40,12 @@ class ContentPickedFilesTest {
             ApplicationProvider.getApplicationContext<android.content.Context>().contentResolver,
             { folder.newFolder("photos") },
             dispatchers,
+            Clock.systemUTC(),
         )
     }
 
-    private fun picture(width: Int, height: Int): Uri {
-        val file = folder.newFile("IMG_0001.png")
+    private fun picture(width: Int, height: Int, name: String = "IMG_0001.png"): Uri {
+        val file = folder.newFile(name)
         val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
         file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
         return Uri.fromFile(file)
@@ -94,6 +96,26 @@ class ContentPickedFilesTest {
         files.release(photo)
         assertFalse(File(requireNotNull(Uri.parse(photo.uri).path)).exists())
         assertTrue(pdf.exists())
+    }
+
+    @Test
+    fun `a sliver of an image keeps a pixel on its short side`() = runBlocking {
+        val picked = requireNotNull(files.read(picture(10_000, 1).toString(), photo = true))
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeFile(requireNotNull(Uri.parse(picked.uri).path), bounds)
+        assertEquals(2400, bounds.outWidth)
+        assertEquals(1, bounds.outHeight)
+    }
+
+    @Test
+    fun `a new photo leaves one still uploading and clears one left by a dead process`() = runBlocking {
+        val leftover = requireNotNull(files.read(picture(80, 60, "a.png").toString(), photo = true))
+        val uploading = requireNotNull(files.read(picture(80, 60, "b.png").toString(), photo = true))
+        val leftoverFile = File(requireNotNull(Uri.parse(leftover.uri).path))
+        leftoverFile.setLastModified(System.currentTimeMillis() - ContentPickedFiles.LEFTOVER_MS - 1_000)
+        requireNotNull(files.read(picture(80, 60, "c.png").toString(), photo = true))
+        assertFalse(leftoverFile.exists())
+        assertTrue(File(requireNotNull(Uri.parse(uploading.uri).path)).exists())
     }
 
     @Test

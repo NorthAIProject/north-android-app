@@ -33,10 +33,18 @@ class CoachHeaderScreenshotTest {
     private var activity by mutableStateOf(CoachActivity.Ready)
     private val asked = mutableListOf<Boolean>()
     private var backs = 0
+    private var menu by mutableStateOf(false)
 
     private fun show() {
         shots.show {
-            CoachHeader(activity, HeaderLeading.Back, onLeading = { backs++ }, onNew = { asked += it })
+            CoachHeader(
+                activity,
+                HeaderLeading.Back,
+                onLeading = { backs++ },
+                onNew = { asked += it },
+                newMenu = menu,
+                onNewMenu = { menu = it },
+            )
         }
     }
 

@@ -38,4 +38,9 @@ class LookUpExercise @Inject constructor(private val catalog: ExerciseCatalog) {
 /** What the person picked, read off the main thread; null when it cannot be read. */
 class ReadPickedFile @Inject constructor(private val files: PickedFiles) {
     suspend operator fun invoke(uri: String, photo: Boolean): PickedFile? = files.read(uri, photo)
+
+    /** Lets go of a file read but not uploaded (removed meanwhile, or too large): a prepared photo leaves the cache. */
+    suspend fun release(file: PickedFile) {
+        files.release(file)
+    }
 }

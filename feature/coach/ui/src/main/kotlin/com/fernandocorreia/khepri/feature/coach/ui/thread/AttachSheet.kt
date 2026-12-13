@@ -28,6 +28,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
+import com.fernandocorreia.khepri.core.navigation.ui.hideFully
 import com.fernandocorreia.khepri.core.ui.R
 import com.fernandocorreia.khepri.feature.coach.ui.R as CoachR
 import kotlinx.coroutines.launch
@@ -45,7 +46,9 @@ internal fun AttachSheet(onPick: (AttachSource) -> Unit, onDismiss: () -> Unit) 
         modifier = Modifier.semantics { testTagsAsResourceId = true },
         containerColor = KhepriTheme.colors.background,
     ) {
-        AttachChoices(onPick = { source -> scope.launch { sheetState.hide() }.invokeOnCompletion { onPick(source) } })
+        AttachChoices(
+            onPick = { source -> scope.launch { sheetState.hideFully() }.invokeOnCompletion { onPick(source) } }
+        )
     }
 }
 

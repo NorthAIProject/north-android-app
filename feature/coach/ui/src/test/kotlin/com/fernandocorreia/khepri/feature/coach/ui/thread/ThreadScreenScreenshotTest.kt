@@ -3,10 +3,13 @@ package com.fernandocorreia.khepri.feature.coach.ui.thread
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.assertContentDescriptionContains
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -19,6 +22,7 @@ import com.fernandocorreia.khepri.feature.coach.domain.model.ExerciseSummary
 import com.fernandocorreia.khepri.feature.coach.domain.model.Role
 import com.fernandocorreia.khepri.feature.coach.domain.model.ToolApproval
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -34,7 +38,7 @@ class ThreadScreenScreenshotTest {
     private val shots = ScreenshotHarness(compose)
     private val events = mutableListOf<ThreadEvent>()
     private var screen by mutableStateOf(ThreadUiState())
-    private var done by mutableStateOf(false)
+    private var chrome by mutableStateOf(ThreadChrome())
     private var attachTaps = 0
 
     private val question = DisplayMessage("u1", Role.User, "How do I do a push-up?")
@@ -65,7 +69,8 @@ class ThreadScreenScreenshotTest {
         shots.show {
             ThreadContent(
                 screen,
-                done,
+                chrome,
+                onChrome = { chrome = it },
                 onEvent = { events += it },
                 onBack = {},
                 onNew = {},
@@ -188,5 +193,69 @@ class ThreadScreenScreenshotTest {
         compose.onNodeWithTag("attach-photos").performClick()
         compose.onNodeWithTag("attach-files").performClick()
         assertEquals(listOf(AttachSource.Photos, AttachSource.Files), picked)
+    }
+
+    @Test
+    fun `a stored page whose load failed says how old it is`() {
+        val fetchedAt = java.time.Instant.parse("2026-12-13T09:05:00Z")
+        screen =
+            talked.copy(
+                stale =
+                    ThreadStaleness(
+                        offline = true,
+                        fetchedAt,
+                        java.time.LocalDate.of(2026, 12, 13),
+                        java.time.ZoneOffset.UTC,
+                    )
+            )
+        show()
+        shots.capture("thread_stale")
+        compose.onNodeWithText("Offline, showing 9:05", substring = true).assertIsDisplayed()
+    }
+
+    @Test
+    fun `a pull to refresh spins while it waits`() {
+        compose.mainClock.autoAdvance = false
+        screen = talked.copy(refreshing = true)
+        show()
+        compose.mainClock.advanceTimeBy(500)
+        shots.capture("thread_refreshing")
+    }
+
+    @Test
+    fun `the header listens while the composer has focus`() {
+        screen = talked
+        show()
+        compose.onNodeWithTag("composer").performClick()
+        compose.onNodeWithTag("coach-header").assertContentDescriptionContains("is listening", substring = true)
+        assertTrue(chrome.composing)
+    }
+
+    @Test
+    fun `a cached approval cannot be answered while the thread loads`() {
+        screen = talked.copy(phase = ThreadPhase.Loading, pendingApproval = approval)
+        show()
+        compose.onNodeWithTag("approval-allow").assertIsNotEnabled()
+        compose.onNodeWithTag("approval-not-now").assertIsNotEnabled()
+    }
+
+    @Test
+    fun `an error under a long thread comes into view`() {
+        val long =
+            (1..12).map {
+                DisplayMessage(
+                    "m$it",
+                    if (it % 2 == 0) Role.Coach else Role.User,
+                    "Message $it, long enough to take a line or two of the screen.",
+                )
+            }
+        screen = talked.copy(messages = long)
+        show()
+        screen = screen.copy(replyError = ReplyProblem.Said("The coach could not answer."))
+        compose.waitForIdle()
+        compose.onNodeWithTag("reply-error").assertIsDisplayed()
+        screen = screen.copy(replyError = null, replyNote = true)
+        compose.waitForIdle()
+        compose.onNodeWithText("pull to refresh", substring = true).assertIsDisplayed()
     }
 }

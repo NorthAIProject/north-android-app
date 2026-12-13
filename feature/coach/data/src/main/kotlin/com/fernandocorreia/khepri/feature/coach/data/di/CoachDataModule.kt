@@ -23,6 +23,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import dagger.multibindings.IntoSet
 import java.io.File
+import java.time.Clock
 import javax.inject.Singleton
 
 /** The repository holds no state: the list and threads live in `AccountSnapshots`, which clears them at sign-out. */
@@ -45,8 +46,9 @@ internal abstract class CoachDataModule {
         internal fun contentPickedFiles(
             @ApplicationContext context: Context,
             dispatchers: DispatcherProvider,
+            clock: Clock,
         ): ContentPickedFiles =
-            ContentPickedFiles(context.contentResolver, { File(context.cacheDir, "coach-photos") }, dispatchers)
+            ContentPickedFiles(context.contentResolver, { File(context.cacheDir, "coach-photos") }, dispatchers, clock)
 
         @Provides internal fun pickedFiles(files: ContentPickedFiles): PickedFiles = files
 

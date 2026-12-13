@@ -13,6 +13,7 @@ import com.fernandocorreia.khepri.feature.coach.domain.model.PickedFile
 import com.fernandocorreia.khepri.feature.coach.domain.repository.PickedFiles
 import java.io.File
 import java.io.IOException
+import java.time.Clock
 import kotlin.math.max
 import kotlin.math.roundToInt
 import kotlinx.coroutines.withContext
@@ -20,12 +21,14 @@ import kotlinx.coroutines.withContext
 /**
  * Reads a picked `content://` file's name and size, and prepares a photo as iOS `ImportFile.jpeg` does: decoded
  * (rotation applied; HEIC and WebP read), the longest side at most [LONGEST_SIDE] px, JPEG at quality 85, written to
- * `photosIn` (one at a time: the previous one is deleted, the upload deletes its own, and sign-out empties it).
+ * `photosIn`. The upload deletes its own, a photo left over an hour by a dead process goes at the next pick, and
+ * sign-out empties the folder.
  */
 internal class ContentPickedFiles(
     private val resolver: ContentResolver,
     photosIn: () -> File,
     private val dispatchers: DispatcherProvider,
+    private val clock: Clock,
 ) : PickedFiles, SignOutCleaner {
     /** Resolved on first use, on the IO dispatcher: `Context.cacheDir` touches the disk. */
     private val photos by lazy(photosIn)
@@ -35,15 +38,24 @@ internal class ContentPickedFiles(
             try {
                 @SuppressLint("UseKtx") // core-ktx is not in the catalog; a new dependency needs the owner.
                 val source = Uri.parse(uri)
-                val (name, size) = describe(source) ?: return@withContext null
+                // A photo is named "photo" whatever its provider says, so it needs no name from it.
+                val described = describe(source)
                 val type = resolver.getType(source).orEmpty()
-                if (photo || type.startsWith("image/"))
-                    jpeg(source, if (photo) "photo" else name.substringBeforeLast('.'))
-                else PickedFile(uri, name, type, size)
+                when {
+                    photo -> jpeg(source, "photo")
+                    described == null -> null
+                    type.startsWith("image/") -> jpeg(source, described.first.substringBeforeLast('.'))
+                    else -> PickedFile(uri, described.first, type, described.second)
+                }
             } catch (expected: IOException) {
                 null
             } catch (expected: SecurityException) {
                 // The picker's grant ended (the app was restarted) or the provider refused.
+                null
+            } catch (expected: IllegalArgumentException) {
+                // A provider that refuses the query, or an image it cannot decode.
+                null
+            } catch (expected: UnsupportedOperationException) {
                 null
             }
         }
@@ -84,14 +96,18 @@ internal class ContentPickedFiles(
                 val longest = max(info.size.width, info.size.height)
                 if (longest > LONGEST_SIDE) {
                     val shrink = LONGEST_SIDE.toFloat() / longest
+                    // A sliver of an image (10000 x 1) keeps at least one pixel on its short side.
                     decoder.setTargetSize(
-                        (info.size.width * shrink).roundToInt(),
-                        (info.size.height * shrink).roundToInt(),
+                        (info.size.width * shrink).roundToInt().coerceAtLeast(1),
+                        (info.size.height * shrink).roundToInt().coerceAtLeast(1),
                     )
                 }
             }
         photos.mkdirs()
-        photos.listFiles()?.forEach { it.delete() }
+        // Each photo is let go after its upload; only one left by a process that died mid-upload is old. A newer one
+        // may be another pick still uploading.
+        val stale = clock.millis() - LEFTOVER_MS
+        photos.listFiles()?.filter { it.lastModified() < stale }?.forEach { it.delete() }
         val file = File(photos, "photo-${System.nanoTime()}.jpg")
         val written = file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.JPEG, QUALITY, it) }
         bitmap.recycle()
@@ -103,5 +119,6 @@ internal class ContentPickedFiles(
         const val LONGEST_SIDE = 2400
         const val QUALITY = 85
         const val UNKNOWN_SIZE = -1L
+        const val LEFTOVER_MS = 60 * 60 * 1000L
     }
 }

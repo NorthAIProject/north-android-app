@@ -20,6 +20,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -44,6 +45,7 @@ internal fun ThreadComposer(
     state: ThreadUiState,
     onEvent: (ThreadEvent) -> Unit,
     onAttach: () -> Unit,
+    onFocus: (focused: Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -65,7 +67,7 @@ internal fun ThreadComposer(
             MessageField(
                 text = state.composer,
                 onText = { onEvent(ThreadEvent.ComposerChanged(it)) },
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).onFocusChanged { onFocus(it.isFocused) },
             )
             if (state.phase == ThreadPhase.Replying) {
                 FilledIconButton(
@@ -132,11 +134,12 @@ private fun MessageField(text: String, onText: (String) -> Unit, modifier: Modif
 private fun ThreadComposerPreview() {
     KhepriTheme {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            ThreadComposer(ThreadUiState(phase = ThreadPhase.Ready), onEvent = {}, onAttach = {})
+            ThreadComposer(ThreadUiState(phase = ThreadPhase.Ready), onEvent = {}, onAttach = {}, onFocus = {})
             ThreadComposer(
                 ThreadUiState(phase = ThreadPhase.Replying, composer = "And for the legs?"),
                 onEvent = {},
                 onAttach = {},
+                onFocus = {},
             )
         }
     }

@@ -80,6 +80,18 @@ class GraceServiceTest {
     }
 
     @Test
+    @Suppress("DEPRECATION")
+    fun `its timeout on API 34, which passes no type, ends the grace too`() {
+        val gate = hold()
+        val service = start()
+        idle()
+        service.onTimeout(1)
+        assertFalse(keeper.heldSince(Instant.now()))
+        assertTrue(shadowOf(service).isStoppedBySelf)
+        gate.complete(Unit)
+    }
+
+    @Test
     @Config(sdk = [33])
     fun `below API 34 there is no grace to start`() {
         assertFalse(ServiceGraceStarter(ApplicationProvider.getApplicationContext()).start("Coach reply"))

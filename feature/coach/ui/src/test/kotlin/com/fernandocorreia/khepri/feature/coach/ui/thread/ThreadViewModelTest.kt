@@ -337,4 +337,18 @@ internal class ThreadViewModelTest : ThreadViewModelHarness() {
         assertEquals(pdf.name, state.attachment?.name)
         assertEquals(listOf(pdf), picked.released)
     }
+
+    @Test
+    fun `a photo removed while it is prepared is deleted, never uploaded`() {
+        open()
+        picked.gate = CompletableDeferred()
+        attach(pdf)
+        settle()
+        model.onEvent(ThreadEvent.RemoveAttachment)
+        picked.gate?.complete(Unit)
+        settle()
+        assertNull(state.attachment)
+        assertFalse(state.uploading)
+        assertEquals(listOf(pdf), picked.released)
+    }
 }

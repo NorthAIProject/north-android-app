@@ -388,7 +388,13 @@ class CoachRepositoryImplTest {
         picture.outputStream().use {
             Bitmap.createBitmap(300, 200, Bitmap.Config.ARGB_8888).compress(Bitmap.CompressFormat.PNG, 100, it)
         }
-        val photos = ContentPickedFiles(context.contentResolver, { File(context.cacheDir, "photos") }, dispatchers)
+        val photos =
+            ContentPickedFiles(
+                context.contentResolver,
+                { File(context.cacheDir, "photos") },
+                dispatchers,
+                Clock.systemUTC(),
+            )
         val photo = requireNotNull(photos.read(Uri.fromFile(picture).toString(), photo = true))
         answer(golden("chat_attachment").toString(), code = 201)
         repository.upload("c1", photo)

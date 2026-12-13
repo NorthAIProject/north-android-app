@@ -358,17 +358,55 @@ internal class ThreadRecoveryTest : ThreadViewModelHarness() {
     }
 
     @Test
+    fun `a cached page painted before a failed load says when it was stored`() {
+        val storedAt = clock.now.minusSeconds(3600)
+        coach.cached.value = Cached(coach.detail(question), storedAt)
+        answers(Outcome.Err(AppError.Network(interrupted = false)))
+        val gate = CompletableDeferred<Unit>()
+        open(slowCoach(gate))
+        assertEquals(listOf(question.text), state.messages.map { it.text }, "painted from the cache first")
+        gate.complete(Unit)
+        settle()
+        assertEquals(storedAt, state.stale?.fetchedAt)
+    }
+
+    @Test
     fun `a failed load over a cached page keeps it with a staleness line`() {
         coach.cached.value = Cached(coach.detail(question, approval = planApproval), clock.now)
         answers(Outcome.Err(AppError.Network(interrupted = false)))
         open()
         assertEquals(ThreadPhase.Ready, state.phase)
-        assertEquals(AppError.Network(interrupted = false), state.loadError)
+        assertEquals(true, state.stale?.offline)
+        assertEquals(clock.now, state.stale?.fetchedAt, "the line says when the page was fetched")
         assertEquals(listOf(question.text), state.messages.map { it.text })
         assertNull(state.pendingApproval, "a cached approval is not live")
         model.onEvent(ThreadEvent.Decide(approve = true))
         settle()
         assertTrue(coach.decisions.isEmpty())
+    }
+
+    @Test
+    fun `a pull to refresh spins until the server answers, and a failed one says how old the page is`() {
+        var held = CompletableDeferred<Unit>().apply { complete(Unit) }
+        val slow =
+            object : CoachRepository by coach {
+                override suspend fun conversation(id: String, before: String?) =
+                    held.await().let { coach.conversation(id, before) }
+            }
+        answers(ok(question), Outcome.Err(AppError.Server(500, null, null)))
+        open(slow)
+        val fetched = clock.now
+        held = CompletableDeferred()
+        clock.now = clock.now.plusSeconds(300)
+        model.onEvent(ThreadEvent.Refresh)
+        settle()
+        assertTrue(state.refreshing)
+        held.complete(Unit)
+        settle()
+        assertFalse(state.refreshing)
+        assertEquals(false, state.stale?.offline, "not offline: the server failed")
+        assertEquals(fetched, state.stale?.fetchedAt, "the page is the one fetched at open")
+        assertEquals(listOf(question.text), state.messages.map { it.text }, "a failed refresh keeps the page")
     }
 
     @Test

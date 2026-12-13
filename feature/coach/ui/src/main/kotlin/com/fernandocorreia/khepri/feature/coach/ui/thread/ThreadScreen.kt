@@ -1,5 +1,6 @@
 package com.fernandocorreia.khepri.feature.coach.ui.thread
 
+import android.text.format.DateFormat
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts.OpenDocument
@@ -26,7 +27,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
+import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -37,6 +41,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -52,7 +57,9 @@ import com.fernandocorreia.khepri.core.ui.CollectEffects
 import com.fernandocorreia.khepri.core.ui.ErrorState
 import com.fernandocorreia.khepri.core.ui.LocalReduceMotion
 import com.fernandocorreia.khepri.core.ui.R
+import com.fernandocorreia.khepri.core.ui.appLocale
 import com.fernandocorreia.khepri.core.ui.description
+import com.fernandocorreia.khepri.core.ui.stalenessTime
 import com.fernandocorreia.khepri.feature.coach.domain.model.Role
 import com.fernandocorreia.khepri.feature.coach.ui.R as CoachR
 import com.fernandocorreia.khepri.feature.coach.ui.header.CoachActivity
@@ -91,6 +98,8 @@ fun ThreadScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var done by remember { mutableStateOf(false) }
+    var composing by remember { mutableStateOf(false) }
+    var newMenu by rememberSaveable { mutableStateOf(false) }
     CollectEffects(viewModel.effects) { effect ->
         when (effect) {
             ThreadEffect.ReplyDone -> done = true
@@ -117,7 +126,11 @@ fun ThreadScreen(
         }
     ThreadContent(
         state = state,
-        done = done,
+        chrome = ThreadChrome(done = done, composing = composing, newMenu = newMenu),
+        onChrome = {
+            composing = it.composing
+            newMenu = it.newMenu
+        },
         onEvent = viewModel::onEvent,
         onBack = onBack,
         onNew = onNew,
@@ -139,11 +152,20 @@ fun ThreadScreen(
     }
 }
 
+/**
+ * What the screen holds beside the thread: the header's "is done" flash, the composer's focus (the header then listens,
+ * as iOS), and whether the New chat menu is open.
+ */
+@Immutable
+data class ThreadChrome(val done: Boolean = false, val composing: Boolean = false, val newMenu: Boolean = false)
+
+/** The thread as [state] and [chrome] say; its only state of its own is layout (the header's height, the scroll). */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ThreadContent(
     state: ThreadUiState,
-    done: Boolean,
+    chrome: ThreadChrome,
+    onChrome: (ThreadChrome) -> Unit,
     onEvent: (ThreadEvent) -> Unit,
     onBack: () -> Unit,
     onNew: (reflection: Boolean) -> Unit,
@@ -153,13 +175,25 @@ fun ThreadContent(
 ) {
     val density = LocalDensity.current
     var headerHeight by remember { mutableIntStateOf(0) }
+    val pull = rememberPullToRefreshState()
     Surface(modifier = modifier.fillMaxSize(), color = KhepriTheme.colors.background) {
         Column(Modifier.fillMaxSize().imePadding()) {
             Box(Modifier.weight(1f)) {
                 PullToRefreshBox(
-                    isRefreshing = false,
+                    isRefreshing = state.refreshing,
                     onRefresh = { onEvent(ThreadEvent.Refresh) },
                     modifier = Modifier.fillMaxSize(),
+                    state = pull,
+                    // Under the header, which is drawn over the top of the list.
+                    indicator = {
+                        PullToRefreshDefaults.Indicator(
+                            state = pull,
+                            isRefreshing = state.refreshing,
+                            modifier =
+                                Modifier.align(Alignment.TopCenter)
+                                    .padding(top = with(density) { headerHeight.toDp() }),
+                        )
+                    },
                 ) {
                     Messages(
                         state,
@@ -175,14 +209,17 @@ fun ThreadContent(
                 }
                 Overlay(state, onEvent, Modifier.padding(top = with(density) { headerHeight.toDp() }))
                 CoachHeader(
-                    activity = CoachActivity.resolve(state, done),
+                    activity = CoachActivity.resolve(state, chrome.done, listening = chrome.composing),
                     leading = HeaderLeading.Back,
                     onLeading = onBack,
                     onNew = onNew,
+                    newMenu = chrome.newMenu,
+                    onNewMenu = { onChrome(chrome.copy(newMenu = it)) },
                     newTag = "thread-new-conversation",
                     modifier = Modifier.statusBarsPadding().onSizeChanged { headerHeight = it.height },
                 )
             }
+            state.stale?.let { StalenessLine(it) }
             if (state.ended) {
                 Text(
                     stringResource(R.string.this_reflection_has_ended),
@@ -192,7 +229,13 @@ fun ThreadContent(
                     modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(12.dp).testTag("thread-ended"),
                 )
             } else {
-                ThreadComposer(state, onEvent, onAttach, Modifier.navigationBarsPadding())
+                ThreadComposer(
+                    state,
+                    onEvent,
+                    onAttach,
+                    onFocus = { onChrome(chrome.copy(composing = it)) },
+                    modifier = Modifier.navigationBarsPadding(),
+                )
             }
         }
     }
@@ -211,7 +254,14 @@ private fun Messages(
 ) {
     val list = rememberLazyListState()
     val reduceMotion = LocalReduceMotion.current
-    LaunchedEffect(state.messages.lastOrNull()?.id, state.pendingApproval) {
+    // A row added under the newest message (an error, the gentle note, "Still thinking") is brought into view too.
+    LaunchedEffect(
+        state.messages.lastOrNull()?.id,
+        state.pendingApproval,
+        state.replyError,
+        state.replyNote,
+        state.awaitingReply,
+    ) {
         if (reduceMotion || state.pendingApproval == null) list.scrollToItem(0) else list.animateScrollToItem(0)
     }
     LazyColumn(
@@ -237,7 +287,8 @@ private fun Messages(
             item(key = "approval") {
                 ApprovalCard(
                     approval,
-                    busy = state.deciding || state.awaitingReply,
+                    // A cached approval waits for the thread to load: it is answered from the server's page only.
+                    busy = state.deciding || state.awaitingReply || state.phase != ThreadPhase.Ready,
                     onDecide = { onEvent(ThreadEvent.Decide(it)) },
                 )
             }
@@ -251,6 +302,26 @@ private fun Messages(
             )
         }
     }
+}
+
+/** "Offline, showing 23:10": the page on screen is what was stored, and the last load failed. */
+@Composable
+private fun StalenessLine(stale: ThreadStaleness) {
+    val time =
+        stalenessTime(
+            stale.fetchedAt,
+            stale.today,
+            stale.zone,
+            appLocale(),
+            DateFormat.is24HourFormat(LocalContext.current),
+        )
+    Text(
+        stringResource(if (stale.offline) R.string.offline_showing_x else R.string.not_updated_showing_x, time),
+        style = MaterialTheme.typography.bodySmall,
+        color = KhepriTheme.colors.mutedForeground,
+        textAlign = TextAlign.Center,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).testTag("thread-staleness"),
+    )
 }
 
 @Composable
@@ -341,7 +412,8 @@ private fun ThreadContentPreview() {
                             ),
                         ),
                 ),
-            done = false,
+            chrome = ThreadChrome(),
+            onChrome = {},
             onEvent = {},
             onBack = {},
             onNew = {},

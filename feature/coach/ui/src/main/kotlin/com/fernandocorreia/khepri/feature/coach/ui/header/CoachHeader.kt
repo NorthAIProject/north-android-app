@@ -38,10 +38,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -91,6 +88,8 @@ fun CoachHeader(
     leading: HeaderLeading,
     onLeading: () -> Unit,
     onNew: (reflection: Boolean) -> Unit,
+    newMenu: Boolean,
+    onNewMenu: (open: Boolean) -> Unit,
     modifier: Modifier = Modifier,
     canvas: Color = KhepriTheme.colors.background,
     newTag: String = "new-conversation",
@@ -105,7 +104,7 @@ fun CoachHeader(
         ) {
             LeadingButton(leading, onLeading)
             Spacer(Modifier.weight(1f))
-            NewChatPill(onNew, newTag)
+            NewChatPill(onNew, newMenu, onNewMenu, newTag)
         }
         Column(
             modifier = Modifier.padding(horizontal = 64.dp),
@@ -167,8 +166,7 @@ private fun LeadingButton(leading: HeaderLeading, onClick: () -> Unit) {
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun NewChatPill(onNew: (Boolean) -> Unit, tag: String) {
-    var menu by rememberSaveable { mutableStateOf(false) }
+private fun NewChatPill(onNew: (Boolean) -> Unit, menu: Boolean, onMenu: (Boolean) -> Unit, tag: String) {
     val reflection = stringResource(R.string.new_reflection)
     Box {
         Box(
@@ -176,7 +174,7 @@ private fun NewChatPill(onNew: (Boolean) -> Unit, tag: String) {
                 Modifier.widthIn(max = PillMaxWidth)
                     .clip(CircleShape)
                     .background(pill())
-                    .combinedClickable(onClick = { onNew(false) }, onLongClick = { menu = true })
+                    .combinedClickable(onClick = { onNew(false) }, onLongClick = { onMenu(true) })
                     .semantics {
                         role = Role.Button
                         customActions = listOf(CustomAccessibilityAction(reflection) { onNew(true).let { true } })
@@ -193,18 +191,18 @@ private fun NewChatPill(onNew: (Boolean) -> Unit, tag: String) {
                 color = KhepriTheme.colors.foreground,
             )
         }
-        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+        DropdownMenu(expanded = menu, onDismissRequest = { onMenu(false) }) {
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.new_conversation)) },
                 onClick = {
-                    menu = false
+                    onMenu(false)
                     onNew(false)
                 },
             )
             DropdownMenuItem(
                 text = { Text(reflection) },
                 onClick = {
-                    menu = false
+                    onMenu(false)
                     onNew(true)
                 },
             )
@@ -333,19 +331,37 @@ private fun SpinningArc(color: Color, modifier: Modifier = Modifier) {
 private fun CoachHeaderPreview() {
     KhepriTheme {
         Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
-            CoachHeader(CoachActivity.Ready, HeaderLeading.Conversations, onLeading = {}, onNew = {})
-            CoachHeader(CoachActivity.resolve(ThreadPhase.Replying), HeaderLeading.Back, onLeading = {}, onNew = {})
+            CoachHeader(
+                CoachActivity.Ready,
+                HeaderLeading.Conversations,
+                onLeading = {},
+                onNew = {},
+                newMenu = false,
+                onNewMenu = {},
+            )
+            CoachHeader(
+                CoachActivity.resolve(ThreadPhase.Replying),
+                HeaderLeading.Back,
+                onLeading = {},
+                onNew = {},
+                newMenu = false,
+                onNewMenu = {},
+            )
             CoachHeader(
                 CoachActivity.resolve(ThreadPhase.Ready, done = true),
                 HeaderLeading.Back,
                 onLeading = {},
                 onNew = {},
+                newMenu = false,
+                onNewMenu = {},
             )
             CoachHeader(
                 CoachActivity.resolve(ThreadPhase.Ready, awaitingApproval = true),
                 HeaderLeading.Back,
                 onLeading = {},
                 onNew = {},
+                newMenu = false,
+                onNewMenu = {},
             )
         }
     }

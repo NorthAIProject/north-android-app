@@ -175,14 +175,16 @@ constructor(
         viewModelScope.launch {
             val firstPaint = launch {
                 val cached = observeThread(conversationId).filterNotNull().first()
-                mutable.update { if (it.messages.isEmpty()) it.showing(cached.value) else it }
+                if (mutable.value.messages.isEmpty()) {
+                    mutable.update { it.showing(cached.value).copy(shownAt = cached.fetchedAt) }
+                }
             }
             val outcome = loadConversation(conversationId)
             firstPaint.cancel()
             when (outcome) {
                 is Outcome.Ok -> {
                     val detail = outcome.value
-                    mutable.update { it.showing(detail).copy(phase = ThreadPhase.Ready, loadError = null) }
+                    mutable.update { it.fresh(detail, clock).copy(phase = ThreadPhase.Ready) }
                     // Answered on another device, reply still owed: collect it.
                     if (detail.awaitingResume) {
                         stream(resumeReply(conversationId, afterApproval = true))
@@ -196,13 +198,15 @@ constructor(
                 is Outcome.Err -> {
                     if (outcome.error == AppError.SignedOut) return@launch
                     // A failure faster than the first paint still shows the stored page.
-                    val stored =
-                        if (mutable.value.messages.isEmpty()) observeThread(conversationId).first()?.value else null
+                    val stored = if (mutable.value.messages.isEmpty()) observeThread(conversationId).first() else null
                     mutable.update { current ->
-                        val page = stored?.let { current.showing(it) } ?: current
+                        val page = stored?.let { current.showing(it.value).copy(shownAt = it.fetchedAt) } ?: current
                         // The stored page stays to read; its approval is not live, so it cannot be answered.
                         if (page.messages.isEmpty()) page.copy(phase = ThreadPhase.Failed(outcome.error))
-                        else page.copy(phase = ThreadPhase.Ready, loadError = outcome.error, pendingApproval = null)
+                        else
+                            page
+                                .staleAfter(outcome.error, clock)
+                                .copy(phase = ThreadPhase.Ready, pendingApproval = null)
                     }
                 }
             }
@@ -224,19 +228,21 @@ constructor(
      */
     private fun refresh() {
         if (!idle) return
-        mutable.update { it.copy(replyNote = false) }
+        mutable.update { it.copy(replyNote = false, refreshing = true) }
         val asked = generation
         viewModelScope.launch {
+            val outcome = loadConversation(conversationId)
+            mutable.update { it.copy(refreshing = false) }
             val detail =
-                when (val outcome = loadConversation(conversationId)) {
+                when (outcome) {
                     is Outcome.Ok -> outcome.value
                     is Outcome.Err -> {
-                        if (outcome.error != AppError.SignedOut) mutable.update { it.copy(loadError = outcome.error) }
+                        if (outcome.error != AppError.SignedOut) mutable.update { it.staleAfter(outcome.error, clock) }
                         return@launch
                     }
                 }
             if (!idle || asked != generation) return@launch
-            mutable.update { it.showing(detail).copy(loadError = null) }
+            mutable.update { it.fresh(detail, clock) }
             val owed = mutable.value.owed
             if (detail.awaitingResume) {
                 mutable.update { it.copy(owed = null) }
@@ -267,7 +273,7 @@ constructor(
                             // Signed out: nothing is owed to this account any more.
                             is Outcome.Err -> if (outcome.error == AppError.SignedOut) return@launch else return@repeat
                         }
-                    mutable.update { it.showing(detail) }
+                    mutable.update { it.fresh(detail, clock) }
                     val owed = mutable.value.owed
                     if (detail.awaitingResume) {
                         mutable.update { it.copy(owed = null) }
@@ -340,7 +346,11 @@ constructor(
         mutable.update { it.withoutAttachment().copy(preparing = true) }
         viewModelScope.launch {
             val file = readPickedFile(uri, photo)
-            if (token != uploadToken) return@launch
+            // Removed or replaced while it was read: a prepared photo is let go, not left in the cache.
+            if (token != uploadToken) {
+                file?.let { readPickedFile.release(it) }
+                return@launch
+            }
             mutable.update { it.copy(preparing = false) }
             when {
                 file == null -> {
@@ -348,6 +358,7 @@ constructor(
                     return@launch
                 }
                 file.size > MAX_ATTACHMENT_BYTES -> {
+                    readPickedFile.release(file)
                     mutable.update { it.copy(attachmentError = AttachmentProblem.TooLarge) }
                     return@launch
                 }
