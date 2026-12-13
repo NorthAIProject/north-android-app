@@ -36,6 +36,9 @@ internal class FakeCoachRepository(private val clock: Clock) : CoachRepository {
 
     var reply: List<CoachEvent> = emptyList()
     var replyFailure: AppError? = null
+    /** When set, the reply is this flow, for a test that times its events. */
+    var replyEvents: Flow<CoachEvent>? = null
+
     /** The reply stays open after its events, as a stream that went quiet. */
     var replyHangs = false
     val sent = mutableListOf<String>()
@@ -75,6 +78,7 @@ internal class FakeCoachRepository(private val clock: Clock) : CoachRepository {
     override fun reply(id: String, text: String, mediaId: String?): Flow<CoachEvent> = flow {
         sent += text
         sentMedia += mediaId
+        replyEvents?.let { events -> events.collect { emit(it) } }
         reply.forEach { emit(it) }
         replyFailure?.let { throw CoachStreamException(it) }
         if (replyHangs) awaitCancellation()

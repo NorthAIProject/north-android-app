@@ -162,7 +162,7 @@ data class ThreadUiState(val title: String, val phase: ThreadPhase, val messages
 - [x] **Step 2:** Implement as iOS does: the reply collects on `viewModelScope`; `Foreground` (from `LifecycleStartEffect`) first cuts a stream that has been silent for `IDLE_AT_FOREGROUND_MS` (as an interruption, owing a reply), then runs `recoverIfNeeded`; polling stops while in the background (`Background` event). Rotation keeps the ViewModel and the stream.
 - [x] **Step 3:** Run, pass. Commit, push, CI.
 
-Built (2026-12-13): 33 tests. The `ui` module's buildHealth is ignored in the root `build.gradle.kts` until the screen uses what `khepri.feature.ui` adds; remove that with Task 3. Not yet carried: `onReplyProgress` (voice, Phase 4).
+Built (2026-12-13): 36 tests. State is `onStart { open or refresh }.stateIn(WhileSubscribed(5 s))` (CLAUDE.md): the first subscriber loads, a later one refreshes. A refresh answer is dropped once a reply has started. A failed load over the stored page clears its approval. The idle cut needs the stream silent for 15 s *and* 15 s away (`Background` to `Foreground`), so a rotation or a picker during a quiet tool round does not cut it. Not covered: a Decide in flight while the app was frozen keeps its spinner until the long call's timeout (300 s); iOS has the same, and Task 2b's grace keeps the call alive. The `ui` module's buildHealth is ignored in the root `build.gradle.kts` until the screen uses what `khepri.feature.ui` adds; remove that with Task 3. Not yet carried: `onReplyProgress` (voice, Phase 4).
 
 ### Task 2b: Background grace (iOS `BackgroundActivity`)
 

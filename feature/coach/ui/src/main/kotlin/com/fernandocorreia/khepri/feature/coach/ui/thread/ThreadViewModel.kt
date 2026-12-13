@@ -29,10 +29,12 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -60,7 +62,20 @@ constructor(
     private val saved: SavedStateHandle,
 ) : ViewModel() {
     private val mutable = MutableStateFlow(ThreadUiState(composer = saved[COMPOSER] ?: ""))
-    val state: StateFlow<ThreadUiState> = mutable.asStateFlow()
+    private var opened = false
+
+    /** The first subscriber opens the conversation; a later one (back after a while) refreshes it. */
+    val state: StateFlow<ThreadUiState> =
+        mutable
+            .onStart {
+                if (opened) {
+                    refresh()
+                } else {
+                    opened = true
+                    load()
+                }
+            }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), mutable.value)
 
     private var replyJob: Job? = null
     private var pollJob: Job? = null
@@ -68,6 +83,7 @@ constructor(
     /** The reply being written; its id changes once, from local to the server's, when `done` arrives. */
     private var replyId: String? = null
     private var lastEventAt: Instant = Instant.EPOCH
+    private var backgroundAt: Instant = Instant.EPOCH
     private var stoppedByPerson = false
     private var cutByApp = false
     private var inBackground = false
@@ -75,10 +91,6 @@ constructor(
     /** Bumped by every attach and remove: an upload answering for an older one is dropped. */
     private var uploadToken = 0
     private var localIds = 0
-
-    init {
-        load()
-    }
 
     fun onEvent(event: ThreadEvent) {
         when (event) {
@@ -99,10 +111,17 @@ constructor(
                 uploadToken++
                 mutable.update { it.withoutAttachment() }
             }
-            ThreadEvent.Refresh -> if (state.value.phase is ThreadPhase.Failed) load() else refresh()
+            ThreadEvent.Refresh ->
+                if (mutable.value.phase is ThreadPhase.Failed) {
+                    load()
+                } else {
+                    mutable.update { it.copy(replyNote = false) }
+                    refresh()
+                }
             ThreadEvent.Foreground -> foreground()
             ThreadEvent.Background -> {
                 inBackground = true
+                backgroundAt = clock.instant()
                 pollJob?.cancel()
             }
         }
@@ -131,27 +150,40 @@ constructor(
                         return@launch
                     }
                     val inFlight = ReplyRecovery.replyInFlight(detail, clock.instant())
-                    if (state.value.owed == null && replyJob == null && inFlight) {
+                    if (mutable.value.owed == null && replyJob == null && inFlight) {
                         mutable.update { it.copy(owed = Owed.Reply) }
                     }
                 }
-                is Outcome.Err ->
-                    if (outcome.error != AppError.SignedOut) {
-                        mutable.update {
-                            if (it.messages.isEmpty()) it.copy(phase = ThreadPhase.Failed(outcome.error))
-                            else it.copy(phase = ThreadPhase.Ready, loadError = outcome.error)
-                        }
+                is Outcome.Err -> {
+                    if (outcome.error == AppError.SignedOut) return@launch
+                    // A failure faster than the first paint still shows the stored page.
+                    val stored =
+                        if (mutable.value.messages.isEmpty()) observeThread(conversationId).first()?.value else null
+                    mutable.update { current ->
+                        val page = stored?.let { current.showing(it) } ?: current
+                        // The stored page stays to read; its approval is not live, so it cannot be answered.
+                        if (page.messages.isEmpty()) page.copy(phase = ThreadPhase.Failed(outcome.error))
+                        else page.copy(phase = ThreadPhase.Ready, loadError = outcome.error, pendingApproval = null)
                     }
+                }
             }
             recoverIfNeeded()
         }
     }
 
-    /** Pull to refresh: the stored conversation, once, without waiting on a reply that is not there yet. */
+    /** Nothing is being written, collected or decided: a fetched page may replace what the thread shows. */
+    private val idle: Boolean
+        get() {
+            val quiet = replyJob == null && pollJob == null
+            return quiet && mutable.value.phase == ThreadPhase.Ready && !mutable.value.deciding
+        }
+
+    /**
+     * Pull to refresh, or back after a while: the stored conversation, once, without waiting on a reply that is not
+     * there yet. An answer landing after a reply started is dropped: the stream owns the thread then.
+     */
     private fun refresh() {
-        val current = state.value
-        if (current.phase != ThreadPhase.Ready || pollJob != null || current.deciding) return
-        mutable.update { it.copy(replyNote = false) }
+        if (!idle) return
         viewModelScope.launch {
             val detail =
                 when (val outcome = loadConversation(conversationId)) {
@@ -161,8 +193,9 @@ constructor(
                         return@launch
                     }
                 }
+            if (!idle) return@launch
             mutable.update { it.showing(detail).copy(loadError = null) }
-            val owed = state.value.owed
+            val owed = mutable.value.owed
             if (detail.awaitingResume) {
                 mutable.update { it.copy(owed = null) }
                 stream(resumeReply(conversationId, afterApproval = true))
@@ -178,7 +211,7 @@ constructor(
      * return; leaving cancels it and the debt stays for next time.
      */
     private fun recoverIfNeeded(): Job? {
-        val current = state.value
+        val current = mutable.value
         val owed = current.owed != null && current.phase == ThreadPhase.Ready
         if (!owed || pollJob != null || inBackground) return null
         return viewModelScope
@@ -187,7 +220,7 @@ constructor(
                     if (attempt > 0) delay(ReplyRecovery.POLL_MS)
                     val detail = (loadConversation(conversationId) as? Outcome.Ok)?.value ?: return@repeat
                     mutable.update { it.showing(detail) }
-                    val owed = state.value.owed
+                    val owed = mutable.value.owed
                     if (detail.awaitingResume) {
                         mutable.update { it.copy(owed = null) }
                         pollJob = null
@@ -208,13 +241,16 @@ constructor(
     }
 
     /**
-     * Back from the background. A stream silent for [ReplyRecovery.IDLE_AT_FOREGROUND_MS] was most likely cut while the
-     * app was frozen, on a socket that will not fail for minutes: it is treated as cut and collected.
+     * Back from the background. A stream silent for [ReplyRecovery.IDLE_AT_FOREGROUND_MS], after at least as long away,
+     * was most likely cut while the app was frozen, on a socket that will not fail for minutes: it is treated as cut
+     * and collected. A rotation or a picker is a stop too, but too short to count; a quiet tool round goes on.
      */
     private fun foreground() {
         inBackground = false
-        val silent = Duration.between(lastEventAt, clock.instant()).toMillis()
-        if (replyJob?.isActive == true && silent >= ReplyRecovery.IDLE_AT_FOREGROUND_MS) {
+        val now = clock.instant()
+        val silent = Duration.between(lastEventAt, now).toMillis() >= ReplyRecovery.IDLE_AT_FOREGROUND_MS
+        val away = Duration.between(backgroundAt, now).toMillis() >= ReplyRecovery.IDLE_AT_FOREGROUND_MS
+        if (replyJob?.isActive == true && silent && away) {
             cutByApp = true
             replyJob?.cancel()
         } else {
@@ -223,7 +259,7 @@ constructor(
     }
 
     private fun send() {
-        val current = state.value
+        val current = mutable.value
         if (!current.canSendMessage) return
         val text = current.composer.trim()
         val carried = current.attachment
@@ -278,7 +314,7 @@ constructor(
      * answers 409 while they run, so a cut connection or a 409 waits for them.
      */
     private fun decide(approve: Boolean) {
-        val current = state.value
+        val current = mutable.value
         val approval = current.pendingApproval ?: return
         if (current.deciding || current.owed != null || current.phase != ThreadPhase.Ready) return
         mutable.update { it.copy(deciding = true, replyError = null, replyNote = false) }
@@ -307,7 +343,7 @@ constructor(
 
     /** Rates a stored reply; tapping the current answer clears it, and a failed rating puts the old one back. */
     private fun rate(messageId: String, helpful: Boolean) {
-        val message = state.value.messages.firstOrNull { it.id == messageId && it.stored } ?: return
+        val message = mutable.value.messages.firstOrNull { it.id == messageId && it.stored } ?: return
         fun show(answer: Boolean?) = mutable.update { current ->
             current.copy(messages = current.messages.map { if (it.id == messageId) it.copy(helpful = answer) else it })
         }
@@ -369,5 +405,6 @@ constructor(
 
     private companion object {
         const val COMPOSER = "composer"
+        const val STOP_TIMEOUT_MS = 5_000L
     }
 }

@@ -15,6 +15,7 @@ import com.fernandocorreia.khepri.feature.coach.domain.model.PickedFile
 import com.fernandocorreia.khepri.feature.coach.domain.model.ReplyRecovery
 import com.fernandocorreia.khepri.feature.coach.domain.model.Role
 import com.fernandocorreia.khepri.feature.coach.domain.model.ToolApproval
+import com.fernandocorreia.khepri.feature.coach.domain.repository.CoachRepository
 import com.fernandocorreia.khepri.feature.coach.domain.usecase.DecideApproval
 import com.fernandocorreia.khepri.feature.coach.domain.usecase.LoadConversation
 import com.fernandocorreia.khepri.feature.coach.domain.usecase.ObserveThread
@@ -26,7 +27,14 @@ import com.fernandocorreia.khepri.feature.coach.ui.FakeCoachRepository
 import com.fernandocorreia.khepri.feature.coach.ui.MovableClock
 import java.time.Instant
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.consumeAsFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
+import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
@@ -47,27 +55,41 @@ class ThreadViewModelTest {
     private val saved = SavedStateHandle()
     private lateinit var model: ThreadViewModel
 
+    /** What the screen shows once queued work has run (time does not move). */
     private val state
-        get() = model.state.value
+        get() = main.dispatcher.scheduler.runCurrent().let { model.state.value }
 
-    private fun open(): ThreadViewModel {
+    private val watching = CoroutineScope(SupervisorJob())
+
+    @AfterEach fun stopWatching() = watching.cancel()
+
+    /** Opens the thread as the screen does: by collecting its state. */
+    private fun open(repository: CoachRepository = coach, handle: SavedStateHandle = saved): ThreadViewModel {
         val writes = immediateAccountWrites()
         model =
             ThreadViewModel(
                 "c1",
-                ObserveThread(coach),
-                LoadConversation(coach),
-                ReplyToCoach(coach),
-                ResumeReply(coach, bus),
-                DecideApproval(coach, bus, writes),
-                RateMessage(coach, writes),
-                UploadAttachment(coach, writes),
+                ObserveThread(repository),
+                LoadConversation(repository),
+                ReplyToCoach(repository),
+                ResumeReply(repository, bus),
+                DecideApproval(repository, bus, writes),
+                RateMessage(repository, writes),
+                UploadAttachment(repository, writes),
                 clock,
-                saved,
+                handle,
             )
+        watching.launch(main.dispatcher) { model.state.collect {} }
         settle()
         return model
     }
+
+    /** A coach whose thread fetches wait for [gate]. */
+    private fun slowCoach(gate: CompletableDeferred<Unit>) =
+        object : CoachRepository by coach {
+            override suspend fun conversation(id: String, before: String?) =
+                gate.await().let { coach.conversation(id, before) }
+        }
 
     private fun settle() = main.dispatcher.scheduler.advanceUntilIdle()
 
@@ -493,77 +515,57 @@ class ThreadViewModelTest {
 
     @Test
     fun `a status line keeps the stream alive`() {
-        coach.reply = listOf(CoachEvent.Token("Looking. "), CoachEvent.Working)
+        val events = Channel<CoachEvent>(Channel.UNLIMITED)
+        coach.replyEvents = events.consumeAsFlow()
+        open()
+        send("How do I squat?")
+        events.trySend(CoachEvent.Token("Looking. "))
+        settle()
+        model.onEvent(ThreadEvent.Background)
+        clock.now = clock.now.plusSeconds(10)
+        events.trySend(CoachEvent.Working)
+        settle()
+        clock.now = clock.now.plusSeconds(6)
+        model.onEvent(ThreadEvent.Foreground)
+        settle()
+        assertEquals(ThreadPhase.Replying, state.phase, "16 s since the words, 6 s since the status line")
+        assertEquals(1, coach.fetches)
+    }
+
+    @Test
+    fun `a quick stop during a quiet tool round does not cut the reply`() {
+        coach.reply = listOf(CoachEvent.Token("Looking. "))
         coach.replyHangs = true
         open()
         send("How do I squat?")
-        clock.now = clock.now.plusMillis(ReplyRecovery.IDLE_AT_FOREGROUND_MS - 1)
+        clock.now = clock.now.plusSeconds(20)
         model.onEvent(ThreadEvent.Background)
+        clock.now = clock.now.plusSeconds(1)
         model.onEvent(ThreadEvent.Foreground)
         settle()
-        assertEquals(ThreadPhase.Replying, state.phase, "a stream heard from recently is left to finish")
+        assertEquals(ThreadPhase.Replying, state.phase, "a rotation or a picker is not the app frozen")
         assertEquals(1, coach.fetches)
     }
 
     @Test
     fun `the thread shows its cached page before the network answers`() {
         coach.cached.value = Cached(coach.detail(coach.message("r1", Role.Coach, "Stored earlier.")), clock.now)
-        coach.details += Outcome.Err(AppError.Network(interrupted = false))
         val gate = CompletableDeferred<Unit>()
-        val slow =
-            object : com.fernandocorreia.khepri.feature.coach.domain.repository.CoachRepository by coach {
-                override suspend fun conversation(id: String, before: String?) =
-                    gate.await().let { coach.conversation(id, before) }
-            }
-        model =
-            ThreadViewModel(
-                "c1",
-                ObserveThread(slow),
-                LoadConversation(slow),
-                ReplyToCoach(slow),
-                ResumeReply(slow, bus),
-                DecideApproval(slow, bus, immediateAccountWrites()),
-                RateMessage(slow, immediateAccountWrites()),
-                UploadAttachment(slow, immediateAccountWrites()),
-                clock,
-                saved,
-            )
-        settle()
+        open(slowCoach(gate))
         assertEquals(listOf("Stored earlier."), state.messages.map { it.text })
         assertEquals(ThreadPhase.Loading, state.phase)
         assertFalse(state.canSend, "nothing goes before the server answers")
-
         gate.complete(Unit)
         settle()
-        assertEquals(ThreadPhase.Ready, state.phase, "a failed load over a cached page keeps it")
-        assertEquals(AppError.Network(interrupted = false), state.loadError)
-        assertEquals(listOf("Stored earlier."), state.messages.map { it.text })
+        assertEquals(ThreadPhase.Ready, state.phase)
     }
 
     @Test
     fun `a cached approval cannot be answered before the thread loads`() {
         coach.cached.value = Cached(coach.detail(question, approval = planApproval), clock.now)
+        answers(ok(question))
         val gate = CompletableDeferred<Unit>()
-        coach.details += ok(question)
-        val slow =
-            object : com.fernandocorreia.khepri.feature.coach.domain.repository.CoachRepository by coach {
-                override suspend fun conversation(id: String, before: String?) =
-                    gate.await().let { coach.conversation(id, before) }
-            }
-        model =
-            ThreadViewModel(
-                "c1",
-                ObserveThread(slow),
-                LoadConversation(slow),
-                ReplyToCoach(slow),
-                ResumeReply(slow, bus),
-                DecideApproval(slow, bus, immediateAccountWrites()),
-                RateMessage(slow, immediateAccountWrites()),
-                UploadAttachment(slow, immediateAccountWrites()),
-                clock,
-                saved,
-            )
-        settle()
+        open(slowCoach(gate))
         assertEquals(planApproval, state.pendingApproval)
         model.onEvent(ThreadEvent.Decide(approve = true))
         settle()
@@ -571,6 +573,45 @@ class ThreadViewModelTest {
         gate.complete(Unit)
         settle()
         assertNull(state.pendingApproval, "the server's answer decides")
+    }
+
+    @Test
+    fun `a failed load over a cached page keeps it with a staleness line`() {
+        coach.cached.value = Cached(coach.detail(question, approval = planApproval), clock.now)
+        answers(Outcome.Err(AppError.Network(interrupted = false)))
+        open()
+        assertEquals(ThreadPhase.Ready, state.phase)
+        assertEquals(AppError.Network(interrupted = false), state.loadError)
+        assertEquals(listOf(question.text), state.messages.map { it.text })
+        assertNull(state.pendingApproval, "a cached approval is not live")
+        model.onEvent(ThreadEvent.Decide(approve = true))
+        settle()
+        assertTrue(coach.decisions.isEmpty())
+    }
+
+    @Test
+    fun `a refresh answering after a reply started is dropped`() {
+        val gate = CompletableDeferred<Unit>()
+        gate.complete(Unit)
+        var held: CompletableDeferred<Unit> = gate
+        val slow =
+            object : CoachRepository by coach {
+                override suspend fun conversation(id: String, before: String?) =
+                    held.await().let { coach.conversation(id, before) }
+            }
+        coach.reply = listOf(CoachEvent.Token("Hands under shoulders."))
+        coach.replyHangs = true
+        answers(ok(), Outcome.Ok(coach.detail(question, awaitingResume = true)))
+        open(slow)
+        held = CompletableDeferred()
+        model.onEvent(ThreadEvent.Refresh)
+        settle()
+        send("How do I do a push-up?")
+        held.complete(Unit)
+        settle()
+        assertEquals(0, coach.resumes, "no second stream over the live one")
+        assertEquals("Hands under shoulders.", state.messages.last().text, "the streaming reply is still there")
+        assertEquals(ThreadPhase.Replying, state.phase)
     }
 
     @Test
@@ -597,8 +638,8 @@ class ThreadViewModelTest {
     fun `the composer survives process death`() {
         open()
         model.onEvent(ThreadEvent.ComposerChanged("Half a thought"))
-        val revived = SavedStateHandle(saved.keys().associateWith { saved.get<Any?>(it) })
-        assertEquals("Half a thought", revived.get<String>("composer"))
+        open(handle = SavedStateHandle(saved.keys().associateWith { saved.get<Any?>(it) }))
+        assertEquals("Half a thought", state.composer)
     }
 
     private val pdf = PickedFile("content://picked/1", "dieta.pdf", "application/pdf", size = 4)
