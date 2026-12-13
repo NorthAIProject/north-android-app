@@ -10,6 +10,7 @@ import com.fernandocorreia.khepri.core.testing.MainDispatcherExtension
 import com.fernandocorreia.khepri.core.testing.immediateAccountWrites
 import com.fernandocorreia.khepri.feature.coach.domain.model.ApprovalCall
 import com.fernandocorreia.khepri.feature.coach.domain.model.CoachEvent
+import com.fernandocorreia.khepri.feature.coach.domain.model.CoachStreamException
 import com.fernandocorreia.khepri.feature.coach.domain.model.MAX_ATTACHMENT_BYTES
 import com.fernandocorreia.khepri.feature.coach.domain.model.PickedFile
 import com.fernandocorreia.khepri.feature.coach.domain.model.ReplyRecovery
@@ -26,12 +27,15 @@ import com.fernandocorreia.khepri.feature.coach.domain.usecase.UploadAttachment
 import com.fernandocorreia.khepri.feature.coach.ui.FakeCoachRepository
 import com.fernandocorreia.khepri.feature.coach.ui.MovableClock
 import java.time.Instant
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.consumeAsFlow
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import org.junit.jupiter.api.AfterEach
@@ -369,6 +373,7 @@ class ThreadViewModelTest {
     @Test
     fun `a system-cancelled reply is collected`() {
         // The system closing the connection before a word arrived (iOS URLError.cancelled) is not the person's Stop.
+        // OkHttp reports it as IOException("Canceled"), mapped to an interruption (core ApiCallTest pins that).
         coach.replyFailure = cut
         answers(ok(), ok(coach.message("u1", Role.User, "Hi"), coach.message("r1", Role.Coach, "Hello.")))
         open()
@@ -493,6 +498,78 @@ class ThreadViewModelTest {
         assertEquals(ThreadPhase.Ready, state.phase)
     }
 
+    @Test
+    fun `a reply stopped by the person stays stopped when the cut connection reports in`() {
+        coach.replyEvents = flow {
+            emit(CoachEvent.Token("Hands "))
+            try {
+                awaitCancellation()
+            } catch (stopped: CancellationException) {
+                // OkHttp reports a cancelled call as a dropped connection.
+                throw CoachStreamException(cut, stopped)
+            }
+        }
+        open()
+        send("How do I do a push-up?")
+        model.onEvent(ThreadEvent.Stop)
+        settle()
+        assertNull(state.replyError, "the person's Stop is not a failure")
+        assertFalse(state.awaitingReply)
+        assertEquals(1, coach.fetches)
+    }
+
+    @Test
+    fun `a reply that closes without done is collected`() {
+        coach.reply = listOf(CoachEvent.Token("Hands "))
+        answers(ok(), ok(question, coach.message("r1", Role.Coach, "Hands under shoulders.")))
+        open()
+        send("How do I do a push-up?")
+        assertNull(state.replyError)
+        assertEquals("Hands under shoulders.", state.messages.last().text)
+        assertTrue(state.messages.last().stored)
+    }
+
+    @Test
+    fun `a refresh asked before a reply that has since ended is dropped`() {
+        var held = CompletableDeferred<Unit>().apply { complete(Unit) }
+        val slow =
+            object : CoachRepository by coach {
+                override suspend fun conversation(id: String, before: String?) =
+                    held.await().let { coach.conversation(id, before) }
+            }
+        coach.reply = listOf(CoachEvent.Token("Hi."), CoachEvent.Done("r1"))
+        answers(ok(), ok())
+        open(slow)
+        held = CompletableDeferred()
+        model.onEvent(ThreadEvent.Refresh)
+        settle()
+        val stale = held
+        held = CompletableDeferred<Unit>().apply { complete(Unit) }
+        send("Hello")
+        stale.complete(Unit)
+        settle()
+        assertEquals(listOf("Hello", "Hi."), state.messages.map { it.text }, "the stale empty page is not shown")
+    }
+
+    @Test
+    fun `signing out while collecting a reply stops without a note`() {
+        coach.replyFailure = cut
+        answers(ok(), Outcome.Err(AppError.SignedOut))
+        open()
+        send("Hi")
+        assertFalse(state.replyNote)
+        assertEquals(2, coach.fetches, "no more asking once signed out")
+    }
+
+    @Test
+    fun `a file the server finds too large says so`() {
+        coach.upload = Outcome.Err(AppError.Server(413, "That file is larger than 8 MB.", null))
+        open()
+        model.onEvent(ThreadEvent.Attach(pdf.copy(size = -1)))
+        settle()
+        assertEquals(AttachmentProblem.TooLarge, state.attachmentError)
+    }
+
     // Android only
 
     @Test
@@ -502,6 +579,7 @@ class ThreadViewModelTest {
         answers(ok(), ok(question, coach.message("r1", Role.Coach, "Let me think. Start easy.")))
         open()
         send("Go slow")
+        clock.now = clock.now.plusSeconds(5)
         model.onEvent(ThreadEvent.Background)
         clock.now = clock.now.plusMillis(ReplyRecovery.IDLE_AT_FOREGROUND_MS)
         model.onEvent(ThreadEvent.Foreground)

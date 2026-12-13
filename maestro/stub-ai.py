@@ -13,6 +13,7 @@ Everything else, coach turns included, gets the same two sentences (the check-in
 """
 
 import json
+import uuid
 import re
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -38,7 +39,7 @@ def tool_call_chunks(name: str, arguments: dict) -> list[str]:
     """The call in two fragments, as real providers send it: the backend joins them by index."""
     args = json.dumps(arguments)
     half = len(args) // 2
-    first = {"index": 0, "id": "call_stub", "type": "function", "function": {"name": name, "arguments": args[:half]}}
+    first = {"index": 0, "id": f"call_{uuid.uuid4().hex[:12]}", "type": "function", "function": {"name": name, "arguments": args[:half]}}
     return [
         chunk({"role": "assistant", "tool_calls": [first]}),
         chunk({"tool_calls": [{"index": 0, "function": {"arguments": args[half:]}}]}, "tool_calls"),
@@ -53,6 +54,8 @@ def script(request: dict) -> list[str] | None:
     # Only this turn counts: the backend replays earlier turns' tool messages with the history.
     last_user = max((i for i, m in enumerate(messages) if m.get("role") == "user"), default=-1)
     said = messages[last_user].get("content") if last_user >= 0 else ""
+    if isinstance(said, list):  # a turn with a photo: text parts beside the image
+        said = " ".join(p.get("text", "") for p in said if isinstance(p, dict) and p.get("type") == "text")
     said = said.lower() if isinstance(said, str) else ""
     turn = messages[last_user + 1 :]
     tool_result = next((m.get("content") or "" for m in reversed(turn) if m.get("role") == "tool"), None)

@@ -5,6 +5,8 @@ import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.Outcome
 import java.io.FileNotFoundException
 import java.io.IOException
+import java.net.ConnectException
+import java.net.NoRouteToHostException
 import java.net.ProtocolException
 import java.net.UnknownServiceException
 import javax.net.ssl.SSLHandshakeException
@@ -52,12 +54,16 @@ private suspend fun <T, R> run(block: suspend () -> Response<T>, success: (Respo
     }
 
 /**
- * True unless the failure proves the connection never carried the request: TLS setup, a refused protocol, or a missing
- * local file. Dropped pooled connections surface as EOF, stream resets, SSL errors and "unexpected end of stream", and
- * all of those count as interrupted, as iOS reports `networkConnectionLost`.
+ * True unless the failure proves the connection never carried the request: a refused or unroutable connection (iOS
+ * `cannotConnectToHost`), TLS setup, a refused protocol, or a missing local file. Dropped pooled connections surface as
+ * EOF, stream resets, SSL errors and "unexpected end of stream", and all of those count as interrupted, as iOS reports
+ * `networkConnectionLost`. A host that cannot be resolved counts too: it is how Android reports being offline, which
+ * iOS counts (`notConnectedToInternet`).
  */
 internal fun IOException.isInterruption(): Boolean =
-    this !is SSLHandshakeException &&
+    this !is ConnectException &&
+        this !is NoRouteToHostException &&
+        this !is SSLHandshakeException &&
         this !is SSLPeerUnverifiedException &&
         this !is ProtocolException &&
         this !is UnknownServiceException &&

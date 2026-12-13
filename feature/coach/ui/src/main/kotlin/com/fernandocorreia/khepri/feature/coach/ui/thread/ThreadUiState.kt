@@ -161,8 +161,11 @@ internal fun AppError.toAttachmentProblem(): AttachmentProblem =
     when {
         this is AppError.NotFound || (this is AppError.Server && status == HTTP_METHOD_NOT_ALLOWED) ->
             AttachmentProblem.Unavailable
+        // A picker that could not say the size skips the local check; the server's limit is the same 8 MB.
+        this is AppError.Server && status == HTTP_PAYLOAD_TOO_LARGE -> AttachmentProblem.TooLarge
         this is AppError.FieldValidation -> AttachmentProblem.Refused(fields["file"] ?: fields["attachment"] ?: message)
         else -> AttachmentProblem.Failed(this)
     }
 
 private const val HTTP_METHOD_NOT_ALLOWED = 405
+private const val HTTP_PAYLOAD_TOO_LARGE = 413

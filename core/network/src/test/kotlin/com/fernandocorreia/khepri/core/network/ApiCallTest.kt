@@ -98,10 +98,12 @@ class ApiCallTest {
     fun `failures map without throwing`(): List<DynamicTest> =
         listOf<Pair<Throwable, AppError>>(
                 SocketTimeoutException() to AppError.Network(interrupted = true),
-                ConnectException() to AppError.Network(interrupted = true),
+                ConnectException() to AppError.Network(interrupted = false),
+                java.net.NoRouteToHostException() to AppError.Network(interrupted = false),
                 UnknownHostException() to AppError.Network(interrupted = true),
                 SocketException("Connection reset") to AppError.Network(interrupted = true),
                 IOException("unexpected end of stream") to AppError.Network(interrupted = true),
+                IOException("Canceled") to AppError.Network(interrupted = true),
                 java.io.EOFException() to AppError.Network(interrupted = true),
                 javax.net.ssl.SSLException("connection reset") to AppError.Network(interrupted = true),
                 javax.net.ssl.SSLHandshakeException("bad cert") to AppError.Network(interrupted = false),

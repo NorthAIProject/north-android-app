@@ -43,8 +43,9 @@ import kotlinx.coroutines.launch
  * the file the next message carries. A reply the app stopped hearing (the app frozen in the background, a lost signal)
  * is collected from the server rather than shown as a failure ([ReplyRecovery]).
  *
- * The thread's cached page only paints the first frame: nothing is sent or allowed from it, and it is never collected
- * after, since every fetch writes it again.
+ * The thread's cached page only paints the first frame: nothing is sent or allowed from it while the server's answer is
+ * awaited, and it is never collected after, since every fetch writes it again. If that answer fails, the page stays to
+ * read and write to (the server decides), but its approval is dropped: only a live one can be answered.
  */
 @HiltViewModel(assistedFactory = ThreadViewModel.Factory::class)
 class ThreadViewModel
@@ -69,7 +70,7 @@ constructor(
         mutable
             .onStart {
                 if (opened) {
-                    refresh()
+                    refresh(pulled = false)
                 } else {
                     opened = true
                     load()
@@ -79,6 +80,10 @@ constructor(
 
     private var replyJob: Job? = null
     private var pollJob: Job? = null
+    private var storeJob: Job? = null
+
+    /** Bumped by every reply, decision and recovery: a refresh answer asked for before one of them is stale. */
+    private var generation = 0
 
     /** The reply being written; its id changes once, from local to the server's, when `done` arrives. */
     private var replyId: String? = null
@@ -115,8 +120,7 @@ constructor(
                 if (mutable.value.phase is ThreadPhase.Failed) {
                     load()
                 } else {
-                    mutable.update { it.copy(replyNote = false) }
-                    refresh()
+                    refresh(pulled = true)
                 }
             ThreadEvent.Foreground -> foreground()
             ThreadEvent.Background -> {
@@ -180,10 +184,13 @@ constructor(
 
     /**
      * Pull to refresh, or back after a while: the stored conversation, once, without waiting on a reply that is not
-     * there yet. An answer landing after a reply started is dropped: the stream owns the thread then.
+     * there yet. An answer asked for before a reply, decision or recovery began is dropped, even if that one has ended:
+     * it would put back what the thread has moved past. Only a pull clears the gentle note.
      */
-    private fun refresh() {
+    private fun refresh(pulled: Boolean) {
         if (!idle) return
+        if (pulled) mutable.update { it.copy(replyNote = false) }
+        val asked = generation
         viewModelScope.launch {
             val detail =
                 when (val outcome = loadConversation(conversationId)) {
@@ -193,7 +200,7 @@ constructor(
                         return@launch
                     }
                 }
-            if (!idle) return@launch
+            if (!idle || asked != generation) return@launch
             mutable.update { it.showing(detail).copy(loadError = null) }
             val owed = mutable.value.owed
             if (detail.awaitingResume) {
@@ -214,11 +221,17 @@ constructor(
         val current = mutable.value
         val owed = current.owed != null && current.phase == ThreadPhase.Ready
         if (!owed || pollJob != null || inBackground) return null
+        generation++
         return viewModelScope
             .launch {
                 repeat(ReplyRecovery.ATTEMPTS) { attempt ->
                     if (attempt > 0) delay(ReplyRecovery.POLL_MS)
-                    val detail = (loadConversation(conversationId) as? Outcome.Ok)?.value ?: return@repeat
+                    val detail =
+                        when (val outcome = loadConversation(conversationId)) {
+                            is Outcome.Ok -> outcome.value
+                            // Signed out: nothing is owed to this account any more.
+                            is Outcome.Err -> if (outcome.error == AppError.SignedOut) return@launch else return@repeat
+                        }
                     mutable.update { it.showing(detail) }
                     val owed = mutable.value.owed
                     if (detail.awaitingResume) {
@@ -317,6 +330,7 @@ constructor(
         val current = mutable.value
         val approval = current.pendingApproval ?: return
         if (current.deciding || current.owed != null || current.phase != ThreadPhase.Ready) return
+        generation++
         mutable.update { it.copy(deciding = true, replyError = null, replyNote = false) }
         viewModelScope.launch {
             val outcome = decideApproval(conversationId, approval.messageId, approve)
@@ -358,6 +372,7 @@ constructor(
     private fun stream(events: Flow<CoachEvent>) {
         val id = "local-${++localIds}"
         replyId = id
+        generation++
         lastEventAt = clock.instant()
         stoppedByPerson = false
         cutByApp = false
@@ -375,13 +390,17 @@ constructor(
                 events.collect { event ->
                     lastEventAt = clock.instant()
                     mutable.update { it.applying(event, replyId ?: id) }
-                    if (event is CoachEvent.Done) event.messageId?.let { replyId = it }
+                    if (event is CoachEvent.Done) {
+                        finished = true
+                        event.messageId?.let { replyId = it }
+                    }
                 }
-                finished = true
+                // Closed without `done`: the server was cut off mid-reply, and stores what it has.
+                cutOff = !finished && !stoppedByPerson
             } catch (e: CoachStreamException) {
                 if (ReplyRecovery.isInterruption(e.error, stoppedByPerson)) {
                     cutOff = true
-                } else if (e.error != AppError.SignedOut) {
+                } else if (!stoppedByPerson && e.error != AppError.SignedOut) {
                     mutable.update { it.copy(replyError = ReplyProblem.Failed(e.error)) }
                 }
             } finally {
@@ -393,7 +412,10 @@ constructor(
                 replyId = null
                 if (cutOff) recoverIfNeeded()
                 // The stored page gains the exchange, for the next open; the screen keeps what it shows.
-                if (finished) viewModelScope.launch { loadConversation(conversationId) }
+                if (finished) {
+                    storeJob?.cancel()
+                    storeJob = viewModelScope.launch { loadConversation(conversationId) }
+                }
             }
         }
     }
