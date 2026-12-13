@@ -32,6 +32,7 @@ import com.fernandocorreia.khepri.feature.coach.domain.model.PickedFile
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneOffset
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import javax.inject.Provider
 import kotlinx.coroutines.CoroutineScope
@@ -50,6 +51,7 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
+import mockwebserver3.Dispatcher
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import mockwebserver3.RecordedRequest
@@ -164,8 +166,20 @@ class CoachRepositoryImplTest {
 
     @Test
     fun `a list or thread answer landing after sign-out is dropped`() = runTest {
-        answer(golden("conversations"), delayMs = 400)
-        answer(golden("conversation"), delayMs = 400)
+        // Both answers wait until the account has signed out, however slow the machine.
+        val signedOut = CountDownLatch(1)
+        server.dispatcher =
+            object : Dispatcher() {
+                override fun dispatch(request: RecordedRequest): MockResponse {
+                    signedOut.await(5, TimeUnit.SECONDS)
+                    val name =
+                        if (request.url.encodedPath.endsWith("/conversations")) "conversations" else "conversation"
+                    return MockResponse.Builder()
+                        .addHeader("Content-Type", "application/json")
+                        .body(golden(name).toString())
+                        .build()
+                }
+            }
         val list = async(Dispatchers.Default) { repository.refreshConversations() }
         val thread = async(Dispatchers.Default) { repository.conversation(KEPT) }
         awaitRequests(2)
@@ -173,6 +187,7 @@ class CoachRepositoryImplTest {
         snapshots.afterLogout(SignOutReason.Explicit)
         database.clearAllTables()
         account.value = "b"
+        signedOut.countDown()
         assertEquals(Outcome.Err(AppError.SignedOut), list.await())
         assertEquals(Outcome.Err(AppError.SignedOut), thread.await())
         assertNull(repository.conversations.first())
