@@ -125,7 +125,7 @@ data class ThreadUiState(val title: String, val phase: ThreadPhase, val messages
 
 **Interfaces:** Produces `CoachRepository`, `CoachEvent`, `ReplyRecovery`, `CoachStreamException(error: AppError)`.
 
-- [ ] **Step 1: Tests first** (`CoachEventDecoderTest`, `CoachRepositoryImplTest` on MockWebServer with goldens where the contract has them):
+- [x] **Step 1: Tests first** (`CoachEventDecoderTest`, `CoachRepositoryImplTest` on MockWebServer with goldens where the contract has them):
   - `each event decodes by its name, status is skipped, an unknown event is skipped, done ends the flow`
   - `a reply posts ReplyRequestDto with text and mediaId, Accept text/event-stream, and is never retried`
   - `a 422 before the stream fails with FieldValidation, a 429 with RateLimited`
@@ -137,8 +137,16 @@ data class ThreadUiState(val title: String, val phase: ThreadPhase, val messages
   - `an opened thread's newest page is cached; an older page is not written`
   - `a list or thread answer landing after sign-out is dropped` (AccountSnapshots)
   - `ReplyRecovery`: port `replyInFlight` / `stillOwed` cases from `CoachRecoveryTests` (old unanswered question not waited on; pending approval waits only on tools).
-- [ ] **Step 2:** Run, see them fail; implement; run, see them pass.
+- [x] **Step 2:** Run, see them fail; implement; run, see them pass.
 - [ ] **Step 3:** Commit, push, CI.
+
+**Built (2026-12-13), and where it differs from the draft above:**
+- Use cases in `:feature:coach:domain` (`usecase/`): reads `ObserveConversations`, `RefreshConversations`, `ObserveThread`, `LoadConversation`; writes through `AccountWrites` `StartConversation`, `DeleteConversation`, `RateMessage`, `UploadAttachment`, `DecideApproval`; streams `ReplyToCoach`, `ResumeReply(id, afterApproval)`. iOS bumps `dataChanges` on an Allow that succeeds, is cut or answers 409, and when the reply after an Allow ends however it ends (`ConversationStore.swift:300,303,353`), so `DecideApproval` and `ResumeReply` emit `DataScope.entries` exactly then; Task 2 passes `afterApproval`.
+- There is no `AppError.RateLimited`: a 429 is `Server(429, ...)` and a 413 `Server(413, ...)`. Mapping a failed upload to `AttachmentError` is Task 2's (404/405 to `Unavailable`, 413/422 to `Refused`).
+- A file the picker cannot read is caught where it is picked (Task 3 resolves `PickedFile` through the `ContentResolver`); a read failing mid-upload is a network error.
+- `uploadType(name, reported)`: the extension first (the server types documents by extension, `media.allowedFileTypes`), then the picker's type, then `application/octet-stream`.
+- `delete` refreshes the list after a 204; a list refresh prunes `coach.thread:` rows not in the new list (`Prune` with a key set the fetch fills).
+- Tests: `ReplyRecoveryTest` (6), `CoachUseCasesTest` (4), `CoachEventDecoderTest` (5), `CoachRepositoryImplTest` (15). The stream and multipart recipes are now in `docs/feature-template.md`.
 
 ### Task 2: Thread ViewModel (port `ConversationStore`)
 

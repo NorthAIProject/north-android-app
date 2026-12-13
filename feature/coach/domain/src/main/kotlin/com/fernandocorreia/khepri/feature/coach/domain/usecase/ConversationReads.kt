@@ -1,0 +1,27 @@
+package com.fernandocorreia.khepri.feature.coach.domain.usecase
+
+import com.fernandocorreia.khepri.core.common.Cached
+import com.fernandocorreia.khepri.core.model.Outcome
+import com.fernandocorreia.khepri.feature.coach.domain.model.ConversationDetail
+import com.fernandocorreia.khepri.feature.coach.domain.model.ConversationSummary
+import com.fernandocorreia.khepri.feature.coach.domain.repository.CoachRepository
+import javax.inject.Inject
+import kotlinx.coroutines.flow.Flow
+
+class ObserveConversations @Inject constructor(private val repository: CoachRepository) {
+    operator fun invoke(): Flow<Cached<List<ConversationSummary>>?> = repository.conversations
+}
+
+class RefreshConversations @Inject constructor(private val repository: CoachRepository) {
+    suspend operator fun invoke(): Outcome<Unit> = repository.refreshConversations()
+}
+
+class ObserveThread @Inject constructor(private val repository: CoachRepository) {
+    operator fun invoke(id: String): Flow<Cached<ConversationDetail>?> = repository.thread(id)
+}
+
+/** The newest page when [before] is null (it is stored), else the page before that cursor. */
+class LoadConversation @Inject constructor(private val repository: CoachRepository) {
+    suspend operator fun invoke(id: String, before: String? = null): Outcome<ConversationDetail> =
+        repository.conversation(id, before)
+}

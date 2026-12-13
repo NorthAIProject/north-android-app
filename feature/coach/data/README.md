@@ -1,5 +1,11 @@
 # :feature:coach:data
 
-DTO mappers, Room entities and DAOs, repository implementations, Hilt module.
+Mappers, the reply streams, the attachment upload, the repository, Hilt module.
 
-Empty until Phase 3. Spec: `docs/feature-specs/coach.md`.
+`CoachRepositoryImpl` keeps the conversation list and the newest page of each opened thread on `AccountSnapshots`
+(`CacheKeys`); a list refresh drops stored threads no longer listed. `CoachStreams` builds the reply and resume
+requests by hand (the generated client cannot read event streams) and runs them on `SseClient`; `CoachEventDecoder`
+reads each frame by name and skips `status` and names it does not know; a flow ends after `done`. `CoachUploadApi` is
+the hand-written multipart upload (field `file`), typed by `uploadType` (extension first, as the server).
+
+Spec: `docs/feature-specs/coach.md`. Ports `Features/Coach/CoachService.swift`.

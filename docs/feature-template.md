@@ -284,13 +284,19 @@ Screenshot tests: one `shots.show { <Screen>Content(state, onEvent = {}) }` per 
 - **Midnight.** "Today" is read from the `Clock` at render time, and something must make the screen render again: Today bumps `tick` on each refresh and its minute ticker refreshes when a minute crosses midnight. A screen that shows "today" without one stays on yesterday until reopened.
 - **The tab tapped again.** The selected tab's re-tap pops to the root and sends `ScreenAsk.ReloadRoot(tab)`; the root takes it with `ConsumeAsks`, scrolls to the top and refreshes (`TodayReselectTest`). Coming back from another tab is `LifecycleStartEffect`, not the ask.
 
+### Event streams (coach replies)
+
+`replyInConversation` and `resumeConversation` are excluded from the generated client. `CoachStreams` (`:feature:coach:data`) is the model: it builds the `Request` from `@ApiBaseUrl` (`/api/v1/...` through `HttpUrl`, a body from the generated request DTO through `ApiJson`), runs it on `SseClient` (the streaming client: no read timeout; the retry interceptor never retries a POST), decodes each frame by its event name and skips names it does not know, ends the flow after the event the server always sends last (`transformWhile`, stopping after `done`), and turns `SseException` into the feature's own exception carrying the `AppError` (a frame it cannot read is `InvalidResponse`). A stream is cold and belongs to the screen that collects it; cancelling the collection closes the connection. `streamCrewLive` and `parseMealFoods` copy this.
+
+### Multipart uploads (coach attachments)
+
+The nine multipart operations are excluded from the generated client. Declare the operation by hand in the data module (`CoachUploadApi`: `@Multipart @POST` on the spec's path, a `MultipartBody.Part` for the spec's field name) and create it through `ApiServices`: its path is in the operation index, so the bearer token and a long read timeout apply as to a generated call. Stream the content with `UriRequestBody` (`:core:network`) behind a small interface the tests replace with bytes. Name and type matter to the server: send the picked file's display name, and type it by its extension first (the server does).
+
 ### No recipe yet
 
 Phase 2 built none of these. The first feature that needs one writes the recipe here and has it reviewed before a second copies it:
 
 - Relational tables and a write outbox (offline writes): only `snapshots` exists.
-- Event streams (`replyInConversation`, `resumeConversation`, `streamCrewLive`, `parseMealFoods`): excluded from the generated client; never retried.
-- Multipart uploads: the nine multipart operations are excluded from the generated client.
 - A `409` on a stale write: the network layer already answers `AppError.Conflict(message, newerVersionJson)`, and no screen handles it yet (it shows as a generic error inline).
 - Paged lists.
 
