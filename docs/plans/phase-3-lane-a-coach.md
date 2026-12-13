@@ -241,20 +241,50 @@ Expanded 2026-12-13 from `ConversationView.swift` (read in full), `CoachHeader.s
 
 - **Consent across features:** `AiSharing.declined` in `:core:common`, bound by `feature:auth:data`. Declined: nothing loads, New chat is gone from the header, and an "ask the coach" draft starts nothing. Allowing it loads the list. Task 5's orb uses the same interface.
 - **Draft hand-off:** `AppDestination.Conversation(id, draft)` raises `ScreenAsk.ThreadDraft`, which the thread's entry takes once into its composer. No singleton holds drafts.
-- **New chat** (`NewChats`, shared by the list and a thread) starts one conversation however often it is tapped, opens it in place of an open thread, and refreshes the list. A failed start shows the "Coach unavailable" dialog.
-- **Delete** hides the row at once. iOS swallows a failed delete; here the row comes back with the reason.
+- **New chat**, from the list or a thread, starts one conversation however often that screen's button is tapped and opens it in place of an open thread. While it starts, the header says "is catching up". A row opened meanwhile wins: the new conversation stays in the list and does not open later. An "ask the coach" that comes during a start gives that conversation its draft. A failed start shows the "Coach unavailable" dialog.
+- **Delete** hides the row at once and offers Undo. Material deletes on a short flick, where iOS needs a full swipe or a second tap, so the server is told only when the snackbar goes, another row is deleted or the screen is left. Undo is Android's own. iOS swallows a failed delete; here the row comes back with the reason.
 - **Failures** follow the template, not iOS's alert: nothing stored shows the error with Try Again, a stored list shows how old it is.
 - **Tab tapped again** scrolls to the top and reloads.
 - **Onboarding's `threadId`:** iOS never reads it. Nothing to mirror.
 - **Open:** "Review AI Data Sharing" opens `AppDestination.Settings`, a placeholder until Lane D ports AI data sharing. Until then an account that declined cannot allow it again on Android.
+- **Known limits:** New chat in a thread followed by Back before the answer leaves an empty conversation in the list, as the start outlives the screen. A `ScreenAsk` is kept in memory, so a draft still waiting for its conversation is lost if Android kills the app.
 
 ### Task 5: Coach orb and quick coach (typed)
 
-**Files:** `feature/coach/ui/.../quick/CoachOrb.kt`, `QuickCoachOverlay.kt`, `QuickCoachViewModel.kt` (port `QuickCoachSession.swift`, typed input only); Today's slot for the orb; tests.
+Expanded 2026-12-13 from `QuickCoachSession.swift`, `QuickCoachOverlay.swift`, `CoachOrb.swift`, `TodayScreen.swift:45-72` and `MainTabView.swift:39-47`. Speech (hold to listen, let go to send, read aloud, mute, the microphone primer) is Phase 4; nothing on screen promises it before then.
 
-- [ ] **Step 1:** Port the typed cases of `QuickCoachTests`: `a typed question is not read aloud`, `a follow-up stays in the same chat`, `a new visit is a new chat`, `a failed start keeps the words`, `a second send while the first is starting sends once`; plus "Open in chat" opens `AppDestination.Conversation`. The speech cases are Phase 4.
-- [ ] **Step 2:** Orb on Today: tap opens Coach; hold opens the overlay with a text field (dictation is Phase 4). Hidden while the guided tour runs (Lane F leftover, `K/.../TodayScreen.swift:59`) and when consent is declined.
-- [ ] **Step 3:** Screenshots `quick_coach_reply`, `quick_coach_approval`. Commit, push, CI.
+**5a: one conversation engine, two hosts** (iOS `ConversationStore`)
+
+- Move the body of `ThreadViewModel` to `thread/ConversationStore.kt`: `@AssistedInject ConversationStore(@Assisted id: String, @Assisted scope: CoroutineScope, @Assisted composer: String, ...use cases, grace, clock)` with `state: StateFlow<ThreadUiState>`, `effects`, `onEvent(ThreadEvent)` and `open()`. New chat stays in `ThreadViewModel`: it belongs to the screen.
+- `ThreadViewModel` keeps the saved composer text, opens the store for its first subscriber, and delegates. `ThreadViewModelTest` and `ThreadRecoveryTest` pass unchanged: that is the proof the move changed nothing.
+
+**5b: the visit** `quick/QuickCoachViewModel.kt`
+
+- `QuickCoachUiState(open, draft, conversationId, thread: ThreadUiState?, submitting, notice: AppError?)`, with `canSend` as iOS (words, not submitting, and no thread yet, or a failed one, or one that takes a message). Events: `Open`, `DraftChanged`, `Send`, `Stop`, `Decide`, `Rate`, `Foreground`, `Background`, `Close`. Effect: `OpenInChat(id)`.
+- Each visit has its own child scope and at most one store. The conversation is made by the first Send, so opening and closing leaves nothing behind. Send waits until the new thread is loaded; a failed start or load keeps the words and says why; a second Send while the first starts does nothing. Close cancels the visit's scope, except that a decision being answered goes on to the end of its reply, as iOS: the server writes that reply only when asked to resume.
+- The visit also closes when `SignedInState.account` changes. It is kept in memory only: after process death the conversation is in the Coach tab, and unsent words are gone, as on iOS.
+- Tests (`QuickCoachTests`, typed cases): `a follow-up stays in the same chat`, `closing without sending makes no chat`, `a new visit is a new chat`, `a failed start keeps the words, and the next send goes`, `a second send while the first is starting sends once`, `an approval is answered from the overlay`, `Open in chat closes the overlay and opens that conversation`, `closing during a start opens and sends nothing`, `another account finds it closed`, `a decision goes on after Close, and everything reloads` (`DecideApproval` and `ResumeReply` emit on the bus; Today never stops under the overlay, so the bus is all that reloads it).
+
+**5c: where it is drawn** (`:core:navigation`, since Today never sees the coach)
+
+- `EntryInstaller.floats: Map<AppTab, @Composable () -> Unit>`: drawn by `TabHost` over that tab's root, bottom end, 16 dp in; a pushed screen has none. One per tab, checked as `roots` is. `TabHost` draws it over the root's content, outside `NavDisplay`, so it lives under the same ViewModel owner as the shell, the activity's: the orb and the overlay share one `QuickCoachViewModel`. `FloatClearance = 88.dp` is the room Today leaves under its last card (iOS `orbClearance`).
+- `EntryInstaller.Shell(place: Route, content: @Composable () -> Unit)`, by default just `content()`. `MainTabs` nests every installer's shell around the `Scaffold`, inside `GuidedTourHost`, so the quick coach covers the tab bar and the tour covers the quick coach. `place` is the selected tab's top route that is not a sheet: when it changes (a link, a push tapped), the overlay closes. An exercise card opens its sheet over the overlay, as iOS.
+- The overlay is in the tabs' own tree, not a dialog: in Phase 4 the finger that opened it is still on the orb. While it is open, TalkBack and the keyboard do not reach what is under it (share `TourOverlay`'s modifiers), a tap on the scrim or Back closes it, and it stays above the keyboard.
+
+**5d: the orb and the card**
+
+- `quick/CoachOrb.kt`: 60 dp, the mark untinted on a card-coloured circle with the ring. `combinedClickable`: tap opens `AppDestination.Tab(AppTab.Coach)`; a long press (the system's own delay and haptic, where iOS uses 350 ms) opens the overlay. Its long-press label is "Ask your coach", which TalkBack offers as an action. Tag `coach-orb`. Hidden while the tour runs and when consent is declined; shown while the answer is not known yet, as iOS.
+- "Hold to ask" beside it until the first hold. The flag is per device, as iOS `quickCoach.hasHeld`; it shares the tour's `device` DataStore behind an interface in `:core:common`.
+- `quick/QuickCoachOverlay.kt`: header (mark with its ring, name, status; Open in chat once there is a conversation; Close), then the thread's own rows up to 60% of the height, or "Ask about your training, meals or recovery.", then the field ("Ask your coach", focused on open) with Send or Stop and no attachment button. `MessageField` and the send button are shared with `ThreadComposer`. Reduced motion fades instead of sliding.
+- Screenshots: `coach_orb`, `coach_orb_hint`, `quick_coach_empty`, `quick_coach_reply`, `quick_coach_approval`, `quick_coach_notice`, in light, dark, 2.0 and pt-PT; plus Today with the orb at the end of its scroll. The clearance changes Today's goldens: a pixel diff confirms only the bottom moved.
+- Tests in `:app` through the real `MainTabs`, since a stand-in host hid the missing `:app` dependency in Task 4: tap opens Coach, hold opens the overlay with the field focused, Back closes it before `TabHost`'s handler and after the tour's, Allow reloads Today, a tab change closes it, no orb on a pushed screen, none while the tour runs, none when declined.
+
+**5e: device proof.** Maestro `quick-coach.yaml`: tap the orb, back to Today, hold it, ask `squat`, see the card, ask again, Open in chat, the same messages are there; then `water`, Allow, and Today's water tile has moved under the overlay. On the emulator by hand: the keyboard with a long reply, and the orb over the last card at font scale 2.0.
+
+- [ ] **Step 1:** 5a, existing tests unchanged.
+- [ ] **Step 2:** 5b, test first.
+- [ ] **Step 3:** 5c and 5d, tests and screenshots.
+- [ ] **Step 4:** 5e, gate, commit, push, CI, review.
 
 ### Task 6: Memories
 

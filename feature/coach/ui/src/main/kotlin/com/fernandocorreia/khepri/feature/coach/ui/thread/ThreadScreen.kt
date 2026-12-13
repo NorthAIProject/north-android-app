@@ -206,7 +206,9 @@ fun ThreadContent(
                 }
                 Overlay(state, onEvent, Modifier.padding(top = with(density) { headerHeight.toDp() }))
                 CoachHeader(
-                    activity = CoachActivity.resolve(state, chrome.done, listening = chrome.composing),
+                    activity =
+                        if (state.startingChat) CoachActivity.CatchingUp
+                        else CoachActivity.resolve(state, chrome.done, listening = chrome.composing),
                     leading = HeaderLeading.Back,
                     onLeading = onBack,
                     onNew = { onEvent(ThreadEvent.New(it)) },

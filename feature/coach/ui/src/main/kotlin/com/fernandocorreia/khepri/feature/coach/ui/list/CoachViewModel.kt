@@ -7,10 +7,12 @@ import com.fernandocorreia.khepri.core.common.Cached
 import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.Outcome
 import com.fernandocorreia.khepri.core.ui.Loadable
+import com.fernandocorreia.khepri.feature.coach.domain.model.ConversationKind
 import com.fernandocorreia.khepri.feature.coach.domain.model.ConversationSummary
 import com.fernandocorreia.khepri.feature.coach.domain.usecase.DeleteConversation
 import com.fernandocorreia.khepri.feature.coach.domain.usecase.ObserveConversations
 import com.fernandocorreia.khepri.feature.coach.domain.usecase.RefreshConversations
+import com.fernandocorreia.khepri.feature.coach.domain.usecase.StartConversation
 import com.fernandocorreia.khepri.feature.coach.ui.components.staleness
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Clock
@@ -41,17 +43,27 @@ constructor(
     observeConversations: ObserveConversations,
     private val refreshConversations: RefreshConversations,
     private val deleteConversation: DeleteConversation,
-    private val newChats: NewChats,
+    private val startConversation: StartConversation,
     private val aiSharing: AiSharing,
     private val clock: Clock,
 ) : ViewModel() {
     /** [deleted] rows stay hidden once the server agreed, whatever the stored list still says. */
     private data class Local(
         val deleted: Set<String> = emptySet(),
+        val undoable: String? = null,
         val loadError: AppError? = null,
         val pulling: Boolean = false,
+        val starting: Boolean = false,
         val problem: AppError? = null,
-    )
+    ) {
+        fun withProblem(error: AppError?) =
+            if (error == null || error == AppError.SignedOut) this else copy(problem = error)
+    }
+
+    /** The conversation being started is to be opened, with [draft] in its composer. */
+    private class Opening(val draft: String?)
+
+    private var opening: Opening? = null
 
     private val local = MutableStateFlow(Local())
     private var refreshing: Job? = null
@@ -75,9 +87,12 @@ constructor(
                 local.update { it.copy(pulling = true) }
                 launchRefresh()
             }
+            is CoachEvent.Open -> open(event.id)
             is CoachEvent.New -> start(event.reflection, draft = null)
             is CoachEvent.Ask -> start(reflection = false, event.draft)
             is CoachEvent.Delete -> delete(event.id)
+            is CoachEvent.UndoDelete -> undoDelete(event.id)
+            is CoachEvent.CommitDelete -> commitDelete(event.id)
             CoachEvent.DismissProblem -> local.update { it.copy(problem = null) }
         }
     }
@@ -99,6 +114,8 @@ constructor(
                     ?.takeIf { it != AppError.SignedOut && it != AppError.Storage }
                     ?.let { staleness(it, stored.fetchedAt, clock) },
             now = clock.instant(),
+            undoable = local.undoable,
+            starting = local.starting,
             problem = local.problem,
         )
     }
@@ -112,30 +129,50 @@ constructor(
         }
     }
 
+    /**
+     * Starts one conversation however often it is asked for, and opens it unless a row was opened meanwhile. An ask
+     * that comes while one is starting gives that one its draft.
+     */
     private fun start(reflection: Boolean, draft: String?) {
+        opening = Opening(draft ?: opening?.draft)
+        if (local.value.starting) return
+        local.update { it.copy(starting = true) }
         viewModelScope.launch {
-            // The tab says AI is off; a thread could not answer.
-            if (aiSharing.declined.first()) return@launch
-            newChats.start(
-                viewModelScope,
-                reflection,
-                onStarted = { effectChannel.trySend(CoachEffect.Open(it, draft)) },
-                onFailed = { error -> local.update { it.copy(problem = error) } },
-            )
+            // Declined: the tab says AI is off, and a thread could not answer.
+            val kind = if (reflection) ConversationKind.Reflection else ConversationKind.Chat
+            val outcome = if (aiSharing.declined.first()) null else startConversation(kind)
+            if (outcome is Outcome.Ok) {
+                opening?.let { effectChannel.trySend(CoachEffect.Open(outcome.value.id, it.draft)) }
+                launchRefresh()
+            }
+            opening = null
+            local.update { it.copy(starting = false).withProblem((outcome as? Outcome.Err)?.error) }
         }
     }
 
-    /** Gone from the list at once, as iOS; back, with the reason, when the server did not delete it. */
+    private fun open(id: String) {
+        opening = null
+        effectChannel.trySend(CoachEffect.Open(id, draft = null))
+    }
+
+    /** Gone from the list at once, as iOS; a swipe is easily made by mistake, so the server hears of it later. */
     private fun delete(id: String) {
-        local.update { it.copy(deleted = it.deleted + id) }
+        if (id in local.value.deleted) return
+        local.value.undoable?.let(::commitDelete)
+        local.update { it.copy(deleted = it.deleted + id, undoable = id) }
+    }
+
+    private fun undoDelete(id: String) {
+        if (local.value.undoable == id) local.update { it.copy(deleted = it.deleted - id, undoable = null) }
+    }
+
+    /** The row comes back, with the reason, when the server did not delete it. */
+    private fun commitDelete(id: String) {
+        if (local.value.undoable != id) return
+        local.update { it.copy(undoable = null) }
         viewModelScope.launch {
             val error = (deleteConversation(id) as? Outcome.Err)?.error ?: return@launch
-            local.update {
-                it.copy(
-                    deleted = it.deleted - id,
-                    problem = error.takeIf { cause -> cause != AppError.SignedOut } ?: it.problem,
-                )
-            }
+            local.update { it.copy(deleted = it.deleted - id).withProblem(error) }
         }
     }
 

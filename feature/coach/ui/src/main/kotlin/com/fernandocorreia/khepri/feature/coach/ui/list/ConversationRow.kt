@@ -14,23 +14,25 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.SwipeToDismissBoxState
 import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 import com.fernandocorreia.khepri.core.ui.R
+import com.fernandocorreia.khepri.core.ui.ShrinkingText
 import com.fernandocorreia.khepri.core.ui.appLocale
 import com.fernandocorreia.khepri.core.ui.relativeTime
 import com.fernandocorreia.khepri.feature.coach.domain.model.ConversationKind
@@ -38,7 +40,10 @@ import com.fernandocorreia.khepri.feature.coach.domain.model.ConversationSummary
 import com.fernandocorreia.khepri.feature.coach.ui.R as CoachR
 import java.time.Instant
 
-/** A conversation's title and when it last moved. A swipe towards the start, or TalkBack's Delete, removes it. */
+/**
+ * A conversation's title and when it last moved. A swipe towards the start (past half its width, or a flick) or
+ * TalkBack's Delete removes it.
+ */
 @Composable
 internal fun ConversationRow(
     conversation: ConversationSummary,
@@ -48,8 +53,10 @@ internal fun ConversationRow(
     modifier: Modifier = Modifier,
 ) {
     val shape = RoundedCornerShape(KhepriTheme.radii.medium)
+    // Not saved with the list: a row that comes back would come back swiped away, and delete itself again.
+    val swipe = remember { SwipeToDismissBoxState(SwipeToDismissBoxValue.Settled) { width -> width / 2 } }
     SwipeToDismissBox(
-        state = rememberSwipeToDismissBoxState(),
+        state = swipe,
         backgroundContent = { DeleteBackground() },
         modifier = modifier.clip(shape),
         enableDismissFromStartToEnd = false,
@@ -79,12 +86,13 @@ internal fun ConversationRow(
                 modifier = Modifier.size(24.dp),
             )
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(
+                ShrinkingText(
                     conversation.title,
                     style = MaterialTheme.typography.bodyLarge,
                     color = KhepriTheme.colors.foreground,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                    fontWeight = null,
+                    minShrink = TITLE_MIN_SHRINK,
+                    maxLines = if (LocalDensity.current.fontScale >= TWO_LINE_SCALE) 2 else 1,
                 )
                 Text(
                     relativeTime(conversation.updatedAt, now, appLocale()),
@@ -101,6 +109,11 @@ internal fun ConversationRow(
         }
     }
 }
+
+private const val TWO_LINE_SCALE = 1.5f
+
+/** From 16 sp down to 12, in whole steps so a title that fits stays at 16. */
+private const val TITLE_MIN_SHRINK = 12f / 16f
 
 @Composable
 private fun DeleteBackground() {

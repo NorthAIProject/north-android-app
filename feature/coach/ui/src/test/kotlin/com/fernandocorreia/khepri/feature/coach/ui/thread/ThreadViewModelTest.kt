@@ -360,8 +360,10 @@ internal class ThreadViewModelTest : ThreadViewModelHarness() {
         model.onEvent(ThreadEvent.New(reflection = true))
         model.onEvent(ThreadEvent.New(reflection = false))
         settle()
+        assertEquals(true, state.startingChat)
         coach.startGate?.complete(Unit)
         settle()
+        assertEquals(false, state.startingChat)
         assertEquals(listOf(ConversationKind.Reflection), coach.starts)
         assertEquals(listOf<ThreadEffect>(ThreadEffect.Open("new1")), effects)
     }

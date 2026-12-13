@@ -15,8 +15,8 @@ import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.unit.sp
 
 /**
- * One line that shrinks to fit instead of clipping, down to [minShrink]'s share of [style]'s size. The colour comes
- * from [color] or, unset, the surrounding content colour, so it reads in dark mode.
+ * Text that shrinks to fit [maxLines] instead of clipping, down to [minShrink]'s share of [style]'s size. The colour
+ * comes from [color] or, unset, the surrounding content colour, so it reads in dark mode.
  */
 @Composable
 public fun ShrinkingText(
@@ -27,6 +27,7 @@ public fun ShrinkingText(
     fontWeight: FontWeight? = FontWeight.SemiBold,
     textAlign: TextAlign? = null,
     minShrink: Float = MIN_SHRINK,
+    maxLines: Int = 1,
 ) {
     val size = style.fontSize.takeIf(TextUnit::isSpecified) ?: DEFAULT_SIZE
     Text(
@@ -35,8 +36,8 @@ public fun ShrinkingText(
         color = color,
         style = style,
         fontWeight = fontWeight,
-        maxLines = 1,
-        softWrap = false,
+        maxLines = maxLines,
+        softWrap = maxLines > 1,
         overflow = TextOverflow.Ellipsis,
         textAlign = textAlign ?: TextAlign.Unspecified,
         autoSize = TextAutoSize.StepBased(minFontSize = size * minShrink, maxFontSize = size, stepSize = 1.sp),
@@ -52,8 +53,9 @@ public fun ShrinkingText(
     fontWeight: FontWeight? = FontWeight.SemiBold,
     textAlign: TextAlign? = null,
     minShrink: Float = MIN_SHRINK,
+    maxLines: Int = 1,
 ) {
-    ShrinkingText(AnnotatedString(text), style, modifier, color, fontWeight, textAlign, minShrink)
+    ShrinkingText(AnnotatedString(text), style, modifier, color, fontWeight, textAlign, minShrink, maxLines)
 }
 
 private const val MIN_SHRINK = 0.6f

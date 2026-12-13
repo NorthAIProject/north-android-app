@@ -112,5 +112,11 @@
     "es": "Traer Health Connect",
     "pt-PT": "Trazer o Health Connect",
     "pt-BR": "Trazer o Health Connect"
+  },
+  "conversation_deleted": {
+    "en": "Conversation deleted",
+    "es": "Conversación eliminada",
+    "pt-PT": "Conversa eliminada",
+    "pt-BR": "Conversa excluída"
   }
 }

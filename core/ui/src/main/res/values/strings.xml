@@ -334,6 +334,7 @@
     <string name="continue_text">Continue</string>
     <string name="continue_with_google">Continue with Google</string>
     <string name="continuing_the_x_session_already_running">Continuing the %1$s session already running on your account.</string>
+    <string name="conversation_deleted">Conversation deleted</string>
     <string name="conversations">Conversations</string>
     <string name="copied">Copied</string>
     <string name="copy">Copy</string>

@@ -84,8 +84,8 @@ enum class Owed {
 /**
  * One conversation (iOS `ConversationStore`). [owed] is set while the coach is still working on something the app
  * stopped hearing; [replyNote] says gently that a reply did not arrive after a minute of asking. [stale] is set by a
- * failed load over a page already shown; [refreshing] while a pull waits; [newChatError] is a New chat that did not
- * start, until it is dismissed.
+ * failed load over a page already shown; [refreshing] while a pull waits; [startingChat] while a New chat is on its
+ * way; [newChatError] is one that did not start, until it is dismissed.
  */
 data class ThreadUiState(
     val title: String = "",
@@ -106,6 +106,7 @@ data class ThreadUiState(
     /** When the page on screen was fetched (the cache's time for a cached page). */
     val shownAt: Instant? = null,
     val stale: Staleness? = null,
+    val startingChat: Boolean = false,
     val newChatError: AppError? = null,
     val refreshing: Boolean = false,
     /** What each exercise card shows, by slug; a slug not here is still being looked up. */

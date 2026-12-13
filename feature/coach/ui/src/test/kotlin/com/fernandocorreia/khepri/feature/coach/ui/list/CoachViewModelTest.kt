@@ -60,7 +60,7 @@ class CoachViewModelTest {
                 ObserveConversations(coach),
                 RefreshConversations(coach),
                 DeleteConversation(coach, writes),
-                NewChats(StartConversation(coach, writes), RefreshConversations(coach)),
+                StartConversation(coach, writes),
                 sharing,
                 clock,
             )
@@ -136,18 +136,49 @@ class CoachViewModelTest {
     }
 
     @Test
-    fun `swipe delete removes at once and deletes on the server`() {
+    fun `swipe delete removes at once and deletes on the server once it cannot be undone`() {
         store("a", "b")
         open()
-        coach.deleteGate = CompletableDeferred()
         send(CoachEvent.Delete("a"))
         assertEquals(listOf("b"), shown)
+        assertEquals("a", state.undoable)
+        assertEquals(emptyList<String>(), coach.deletes)
+        send(CoachEvent.CommitDelete("a"))
         assertEquals(listOf("a"), coach.deletes)
-        coach.deleteGate?.complete(Unit)
-        settle()
+        assertNull(state.undoable)
         // The stored list still has it: the refresh after the delete failed, say.
         assertEquals(listOf("b"), shown)
         assertNull(state.problem)
+        send(CoachEvent.CommitDelete("a"))
+        assertEquals(listOf("a"), coach.deletes)
+    }
+
+    @Test
+    fun `Undo brings the conversation back and the server never hears of it`() {
+        store("a", "b")
+        open()
+        send(CoachEvent.Delete("a"))
+        send(CoachEvent.UndoDelete("a"))
+        assertEquals(listOf("a", "b"), shown)
+        send(CoachEvent.CommitDelete("a"))
+        assertEquals(emptyList<String>(), coach.deletes)
+    }
+
+    @Test
+    fun `a second delete settles the first, and Undo is for the second`() {
+        store("a", "b", "c")
+        open()
+        send(CoachEvent.Delete("a"))
+        send(CoachEvent.Delete("b"))
+        assertEquals(listOf("a"), coach.deletes)
+        // The first snackbar answering late is about a, which is settled.
+        send(CoachEvent.UndoDelete("a"))
+        send(CoachEvent.CommitDelete("a"))
+        assertEquals(listOf("c"), shown)
+        assertEquals(listOf("a"), coach.deletes)
+        send(CoachEvent.UndoDelete("b"))
+        assertEquals(listOf("b", "c"), shown)
+        assertEquals(listOf("a"), coach.deletes)
     }
 
     @Test
@@ -156,6 +187,7 @@ class CoachViewModelTest {
         open()
         coach.deletion = Outcome.Err(offline)
         send(CoachEvent.Delete("a"))
+        send(CoachEvent.CommitDelete("a"))
         assertEquals(listOf("a", "b"), shown)
         assertEquals(offline, state.problem)
         send(CoachEvent.DismissProblem)
@@ -180,10 +212,38 @@ class CoachViewModelTest {
         coach.startGate = CompletableDeferred()
         send(CoachEvent.New(reflection = false))
         send(CoachEvent.New(reflection = false))
+        assertTrue(state.starting)
+        coach.startGate?.complete(Unit)
+        settle()
+        assertFalse(state.starting)
+        assertEquals(1, coach.starts.size)
+        assertEquals(1, effects.size)
+    }
+
+    @Test
+    fun `a row opened while a conversation starts is not replaced by it`() {
+        store("a")
+        open()
+        coach.startGate = CompletableDeferred()
+        send(CoachEvent.New(reflection = false))
+        send(CoachEvent.Open("a"))
+        coach.startGate?.complete(Unit)
+        settle()
+        assertEquals(listOf<CoachEffect>(CoachEffect.Open("a", null)), effects)
+        assertFalse(state.starting)
+    }
+
+    @Test
+    fun `an ask while a conversation starts gives it the draft`() {
+        open()
+        coach.startGate = CompletableDeferred()
+        send(CoachEvent.New(reflection = false))
+        send(CoachEvent.Ask("About today's post: "))
+        send(CoachEvent.New(reflection = false))
         coach.startGate?.complete(Unit)
         settle()
         assertEquals(1, coach.starts.size)
-        assertEquals(1, effects.size)
+        assertEquals(listOf<CoachEffect>(CoachEffect.Open("new1", "About today's post: ")), effects)
     }
 
     @Test

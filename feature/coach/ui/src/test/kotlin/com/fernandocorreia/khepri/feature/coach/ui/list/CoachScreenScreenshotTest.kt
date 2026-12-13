@@ -5,6 +5,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onFirst
@@ -41,7 +43,6 @@ class CoachScreenScreenshotTest {
 
     private val shots = ScreenshotHarness(compose)
     private val events = mutableListOf<CoachEvent>()
-    private val opened = mutableListOf<String>()
     private var reviews = 0
     private val now = Instant.parse("2026-12-13T10:00:00Z")
 
@@ -73,7 +74,6 @@ class CoachScreenScreenshotTest {
                 newMenu = false,
                 onNewMenu = {},
                 onEvent = { events += it },
-                onOpen = { opened += it },
                 onReviewSharing = { reviews++ },
                 onTop = {},
             )
@@ -106,12 +106,52 @@ class CoachScreenScreenshotTest {
     }
 
     @Test
+    fun `a deleted conversation can be brought back for a while`() {
+        show()
+        compose.mainClock.autoAdvance = false
+        fun snackbar(name: String) {
+            // Said in the language of the moment it comes up.
+            for (undoable in listOf(null, "b")) {
+                compose.runOnIdle { screen = listed.copy(undoable = undoable) }
+                compose.waitForIdle()
+                compose.mainClock.advanceTimeBy(SNACKBAR_MS)
+            }
+            compose.onNodeWithTag("coach-undo").assertIsDisplayed()
+            shots.capture(name)
+        }
+        snackbar("coach_undo")
+        shots.appearance = Appearance.Dark
+        snackbar("coach_undo_dark")
+        shots.appearance = Appearance.Light
+        shots.fontScale = 2f
+        snackbar("coach_undo_2x")
+        shots.fontScale = 1f
+        shots.language = "pt-PT"
+        snackbar("coach_undo_pt_pt")
+        shots.language = "en"
+        snackbar("coach_undo")
+        compose.onNodeWithText("Undo").performClick()
+        compose.mainClock.advanceTimeBy(SNACKBAR_MS)
+        assertEquals(listOf<CoachEvent>(CoachEvent.UndoDelete("b")), events)
+    }
+
+    @Test
     fun `nothing yet, and a conversation to start`() {
         screen = CoachUiState(conversations = Loadable.Content(emptyList()), now = now)
         show()
         captureAll("coach_empty")
         compose.onNodeWithTag("start-conversation").performClick()
         assertEquals(listOf<CoachEvent>(CoachEvent.New(reflection = false)), events)
+    }
+
+    @Test
+    fun `a conversation on its way says so, and cannot be asked for twice`() {
+        compose.mainClock.autoAdvance = false
+        screen = CoachUiState(conversations = Loadable.Content(emptyList()), now = now, starting = true)
+        show()
+        compose.mainClock.advanceTimeBy(500)
+        shots.capture("coach_starting")
+        compose.onNodeWithTag("start-conversation").assertIsNotEnabled()
     }
 
     @Test
@@ -144,8 +184,12 @@ class CoachScreenScreenshotTest {
         show()
         val first = compose.onAllNodesWithTag("conversation-row").onFirst()
         first.performClick()
-        assertEquals(listOf("a"), opened)
+        assertEquals(listOf<CoachEvent>(CoachEvent.Open("a")), events)
+        events.clear()
         first.performTouchInput { swipeRight() }
+        compose.waitForIdle()
+        // A slow drag short of half the row springs back.
+        first.performTouchInput { swipeLeft(startX = width * 0.9f, endX = width * 0.5f, durationMillis = 3_000) }
         compose.waitForIdle()
         assertEquals(emptyList<CoachEvent>(), events)
         val actions = first.fetchSemanticsNode().config[SemanticsActions.CustomActions]
@@ -162,5 +206,10 @@ class CoachScreenScreenshotTest {
         shots.captureScreen("coach_unavailable")
         compose.onNodeWithText("OK").performClick()
         assertEquals(listOf<CoachEvent>(CoachEvent.DismissProblem), events)
+    }
+
+    private companion object {
+        /** A snackbar's way in or out. */
+        const val SNACKBAR_MS = 500L
     }
 }

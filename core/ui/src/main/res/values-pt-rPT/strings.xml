@@ -331,6 +331,7 @@
     <string name="continue_text">Continuar</string>
     <string name="continue_with_google">Continuar com Google</string>
     <string name="continuing_the_x_session_already_running">A continuar a sessão de %1$s já aberta na tua conta.</string>
+    <string name="conversation_deleted">Conversa eliminada</string>
     <string name="conversations">Conversas</string>
     <string name="copied">Copiado</string>
     <string name="copy">Copiar</string>

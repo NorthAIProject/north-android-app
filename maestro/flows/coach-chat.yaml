@@ -1,8 +1,8 @@
-# The Coach tab and a conversation: a swipe deletes the one onboarding opened, the
-# empty list starts another, a reply streams in with its exercise card, the coach
-# being busy is said and can be tried again, a reply goes on while the app is
-# away, and the list then holds the conversation. Needs a new account that has
-# consented; see ../README.md.
+# The Coach tab and a conversation: a swipe takes away the one onboarding opened,
+# Undo brings it back, a second swipe lets it go, the empty list starts another, a
+# reply streams in with its exercise card, the coach being busy is said and can be
+# tried again, a reply goes on while the app is away, and the list then holds the
+# conversation. Needs a new account that has consented; see ../README.md.
 appId: ${APP_ID}
 ---
 - runFlow: ../common/sign-in.yaml
@@ -13,7 +13,20 @@ appId: ${APP_ID}
     visible:
       id: "conversation-row"
     timeout: 30000
-# Past half the row's width: a shorter swipe springs back.
+# Past half the row's width: a shorter slow swipe springs back.
+- swipe:
+    start: "90%, 31%"
+    end: "10%, 31%"
+    duration: 600
+- extendedWaitUntil:
+    visible: "Undo"
+    timeout: 5000
+- takeScreenshot: undo
+- tapOn: "Undo"
+- extendedWaitUntil:
+    visible:
+      id: "conversation-row"
+    timeout: 5000
 - swipe:
     start: "90%, 31%"
     end: "10%, 31%"

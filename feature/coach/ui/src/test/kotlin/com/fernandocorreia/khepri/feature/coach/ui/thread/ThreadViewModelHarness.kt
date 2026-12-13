@@ -17,7 +17,6 @@ import com.fernandocorreia.khepri.feature.coach.domain.usecase.LookUpExercise
 import com.fernandocorreia.khepri.feature.coach.domain.usecase.ObserveThread
 import com.fernandocorreia.khepri.feature.coach.domain.usecase.RateMessage
 import com.fernandocorreia.khepri.feature.coach.domain.usecase.ReadPickedFile
-import com.fernandocorreia.khepri.feature.coach.domain.usecase.RefreshConversations
 import com.fernandocorreia.khepri.feature.coach.domain.usecase.ReplyToCoach
 import com.fernandocorreia.khepri.feature.coach.domain.usecase.ResumeReply
 import com.fernandocorreia.khepri.feature.coach.domain.usecase.StartConversation
@@ -27,7 +26,6 @@ import com.fernandocorreia.khepri.feature.coach.ui.FakeExerciseCatalog
 import com.fernandocorreia.khepri.feature.coach.ui.FakeGrace
 import com.fernandocorreia.khepri.feature.coach.ui.FakePickedFiles
 import com.fernandocorreia.khepri.feature.coach.ui.MovableClock
-import com.fernandocorreia.khepri.feature.coach.ui.list.NewChats
 import java.time.Instant
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -77,7 +75,7 @@ internal abstract class ThreadViewModelHarness {
                 UploadAttachment(repository, picked, writes),
                 ReadPickedFile(picked),
                 LookUpExercise(catalog),
-                NewChats(StartConversation(repository, writes), RefreshConversations(repository)),
+                StartConversation(repository, writes),
                 grace,
                 clock,
                 handle,

@@ -8,6 +8,7 @@ import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.Outcome
 import com.fernandocorreia.khepri.feature.coach.domain.model.CoachEvent
 import com.fernandocorreia.khepri.feature.coach.domain.model.CoachStreamException
+import com.fernandocorreia.khepri.feature.coach.domain.model.ConversationKind
 import com.fernandocorreia.khepri.feature.coach.domain.model.MAX_ATTACHMENT_BYTES
 import com.fernandocorreia.khepri.feature.coach.domain.model.ReplyRecovery
 import com.fernandocorreia.khepri.feature.coach.domain.model.Role
@@ -19,8 +20,8 @@ import com.fernandocorreia.khepri.feature.coach.domain.usecase.RateMessage
 import com.fernandocorreia.khepri.feature.coach.domain.usecase.ReadPickedFile
 import com.fernandocorreia.khepri.feature.coach.domain.usecase.ReplyToCoach
 import com.fernandocorreia.khepri.feature.coach.domain.usecase.ResumeReply
+import com.fernandocorreia.khepri.feature.coach.domain.usecase.StartConversation
 import com.fernandocorreia.khepri.feature.coach.domain.usecase.UploadAttachment
-import com.fernandocorreia.khepri.feature.coach.ui.list.NewChats
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
@@ -66,7 +67,7 @@ constructor(
     private val uploadAttachment: UploadAttachment,
     private val readPickedFile: ReadPickedFile,
     private val lookUpExercise: LookUpExercise,
-    private val newChats: NewChats,
+    private val startConversation: StartConversation,
     private val grace: BackgroundGrace,
     private val clock: Clock,
     private val saved: SavedStateHandle,
@@ -154,12 +155,11 @@ constructor(
                 mutable.update { it.withoutAttachment() }
             }
             is ThreadEvent.New ->
-                newChats.start(
-                    viewModelScope,
-                    event.reflection,
-                    onStarted = { effectChannel.trySend(ThreadEffect.Open(it)) },
-                    onFailed = { error -> mutable.update { it.copy(newChatError = error) } },
-                )
+                viewModelScope.launch {
+                    mutable.startNew(event.reflection, startConversation)?.let {
+                        effectChannel.trySend(ThreadEffect.Open(it))
+                    }
+                }
             ThreadEvent.DismissNewChatError -> mutable.update { it.copy(newChatError = null) }
             ThreadEvent.Refresh ->
                 if (mutable.value.phase is ThreadPhase.Failed) {
@@ -503,4 +503,14 @@ constructor(
         const val COMPOSER = "composer"
         const val STOP_TIMEOUT_MS = 5_000L
     }
+}
+
+/** One conversation however often it is asked for: its id, or null. The thread on screen stays until it is there. */
+private suspend fun MutableStateFlow<ThreadUiState>.startNew(reflection: Boolean, start: StartConversation): String? {
+    if (value.startingChat) return null
+    update { it.copy(startingChat = true) }
+    val outcome = start(if (reflection) ConversationKind.Reflection else ConversationKind.Chat)
+    val error = (outcome as? Outcome.Err)?.error?.takeIf { it != AppError.SignedOut }
+    update { it.copy(startingChat = false, newChatError = error) }
+    return (outcome as? Outcome.Ok)?.value?.id
 }
