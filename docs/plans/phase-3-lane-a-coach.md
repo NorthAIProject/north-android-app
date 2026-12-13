@@ -14,8 +14,9 @@ Branch `feat/phase-3-lane-a-coach`, cut from `8b02279` (Lane F head, PR #4 not y
 
 ## Owner gates
 
-1. **Markdown in replies.** iOS renders a reply's inline markdown (bold, italic, links, code; `MarkdownAndMemoryTests`). No markdown library is in the catalog. Default, needing no approval: a small inline-only parser in `:core:ui` (`InlineMarkdown.kt`) that builds an `AnnotatedString`, tested with the iOS cases. A library instead needs the owner's yes (CLAUDE.md: new dependencies are vetted and approved).
-2. **No foreground service for replies.** Lane A item 5 allowed "expedited work or a short foreground service". This plan uses neither: the server keeps writing after the app hangs up, and iOS's recovery (poll every 2 s, 30 attempts, resume when `awaitingResume`) collects it on return. A foreground service would add a permission and a notification; ask the owner before adding one if device runs show replies lost.
+1. **Markdown in replies.** iOS renders a reply with `AttributedString(markdown:, interpretedSyntax: .inlineOnlyPreservingWhitespace)` (`ConversationView.swift:235`): emphasis, links, code; line breaks kept; no block syntax. No markdown library is in the catalog, so the default needs no approval: an inline-only parser in `:core:ui` (`InlineMarkdown.kt`) building an `AnnotatedString`. A library instead needs the owner's yes. (`MarkdownAndMemoryTests` block cases are report rendering, Lane C.)
+
+No other gate: the background keep-alive is Lane A item 5 of the approved lanes plan ("a short foreground service"), built in Task 2b.
 
 ## Facts checked against the code (2026-12-13)
 
@@ -26,6 +27,10 @@ Branch `feat/phase-3-lane-a-coach`, cut from `8b02279` (Lane F head, PR #4 not y
 - `getConversation`: the newest page, oldest first; `nextBefore` for older pages; `pendingApproval` and `awaitingResume` describe the end of the thread on any page.
 - `ChatAttachment.kind` is an open string: anything but `image` is a file. `ConversationSummary.kind` is `chat` or `reflection`.
 - Any coach tool not marked read-only (`IsReadOnly`, `north-client internal/coach/confirm.go:244`), for example `log_water` (`internal/agent/logging.go:47`), stops the turn for approval. The backend's OpenAI-compatible adapter accumulates streamed `tool_calls` deltas by index (`internal/ai/openaicompat/client.go:200`).
+- iOS never sends `begin` on a reply (no use in `Features/Coach`); `reply()` leaves it null.
+- `AppError.Network(interrupted)` is what `SseClient` gives an `IOException` (`interrupted = t.isInterruption()`); `DataScope` has `Day, Training, Nutrition, Social, Goals, Profile` and no `All`.
+- iOS opens Memories and Decisions from More (`MoreScreen.swift:199,204`); Android's More list is Lane D, but `khepri://memories` and `khepri://decisions` already parse to their sections (`DeepLinkParser.sections`), which is how flows reach them until then.
+- iOS keeps every reply, approval and upload alive in the background with `BackgroundActivity.run` (`Core/Background/BackgroundActivity.swift`, `beginBackgroundTask`), tested by `BackgroundActivityTests` (5 cases). `minSdk` is 28.
 - Routes exist: `Route.CoachThread(conversationId)` (full screen, tab bar hidden), `AppDestination.Conversation(id)`, `AppDestination.AskCoach(draft)` → `ScreenAsk.CoachDraft`, `AppDestination.Decision(id)` → More section `decisions`, `AppDestination.Exercise(slug)` → `Sheet.Exercise` (drawn by Lane B; until then the sheet's placeholder).
 
 ## Fixed interfaces
@@ -50,8 +55,9 @@ sealed interface CoachEvent {
     data class Done(val messageId: String?) : CoachEvent
 }
 interface CoachRepository {
-    val conversations: Flow<List<ConversationSummary>?>          // cached list, null before the first answer
+    val conversations: Flow<Cached<List<ConversationSummary>>?>   // AccountSnapshots key "coach.conversations"
     suspend fun refreshConversations(): Outcome<Unit>
+    fun thread(id: String): Flow<Cached<ConversationDetail>?>       // the newest page as last fetched, key "coach.thread.<id>"; written by conversation(id) with before == null
     suspend fun start(kind: ConversationKind): Outcome<ConversationSummary>
     suspend fun conversation(id: String, before: String? = null): Outcome<ConversationDetail>
     suspend fun delete(id: String): Outcome<Unit>
@@ -65,7 +71,8 @@ data class PickedFile(val uri: String, val name: String, val mimeType: String, v
 object ReplyRecovery { const val POLL_MS = 2_000L; const val ATTEMPTS = 30; val IN_FLIGHT_WINDOW: Duration = 10.minutes
     fun replyInFlight(detail: ConversationDetail, now: Instant): Boolean
     fun stillOwed(detail: ConversationDetail, waitingOnTools: Boolean): Boolean
-    fun isInterruption(error: AppError, stoppedByPerson: Boolean): Boolean }
+    fun isInterruption(error: AppError, stoppedByPerson: Boolean): Boolean   // Network(interrupted = true), or a cancellation the person did not ask for
+    const val IDLE_AT_FOREGROUND_MS = 15_000L }   // back in the foreground with no event (status included) for this long: the stream is treated as cut
 const val MAX_ATTACHMENT_BYTES = 8L * 1024 * 1024
 class CoachStreamException(val error: AppError, cause: Throwable? = null) : Exception(cause)   // a reply or resume flow's failure
 enum class AttachmentError { TooLarge, Unavailable, Unreadable, Refused }   // over 8 MB; 404/405 ("Attachments aren't available yet."); picker could not read; server refused (422/413)
@@ -83,7 +90,7 @@ data class ThreadUiState(val title: String, val phase: ThreadPhase, val messages
 
 - Everything in `CLAUDE.md` and `docs/feature-template.md`; ui never reaches data, `:core:api`, `:core:network` or `:core:session`.
 - Copy is iOS's through `tools/convert_strings.py`; Android-only copy in `tools/strings-android.json` in en, es, pt-PT, pt-BR. No em dashes (iOS's "reply will appear here when it's ready — pull to refresh" keeps the converter's replacement).
-- Every write (`start`, `delete`, `decide`, `rate`, `upload`, memories, decisions) runs through `AccountWrites` and emits its `DataScope`; an approved `decide` and the end of a reply after it emit the scopes the tools touch (`DataScope.All` when unknown, as iOS's `dataChanged()`).
+- Every write (`start`, `delete`, `decide`, `rate`, `upload`, memories, decisions) runs through `AccountWrites`. An approved `decide`, and the end of the reply after it, emit every `DataScope` (`DataScope.entries`): the tools may have touched anything, as iOS's `dataChanged()`.
 - A reply stream is never retried; a person's Stop cancels it and is never recovered.
 - New code follows `CLAUDE.md` literally (owner has not ruled on the two open questions): composables below screen level hold no state; nothing new on `@ApplicationScope`.
 - Tests never use a real API key; device flows run against `maestro/stub-ai.py`.
@@ -94,7 +101,8 @@ data class ThreadUiState(val title: String, val phase: ThreadPhase, val messages
 2. Allow tapped twice while a new plan is written (minutes): one `decideToolCalls`; a 409 or a cut connection waits for the tools and resumes. Task 2: `allowing while the tools run is not an error`.
 3. Sign-out mid-reply: the stream stops and nothing of the old account's thread reaches the next account (ViewModel under the tab stack is dropped at sign-out; the list cache is cleared by its `SignOutCleaner`). Task 1: `a list answer landing after sign-out is dropped`.
 4. Process death mid-reply: reopening the thread waits for the reply (`replyInFlight`, last word the person's and under 10 minutes old). Task 2: `opening a conversation with a reply on its way waits for it`.
-5. An attachment over 8 MB, of a type the server refuses, or on a server without the route (404/405): an inline reason under the composer, never a failed screen. Task 3 screenshot `thread_attachment_error` and Task 2 test `an upload refused as not found says attachments are not available yet`.
+5. Back in the foreground after Android froze the app mid-reply, with a socket that will not fail for 300 s: the reply is treated as cut and collected, not left spinning. Task 2 test `a stream silent when the app comes back is collected`.
+6. An attachment over 8 MB, of a type the server refuses, or on a server without the route (404/405): an inline reason under the composer, never a failed screen. Task 3 screenshot `thread_attachment_error` and Task 2 test `an upload refused as not found says attachments are not available yet`.
 
 ---
 
@@ -102,14 +110,13 @@ data class ThreadUiState(val title: String, val phase: ThreadPhase, val messages
 
 **Files:** Modify `maestro/stub-ai.py`, `maestro/new-account.py`, `maestro/README.md`.
 
-- [ ] **Step 1:** `stub-ai.py` picks a script from the last user message (lower case), keeping today's note for everything else (`daily-loop` must not change):
-  - contains `water`: stream a `tool_calls` delta for `log_water` (arguments from `internal/agent/logging.go:47`, e.g. 250 ml) in two fragments, `finish_reason: tool_calls`. When the request already holds a `tool` message, stream "Logged 250 ml of water." instead.
-  - contains `squat`: stream "Try goblet squats." in three token chunks; the backend sends `exercises` for slugs it recognises (check the pinned code for how slugs are chosen; if the model must name them, include the slug format it expects).
-  - contains `slow`: stream one chunk, sleep 20 s, then the rest (for Stop and backgrounding).
-  - contains `fail`: answer 500 (the backend's `error` event).
-- [ ] **Step 2:** `new-account.py`: `--declined` (answer Decline to AI data sharing), `--conversation` (one chat with two messages through the API, read back), `--reflection` (a reflection conversation), `--memories` (one proposed, one pinned memory via `MemoriesApi` routes), `--decision` (one decision). Each read back via GET, as the others.
-- [ ] **Step 3:** Verify against the local backend: `curl` a reply for each keyword through `/conversations/{id}/reply` and see `token`, `approval`, the 20 s stall and `error`. Note the results in the README.
-- [ ] **Step 4:** Commit, push, open the draft PR (base `feat/phase-3-lane-f-onboarding`).
+- [ ] **Step 1: Probe first.** Against the local backend with today's stub, record (curl `/conversations/{id}/reply`) what the backend sends the model for a coach turn (does the request carry `tools`; the system prompt's exercise-slug convention, if any), and what the app receives when the provider answers 500 with a one-provider chain (an `error` event, or a JSON error before the stream). Write the findings into this plan's Facts and adjust Steps 2-3.
+- [ ] **Step 2:** `stub-ai.py` picks a script from the last user message (lower case); everything else gets today's note (`daily-loop` unchanged):
+  - `water`, and only when the request carries `tools`: stream a `tool_calls` delta for `log_water` (arguments per `internal/agent/logging.go:47`) in two fragments, `finish_reason: tool_calls`. When the request holds a `tool` message: if its content starts with the decline notice ("The user declined this."), stream "Okay, I won't log it."; otherwise "Logged 250 ml of water."
+  - `slow`: one chunk, a 20 s pause, the rest (Stop, backgrounding).
+  - exercise and failure scripts per Step 1's findings.
+- [ ] **Step 3:** `new-account.py`: `--declined`, `--conversation` (one chat with an exchange), `--reflection`, `--memories` (one proposed, one pinned), `--decision`; each read back via GET.
+- [ ] **Step 4:** Verify each script end to end with curl through the backend; note it in the README. Commit, push, open the draft PR (base `feat/phase-3-lane-f-onboarding`).
 
 ### Task 1: Coach domain and data
 
@@ -123,8 +130,11 @@ data class ThreadUiState(val title: String, val phase: ThreadPhase, val messages
   - `a 422 before the stream fails with FieldValidation, a 429 with RateLimited`
   - `resume posts no body; a 409 fails with Conflict`
   - `upload sends multipart field file with the file's name and type; 413 is TooLarge`
+  - `decodes each frame by name` and `skips events it does not know` (CoachTests:276,282)
+  - `a document goes up under its extension's type` (CoachTests:204)
   - `the list is cached: stored list shows before the network answers`
-  - `a list answer landing after sign-out is dropped` (AccountSnapshots)
+  - `an opened thread's newest page is cached; an older page is not written`
+  - `a list or thread answer landing after sign-out is dropped` (AccountSnapshots)
   - `ReplyRecovery`: port `replyInFlight` / `stillOwed` cases from `CoachRecoveryTests` (old unanswered question not waited on; pending approval waits only on tools).
 - [ ] **Step 2:** Run, see them fail; implement; run, see them pass.
 - [ ] **Step 3:** Commit, push, CI.
@@ -135,9 +145,19 @@ data class ThreadUiState(val title: String, val phase: ThreadPhase, val messages
 
 **Interfaces:** Consumes Task 1. `ThreadEvent`: `Send`, `ComposerChanged(text)`, `Stop`, `Decide(approve)`, `Rate(messageId, helpful)`, `Attach(PickedFile)`, `AttachFailed(reason)`, `RemoveAttachment`, `Refresh`, `Foreground`, `LoadOlder`. Effect: `DataChanged`.
 
-- [ ] **Step 1: Port the iOS tests by name** (`CoachRecoveryTests` all 11, the thread cases of `CoachTests`), with a fake repository and a test clock, as plain tests (CLAUDE.md trap on `stateIn`): `an interrupted reply is collected from the server`, `a reply cut in the background is collected on return`, `a system-cancelled reply is collected`, `a reply still not there after a while says so gently` (30 attempts at 2 s, then `replyNote`), `pulling to refresh after giving up shows the reply`, `an interrupted reply that awaits resume is resumed`, `an interrupted allow waits for the tools then resumes`, `allowing while the tools run is not an error`, `opening a conversation with a reply on its way waits for it`, `an old unanswered question is not waited on`, `a reply stopped by the person is not recovered`, `a reply streams into one message that becomes the stored one`, `a turn that stops to ask leaves no empty bubble`, plus `an upload refused as not found says attachments are not available yet`, `a file over 8 MB is refused before upload`, `tapping the current rating clears it; a failed rating restores it`.
-- [ ] **Step 2:** Implement as iOS does: the reply collects on `viewModelScope`; `Foreground` (from `LifecycleResumeEffect`) runs `recoverIfNeeded`, and polling stops while in the background (`Lifecycle` state, injected for tests). Rotation keeps the ViewModel and the stream.
+- [ ] **Step 1: Port the iOS tests by name** (`CoachRecoveryTests` all 11, the thread cases of `CoachTests`), with a fake repository and a test clock, as plain tests (CLAUDE.md trap on `stateIn`): `an interrupted reply is collected from the server`, `a reply cut in the background is collected on return`, `a system-cancelled reply is collected`, `a reply still not there after a while says so gently` (30 attempts at 2 s, then `replyNote`), `pulling to refresh after giving up shows the reply`, `an interrupted reply that awaits resume is resumed`, `an interrupted allow waits for the tools then resumes`, `allowing while the tools run is not an error`, `opening a conversation with a reply on its way waits for it`, `an old unanswered question is not waited on`, `a reply stopped by the person is not recovered`, and from `CoachTests`: `a reply streams into one message that becomes the stored one`, `a turn that stops to ask leaves no empty bubble`, `a second tap while allowing sends nothing`, `a failed allow keeps the question to try again`, `a failed reply shows its reason and keeps the question`, `rating the same way twice clears it`, `a message carries the attachment then lets it go`, `a removed attachment is not sent`, `removing a file still uploading drops it`, `a refused file says why and sends nothing`, `an old server without uploads says so instead of not found`, `a file over the limit is not uploaded`. Plus `a stream silent when the app comes back is collected` (Review Focus 5) and `the thread shows its cached page before the network answers`.
+- [ ] **Step 2:** Implement as iOS does: the reply collects on `viewModelScope`; `Foreground` (from `LifecycleResumeEffect`) first cuts a stream that has been silent for `IDLE_AT_FOREGROUND_MS` (as an interruption, owing a reply), then runs `recoverIfNeeded`; polling stops while in the background (`Lifecycle` state, injected for tests). Rotation keeps the ViewModel and the stream.
 - [ ] **Step 3:** Run, pass. Commit, push, CI.
+
+### Task 2b: Background grace (iOS `BackgroundActivity`)
+
+**Files:** `core/common/.../BackgroundGrace.kt` (interface), `app/.../background/ReplyGraceService.kt` (a `shortService` foreground service), manifest (`FOREGROUND_SERVICE`, the service with `foregroundServiceType="shortService"`), the notification channel and copy in `tools/strings-android.json`; `CoachRepositoryImpl` wraps reply, resume, decide and upload; tests.
+
+**Interfaces:** `interface BackgroundGrace { suspend fun <T> run(name: String, work: suspend () -> T): T }`, a no-op below API 34.
+
+- [ ] **Step 1:** Port `BackgroundActivityTests` by name with a fake service starter: `a finished request ends its grace once`, `a failed request ends its grace once`, `a cancelled request ends its grace once`, `expiry ends the grace and the request does not end it again` (`onTimeout` of a short service, about 3 min), `no grace granted means nothing to end` (below 34, or start refused).
+- [ ] **Step 2:** Implement: while any graced work runs, the service is started (it holds a quiet ongoing notification, "Your coach is replying"); it stops when the last work ends. The service starts only while the app is in the foreground (Android forbids a later start), so a grace begins with the work, not at backgrounding. Record in the coach spec's "Where Android differs": the notification, and nothing below API 34 (Android does not freeze cached apps by default there).
+- [ ] **Step 3:** Gate, commit, push, CI.
 
 ### Task 3: Thread screen
 
@@ -148,11 +168,13 @@ data class ThreadUiState(val title: String, val phase: ThreadPhase, val messages
 - [ ] **Step 3:** Screenshots (light, dark, 2.0, pt-PT): `thread_streaming`, `thread_approval`, `thread_attachment_error`, `thread_ended`, `thread_failed`, `thread_note`.
 - [ ] **Step 4:** Gate, commit, push, CI, Fable review of Tasks 1-3, fix.
 
+**Tasks 4 to 7 are outlines. Before starting each, expand it in this file from the Swift it names (read in full), with test names and states, and have the advisor check the expansion.**
+
 ### Task 4: Coach tab
 
 **Files:** `feature/coach/ui/.../list/CoachScreen.kt`, `CoachViewModel.kt`, `CoachHeader.kt` (ring: idle, listening, working, celebrating, from `CoachHeader.swift` and `CoachActivity.swift`), `AiOffView.kt`; tab root through `EntryInstaller.roots`; tests and screenshots.
 
-- [ ] **Step 1:** Tests: `the list shows stored conversations first`, `swipe delete removes at once and deletes on the server`, `New and Reflect start a conversation and open it`, `a CoachDraft ask opens a new conversation with the draft in the composer, unsent`, `declined consent shows AI is off and nothing loads`.
+- [ ] **Step 1:** Tests, with the header's from `CoachTests` (`each state has its mood and status`, `a reply being written outranks everything else`, `only a reply that finishes by itself earns done`, `the store drives the header from thinking to writing`): `the list shows stored conversations first`, `swipe delete removes at once and deletes on the server`, `New and Reflect start a conversation and open it`, `a CoachDraft ask opens a new conversation with the draft in the composer, unsent`, `declined consent shows AI is off and nothing loads`.
 - [ ] **Step 2:** Implement from `CoachScreen.swift`. Mark the header with `Modifier.tourAnchor(TourStep.Coach)` (Lane F leftover). Read how iOS uses onboarding's `threadId` (`K/.../Onboarding/Wizard/WizardModel.swift`) and mirror it (Lane F leftover).
 - [ ] **Step 3:** Screenshots: `coach_list`, `coach_empty`, `coach_loading`, `coach_failed`, `coach_ai_off`. Commit, push, CI.
 
@@ -160,7 +182,7 @@ data class ThreadUiState(val title: String, val phase: ThreadPhase, val messages
 
 **Files:** `feature/coach/ui/.../quick/CoachOrb.kt`, `QuickCoachOverlay.kt`, `QuickCoachViewModel.kt` (port `QuickCoachSession.swift`, typed input only); Today's slot for the orb; tests.
 
-- [ ] **Step 1:** Port the non-voice cases of `QuickCoachTests` (reply card grows, approval inside the card, "Open in chat" opens `AppDestination.Conversation`, a failed reply says so).
+- [ ] **Step 1:** Port the typed cases of `QuickCoachTests`: `a typed question is not read aloud`, `a follow-up stays in the same chat`, `a new visit is a new chat`, `a failed start keeps the words`, `a second send while the first is starting sends once`; plus "Open in chat" opens `AppDestination.Conversation`. The speech cases are Phase 4.
 - [ ] **Step 2:** Orb on Today: tap opens Coach; hold opens the overlay with a text field (dictation is Phase 4). Hidden while the guided tour runs (Lane F leftover, `K/.../TodayScreen.swift:59`) and when consent is declined.
 - [ ] **Step 3:** Screenshots `quick_coach_reply`, `quick_coach_approval`. Commit, push, CI.
 
@@ -168,7 +190,7 @@ data class ThreadUiState(val title: String, val phase: ThreadPhase, val messages
 
 **Files:** `feature/coach/ui/.../memories/*`, data additions; More section registration (`EntryInstaller.sections`); tests, screenshots.
 
-- [ ] **Step 1:** From `MemoriesScreen.swift`: proposals to keep or discard; pinned, normal and excluded groups; edit; forget (destructive); add. Tests per action on the ViewModel; screenshots for each state.
+- [ ] **Step 1:** Port `pinnedIsAlwaysAndExcludedIsNever` (MarkdownAndMemoryTests:129). From `MemoriesScreen.swift`: proposals to keep or discard; pinned, normal and excluded groups; edit; forget (destructive); add. Tests per action on the ViewModel; screenshots for each state.
 - [ ] **Step 2:** Commit, push, CI.
 
 ### Task 7: Decisions
@@ -180,14 +202,14 @@ data class ThreadUiState(val title: String, val phase: ThreadPhase, val messages
 
 ### Task 8: Flows, parity, docs
 
-- [ ] **Step 1:** Maestro flows (stub keywords from Task 0): `coach-chat` (send, tokens appear, Stop on `slow`, exercise card opens the sheet, thumbs), `coach-approval` (`water`: Allow logs water and the reply follows; a second account: Not Now), `coach-attach` (a photo and a txt; the 8 MB refusal via a seeded large file in Downloads), `ask-coach` (Today's "Ask the coach" opens a draft, unsent), `ai-off` (`--declined`: Coach shows AI is off, no orb), `memories`, `decisions`. Every existing flow still passes. All on `debug` and `minified`.
+- [ ] **Step 1:** Maestro flows (stub keywords from Task 0): `coach-chat` (send, tokens appear, Stop on `slow`, exercise card opens the sheet, thumbs), `coach-approval` (`water`: Allow logs water and the reply follows; a second account: Not Now), `coach-attach` (a photo and a txt; the 8 MB refusal via a seeded large file in Downloads), `ask-coach` (Today's "Ask the coach" opens a draft, unsent), `ai-off` (`--declined`: Coach shows AI is off, no orb), `memories` and `decisions` (opened by `khepri://memories` / `khepri://decisions` until Lane D's More list). Every existing flow still passes. All on `debug` and `minified`.
 - [ ] **Step 2:** Tick the rows the flows prove; leave with reasons: "Header ring states" and "Ended reflection thread" (`S`), "Reply interrupted by backgrounding is recovered" (`D`: note the emulator run), the Phase 4 voice rows.
 - [ ] **Step 3:** `docs/feature-specs/coach.md` "Where Android differs" (no foreground service; typed quick coach until Phase 4; markdown subset), `CLAUDE.md` if a rule changed, lanes plan Lane A marked.
 - [ ] **Step 4:** Commit, push, CI, Fable review of the whole lane, fix.
 
 ## Not done in this lane
 
-Dictation and spoken replies (Phase 4). The exercise sheet itself (Lane B). Coach style and tone settings (Lane D). Hiding the tab bar on other full-screen flows (each owner lane).
+Dictation and spoken replies (Phase 4). The exercise sheet itself (Lane B). Coach style and tone settings (Lane D). Hiding the tab bar on other full-screen flows (each owner lane). The More list that opens Memories and Decisions (Lane D).
 
 ## Done when
 
