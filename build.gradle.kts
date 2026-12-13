@@ -38,9 +38,6 @@ dependencyAnalysis {
         }
         // Test support with no UI of its own: khepri.compose adds material3 to every Compose module.
         project(":core:screenshot") { onUnusedDependencies { exclude("androidx.compose.material3:material3") } }
-        // Lane A: the thread's ViewModel lands before its screen (Task 3), which uses what khepri.feature.ui adds.
-        // Remove with Task 3.
-        project(":feature:coach:ui") { onAny { severity("ignore") } }
     }
     structure {
         bundle("junit-jupiter") { includeGroup("org.junit.jupiter") }
