@@ -1,13 +1,17 @@
 package com.fernandocorreia.khepri.di
 
 import com.fernandocorreia.khepri.BuildConfig
+import com.fernandocorreia.khepri.background.ServiceGraceStarter
 import com.fernandocorreia.khepri.core.api.ApiJson
 import com.fernandocorreia.khepri.core.common.ApiBaseUrl
 import com.fernandocorreia.khepri.core.common.ApplicationScope
+import com.fernandocorreia.khepri.core.common.BackgroundGrace
 import com.fernandocorreia.khepri.core.common.ConsentSignal
 import com.fernandocorreia.khepri.core.common.DataChangeBus
 import com.fernandocorreia.khepri.core.common.DefaultDispatcherProvider
 import com.fernandocorreia.khepri.core.common.DispatcherProvider
+import com.fernandocorreia.khepri.core.common.GraceKeeper
+import com.fernandocorreia.khepri.core.common.GraceStarter
 import com.fernandocorreia.khepri.core.common.SharedFlowConsentSignal
 import com.fernandocorreia.khepri.core.common.SharedFlowDataChangeBus
 import com.fernandocorreia.khepri.core.common.SystemZoneClock
@@ -33,6 +37,10 @@ internal abstract class CommonBindings {
     @Binds @Singleton abstract fun consentSignal(signal: SharedFlowConsentSignal): ConsentSignal
 
     @Binds abstract fun dispatchers(provider: DefaultDispatcherProvider): DispatcherProvider
+
+    @Binds abstract fun backgroundGrace(keeper: GraceKeeper): BackgroundGrace
+
+    @Binds abstract fun graceStarter(starter: ServiceGraceStarter): GraceStarter
 
     companion object {
         @Provides fun clock(): Clock = SystemZoneClock

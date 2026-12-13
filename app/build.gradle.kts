@@ -114,5 +114,7 @@ dependencies {
     testImplementation(project(":core:screenshot"))
     testImplementation(libs.hilt.android.testing)
     testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.robolectric.shadows)
     testImplementation(libs.okhttp)
 }

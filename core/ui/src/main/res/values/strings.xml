@@ -298,6 +298,8 @@
     <string name="closed">Closed</string>
     <string name="coach">Coach</string>
     <string name="coach_activity">Coach activity</string>
+    <string name="coach_grace_channel">Coach replies</string>
+    <string name="coach_grace_replying">Your coach is replying</string>
     <string name="coach_is_writing">Coach is writing</string>
     <string name="coach_tools">Coach tools</string>
     <string name="coach_unavailable">Coach unavailable</string>

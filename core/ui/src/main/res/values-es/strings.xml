@@ -295,6 +295,8 @@
     <string name="closed">Cerrados</string>
     <string name="coach">Entrenador</string>
     <string name="coach_activity">Actividad del entrenador</string>
+    <string name="coach_grace_channel">Respuestas del entrenador</string>
+    <string name="coach_grace_replying">Tu entrenador está respondiendo</string>
     <string name="coach_is_writing">El entrenador está escribiendo</string>
     <string name="coach_tools">Herramientas del entrenador</string>
     <string name="coach_unavailable">Entrenador no disponible</string>

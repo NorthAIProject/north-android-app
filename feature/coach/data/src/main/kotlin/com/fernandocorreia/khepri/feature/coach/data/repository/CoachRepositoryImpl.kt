@@ -3,6 +3,7 @@ package com.fernandocorreia.khepri.feature.coach.data.repository
 import com.fernandocorreia.khepri.core.api.endpoint.ConversationsApi
 import com.fernandocorreia.khepri.core.api.model.DecisionRequestDto
 import com.fernandocorreia.khepri.core.api.model.HelpfulRequestDto
+import com.fernandocorreia.khepri.core.common.BackgroundGrace
 import com.fernandocorreia.khepri.core.common.Cached
 import com.fernandocorreia.khepri.core.database.snapshot.AccountSnapshots
 import com.fernandocorreia.khepri.core.database.snapshot.Prune
@@ -32,6 +33,8 @@ import com.fernandocorreia.khepri.feature.coach.domain.model.PickedFile
 import com.fernandocorreia.khepri.feature.coach.domain.repository.CoachRepository
 import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
 import okhttp3.MultipartBody
 
 /**
@@ -46,6 +49,7 @@ constructor(
     private val streams: CoachStreams,
     private val bodies: AttachmentBodies,
     private val snapshots: AccountSnapshots,
+    private val grace: BackgroundGrace,
 ) : CoachRepository {
     override val conversations: Flow<Cached<List<ConversationSummary>>?> = snapshots.observe(CacheKeys.CONVERSATIONS)
 
@@ -97,14 +101,19 @@ constructor(
     }
         .also { if (it is Outcome.Ok) refreshConversations() }
 
-    override fun reply(id: String, text: String, mediaId: String?): Flow<CoachEvent> =
-        streams.reply(id, replyRequest(text, mediaId))
-
-    override fun resume(id: String): Flow<CoachEvent> = streams.resume(id)
-
-    override suspend fun decide(id: String, messageId: String, approve: Boolean): Outcome<Unit> = apiCallUnit {
-        conversationsApi.decideToolCalls(id, messageId, DecisionRequestDto(approve = approve))
+    // Each long call holds a grace, so looking away does not freeze the process under it (iOS BackgroundActivity).
+    override fun reply(id: String, text: String, mediaId: String?): Flow<CoachEvent> = flow {
+        grace.run("Coach reply") { emitAll(streams.reply(id, replyRequest(text, mediaId))) }
     }
+
+    override fun resume(id: String): Flow<CoachEvent> = flow {
+        grace.run("Coach reply") { emitAll(streams.resume(id)) }
+    }
+
+    override suspend fun decide(id: String, messageId: String, approve: Boolean): Outcome<Unit> =
+        grace.run("Coach approval") {
+            apiCallUnit { conversationsApi.decideToolCalls(id, messageId, DecisionRequestDto(approve = approve)) }
+        }
 
     override suspend fun rate(id: String, messageId: String, helpful: Boolean?): Outcome<ChatMessage> =
         apiCall(map = { it.toMessage() }) {
@@ -114,7 +123,7 @@ constructor(
     override suspend fun upload(id: String, file: PickedFile): Outcome<Attachment> {
         val type = uploadType(file.name, file.mimeType)
         val part = MultipartBody.Part.createFormData(FILE_FIELD, uploadName(file.name, type), bodies.body(file, type))
-        return apiCall(map = { it.toAttachment() }) { uploadApi.upload(id, part) }
+        return grace.run("Chat attachment") { apiCall(map = { it.toAttachment() }) { uploadApi.upload(id, part) } }
     }
 
     private companion object {

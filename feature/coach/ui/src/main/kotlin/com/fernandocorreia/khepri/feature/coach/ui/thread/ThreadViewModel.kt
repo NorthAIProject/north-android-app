@@ -3,6 +3,7 @@ package com.fernandocorreia.khepri.feature.coach.ui.thread
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.fernandocorreia.khepri.core.common.BackgroundGrace
 import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.Outcome
 import com.fernandocorreia.khepri.feature.coach.domain.model.CoachEvent
@@ -59,6 +60,7 @@ constructor(
     private val decideApproval: DecideApproval,
     private val rateMessage: RateMessage,
     private val uploadAttachment: UploadAttachment,
+    private val grace: BackgroundGrace,
     private val clock: Clock,
     private val saved: SavedStateHandle,
 ) : ViewModel() {
@@ -256,14 +258,16 @@ constructor(
     /**
      * Back from the background. A stream silent for [ReplyRecovery.IDLE_AT_FOREGROUND_MS], after at least as long away,
      * was most likely cut while the app was frozen, on a socket that will not fail for minutes: it is treated as cut
-     * and collected. A rotation or a picker is a stop too, but too short to count; a quiet tool round goes on.
+     * and collected. A rotation or a picker is a stop too, but too short to count; a quiet tool round goes on. A grace
+     * held through the whole absence kept the process running, so the stream is alive and left to finish.
      */
     private fun foreground() {
         inBackground = false
         val now = clock.instant()
         val silent = Duration.between(lastEventAt, now).toMillis() >= ReplyRecovery.IDLE_AT_FOREGROUND_MS
         val away = Duration.between(backgroundAt, now).toMillis() >= ReplyRecovery.IDLE_AT_FOREGROUND_MS
-        if (replyJob?.isActive == true && silent && away) {
+        val frozen = silent && away && !grace.heldSince(backgroundAt)
+        if (replyJob?.isActive == true && frozen) {
             cutByApp = true
             replyJob?.cancel()
         } else {

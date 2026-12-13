@@ -26,6 +26,18 @@
   "check_in_source_android": {
     "en": "Android"
   },
+  "coach_grace_channel": {
+    "en": "Coach replies",
+    "es": "Respuestas del entrenador",
+    "pt-PT": "Respostas do treinador",
+    "pt-BR": "Respostas do treinador"
+  },
+  "coach_grace_replying": {
+    "en": "Your coach is replying",
+    "es": "Tu entrenador está respondiendo",
+    "pt-PT": "O teu treinador está a responder",
+    "pt-BR": "Seu treinador está respondendo"
+  },
   "error_generic_body": {
     "en": "Something went wrong on our side. Try again in a moment.",
     "es": "Algo ha fallado por nuestra parte. Inténtalo de nuevo en un momento.",

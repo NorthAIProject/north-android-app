@@ -11,6 +11,7 @@ import com.fernandocorreia.khepri.core.api.endpoint.ConversationsApi
 import com.fernandocorreia.khepri.core.api.model.ConversationDetailDto
 import com.fernandocorreia.khepri.core.api.model.ConversationListDto
 import com.fernandocorreia.khepri.core.common.DispatcherProvider
+import com.fernandocorreia.khepri.core.common.GraceKeeper
 import com.fernandocorreia.khepri.core.common.SignOutReason
 import com.fernandocorreia.khepri.core.common.SignedInState
 import com.fernandocorreia.khepri.core.database.KhepriDatabase
@@ -92,6 +93,16 @@ class CoachRepositoryImplTest {
     private val snapshots by lazy { AccountSnapshots(cache, Provider { signedIn }, accountScope, clock) }
     private lateinit var repository: CoachRepositoryImpl
 
+    private val graced = mutableListOf<String>()
+    private val grace =
+        GraceKeeper(
+            starter = { name ->
+                graced += name
+                true
+            },
+            clock = Clock.systemUTC(),
+        )
+
     @Before
     fun start() {
         server.start()
@@ -105,6 +116,7 @@ class CoachRepositoryImplTest {
                 CoachStreams(SseClient(client), base),
                 AttachmentBodies { _, type -> "%PDF-1.7".toRequestBody(type) },
                 snapshots,
+                grace,
             )
     }
 
@@ -231,6 +243,20 @@ class CoachRepositoryImplTest {
         assertEquals(setOf("text", "mediaId"), body(request).keys)
         assertEquals("""{"text":"How do I squat?","mediaId":"m5"}""", request.body?.utf8())
         assertEquals(1, server.requestCount)
+    }
+
+    @Test
+    fun `each long call holds a grace while it runs and lets it go`() = runTest {
+        stream("token" to """{"text":"Hi"}""", "done" to """{"messageId":"m2"}""")
+        repository.reply("c1", "Hello", null).collect {
+            assertEquals("held while the stream is read", 1, grace.holders.value)
+        }
+        stream("done" to "{}")
+        repository.resume("c1").toList()
+        server.enqueue(MockResponse.Builder().code(204).build())
+        repository.decide("c1", "m1", approve = true)
+        assertEquals(listOf("Coach reply", "Coach reply", "Coach approval"), graced)
+        assertEquals(0, grace.holders.value)
     }
 
     @Test

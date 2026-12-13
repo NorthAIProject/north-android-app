@@ -2,6 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- GraceService: keeps a coach request alive for a short while after the person looks away. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
 
     <application
         android:name=".KhepriApplication"
@@ -41,5 +43,9 @@
                 <data android:pathPrefix="/i/" />
             </intent-filter>
         </activity>
+        <service
+            android:name=".background.GraceService"
+            android:exported="false"
+            android:foregroundServiceType="shortService" />
     </application>
 </manifest>

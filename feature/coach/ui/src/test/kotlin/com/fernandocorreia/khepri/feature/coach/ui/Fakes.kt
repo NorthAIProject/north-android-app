@@ -1,5 +1,6 @@
 package com.fernandocorreia.khepri.feature.coach.ui
 
+import com.fernandocorreia.khepri.core.common.BackgroundGrace
 import com.fernandocorreia.khepri.core.common.Cached
 import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.Outcome
@@ -135,4 +136,13 @@ internal class MovableClock(@Volatile var now: Instant) : Clock() {
     override fun withZone(zone: ZoneId): Clock = this
 
     override fun instant(): Instant = now
+}
+
+/** A grace a test says was held, or not. */
+internal class FakeGrace : BackgroundGrace {
+    var heldFrom: Instant? = null
+
+    override suspend fun <T> run(name: String, work: suspend () -> T): T = work()
+
+    override fun heldSince(since: Instant): Boolean = heldFrom?.let { !it.isAfter(since) } == true
 }
