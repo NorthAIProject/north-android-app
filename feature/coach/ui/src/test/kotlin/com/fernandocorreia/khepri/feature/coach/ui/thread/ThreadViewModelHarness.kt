@@ -11,21 +11,12 @@ import com.fernandocorreia.khepri.feature.coach.domain.model.PickedFile
 import com.fernandocorreia.khepri.feature.coach.domain.model.Role
 import com.fernandocorreia.khepri.feature.coach.domain.model.ToolApproval
 import com.fernandocorreia.khepri.feature.coach.domain.repository.CoachRepository
-import com.fernandocorreia.khepri.feature.coach.domain.usecase.DecideApproval
-import com.fernandocorreia.khepri.feature.coach.domain.usecase.LoadConversation
-import com.fernandocorreia.khepri.feature.coach.domain.usecase.LookUpExercise
-import com.fernandocorreia.khepri.feature.coach.domain.usecase.ObserveThread
-import com.fernandocorreia.khepri.feature.coach.domain.usecase.RateMessage
-import com.fernandocorreia.khepri.feature.coach.domain.usecase.ReadPickedFile
-import com.fernandocorreia.khepri.feature.coach.domain.usecase.ReplyToCoach
-import com.fernandocorreia.khepri.feature.coach.domain.usecase.ResumeReply
-import com.fernandocorreia.khepri.feature.coach.domain.usecase.StartConversation
-import com.fernandocorreia.khepri.feature.coach.domain.usecase.UploadAttachment
 import com.fernandocorreia.khepri.feature.coach.ui.FakeCoachRepository
 import com.fernandocorreia.khepri.feature.coach.ui.FakeExerciseCatalog
 import com.fernandocorreia.khepri.feature.coach.ui.FakeGrace
 import com.fernandocorreia.khepri.feature.coach.ui.FakePickedFiles
 import com.fernandocorreia.khepri.feature.coach.ui.MovableClock
+import com.fernandocorreia.khepri.feature.coach.ui.conversationStores
 import java.time.Instant
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -66,18 +57,7 @@ internal abstract class ThreadViewModelHarness {
         model =
             ThreadViewModel(
                 "c1",
-                ObserveThread(repository),
-                LoadConversation(repository),
-                ReplyToCoach(repository),
-                ResumeReply(repository, bus),
-                DecideApproval(repository, bus, writes),
-                RateMessage(repository, writes),
-                UploadAttachment(repository, picked, writes),
-                ReadPickedFile(picked),
-                LookUpExercise(catalog),
-                StartConversation(repository, writes),
-                grace,
-                clock,
+                conversationStores(repository, clock, bus, writes, picked, catalog, grace),
                 handle,
             )
         collector = watching.launch(main.dispatcher) { model.state.collect {} }

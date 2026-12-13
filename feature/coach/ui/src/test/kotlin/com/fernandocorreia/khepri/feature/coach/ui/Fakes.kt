@@ -1,8 +1,10 @@
 package com.fernandocorreia.khepri.feature.coach.ui
 
+import com.fernandocorreia.khepri.core.common.AccountWrites
 import com.fernandocorreia.khepri.core.common.AiSharing
 import com.fernandocorreia.khepri.core.common.BackgroundGrace
 import com.fernandocorreia.khepri.core.common.Cached
+import com.fernandocorreia.khepri.core.common.DataChangeBus
 import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.Outcome
 import com.fernandocorreia.khepri.feature.coach.domain.model.Attachment
@@ -19,6 +21,17 @@ import com.fernandocorreia.khepri.feature.coach.domain.model.ToolApproval
 import com.fernandocorreia.khepri.feature.coach.domain.repository.CoachRepository
 import com.fernandocorreia.khepri.feature.coach.domain.repository.ExerciseCatalog
 import com.fernandocorreia.khepri.feature.coach.domain.repository.PickedFiles
+import com.fernandocorreia.khepri.feature.coach.domain.usecase.DecideApproval
+import com.fernandocorreia.khepri.feature.coach.domain.usecase.LoadConversation
+import com.fernandocorreia.khepri.feature.coach.domain.usecase.LookUpExercise
+import com.fernandocorreia.khepri.feature.coach.domain.usecase.ObserveThread
+import com.fernandocorreia.khepri.feature.coach.domain.usecase.RateMessage
+import com.fernandocorreia.khepri.feature.coach.domain.usecase.ReadPickedFile
+import com.fernandocorreia.khepri.feature.coach.domain.usecase.ReplyToCoach
+import com.fernandocorreia.khepri.feature.coach.domain.usecase.ResumeReply
+import com.fernandocorreia.khepri.feature.coach.domain.usecase.StartConversation
+import com.fernandocorreia.khepri.feature.coach.domain.usecase.UploadAttachment
+import com.fernandocorreia.khepri.feature.coach.ui.thread.ConversationStore
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneId
@@ -210,4 +223,32 @@ internal class FakeExerciseCatalog : ExerciseCatalog {
         lookups += slug
         return Outcome.Ok(ExerciseSummary(slug, "Push-Up", listOf("chest"), listOf("triceps")))
     }
+}
+
+/** Conversations over fakes, for whatever shows one. */
+fun conversationStores(
+    coach: CoachRepository,
+    clock: Clock,
+    bus: DataChangeBus,
+    writes: AccountWrites,
+    picked: PickedFiles = FakePickedFiles(),
+    catalog: ExerciseCatalog = FakeExerciseCatalog(),
+    grace: BackgroundGrace = FakeGrace(),
+) = ConversationStore.Factory { id, scope ->
+    ConversationStore(
+        id,
+        scope,
+        ObserveThread(coach),
+        LoadConversation(coach),
+        ReplyToCoach(coach),
+        ResumeReply(coach, bus),
+        DecideApproval(coach, bus, writes),
+        RateMessage(coach, writes),
+        UploadAttachment(coach, picked, writes),
+        ReadPickedFile(picked),
+        LookUpExercise(catalog),
+        StartConversation(coach, writes),
+        grace,
+        clock,
+    )
 }

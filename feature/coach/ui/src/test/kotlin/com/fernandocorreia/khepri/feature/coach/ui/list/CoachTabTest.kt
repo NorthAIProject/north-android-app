@@ -40,25 +40,15 @@ import com.fernandocorreia.khepri.core.navigation.ui.TabHost
 import com.fernandocorreia.khepri.core.screenshot.ScreenshotHarness
 import com.fernandocorreia.khepri.core.testing.FakeDataChangeBus
 import com.fernandocorreia.khepri.core.testing.immediateAccountWrites
-import com.fernandocorreia.khepri.feature.coach.domain.usecase.DecideApproval
 import com.fernandocorreia.khepri.feature.coach.domain.usecase.DeleteConversation
-import com.fernandocorreia.khepri.feature.coach.domain.usecase.LoadConversation
-import com.fernandocorreia.khepri.feature.coach.domain.usecase.LookUpExercise
 import com.fernandocorreia.khepri.feature.coach.domain.usecase.ObserveConversations
-import com.fernandocorreia.khepri.feature.coach.domain.usecase.ObserveThread
-import com.fernandocorreia.khepri.feature.coach.domain.usecase.RateMessage
-import com.fernandocorreia.khepri.feature.coach.domain.usecase.ReadPickedFile
 import com.fernandocorreia.khepri.feature.coach.domain.usecase.RefreshConversations
-import com.fernandocorreia.khepri.feature.coach.domain.usecase.ReplyToCoach
-import com.fernandocorreia.khepri.feature.coach.domain.usecase.ResumeReply
 import com.fernandocorreia.khepri.feature.coach.domain.usecase.StartConversation
-import com.fernandocorreia.khepri.feature.coach.domain.usecase.UploadAttachment
 import com.fernandocorreia.khepri.feature.coach.ui.FakeAiSharing
 import com.fernandocorreia.khepri.feature.coach.ui.FakeCoachRepository
-import com.fernandocorreia.khepri.feature.coach.ui.FakeExerciseCatalog
-import com.fernandocorreia.khepri.feature.coach.ui.FakeGrace
 import com.fernandocorreia.khepri.feature.coach.ui.FakePickedFiles
 import com.fernandocorreia.khepri.feature.coach.ui.MovableClock
+import com.fernandocorreia.khepri.feature.coach.ui.conversationStores
 import com.fernandocorreia.khepri.feature.coach.ui.navigation.CoachEntries
 import com.fernandocorreia.khepri.feature.coach.ui.thread.ThreadViewModel
 import java.time.Instant
@@ -134,18 +124,7 @@ class CoachTabTest {
             val bus = FakeDataChangeBus()
             ThreadViewModel(
                 id,
-                ObserveThread(coach),
-                LoadConversation(coach),
-                ReplyToCoach(coach),
-                ResumeReply(coach, bus),
-                DecideApproval(coach, bus, writes),
-                RateMessage(coach, writes),
-                UploadAttachment(coach, picked, writes),
-                ReadPickedFile(picked),
-                LookUpExercise(FakeExerciseCatalog()),
-                StartConversation(coach, writes),
-                FakeGrace(),
-                clock,
+                conversationStores(coach, clock, bus, writes, picked),
                 SavedStateHandle(),
             )
         }

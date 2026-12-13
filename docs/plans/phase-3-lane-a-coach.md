@@ -255,7 +255,7 @@ Expanded 2026-12-13 from `QuickCoachSession.swift`, `QuickCoachOverlay.swift`, `
 
 **5a: one conversation engine, two hosts** (iOS `ConversationStore`)
 
-- Move the body of `ThreadViewModel` to `thread/ConversationStore.kt`: `@AssistedInject ConversationStore(@Assisted id: String, @Assisted scope: CoroutineScope, @Assisted composer: String, ...use cases, grace, clock)` with `state: StateFlow<ThreadUiState>`, `effects`, `onEvent(ThreadEvent)` and `open()`. New chat stays in `ThreadViewModel`: it belongs to the screen.
+- Move the body of `ThreadViewModel` to `thread/ConversationStore.kt`: `@AssistedInject ConversationStore(@Assisted id: String, @Assisted scope: CoroutineScope, ...use cases, grace, clock)` with `state: StateFlow<ThreadUiState>`, `effects`, `onEvent(ThreadEvent)` and `open()`. New chat moves with it, so its effects keep one channel; the quick coach never sends that event.
 - `ThreadViewModel` keeps the saved composer text, opens the store for its first subscriber, and delegates. `ThreadViewModelTest` and `ThreadRecoveryTest` pass unchanged: that is the proof the move changed nothing.
 
 **5b: the visit** `quick/QuickCoachViewModel.kt`
