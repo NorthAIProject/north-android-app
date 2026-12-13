@@ -10,6 +10,7 @@ They are not part of `./gradlew check`. Run every flow on both `debug` and `mini
 | `daily-loop` | The coach's briefing and the stat grid; check in from Today's tile: celebration, the coach's note, Done, the tile is done without a refresh | New, `--past-days 6 --briefing` |
 | `my-day` | Yesterday (its own timeline), tomorrow and back; a fast started and ended, read from its sheet; every card's sheet; the streak sheet to the check-in | New, `--consented --past-days 1` |
 | `check-in-draft` | A half-filled check-in comes back after the system killed the app | New, `--consented` |
+| `coach-chat` | The Coach tab: a swipe deletes a conversation, the empty list starts one, a reply with its exercise card, the coach busy three times, a 20 s reply that ends while the app is away, then the list | New, `--consented` |
 | `offline-today` | A failed save stays in the form; a cold offline launch opens on the stored Today; a pull back online clears the line | New, `--consented` |
 
 Steps several flows share are in `common/`. Every flow starts from a cleared app, so the guided tour comes up over the tabs the first time they show; `common/skip-tour.yaml` skips it, and a flow runs it before it looks for anything on the tabs (the tour hides them from the accessibility tree). A flow that kills the app skips the tour first, so the finished flag is on disk.
@@ -75,5 +76,6 @@ Never commit credentials, and never point a flow at production.
 - `offline-today` turns airplane mode on and off again, even when it fails. If Maestro itself was killed, run `adb shell cmd connectivity airplane-mode disable`.
 - On a busy machine the emulator starves: a `start timeout` in logcat means Android gave up on the process before any app code ran. Check `uptime` and run again.
 - "System UI isn't responding" after a cold boot is the emulator, not the app: `adb shell settings put global hide_error_dialogs 1`, wait a minute, run again.
+- A StrictMode `LeakedClosableViolation` whose trace holds only `SurfaceControl.finalize` is the platform's, not the app's: seen once on API 37 at a load average of 70. Run again; one that names app code is a bug.
 - A tile or card is one node for TalkBack, with its text in child nodes: match `text` with `childOf: { id: … }`. A scale's number reports `checked`, not `selected`.
 - A sliver of a button counts as visible to `scrollUntilVisible`; add a `scroll`, or `centerElement: true`, before tapping something at the end of a list.

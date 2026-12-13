@@ -59,7 +59,9 @@ internal object NetworkModule {
         (0 until list.size()).map { list[it].toLanguageTag() }
     }
 
-    @Provides fun retry(): RetryInterceptor = RetryInterceptor { Thread.sleep(RetryInterceptor.PRODUCTION_PAUSE_MS) }
+    @Provides
+    fun retry(pool: ConnectionPool): RetryInterceptor =
+        RetryInterceptor(pool) { Thread.sleep(RetryInterceptor.PRODUCTION_PAUSE_MS) }
 
     @Provides
     @Singleton

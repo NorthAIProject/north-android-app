@@ -11,6 +11,7 @@ import kotlinx.coroutines.runBlocking
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import mockwebserver3.SocketEffect
+import okhttp3.ConnectionPool
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertSame
@@ -36,7 +37,7 @@ class RetrofitStackTest {
                 BearerInterceptor(tokens, base),
                 ConsentRefusalInterceptor(com.fernandocorreia.khepri.core.common.SharedFlowConsentSignal()),
                 LongCallInterceptor(),
-                RetryInterceptor {},
+                RetryInterceptor(ConnectionPool()) {},
             )
         services = ApiServices(NetworkModule.retrofit(base, client))
     }

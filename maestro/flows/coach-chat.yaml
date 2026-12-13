@@ -1,0 +1,88 @@
+# The Coach tab and a conversation: a swipe deletes the one onboarding opened, the
+# empty list starts another, a reply streams in with its exercise card, the coach
+# being busy is said and can be tried again, a reply goes on while the app is
+# away, and the list then holds the conversation. Needs a new account that has
+# consented; see ../README.md.
+appId: ${APP_ID}
+---
+- runFlow: ../common/sign-in.yaml
+- runFlow: ../common/skip-tour.yaml
+- tapOn:
+    id: "tab-coach"
+- extendedWaitUntil:
+    visible:
+      id: "conversation-row"
+    timeout: 30000
+# Past half the row's width: a shorter swipe springs back.
+- swipe:
+    start: "90%, 31%"
+    end: "10%, 31%"
+    duration: 600
+- extendedWaitUntil:
+    visible:
+      id: "start-conversation"
+    timeout: 15000
+- takeScreenshot: empty
+- tapOn:
+    id: "start-conversation"
+- extendedWaitUntil:
+    visible:
+      id: "composer"
+    timeout: 15000
+- assertNotVisible:
+    id: "tab-coach"
+# The coach looks an exercise up, then answers with its card.
+- tapOn:
+    id: "composer"
+- inputText: "How do I do a squat?"
+- tapOn:
+    id: "send"
+- extendedWaitUntil:
+    visible:
+      id: "exercise-goblet-squat"
+    timeout: 30000
+- takeScreenshot: reply
+# Busy, three times in a row: each is said and leaves the composer ready.
+- repeat:
+    times: 3
+    commands:
+      - tapOn:
+          id: "composer"
+      - inputText: "fail"
+      - tapOn:
+          id: "send"
+      - extendedWaitUntil:
+          visible:
+            id: "reply-error"
+          timeout: 20000
+- takeScreenshot: busy
+# A slow reply, the app left for longer than it takes: the reply is there on return.
+- tapOn:
+    id: "composer"
+- inputText: "slow"
+- tapOn:
+    id: "send"
+- extendedWaitUntil:
+    visible:
+      id: "stop"
+    timeout: 15000
+- pressKey: Home
+- extendedWaitUntil:
+    visible:
+      id: "never-shown-the-app-is-away"
+    timeout: 25000
+    optional: true
+- launchApp:
+    stopApp: false
+- takeScreenshot: returned
+- extendedWaitUntil:
+    notVisible:
+      id: "stop"
+    timeout: 5000
+- tapOn:
+    id: "coach-leading"
+- extendedWaitUntil:
+    visible:
+      id: "conversation-row"
+    timeout: 15000
+- takeScreenshot: list

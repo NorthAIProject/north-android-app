@@ -216,7 +216,16 @@ Expanded 2026-12-13 from `ConversationView.swift` (read in full), `CoachHeader.s
 - [x] **Step 1:** `CoachActivityTest` from `CoachTests`: `each state has its mood and status`, `a reply being written outranks everything else`, `only a reply that finishes by itself earns done`, `the store drives the header from thinking to writing`. `InlineMarkdownTest` from `MarkdownAndMemoryTests` inline cases (emphasis, strong, code, links, line breaks kept, block syntax left as text, malformed falls back to plain).
 - [x] **Step 2:** Implement the files above. Compose UI tests for what screenshots cannot show: Send clears the field and Stop shows while replying; Allow and Not Now are disabled while deciding; a thumb tapped twice clears; the attach sheet's two choices.
 - [x] **Step 3:** Screenshots (light, dark, font scale 2.0, pt-PT): `thread_loading`, `thread_streaming`, `thread_approval`, `thread_attachment_error`, `thread_ended`, `thread_failed`, `thread_note`, `thread_empty`; header moods `header_working`, `header_needs_ok`.
-- [ ] **Step 4:** Gate, commit, push, CI; device proof of Task 2b on khepri37 (see 2b); Fable review of Tasks 2b-3, fix.
+- [x] **Step 4:** Gate, commit, push, CI; device proof of Task 2b on khepri37 (see 2b); Fable review of Tasks 2b-3, fix.
+
+**Device proof (2026-12-13, khepri37, debug, `maestro/flows/coach-chat.yaml`):**
+
+- `:app` did not depend on `:feature:coach:ui`, so the tab showed the placeholder and no thread could open, with every test green. Fixed; `HiltGraphTest` now fails when a feature module in `settings.gradle.kts` is missing from the app.
+- Coming back after the app had been away showed "Offline" on a working network: Android closes a background app's sockets, and the one retry of a GET took the next dead connection from the pool. `RetryInterceptor` now drops idle connections before it retries. Every screen had this.
+- `fail` three times in a row: no start-then-stop crash. `slow` and Home: the stream ran its 20 s to the end with the app away, and the reply was there on return.
+- Send and leave at once, four times: each short service was allowed, started and stopped; same process, no crash.
+- A 4032 x 3024 HEIC turned by its EXIF orientation, through the system picker: stored upright at 1800 x 2400 as JPEG with no EXIF, and the temporary file gone.
+- Not forced: the branch where Android refuses `startForeground`. The emulator image has no root to start the service from the background.
 
 **Tasks 4 to 7 are outlines. Before starting each, expand it in this file from the Swift it names (read in full), with test names and states, and have the advisor check the expansion.**
 
