@@ -2,6 +2,7 @@ package com.fernandocorreia.khepri.feature.auth.data.repository
 
 import com.fernandocorreia.khepri.core.api.endpoint.AiConsentApi
 import com.fernandocorreia.khepri.core.api.model.SetAIConsentRequestDto
+import com.fernandocorreia.khepri.core.common.AiSharing
 import com.fernandocorreia.khepri.core.common.ApplicationScope
 import com.fernandocorreia.khepri.core.common.ConsentSignal
 import com.fernandocorreia.khepri.core.common.SignOutCleaner
@@ -16,9 +17,12 @@ import com.fernandocorreia.khepri.feature.auth.domain.repository.AiConsentReposi
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -34,9 +38,10 @@ import kotlinx.coroutines.sync.withLock
 internal class AiConsentRepositoryImpl
 @Inject
 constructor(private val api: AiConsentApi, signal: ConsentSignal, @ApplicationScope scope: CoroutineScope) :
-    AiConsentRepository, SignOutCleaner {
+    AiConsentRepository, AiSharing, SignOutCleaner {
     private val state = MutableStateFlow(AiConsent.Unknown)
     override val consent: StateFlow<AiConsent> = state.asStateFlow()
+    override val declined: Flow<Boolean> = state.map { it.choice == ConsentChoice.Declined }.distinctUntilChanged()
 
     private val requests = Mutex()
 

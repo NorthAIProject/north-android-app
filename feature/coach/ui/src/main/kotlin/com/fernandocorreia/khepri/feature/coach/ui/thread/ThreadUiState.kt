@@ -8,10 +8,10 @@ import com.fernandocorreia.khepri.feature.coach.domain.model.ConversationDetail
 import com.fernandocorreia.khepri.feature.coach.domain.model.ExerciseSummary
 import com.fernandocorreia.khepri.feature.coach.domain.model.Role
 import com.fernandocorreia.khepri.feature.coach.domain.model.ToolApproval
+import com.fernandocorreia.khepri.feature.coach.ui.components.Staleness
+import com.fernandocorreia.khepri.feature.coach.ui.components.staleness
 import java.time.Clock
 import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneId
 
 sealed interface ThreadPhase {
     /** Before the server's first answer; a cached page may already show, but nothing can be sent or allowed. */
@@ -81,13 +81,11 @@ enum class Owed {
     Decision,
 }
 
-/** The page shown was fetched at [fetchedAt] and the last load failed ([offline]: no connection). */
-data class ThreadStaleness(val offline: Boolean, val fetchedAt: Instant, val today: LocalDate, val zone: ZoneId)
-
 /**
  * One conversation (iOS `ConversationStore`). [owed] is set while the coach is still working on something the app
- * stopped hearing; [replyNote] says gently that a reply did not arrive after a minute of asking. [loadError] is a
- * failed load over a page already shown; [refreshing] while a pull waits.
+ * stopped hearing; [replyNote] says gently that a reply did not arrive after a minute of asking. [stale] is set by a
+ * failed load over a page already shown; [refreshing] while a pull waits; [newChatError] is a New chat that did not
+ * start, until it is dismissed.
  */
 data class ThreadUiState(
     val title: String = "",
@@ -107,7 +105,8 @@ data class ThreadUiState(
     val composer: String = "",
     /** When the page on screen was fetched (the cache's time for a cached page). */
     val shownAt: Instant? = null,
-    val stale: ThreadStaleness? = null,
+    val stale: Staleness? = null,
+    val newChatError: AppError? = null,
     val refreshing: Boolean = false,
     /** What each exercise card shows, by slug; a slug not here is still being looked up. */
     val exercises: Map<String, ExerciseCard> = emptyMap(),
@@ -203,14 +202,4 @@ internal fun ThreadUiState.fresh(detail: ConversationDetail, clock: Clock): Thre
 
 /** "Offline, showing 23:10": when the page on screen was fetched, after a load that failed with [error]. */
 internal fun ThreadUiState.staleAfter(error: AppError, clock: Clock): ThreadUiState =
-    copy(
-        stale =
-            shownAt?.let {
-                ThreadStaleness(
-                    error is AppError.Network,
-                    it,
-                    clock.instant().atZone(clock.zone).toLocalDate(),
-                    clock.zone,
-                )
-            }
-    )
+    copy(stale = shownAt?.let { staleness(error, it, clock) })

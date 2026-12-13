@@ -21,6 +21,7 @@ import com.fernandocorreia.khepri.feature.coach.domain.model.Attachment
 import com.fernandocorreia.khepri.feature.coach.domain.model.ExerciseSummary
 import com.fernandocorreia.khepri.feature.coach.domain.model.Role
 import com.fernandocorreia.khepri.feature.coach.domain.model.ToolApproval
+import com.fernandocorreia.khepri.feature.coach.ui.components.Staleness
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -73,7 +74,6 @@ class ThreadScreenScreenshotTest {
                 onChrome = { chrome = it },
                 onEvent = { events += it },
                 onBack = {},
-                onNew = {},
                 onExercise = {},
                 onAttach = { attachTaps++ },
             )
@@ -201,7 +201,7 @@ class ThreadScreenScreenshotTest {
         screen =
             talked.copy(
                 stale =
-                    ThreadStaleness(
+                    Staleness(
                         offline = true,
                         fetchedAt,
                         java.time.LocalDate.of(2026, 12, 13),

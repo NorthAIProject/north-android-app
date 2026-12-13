@@ -69,6 +69,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.fernandocorreia.khepri.core.designsystem.component.KhepriEmblem
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
+import com.fernandocorreia.khepri.core.navigation.tour.TourStep
+import com.fernandocorreia.khepri.core.navigation.tour.tourAnchor
 import com.fernandocorreia.khepri.core.ui.LocalReduceMotion
 import com.fernandocorreia.khepri.core.ui.R
 import com.fernandocorreia.khepri.core.ui.ShrinkingText
@@ -80,19 +82,22 @@ import com.fernandocorreia.khepri.feature.coach.ui.thread.ThreadPhase
  * starts a conversation; a long press, or the accessibility action, offers a reflection too).
  *
  * It draws its own scrim in [canvas], solid behind the header and fading out just below it, so the conversation scrolls
- * under it without a blur. Place it over the content, after the status bar inset.
+ * under it without a blur. Place it over the content, after the status bar inset. [onNew] is null where no conversation
+ * can be started; only the list's header [anchorsTour], so a pushed thread never offers the guided tour a second
+ * anchor.
  */
 @Composable
 fun CoachHeader(
     activity: CoachActivity,
     leading: HeaderLeading,
     onLeading: () -> Unit,
-    onNew: (reflection: Boolean) -> Unit,
+    onNew: ((reflection: Boolean) -> Unit)?,
     newMenu: Boolean,
     onNewMenu: (open: Boolean) -> Unit,
     modifier: Modifier = Modifier,
     canvas: Color = KhepriTheme.colors.background,
     newTag: String = "new-conversation",
+    anchorsTour: Boolean = false,
 ) {
     Box(
         modifier = modifier.fillMaxWidth().drawBehind { scrim(canvas) }.padding(bottom = 8.dp),
@@ -104,7 +109,15 @@ fun CoachHeader(
         ) {
             LeadingButton(leading, onLeading)
             Spacer(Modifier.weight(1f))
-            NewChatPill(onNew, newMenu, onNewMenu, newTag)
+            onNew?.let {
+                NewChatPill(
+                    it,
+                    newMenu,
+                    onNewMenu,
+                    newTag,
+                    if (anchorsTour) Modifier.tourAnchor(TourStep.Coach) else Modifier,
+                )
+            }
         }
         Column(
             modifier = Modifier.padding(horizontal = 64.dp),
@@ -122,6 +135,12 @@ private val ButtonSize = 40.dp
 
 /** The room beside the avatar: half the width left of the 120 dp around the mark, less the edge padding. */
 private val PillMaxWidth = 104.dp
+
+/**
+ * From 14 sp down to 4, in whole steps so it can stay at 14: at the largest text the longest label still fits whole, at
+ * the size it has by default.
+ */
+private const val PILL_MIN_SHRINK = 4f / 14f
 private val FadeHeight = 24.dp
 private val RingWidth = 3.dp
 private val RingInset = 5.dp
@@ -166,9 +185,15 @@ private fun LeadingButton(leading: HeaderLeading, onClick: () -> Unit) {
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun NewChatPill(onNew: (Boolean) -> Unit, menu: Boolean, onMenu: (Boolean) -> Unit, tag: String) {
+private fun NewChatPill(
+    onNew: (Boolean) -> Unit,
+    menu: Boolean,
+    onMenu: (Boolean) -> Unit,
+    tag: String,
+    modifier: Modifier = Modifier,
+) {
     val reflection = stringResource(R.string.new_reflection)
-    Box {
+    Box(modifier) {
         Box(
             modifier =
                 Modifier.widthIn(max = PillMaxWidth)
@@ -189,6 +214,7 @@ private fun NewChatPill(onNew: (Boolean) -> Unit, menu: Boolean, onMenu: (Boolea
                 stringResource(R.string.new_chat),
                 style = MaterialTheme.typography.bodyMedium,
                 color = KhepriTheme.colors.foreground,
+                minShrink = PILL_MIN_SHRINK,
             )
         }
         DropdownMenu(expanded = menu, onDismissRequest = { onMenu(false) }) {

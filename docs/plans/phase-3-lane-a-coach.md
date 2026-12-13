@@ -224,9 +224,20 @@ Expanded 2026-12-13 from `ConversationView.swift` (read in full), `CoachHeader.s
 
 **Files:** `feature/coach/ui/.../list/CoachScreen.kt`, `CoachViewModel.kt`, `AiOffView.kt` (the header comes from Task 3); tab root through `EntryInstaller.roots`; tests and screenshots.
 
-- [ ] **Step 1:** Tests: `the list shows stored conversations first`, `swipe delete removes at once and deletes on the server`, `New and Reflect start a conversation and open it`, `a CoachDraft ask opens a new conversation with the draft in the composer, unsent`, `declined consent shows AI is off and nothing loads`.
-- [ ] **Step 2:** Implement from `CoachScreen.swift`. Mark the header with `Modifier.tourAnchor(TourStep.Coach)` (Lane F leftover). Read how iOS uses onboarding's `threadId` (`K/.../Onboarding/Wizard/WizardModel.swift`) and mirror it (Lane F leftover).
-- [ ] **Step 3:** Screenshots: `coach_list`, `coach_empty`, `coach_loading`, `coach_failed`, `coach_ai_off`. Commit, push, CI.
+- [x] **Step 1:** Tests: `the list shows stored conversations first`, `swipe delete removes at once and deletes on the server`, `New and Reflect start a conversation and open it`, `a CoachDraft ask opens a new conversation with the draft in the composer, unsent`, `declined consent shows AI is off and nothing loads`.
+- [x] **Step 2:** Implement from `CoachScreen.swift`. Mark the header with `Modifier.tourAnchor(TourStep.Coach)` (Lane F leftover). Read how iOS uses onboarding's `threadId` (`K/.../Onboarding/Wizard/WizardModel.swift`) and mirror it (Lane F leftover).
+- [x] **Step 3:** Screenshots: `coach_list`, `coach_empty`, `coach_loading`, `coach_failed`, `coach_ai_off`. Commit, push, CI.
+
+**Built 2026-12-13.** Decisions:
+
+- **Consent across features:** `AiSharing.declined` in `:core:common`, bound by `feature:auth:data`. Declined: nothing loads, New chat is gone from the header, and an "ask the coach" draft starts nothing. Allowing it loads the list. Task 5's orb uses the same interface.
+- **Draft hand-off:** `AppDestination.Conversation(id, draft)` raises `ScreenAsk.ThreadDraft`, which the thread's entry takes once into its composer. No singleton holds drafts.
+- **New chat** (`NewChats`, shared by the list and a thread) starts one conversation however often it is tapped, opens it in place of an open thread, and refreshes the list. A failed start shows the "Coach unavailable" dialog.
+- **Delete** hides the row at once. iOS swallows a failed delete; here the row comes back with the reason.
+- **Failures** follow the template, not iOS's alert: nothing stored shows the error with Try Again, a stored list shows how old it is.
+- **Tab tapped again** scrolls to the top and reloads.
+- **Onboarding's `threadId`:** iOS never reads it. Nothing to mirror.
+- **Open:** "Review AI Data Sharing" opens `AppDestination.Settings`, a placeholder until Lane D ports AI data sharing. Until then an account that declined cannot allow it again on Android.
 
 ### Task 5: Coach orb and quick coach (typed)
 

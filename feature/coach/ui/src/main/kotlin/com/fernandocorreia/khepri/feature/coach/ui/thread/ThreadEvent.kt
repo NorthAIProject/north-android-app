@@ -22,6 +22,11 @@ sealed interface ThreadEvent {
 
     data object RemoveAttachment : ThreadEvent
 
+    /** New chat: a conversation, or a reflection, in place of this one. */
+    data class New(val reflection: Boolean) : ThreadEvent
+
+    data object DismissNewChatError : ThreadEvent
+
     /** Pull to refresh, or Try Again on a failed first load. */
     data object Refresh : ThreadEvent
 
@@ -35,4 +40,7 @@ sealed interface ThreadEvent {
 sealed interface ThreadEffect {
     /** A reply ended by itself, with nothing asked and nothing wrong: the header flashes "is done". */
     data object ReplyDone : ThreadEffect
+
+    /** A New chat started: open it in place of this thread. */
+    data class Open(val id: String) : ThreadEffect
 }

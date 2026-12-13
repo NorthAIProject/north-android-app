@@ -20,6 +20,7 @@ import com.fernandocorreia.khepri.feature.coach.domain.usecase.ReadPickedFile
 import com.fernandocorreia.khepri.feature.coach.domain.usecase.ReplyToCoach
 import com.fernandocorreia.khepri.feature.coach.domain.usecase.ResumeReply
 import com.fernandocorreia.khepri.feature.coach.domain.usecase.UploadAttachment
+import com.fernandocorreia.khepri.feature.coach.ui.list.NewChats
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
@@ -65,6 +66,7 @@ constructor(
     private val uploadAttachment: UploadAttachment,
     private val readPickedFile: ReadPickedFile,
     private val lookUpExercise: LookUpExercise,
+    private val newChats: NewChats,
     private val grace: BackgroundGrace,
     private val clock: Clock,
     private val saved: SavedStateHandle,
@@ -151,6 +153,14 @@ constructor(
                 uploadToken++
                 mutable.update { it.withoutAttachment() }
             }
+            is ThreadEvent.New ->
+                newChats.start(
+                    viewModelScope,
+                    event.reflection,
+                    onStarted = { effectChannel.trySend(ThreadEffect.Open(it)) },
+                    onFailed = { error -> mutable.update { it.copy(newChatError = error) } },
+                )
+            ThreadEvent.DismissNewChatError -> mutable.update { it.copy(newChatError = null) }
             ThreadEvent.Refresh ->
                 if (mutable.value.phase is ThreadPhase.Failed) {
                     load()

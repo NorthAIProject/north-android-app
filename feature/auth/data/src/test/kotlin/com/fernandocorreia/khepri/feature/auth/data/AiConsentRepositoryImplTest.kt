@@ -98,6 +98,18 @@ class AiConsentRepositoryImplTest {
     }
 
     @Test
+    fun `only a no turns AI sharing off for other screens`() = runTest {
+        val repository = repository()
+        assertEquals(false, repository.declined.first())
+        for ((status, off) in listOf("unset" to false, "declined" to true, "granted" to false)) {
+            repository.reset()
+            consent(status)
+            repository.load()
+            assertEquals(off, repository.declined.first(), status)
+        }
+    }
+
+    @Test
     fun `a status this build does not know does not ask`() = runTest {
         consent("paused")
         val repository = repository()

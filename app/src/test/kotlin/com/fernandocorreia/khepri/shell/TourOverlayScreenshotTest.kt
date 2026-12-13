@@ -56,7 +56,7 @@ class TourOverlayScreenshotTest {
         shots.language = "pt-PT"
         shots.capture("tour_today_pt_pt")
         shots.language = "en"
-        // Coach has no anchor until Lane A ports it: the whole screen dims.
+        // FakeTabs draws no Coach anchor, as AI turned off leaves none: the whole screen dims.
         tour.advance(TourStep.Today)
         shots.capture("tour_coach_no_anchor")
     }

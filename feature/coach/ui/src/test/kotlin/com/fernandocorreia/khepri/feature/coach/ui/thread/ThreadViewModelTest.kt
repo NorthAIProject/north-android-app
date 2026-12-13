@@ -5,6 +5,7 @@ import com.fernandocorreia.khepri.core.model.DataScope
 import com.fernandocorreia.khepri.core.model.Outcome
 import com.fernandocorreia.khepri.feature.coach.domain.model.ApprovalCall
 import com.fernandocorreia.khepri.feature.coach.domain.model.CoachEvent
+import com.fernandocorreia.khepri.feature.coach.domain.model.ConversationKind
 import com.fernandocorreia.khepri.feature.coach.domain.model.MAX_ATTACHMENT_BYTES
 import com.fernandocorreia.khepri.feature.coach.domain.model.Role
 import com.fernandocorreia.khepri.feature.coach.domain.model.ToolApproval
@@ -350,5 +351,32 @@ internal class ThreadViewModelTest : ThreadViewModelHarness() {
         assertNull(state.attachment)
         assertFalse(state.uploading)
         assertEquals(listOf(pdf), picked.released)
+    }
+
+    @Test
+    fun `New chat starts one conversation however often it is tapped, and opens it`() {
+        open()
+        coach.startGate = CompletableDeferred()
+        model.onEvent(ThreadEvent.New(reflection = true))
+        model.onEvent(ThreadEvent.New(reflection = false))
+        settle()
+        coach.startGate?.complete(Unit)
+        settle()
+        assertEquals(listOf(ConversationKind.Reflection), coach.starts)
+        assertEquals(listOf<ThreadEffect>(ThreadEffect.Open("new1")), effects)
+    }
+
+    @Test
+    fun `a New chat that does not start says why and keeps the thread`() {
+        answers(ok(question))
+        open()
+        coach.startFailure = AppError.Network(interrupted = false)
+        model.onEvent(ThreadEvent.New(reflection = false))
+        settle()
+        assertEquals(AppError.Network(interrupted = false), state.newChatError)
+        assertEquals(1, state.messages.size)
+        assertEquals(emptyList<ThreadEffect>(), effects)
+        model.onEvent(ThreadEvent.DismissNewChatError)
+        assertEquals(null, state.newChatError)
     }
 }

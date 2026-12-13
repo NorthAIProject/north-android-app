@@ -1,5 +1,6 @@
 package com.fernandocorreia.khepri.feature.coach.ui
 
+import com.fernandocorreia.khepri.core.common.AiSharing
 import com.fernandocorreia.khepri.core.common.BackgroundGrace
 import com.fernandocorreia.khepri.core.common.Cached
 import com.fernandocorreia.khepri.core.model.AppError
@@ -26,7 +27,6 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flow
 
 /** A coach whose answers a test scripts; every call is recorded. */
@@ -63,13 +63,32 @@ internal class FakeCoachRepository(private val clock: Clock) : CoachRepository {
     var uploadGate: CompletableDeferred<Unit>? = null
     val uploads = mutableListOf<PickedFile>()
 
-    override val conversations: Flow<Cached<List<ConversationSummary>>?> = emptyFlow()
+    /** What is stored; a [delete] or a refresh changes it only if the test does. */
+    val stored = MutableStateFlow<Cached<List<ConversationSummary>>?>(null)
+    override val conversations: Flow<Cached<List<ConversationSummary>>?> = stored
+    var refresh: Outcome<Unit> = Outcome.Ok(Unit)
+    var refreshGate: CompletableDeferred<Unit>? = null
+    var refreshes = 0
+        private set
 
-    override suspend fun refreshConversations(): Outcome<Unit> = Outcome.Ok(Unit)
+    override suspend fun refreshConversations(): Outcome<Unit> {
+        refreshes++
+        refreshGate?.await()
+        return refresh
+    }
 
     override fun thread(id: String): Flow<Cached<ConversationDetail>?> = cached
 
-    override suspend fun start(kind: ConversationKind): Outcome<ConversationSummary> = error("unused")
+    var startFailure: AppError? = null
+    var startGate: CompletableDeferred<Unit>? = null
+    val starts = mutableListOf<ConversationKind>()
+
+    /** A conversation "new1", then "new2". */
+    override suspend fun start(kind: ConversationKind): Outcome<ConversationSummary> {
+        starts += kind
+        startGate?.await()
+        return startFailure?.let { Outcome.Err(it) } ?: Outcome.Ok(summary("new${starts.size}", kind = kind))
+    }
 
     override suspend fun conversation(id: String, before: String?): Outcome<ConversationDetail> {
         fetches++
@@ -77,7 +96,15 @@ internal class FakeCoachRepository(private val clock: Clock) : CoachRepository {
         return next ?: Outcome.Ok(detail())
     }
 
-    override suspend fun delete(id: String): Outcome<Unit> = Outcome.Ok(Unit)
+    var deletion: Outcome<Unit> = Outcome.Ok(Unit)
+    var deleteGate: CompletableDeferred<Unit>? = null
+    val deletes = mutableListOf<String>()
+
+    override suspend fun delete(id: String): Outcome<Unit> {
+        deletes += id
+        deleteGate?.await()
+        return deletion
+    }
 
     override fun reply(id: String, text: String, mediaId: String?): Flow<CoachEvent> = flow {
         sent += text
@@ -110,6 +137,9 @@ internal class FakeCoachRepository(private val clock: Clock) : CoachRepository {
         return upload
     }
 
+    fun summary(id: String, title: String = "Chat $id", kind: ConversationKind = ConversationKind.Chat) =
+        ConversationSummary(id, title, kind, ended = false, updatedAt = clock.instant())
+
     fun message(id: String, role: Role, text: String, at: Instant = clock.instant()) =
         ChatMessage(id, role, text, emptyList(), emptyList(), helpful = null, createdAt = at)
 
@@ -139,6 +169,10 @@ internal class MovableClock(@Volatile var now: Instant) : Clock() {
     override fun withZone(zone: ZoneId): Clock = this
 
     override fun instant(): Instant = now
+}
+
+internal class FakeAiSharing(declined: Boolean = false) : AiSharing {
+    override val declined = MutableStateFlow(declined)
 }
 
 /** A grace a test says was held, or not. */

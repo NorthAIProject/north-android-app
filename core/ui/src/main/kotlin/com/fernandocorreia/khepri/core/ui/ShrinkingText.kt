@@ -51,8 +51,9 @@ public fun ShrinkingText(
     color: Color = Color.Unspecified,
     fontWeight: FontWeight? = FontWeight.SemiBold,
     textAlign: TextAlign? = null,
+    minShrink: Float = MIN_SHRINK,
 ) {
-    ShrinkingText(AnnotatedString(text), style, modifier, color, fontWeight, textAlign)
+    ShrinkingText(AnnotatedString(text), style, modifier, color, fontWeight, textAlign, minShrink)
 }
 
 private const val MIN_SHRINK = 0.6f

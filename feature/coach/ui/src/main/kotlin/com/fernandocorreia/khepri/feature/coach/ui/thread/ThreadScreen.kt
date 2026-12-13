@@ -1,6 +1,5 @@
 package com.fernandocorreia.khepri.feature.coach.ui.thread
 
-import android.text.format.DateFormat
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts.OpenDocument
@@ -41,7 +40,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -57,11 +55,11 @@ import com.fernandocorreia.khepri.core.ui.CollectEffects
 import com.fernandocorreia.khepri.core.ui.ErrorState
 import com.fernandocorreia.khepri.core.ui.LocalReduceMotion
 import com.fernandocorreia.khepri.core.ui.R
-import com.fernandocorreia.khepri.core.ui.appLocale
 import com.fernandocorreia.khepri.core.ui.description
-import com.fernandocorreia.khepri.core.ui.stalenessTime
 import com.fernandocorreia.khepri.feature.coach.domain.model.Role
 import com.fernandocorreia.khepri.feature.coach.ui.R as CoachR
+import com.fernandocorreia.khepri.feature.coach.ui.components.CoachUnavailableDialog
+import com.fernandocorreia.khepri.feature.coach.ui.components.StalenessLine
 import com.fernandocorreia.khepri.feature.coach.ui.header.CoachActivity
 import com.fernandocorreia.khepri.feature.coach.ui.header.CoachHeader
 import com.fernandocorreia.khepri.feature.coach.ui.header.HeaderLeading
@@ -92,7 +90,7 @@ private val DOCUMENT_TYPES =
 fun ThreadScreen(
     viewModel: ThreadViewModel,
     onBack: () -> Unit,
-    onNew: (reflection: Boolean) -> Unit,
+    onOpen: (id: String) -> Unit,
     onExercise: (slug: String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -103,6 +101,7 @@ fun ThreadScreen(
     CollectEffects(viewModel.effects) { effect ->
         when (effect) {
             ThreadEffect.ReplyDone -> done = true
+            is ThreadEffect.Open -> onOpen(effect.id)
         }
     }
     LaunchedEffect(done) {
@@ -133,7 +132,6 @@ fun ThreadScreen(
         },
         onEvent = viewModel::onEvent,
         onBack = onBack,
-        onNew = onNew,
         onExercise = onExercise,
         onAttach = { attaching = true },
         modifier = modifier,
@@ -168,7 +166,6 @@ fun ThreadContent(
     onChrome: (ThreadChrome) -> Unit,
     onEvent: (ThreadEvent) -> Unit,
     onBack: () -> Unit,
-    onNew: (reflection: Boolean) -> Unit,
     onExercise: (slug: String) -> Unit,
     onAttach: () -> Unit,
     modifier: Modifier = Modifier,
@@ -212,14 +209,14 @@ fun ThreadContent(
                     activity = CoachActivity.resolve(state, chrome.done, listening = chrome.composing),
                     leading = HeaderLeading.Back,
                     onLeading = onBack,
-                    onNew = onNew,
+                    onNew = { onEvent(ThreadEvent.New(it)) },
                     newMenu = chrome.newMenu,
                     onNewMenu = { onChrome(chrome.copy(newMenu = it)) },
                     newTag = "thread-new-conversation",
                     modifier = Modifier.statusBarsPadding().onSizeChanged { headerHeight = it.height },
                 )
             }
-            state.stale?.let { StalenessLine(it) }
+            state.stale?.let { StalenessLine(it, Modifier.testTag("thread-staleness")) }
             if (state.ended) {
                 Text(
                     stringResource(R.string.this_reflection_has_ended),
@@ -238,6 +235,9 @@ fun ThreadContent(
                 )
             }
         }
+    }
+    state.newChatError?.let {
+        CoachUnavailableDialog(it, onDismiss = { onEvent(ThreadEvent.DismissNewChatError) })
     }
 }
 
@@ -302,26 +302,6 @@ private fun Messages(
             )
         }
     }
-}
-
-/** "Offline, showing 23:10": the page on screen is what was stored, and the last load failed. */
-@Composable
-private fun StalenessLine(stale: ThreadStaleness) {
-    val time =
-        stalenessTime(
-            stale.fetchedAt,
-            stale.today,
-            stale.zone,
-            appLocale(),
-            DateFormat.is24HourFormat(LocalContext.current),
-        )
-    Text(
-        stringResource(if (stale.offline) R.string.offline_showing_x else R.string.not_updated_showing_x, time),
-        style = MaterialTheme.typography.bodySmall,
-        color = KhepriTheme.colors.mutedForeground,
-        textAlign = TextAlign.Center,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).testTag("thread-staleness"),
-    )
 }
 
 @Composable
@@ -416,7 +396,6 @@ private fun ThreadContentPreview() {
             onChrome = {},
             onEvent = {},
             onBack = {},
-            onNew = {},
             onExercise = {},
             onAttach = {},
         )

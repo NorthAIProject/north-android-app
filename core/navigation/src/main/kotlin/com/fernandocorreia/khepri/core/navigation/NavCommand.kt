@@ -38,6 +38,9 @@ public sealed interface ScreenAsk {
     /** For Coach's root: a new conversation with [draft] in the composer. */
     public data class CoachDraft(val draft: String) : ScreenAsk
 
+    /** The open thread [conversationId]: put [draft] in the composer, unsent. */
+    public data class ThreadDraft(val conversationId: String, val draft: String) : ScreenAsk
+
     /** For Friends: an invite link was kept in `PendingLinks`; redeem it. */
     public data object RedeemInvite : ScreenAsk
 
