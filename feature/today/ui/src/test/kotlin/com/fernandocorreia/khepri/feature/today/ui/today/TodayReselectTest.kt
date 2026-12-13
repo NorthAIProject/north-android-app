@@ -3,9 +3,12 @@ package com.fernandocorreia.khepri.feature.today.ui.today
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotDisplayed
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
 import androidx.lifecycle.SavedStateHandle
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -19,6 +22,7 @@ import com.fernandocorreia.khepri.core.navigation.PendingLinks
 import com.fernandocorreia.khepri.core.navigation.QueuedNavigator
 import com.fernandocorreia.khepri.core.navigation.Route
 import com.fernandocorreia.khepri.core.navigation.ui.EntryInstaller
+import com.fernandocorreia.khepri.core.navigation.ui.FloatClearance
 import com.fernandocorreia.khepri.core.navigation.ui.TabHost
 import com.fernandocorreia.khepri.core.screenshot.ScreenshotHarness
 import com.fernandocorreia.khepri.core.testing.FakeDataChangeBus
@@ -40,6 +44,7 @@ import com.fernandocorreia.khepri.feature.today.ui.today as storedToday
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -122,5 +127,14 @@ class TodayReselectTest {
         compose.runOnIdle { host.select(AppTab.Today) }
         compose.onNodeWithTag("stat-check-in").assertIsDisplayed()
         assertTrue(repository.todayRefreshes > before)
+    }
+
+    @Test
+    fun `the last card scrolls clear of the orb`() {
+        ScreenshotHarness(compose).show { TabHost(host, installers) }
+        compose.onNodeWithTag("today-scroll").performTouchInput { repeat(20) { swipeUp() } }
+        val scroll = compose.onNodeWithTag("today-scroll").getUnclippedBoundsInRoot()
+        val last = compose.onNodeWithTag("my-day").getUnclippedBoundsInRoot()
+        assertEquals((scroll.bottom - FloatClearance).value, last.bottom.value, 1f)
     }
 }

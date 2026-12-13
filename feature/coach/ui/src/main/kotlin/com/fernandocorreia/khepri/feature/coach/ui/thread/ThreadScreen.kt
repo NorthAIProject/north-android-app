@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
@@ -17,7 +16,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -53,9 +51,7 @@ import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.ui.CollectEffects
 import com.fernandocorreia.khepri.core.ui.ErrorState
-import com.fernandocorreia.khepri.core.ui.LocalReduceMotion
 import com.fernandocorreia.khepri.core.ui.R
-import com.fernandocorreia.khepri.core.ui.description
 import com.fernandocorreia.khepri.feature.coach.domain.model.Role
 import com.fernandocorreia.khepri.feature.coach.ui.R as CoachR
 import com.fernandocorreia.khepri.feature.coach.ui.components.CoachUnavailableDialog
@@ -255,17 +251,7 @@ private fun Messages(
     padding: PaddingValues,
 ) {
     val list = rememberLazyListState()
-    val reduceMotion = LocalReduceMotion.current
-    // A row added under the newest message (an error, the gentle note, "Still thinking") is brought into view too.
-    LaunchedEffect(
-        state.messages.lastOrNull()?.id,
-        state.pendingApproval,
-        state.replyError,
-        state.replyNote,
-        state.awaitingReply,
-    ) {
-        if (reduceMotion || state.pendingApproval == null) list.scrollToItem(0) else list.animateScrollToItem(0)
-    }
+    ScrollToNewest(state, list)
     LazyColumn(
         state = list,
         reverseLayout = true,
@@ -273,58 +259,9 @@ private fun Messages(
         verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.Bottom),
         modifier = Modifier.fillMaxSize().testTag("thread-messages"),
     ) {
-        // Bottom first: the rows under the messages, then the messages from the newest.
-        state.replyError?.let { problem -> item(key = "error") { ReplyError(problem) } }
-        if (state.replyNote) {
-            item(key = "note") {
-                Text(
-                    stringResource(R.string.your_coachs_reply_will_appear_here_when),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = KhepriTheme.colors.mutedForeground,
-                )
-            }
+        threadRows(state, onExercise, onDecide = { onEvent(ThreadEvent.Decide(it)) }) { id, helpful ->
+            onEvent(ThreadEvent.Rate(id, helpful))
         }
-        if (state.awaitingReply && state.phase == ThreadPhase.Ready) item(key = "still") { StillThinkingRow() }
-        state.pendingApproval?.let { approval ->
-            item(key = "approval") {
-                ApprovalCard(
-                    approval,
-                    // A cached approval waits for the thread to load: it is answered from the server's page only.
-                    busy = state.deciding || state.awaitingReply || state.phase != ThreadPhase.Ready,
-                    onDecide = { onEvent(ThreadEvent.Decide(it)) },
-                )
-            }
-        }
-        items(state.messages.asReversed(), key = { it.id }) { message ->
-            MessageRow(
-                message,
-                state.exercises,
-                onExercise = onExercise,
-                onRate = { helpful -> onEvent(ThreadEvent.Rate(message.id, helpful)) },
-            )
-        }
-    }
-}
-
-@Composable
-private fun ReplyError(problem: ReplyProblem) {
-    val text =
-        when (problem) {
-            is ReplyProblem.Said -> problem.message
-            is ReplyProblem.Failed -> problem.error.description()
-        }
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.testTag("reply-error"),
-    ) {
-        Icon(
-            painterResource(CoachR.drawable.ic_bubble_error),
-            null,
-            tint = KhepriTheme.colors.destructive,
-            modifier = Modifier.size(18.dp),
-        )
-        Text(text, style = MaterialTheme.typography.bodyMedium, color = KhepriTheme.colors.destructive)
     }
 }
 

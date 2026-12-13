@@ -2,6 +2,8 @@ package com.fernandocorreia.khepri.core.navigation.ui
 
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.EntryProviderScope
 import com.fernandocorreia.khepri.core.navigation.AppTab
 import com.fernandocorreia.khepri.core.navigation.Route
@@ -25,7 +27,25 @@ public interface EntryInstaller {
      */
     public val sections: Map<String, @Composable () -> Unit>
         get() = emptyMap()
+
+    /**
+     * What this feature floats over a tab's root, at the bottom end: the coach's orb on Today. It goes while a screen
+     * is pushed over the root. The root leaves [FloatClearance] under its last row. It is drawn beside the tab's stack,
+     * so its ViewModels are the [shell]'s, not the root's.
+     */
+    public val floats: Map<AppTab, @Composable () -> Unit>
+        get() = emptyMap()
+
+    /**
+     * Wraps the signed-in app, tab bar included, for a feature that draws over all of it (the quick coach). `place` is
+     * what the person is looking at, sheets aside. One feature at most.
+     */
+    public val shell: (@Composable (place: Route, content: @Composable () -> Unit) -> Unit)?
+        get() = null
 }
+
+/** Lets a tab root's last row scroll clear of what floats over it (iOS `orbClearance`). */
+public val FloatClearance: Dp = 88.dp
 
 /**
  * Registers a screen for [T] under [contentKey], as a bottom sheet when [T] is a [Sheet]; a sheet names itself to

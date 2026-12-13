@@ -281,10 +281,16 @@ Expanded 2026-12-13 from `QuickCoachSession.swift`, `QuickCoachOverlay.swift`, `
 
 **5e: device proof.** Maestro `quick-coach.yaml`: tap the orb, back to Today, hold it, ask `squat`, see the card, ask again, Open in chat, the same messages are there; then `water`, Allow, and Today's water tile has moved under the overlay. On the emulator by hand: the keyboard with a long reply, and the orb over the last card at font scale 2.0.
 
-- [ ] **Step 1:** 5a, existing tests unchanged.
-- [ ] **Step 2:** 5b, test first.
-- [ ] **Step 3:** 5c and 5d, tests and screenshots.
-- [ ] **Step 4:** 5e, gate, commit, push, CI, review.
+- [x] **Step 1:** 5a, existing tests unchanged.
+- [x] **Step 2:** 5b, test first.
+- [x] **Step 3:** 5c and 5d, tests and screenshots.
+- [ ] **Step 4:** 5e, gate, commit, push, CI, review. Device proof done on `debug` (2026-12-13), also asked at font scale 2.0 with the keyboard up; `minified` is Task 8's.
+
+As built:
+
+- The `EntryInstaller` hooks are `floats` (per tab root, beside the tab's stack) and `shell` (around the whole signed-in app, one at most), so the orb and the overlay share the activity's `QuickCoachViewModel`.
+- The overlay closes when `NavigationState.place` changes. The ViewModel keeps the last place, so a rotation is not a move; a sheet (the exercise card's) is not one either.
+- The tab bar's labels broke mid-word at font scale 2.0 (seen on the device): they are one line now, and grow to 1.3 at most.
 
 ### Task 6: Memories
 

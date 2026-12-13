@@ -1,6 +1,9 @@
 package com.fernandocorreia.khepri.core.navigation.ui
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -9,7 +12,9 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.entryProvider
@@ -60,6 +65,14 @@ public fun TabHost(
                 installers.forEach { with(it) { install() } }
             }
         }
+    val floats =
+        remember(installers) {
+            installers.fold(emptyMap<AppTab, @Composable () -> Unit>()) { all, installer ->
+                val twice = all.keys intersect installer.floats.keys
+                check(twice.isEmpty()) { "Two features float over the root of $twice" }
+                all + installer.floats
+            }
+        }
     key(state.epoch) {
         val tabs = rememberSaveableStateHolder()
         val tab = state.selected
@@ -87,6 +100,11 @@ public fun TabHost(
                         entryProvider = provider,
                     )
                 }
+            }
+        }
+        if (state.place is Route.TabRoot) {
+            floats[tab]?.let { float ->
+                Box(Modifier.fillMaxSize().padding(16.dp), contentAlignment = Alignment.BottomEnd) { float() }
             }
         }
     }

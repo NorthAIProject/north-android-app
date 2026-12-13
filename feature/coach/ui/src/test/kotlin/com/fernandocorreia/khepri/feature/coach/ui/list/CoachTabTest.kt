@@ -66,7 +66,7 @@ import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 
 /** The thread registers the photo and file pickers; no test here opens one. */
-private object NoPickers : ActivityResultRegistryOwner {
+internal object NoPickers : ActivityResultRegistryOwner {
     override val activityResultRegistry =
         object : ActivityResultRegistry() {
             override fun <I, O> onLaunch(
@@ -131,16 +131,17 @@ class CoachTabTest {
 
     private fun show(conversations: Int = 30) {
         coach.stored.value = Cached((1..conversations).map { coach.summary("c$it") }, clock.now)
-        val entries = CoachEntries(navigator, list = { list }, model = { thread(it) })
+        val entries = CoachEntries(navigator, list = { list }, model = { thread(it) }, quick = { error("no orb here") })
+        compose.runOnIdle { host.select(AppTab.Coach) }
         ScreenshotHarness(compose).show {
             CompositionLocalProvider(
                 LocalActivityResultRegistryOwner provides NoPickers,
                 LocalTourAnchors provides anchors,
             ) {
+                // Straight to Coach: Today's orb is QuickCoachTest's.
                 TabHost(host, setOf(entries))
             }
         }
-        compose.runOnIdle { host.select(AppTab.Coach) }
         compose.waitForIdle()
     }
 

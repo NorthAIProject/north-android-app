@@ -72,6 +72,8 @@ class HiltGraphTest {
         val depended = module.findAll(File("build.gradle.kts").readText()).map { it.groupValues[1] }.toSet()
         assertEquals(emptySet<String>(), included - depended)
         assertEquals(setOf(AppTab.Today, AppTab.Coach), installers.flatMap { it.roots.keys }.toSet())
+        assertEquals(listOf(AppTab.Today), installers.flatMap { it.floats.keys })
+        assertEquals(1, installers.count { it.shell != null })
     }
 
     @Test

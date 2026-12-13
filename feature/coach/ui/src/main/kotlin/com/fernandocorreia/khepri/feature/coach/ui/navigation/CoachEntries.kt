@@ -1,7 +1,9 @@
 package com.fernandocorreia.khepri.feature.coach.ui.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.EntryProviderScope
 import com.fernandocorreia.khepri.core.navigation.AppDestination
 import com.fernandocorreia.khepri.core.navigation.AppTab
@@ -13,6 +15,11 @@ import com.fernandocorreia.khepri.core.navigation.ui.EntryInstaller
 import com.fernandocorreia.khepri.core.navigation.ui.screen
 import com.fernandocorreia.khepri.feature.coach.ui.list.CoachScreen
 import com.fernandocorreia.khepri.feature.coach.ui.list.CoachViewModel
+import com.fernandocorreia.khepri.feature.coach.ui.quick.CoachOrb
+import com.fernandocorreia.khepri.feature.coach.ui.quick.Orb
+import com.fernandocorreia.khepri.feature.coach.ui.quick.QuickCoachEvent
+import com.fernandocorreia.khepri.feature.coach.ui.quick.QuickCoachHost
+import com.fernandocorreia.khepri.feature.coach.ui.quick.QuickCoachViewModel
 import com.fernandocorreia.khepri.feature.coach.ui.thread.ThreadEvent
 import com.fernandocorreia.khepri.feature.coach.ui.thread.ThreadScreen
 import com.fernandocorreia.khepri.feature.coach.ui.thread.ThreadViewModel
@@ -25,13 +32,15 @@ import javax.inject.Inject
 
 /**
  * Draws the Coach tab's root, the conversations, and a thread full screen over it (`Route.CoachThread`, from the list
- * or a coach push). [list] and [model] give each its entry's ViewModel; tests pass their own.
+ * or a coach push). The orb over Today and the quick coach it opens share [quick]. [list] and [model] give each its
+ * entry's ViewModel; tests pass their own.
  */
 class CoachEntries
 internal constructor(
     private val navigator: Navigator,
     private val list: @Composable () -> CoachViewModel,
     private val model: @Composable (conversationId: String) -> ThreadViewModel,
+    private val quick: @Composable () -> QuickCoachViewModel,
 ) : EntryInstaller {
     @Inject
     constructor(
@@ -40,6 +49,7 @@ internal constructor(
         navigator,
         { hiltViewModel() },
         { id -> hiltViewModel<ThreadViewModel, ThreadViewModel.Factory>(creationCallback = { it.create(id) }) },
+        { hiltViewModel() },
     )
 
     override val roots: Map<AppTab, @Composable () -> Unit> =
@@ -53,6 +63,32 @@ internal constructor(
                     )
                 }
         )
+
+    override val floats: Map<AppTab, @Composable () -> Unit> =
+        mapOf(
+            AppTab.Today to
+                {
+                    val viewModel = quick()
+                    val state by viewModel.state.collectAsStateWithLifecycle()
+                    if (state.orb != Orb.Hidden) {
+                        CoachOrb(
+                            hint = state.orb == Orb.WithHint,
+                            onTap = { navigator.open(AppDestination.Tab(AppTab.Coach)) },
+                            onHold = { viewModel.onEvent(QuickCoachEvent.Open) },
+                        )
+                    }
+                }
+        )
+
+    override val shell: @Composable (place: Route, content: @Composable () -> Unit) -> Unit = { place, content ->
+        QuickCoachHost(
+            quick(),
+            place,
+            onOpenChat = { navigator.open(AppDestination.Conversation(it)) },
+            onExercise = { navigator.open(AppDestination.Exercise(it)) },
+            content = content,
+        )
+    }
 
     override fun EntryProviderScope<Route>.install() {
         screen<Route.CoachThread> { route ->

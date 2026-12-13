@@ -66,6 +66,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.fernandocorreia.khepri.core.designsystem.component.KhepriEmblem
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
@@ -132,6 +133,9 @@ fun CoachHeader(
 
 private val AvatarSize = 110.dp
 private val ButtonSize = 40.dp
+
+/** The mark's share of its plate: 70 dp on the header's 110. */
+private const val MARK_SHARE = 70f / 110f
 
 /** The room beside the avatar: half the width left of the 120 dp around the mark, less the edge padding. */
 private val PillMaxWidth = 104.dp
@@ -279,7 +283,7 @@ private fun Identity(activity: CoachActivity) {
 
 /** Khepri's mark: the same art in every state, with a ring for the mood. It never floats; finishing earns one pop. */
 @Composable
-private fun CoachAvatar(mood: CoachMood) {
+internal fun CoachAvatar(mood: CoachMood, size: Dp = AvatarSize) {
     val reduceMotion = LocalReduceMotion.current
     val pop = remember { Animatable(1f) }
     LaunchedEffect(mood) {
@@ -290,15 +294,15 @@ private fun CoachAvatar(mood: CoachMood) {
             pop.animateTo(1f, bounce)
         }
     }
-    Box(modifier = Modifier.size(AvatarSize + RingInset * 2).scale(pop.value), contentAlignment = Alignment.Center) {
+    Box(modifier = Modifier.size(size + RingInset * 2).scale(pop.value), contentAlignment = Alignment.Center) {
         Box(
-            modifier = Modifier.size(AvatarSize).clip(CircleShape).background(pill()),
+            modifier = Modifier.size(size).clip(CircleShape).background(pill()),
             contentAlignment = Alignment.Center,
         ) {
             // The mark carries fixed brand colour; never tint it.
-            KhepriEmblem(size = AvatarSize - 40.dp)
+            KhepriEmblem(size = size * MARK_SHARE)
         }
-        CoachRing(mood, Modifier.size(AvatarSize + RingInset * 2))
+        CoachRing(mood, Modifier.size(size + RingInset * 2))
     }
 }
 

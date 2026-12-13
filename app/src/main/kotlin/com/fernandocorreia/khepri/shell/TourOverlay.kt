@@ -13,7 +13,6 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -45,7 +44,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -60,7 +58,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.paneTitle
@@ -78,6 +75,7 @@ import com.fernandocorreia.khepri.core.navigation.tour.TourAnchors
 import com.fernandocorreia.khepri.core.navigation.tour.TourStep
 import com.fernandocorreia.khepri.core.ui.LocalReduceMotion
 import com.fernandocorreia.khepri.core.ui.R
+import com.fernandocorreia.khepri.core.ui.coveredByOverlay
 
 private const val TOUR_FADE_MS = 250
 private const val DIM = 0.55f
@@ -118,7 +116,7 @@ internal fun GuidedTourHost(
     LaunchedEffect(shown, selected) { shown?.let { if (it.tab != current) select(it.tab) } }
     CompositionLocalProvider(LocalTourAnchors provides anchors) {
         Box(modifier) {
-            Box(if (shown != null) Modifier.clearAndSetSemantics {}.blockFocus() else Modifier) { content() }
+            Box(if (shown != null) Modifier.coveredByOverlay() else Modifier) { content() }
             val reduceMotion = LocalReduceMotion.current
             AnimatedContent(
                 targetState = shown,
@@ -260,9 +258,6 @@ private fun CalloutButtons(step: TourStep, skip: String, onNext: () -> Unit, onS
         )
     }
 }
-
-/** Keyboard and switch focus stay out of what the tour covers, as touch and TalkBack do. */
-private fun Modifier.blockFocus(): Modifier = focusProperties { onEnter = { cancelFocusChange() } }.focusGroup()
 
 /** Android's high contrast text, the nearest it has to iOS's Reduce Transparency; readable from API 36. */
 @Composable

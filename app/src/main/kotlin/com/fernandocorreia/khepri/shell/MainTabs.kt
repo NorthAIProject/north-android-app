@@ -5,29 +5,35 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Density
 import com.fernandocorreia.khepri.R as AppR
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 import com.fernandocorreia.khepri.core.navigation.AppTab
 import com.fernandocorreia.khepri.core.navigation.NavigationState
+import com.fernandocorreia.khepri.core.navigation.Route
 import com.fernandocorreia.khepri.core.navigation.tour.GuidedTour
 import com.fernandocorreia.khepri.core.navigation.ui.EntryInstaller
 import com.fernandocorreia.khepri.core.navigation.ui.TabHost
 import com.fernandocorreia.khepri.core.ui.R
+import com.fernandocorreia.khepri.core.ui.ShrinkingText
 
 /**
  * iOS `MainTabView`: five tabs, one stack each. The bar hides under a full-screen route. The selected tab's icon is
  * filled, as Android bars do. The insets the scaffold pads are consumed, so a screen's `imePadding` adds only what the
  * keyboard covers beyond the bar, and a top app bar inside does not pad the status bar again. The guided tour draws
- * over the whole of it, tab bar included, unless the consent question [covered] it.
+ * over the whole of it, tab bar and quick coach included, unless the consent question [covered] it.
  */
 @Composable
 internal fun MainTabs(
@@ -45,19 +51,30 @@ internal fun MainTabs(
         onSelect = state::select,
         modifier = modifier,
     ) {
-        Scaffold(
-            containerColor = KhepriTheme.colors.background,
-            bottomBar = { if (!state.hidesTabBar) TabBar(state.selected, onSelect = state::select) },
-        ) { padding ->
-            Box(Modifier.padding(padding).consumeWindowInsets(padding)) {
-                TabHost(state, installers, unported = { route -> PlaceholderScreen(route) })
+        InShell(state.place, installers) {
+            Scaffold(
+                containerColor = KhepriTheme.colors.background,
+                bottomBar = { if (!state.hidesTabBar) TabBar(state.selected, onSelect = state::select) },
+            ) { padding ->
+                Box(Modifier.padding(padding).consumeWindowInsets(padding)) {
+                    TabHost(state, installers, unported = { route -> PlaceholderScreen(route) })
+                }
             }
         }
     }
 }
 
+/** [content] inside the one feature's shell that draws over all of it, under the tour. */
 @Composable
-private fun TabBar(selected: AppTab, onSelect: (AppTab) -> Unit) {
+private fun InShell(place: Route, installers: Set<EntryInstaller>, content: @Composable () -> Unit) {
+    val shells = remember(installers) { installers.mapNotNull { it.shell } }
+    check(shells.size <= 1) { "Two features draw over the whole app" }
+    val shell = shells.firstOrNull()
+    if (shell == null) content() else shell(place, content)
+}
+
+@Composable
+internal fun TabBar(selected: AppTab, onSelect: (AppTab) -> Unit) {
     NavigationBar(containerColor = KhepriTheme.colors.card) {
         AppTab.entries.forEach { tab ->
             NavigationBarItem(
@@ -65,12 +82,24 @@ private fun TabBar(selected: AppTab, onSelect: (AppTab) -> Unit) {
                 onClick = { onSelect(tab) },
                 // Decorative: the label names the tab.
                 icon = { Icon(painterResource(tab.icon(tab == selected)), contentDescription = null) },
-                label = { Text(stringResource(tab.label())) },
+                label = { TabLabel(stringResource(tab.label())) },
                 modifier = Modifier.testTag("tab-${tab.name.lowercase()}"),
             )
         }
     }
 }
+
+/** One line at any font size: a fifth of the bar is all it has, so it grows less than the rest of the app. */
+@Composable
+private fun TabLabel(text: String) {
+    val density = LocalDensity.current
+    val capped = Density(density.density, density.fontScale.coerceAtMost(LABEL_MAX_FONT_SCALE))
+    CompositionLocalProvider(LocalDensity provides capped) {
+        ShrinkingText(text, style = LocalTextStyle.current, fontWeight = null)
+    }
+}
+
+private const val LABEL_MAX_FONT_SCALE = 1.3f
 
 /** Material Symbols for iOS's SF Symbols; `trending_up` has no filled form. */
 @DrawableRes

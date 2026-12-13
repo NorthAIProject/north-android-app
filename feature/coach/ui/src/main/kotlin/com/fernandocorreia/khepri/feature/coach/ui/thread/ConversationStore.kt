@@ -102,6 +102,10 @@ constructor(
     private var pollJob: Job? = null
     private var storeJob: Job? = null
 
+    /** An approval being answered; when it ends, the reply it led to has begun. */
+    var decision: Job? = null
+        private set
+
     /** Bumped by every reply, decision and recovery: a refresh answer asked for before one of them is stale. */
     private var generation = 0
 
@@ -377,7 +381,7 @@ constructor(
         if (current.deciding || current.owed != null || current.phase != ThreadPhase.Ready) return
         generation++
         mutable.update { it.copy(deciding = true, replyError = null, replyNote = false) }
-        scope.launch {
+        decision = scope.launch {
             val outcome = decideApproval(conversationId, approval.messageId, approve)
             val error = (outcome as? Outcome.Err)?.error
             when {

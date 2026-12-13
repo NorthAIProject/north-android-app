@@ -23,6 +23,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.fernandocorreia.khepri.core.designsystem.component.ProminentButton
@@ -71,7 +72,7 @@ internal fun ApprovalCard(
                     shape = RoundedCornerShape(KhepriTheme.radii.control),
                     modifier = Modifier.weight(1f).heightIn(min = 50.dp).testTag("approval-not-now"),
                 ) {
-                    Text(stringResource(R.string.not_now))
+                    Text(stringResource(R.string.not_now), textAlign = TextAlign.Center)
                 }
                 ProminentButton(
                     text = if (busy) stringResource(R.string.allowing) else stringResource(R.string.allow),

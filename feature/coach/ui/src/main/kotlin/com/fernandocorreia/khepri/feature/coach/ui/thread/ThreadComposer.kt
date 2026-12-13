@@ -69,43 +69,64 @@ internal fun ThreadComposer(
                 onText = { onEvent(ThreadEvent.ComposerChanged(it)) },
                 modifier = Modifier.weight(1f).onFocusChanged { onFocus(it.isFocused) },
             )
-            if (state.phase == ThreadPhase.Replying) {
-                FilledIconButton(
-                    onClick = { onEvent(ThreadEvent.Stop) },
-                    colors = IconButtonDefaults.filledIconButtonColors(containerColor = KhepriTheme.colors.foreground),
-                    modifier = Modifier.testTag("stop"),
-                ) {
-                    Icon(
-                        painterResource(CoachR.drawable.ic_stop),
-                        contentDescription = stringResource(R.string.stop),
-                        tint = KhepriTheme.colors.background,
-                        modifier = Modifier.size(18.dp),
-                    )
-                }
-            } else {
-                FilledIconButton(
-                    onClick = { onEvent(ThreadEvent.Send) },
-                    enabled = state.canSendMessage,
-                    colors =
-                        IconButtonDefaults.filledIconButtonColors(
-                            containerColor = KhepriTheme.colors.signal,
-                            contentColor = KhepriTheme.colors.primaryForeground,
-                        ),
-                    modifier = Modifier.testTag("send"),
-                ) {
-                    Icon(
-                        painterResource(CoachR.drawable.ic_arrow_up),
-                        contentDescription = stringResource(R.string.send),
-                    )
-                }
-            }
+            SendButton(
+                replying = state.phase == ThreadPhase.Replying,
+                canSend = state.canSendMessage,
+                onSend = { onEvent(ThreadEvent.Send) },
+                onStop = { onEvent(ThreadEvent.Stop) },
+            )
+        }
+    }
+}
+
+/** Send, or Stop while a reply runs. */
+@Composable
+internal fun SendButton(
+    replying: Boolean,
+    canSend: Boolean,
+    onSend: () -> Unit,
+    onStop: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    if (replying) {
+        FilledIconButton(
+            onClick = onStop,
+            colors = IconButtonDefaults.filledIconButtonColors(containerColor = KhepriTheme.colors.foreground),
+            modifier = modifier.testTag("stop"),
+        ) {
+            Icon(
+                painterResource(CoachR.drawable.ic_stop),
+                contentDescription = stringResource(R.string.stop),
+                tint = KhepriTheme.colors.background,
+                modifier = Modifier.size(18.dp),
+            )
+        }
+    } else {
+        FilledIconButton(
+            onClick = onSend,
+            enabled = canSend,
+            colors =
+                IconButtonDefaults.filledIconButtonColors(
+                    containerColor = KhepriTheme.colors.signal,
+                    contentColor = KhepriTheme.colors.primaryForeground,
+                ),
+            modifier = modifier.testTag("send"),
+        ) {
+            Icon(
+                painterResource(CoachR.drawable.ic_arrow_up),
+                contentDescription = stringResource(R.string.send),
+            )
         }
     }
 }
 
 @Composable
-private fun MessageField(text: String, onText: (String) -> Unit, modifier: Modifier = Modifier) {
-    val placeholder = stringResource(R.string.message_your_coach)
+internal fun MessageField(
+    text: String,
+    onText: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    placeholder: String = stringResource(R.string.message_your_coach),
+) {
     val style = MaterialTheme.typography.bodyLarge.copy(color = KhepriTheme.colors.foreground)
     BasicTextField(
         value = text,
