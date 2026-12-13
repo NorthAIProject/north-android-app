@@ -39,7 +39,7 @@ include(":feature:checkins:domain", ":feature:checkins:data", ":feature:checkins
 
 include(":feature:onboarding:domain", ":feature:onboarding:data", ":feature:onboarding:ui")
 
-include(":feature:coach:domain", ":feature:coach:data")
+include(":feature:coach:domain", ":feature:coach:data", ":feature:coach:ui")
 
 include(":detekt-rules")
 
