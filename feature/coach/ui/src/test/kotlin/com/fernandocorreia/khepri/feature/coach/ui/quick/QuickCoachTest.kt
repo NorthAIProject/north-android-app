@@ -1,12 +1,15 @@
 package com.fernandocorreia.khepri.feature.coach.ui.quick
 
+import android.view.View
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.LocalActivityResultRegistryOwner
+import androidx.activity.findViewTreeOnBackPressedDispatcherOwner
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.getOrNull
@@ -23,6 +26,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.lifecycle.SavedStateHandle
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.fernandocorreia.khepri.core.common.DispatcherProvider
 import com.fernandocorreia.khepri.core.common.SignedInState
 import com.fernandocorreia.khepri.core.navigation.AppDestination
 import com.fernandocorreia.khepri.core.navigation.AppTab
@@ -51,6 +55,7 @@ import com.fernandocorreia.khepri.feature.coach.ui.thread.ThreadViewModel
 import java.time.Instant
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -96,9 +101,16 @@ class QuickCoachTest {
             FakeAiSharing(),
             tour,
             signedIn,
+            CoroutineScope(SupervisorJob()),
+            object : DispatcherProvider {
+                override val main = Dispatchers.Main
+                override val io = Dispatchers.Main
+                override val default = Dispatchers.Main
+            },
         )
     }
     private val threads = mutableMapOf<String, ThreadViewModel>()
+    private var sheetView: View? = null
 
     /** Today, a screen pushed over it and the exercise sheet, as other features draw them. */
     private val others =
@@ -108,7 +120,10 @@ class QuickCoachTest {
 
             override fun EntryProviderScope<Route>.install() {
                 screen<Route.Decision> { Text("decision") }
-                screen<Sheet.Exercise> { Text("sheet " + it.slug, Modifier.testTag("exercise-sheet")) }
+                screen<Sheet.Exercise> {
+                    sheetView = LocalView.current
+                    Text("sheet " + it.slug, Modifier.testTag("exercise-sheet"))
+                }
             }
         }
 
@@ -198,14 +213,21 @@ class QuickCoachTest {
     }
 
     @Test
-    fun `an exercise opens over the overlay, and Back returns to the answer`() {
+    fun `an exercise opens over the overlay, and Back on it returns to the answer`() {
         show()
         hold()
         ask("How do I do a push-up?")
         compose.onNodeWithTag("exercise-push-up").performClick()
         compose.onNodeWithTag("exercise-sheet").assertIsDisplayed()
-        compose.runOnIdle { navigator.close(Sheet.Exercise("push-up")) }
+        compose.onNodeWithTag("quick-coach").assertExists()
+        // The sheet's own window takes Back, as the system gives it there.
+        compose.runOnUiThread {
+            checkNotNull(sheetView?.rootView?.findViewTreeOnBackPressedDispatcherOwner())
+                .onBackPressedDispatcher
+                .onBackPressed()
+        }
         compose.waitForIdle()
+        compose.onNodeWithTag("exercise-sheet").assertDoesNotExist()
         compose.onNodeWithText("Like this.").assertIsDisplayed()
     }
 
@@ -238,13 +260,18 @@ class QuickCoachTest {
     }
 
     @Test
-    fun `no orb over a pushed screen, and it stays under a sheet`() {
+    fun `no orb over a pushed screen or another tab, and it stays under a sheet`() {
         show()
         compose.runOnIdle { navigator.open(AppDestination.Exercise("squat")) }
         compose.waitForIdle()
         assertEquals(Sheet.Exercise("squat"), stack.last())
         compose.onNodeWithTag("coach-orb").assertExists()
         compose.runOnIdle { navigator.close(Sheet.Exercise("squat")) }
+        compose.runOnIdle { navigator.push(Route.Decision("d1")) }
+        compose.onNodeWithText("decision").assertIsDisplayed()
+        compose.onNodeWithTag("coach-orb").assertDoesNotExist()
+        back()
+        compose.onNodeWithTag("coach-orb").assertIsDisplayed()
         compose.runOnIdle { host.select(AppTab.Training) }
         compose.onNodeWithTag("coach-orb").assertDoesNotExist()
     }

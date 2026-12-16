@@ -1,14 +1,22 @@
 package com.fernandocorreia.khepri.feature.coach.ui.quick
 
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.fernandocorreia.khepri.core.common.AccountWrites
 import com.fernandocorreia.khepri.core.common.OrbHint
 import com.fernandocorreia.khepri.core.common.SignedInState
 import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.DataScope
 import com.fernandocorreia.khepri.core.model.Outcome
+import com.fernandocorreia.khepri.core.navigation.AppTab
+import com.fernandocorreia.khepri.core.navigation.Route
 import com.fernandocorreia.khepri.core.navigation.tour.GuidedTour
 import com.fernandocorreia.khepri.core.navigation.tour.TourFlagStore
 import com.fernandocorreia.khepri.core.testing.FakeDataChangeBus
 import com.fernandocorreia.khepri.core.testing.MainDispatcherExtension
+import com.fernandocorreia.khepri.core.testing.TestDispatcherProvider
 import com.fernandocorreia.khepri.core.testing.immediateAccountWrites
 import com.fernandocorreia.khepri.feature.coach.domain.model.ApprovalCall
 import com.fernandocorreia.khepri.feature.coach.domain.model.CoachEvent
@@ -25,9 +33,11 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.onCompletion
+import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import org.junit.jupiter.api.AfterEach
@@ -51,6 +61,7 @@ class QuickCoachViewModelTest {
     private val account = MutableStateFlow<String?>("me")
     private val hint = FakeOrbHint()
     private val watching = CoroutineScope(SupervisorJob())
+    private val accountWork by lazy { CoroutineScope(SupervisorJob() + main.dispatcher) }
     private lateinit var tour: GuidedTour
     private lateinit var model: QuickCoachViewModel
 
@@ -60,26 +71,37 @@ class QuickCoachViewModelTest {
     private val state
         get() = main.dispatcher.scheduler.runCurrent().let { model.state.value }
 
-    @AfterEach fun stopWatching() = watching.cancel()
+    @AfterEach
+    fun stopWatching() {
+        watching.cancel()
+        accountWork.cancel()
+    }
 
     @BeforeEach
     fun build() {
         coach.reply = listOf(CoachEvent.Token("Rest two days."), CoachEvent.Done("stored"))
         val writes = immediateAccountWrites()
         tour = GuidedTour(FinishedTour, CoroutineScope(watching.coroutineContext + main.dispatcher))
-        model =
-            QuickCoachViewModel(
-                StartConversation(coach, writes),
-                conversationStores(coach, clock, bus, writes),
-                hint,
-                sharing,
-                tour,
-                object : SignedInState {
-                    override val account = this@QuickCoachViewModelTest.account
-                },
-            )
+        model = newModel()
         watching.launch(main.dispatcher) { model.state.collect {} }
         settle()
+    }
+
+    private fun newModel(): QuickCoachViewModel {
+        // As in the app: writes run on the account's scope, which sign-out cancels.
+        val writes = AccountWrites(accountWork)
+        return QuickCoachViewModel(
+            StartConversation(coach, writes),
+            conversationStores(coach, clock, bus, writes),
+            hint,
+            sharing,
+            tour,
+            object : SignedInState {
+                override val account = this@QuickCoachViewModelTest.account
+            },
+            accountWork,
+            TestDispatcherProvider(main.dispatcher),
+        )
     }
 
     private fun settle() = main.dispatcher.scheduler.advanceUntilIdle()
@@ -232,6 +254,71 @@ class QuickCoachViewModelTest {
         // After the tools ran, and again when the reply ended.
         assertEquals(2, bus.emitted.count { it == DataScope.Day })
         assertNull(state.thread)
+    }
+
+    @Test
+    fun `a decision going on after Close stops at sign-out, and nothing reaches the next account`() {
+        coach.reply = listOf(CoachEvent.Approval(approval), CoachEvent.Done(null))
+        coach.resume = listOf(CoachEvent.Token("Logged it."), CoachEvent.Done("s2"))
+        coach.decisionGate = CompletableDeferred()
+        send(QuickCoachEvent.Open)
+        ask("Log my lunch")
+        send(QuickCoachEvent.Decide(approve = true))
+        send(QuickCoachEvent.Close)
+        account.value = null
+        accountWork.coroutineContext.job.cancelChildren()
+        coach.decisionGate?.complete(Unit)
+        settle()
+        assertEquals(0, coach.resumes)
+        assertEquals(emptyList<DataScope>(), bus.emitted)
+    }
+
+    @Test
+    fun `a decision goes on when the tabs' owner is gone`() {
+        coach.reply = listOf(CoachEvent.Approval(approval), CoachEvent.Done(null))
+        coach.resume = listOf(CoachEvent.Token("Logged it."), CoachEvent.Done("s2"))
+        coach.decisionGate = CompletableDeferred()
+        val owner = ViewModelStore()
+        model =
+            ViewModelProvider.create(owner, viewModelFactory { initializer { newModel() } })[QuickCoachViewModel::class]
+        send(QuickCoachEvent.Open)
+        ask("Log my lunch")
+        send(QuickCoachEvent.Decide(approve = true))
+        // The activity finishes for good: the ViewModel is cleared with the overlay still open.
+        owner.clear()
+        coach.decisionGate?.complete(Unit)
+        settle()
+        assertEquals(1, coach.resumes)
+    }
+
+    @Test
+    fun `moving elsewhere closes it, the same place again (a rotation) does not`() {
+        send(QuickCoachEvent.Moved(Route.TabRoot(AppTab.Today)))
+        send(QuickCoachEvent.Open)
+        send(QuickCoachEvent.Moved(Route.TabRoot(AppTab.Today)))
+        assertTrue(state.open)
+        send(QuickCoachEvent.Moved(Route.TabRoot(AppTab.Training)))
+        assertFalse(state.open)
+    }
+
+    @Test
+    fun `the first place it hears of does not close it`() {
+        send(QuickCoachEvent.Open)
+        send(QuickCoachEvent.Moved(Route.TabRoot(AppTab.Today)))
+        assertTrue(state.open)
+    }
+
+    @Test
+    fun `words emptied while the chat is made send nothing, and the card asks again`() {
+        coach.startGate = CompletableDeferred()
+        send(QuickCoachEvent.Open)
+        ask("Gone")
+        send(QuickCoachEvent.DraftChanged(" "))
+        coach.startGate?.complete(Unit)
+        settle()
+        assertEquals(emptyList<String>(), coach.sent)
+        assertFalse(state.submitting)
+        assertEquals(emptyList<Any>(), state.thread?.messages.orEmpty())
     }
 
     @Test

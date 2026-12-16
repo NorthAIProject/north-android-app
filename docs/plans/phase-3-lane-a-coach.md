@@ -291,6 +291,9 @@ As built:
 - The `EntryInstaller` hooks are `floats` (per tab root, beside the tab's stack) and `shell` (around the whole signed-in app, one at most), so the orb and the overlay share the activity's `QuickCoachViewModel`.
 - The overlay closes when `NavigationState.place` changes. The ViewModel keeps the last place, so a rotation is not a move; a sheet (the exercise card's) is not one either.
 - The tab bar's labels broke mid-word at font scale 2.0 (seen on the device): they are one line now, and grow to 1.3 at most.
+- Open in chat is no effect: the host closes the overlay and opens the conversation itself.
+- Fable review (2026-12-16) fixes: a visit runs on `@AccountScope` (an approval answered before Close goes on after the activity is gone, and stops at sign-out); a closed visit waits for a cut reply's recovery and still hears foreground and background; words emptied while the chat is made send nothing; the status line is a polite live region; an approval taps like iOS's warning; `TabHost` stacks the float itself; a sheet no feature draws yet (the exercise card until Lane B) opens as a placeholder sheet above the overlay, not under it.
+- Known limit: focus does not go back to the orb when the overlay closes.
 
 ### Task 6: Memories
 

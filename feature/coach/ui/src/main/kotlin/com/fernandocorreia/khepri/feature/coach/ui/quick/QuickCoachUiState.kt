@@ -20,6 +20,10 @@ data class QuickCoachUiState(
     val submitting: Boolean = false,
     val notice: AppError? = null,
 ) {
+    /** Nothing said yet and nothing on its way: the card says what to ask about. */
+    val asksForWords: Boolean
+        get() = thread?.messages.isNullOrEmpty() && !replying && !(submitting || notice != null)
+
     val canSend: Boolean
         get() =
             draft.isNotBlank() &&

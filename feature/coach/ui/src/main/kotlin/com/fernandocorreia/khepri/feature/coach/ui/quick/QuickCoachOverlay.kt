@@ -34,11 +34,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.dismiss
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -134,7 +138,12 @@ private fun Header(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         CoachAvatar(activity.mood, size = 36.dp)
-        Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}.testTag("quick-coach-status")) {
+        // Polite: with focus in the field, TalkBack still hears the coach start, ask and finish.
+        Column(
+            Modifier.weight(1f)
+                .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }
+                .testTag("quick-coach-status")
+        ) {
             Text(
                 stringResource(R.string.brand_name),
                 style = MaterialTheme.typography.bodyMedium,
@@ -187,6 +196,10 @@ private fun Messages(
 ) {
     val list = rememberLazyListState()
     ScrollToNewest(state.thread, list)
+    val haptics = LocalHapticFeedback.current
+    val asking = state.thread?.pendingApproval?.messageId
+    // iOS's warning tap: the coach waits for an answer.
+    LaunchedEffect(asking) { if (asking != null) haptics.performHapticFeedback(HapticFeedbackType.Reject) }
     LazyColumn(
         state = list,
         reverseLayout = true,
@@ -200,7 +213,7 @@ private fun Messages(
                 onEvent(QuickCoachEvent.Rate(id, helpful))
             }
         }
-        if (state.thread == null && !state.submitting && state.notice == null) {
+        if (state.asksForWords) {
             item(key = "hint") {
                 Text(
                     stringResource(R.string.ask_about_your_training_meals_or),

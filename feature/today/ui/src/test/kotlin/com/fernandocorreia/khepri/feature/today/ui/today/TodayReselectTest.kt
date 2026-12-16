@@ -1,6 +1,10 @@
 package com.fernandocorreia.khepri.feature.today.ui.today
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
@@ -9,6 +13,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.SavedStateHandle
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -22,7 +27,6 @@ import com.fernandocorreia.khepri.core.navigation.PendingLinks
 import com.fernandocorreia.khepri.core.navigation.QueuedNavigator
 import com.fernandocorreia.khepri.core.navigation.Route
 import com.fernandocorreia.khepri.core.navigation.ui.EntryInstaller
-import com.fernandocorreia.khepri.core.navigation.ui.FloatClearance
 import com.fernandocorreia.khepri.core.navigation.ui.TabHost
 import com.fernandocorreia.khepri.core.screenshot.ScreenshotHarness
 import com.fernandocorreia.khepri.core.testing.FakeDataChangeBus
@@ -44,7 +48,6 @@ import com.fernandocorreia.khepri.feature.today.ui.today as storedToday
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
-import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -103,6 +106,10 @@ class TodayReselectTest {
 
                 override val roots: Map<AppTab, @Composable () -> Unit> =
                     mapOf(AppTab.Today to { TodayScreen(viewModel = model) })
+
+                // The coach's orb, as big as it is.
+                override val floats: Map<AppTab, @Composable () -> Unit> =
+                    mapOf(AppTab.Today to { Box(Modifier.size(60.dp).testTag("float")) })
             }
         )
 
@@ -133,8 +140,8 @@ class TodayReselectTest {
     fun `the last card scrolls clear of the orb`() {
         ScreenshotHarness(compose).show { TabHost(host, installers) }
         compose.onNodeWithTag("today-scroll").performTouchInput { repeat(20) { swipeUp() } }
-        val scroll = compose.onNodeWithTag("today-scroll").getUnclippedBoundsInRoot()
+        val float = compose.onNodeWithTag("float").getUnclippedBoundsInRoot()
         val last = compose.onNodeWithTag("my-day").getUnclippedBoundsInRoot()
-        assertEquals((scroll.bottom - FloatClearance).value, last.bottom.value, 1f)
+        assertTrue("${last.bottom} under ${float.top}", last.bottom <= float.top)
     }
 }
