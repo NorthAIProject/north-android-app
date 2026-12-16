@@ -14,7 +14,7 @@ Add a row when you find an iOS behaviour that is missing here; the Swift code is
 | ☑ | Signed out shows login | 1 | M |
 | ☐ | Failed phase shows Try Again and Sign Out | 1 | U |
 | ☐ | Unreadable token shows a waiting screen and never signs out | 1 | U |
-| ☐ | Onboarding phase shows the wizard | 3 | M |
+| ☑ | Onboarding phase shows the wizard | 3 | M |
 | ☑ | AI consent gate covers everything until answered | 2 | M |
 | ☐ | Declined consent: Coach tab shows "AI is off", orb hidden | 3 | M |
 | ☐ | Five tabs, each keeps its own stack | 1 | M |
@@ -57,14 +57,16 @@ Add a row when you find an iOS behaviour that is missing here; the Swift code is
 
 | ☐ | Behaviour | Ph | How |
 |---|---|---|---|
-| ☐ | Six wizard steps in order | 3 | M |
-| ☐ | Draft resumes after the app is quit | 3 | M |
-| ☐ | Sign Out available in the wizard | 3 | M |
+| ☑ | Six wizard steps in order | 3 | M |
+| ☑ | Draft resumes after the app is quit | 3 | M |
+| ☑ | Sign Out available in the wizard | 3 | M |
 | ☐ | Health primer leads to the permission request | 4 | D |
 | ☐ | Notification primer leads to the permission request | 3 | D |
 | ☐ | 3D mascot on welcome, flat fallback | 5 | D |
 | ☐ | Three-step tour with spotlight | 3 | S |
 | ☐ | "Show Me Around" restarts the tour | 3 | M |
+
+Proved 2026-12-12 by `onboarding` and `onboarding-resume` on `debug` and `minified`. Open: the notification primer needs a real device (the emulator dialog and the Robolectric cases pass); Health waits for Phase 4's Health Connect request; the 3D mascot for Phase 5 and the owner's art gate; the tour needs its side-by-side check with iOS; "Show Me Around" needs Lane D's Settings row (`GuidedTour.restart()` is tested). Invite and crew-join codes are Lane E.
 
 ## Today and My Day
 

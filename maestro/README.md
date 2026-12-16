@@ -12,7 +12,7 @@ They are not part of `./gradlew check`. Run every flow on both `debug` and `mini
 | `check-in-draft` | A half-filled check-in comes back after the system killed the app | New, `--consented` |
 | `offline-today` | A failed save stays in the form; a cold offline launch opens on the stored Today; a pull back online clears the line | New, `--consented` |
 
-Steps several flows share are in `common/`.
+Steps several flows share are in `common/`. Every flow starts from a cleared app, so the guided tour comes up over the tabs the first time they show; `common/skip-tour.yaml` skips it, and a flow runs it before it looks for anything on the tabs (the tour hides them from the accessibility tree). A flow that kills the app skips the tour first, so the finished flag is on disk.
 
 ## Run them
 
@@ -25,6 +25,7 @@ By hand:
    ```sh
    git -C ../north-client worktree add --detach ../north-client-pinned "$(cat core/api/contract.sha)"
    (cd ../north-client-pinned && docker compose up -d postgres)
+   A backend on another Postgres container (one of its own, say, while other work hammers the shared one) needs `KHEPRI_DB_CONTAINER=<name>` exported for `run.sh`: `new-account.py` writes past days straight into the database.
    maestro/stub-ai.py &
    ```
 

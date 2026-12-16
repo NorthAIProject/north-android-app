@@ -6,7 +6,7 @@ appId: ${APP_ID}
 # A new account is asked about AI data sharing once; the server keeps the answer.
 - extendedWaitUntil:
     visible:
-      id: "ai-consent|tab-today"
+      id: "ai-consent|tour-skip"
     timeout: 20000
 - runFlow:
     when:
@@ -15,10 +15,7 @@ appId: ${APP_ID}
     commands:
       - tapOn:
           id: "ai-consent-allow"
-- extendedWaitUntil:
-    visible:
-      id: "tab-today"
-    timeout: 20000
+- runFlow: ../common/skip-tour.yaml
 # Every tab draws its screen: the ones later phases build show their placeholder.
 - tapOn:
     id: "tab-coach"

@@ -26,6 +26,8 @@ import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.navigation.AppTab
 import com.fernandocorreia.khepri.core.navigation.ScreenAsk
+import com.fernandocorreia.khepri.core.navigation.tour.TourStep
+import com.fernandocorreia.khepri.core.navigation.tour.tourAnchor
 import com.fernandocorreia.khepri.core.navigation.ui.ConsumeAsks
 import com.fernandocorreia.khepri.core.ui.ErrorState
 import com.fernandocorreia.khepri.core.ui.Loadable
@@ -118,8 +120,20 @@ private fun TodayColumn(today: Today, state: TodayUiState, onEvent: (TodayEvent)
     ) {
         state.stale?.let { StalenessLine(it, today = state.calendarDay) }
         TodayHeader(today.briefing, state.calendarDay)
-        StatGrid(today, state.zone, onCheckIn = { onEvent(TodayEvent.OpenCheckIn) })
-        today.nextStep?.let { NextStepCard(it, onAction = { onEvent(TodayEvent.OpenNextStep) }) }
+        // The tour lights up the next step, or the day's numbers when there is none, as iOS does.
+        StatGrid(
+            today,
+            state.zone,
+            onCheckIn = { onEvent(TodayEvent.OpenCheckIn) },
+            modifier = if (today.nextStep == null) Modifier.tourAnchor(TourStep.Today) else Modifier,
+        )
+        today.nextStep?.let {
+            NextStepCard(
+                it,
+                onAction = { onEvent(TodayEvent.OpenNextStep) },
+                modifier = Modifier.tourAnchor(TourStep.Today),
+            )
+        }
         MyDaySection(state.day, state.sheet, onEvent, trends = state.trends)
     }
 }

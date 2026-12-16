@@ -110,6 +110,7 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.activity.compose)
     implementation(libs.compose.ui.tooling.preview)
+    testImplementation(project(":core:screenshot"))
     testImplementation(libs.hilt.android.testing)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.okhttp)

@@ -114,7 +114,8 @@ def main() -> None:
     parser.add_argument("--crew", action="store_true", help="a crew this account owns, joined by the friend")
     parser.add_argument("--plan", action="store_true", help="a three-day training plan with a session today")
     parser.add_argument("--history", type=count, default=0, help="N past days of weight, steps, runs and sleep")
-    parser.add_argument("--db-container", default="north-client-pinned-postgres-1")
+    # The backend's Postgres container; KHEPRI_DB_CONTAINER points the seeding at another one.
+    parser.add_argument("--db-container", default=os.environ.get("KHEPRI_DB_CONTAINER", "north-client-pinned-postgres-1"))
     parser.add_argument("--base", default="http://localhost:8090")
     args = parser.parse_args()
 

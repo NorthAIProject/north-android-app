@@ -78,6 +78,7 @@ internal fun AppRoot(
 ) {
     val phase by app.phase.collectAsStateWithLifecycle()
     val asksConsent by app.asksConsent.collectAsStateWithLifecycle()
+    val consentSettled by app.consentSettled.collectAsStateWithLifecycle()
     // iOS re-reads the answer whenever the app becomes active; a known answer makes this a no-op.
     LifecycleStartEffect(app) {
         app.onForeground()
@@ -88,7 +89,7 @@ internal fun AppRoot(
         onRetry = app::retry,
         onSignOut = app::signOut,
         signedOut = { ScopedViewModels(app.signedOutStore) { SignedOutRoot() } },
-        signedIn = { MainTabs(navigation, installers) },
+        signedIn = { MainTabs(navigation, installers, app.tour, covered = asksConsent || !consentSettled) },
         onboarding = {
             ScopedViewModels(app.onboardingStore) { WizardScreen(onSignOut = app::signOut, covered = asksConsent) }
         },

@@ -14,13 +14,11 @@ appId: ${APP_ID}
     id: "ai-consent-decline"
 - tapOn:
     id: "ai-consent-decline"
-- extendedWaitUntil:
-    visible:
-      id: "tab-today"
-    timeout: 20000
+- runFlow: ../common/skip-tour.yaml
 - assertNotVisible:
     id: "ai-consent"
-# Signing in again keeps the answer.
+# Signing in again keeps the answer, and the tour finished on this device stays
+# finished across the sign-out: the tabs come up with nothing over them.
 - openLink: khepri://more
 - extendedWaitUntil:
     visible:

@@ -1,0 +1,17 @@
+# The guided tour comes up over the tabs on a device that has not finished it
+# (every flow starts from a cleared app). While it runs the tabs are hidden from
+# the accessibility tree, so a flow skips it before it looks for them.
+appId: ${APP_ID}
+---
+- extendedWaitUntil:
+    visible:
+      id: "tour-skip"
+    timeout: 30000
+- tapOn:
+    id: "tour-skip"
+- extendedWaitUntil:
+    notVisible:
+      id: "tour-callout"
+    timeout: 10000
+- assertVisible:
+    id: "tab-today"

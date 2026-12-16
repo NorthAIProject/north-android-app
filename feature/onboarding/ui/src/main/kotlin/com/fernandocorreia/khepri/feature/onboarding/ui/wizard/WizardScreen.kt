@@ -46,7 +46,9 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTag
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -157,7 +159,12 @@ private fun TopBar(state: WizardUiState, onEvent: (WizardEvent) -> Unit, onSignO
             IconButton(onClick = { menuOpen = true }, modifier = Modifier.testTag("wizard-more")) {
                 Icon(painterResource(OnboardingR.drawable.ic_more), contentDescription = stringResource(R.string.more))
             }
-            DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+            DropdownMenu(
+                expanded = menuOpen,
+                onDismissRequest = { menuOpen = false },
+                // A popup is its own window: the activity's resource-id switch does not reach it.
+                modifier = Modifier.semantics { testTagsAsResourceId = true },
+            ) {
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.sign_out), color = KhepriTheme.colors.destructive) },
                     onClick = {
