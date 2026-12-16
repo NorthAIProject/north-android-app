@@ -1,13 +1,13 @@
-package com.fernandocorreia.khepri.feature.today.ui.components
+package com.fernandocorreia.khepri.core.ui
 
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.util.Locale
-import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Test
+import org.junit.Assert.assertEquals
+import org.junit.Test
 
-class StalenessLineTest {
+class StalenessTimeTest {
     private val lisbon = ZoneId.of("Europe/Lisbon")
     private val wednesday = LocalDate.of(2026, 11, 25)
     private val at = Instant.parse("2026-11-24T23:10:00Z")

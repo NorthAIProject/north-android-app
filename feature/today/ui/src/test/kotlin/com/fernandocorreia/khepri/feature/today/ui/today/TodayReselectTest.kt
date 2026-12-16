@@ -1,11 +1,19 @@
 package com.fernandocorreia.khepri.feature.today.ui.today
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotDisplayed
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.SavedStateHandle
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -98,6 +106,10 @@ class TodayReselectTest {
 
                 override val roots: Map<AppTab, @Composable () -> Unit> =
                     mapOf(AppTab.Today to { TodayScreen(viewModel = model) })
+
+                // The coach's orb, as big as it is.
+                override val floats: Map<AppTab, @Composable () -> Unit> =
+                    mapOf(AppTab.Today to { Box(Modifier.size(60.dp).testTag("float")) })
             }
         )
 
@@ -122,5 +134,14 @@ class TodayReselectTest {
         compose.runOnIdle { host.select(AppTab.Today) }
         compose.onNodeWithTag("stat-check-in").assertIsDisplayed()
         assertTrue(repository.todayRefreshes > before)
+    }
+
+    @Test
+    fun `the last card scrolls clear of the orb`() {
+        ScreenshotHarness(compose).show { TabHost(host, installers) }
+        compose.onNodeWithTag("today-scroll").performTouchInput { repeat(20) { swipeUp() } }
+        val float = compose.onNodeWithTag("float").getUnclippedBoundsInRoot()
+        val last = compose.onNodeWithTag("my-day").getUnclippedBoundsInRoot()
+        assertTrue("${last.bottom} under ${float.top}", last.bottom <= float.top)
     }
 }

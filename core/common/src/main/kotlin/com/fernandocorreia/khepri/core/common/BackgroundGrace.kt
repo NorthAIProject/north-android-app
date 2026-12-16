@@ -1,0 +1,71 @@
+package com.fernandocorreia.khepri.core.common
+
+import java.time.Clock
+import java.time.Instant
+import javax.inject.Inject
+import javax.inject.Singleton
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+
+/**
+ * Keeps the app's process running while a request finishes after the person looks away (iOS `BackgroundActivity`).
+ * Android freezes a cached app within seconds, and a coach reply, an approved plan or an upload often takes longer.
+ */
+public interface BackgroundGrace {
+    /** Runs [work] holding a grace named [name], let go exactly once however [work] ends. [work] runs in place. */
+    public suspend fun <T> run(name: String, work: suspend () -> T): T
+
+    /** True when a grace has been held without a break since [since]: the process cannot have been frozen. */
+    public fun heldSince(since: Instant): Boolean
+}
+
+/** Asks for the service that keeps the process running. The service stops itself once nothing holds a grace. */
+public fun interface GraceStarter {
+    /** False when the device has no short services or Android refuses the start (the app is not in front). */
+    public fun start(name: String): Boolean
+}
+
+/** Counts the work holding a grace; the service watches [holders] and stops at zero, or at its own timeout. */
+@Singleton
+public class GraceKeeper @Inject constructor(private val starter: GraceStarter, private val clock: Clock) :
+    BackgroundGrace {
+    @Suppress("AccountStateNeedsCleaner") // Requests in flight on this device, not account data; each lets go itself.
+    private val count = MutableStateFlow(0)
+    public val holders: StateFlow<Int> = count.asStateFlow()
+
+    private val lock = Any()
+    @Suppress("AccountStateNeedsCleaner") // When the service began keeping the process; device state.
+    private var heldFrom: Instant? = null
+
+    override suspend fun <T> run(name: String, work: suspend () -> T): T {
+        // Counted and marked before the start: a service starting now never sees zero, and a refusal it reports
+        // (expired) lands after the mark, not before it.
+        count.update { it + 1 }
+        val began = synchronized(lock) { if (heldFrom == null) clock.instant().also { heldFrom = it } else null }
+        try {
+            if (!starter.start(name)) synchronized(lock) { if (began != null && heldFrom == began) heldFrom = null }
+            return work()
+        } finally {
+            release()
+        }
+    }
+
+    override fun heldSince(since: Instant): Boolean =
+        synchronized(lock) { heldFrom?.let { !it.isAfter(since) } == true }
+
+    /**
+     * The service ran out of time (a short service lasts about 3 minutes): the grace is over for everyone holding it.
+     */
+    public fun expired() {
+        synchronized(lock) { heldFrom = null }
+    }
+
+    private fun release() {
+        synchronized(lock) {
+            count.update { it - 1 }
+            if (count.value == 0) heldFrom = null
+        }
+    }
+}

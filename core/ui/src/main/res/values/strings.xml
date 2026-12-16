@@ -298,6 +298,8 @@
     <string name="closed">Closed</string>
     <string name="coach">Coach</string>
     <string name="coach_activity">Coach activity</string>
+    <string name="coach_grace_channel">Coach replies</string>
+    <string name="coach_grace_replying">Your coach is replying</string>
     <string name="coach_is_writing">Coach is writing</string>
     <string name="coach_tools">Coach tools</string>
     <string name="coach_unavailable">Coach unavailable</string>
@@ -332,6 +334,7 @@
     <string name="continue_text">Continue</string>
     <string name="continue_with_google">Continue with Google</string>
     <string name="continuing_the_x_session_already_running">Continuing the %1$s session already running on your account.</string>
+    <string name="conversation_deleted">Conversation deleted</string>
     <string name="conversations">Conversations</string>
     <string name="copied">Copied</string>
     <string name="copy">Copy</string>
@@ -391,7 +394,10 @@
     <string name="days_start_on_monday">Days start on Monday.</string>
     <string name="deadline">Deadline</string>
     <string name="decision">Decision</string>
+    <string name="decision_deleted">Decision deleted</string>
+    <string name="decision_did_not_load">This decision did not load</string>
     <string name="decisions">Decisions</string>
+    <string name="decisions_did_not_load">Decisions did not load</string>
     <string name="declined">Declined</string>
     <string name="deep">Deep</string>
     <string name="delete">Delete</string>
@@ -887,6 +893,15 @@
     <string name="medium_confidence">medium confidence</string>
     <string name="memories">Memories</string>
     <string name="memories_did_not_load">Memories did not load</string>
+    <string name="memory_category_coaching">Coaching</string>
+    <string name="memory_category_constraint">Constraint</string>
+    <string name="memory_category_equipment">Equipment</string>
+    <string name="memory_category_general">General</string>
+    <string name="memory_category_habit">Habit</string>
+    <string name="memory_category_injury">Injury</string>
+    <string name="memory_category_preference">Preference</string>
+    <string name="memory_category_schedule">Schedule</string>
+    <string name="memory_forgotten">Memory forgotten</string>
     <string name="mentions_and_replies">Mentions and replies</string>
     <string name="message">Message</string>
     <string name="message_x">Message #%1$s</string>

@@ -77,7 +77,10 @@ internal object NavPlanner {
             is AppDestination.AskCoach ->
                 NavPlan(state.with(AppTab.Coach, root(AppTab.Coach)), listOf(ScreenAsk.CoachDraft(destination.draft)))
             is AppDestination.Conversation ->
-                NavPlan(state.with(AppTab.Coach, root(AppTab.Coach) + Route.CoachThread(destination.id)))
+                NavPlan(
+                    state.with(AppTab.Coach, root(AppTab.Coach) + Route.CoachThread(destination.id)),
+                    listOfNotNull(destination.draft?.let { ScreenAsk.ThreadDraft(destination.id, it) }),
+                )
             AppDestination.CheckInFlow -> NavPlan(push(state, state.selected, Sheet.CheckInFlow))
             AppDestination.WeeklyReview -> NavPlan(push(state, state.selected, Sheet.WeeklyReview))
             AppDestination.Horizon -> NavPlan(push(state, state.selected, Sheet.Horizon))

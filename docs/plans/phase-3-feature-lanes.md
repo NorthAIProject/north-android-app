@@ -60,6 +60,8 @@ Same for every module (also at the bottom of each feature spec):
 
 ## Lane A: coach
 
+**Done 2026-12-16** (PR #5; plan `phase-3-lane-a-coach.md`; where it differs from iOS: `docs/feature-specs/coach.md`). Left open: dictation and spoken replies (Phase 4), the exercise sheet (Lane B), the More rows to Memories and Decisions and the coach style setting (Lane D), "Ask the coach about this" on the Daily Post (Lane D item 8 draws the post).
+
 1. Conversation list: normal and reflection, swipe to delete, empty state, custom header with the animated ring (idle, listening, working, celebrating).
 2. Thread: streamed reply on `SseClient` (`token`, `exercises`, `approval`, `error`, `done`; skip unknown events; ignore `status`), stop button, inline exercise cards, thumbs.
 3. Tool approval card (`decideToolCalls`, generation client).

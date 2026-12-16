@@ -1,0 +1,73 @@
+# Decisions, from the More section link: a decision opens on its own screen,
+# where how it turned out and whether it held are saved and the list and its
+# calibration line show them; a new one comes from the sheet; a swipe deletes
+# one and Undo brings it back. Needs a new account with --decision; see
+# ../README.md.
+appId: ${APP_ID}
+---
+- runFlow: ../common/sign-in.yaml
+- runFlow: ../common/skip-tour.yaml
+- openLink: khepri://decisions
+- extendedWaitUntil:
+    visible: "Run three days a week"
+    timeout: 15000
+- assertVisible: "How did it turn out? Tap to add."
+- assertNotVisible:
+    id: "decisions-calibration"
+- takeScreenshot: list
+# Looked back on: it held.
+- tapOn: "Run three days a week"
+- extendedWaitUntil:
+    visible:
+      id: "decision-outcome"
+    timeout: 10000
+- tapOn:
+    id: "decision-outcome"
+- inputText: "Three days held all month."
+- hideKeyboard
+- tapOn:
+    id: "decision-held-yes"
+- takeScreenshot: decision
+- tapOn:
+    id: "decision-save"
+- extendedWaitUntil:
+    visible: "Three days held all month."
+    timeout: 10000
+- assertNotVisible:
+    id: "decision-screen"
+- extendedWaitUntil:
+    visible:
+      id: "decisions-calibration"
+    timeout: 10000
+- assertVisible: "1 looked back on: 1 held, 0 partly, 0 didn't"
+# A new one through the sheet.
+- tapOn:
+    id: "decisions-add"
+- tapOn:
+    id: "decision-title"
+- inputText: "Morning or evening runs"
+- tapOn:
+    id: "decision-save"
+- extendedWaitUntil:
+    visible: "Morning or evening runs"
+    timeout: 10000
+- assertNotVisible:
+    id: "decision-cancel"
+- takeScreenshot: added
+# A swipe past half the row deletes it; Undo brings it back. A swipe from the
+# row's middle travels under half and counts on its speed, which a slow
+# emulator does not give: start at the right edge. The new row is first, under
+# the calibration line.
+- waitForAnimationToEnd:
+    timeout: 3000
+- swipe:
+    start: "90%, 26%"
+    end: "5%, 26%"
+    duration: 600
+- extendedWaitUntil:
+    notVisible: "Morning or evening runs"
+    timeout: 5000
+- tapOn: "Undo"
+- extendedWaitUntil:
+    visible: "Morning or evening runs"
+    timeout: 5000

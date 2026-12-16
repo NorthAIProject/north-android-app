@@ -4,6 +4,8 @@ import android.Manifest
 import android.content.pm.PackageManager
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -16,5 +18,23 @@ class ManifestTest {
         val context = ApplicationProvider.getApplicationContext<android.content.Context>()
         val info = context.packageManager.getPackageInfo(context.packageName, PackageManager.GET_PERMISSIONS)
         assertTrue(Manifest.permission.INTERNET in info.requestedPermissions.orEmpty())
+    }
+
+    /** A coach request outlives a look away only through this service; another app must never start it. */
+    @Test
+    fun `the grace service is a private short service`() {
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val info = context.packageManager.getPackageInfo(context.packageName, PackageManager.GET_PERMISSIONS)
+        assertTrue(Manifest.permission.FOREGROUND_SERVICE in info.requestedPermissions.orEmpty())
+        val service =
+            context.packageManager.getServiceInfo(
+                android.content.ComponentName(context, com.fernandocorreia.khepri.background.GraceService::class.java),
+                0,
+            )
+        assertFalse(service.exported)
+        assertEquals(
+            android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_SHORT_SERVICE,
+            service.foregroundServiceType,
+        )
     }
 }

@@ -1,5 +1,13 @@
 # :feature:coach:domain
 
-Models, repository interfaces, use cases. Pure Kotlin.
+Models, repository interface, use cases. Pure Kotlin.
 
-Empty until Phase 3. Spec: `docs/feature-specs/coach.md`.
+`ConversationSummary`, `ConversationDetail` (a page, oldest first, with its `pendingApproval` and `awaitingResume`),
+`ChatMessage`, `Attachment`, `ToolApproval`; `CoachEvent`, what a reply stream says (`Working` for a status line, read for liveness only; `Done` always last), and
+`CoachStreamException`; `PickedFile` and `MAX_ATTACHMENT_BYTES`; `ReplyRecovery`, the rules for
+collecting a reply the app stopped hearing (iOS `ReplyRecovery`). `CoachRepository`; reads `ObserveConversations`,
+`RefreshConversations`, `ObserveThread`, `LoadConversation`; writes `StartConversation`, `DeleteConversation`,
+`RateMessage`, `UploadAttachment` and `DecideApproval`, which reloads every screen after an Allow (also one cut or
+answered 409); streams `ReplyToCoach` and `ResumeReply`, which reloads every screen when the reply after an Allow ends.
+
+Spec: `docs/feature-specs/coach.md`. Ports `Features/Coach/CoachService.swift` and `ReplyRecovery.swift`.

@@ -1,0 +1,87 @@
+# Attachments through the system pickers: a photo from Photo Library and a text
+# file from Files are uploaded and sent; a file over 8 MB is refused before
+# anything is sent. run.sh pushes the files in maestro/fixtures/ (and a 9 MB
+# khepri-attach-large.pdf) to the device first. Needs a new account that has
+# consented and the local S3; see ../README.md.
+appId: ${APP_ID}
+---
+- runFlow: ../common/sign-in.yaml
+- runFlow: ../common/skip-tour.yaml
+- tapOn:
+    id: "tab-coach"
+- extendedWaitUntil:
+    visible:
+      id: "conversation-row"
+    timeout: 30000
+# A new conversation: the one onboarding opened waits on the worker for its first reply.
+- tapOn:
+    id: "new-conversation"
+- tapOn:
+    text: "New Conversation"
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: "composer"
+    timeout: 15000
+# A photo: the newest one, the fixture run.sh just pushed.
+- tapOn:
+    id: "attach"
+- tapOn:
+    id: "attach-photos"
+- tapOn:
+    text: "Photo taken on.*"
+    index: 0
+- tapOn:
+    text: "Done"
+    optional: true
+- extendedWaitUntil:
+    visible:
+      text: "Photo, photo.jpg"
+    timeout: 15000
+- tapOn:
+    id: "composer"
+- inputText: "Here is my bar"
+- tapOn:
+    id: "send"
+- extendedWaitUntil:
+    visible:
+      text: "A week in a row.*"
+    timeout: 30000
+- assertNotVisible:
+    id: "attachment-remove"
+- takeScreenshot: photo
+# A text file from Files, sent with no words.
+- tapOn:
+    id: "attach"
+- tapOn:
+    id: "attach-files"
+- tapOn:
+    text: "khepri-attach-notes.txt"
+- extendedWaitUntil:
+    visible:
+      id: "attachment-remove"
+    timeout: 15000
+- tapOn:
+    id: "send"
+- extendedWaitUntil:
+    notVisible:
+      id: "attachment-remove"
+    timeout: 30000
+- assertVisible:
+    text: "Document, khepri-attach-notes.txt"
+# Over 8 MB: refused on the device, nothing sent.
+- tapOn:
+    id: "attach"
+- tapOn:
+    id: "attach-files"
+- tapOn:
+    text: "khepri-attach-large.pdf"
+- extendedWaitUntil:
+    visible:
+      id: "attachment-error"
+    timeout: 15000
+- assertVisible:
+    text: "That file is larger than 8 MB."
+- assertNotVisible:
+    id: "attachment-remove"
+- takeScreenshot: refused

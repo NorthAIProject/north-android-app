@@ -55,6 +55,9 @@ public sealed interface AppDestination {
     /** A new conversation with [draft] waiting in the composer, unsent. */
     public data class AskCoach(val draft: String) : AppDestination
 
-    /** A conversation that already exists. iOS passes the summary; the thread here loads its own header. */
-    public data class Conversation(val id: String) : AppDestination
+    /**
+     * A conversation that already exists, with [draft], if any, waiting in its composer, unsent. iOS passes the
+     * summary; the thread here loads its own header.
+     */
+    public data class Conversation(val id: String, val draft: String? = null) : AppDestination
 }

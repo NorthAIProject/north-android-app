@@ -10,6 +10,13 @@ They are not part of `./gradlew check`. Run every flow on both `debug` and `mini
 | `daily-loop` | The coach's briefing and the stat grid; check in from Today's tile: celebration, the coach's note, Done, the tile is done without a refresh | New, `--past-days 6 --briefing` |
 | `my-day` | Yesterday (its own timeline), tomorrow and back; a fast started and ended, read from its sheet; every card's sheet; the streak sheet to the check-in | New, `--consented --past-days 1` |
 | `check-in-draft` | A half-filled check-in comes back after the system killed the app | New, `--consented` |
+| `coach-chat` | The Coach tab: a swipe deletes a conversation, the empty list starts one, a reply with its exercise card (thumbs up, the card opens a sheet), Stop on a slow reply, the coach busy three times, a 20 s reply that ends while the app is away, then the list | New, `--consented` |
+| `quick-coach` | The orb on Today: a tap opens Coach, a hold opens the quick coach; a reply with its exercise card, a follow-up in the same conversation, Allow logs water and Today shows it under the overlay, Open in chat has the same messages | New, `--consented` |
+| `memories` | Memories from `khepri://memories`: Keep files one proposal under Remembered and Discard drops the other, the row's menu sets Never and Always, the form adds one and edits it, Forget comes back with Undo, a forget left alone is gone on reopening | New, `--consented --memories` |
+| `decisions` | Decisions from `khepri://decisions`: a decision opens on its own screen, its outcome and Yes are saved and the list and calibration line show them, a new one comes from the sheet, a swipe deletes one and Undo brings it back | New, `--consented --decision` |
+| `coach-approval` | A coach write: `water` asks, Allow logs it and "Logged 250 ml of water." follows; asked again, Not Now and "Okay, I won't log it." | New, `--consented` |
+| `coach-attach` | Attachments through the system pickers: a photo from Photo Library and a text file from Files are uploaded and sent; a 9 MB file is refused ("That file is larger than 8 MB.") before anything is sent. `run.sh` pushes `maestro/fixtures/` and the large file first | New, `--consented`, local storage |
+| `ai-off` | AI sharing declined: Coach shows AI is off with its review, Today has no orb | New, `--declined` |
 | `offline-today` | A failed save stays in the form; a cold offline launch opens on the stored Today; a pull back online clears the line | New, `--consented` |
 
 Steps several flows share are in `common/`. Every flow starts from a cleared app, so the guided tour comes up over the tabs the first time they show; `common/skip-tour.yaml` skips it, and a flow runs it before it looks for anything on the tabs (the tour hides them from the accessibility tree). A flow that kills the app skips the tour first, so the finished flag is on disk.
@@ -37,7 +44,12 @@ By hand:
    XAI_API_KEY=local XAI_BASE_URL=http://127.0.0.1:8099/v1
    ```
 
-   - `stub-ai.py` stands in for the model and answers everything with one fixed note. Without it the backend's fake provider answers the coach but not the check-in, and `daily-loop` has no note to find. New accounts are on the free chain, so set both.
+   - `stub-ai.py` stands in for the model. Without it the backend's fake provider answers the coach but not the check-in, and `daily-loop` has no note to find. New accounts are on the free chain, so set both. Most requests get one fixed note; a coach turn (streamed, offering tools) is scripted by a word in the person's message, each checked end to end through the backend on 2026-12-13:
+     - `water`: the coach asks to run `log_water` (250 ml), so the app gets an `approval`; after Allow, `resume` streams "Logged 250 ml of water."; after Not Now, "Okay, I won't log it."
+     - `squat`: a `status` line, three `token`s, then `exercises` with `goblet-squat` (the coach looked it up with `get_exercise`).
+     - `slow`: a first sentence, 20 s of nothing, then the rest: for Stop and for leaving the app mid-reply.
+     - `fail`: the provider answers 500 and the backend refuses the turn before streaming: `503` "The coach is busy right now. Try again in a moment." A stream the provider cuts short is not an error to the backend: it stores what arrived and sends `done`, so no script produces an `error` event (unit tests cover it).
+   - `coach-attach` uploads, so the backend needs somewhere to store them. Without storage an upload is a 500. A local SeaweedFS does it: `docker run -d --name <name> -p 127.0.0.1:9100:8333 chrislusf/seaweedfs server -s3 -dir=/data`, then `curl -X PUT http://127.0.0.1:9100/north-media` to create the bucket, and start the backend with `STORAGE_ENDPOINT=http://127.0.0.1:9100 STORAGE_BUCKET=north-media STORAGE_REGION=us-east-1 STORAGE_USE_PATH_STYLE=true` and any `STORAGE_ACCESS_KEY` / `STORAGE_SECRET_KEY` (this SeaweedFS has no identities configured, so it checks none).
    - In development the backend refuses to start without `POSTHOG_API_KEY`. Give it a dummy key and point `POSTHOG_HOST` at a closed local port, so no events leave the machine.
 
 2. Create a throwaway account for each run. A check-in and a consent answer cannot be taken back, so a used account fails the flow. The script generates the password into the file, never prints it, and refuses a host that is not local:
@@ -71,5 +83,6 @@ Never commit credentials, and never point a flow at production.
 - `offline-today` turns airplane mode on and off again, even when it fails. If Maestro itself was killed, run `adb shell cmd connectivity airplane-mode disable`.
 - On a busy machine the emulator starves: a `start timeout` in logcat means Android gave up on the process before any app code ran. Check `uptime` and run again.
 - "System UI isn't responding" after a cold boot is the emulator, not the app: `adb shell settings put global hide_error_dialogs 1`, wait a minute, run again.
+- A StrictMode `LeakedClosableViolation` whose trace holds only `SurfaceControl.finalize` is the platform's, not the app's: seen once on API 37 at a load average of 70. Run again; one that names app code is a bug.
 - A tile or card is one node for TalkBack, with its text in child nodes: match `text` with `childOf: { id: … }`. A scale's number reports `checked`, not `selected`.
 - A sliver of a button counts as visible to `scrollUntilVisible`; add a `scroll`, or `centerElement: true`, before tapping something at the end of a list.

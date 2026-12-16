@@ -1,6 +1,9 @@
 package com.fernandocorreia.khepri.core.navigation.ui
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -9,7 +12,9 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.entryProvider
@@ -20,6 +25,7 @@ import com.fernandocorreia.khepri.core.navigation.NavCommand
 import com.fernandocorreia.khepri.core.navigation.NavigationState
 import com.fernandocorreia.khepri.core.navigation.Route
 import com.fernandocorreia.khepri.core.navigation.ScreenAsk
+import com.fernandocorreia.khepri.core.navigation.Sheet
 import com.fernandocorreia.khepri.core.navigation.contentKey
 
 /**
@@ -53,11 +59,23 @@ public fun TabHost(
                     all + installer.sections
                 }
             entryProvider<Route>(
-                fallback = { route -> NavEntry(route, contentKey = route.contentKey()) { latestUnported(route) } }
+                fallback = { route ->
+                    // A sheet no feature draws yet still opens as a sheet, in its own window over what is shown.
+                    val metadata = if (route is Sheet) BottomSheetSceneStrategy.bottomSheet() else emptyMap()
+                    NavEntry(route, contentKey = route.contentKey(), metadata = metadata) { latestUnported(route) }
+                }
             ) {
                 screen<Route.TabRoot> { root -> roots[root.tab]?.invoke() ?: UnportedRoot(root, latestUnported) }
                 screen<Route.Section> { section -> sections[section.id]?.invoke() ?: latestUnported(section) }
                 installers.forEach { with(it) { install() } }
+            }
+        }
+    val floats =
+        remember(installers) {
+            installers.fold(emptyMap<AppTab, @Composable () -> Unit>()) { all, installer ->
+                val twice = all.keys intersect installer.floats.keys
+                check(twice.isEmpty()) { "Two features float over the root of $twice" }
+                all + installer.floats
             }
         }
     key(state.epoch) {
@@ -65,27 +83,35 @@ public fun TabHost(
         val tab = state.selected
         val stack = state.stack(tab)
         BackHandler(enabled = stack.size == 1 && tab != AppTab.Today) { state.select(AppTab.Today) }
-        key(tab) {
-            tabs.SaveableStateProvider(tab.name) {
-                val entryStates = rememberSaveableStateHolder()
-                remember(tab) { state.takeStale(tab).onEach(entryStates::removeState) }
-                DisposableEffect(tab) {
-                    state.composing(tab)
-                    onDispose { state.leaving(tab) }
+        // The float stacks over the tab here, whatever the caller lays it in.
+        Box(modifier) {
+            key(tab) {
+                tabs.SaveableStateProvider(tab.name) {
+                    val entryStates = rememberSaveableStateHolder()
+                    remember(tab) { state.takeStale(tab).onEach(entryStates::removeState) }
+                    DisposableEffect(tab) {
+                        state.composing(tab)
+                        onDispose { state.leaving(tab) }
+                    }
+                    CompositionLocalProvider(LocalScreenAsks provides state) {
+                        NavDisplay(
+                            backStack = stack,
+                            modifier = Modifier,
+                            onBack = { state.apply(NavCommand.Pop) },
+                            entryDecorators =
+                                listOf(
+                                    rememberSaveableStateHolderNavEntryDecorator(entryStates),
+                                    rememberViewModelStoreNavEntryDecorator(state.provider(tab)),
+                                ),
+                            sceneStrategies = listOf(BottomSheetSceneStrategy()),
+                            entryProvider = provider,
+                        )
+                    }
                 }
-                CompositionLocalProvider(LocalScreenAsks provides state) {
-                    NavDisplay(
-                        backStack = stack,
-                        modifier = modifier,
-                        onBack = { state.apply(NavCommand.Pop) },
-                        entryDecorators =
-                            listOf(
-                                rememberSaveableStateHolderNavEntryDecorator(entryStates),
-                                rememberViewModelStoreNavEntryDecorator(state.provider(tab)),
-                            ),
-                        sceneStrategies = listOf(BottomSheetSceneStrategy()),
-                        entryProvider = provider,
-                    )
+            }
+            if (state.place is Route.TabRoot) {
+                floats[tab]?.let { float ->
+                    Box(Modifier.fillMaxSize().padding(16.dp), contentAlignment = Alignment.BottomEnd) { float() }
                 }
             }
         }

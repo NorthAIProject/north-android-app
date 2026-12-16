@@ -295,6 +295,8 @@
     <string name="closed">Cerrados</string>
     <string name="coach">Entrenador</string>
     <string name="coach_activity">Actividad del entrenador</string>
+    <string name="coach_grace_channel">Respuestas del entrenador</string>
+    <string name="coach_grace_replying">Tu entrenador está respondiendo</string>
     <string name="coach_is_writing">El entrenador está escribiendo</string>
     <string name="coach_tools">Herramientas del entrenador</string>
     <string name="coach_unavailable">Entrenador no disponible</string>
@@ -329,6 +331,7 @@
     <string name="continue_text">Continuar</string>
     <string name="continue_with_google">Continuar con Google</string>
     <string name="continuing_the_x_session_already_running">Continuando la sesión de %1$s que ya está abierta en tu cuenta.</string>
+    <string name="conversation_deleted">Conversación eliminada</string>
     <string name="conversations">Conversaciones</string>
     <string name="copied">Copiado</string>
     <string name="copy">Copiar</string>
@@ -388,7 +391,10 @@
     <string name="days_start_on_monday">Los días empiezan el lunes.</string>
     <string name="deadline">Fecha límite</string>
     <string name="decision">Decisión</string>
+    <string name="decision_deleted">Decisión eliminada</string>
+    <string name="decision_did_not_load">No se pudo cargar esta decisión</string>
     <string name="decisions">Decisiones</string>
+    <string name="decisions_did_not_load">No se pudieron cargar las decisiones</string>
     <string name="declined">Rechazado</string>
     <string name="deep">Profundo</string>
     <string name="delete">Eliminar</string>
@@ -884,6 +890,15 @@
     <string name="medium_confidence">confianza media</string>
     <string name="memories">Recuerdos</string>
     <string name="memories_did_not_load">No se pudieron cargar los recuerdos</string>
+    <string name="memory_category_coaching">Coaching</string>
+    <string name="memory_category_constraint">Restricción</string>
+    <string name="memory_category_equipment">Equipamiento</string>
+    <string name="memory_category_general">General</string>
+    <string name="memory_category_habit">Hábito</string>
+    <string name="memory_category_injury">Lesión</string>
+    <string name="memory_category_preference">Preferencia</string>
+    <string name="memory_category_schedule">Horario</string>
+    <string name="memory_forgotten">Recuerdo olvidado</string>
     <string name="mentions_and_replies">Menciones y respuestas</string>
     <string name="message">Mensaje</string>
     <string name="message_x">Escribe en #%1$s</string>

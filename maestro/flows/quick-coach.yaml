@@ -1,0 +1,117 @@
+# The orb over Today: a tap opens the Coach tab, a hold opens the quick coach. A
+# question gets its reply and exercise card in the overlay, a second one stays in
+# the same conversation, Allow logs water that Today then shows, and Open in chat
+# goes on with the same messages. Needs a new account that has consented; see
+# ../README.md.
+appId: ${APP_ID}
+---
+- runFlow: ../common/sign-in.yaml
+- runFlow: ../common/skip-tour.yaml
+- extendedWaitUntil:
+    visible:
+      id: "coach-orb"
+    timeout: 15000
+- takeScreenshot: orb
+- tapOn:
+    id: "coach-orb"
+- extendedWaitUntil:
+    visible:
+      id: "coach-screen"
+    timeout: 10000
+- assertNotVisible:
+    id: "coach-orb"
+- tapOn:
+    id: "tab-today"
+- extendedWaitUntil:
+    visible:
+      id: "stat-water"
+    timeout: 10000
+# Held: the overlay, its field focused, so text goes straight in.
+- longPressOn:
+    id: "coach-orb"
+- extendedWaitUntil:
+    visible:
+      id: "quick-coach"
+    timeout: 5000
+- assertNotVisible:
+    id: "tab-today"
+- inputText: "How do I do a squat?"
+- takeScreenshot: typed
+- tapOn:
+    id: "send"
+- extendedWaitUntil:
+    visible:
+      id: "exercise-goblet-squat"
+    timeout: 30000
+- takeScreenshot: reply
+# The card opens over the overlay (Lane B's sheet; a placeholder sheet until then); Back closes it, not the overlay.
+- hideKeyboard:
+    optional: true
+- tapOn:
+    id: "exercise-goblet-squat"
+- extendedWaitUntil:
+    visible: "This screen arrives in a later phase."
+    timeout: 15000
+- takeScreenshot: card
+- back
+- extendedWaitUntil:
+    notVisible: "This screen arrives in a later phase."
+    timeout: 5000
+- assertVisible:
+    id: "quick-coach"
+# A write: the coach asks first.
+- tapOn:
+    id: "composer"
+- inputText: "water"
+- tapOn:
+    id: "send"
+- extendedWaitUntil:
+    visible:
+      id: "approval-allow"
+    timeout: 30000
+- takeScreenshot: approval
+- tapOn:
+    id: "approval-allow"
+- extendedWaitUntil:
+    visible: "Logged 250 ml of water."
+    timeout: 30000
+- takeScreenshot: logged
+- tapOn:
+    id: "quick-coach-close"
+- extendedWaitUntil:
+    notVisible:
+      id: "quick-coach"
+    timeout: 5000
+# 250 ml, to one decimal.
+- extendedWaitUntil:
+    visible: ".*0\\.[23].*"
+    timeout: 10000
+- takeScreenshot: today
+# A new visit is a new conversation, and it goes on in the chat.
+- longPressOn:
+    id: "coach-orb"
+- extendedWaitUntil:
+    visible:
+      id: "quick-coach"
+    timeout: 5000
+- assertNotVisible: "Logged 250 ml of water."
+- inputText: "How do I do a squat?"
+- tapOn:
+    id: "send"
+- extendedWaitUntil:
+    visible:
+      id: "exercise-goblet-squat"
+    timeout: 30000
+- hideKeyboard:
+    optional: true
+- tapOn:
+    id: "quick-coach-open-chat"
+- extendedWaitUntil:
+    visible:
+      id: "thread-messages"
+    timeout: 15000
+- assertNotVisible:
+    id: "quick-coach"
+- assertVisible:
+    id: "exercise-goblet-squat"
+- takeScreenshot: chat

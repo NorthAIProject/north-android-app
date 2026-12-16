@@ -1,0 +1,56 @@
+# A write the coach asks to make: Allow runs it and the reply follows; asked
+# again, Not Now refuses it and the coach accepts that. Needs a new account that
+# has consented; see ../README.md.
+appId: ${APP_ID}
+---
+- runFlow: ../common/sign-in.yaml
+- runFlow: ../common/skip-tour.yaml
+- tapOn:
+    id: "tab-coach"
+- extendedWaitUntil:
+    visible:
+      id: "conversation-row"
+    timeout: 30000
+# A new conversation: the one onboarding opened waits on the worker for its first reply.
+- tapOn:
+    id: "new-conversation"
+- tapOn:
+    text: "New Conversation"
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: "composer"
+    timeout: 15000
+- tapOn:
+    id: "composer"
+- inputText: "Log my water"
+- tapOn:
+    id: "send"
+- extendedWaitUntil:
+    visible:
+      id: "approval-card"
+    timeout: 30000
+- takeScreenshot: asked
+- tapOn:
+    id: "approval-allow"
+- extendedWaitUntil:
+    visible: "Logged 250 ml of water."
+    timeout: 30000
+- assertNotVisible:
+    id: "approval-card"
+# Asked again: Not Now.
+- tapOn:
+    id: "composer"
+- inputText: "More water please"
+- tapOn:
+    id: "send"
+- extendedWaitUntil:
+    visible:
+      id: "approval-card"
+    timeout: 30000
+- tapOn:
+    id: "approval-not-now"
+- extendedWaitUntil:
+    visible: "Okay, I won't log it."
+    timeout: 30000
+- takeScreenshot: refused

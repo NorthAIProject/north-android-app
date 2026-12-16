@@ -26,6 +26,18 @@
   "check_in_source_android": {
     "en": "Android"
   },
+  "coach_grace_channel": {
+    "en": "Coach replies",
+    "es": "Respuestas del entrenador",
+    "pt-PT": "Respostas do treinador",
+    "pt-BR": "Respostas do treinador"
+  },
+  "coach_grace_replying": {
+    "en": "Your coach is replying",
+    "es": "Tu entrenador está respondiendo",
+    "pt-PT": "O teu treinador está a responder",
+    "pt-BR": "Seu treinador está respondendo"
+  },
   "error_generic_body": {
     "en": "Something went wrong on our side. Try again in a moment.",
     "es": "Algo ha fallado por nuestra parte. Inténtalo de nuevo en un momento.",
@@ -100,5 +112,83 @@
     "es": "Traer Health Connect",
     "pt-PT": "Trazer o Health Connect",
     "pt-BR": "Trazer o Health Connect"
+  },
+  "conversation_deleted": {
+    "en": "Conversation deleted",
+    "es": "Conversación eliminada",
+    "pt-PT": "Conversa eliminada",
+    "pt-BR": "Conversa excluída"
+  },
+  "memory_forgotten": {
+    "en": "Memory forgotten",
+    "es": "Recuerdo olvidado",
+    "pt-PT": "Memória esquecida",
+    "pt-BR": "Memória esquecida"
+  },
+  "memory_category_preference": {
+    "en": "Preference",
+    "es": "Preferencia",
+    "pt-PT": "Preferência",
+    "pt-BR": "Preferência"
+  },
+  "memory_category_constraint": {
+    "en": "Constraint",
+    "es": "Restricción",
+    "pt-PT": "Restrição",
+    "pt-BR": "Restrição"
+  },
+  "memory_category_habit": {
+    "en": "Habit",
+    "es": "Hábito",
+    "pt-PT": "Hábito",
+    "pt-BR": "Hábito"
+  },
+  "memory_category_injury": {
+    "en": "Injury",
+    "es": "Lesión",
+    "pt-PT": "Lesão",
+    "pt-BR": "Lesão"
+  },
+  "memory_category_equipment": {
+    "en": "Equipment",
+    "es": "Equipamiento",
+    "pt-PT": "Equipamento",
+    "pt-BR": "Equipamento"
+  },
+  "memory_category_schedule": {
+    "en": "Schedule",
+    "es": "Horario",
+    "pt-PT": "Horário",
+    "pt-BR": "Horário"
+  },
+  "memory_category_coaching": {
+    "en": "Coaching",
+    "es": "Coaching",
+    "pt-PT": "Coaching",
+    "pt-BR": "Coaching"
+  },
+  "memory_category_general": {
+    "en": "General",
+    "es": "General",
+    "pt-PT": "Geral",
+    "pt-BR": "Geral"
+  },
+  "decisions_did_not_load": {
+    "en": "Decisions did not load",
+    "es": "No se pudieron cargar las decisiones",
+    "pt-PT": "Não foi possível carregar as decisões",
+    "pt-BR": "Não foi possível carregar as decisões"
+  },
+  "decision_did_not_load": {
+    "en": "This decision did not load",
+    "es": "No se pudo cargar esta decisión",
+    "pt-PT": "Não foi possível carregar esta decisão",
+    "pt-BR": "Não foi possível carregar esta decisão"
+  },
+  "decision_deleted": {
+    "en": "Decision deleted",
+    "es": "Decisión eliminada",
+    "pt-PT": "Decisão eliminada",
+    "pt-BR": "Decisão excluída"
   }
 }

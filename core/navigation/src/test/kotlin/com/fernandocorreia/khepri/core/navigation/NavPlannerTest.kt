@@ -153,6 +153,21 @@ class NavPlannerTest {
     }
 
     @Test
+    fun `a conversation with a draft asks its thread to show it, and one without asks nothing`() {
+        val plan = open(AppDestination.Conversation("t9", "About my knee: "))
+        assertEquals(listOf(root(Coach), Route.CoachThread("t9")), plan.state.stack(Coach))
+        assertEquals(listOf(ScreenAsk.ThreadDraft("t9", "About my knee: ")), plan.asks)
+        assertEquals(emptyList<ScreenAsk>(), open(AppDestination.Conversation("t9")).asks)
+    }
+
+    @Test
+    fun `a new conversation takes the place of the open one`() {
+        val open = open(AppDestination.Conversation("t1")).state
+        val plan = open(AppDestination.Conversation("t2"), open)
+        assertEquals(listOf(root(Coach), Route.CoachThread("t2")), plan.state.stack(Coach))
+    }
+
+    @Test
     fun `a conversation opens full screen and hides the tab bar`() {
         val plan = open(AppDestination.Conversation("t9"))
         assertEquals(listOf(root(Coach), Route.CoachThread("t9")), plan.state.stack(Coach))

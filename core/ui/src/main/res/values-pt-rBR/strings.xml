@@ -295,6 +295,8 @@
     <string name="closed">Encerrados</string>
     <string name="coach">Treinador</string>
     <string name="coach_activity">Atividade do treinador</string>
+    <string name="coach_grace_channel">Respostas do treinador</string>
+    <string name="coach_grace_replying">Seu treinador está respondendo</string>
     <string name="coach_is_writing">O treinador está escrevendo</string>
     <string name="coach_tools">Ferramentas do treinador</string>
     <string name="coach_unavailable">Treinador indisponível</string>
@@ -329,6 +331,7 @@
     <string name="continue_text">Continuar</string>
     <string name="continue_with_google">Continuar com o Google</string>
     <string name="continuing_the_x_session_already_running">Continuando a sessão de %1$s já aberta na sua conta.</string>
+    <string name="conversation_deleted">Conversa excluída</string>
     <string name="conversations">Conversas</string>
     <string name="copied">Copiado</string>
     <string name="copy">Copiar</string>
@@ -388,7 +391,10 @@
     <string name="days_start_on_monday">Os dias começam na segunda-feira.</string>
     <string name="deadline">Prazo</string>
     <string name="decision">Decisão</string>
+    <string name="decision_deleted">Decisão excluída</string>
+    <string name="decision_did_not_load">Não foi possível carregar esta decisão</string>
     <string name="decisions">Decisões</string>
+    <string name="decisions_did_not_load">Não foi possível carregar as decisões</string>
     <string name="declined">Recusado</string>
     <string name="deep">Profundo</string>
     <string name="delete">Excluir</string>
@@ -884,6 +890,15 @@
     <string name="medium_confidence">confiança média</string>
     <string name="memories">Memórias</string>
     <string name="memories_did_not_load">Não foi possível carregar as memórias</string>
+    <string name="memory_category_coaching">Coaching</string>
+    <string name="memory_category_constraint">Restrição</string>
+    <string name="memory_category_equipment">Equipamento</string>
+    <string name="memory_category_general">Geral</string>
+    <string name="memory_category_habit">Hábito</string>
+    <string name="memory_category_injury">Lesão</string>
+    <string name="memory_category_preference">Preferência</string>
+    <string name="memory_category_schedule">Horário</string>
+    <string name="memory_forgotten">Memória esquecida</string>
     <string name="mentions_and_replies">Menções e respostas</string>
     <string name="message">Mensagem</string>
     <string name="message_x">Escreva em #%1$s</string>

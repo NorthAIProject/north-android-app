@@ -102,6 +102,10 @@ internal constructor(
     public val hidesTabBar: Boolean
         get() = stack(selected).hidesTabBar()
 
+    /** What the selected tab shows, sheets aside. */
+    public val place: Route
+        get() = stack(selected).last { it !is Sheet }
+
     /** A tab bar tap: selects [tab], or on the selected tab pops to its root and asks the root to reload. */
     public fun select(tab: AppTab) {
         apply(NavCommand.Select(tab))

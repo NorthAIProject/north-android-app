@@ -16,7 +16,7 @@ Add a row when you find an iOS behaviour that is missing here; the Swift code is
 | ☐ | Unreadable token shows a waiting screen and never signs out | 1 | U |
 | ☑ | Onboarding phase shows the wizard | 3 | M |
 | ☑ | AI consent gate covers everything until answered | 2 | M |
-| ☐ | Declined consent: Coach tab shows "AI is off", orb hidden | 3 | M |
+| ☑ | Declined consent: Coach tab shows "AI is off", orb hidden | 3 | M |
 | ☐ | Five tabs, each keeps its own stack | 1 | M |
 | ☐ | Re-selecting a tab pops to root and reloads | 1 | M |
 | ☐ | More tab badge shows crew unread count | 3 | M |
@@ -103,18 +103,20 @@ Proved 2026-12-12 by `onboarding` and `onboarding-resume` on `debug` and `minifi
 |---|---|---|---|
 | ☐ | Conversation list, reflection threads, swipe delete, empty state | 3 | M |
 | ☐ | Header ring states | 3 | S |
-| ☐ | Reply streams token by token; stop button | 3 | M |
+| ☑ | Reply streams token by token; stop button | 3 | M |
 | ☐ | Inline exercise cards open the exercise sheet | 3 | M |
-| ☐ | Tool approval card approve / deny | 3 | M |
-| ☐ | Thumbs up / down | 3 | M |
-| ☐ | Attachments of each allowed type; 8 MB limit | 3 | M |
+| ☑ | Tool approval card approve / deny | 3 | M |
+| ☑ | Thumbs up / down | 3 | M |
+| ☑ | Attachments of each allowed type; 8 MB limit | 3 | M |
 | ☐ | Reply interrupted by backgrounding is recovered | 3 | D |
 | ☐ | Ended reflection thread | 3 | S |
-| ☐ | Coach orb: tap opens Coach | 3 | M |
+| ☑ | Coach orb: tap opens Coach | 3 | M |
 | ☐ | Coach orb: hold to dictate, spoken reply, "Open in chat" | 4 | D |
-| ☐ | Memories: keep, discard, pin, exclude, edit, forget, add | 3 | M |
+| ☑ | Memories: keep, discard, pin, exclude, edit, forget, add | 3 | M |
 | ☐ | Decisions: list, new, outcome, single-decision link | 3 | M |
 | ☐ | "Ask the coach about this" opens a draft, unsent | 3 | M |
+
+Proved 2026-12-16 by `coach-chat`, `coach-approval`, `coach-attach`, `ai-off`, `quick-coach` and `memories` on `debug` and `minified`. Open: the list's flow covers swipe delete, Undo and the empty state, but a reflection is started only by `CoachViewModelTest`; the exercise card opens a placeholder sheet until Lane B's exercise sheet; a decision link (`khepri://decisions/<id>`) is covered by `DeepLinkParserTest` and `NavPlannerTest` and opens the same screen the `decisions` flow drives, but no flow opens one; a reply that goes on while the app is away passes in `coach-chat` on the emulator and still needs a real device; the header ring and the ended reflection need their side-by-side check with iOS; the orb's voice is Phase 4; "Ask the coach about this" lives on the Daily Post, which is Lane D's. Attachments are Photo Library and Files: Take Photo waits for a `FileProvider` (see `docs/feature-specs/coach.md`).
 
 ## Training
 

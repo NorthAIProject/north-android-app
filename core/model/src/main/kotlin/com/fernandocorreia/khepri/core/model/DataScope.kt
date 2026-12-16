@@ -8,4 +8,5 @@ public enum class DataScope {
     Social,
     Goals,
     Profile,
+    Decisions,
 }

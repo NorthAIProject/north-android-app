@@ -35,6 +35,20 @@
 | `K/khepri/Features/QuickCoach/QuickCoachOverlay.swift` | 291 |
 | `K/khepri/Features/QuickCoach/QuickCoachSession.swift` | 246 |
 
+## Where Android differs
+
+- **Replies in the background.** iOS asks for background time. Android has no such call, so while a reply, an upload or an approval runs, a short foreground service holds a quiet notification, "Your coach is replying" (API 34+). Below API 34, and wherever Android refuses to start it, nothing holds the work: a reply cut in the background is collected from the server on return, as iOS recovers one.
+- **Quick coach is typed until Phase 4.** The orb opens the overlay on a tap or a hold, with the keyboard up. Dictation, the spoken reply and the mute setting come with Phase 4.
+- **Markdown: the same as iOS, not a difference.** Both parse inline only (iOS `inlineOnlyPreservingWhitespace`): emphasis, strong, inline code, links and line breaks. Lists and headings stay as their text.
+- **Exercise cards** show the movement's name and a generic figure and open the exercise sheet. The drawn animation and the muscle line come with Lane B's renderer. Until then the sheet is a placeholder.
+- **Attachments** offer Photo Library (the system photo picker) and Files (the document picker, limited to the server's types). Take Photo needs `FileProvider` (a new dependency) and waits for the owner.
+- **No store-review prompt** after a good reply: Play's in-app review library is a new dependency and waits for the owner.
+- **Memories:** iOS's context menu is a touch-and-hold menu, also offered to TalkBack as custom actions, and a swipe forgets. Forget and delete hide the row with Undo instead of a confirm dialog. The server hears of the change when the snackbar goes or the screen is left.
+- **Decisions:** one decision opens on its own pushed screen (the same one a link opens). iOS uses a sheet over the list. New Decision stays a sheet.
+- **The thread's last page is cached** to paint the first frame. iOS loads it every time. Nothing is decided from the cache: the composer and Allow wait for the server's answer.
+- **Memories and Decisions** are opened by `khepri://memories` and `khepri://decisions` until Lane D's More list draws its rows.
+- **"Ask the coach about this"** has its route and its draft (covered by tests). The only iOS button that sends it is on the daily post, which this port does not draw yet.
+
 ## Done when
 
 - Every screen above exists with loading, content, empty and failed states.

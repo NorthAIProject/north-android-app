@@ -8,7 +8,9 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -126,6 +128,16 @@ class TabHostTest {
         compose.onNodeWithText("section goals").assertIsDisplayed()
         compose.runOnIdle { state.apply(NavCommand.Open(AppDestination.Section("care"))) }
         compose.onNodeWithText("unported ${Route.Section("care")}").assertIsDisplayed()
+    }
+
+    @Test
+    fun `a sheet nobody draws yet still opens as a sheet, in its own window`() {
+        val state = state()
+        compose.setContent { TabHost(state, setOf(installer), unported = { route -> Text("unported $route") }) }
+        compose.runOnIdle { state.apply(NavCommand.Open(AppDestination.Exercise("squat"))) }
+        compose.onNodeWithText("unported ${Sheet.Exercise("squat")}").assertIsDisplayed()
+        compose.onAllNodes(isDialog()).assertCountEquals(1)
+        compose.onNodeWithText("root Today").assertExists()
     }
 
     @Test

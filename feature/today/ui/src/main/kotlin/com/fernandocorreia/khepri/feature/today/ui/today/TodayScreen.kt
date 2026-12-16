@@ -29,6 +29,7 @@ import com.fernandocorreia.khepri.core.navigation.ScreenAsk
 import com.fernandocorreia.khepri.core.navigation.tour.TourStep
 import com.fernandocorreia.khepri.core.navigation.tour.tourAnchor
 import com.fernandocorreia.khepri.core.navigation.ui.ConsumeAsks
+import com.fernandocorreia.khepri.core.navigation.ui.FloatClearance
 import com.fernandocorreia.khepri.core.ui.ErrorState
 import com.fernandocorreia.khepri.core.ui.Loadable
 import com.fernandocorreia.khepri.core.ui.LocalReduceMotion
@@ -115,7 +116,7 @@ private fun TodayColumn(today: Today, state: TodayUiState, onEvent: (TodayEvent)
             .testTag("today-scroll")
             .verticalScroll(scroll)
             .padding(horizontal = spacing.lg)
-            .padding(top = spacing.sm, bottom = spacing.xxl),
+            .padding(top = spacing.sm, bottom = FloatClearance),
         verticalArrangement = Arrangement.spacedBy(spacing.lg),
     ) {
         state.stale?.let { StalenessLine(it, today = state.calendarDay) }

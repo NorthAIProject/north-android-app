@@ -4,6 +4,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.fernandocorreia.khepri.core.common.SessionGateway
 import com.fernandocorreia.khepri.core.common.SignOutCleaner
 import com.fernandocorreia.khepri.core.database.snapshot.SnapshotCache
+import com.fernandocorreia.khepri.core.navigation.AppTab
 import com.fernandocorreia.khepri.core.navigation.Navigator
 import com.fernandocorreia.khepri.core.navigation.PendingLinks
 import com.fernandocorreia.khepri.core.navigation.ui.EntryInstaller
@@ -14,8 +15,10 @@ import com.fernandocorreia.khepri.feature.auth.domain.usecase.SignInWithEmail
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.HiltTestApplication
+import java.io.File
 import javax.inject.Inject
 import okhttp3.OkHttpClient
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotSame
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
@@ -58,6 +61,23 @@ class HiltGraphTest {
     fun `the graph resolves, with one session behind the gateway and two clients`() {
         assertSame(session, gateway)
         assertNotSame(client, streaming)
+    }
+
+    @Test
+    fun `every feature is in the app, and draws its tabs`() {
+        // A feature module the app does not depend on builds and passes its own tests, and the app shows the
+        // "later phase" placeholder in its place.
+        val module = Regex("\"(:feature:[a-z]+:(?:data|ui))\"")
+        val included = module.findAll(File("../settings.gradle.kts").readText()).map { it.groupValues[1] }.toSet()
+        val depended = module.findAll(File("build.gradle.kts").readText()).map { it.groupValues[1] }.toSet()
+        assertEquals(emptySet<String>(), included - depended)
+        assertEquals(setOf(AppTab.Today, AppTab.Coach), installers.flatMap { it.roots.keys }.toSet())
+        assertEquals(listOf(AppTab.Today), installers.flatMap { it.floats.keys })
+        assertEquals(1, installers.count { it.shell != null })
+        assertEquals(
+            listOf("memories", "decisions"),
+            installers.flatMap { it.sections.keys }.filter { it in setOf("memories", "decisions") },
+        )
     }
 
     @Test
