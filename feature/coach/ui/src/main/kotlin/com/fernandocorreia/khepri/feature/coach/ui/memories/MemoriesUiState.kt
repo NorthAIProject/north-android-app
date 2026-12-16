@@ -73,6 +73,4 @@ sealed interface MemoriesEvent {
     data object Save : MemoriesEvent
 
     data object CloseEditor : MemoriesEvent
-
-    data object DismissProblem : MemoriesEvent
 }

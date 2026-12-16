@@ -3,6 +3,7 @@ package com.fernandocorreia.khepri.core.ui
 import android.text.format.DateFormat
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import java.text.NumberFormat
@@ -49,8 +50,9 @@ public fun timeOfDay(at: Instant, zone: ZoneId): String {
 @Composable
 public fun abbreviatedDate(at: Instant, zone: ZoneId): String {
     val locale = appLocale()
-    return DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "yMMMd"), locale)
-        .format(at.atZone(zone))
+    val format =
+        remember(locale) { DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "yMMMd"), locale) }
+    return format.format(at.atZone(zone))
 }
 
 /**

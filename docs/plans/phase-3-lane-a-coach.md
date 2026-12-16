@@ -324,7 +324,19 @@ As built (2026-12-16):
 - A save or delete announces `DataScope.Decisions`, so the list (and Today, which reloads on every scope) hears of a save made on the decision's screen.
 - iOS deletes on a swipe at once; here the row hides with Undo and the server hears of it when the snackbar goes or the screen is left, as memories.
 - The calibration line shows from the first decision looked back on, as iOS.
-- Device flow `maestro/flows/decisions.yaml` (seed `--consented --decision`). A decision opened by link is covered by `NavPlannerTest` and the ViewModel tests, not by a flow (the seed's id is not known to the flow).
+- Device flow `maestro/flows/decisions.yaml` (seed `--consented --decision`).
+- Fable review of b35962b..272e74a (2026-12-16), fixed:
+  - The memories error line clears on a good load; a failed action no longer reloads it away.
+  - A save that lands after its form was closed only touches that form; its error goes to the screen's line.
+  - Live regions on the error lines, selected state and role on the Use menu, no row actions while busy, pane titles and headings on both form sheets.
+  - A field error for a field the form does not show is said below the fields.
+  - The held picker shrinks its labels, with goldens at 2x and pt-PT.
+  - Compose tests for Undo, the snackbar timing out, and leaving the screen.
+- Left, with reasons:
+  - A forget or delete waiting on Undo is dropped when sign-out resets the stacks: the account's writes stop then anyway.
+  - Rotation commits a pending forget early, so Undo ends there.
+  - Process death in the middle of a save restores the words with Save offered again. If the first save had landed, a second Save creates a duplicate, which can be deleted. Dropping the words instead would lose them whenever the save had not landed.
+  - The row menu and the kind picker hold their own open state (UI-only). A decision opened by link is covered by `NavPlannerTest` and the ViewModel tests, not by a flow (the seed's id is not known to the flow).
 - [ ] **Step 2:** Commit, push, CI, Fable review of Tasks 4-7, fix.
 
 ### Task 8: Flows, parity, docs

@@ -42,7 +42,9 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -241,7 +243,10 @@ private fun Problem(error: AppError) {
         error.description(),
         style = MaterialTheme.typography.bodyMedium,
         color = KhepriTheme.colors.destructive,
-        modifier = Modifier.padding(horizontal = 4.dp).testTag("decisions-problem"),
+        modifier =
+            Modifier.padding(horizontal = 4.dp)
+                .semantics { liveRegion = LiveRegionMode.Polite }
+                .testTag("decisions-problem"),
     )
 }
 

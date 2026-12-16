@@ -81,6 +81,8 @@ class MemoriesViewModelTest {
         main.dispatcher.scheduler.advanceUntilIdle()
     }
 
+    private fun idle() = main.dispatcher.scheduler.advanceUntilIdle()
+
     private val list
         get() = (state.memories as Loadable.Content).value
 
@@ -220,6 +222,36 @@ class MemoriesViewModelTest {
         model = build()
         assertEquals(listOf("general", "legacy"), state.categories("legacy"))
         assertEquals(listOf("general"), state.categories("general"))
+    }
+
+    @Test
+    fun `a failed change is said until a load goes through, and is not reloaded away`() {
+        state
+        repository.changeFailure = offline
+        val before = repository.loads
+        send(MemoriesEvent.Use("m2", MemoryUse.Never))
+        assertEquals(offline, state.problem)
+        assertEquals(before, repository.loads)
+        repository.changeFailure = null
+        send(MemoriesEvent.Refresh)
+        assertNull(state.problem)
+    }
+
+    @Test
+    fun `a save that lands after its form was closed leaves the next form alone`() {
+        state
+        send(MemoriesEvent.Add)
+        send(MemoriesEvent.EditorChanged("habit", "Walks the dog every evening"))
+        repository.changeGate = CompletableDeferred()
+        send(MemoriesEvent.Save)
+        send(MemoriesEvent.CloseEditor)
+        send(MemoriesEvent.Add)
+        send(MemoriesEvent.EditorChanged("injury", "Right shoulder clicks"))
+        repository.changeFailure = offline
+        repository.changeGate?.complete(Unit)
+        idle()
+        assertEquals(MemoryEditor(null, "injury", "Right shoulder clicks"), state.editor)
+        assertEquals(offline, state.problem)
     }
 
     @Test

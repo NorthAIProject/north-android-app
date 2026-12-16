@@ -37,7 +37,10 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.unit.dp
@@ -141,7 +144,8 @@ internal fun RememberedMemory(
     var menu by rememberSaveable(memory.id) { mutableStateOf(false) }
     // Not saved: a row that comes back would come back swiped away.
     val swipe = remember { SwipeToDismissBoxState(SwipeToDismissBoxValue.Settled) { width -> width / 2 } }
-    val actions = rowActions(memory.use, onUse, onEdit, onForget)
+    val offered = rowActions(memory.use, onUse, onEdit, onForget)
+    val actions = if (busy) emptyList() else offered
     val menuLabel = stringResource(R.string.use)
     SwipeToDismissBox(
         state = swipe,
@@ -158,6 +162,7 @@ internal fun RememberedMemory(
                     .background(KhepriTheme.colors.surface)
                     .combinedClickable(
                         enabled = !busy,
+                        onClickLabel = menuLabel,
                         onLongClickLabel = menuLabel,
                         onLongClick = { menu = true },
                         onClick = { menu = true },
@@ -216,7 +221,12 @@ private fun RowMenu(
                     if (use != current) onUse(use)
                 },
                 leadingIcon = { RadioButton(selected = use == current, onClick = null) },
-                modifier = Modifier.testTag("memory-use-${use.name.lowercase()}"),
+                modifier =
+                    Modifier.semantics {
+                            selected = use == current
+                            role = Role.RadioButton
+                        }
+                        .testTag("memory-use-${use.name.lowercase()}"),
             )
         }
         HorizontalDivider()

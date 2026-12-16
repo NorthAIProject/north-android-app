@@ -99,6 +99,7 @@ class MemoriesScreenshotTest {
     fun `the form, empty, then refused`() {
         showScreen()
         state = state.copy(editor = MemoryEditor(id = null, category = "general", content = ""))
+        compose.waitForIdle()
         shots.captureScreen("memories_add")
         state =
             state.copy(

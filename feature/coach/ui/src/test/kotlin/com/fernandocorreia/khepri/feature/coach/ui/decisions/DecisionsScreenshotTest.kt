@@ -5,6 +5,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.fernandocorreia.khepri.core.designsystem.theme.Appearance
 import com.fernandocorreia.khepri.core.model.AppError
@@ -110,6 +112,23 @@ class DecisionsScreenshotTest {
                     )
             )
         shots.capture("decision_refused")
+    }
+
+    @Test
+    fun `the end of one decision, where Did it hold is, at 2x and in pt-PT`() {
+        showOne()
+        one =
+            DecisionUiState(
+                decision = Loadable.Content(sampleDecision()),
+                form = DecisionForm(DecisionDraft.of(sampleDecision()).copy(held = DecisionHeld.Partly)),
+            )
+        shots.fontScale = 2f
+        compose.onNodeWithTag("decision-held-no").performScrollTo()
+        shots.capture("decision_end_2x")
+        shots.fontScale = 1f
+        shots.language = "pt-PT"
+        compose.onNodeWithTag("decision-held-no").performScrollTo()
+        shots.capture("decision_end_pt_pt")
     }
 
     @Test

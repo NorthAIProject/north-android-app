@@ -215,6 +215,21 @@ class DecisionsViewModelTest {
     }
 
     @Test
+    fun `a new decision that lands after its sheet was closed leaves the next one alone`() {
+        state
+        send(DecisionsEvent.New)
+        send(DecisionsEvent.FormChanged(DecisionDraft(title = "Morning runs")))
+        repository.saveGate = CompletableDeferred()
+        send(DecisionsEvent.Save)
+        send(DecisionsEvent.CloseForm)
+        send(DecisionsEvent.New)
+        send(DecisionsEvent.FormChanged(DecisionDraft(title = "Half in March")))
+        repository.saveGate?.complete(Unit)
+        idle()
+        assertEquals(DecisionForm(DecisionDraft(title = "Half in March")), state.creating)
+    }
+
+    @Test
     fun `Back leaves the section`() {
         send(DecisionsEvent.Back)
         assertEquals(1, pops)

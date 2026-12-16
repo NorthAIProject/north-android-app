@@ -14,13 +14,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.fernandocorreia.khepri.core.designsystem.component.KhepriTextField
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.ui.R
+import com.fernandocorreia.khepri.core.ui.ShrinkingText
 import com.fernandocorreia.khepri.core.ui.description
 import com.fernandocorreia.khepri.feature.coach.domain.model.DecisionDraft
 import com.fernandocorreia.khepri.feature.coach.domain.model.DecisionHeld
@@ -83,14 +86,20 @@ internal fun DecisionFields(
             HeldPicker(draft.held, enabled = !form.saving, onPick = { onChange(draft.copy(held = it)) })
         }
         form.error
-            ?.takeIf { fields.isEmpty() && it != AppError.SignedOut }
-            ?.let {
-                Text(
-                    it.description(),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = KhepriTheme.colors.destructive,
-                    modifier = Modifier.testTag("decision-problem"),
-                )
+            ?.takeIf { it != AppError.SignedOut }
+            ?.let { error ->
+                // What no field above shows: the whole error, or the messages for fields this form has none for.
+                val unshown = fields.filterKeys { it !in SHOWN }.values
+                val said = if (fields.isEmpty()) error.description() else unshown.joinToString("\n").ifEmpty { null }
+                said?.let {
+                    Text(
+                        it,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = KhepriTheme.colors.destructive,
+                        modifier =
+                            Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag("decision-problem"),
+                    )
+                }
             }
     }
 }
@@ -130,11 +139,13 @@ private fun HeldPicker(held: DecisionHeld?, enabled: Boolean, onPick: (DecisionH
                     ),
                 icon = {},
             ) {
-                Text(stringResource(label), maxLines = 1)
+                ShrinkingText(stringResource(label), style = MaterialTheme.typography.labelLarge, fontWeight = null)
             }
         }
     }
 }
+
+private val SHOWN = setOf("title", "options", "rationale", "outcome")
 
 private fun DecisionHeld.label(): Int =
     when (this) {

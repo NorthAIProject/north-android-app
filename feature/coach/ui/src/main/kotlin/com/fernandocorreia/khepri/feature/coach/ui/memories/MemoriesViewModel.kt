@@ -62,7 +62,6 @@ constructor(
                     ?.let { edit(it.copy(category = event.category, content = event.content, error = null)) }
             MemoriesEvent.Save -> save()
             MemoriesEvent.CloseEditor -> edit(null)
-            MemoriesEvent.DismissProblem -> mutableState.update { it.copy(problem = null) }
         }
     }
 
@@ -77,7 +76,7 @@ constructor(
             val outcome = loadMemories()
             mutableState.update { state ->
                 when (outcome) {
-                    is Outcome.Ok -> state.copy(memories = Loadable.Content(outcome.value))
+                    is Outcome.Ok -> state.copy(memories = Loadable.Content(outcome.value), problem = null)
                     is Outcome.Err ->
                         when (val shown = state.memories) {
                             is Loadable.Content ->
@@ -93,9 +92,10 @@ constructor(
         if (id in mutableState.value.busy) return
         mutableState.update { it.copy(busy = it.busy + id) }
         viewModelScope.launch {
-            val outcome = changeMemory(change)
-            mutableState.update { it.copy(busy = it.busy - id).said((outcome as? Outcome.Err)?.error) }
-            launchRefresh(pull = false)
+            val error = (changeMemory(change) as? Outcome.Err)?.error
+            mutableState.update { it.copy(busy = it.busy - id).said(error) }
+            // As iOS: a failure keeps the list and its line; a 404 means it changed elsewhere, so reload.
+            if (error == null || error is AppError.NotFound) launchRefresh(pull = false)
         }
     }
 
@@ -130,17 +130,24 @@ constructor(
     /** A refused save stays in the form with the reason; the form closes only when the server took it. */
     private fun save() {
         val editor = mutableState.value.editor?.takeIf { it.canSave } ?: return
-        edit(editor.copy(saving = true, error = null))
+        val sent = editor.copy(saving = true, error = null)
+        edit(sent)
         viewModelScope.launch {
             val draft = MemoryDraft(editor.category, editor.content)
             val outcome = changeMemory(editor.id?.let { MemoryChange.Edit(it, draft) } ?: MemoryChange.Add(draft))
+            // The form may have been closed meanwhile, or another opened: only the one that sent it hears back.
+            val open = mutableState.value.editor === sent
             when (outcome) {
                 is Outcome.Ok -> {
-                    edit(null)
+                    if (open) edit(null)
                     launchRefresh(pull = false)
                 }
                 is Outcome.Err ->
-                    if (outcome.error != AppError.SignedOut) edit(editor.copy(saving = false, error = outcome.error))
+                    if (open && outcome.error != AppError.SignedOut) {
+                        edit(editor.copy(saving = false, error = outcome.error))
+                    } else {
+                        mutableState.update { it.said(outcome.error) }
+                    }
             }
         }
     }

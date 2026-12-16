@@ -32,6 +32,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.font.FontWeight
@@ -62,9 +64,14 @@ internal fun MemoryEditorSheet(
     LaunchedEffect(editor == null) { if (editor == null) sheetState.hideFully().also { last = null } }
     if (editor != null) last = editor
     val shown = editor ?: last ?: return
+    val pane = stringResource(if (shown.id == null) R.string.add_memory else R.string.edit_memory)
     ModalBottomSheet(
         onDismissRequest = { onEvent(MemoriesEvent.CloseEditor) },
-        modifier = modifier.semantics { testTagsAsResourceId = true },
+        modifier =
+            modifier.semantics {
+                testTagsAsResourceId = true
+                paneTitle = pane
+            },
         sheetState = sheetState,
         containerColor = KhepriTheme.colors.card,
         contentColor = KhepriTheme.colors.cardForeground,
@@ -87,7 +94,7 @@ private fun EditorForm(editor: MemoryEditor, categories: List<String>, onEvent: 
                 stringResource(if (editor.id == null) R.string.add_memory else R.string.edit_memory),
                 style = MaterialTheme.typography.titleMedium,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).semantics { heading() },
             )
             TextButton(
                 onClick = { onEvent(MemoriesEvent.Save) },

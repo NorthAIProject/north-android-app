@@ -24,6 +24,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.font.FontWeight
@@ -46,9 +48,14 @@ internal fun NewDecisionSheet(form: DecisionForm?, onEvent: (DecisionsEvent) -> 
     LaunchedEffect(form == null) { if (form == null) sheetState.hideFully().also { last = null } }
     if (form != null) last = form
     val shown = form ?: last ?: return
+    val pane = stringResource(R.string.new_decision)
     ModalBottomSheet(
         onDismissRequest = { onEvent(DecisionsEvent.CloseForm) },
-        modifier = modifier.semantics { testTagsAsResourceId = true },
+        modifier =
+            modifier.semantics {
+                testTagsAsResourceId = true
+                paneTitle = pane
+            },
         sheetState = sheetState,
         containerColor = KhepriTheme.colors.card,
         contentColor = KhepriTheme.colors.cardForeground,
@@ -65,7 +72,7 @@ internal fun NewDecisionSheet(form: DecisionForm?, onEvent: (DecisionsEvent) -> 
                     stringResource(R.string.new_decision),
                     style = MaterialTheme.typography.titleMedium,
                     textAlign = TextAlign.Center,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).semantics { heading() },
                 )
                 TextButton(
                     onClick = { onEvent(DecisionsEvent.Save) },

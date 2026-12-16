@@ -123,11 +123,20 @@ constructor(
     /** A refused save stays in the form with the reason; the list reloads through the bus. */
     private fun save() {
         val form = mutableState.value.creating?.takeIf { it.canSave } ?: return
-        form(form.copy(saving = true, error = null))
+        val sent = form.copy(saving = true, error = null)
+        form(sent)
         viewModelScope.launch {
-            when (val outcome = saveDecision(id = null, form.draft)) {
-                is Outcome.Ok -> form(null)
-                is Outcome.Err -> if (outcome.error != AppError.SignedOut) form(form.copy(error = outcome.error))
+            val outcome = saveDecision(id = null, form.draft)
+            // The sheet may have been closed meanwhile, or another opened: only the one that sent it hears back.
+            val open = mutableState.value.creating === sent
+            when (outcome) {
+                is Outcome.Ok -> if (open) form(null)
+                is Outcome.Err ->
+                    if (open && outcome.error != AppError.SignedOut) {
+                        form(form.copy(error = outcome.error))
+                    } else {
+                        mutableState.update { it.said(outcome.error) }
+                    }
             }
         }
     }
