@@ -391,7 +391,10 @@
     <string name="days_start_on_monday">Os dias começam à segunda-feira.</string>
     <string name="deadline">Prazo</string>
     <string name="decision">Decisão</string>
+    <string name="decision_deleted">Decisão eliminada</string>
+    <string name="decision_did_not_load">Não foi possível carregar esta decisão</string>
     <string name="decisions">Decisões</string>
+    <string name="decisions_did_not_load">Não foi possível carregar as decisões</string>
     <string name="declined">Recusado</string>
     <string name="deep">Profundo</string>
     <string name="delete">Eliminar</string>

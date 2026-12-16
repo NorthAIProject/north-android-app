@@ -119,7 +119,7 @@ class QuickCoachTest {
                 mapOf(AppTab.Today to { Text("root Today") }, AppTab.Training to { Text("root Training") })
 
             override fun EntryProviderScope<Route>.install() {
-                screen<Route.Decision> { Text("decision") }
+                screen<Route.Goal> { Text("goal") }
                 screen<Sheet.Exercise> {
                     sheetView = LocalView.current
                     Text("sheet " + it.slug, Modifier.testTag("exercise-sheet"))
@@ -267,8 +267,8 @@ class QuickCoachTest {
         assertEquals(Sheet.Exercise("squat"), stack.last())
         compose.onNodeWithTag("coach-orb").assertExists()
         compose.runOnIdle { navigator.close(Sheet.Exercise("squat")) }
-        compose.runOnIdle { navigator.push(Route.Decision("d1")) }
-        compose.onNodeWithText("decision").assertIsDisplayed()
+        compose.runOnIdle { navigator.push(Route.Goal("g1")) }
+        compose.onNodeWithText("goal").assertIsDisplayed()
         compose.onNodeWithTag("coach-orb").assertDoesNotExist()
         back()
         compose.onNodeWithTag("coach-orb").assertIsDisplayed()

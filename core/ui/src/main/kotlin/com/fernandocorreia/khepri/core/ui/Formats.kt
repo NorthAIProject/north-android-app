@@ -44,6 +44,16 @@ public fun timeOfDay(at: Instant, zone: ZoneId): String {
 }
 
 /**
+ * iOS `formatted(date: .abbreviated, time: .omitted)`: "20 Sep 2026" in the language's own order, the day in [zone].
+ */
+@Composable
+public fun abbreviatedDate(at: Instant, zone: ZoneId): String {
+    val locale = appLocale()
+    return DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "yMMMd"), locale)
+        .format(at.atZone(zone))
+}
+
+/**
  * Hours and minutes as a fixed pattern, "HH:mm" or "h:mm a", in [locale]: for a column of times that must line up (the
  * timeline) and for plain JVM code. Anywhere else, [timeOfDay].
  */

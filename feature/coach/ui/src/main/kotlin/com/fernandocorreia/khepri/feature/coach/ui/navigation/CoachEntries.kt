@@ -13,6 +13,10 @@ import com.fernandocorreia.khepri.core.navigation.ScreenAsk
 import com.fernandocorreia.khepri.core.navigation.ui.ConsumeAsks
 import com.fernandocorreia.khepri.core.navigation.ui.EntryInstaller
 import com.fernandocorreia.khepri.core.navigation.ui.screen
+import com.fernandocorreia.khepri.feature.coach.ui.decisions.DecisionScreen
+import com.fernandocorreia.khepri.feature.coach.ui.decisions.DecisionViewModel
+import com.fernandocorreia.khepri.feature.coach.ui.decisions.DecisionsScreen
+import com.fernandocorreia.khepri.feature.coach.ui.decisions.DecisionsViewModel
 import com.fernandocorreia.khepri.feature.coach.ui.list.CoachScreen
 import com.fernandocorreia.khepri.feature.coach.ui.list.CoachViewModel
 import com.fernandocorreia.khepri.feature.coach.ui.memories.MemoriesScreen
@@ -44,6 +48,10 @@ internal constructor(
     private val model: @Composable (conversationId: String) -> ThreadViewModel,
     private val quick: @Composable () -> QuickCoachViewModel,
     private val memories: @Composable () -> MemoriesViewModel = { hiltViewModel() },
+    private val decisions: @Composable () -> DecisionsViewModel = { hiltViewModel() },
+    private val decision: @Composable (id: String) -> DecisionViewModel = { id ->
+        hiltViewModel<DecisionViewModel, DecisionViewModel.Factory>(creationCallback = { it.create(id) })
+    },
 ) : EntryInstaller {
     @Inject
     constructor(
@@ -56,7 +64,10 @@ internal constructor(
     )
 
     override val sections: Map<String, @Composable () -> Unit> =
-        mapOf("memories" to { MemoriesScreen(viewModel = memories()) })
+        mapOf(
+            "memories" to { MemoriesScreen(viewModel = memories()) },
+            "decisions" to { DecisionsScreen(viewModel = decisions()) },
+        )
 
     override val roots: Map<AppTab, @Composable () -> Unit> =
         mapOf(
@@ -97,6 +108,7 @@ internal constructor(
     }
 
     override fun EntryProviderScope<Route>.install() {
+        screen<Route.Decision> { route -> DecisionScreen(viewModel = decision(route.id)) }
         screen<Route.CoachThread> { route ->
             val viewModel = model(route.conversationId)
             ConsumeAsks(

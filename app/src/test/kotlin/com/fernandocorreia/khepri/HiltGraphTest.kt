@@ -74,7 +74,10 @@ class HiltGraphTest {
         assertEquals(setOf(AppTab.Today, AppTab.Coach), installers.flatMap { it.roots.keys }.toSet())
         assertEquals(listOf(AppTab.Today), installers.flatMap { it.floats.keys })
         assertEquals(1, installers.count { it.shell != null })
-        assertEquals(listOf("memories"), installers.flatMap { it.sections.keys }.filter { it == "memories" })
+        assertEquals(
+            listOf("memories", "decisions"),
+            installers.flatMap { it.sections.keys }.filter { it in setOf("memories", "decisions") },
+        )
     }
 
     @Test

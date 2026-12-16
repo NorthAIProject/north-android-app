@@ -172,5 +172,23 @@
     "es": "General",
     "pt-PT": "Geral",
     "pt-BR": "Geral"
+  },
+  "decisions_did_not_load": {
+    "en": "Decisions did not load",
+    "es": "No se pudieron cargar las decisiones",
+    "pt-PT": "Não foi possível carregar as decisões",
+    "pt-BR": "Não foi possível carregar as decisões"
+  },
+  "decision_did_not_load": {
+    "en": "This decision did not load",
+    "es": "No se pudo cargar esta decisión",
+    "pt-PT": "Não foi possível carregar esta decisão",
+    "pt-BR": "Não foi possível carregar esta decisão"
+  },
+  "decision_deleted": {
+    "en": "Decision deleted",
+    "es": "Decisión eliminada",
+    "pt-PT": "Decisão eliminada",
+    "pt-BR": "Decisão excluída"
   }
 }

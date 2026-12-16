@@ -315,7 +315,16 @@ As built (2026-12-16):
 
 **Files:** `feature/coach/ui/.../decisions/*`, data additions; section `decisions` and `Route.Decision(id)`; tests, screenshots.
 
-- [ ] **Step 1:** From `DecisionsScreen.swift`: list, new decision sheet, outcome "Did it hold?", a single decision opened by link (`AppDestination.Decision`), calibration. Tests and screenshots.
+- [x] **Step 1:** From `DecisionsScreen.swift`: list, new decision sheet, outcome "Did it hold?", a single decision opened by link (`AppDestination.Decision`), calibration. Tests and screenshots.
+
+As built (2026-12-16):
+
+- iOS edits a decision in a sheet over the list; here it opens on its own screen (`Route.Decision`), the same one a link opens, as a pushed detail is Android's way. New Decision stays a sheet, as iOS.
+- An edit sends `held` back as it is: the server clears it when the field is absent. A `held` this build does not know reads as Not yet, so saving such a decision clears it.
+- A save or delete announces `DataScope.Decisions`, so the list (and Today, which reloads on every scope) hears of a save made on the decision's screen.
+- iOS deletes on a swipe at once; here the row hides with Undo and the server hears of it when the snackbar goes or the screen is left, as memories.
+- The calibration line shows from the first decision looked back on, as iOS.
+- Device flow `maestro/flows/decisions.yaml` (seed `--consented --decision`). A decision opened by link is covered by `NavPlannerTest` and the ViewModel tests, not by a flow (the seed's id is not known to the flow).
 - [ ] **Step 2:** Commit, push, CI, Fable review of Tasks 4-7, fix.
 
 ### Task 8: Flows, parity, docs
