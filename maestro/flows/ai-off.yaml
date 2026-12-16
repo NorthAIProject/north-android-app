@@ -1,0 +1,23 @@
+# AI data sharing declined: the Coach tab says AI is off and offers the review,
+# and Today has no orb. Needs a new account that declined; see ../README.md.
+appId: ${APP_ID}
+---
+- runFlow: ../common/sign-in.yaml
+- runFlow: ../common/skip-tour.yaml
+- extendedWaitUntil:
+    visible:
+      id: "tab-today"
+    timeout: 15000
+- assertNotVisible:
+    id: "coach-orb"
+- tapOn:
+    id: "tab-coach"
+- extendedWaitUntil:
+    visible:
+      id: "ai-off"
+    timeout: 15000
+- assertVisible:
+    id: "ai-off-review"
+- assertNotVisible:
+    id: "conversation-row"
+- takeScreenshot: ai-off

@@ -44,6 +44,7 @@ for flow in "$@"; do
     daily-loop) seed=(--past-days 6 --briefing) ;;
     my-day) seed=(--consented --past-days 1) ;;
     ai-consent) seed=() ;;
+    ai-off) seed=(--declined) ;;
     memories) seed=(--consented --memories) ;;
     decisions) seed=(--consented --decision) ;;
     onboarding | onboarding-resume) seed=(--not-onboarded --consented) ;;
@@ -64,6 +65,18 @@ for flow in "$@"; do
         echo "$flow ($variant): seeding the account failed"
         failed=1
         continue
+    fi
+    if [ "$flow" = coach-attach ]; then
+        # The pickers list what MediaStore knows: push the files, date them now, and index them.
+        "$adb" push maestro/fixtures/khepri-attach-notes.txt /sdcard/Download/ > /dev/null &&
+            "$adb" push maestro/fixtures/khepri-attach-photo.jpg /sdcard/Pictures/ > /dev/null &&
+            "$adb" shell "head -c 9000000 /dev/zero > /sdcard/Download/khepri-attach-large.pdf" &&
+            "$adb" shell touch /sdcard/Download/khepri-attach-notes.txt /sdcard/Pictures/khepri-attach-photo.jpg &&
+            "$adb" shell content call --uri content://media --method scan_volume --arg external_primary > /dev/null || {
+            echo "$flow ($variant): pushing the files failed"
+            failed=1
+            continue
+        }
     fi
     "$adb" logcat -c
     MAESTRO_CLI_NO_ANALYTICS=1 "$maestro" test \

@@ -19,11 +19,11 @@ appId: ${APP_ID}
       id: "day-today"
     timeout: 10000
 # Yesterday's own data, not today's: its timeline holds the check-in filed then.
+# It can be the page's last line, which cannot be scrolled to the middle.
 - scrollUntilVisible:
     element:
       text: "Mood 4 · Energy 4"
     timeout: 30000
-    centerElement: true
 - scrollUntilVisible:
     element:
       id: "day-today"
@@ -49,6 +49,13 @@ appId: ${APP_ID}
     notVisible:
       id: "day-today"
     timeout: 10000
+# The fast card leads My Day, near the top; the day steps can leave the page
+# scrolled past it, so go back to the top first.
+- scrollUntilVisible:
+    element:
+      id: "stat-check-in"
+    direction: UP
+    timeout: 30000
 # The sheet closes once the day has reloaded with the fast, or without it.
 - scrollUntilVisible:
     element:

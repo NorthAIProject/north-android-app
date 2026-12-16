@@ -1,7 +1,8 @@
 # Memories, from the More section link: Keep files the coach's proposal under
 # Remembered, the row's menu changes when the coach uses one, a new memory is
-# added through the form, Forget comes back with Undo, and a forget left alone
-# is gone when the screen opens again. Needs a new account with --memories; see
+# added and edited through the form, Discard drops the other proposal, Forget
+# comes back with Undo, and a forget left alone is gone when the screen opens
+# again. Needs a new account with --memories; see
 # ../README.md.
 appId: ${APP_ID}
 ---
@@ -12,14 +13,20 @@ appId: ${APP_ID}
     visible: "Has a sore left knee."
     timeout: 15000
 - assertVisible: "Prefers to run in the morning."
+- assertVisible: "Stretches after every run."
 - takeScreenshot: proposal
 - tapOn:
     id: "memory-keep"
-- extendedWaitUntil:
-    notVisible:
+    childOf:
       id: "pending-memory"
+      containsDescendants:
+        - "Has a sore left knee."
+- extendedWaitUntil:
+    visible:
+      id: "remembered-memory"
+      containsDescendants:
+        - "Has a sore left knee."
     timeout: 10000
-- assertVisible: "Has a sore left knee."
 # The row's menu: Never, and the row says so.
 - longPressOn: "Has a sore left knee."
 - tapOn:
@@ -33,7 +40,7 @@ appId: ${APP_ID}
     id: "memories-add"
 - tapOn:
     id: "memory-content"
-- inputText: "Walks the dog every evening."
+- inputText: "Walks the dog."
 - tapOn:
     id: "memory-kind"
 - tapOn:
@@ -41,28 +48,57 @@ appId: ${APP_ID}
 - tapOn:
     id: "memory-save"
 - extendedWaitUntil:
-    visible: "Walks the dog every evening."
+    visible: "Walks the dog."
     timeout: 10000
 - assertNotVisible:
     id: "memory-save"
 - takeScreenshot: added
+# Edit through the same form (the tap lands past the short text, so the cursor
+# is at its end), then Always: the row says both.
+- longPressOn: "Walks the dog."
+- tapOn:
+    id: "memory-edit"
+- tapOn:
+    id: "memory-content"
+- eraseText: 20
+- inputText: "Walks the dog daily."
+- tapOn:
+    id: "memory-save"
+- extendedWaitUntil:
+    visible: "Walks the dog daily."
+    timeout: 10000
+- longPressOn: "Walks the dog daily."
+- tapOn:
+    id: "memory-use-always"
+- extendedWaitUntil:
+    visible: "Always used"
+    timeout: 10000
+- takeScreenshot: edited
+# Discard: the coach's other proposal goes.
+- tapOn:
+    id: "memory-discard"
+- extendedWaitUntil:
+    notVisible:
+      id: "pending-memory"
+    timeout: 10000
+- assertNotVisible: "Stretches after every run."
 # Forget, then Undo: it stays.
-- longPressOn: "Walks the dog every evening."
+- longPressOn: "Walks the dog daily."
 - tapOn:
     id: "memory-forget"
 - extendedWaitUntil:
-    notVisible: "Walks the dog every evening."
+    notVisible: "Walks the dog daily."
     timeout: 5000
 - tapOn: "Undo"
 - extendedWaitUntil:
-    visible: "Walks the dog every evening."
+    visible: "Walks the dog daily."
     timeout: 5000
 # Forget and leave: the server hears of it, and it is gone when the screen opens again.
-- longPressOn: "Walks the dog every evening."
+- longPressOn: "Walks the dog daily."
 - tapOn:
     id: "memory-forget"
 - extendedWaitUntil:
-    notVisible: "Walks the dog every evening."
+    notVisible: "Walks the dog daily."
     timeout: 5000
 - back
 - extendedWaitUntil:
@@ -73,5 +109,6 @@ appId: ${APP_ID}
 - extendedWaitUntil:
     visible: "Has a sore left knee."
     timeout: 15000
-- assertNotVisible: "Walks the dog every evening."
+- assertNotVisible: "Walks the dog daily."
 - assertVisible: "Prefers to run in the morning."
+- assertNotVisible: "Stretches after every run."

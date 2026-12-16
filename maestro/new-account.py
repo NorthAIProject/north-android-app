@@ -24,8 +24,8 @@ capture commit.
 --conversation sends "How do I squat?" in a new chat and keeps the coach's answer
 (needs --consented and maestro/stub-ai.py, which answers with an exercise card).
 --reflection starts a reflection. --memories adds a pinned memory through the API and
-a proposal waiting for a verdict (proposals come only from the coach, so it is written
-to the database). --decision records one decision.
+two proposals waiting for a verdict (proposals come only from the coach, so they are
+written to the database). --decision records one decision.
 
 The API files check-ins for today only and the worker writes briefings, so
 --past-days and --briefing write to the local database container directly. With 6
@@ -124,7 +124,7 @@ def main() -> None:
     parser.add_argument("--declined", action="store_true", help="answer Decline to the AI data sharing question")
     parser.add_argument("--conversation", action="store_true", help="a chat with one exchange (needs --consented)")
     parser.add_argument("--reflection", action="store_true", help="a reflection conversation")
-    parser.add_argument("--memories", action="store_true", help="a pinned memory and one proposal awaiting a verdict")
+    parser.add_argument("--memories", action="store_true", help="a pinned memory and two proposals awaiting a verdict")
     parser.add_argument("--decision", action="store_true", help="one recorded decision")
     parser.add_argument("--history", type=count, default=0, help="N past days of weight, steps, runs and sleep")
     # The backend's Postgres container; KHEPRI_DB_CONTAINER points the seeding at another one.
@@ -230,12 +230,13 @@ def main() -> None:
         call("PUT", f"/memories/{kept['id']}/pinned", {"value": True}, token)
         proposal = (
             "INSERT INTO user_memories (user_id, category, content, status, source) "
-            f"VALUES ('{user}', 'injury', 'Has a sore left knee.', 'pending', 'extraction');"
+            f"VALUES ('{user}', 'injury', 'Has a sore left knee.', 'pending', 'extraction'), "
+            f"('{user}', 'habit', 'Stretches after every run.', 'pending', 'extraction');"
         )
         psql = ["docker", "exec", args.db_container, "psql", "-q", "-v", "ON_ERROR_STOP=1", "-U", "north", "-d", "north"]
         subprocess.run([*psql, "-c", proposal], check=True)
         memories = call("GET", "/memories", None, token)
-        if not memories["pending"] or not any(m["pinned"] for m in memories["approved"]):
+        if len(memories["pending"]) != 2 or not any(m["pinned"] for m in memories["approved"]):
             sys.exit("the memories did not read back")
     if args.past_days or args.briefing:
         local_today = "(now() AT TIME ZONE 'Europe/London')::date"

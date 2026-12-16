@@ -1,6 +1,7 @@
 # The Coach tab and a conversation: a swipe takes away the one onboarding opened,
 # Undo brings it back, a second swipe lets it go, the empty list starts another, a
-# reply streams in with its exercise card, the coach being busy is said and can be
+# reply streams in with its exercise card (thumbs up, the card's sheet), Stop ends a
+# slow one, the coach being busy is said and can be
 # tried again, a reply goes on while the app is away, and the list then holds the
 # conversation. Needs a new account that has consented; see ../README.md.
 appId: ${APP_ID}
@@ -27,6 +28,9 @@ appId: ${APP_ID}
     visible:
       id: "conversation-row"
     timeout: 5000
+# The row slides back in after Undo: a swipe during that springs back.
+- waitForAnimationToEnd:
+    timeout: 3000
 - swipe:
     start: "90%, 31%"
     end: "10%, 31%"
@@ -55,6 +59,43 @@ appId: ${APP_ID}
       id: "exercise-goblet-squat"
     timeout: 30000
 - takeScreenshot: reply
+# Thumbs up on the answer stays chosen.
+- tapOn:
+    id: "rate-helpful"
+- assertVisible:
+    id: "rate-helpful"
+    checked: true
+# The exercise card opens its sheet (Lane B's; a placeholder sheet until then) and Back returns.
+- hideKeyboard:
+    optional: true
+- tapOn:
+    id: "exercise-goblet-squat"
+- extendedWaitUntil:
+    visible: "This screen arrives in a later phase."
+    timeout: 10000
+- back
+- extendedWaitUntil:
+    visible:
+      id: "composer"
+    timeout: 5000
+# Stop ends a reply on its way and leaves the composer ready.
+- tapOn:
+    id: "composer"
+- inputText: "slow"
+- tapOn:
+    id: "send"
+- extendedWaitUntil:
+    visible:
+      id: "stop"
+    timeout: 15000
+- tapOn:
+    id: "stop"
+- extendedWaitUntil:
+    notVisible:
+      id: "stop"
+    timeout: 5000
+- assertVisible:
+    id: "send"
 # Busy, three times in a row: each is said and leaves the composer ready.
 - repeat:
     times: 3

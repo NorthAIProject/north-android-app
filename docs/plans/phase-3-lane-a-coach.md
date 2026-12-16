@@ -140,7 +140,7 @@ data class ThreadUiState(val title: String, val phase: ThreadPhase, val messages
   - `a list or thread answer landing after sign-out is dropped` (AccountSnapshots)
   - `ReplyRecovery`: port `replyInFlight` / `stillOwed` cases from `CoachRecoveryTests` (old unanswered question not waited on; pending approval waits only on tools).
 - [x] **Step 2:** Run, see them fail; implement; run, see them pass.
-- [ ] **Step 3:** Commit, push, CI.
+- [x] **Step 3:** Commit, push, CI.
 
 **Built (2026-12-13), and where it differs from the draft above:**
 - Use cases in `:feature:coach:domain` (`usecase/`): reads `ObserveConversations`, `RefreshConversations`, `ObserveThread`, `LoadConversation`; writes through `AccountWrites` `StartConversation`, `DeleteConversation`, `RateMessage`, `UploadAttachment`, `DecideApproval`; streams `ReplyToCoach`, `ResumeReply(id, afterApproval)`. iOS bumps `dataChanges` on an Allow that succeeds, is cut or answers 409, and when the reply after an Allow ends however it ends (`ConversationStore.swift:300,303,353`), so `DecideApproval` and `ResumeReply` emit `DataScope.entries` exactly then; Task 2 passes `afterApproval`.
@@ -174,7 +174,7 @@ Built (2026-12-13): 36 tests. State is `onStart { open or refresh }.stateIn(Whil
 
 - [x] **Step 1:** Port `BackgroundActivityTests` by name with a fake service starter: `a finished request ends its grace once`, `a failed request ends its grace once`, `a cancelled request ends its grace once`, `expiry ends the grace and the request does not end it again` (`onTimeout` of a short service, about 3 min), `no grace granted means nothing to end` (below 34, or start refused).
 - [x] **Step 2:** Implement: while any graced work runs, the service is started (it holds a quiet ongoing notification, "Your coach is replying"); it stops when the last work ends. The service starts only while the app is in the foreground (Android forbids a later start), so a grace begins with the work, not at backgrounding. Record in the coach spec's "Where Android differs": the notification, and nothing below API 34 (short services start there; recovery collects).
-- [ ] **Step 3:** Gate, commit, push, CI.
+- [x] **Step 3:** Gate, commit, push, CI.
 
 Built (2026-12-13): `BackgroundGrace` + `GraceKeeper` in `:core:common` (holders counted before the start; `heldSince(since)` tells `Foreground` the process ran on, so the idle cut is skipped), `GraceService` + `ServiceGraceStarter` in `:app` (goes foreground first in every `onStartCommand`, stops itself at zero holders via `stopSelfResult(lastStart)`, `onTimeout` both overloads expire it, a refused start is no grace), channel "Coach replies" at `IMPORTANCE_LOW` (a minimum-importance channel under a foreground service makes the system show its own louder notice), the coach tab icon, no `POST_NOTIFICATIONS` request. `CoachRepositoryImpl` wraps reply, resume, decide and upload. The keeper marks the hold before the start and undoes only its own mark on a refusal; the holder is released in `finally`. Tests: 7 keeper (iOS names, held through an absence, a refused start leaves an earlier grace), 4 Robolectric service (foreground then stops at zero holders; stays while held; timeout expires and stops; below 34 no start), 1 data (each long call holds and lets go), 1 thread (a grace held through the absence leaves the stream to finish), 1 manifest (private short service). Accepted: after Allow and leaving, decide's grace ends when it answers; the resume then starts from the background, is likely refused, and that reply arrives by recovery. **Device proof waits for Task 3's screen** (nothing can send before it): on khepri37, `fail` several times in a row (no start-then-stop crash), `slow` + Home > 15 s (the reply arrives by the stream; the notification shows only while it runs). Owner's release list: check in Play Console whether the short service needs a foreground-service declaration.
 
@@ -284,7 +284,7 @@ Expanded 2026-12-13 from `QuickCoachSession.swift`, `QuickCoachOverlay.swift`, `
 - [x] **Step 1:** 5a, existing tests unchanged.
 - [x] **Step 2:** 5b, test first.
 - [x] **Step 3:** 5c and 5d, tests and screenshots.
-- [ ] **Step 4:** 5e, gate, commit, push, CI, review. Device proof done on `debug` (2026-12-13), also asked at font scale 2.0 with the keyboard up; `minified` is Task 8's.
+- [x] **Step 4:** 5e, gate, commit, push, CI, review. Device proof done on `debug` (2026-12-13), also asked at font scale 2.0 with the keyboard up; `minified` in Task 8 (2026-12-16).
 
 As built:
 
@@ -336,14 +336,25 @@ As built (2026-12-16):
   - A forget or delete waiting on Undo is dropped when sign-out resets the stacks: the account's writes stop then anyway.
   - Rotation commits a pending forget early, so Undo ends there.
   - Process death in the middle of a save restores the words with Save offered again. If the first save had landed, a second Save creates a duplicate, which can be deleted. Dropping the words instead would lose them whenever the save had not landed.
-  - The row menu and the kind picker hold their own open state (UI-only). A decision opened by link is covered by `NavPlannerTest` and the ViewModel tests, not by a flow (the seed's id is not known to the flow).
-- [ ] **Step 2:** Commit, push, CI, Fable review of Tasks 4-7, fix.
+  - The row menu and the kind picker hold their own open state (UI-only).
+- A decision opened by link is covered by `NavPlannerTest` and the ViewModel tests, not by a flow (the seed's id is not known to the flow).
+- [x] **Step 2:** Commit, push, CI, Fable review of Tasks 4-7, fix.
 
 ### Task 8: Flows, parity, docs
 
-- [ ] **Step 1:** Maestro flows (stub keywords from Task 0): `coach-chat` (send, tokens appear, Stop on `slow`, exercise card opens the sheet, thumbs), `coach-approval` (`water`: Allow logs water and the reply follows; a second account: Not Now), `coach-attach` (a photo and a txt; the 8 MB refusal via a seeded large file in Downloads), `ask-coach` (Today's "Ask the coach" opens a draft, unsent), `ai-off` (`--declined`: Coach shows AI is off, no orb), `memories` and `decisions` (opened by `khepri://memories` / `khepri://decisions` until Lane D's More list). Every existing flow still passes. All on `debug` and `minified`.
-- [ ] **Step 2:** Tick the rows the flows prove; leave with reasons: "Header ring states" and "Ended reflection thread" (`S`), "Reply interrupted by backgrounding is recovered" (`D`: note the emulator run), the Phase 4 voice rows.
-- [ ] **Step 3:** `docs/feature-specs/coach.md` "Where Android differs" (no foreground service; typed quick coach until Phase 4; markdown subset), `CLAUDE.md` if a rule changed, lanes plan Lane A marked.
+- [x] **Step 1:** Maestro flows (stub keywords from Task 0): `coach-chat` (send, tokens appear, Stop on `slow`, exercise card opens the sheet, thumbs), `coach-approval` (`water`: Allow logs water and the reply follows; a second account: Not Now), `coach-attach` (a photo and a txt; the 8 MB refusal via a seeded large file in Downloads), `ask-coach` (Today's "Ask the coach" opens a draft, unsent), `ai-off` (`--declined`: Coach shows AI is off, no orb), `memories` and `decisions` (opened by `khepri://memories` / `khepri://decisions` until Lane D's More list). Every existing flow still passes. All on `debug` and `minified`.
+- [x] **Step 2:** Tick the rows the flows prove; leave with reasons: "Header ring states" and "Ended reflection thread" (`S`), "Reply interrupted by backgrounding is recovered" (`D`: note the emulator run), the Phase 4 voice rows.
+- [x] **Step 3:** `docs/feature-specs/coach.md` "Where Android differs" (no foreground service; typed quick coach until Phase 4; markdown subset), `CLAUDE.md` if a rule changed, lanes plan Lane A marked.
+
+As built (2026-12-16):
+
+  - Every flow passes on `debug` and `minified`, one variant installed at a time (with both, a `khepri://` link opens Android's chooser).
+  - `coach-approval` starts a new chat: the onboarding conversation never gets its first reply from the local stub. It covers Allow and Not Now in one account.
+  - `coach-attach` pushes its files to the emulator and has MediaStore index them first (`maestro/run.sh`); the 9 MB file is made on the device. Attachments are stored in a local SeaweedFS (`maestro/README.md`).
+  - `memories` covers all seven actions; the seed has two proposals, so one is kept and one discarded.
+  - Swipe-to-delete needs the row dragged past half its width (as iOS's full swipe). Flows swipe from the right edge, and wait for a row that Undo slides back in; a swipe from the row's middle depends on its speed and failed on a slow emulator. `my-day` goes back to the top before looking for the fast card.
+  - No `ask-coach` flow: "Ask the coach about this" sits on the Daily Post, which Lane D draws.
+  - Markdown is not a difference: iOS renders inline Markdown only, and so does Android. The background is: Android keeps a reply going with a short foreground service on API 34+.
 - [ ] **Step 4:** Commit, push, CI, Fable review of the whole lane, fix.
 
 ## Not done in this lane

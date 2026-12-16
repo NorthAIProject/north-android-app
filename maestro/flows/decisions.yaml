@@ -54,10 +54,16 @@ appId: ${APP_ID}
 - assertNotVisible:
     id: "decision-cancel"
 - takeScreenshot: added
-# A swipe deletes it; Undo brings it back.
+# A swipe past half the row deletes it; Undo brings it back. A swipe from the
+# row's middle travels under half and counts on its speed, which a slow
+# emulator does not give: start at the right edge. The new row is first, under
+# the calibration line.
+- waitForAnimationToEnd:
+    timeout: 3000
 - swipe:
-    from: "Morning or evening runs"
-    direction: LEFT
+    start: "90%, 26%"
+    end: "5%, 26%"
+    duration: 600
 - extendedWaitUntil:
     notVisible: "Morning or evening runs"
     timeout: 5000
