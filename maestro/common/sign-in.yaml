@@ -1,0 +1,14 @@
+# From a clean install to the moment the sign-in form is sent. What comes next
+# (the consent question or Today) depends on the account.
+appId: ${APP_ID}
+---
+- launchApp:
+    clearState: true
+    # Local builds reach the backend on 10.0.2.2 only with ACCESS_LOCAL_NETWORK (API 37+).
+    permissions:
+      all: allow
+- extendedWaitUntil:
+    visible:
+      id: "login-email"
+    timeout: 30000
+- runFlow: sign-in-form.yaml

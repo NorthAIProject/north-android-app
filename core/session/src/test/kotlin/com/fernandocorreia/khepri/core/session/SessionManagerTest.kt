@@ -1,9 +1,11 @@
 package com.fernandocorreia.khepri.core.session
 
 import com.fernandocorreia.khepri.core.common.SignOutReason
+import com.fernandocorreia.khepri.core.model.AccountProfile
 import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.Outcome
 import java.time.Instant
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
@@ -73,6 +75,91 @@ class SessionManagerTest {
         remote.me = Outcome.Ok(true)
         manager.retry()
         assertEquals(AppPhase.SignedIn, manager.phase.value)
+    }
+
+    @Test
+    fun `an account known to be onboarded opens before the server answers`() = runTest {
+        store.stored = session.copy(onboarded = true)
+        remote.meGate = CompletableDeferred()
+        val manager = manager()
+        manager.start()
+        runCurrent()
+        assertEquals(AppPhase.SignedIn, manager.phase.value)
+        assertEquals(session.userId, manager.account.value)
+        assertEquals(listOf("me"), journal.entries)
+        remote.meGate?.complete(Unit)
+        runCurrent()
+        assertEquals(AppPhase.SignedIn, manager.phase.value)
+        assertEquals(listOf("me"), journal.entries)
+    }
+
+    @Test
+    fun `offline or a failing server keeps an onboarded account open`() = runTest {
+        store.stored = session.copy(onboarded = true)
+        for (error in listOf(AppError.Network(interrupted = false), AppError.Server(503, null, null))) {
+            remote.me = Outcome.Err(error)
+            val manager = manager()
+            manager.start()
+            runCurrent()
+            assertEquals(AppPhase.SignedIn, manager.phase.value)
+        }
+    }
+
+    @Test
+    fun `the check behind an open app signs out, locks or goes back to onboarding`() = runTest {
+        val outcomes =
+            mapOf(
+                Outcome.Err(AppError.Unauthorized(null)) to AppPhase.SignedOut,
+                Outcome.Err(AppError.Locked) to AppPhase.Locked,
+                Outcome.Ok(false) to AppPhase.Onboarding,
+            )
+        for ((answer, phase) in outcomes) {
+            store.stored = session.copy(onboarded = true)
+            remote.me = answer
+            val manager = manager()
+            manager.start()
+            runCurrent()
+            assertEquals(phase, manager.phase.value)
+        }
+        assertEquals(session, store.stored, "onboarding is forgotten")
+    }
+
+    @Test
+    fun `finishing onboarding is remembered with the session, and not for the next one`() = runTest {
+        val manager = manager()
+        manager.start()
+        assertEquals(session.copy(onboarded = true), store.stored)
+        manager.signOut(SignOutReason.Explicit)
+        remote.me = Outcome.Err(AppError.Network(interrupted = false))
+        manager.signedIn(session)
+        assertEquals(AppPhase.Failed(AppError.Network(interrupted = false)), manager.phase.value)
+    }
+
+    @Test
+    fun `an onboarded flag that cannot be saved still opens the app`() = runTest {
+        store.writeFailure = IllegalStateException("keystore")
+        val manager = manager()
+        manager.start()
+        assertEquals(AppPhase.SignedIn, manager.phase.value)
+    }
+
+    @Test
+    fun `sign-out does not wait for the check, and its late answer does not touch the next session`() = runTest {
+        store.stored = session.copy(onboarded = true)
+        remote.me = Outcome.Err(AppError.Unauthorized(null))
+        val gate = CompletableDeferred<Unit>().also { remote.meGate = it }
+        val manager = manager()
+        manager.start()
+        runCurrent()
+        manager.signOut(SignOutReason.Explicit)
+        assertEquals(AppPhase.SignedOut, manager.phase.value)
+        remote.meGate = null
+        remote.me = Outcome.Ok(true)
+        manager.signedIn(session)
+        gate.complete(Unit)
+        runCurrent()
+        assertEquals(AppPhase.SignedIn, manager.phase.value)
+        assertEquals(session.copy(onboarded = true), store.stored)
     }
 
     @Test
@@ -187,18 +274,225 @@ class SessionManagerTest {
     }
 
     @Test
-    fun `account is the session's user exactly while the phase is SignedIn`() = runTest {
+    fun `a Locked over an open app keeps the account, so its screens are there after the unlock`() = runTest {
+        store.stored = session.copy(onboarded = true)
+        remote.me = Outcome.Err(AppError.Locked)
+        val manager = manager()
+        manager.start()
+        runCurrent()
+        assertEquals(AppPhase.Locked, manager.phase.value)
+        assertEquals(session.userId, manager.account.value)
+    }
+
+    @Test
+    fun `an open app sent back to onboarding keeps the account, and one that starts there has none`() = runTest {
+        store.stored = session.copy(onboarded = true)
+        remote.me = Outcome.Ok(false)
+        val open = manager()
+        open.start()
+        runCurrent()
+        assertEquals(AppPhase.Onboarding, open.phase.value)
+        assertEquals(session.userId, open.account.value)
+
+        store.stored = session
+        val fresh = manager()
+        fresh.start()
+        runCurrent()
+        assertEquals(AppPhase.Onboarding, fresh.phase.value)
+        assertNull(fresh.account.value)
+    }
+
+    @Test
+    fun `onboarding keeps the profile the server sent`() = runTest {
+        remote.me = Outcome.Ok(false)
+        val manager = manager()
+        assertNull(manager.onboardingProfile())
+        manager.start()
+        assertEquals(AppPhase.Onboarding, manager.phase.value)
+        assertEquals(AccountProfile("u1", "Alex"), manager.onboardingProfile())
+    }
+
+    @Test
+    fun `the profile goes with the phase and belongs to the current account`() = runTest {
+        remote.me = Outcome.Ok(false)
+        val manager = manager()
+        manager.start()
+        manager.onboardingDone("u1")
+        assertNull(manager.onboardingProfile())
+
+        manager.signOut(SignOutReason.Explicit)
+        remote.profile = AccountProfile("u2", "Bea")
+        manager.signedIn(session.copy(userId = "u2"))
+        assertEquals(AccountProfile("u2", "Bea"), manager.onboardingProfile())
+        manager.signOut(SignOutReason.Explicit)
+        assertNull(manager.onboardingProfile())
+    }
+
+    @Test
+    fun `saved answers survive an offline relaunch`() = runTest {
+        remote.me = Outcome.Ok(false)
+        val manager = manager()
+        manager.start()
+        manager.answersSaved("u1")
+        assertEquals(AppPhase.Onboarding, manager.phase.value)
+        assertEquals(session.copy(onboarded = true), store.stored)
+
+        remote.me = Outcome.Err(AppError.Network(interrupted = false))
+        val relaunched = manager()
+        relaunched.start()
+        assertEquals(AppPhase.SignedIn, relaunched.phase.value)
+    }
+
+    @Test
+    fun `answers are kept only for this account, after they were saved, until onboarding ends`() = runTest {
+        remote.me = Outcome.Ok(false)
+        val manager = manager()
+        manager.start()
+        assertFalse(manager.answersKept("u1"), "the server sent the account to onboarding without them")
+        manager.answersSaved("u1")
+        assertTrue(manager.answersKept("u1"))
+        assertFalse(manager.answersKept("u2"))
+        manager.onboardingDone("u1")
+        assertFalse(manager.answersKept("u1"), "outside onboarding")
+    }
+
+    @Test
+    fun `done remembers the account and opens the tabs on it`() = runTest {
+        remote.me = Outcome.Ok(false)
+        val manager = manager()
+        manager.start()
+        assertNull(manager.account.value)
+        manager.onboardingDone("u1")
+        assertEquals(AppPhase.SignedIn, manager.phase.value)
+        assertEquals(session.userId, manager.account.value)
+        assertEquals(session.copy(onboarded = true), store.stored)
+        assertEquals(listOf("me"), journal.entries.filter { it == "me" })
+    }
+
+    @Test
+    fun `a call for another account is dropped`() = runTest {
+        remote.me = Outcome.Ok(false)
+        val manager = manager()
+        manager.start()
+        manager.answersSaved("u2")
+        manager.onboardingDone("u2")
+        assertEquals(AppPhase.Onboarding, manager.phase.value)
+        assertEquals(session, store.stored)
+    }
+
+    @Test
+    fun `done and saved do nothing outside onboarding`() = runTest {
+        store.stored = null
+        val signedOut = manager()
+        signedOut.start()
+        signedOut.onboardingDone("u1")
+        signedOut.answersSaved("u1")
+        assertEquals(AppPhase.SignedOut, signedOut.phase.value)
+        assertNull(store.stored)
+
+        remote.me = Outcome.Err(AppError.Network(interrupted = false))
+        signedOut.signedIn(session)
+        signedOut.answersSaved("u1")
+        signedOut.onboardingDone("u1")
+        assertEquals(AppPhase.Failed(AppError.Network(interrupted = false)), signedOut.phase.value)
+        assertEquals(session, store.stored)
+
+        store.stored = session.copy(onboarded = true)
+        remote.me = Outcome.Err(AppError.Locked)
+        val locked = manager()
+        locked.start()
+        runCurrent()
+        locked.onboardingDone("u1")
+        assertEquals(AppPhase.Locked, locked.phase.value)
+        assertEquals(session.userId, locked.account.value)
+
+        remote.me = Outcome.Ok(true)
+        val open = manager()
+        open.start()
+        runCurrent()
+        open.onboardingDone("u1")
+        assertEquals(AppPhase.SignedIn, open.phase.value)
+        assertEquals(session.userId, open.account.value)
+    }
+
+    @Test
+    fun `an open app sent back to onboarding finishes on the same account`() = runTest {
+        store.stored = session.copy(onboarded = true)
+        remote.me = Outcome.Ok(false)
+        val manager = manager()
+        val accounts = mutableListOf<String?>()
+        backgroundScope.launch { manager.account.collect { accounts += it } }
+        manager.start()
+        runCurrent()
+        assertEquals(AppPhase.Onboarding, manager.phase.value)
+        assertEquals(AccountProfile("u1", "Alex"), manager.onboardingProfile())
+
+        manager.answersSaved("u1")
+        manager.onboardingDone("u1")
+        runCurrent()
+        assertEquals(AppPhase.SignedIn, manager.phase.value)
+        assertEquals(listOf(null, session.userId), accounts, "never back to null on the way")
+        assertEquals(session.copy(onboarded = true), store.stored)
+    }
+
+    @Test
+    fun `a save behind a sign-out cannot put the session back`() = runTest {
+        remote.logoutHangs = true
+        remote.me = Outcome.Ok(false)
+        val manager = manager()
+        manager.start()
+        val signOut = launch { manager.signOut(SignOutReason.Explicit) }
+        runCurrent()
+        val saved = launch { manager.answersSaved("u1") }
+        val done = launch { manager.onboardingDone("u1") }
+        signOut.join()
+        saved.join()
+        done.join()
+        assertEquals(AppPhase.SignedOut, manager.phase.value)
+        assertNull(store.stored)
+        assertEquals(listOf("clear"), journal.entries.filter { it == "write" || it == "clear" })
+    }
+
+    @Test
+    fun `an onboarded flag that cannot be saved still finishes the wizard`() = runTest {
+        remote.me = Outcome.Ok(false)
+        val manager = manager()
+        manager.start()
+        store.writeFailure = IllegalStateException("keystore")
+        manager.answersSaved("u1")
+        assertEquals(AppPhase.Onboarding, manager.phase.value)
+        manager.onboardingDone("u1")
+        assertEquals(AppPhase.SignedIn, manager.phase.value)
+    }
+
+    @Test
+    fun `a Locked at launch has no account`() = runTest {
+        store.readFailure = java.io.IOException("disk")
+        val manager = manager()
+        manager.start()
+        assertEquals(AppPhase.Locked, manager.phase.value)
+        assertNull(manager.account.value)
+    }
+
+    @Test
+    fun `account is the session's user while the phase is SignedIn`() = runTest {
         val manager = manager()
         assertNull(manager.account.value)
         manager.start()
         assertEquals(session.userId, manager.account.value)
-        remote.me = Outcome.Ok(false)
-        manager.start()
-        assertNull(manager.account.value)
-        remote.me = Outcome.Ok(true)
-        manager.start()
         manager.signOut(SignOutReason.Explicit)
         assertNull(manager.account.value)
+    }
+
+    @Test
+    fun `cleaners clear memory after the account is gone, so a late write finds no account`() = runTest {
+        val manager = manager()
+        manager.start()
+        var seen: String? = "unset"
+        onAfterPush = { seen = manager.account.value }
+        manager.signOut(SignOutReason.Explicit)
+        assertNull(seen)
+        assertEquals(AppPhase.SignedOut, manager.phase.value)
     }
 
     @Test

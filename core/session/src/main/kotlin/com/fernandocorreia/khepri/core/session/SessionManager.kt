@@ -1,11 +1,13 @@
 package com.fernandocorreia.khepri.core.session
 
 import com.fernandocorreia.khepri.core.common.ApplicationScope
+import com.fernandocorreia.khepri.core.common.OnboardingGateway
 import com.fernandocorreia.khepri.core.common.SessionGateway
 import com.fernandocorreia.khepri.core.common.SignOutCleaner
 import com.fernandocorreia.khepri.core.common.SignOutReason
 import com.fernandocorreia.khepri.core.common.SignedInState
 import com.fernandocorreia.khepri.core.datastore.SessionStore
+import com.fernandocorreia.khepri.core.model.AccountProfile
 import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.Outcome
 import com.fernandocorreia.khepri.core.model.Session
@@ -30,6 +32,9 @@ import kotlinx.coroutines.withTimeoutOrNull
  * cleaner tears down) never leaves a transition half done. A session past its `expiresAt` is kept: a 401 is the only
  * expiry signal.
  */
+// AccountStateNeedsCleaner: the session itself, not data of an account; it runs the cleaners, sets the phase and clears
+// the account and its profile at sign-out. TooManyFunctions: every phase change takes its one private lock.
+@Suppress("AccountStateNeedsCleaner", "TooManyFunctions")
 @Singleton
 public class SessionManager
 @Inject
@@ -40,13 +45,16 @@ constructor(
     private val cleaners: Set<@JvmSuppressWildcards SignOutCleaner>,
     @ApplicationScope private val scope: CoroutineScope,
     private val accountWork: AccountWork,
-) : SessionGateway, SignedInState {
+) : SessionGateway, SignedInState, OnboardingGateway {
     private val lock = Mutex()
     private val current = MutableStateFlow<AppPhase>(AppPhase.Launching)
     private val accountFlow = MutableStateFlow<String?>(null)
 
-    /** The user of the stored session, once it is read or saved; null after sign-out. */
-    private var userId: String? = null
+    /** The stored session, once it is read or saved; null after sign-out. */
+    @Volatile private var session: Session? = null
+
+    /** The account `/me` sent to onboarding; set only with that phase, cleared by any other. Read off the lock. */
+    @Volatile private var profile: AccountProfile? = null
 
     public val phase: StateFlow<AppPhase> = current.asStateFlow()
     override val account: StateFlow<String?> = accountFlow.asStateFlow()
@@ -57,7 +65,10 @@ constructor(
         }
     }
 
-    /** Reads the stored session and loads the account to choose the phase. */
+    /**
+     * Reads the stored session and chooses the phase. An account known to have finished onboarding opens at once on
+     * what is stored, offline included, and is checked behind it; any other waits for the server.
+     */
     public suspend fun start(): Unit = transition { restore() }
 
     /** A sign-in screen finished: keep the session, then load the account. */
@@ -74,19 +85,37 @@ constructor(
                 false
             }
         if (saved) {
-            userId = session.userId
-            loadAccount()
+            this.session = session
+            settle(remote.account())
         }
         if (saved) Outcome.Ok(Unit) else Outcome.Err(AppError.Locked)
     }
 
     public suspend fun signOut(reason: SignOutReason): Unit = transition { endSession(reason) }
 
+    override fun onboardingProfile(): AccountProfile? = profile
+
+    override fun answersKept(userId: String): Boolean = onboarding(userId) && session?.onboarded == true
+
+    override suspend fun answersSaved(userId: String): Unit = transition {
+        if (onboarding(userId)) remember(onboarded = true)
+    }
+
+    override suspend fun onboardingDone(userId: String): Unit = transition {
+        if (onboarding(userId)) {
+            remember(onboarded = true)
+            moveTo(AppPhase.SignedIn)
+        }
+    }
+
+    /** A wizard call is for this session's account only: one left over from a previous account is dropped. */
+    private fun onboarding(userId: String): Boolean = current.value == AppPhase.Onboarding && session?.userId == userId
+
     /** From `Locked`, reads the store again; from `Failed`, reloads the account. Otherwise does nothing. */
     public suspend fun retry(): Unit = transition {
         when (current.value) {
             AppPhase.Locked -> restore()
-            is AppPhase.Failed -> loadAccount()
+            is AppPhase.Failed -> settle(remote.account())
             else -> Unit
         }
     }
@@ -94,28 +123,58 @@ constructor(
     private suspend fun <T> transition(block: suspend () -> T): T = scope.async { lock.withLock { block() } }.await()
 
     private suspend fun restore() {
-        val session =
+        val stored =
             try {
                 store.read()
             } catch (expected: IOException) {
                 return moveTo(AppPhase.Locked)
             }
-        if (session == null) return moveTo(AppPhase.SignedOut)
-        userId = session.userId
-        moveTo(AppPhase.Launching)
-        loadAccount()
+        session = stored
+        if (stored == null) return moveTo(AppPhase.SignedOut)
+        if (stored.onboarded) {
+            moveTo(AppPhase.SignedIn)
+            scope.launch { checkAccount(stored) }
+        } else {
+            moveTo(AppPhase.Launching)
+            settle(remote.account())
+        }
     }
 
-    private suspend fun loadAccount() {
-        when (val result = remote.onboardingComplete()) {
-            is Outcome.Ok -> moveTo(if (result.value) AppPhase.SignedIn else AppPhase.Onboarding)
+    /**
+     * Asks the server about the account already on screen, without holding the lock, so a sign-out never waits for it.
+     * No answer leaves the app open; an answer about a session that has since ended is dropped.
+     */
+    private suspend fun checkAccount(asked: Session) {
+        val answer = remote.account()
+        transition { if (session === asked && current.value == AppPhase.SignedIn) settle(answer) }
+    }
+
+    /** Chooses the phase from the answer to `/me`. No answer is `Failed`, unless the app is already open. */
+    private suspend fun settle(answer: Outcome<AccountCheck>) {
+        when (answer) {
+            is Outcome.Ok -> {
+                remember(onboarded = answer.value.onboarded)
+                if (answer.value.onboarded) {
+                    moveTo(AppPhase.SignedIn)
+                } else {
+                    profile = answer.value.profile // before the phase, so the wizard finds it when it opens
+                    moveTo(AppPhase.Onboarding)
+                }
+            }
             is Outcome.Err ->
-                when (result.error) {
+                when (val error = answer.error) {
                     is AppError.Unauthorized -> endSession(SignOutReason.Unauthorized)
                     AppError.Locked -> moveTo(AppPhase.Locked)
-                    else -> moveTo(AppPhase.Failed(result.error))
+                    else -> if (current.value != AppPhase.SignedIn) moveTo(AppPhase.Failed(error))
                 }
         }
+    }
+
+    /** Best effort: if it is not saved, the next launch waits for the server, as it does for a new account. */
+    private suspend fun remember(onboarded: Boolean) {
+        val updated = session?.takeIf { it.onboarded != onboarded }?.copy(onboarded = onboarded) ?: return
+        session = updated
+        bestEffort { store.write(updated) }
     }
 
     /**
@@ -132,27 +191,40 @@ constructor(
             }
         }
         bestEffort { store.clear() }
-        userId = null
+        session = null
+        profile = null // before the cleaners, with the account
+        // Before the cleaners: a write that checks the account after this finds none, and one that checked before is
+        // wiped by them. Not earlier, or navigation resets under the signed-in screen during the server steps.
+        accountFlow.value = null
         cleaners.forEach { bestEffort { it.afterLogout(reason) } }
         moveTo(AppPhase.SignedOut)
     }
 
     private fun moveTo(phase: AppPhase) {
+        if (phase != AppPhase.Onboarding) profile = null
         current.value = phase
-        accountFlow.value = userId.takeIf { phase == AppPhase.SignedIn }
-    }
-
-    private suspend fun bestEffort(step: suspend () -> Unit) {
-        try {
-            step()
-        } catch (e: CancellationException) {
-            throw e
-        } catch (@Suppress("TooGenericExceptionCaught") expected: Exception) {
-            Unit
-        }
+        accountFlow.value =
+            when {
+                phase == AppPhase.SignedIn -> session?.userId
+                // A Locked over an open app keeps its account; one at launch has no session to read.
+                phase == AppPhase.Locked && accountFlow.value != null -> accountFlow.value
+                // The server sent an open app back to onboarding: the same account, its screens wait behind it.
+                phase == AppPhase.Onboarding && accountFlow.value == session?.userId -> accountFlow.value
+                else -> null
+            }
     }
 
     private companion object {
         const val SERVER_STEPS_MS = 5_000L
+    }
+}
+
+private suspend fun bestEffort(step: suspend () -> Unit) {
+    try {
+        step()
+    } catch (e: CancellationException) {
+        throw e
+    } catch (@Suppress("TooGenericExceptionCaught") expected: Exception) {
+        Unit
     }
 }

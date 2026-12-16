@@ -1,6 +1,8 @@
 package com.fernandocorreia.khepri.core.datastore
 
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.byteArrayPreferencesKey
+import androidx.datastore.preferences.core.edit
 import com.fernandocorreia.khepri.core.common.TokenUnreadableException
 import com.fernandocorreia.khepri.core.model.Session
 import java.io.File
@@ -32,6 +34,24 @@ class SessionStoreTest {
         val store = store()
         store.write(session)
         assertEquals(session, store.read())
+    }
+
+    @Test
+    fun `onboarded is kept with the session and cleared with it`() = runTest {
+        val store = store()
+        store.write(session.copy(onboarded = true))
+        assertEquals(true, store.read()?.onboarded)
+        store.clear()
+        store.write(session)
+        assertEquals(false, store.read()?.onboarded)
+    }
+
+    @Test
+    fun `a session stored before the onboarded field still opens`() = runTest {
+        val old = """{"token":"t0ken","userId":"u1","expiresAtMillis":${session.expiresAt.toEpochMilli()}}"""
+        val data = PreferenceDataStoreFactory.create(scope = backgroundScope) { File(dir, "old.preferences_pb") }
+        data.edit { it[byteArrayPreferencesKey("session")] = cipher.encrypt(old.encodeToByteArray()) }
+        assertEquals(session, DataStoreSessionStore(data, cipher).read())
     }
 
     @Test

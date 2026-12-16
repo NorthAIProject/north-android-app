@@ -59,6 +59,28 @@ class NavPlannerTest {
     }
 
     @Test
+    fun `a link that leaves a tab keeps the check-in sheet, which holds a form, on that tab`() {
+        val checkIn = open(AppDestination.CheckInFlow).state
+        val plan = open(AppDestination.CheckIn(2), checkIn)
+        assertEquals(More, plan.state.selected)
+        assertEquals(listOf(root(Today), Sheet.CheckInFlow), plan.state.stack(Today))
+        val back = plan(plan.state, NavCommand.Select(Today)).state
+        assertEquals(listOf(root(Today), Sheet.CheckInFlow), back.stack(Today))
+        assertEquals(checkIn.stack(Today), plan(checkIn, NavCommand.Open(AppDestination.Tab(Coach))).state.stack(Today))
+    }
+
+    @Test
+    fun `close pops only the route it names, once, and only on the selected tab`() {
+        val section = open(AppDestination.Section("check-ins")).state
+        val sheetOverSection = open(AppDestination.CheckInFlow, section).state
+        val closed = plan(sheetOverSection, NavCommand.Close(Sheet.CheckInFlow)).state
+        assertEquals(section.stack(More), closed.stack(More))
+        assertEquals(closed, plan(closed, NavCommand.Close(Sheet.CheckInFlow)).state)
+        val elsewhere = sheetOverSection.copy(selected = Today)
+        assertEquals(elsewhere, plan(elsewhere, NavCommand.Close(Sheet.CheckInFlow)).state)
+    }
+
+    @Test
     fun `the same sheet is not stacked twice and a new sheet replaces the one on top`() {
         val once = open(AppDestination.Exercise("push-up")).state
         assertEquals(once, open(AppDestination.Exercise("push-up"), once).state)

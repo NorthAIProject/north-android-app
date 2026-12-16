@@ -30,6 +30,7 @@ class ErrorTextTest {
         assertEquals("Request failed with status code 503.", text(AppError.Server(503, null, null)))
         assertEquals("Unlock your phone to continue.", text(AppError.Locked))
         assertEquals("Invalid server response.", text(AppError.InvalidResponse))
+        assertEquals("Your phone could not save this. Free up some space and try again.", text(AppError.Storage))
         assertEquals("Check your connection and try again.", text(AppError.Network(interrupted = true)))
     }
 }

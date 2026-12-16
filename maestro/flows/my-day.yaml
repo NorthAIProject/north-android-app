@@ -1,0 +1,148 @@
+# Today's day steps and My Day: yesterday, tomorrow and back, a fast started and
+# ended from its sheet, every card's sheet, and the streak sheet handing over to
+# the check-in. Needs a new account that has consented, checked in yesterday and
+# not today; see ../README.md.
+appId: ${APP_ID}
+---
+- runFlow: ../common/sign-in.yaml
+- extendedWaitUntil:
+    visible:
+      id: "stat-check-in"
+    timeout: 30000
+- assertNotVisible:
+    id: "day-today"
+- tapOn:
+    id: "day-previous"
+- extendedWaitUntil:
+    visible:
+      id: "day-today"
+    timeout: 10000
+# Yesterday's own data, not today's: its timeline holds the check-in filed then.
+- scrollUntilVisible:
+    element:
+      text: "Mood 4 · Energy 4"
+    timeout: 30000
+    centerElement: true
+- scrollUntilVisible:
+    element:
+      id: "day-today"
+    direction: UP
+    timeout: 30000
+- takeScreenshot: yesterday
+- tapOn:
+    id: "day-today"
+- extendedWaitUntil:
+    notVisible:
+      id: "day-today"
+    timeout: 10000
+- tapOn:
+    id: "day-next"
+- extendedWaitUntil:
+    visible:
+      id: "day-today"
+    timeout: 10000
+- takeScreenshot: tomorrow
+- tapOn:
+    id: "day-today"
+- extendedWaitUntil:
+    notVisible:
+      id: "day-today"
+    timeout: 10000
+# The sheet closes once the day has reloaded with the fast, or without it.
+- scrollUntilVisible:
+    element:
+      id: "day-card-fast"
+    timeout: 60000
+    centerElement: true
+- tapOn:
+    id: "day-card-fast"
+- tapOn:
+    id: "fast-start-16"
+- extendedWaitUntil:
+    notVisible:
+      id: "day-sheet-fast"
+    timeout: 15000
+- takeScreenshot: fasting
+# Running: the sheet offers only the stop.
+- tapOn:
+    id: "day-card-fast"
+- assertNotVisible:
+    id: "fast-start-16"
+- tapOn:
+    id: "fast-stop"
+- extendedWaitUntil:
+    notVisible:
+      id: "day-sheet-fast"
+    timeout: 15000
+# Ended: the card keeps the last fast, as iOS does; its sheet offers a new one.
+- tapOn:
+    id: "day-card-fast"
+- assertVisible:
+    id: "fast-start-16"
+- assertNotVisible:
+    id: "fast-stop"
+- tapOn:
+    id: "day-sheet-done"
+- extendedWaitUntil:
+    notVisible:
+      id: "day-sheet-fast"
+    timeout: 10000
+- runFlow:
+    file: ../common/day-card.yaml
+    env:
+      CARD: food
+- runFlow:
+    file: ../common/day-card.yaml
+    env:
+      CARD: water
+- runFlow:
+    file: ../common/day-card.yaml
+    env:
+      CARD: activity
+- runFlow:
+    file: ../common/day-card.yaml
+    env:
+      CARD: sleep
+- runFlow:
+    file: ../common/day-card.yaml
+    env:
+      CARD: workouts
+- runFlow:
+    file: ../common/day-card.yaml
+    env:
+      CARD: nutrients
+- scrollUntilVisible:
+    element:
+      id: "day-card-streak"
+    timeout: 60000
+    centerElement: true
+- tapOn:
+    id: "day-card-streak"
+- tapOn:
+    id: "day-sheet-check-in"
+- extendedWaitUntil:
+    visible:
+      id: "check-in-sheet"
+    timeout: 10000
+- assertNotVisible:
+    id: "day-sheet-streak"
+- tapOn:
+    id: "check-in-done"
+- extendedWaitUntil:
+    notVisible:
+      id: "check-in-sheet"
+    timeout: 10000
+- assertNotVisible:
+    id: "day-sheet-streak"
+- scrollUntilVisible:
+    element:
+      id: "trends"
+    timeout: 60000
+- takeScreenshot: trends
+# The tab tapped again goes back to the top.
+- tapOn:
+    id: "tab-today"
+- extendedWaitUntil:
+    visible:
+      id: "stat-check-in"
+    timeout: 10000

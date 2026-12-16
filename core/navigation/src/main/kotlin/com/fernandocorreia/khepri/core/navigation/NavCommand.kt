@@ -11,6 +11,12 @@ public sealed interface NavCommand {
 
     public data object PopToRoot : NavCommand
 
+    /**
+     * Pops [route] if it is the selected tab's top screen, and does nothing otherwise: a sheet's Done tapped twice, or
+     * Done then Back, closes the sheet once and never the screen under it.
+     */
+    public data class Close(val route: Route) : NavCommand
+
     /** A tab bar tap. On the selected tab it pops to the root and asks the root to reload. */
     public data class Select(val tab: AppTab) : NavCommand
 }

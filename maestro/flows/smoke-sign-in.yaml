@@ -2,38 +2,44 @@
 # command line (-e EMAIL=… -e PASSWORD=…); never write them here. See ../README.md.
 appId: ${APP_ID}
 ---
-- launchApp:
-    clearState: true
-    # Local builds reach the backend on 10.0.2.2 only with ACCESS_LOCAL_NETWORK (API 37+).
-    permissions:
-      all: allow
+- runFlow: ../common/sign-in.yaml
+# A new account is asked about AI data sharing once; the server keeps the answer.
 - extendedWaitUntil:
     visible:
-      id: "login-email"
+      id: "ai-consent|tab-today"
     timeout: 20000
-- tapOn:
-    id: "login-email"
-- inputText: ${EMAIL}
-- tapOn:
-    id: "login-password"
-- inputText: ${PASSWORD}
-- hideKeyboard
-- tapOn:
-    id: "login-submit"
+- runFlow:
+    when:
+      visible:
+        id: "ai-consent-allow"
+    commands:
+      - tapOn:
+          id: "ai-consent-allow"
 - extendedWaitUntil:
     visible:
       id: "tab-today"
     timeout: 20000
+# Every tab draws its screen: the ones later phases build show their placeholder.
 - tapOn:
     id: "tab-coach"
+- assertVisible:
+    id: "placeholder"
 - tapOn:
     id: "tab-training"
+- assertVisible:
+    id: "placeholder"
 - tapOn:
     id: "tab-progress"
+- assertVisible:
+    id: "placeholder"
 - tapOn:
     id: "tab-more"
+- assertNotVisible:
+    id: "today-screen"
 - tapOn:
     id: "tab-today"
+- assertVisible:
+    id: "today-screen"
 - openLink: khepri://more
 - extendedWaitUntil:
     visible:

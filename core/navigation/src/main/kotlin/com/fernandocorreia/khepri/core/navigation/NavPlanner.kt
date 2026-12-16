@@ -21,11 +21,18 @@ internal object NavPlanner {
     fun plan(state: TabStacks, command: NavCommand, newOpening: () -> String): NavPlan =
         leaveSheets(state.selected, plain(state, command, newOpening))
 
-    /** iOS presents sheets from the tab view and never brings one back: a tab that is left loses its sheet. */
+    /**
+     * A tab that is left loses its sheet, except one holding a form ([Sheet.survivesProcessDeath]): it stays on its tab
+     * and is back, form and all, when the tab shows again. iOS presents its sheets over the whole tab view, so a link
+     * that changes tab there leaves the check-in showing over the new tab; here each tab draws only its own stack, so
+     * the check-in waits on its tab instead of being thrown away with what was typed.
+     */
     private fun leaveSheets(from: AppTab, plan: NavPlan): NavPlan {
         val next = plan.state
-        if (next.selected == from || next.stack(from).last() !is Sheet) return plan
-        return plan.copy(state = next.with(from, next.stack(from).dropLastWhile { it is Sheet }, select = false))
+        val stack = next.stack(from)
+        if (next.selected == from || stack.last() !is Sheet) return plan
+        val kept = stack.dropLastWhile { it is Sheet && !it.survivesProcessDeath }
+        return plan.copy(state = next.with(from, kept, select = false))
     }
 
     private fun plain(state: TabStacks, command: NavCommand, newOpening: () -> String): NavPlan =
@@ -35,6 +42,9 @@ internal object NavPlanner {
             NavCommand.Pop ->
                 NavPlan(state.with(state.selected, state.stack(state.selected).let { it.take(maxOf(1, it.size - 1)) }))
             NavCommand.PopToRoot -> NavPlan(state.with(state.selected, root(state.selected)))
+            is NavCommand.Close ->
+                if (state.stack(state.selected).last() == command.route) plain(state, NavCommand.Pop, newOpening)
+                else NavPlan(state)
             is NavCommand.Select ->
                 if (command.tab == state.selected) {
                     NavPlan(state.with(command.tab, root(command.tab)), listOf(ScreenAsk.ReloadRoot(command.tab)))

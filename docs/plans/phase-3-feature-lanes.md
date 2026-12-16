@@ -4,9 +4,42 @@
 
 **Spec:** `docs/design.md` section 10; `docs/feature-specs/<module>.md` per module; `docs/feature-template.md` (from Phase 2).
 
-**Depends on:** Phase 2 complete. Lanes are independent and can run in parallel.
+**Depends on:** Phase 2 complete, including the fixes from its Fable review (writes through `AccountWrites`, `AccountSnapshots`, the staleness reason, the account kept through `Locked`, the flow runner). Lanes are independent in code; the shared files below take turns.
 
 **Status:** task lists. Before starting a lane, expand it to a task-level plan (format of `phase-1-foundation.md`): read every Swift file listed in the module's feature spec first.
+
+## Before the lanes (from the Phase 2 review)
+
+1. [x] **Shared helpers to `:core:ui`.** Move `dayLocale`, `wholeNumber`, `oneDecimal`, `timeOfDay`, `clockTime` and `ShrinkingText` out of `:feature:today:ui`, and move `StatGrid` and `CheckInSummary` to the clock's zone (goldens unchanged). Then add a detekt rule that fails `ZoneId.systemDefault()`, `LocalDate.now()` without a clock and `Locale.getDefault()` in feature code. One commit, before any lane starts. Done 2026-12-10: `dayLocale` became `appLocale`; `TodayUiState.zone` and `CheckInUiState.zone` carry the clock's zone (tests in a non-UTC zone prove it); detekt `UseAppClock` covers `feature/**` and `core/ui/**`, and also `Clock.systemDefaultZone()`. After Fable's review: `timeOfDay` uses the language's short style (iOS `time: .shortened`), shared by `StatGrid`, `CheckInSummary` and the sleep window; the timeline column and the staleness line keep the fixed `clockTime` (the staleness line is plain JVM code). `CheckInViewModel` re-reads the zone on every emission; screenshot tests pin the device default to Asia/Tokyo so a device-zone read changes a golden; `UseAppClock` also covers member imports, callable references, `now(zone)`, `Clock.systemUTC()`, `System.currentTimeMillis()`, `Calendar`, `Date()` and default-locale formatters.
+2. [x] **Seeding inventory.** List, per lane, what its flows need on a new account that no API can create (past check-ins, briefings, plans, friends, crews) and add it to `maestro/new-account.py` up front, so lanes do not each grow the script.
+
+   Done 2026-12-10 for everything a flow can verify today; corrected 2026-12-12 after Fable's review (runs and sleep through the API, a plan session today, days in the account's zone). Each option ran against the pinned backend and was read back through a GET; existing options seed as before (streak 7, consent granted, onboarded).
+
+   | Lane | A flow needs | How | Option | Read back |
+   |---|---|---|---|---|
+   | All | a fresh, onboarded account | API | (default) | `/me` |
+   | F | an account mid-onboarding | API, stop before `/onboarding` | `--not-onboarded` | `/me` `needsOnboarding: true` |
+   | C, D | past check-ins | SQL (`/check-ins/today` only) | `--past-days N` | `/today` streak |
+   | A, D | this morning's briefing | SQL (worker output) | `--briefing` | `/today` |
+   | E | a friend who follows back | API as a second account (`+friend`, same password), handles, `/follows` both ways | `--friend` | `/social` followers and following |
+   | E | a crew with two members | API, `/crews` then `/crews/join/{code}` as the friend | `--crew` (implies `--friend`) | `/crews` `memberCount: 2` |
+   | B | an active training plan with a session today | API, `/training/import` with a draft (no model), days today, +2, +4 | `--plan` | `/training/plans` `active: true` |
+   | C, B | weeks of weight and steps | API, `/health/samples` readings with past `startedAt` | `--history N` | `/insights/health`, `/day?date=` body |
+   | C, B | past runs | API, `/calculator/biometrics` (calories), then `/health/samples` workouts (`endedAt`, an `externalId` unique across all accounts), as the iPhone syncs them | `--history N` | `/activity`, `/day?date=` workouts |
+   | C, D | past sleep | API, `/capture/commit` sleep items with a `date` (`/care/sleep` is today only) | `--history N` | `/day?date=` sleep |
+
+   Days are counted in the account's zone (Europe/London). Side effects a flow must expect: `--friend` unlocks `first_follower` and `--history` unlocks `workouts_1` (both in `/awards/unseen`); the inbox stays empty. Every sign-up, sign-in and password reset counts against the backend's 10 a minute per address, so a `--friend` flow spends three (two sign-ups and the app's sign-in).
+
+   Open, added by the lane that first needs it, under the same read-back rule (SQL only for past-dated rows or server-job output, never a `generate*` call):
+
+   - A: conversations with history, memories, decisions. Memories and decisions have write endpoints; a conversation needs the scripted stub (step 3) or rows. A9 ("AI is off") needs consent declined (`PUT /ai-consent` `declined`; a new account is undecided, not declined).
+   - B: logged sets and lift history for the recap, lifting sections and lift detail (`POST /lifts/sets`, `POST /lifts/import/hevy`); a second plan that is not followed, for "only the followed plan is editable" (a second `/training/import`, then `/training/plans/{id}/activate` on the first).
+   - C: weekly review and recap (`reports`, kinds other than `daily`), progress checks with photos (multipart), goals with milestones (API), and the cardio and recovery pages' `resting_heart_rate`, `hrv_sdnn` and `vo2max` samples (health sync).
+   - D: past food logs (`/nutrition/log/*` is today only: SQL into `food_logs`), a meal plan (API), inbox items (API), nudges and the daily post (server jobs: SQL into `user_nudges`, `daily_posts`), journal entries (`/mind/journal`), knowledge notes (`POST /knowledge/notes`).
+   - E: crew messages, reactions and pins (API as both accounts); data on the friend's account for the feed, leaderboard and profile workouts; a handle not yet followed and a crew code not yet joined (follow by handle, join by code); a crew challenge (`PUT /crews/{id}/challenge`); awards beyond the two above (derived from data; check which rows the award job reads).
+
+3. **A scripted AI stub.** `maestro/stub-ai.py` answers one fixed note. Lane A needs scripted answers (streamed tokens, an `approval` event, an `error`, a stalled stream for resume): extend the stub as Lane A's step 0, before any coach screen.
+4. **Turn-taking on shared files.** Lanes in parallel touch the same files: `core/navigation` routes and destinations, `tools/strings-android.json`, `docs/parity-checklist.md`, the version catalog, `maestro/new-account.py`. One lane at a time changes each, merged before the next starts; a lane never reformats a shared file.
 
 ## Per-module definition of done
 
@@ -15,6 +48,15 @@ Same for every module (also at the bottom of each feature spec):
 - Every screen exists with loading, content, empty and failed states.
 - The iOS tests named in the spec are ported.
 - Screenshots recorded; a Maestro flow covers the main path; parity rows ticked; strings in four locales.
+- Every write runs through `AccountWrites`; a test closes the screen mid-write and the write still lands.
+- Every cached screen has a test for a cold offline open (stored content, staleness line) and one for `AppError.Storage` (content from memory, no "Offline").
+
+### What counts as proof
+
+- A parity row is ticked by a flow step or test that **asserts** the behaviour, not by a screenshot or a step that merely taps through it.
+- Flows run through `maestro/run.sh` on **debug and `minified`**; a flow that kills the app is listed in `run.sh` so the second start is checked.
+- A task is done when **CI** is green on its commit, not only the local gate.
+- Rows tagged `S` (side-by-side with the iOS app) are checked once per lane, at its end, on a device beside an iPhone running the current App Store build, with screenshots of both in the lane's Done note.
 
 ## Lane A: coach
 
@@ -24,7 +66,7 @@ Same for every module (also at the bottom of each feature spec):
 4. Attachments: picker (photo, PDF, docx, xlsx, csv, txt, json), 8 MB limit, multipart upload on the generation client.
 5. Reply recovery: `awaitingResume` → `POST /resume`; keep the stream alive in the background (expedited work or a short foreground service). Port the reply-recovery and SSE-decoding tests.
 6. Cache: conversation list and the last page of opened threads.
-7. Coach orb on Today and the quick coach overlay (dictation arrives in Phase 4; until then the overlay takes typed input behind a debug flag).
+7. Coach orb on Today and the quick coach overlay (dictation arrives in Phase 4; until then the overlay takes typed input). No debug-only flag: `minified` is release code and must run the same flow, so the typed path ships, as iOS has it.
 8. Memories. Decisions (list, new, outcome, single-decision deep link, calibration).
 9. `AskCoach(draft)` and `Conversation(id)` destinations. "AI is off" view when consent is declined.
 
@@ -55,7 +97,7 @@ Same for every module (also at the bottom of each feature spec):
 ## Lane D: nutrition, check-ins (rest), wellbeing, settings
 
 1. Nutrition: food log, log-food sheet, ingredients, meal plans and plan detail with all sheets, Body & Goal calculator. Speak-meal sheet takes typed text until Phase 4.
-2. Check-ins: past days with swipe edit/delete, week dots. Capture composer (parse, preview, commit). Inbox.
+2. Check-ins, the rest of iOS `CheckInsScreen` beyond Phase 2's today, streak headline and moment card: the week dots under the streak headline (`CheckInWeekDots`, Monday to Sunday, rest days as rings, a perfect week in ember); the Earlier list of past days, each with edit (swipe, the form in a sheet, Save Changes) and delete (swipe, destructive). Capture composer (parse, preview, commit). Inbox.
 3. Quick Add sheet on Today (capture, water, caffeine, supplements, screen time, trackers).
 4. Care, Mind (journal), Knowledge (search, note, file upload, re-read, document view with heading jumps).
 5. More tab with all sections and the crew unread badge slot.
@@ -82,7 +124,7 @@ Depends on backend B2, B5, B6 and spike S5.
 1. Google sign-in with Credential Manager.
 2. Passkey sign-in and registration with Credential Manager.
 3. Apple sign-in: Custom Tab to `/auth/apple/start`, return on `khepri://auth/apple`, exchange the code.
-4. Onboarding wizard, six steps, draft persistence, notification-permission primer (Android 13+), Health primer (the permission request itself is wired in Phase 4). Flat mascot until Phase 5.
+4. Onboarding wizard, six steps, draft persistence, notification-permission primer (Android 13+), Health primer (the permission request itself is wired in Phase 4). Flat mascot until Phase 5. Finishing it must set `Session.onboarded` through the session (as a `/me` answer does), or the next launch with no connection shows `Failed` instead of the stored Today.
 5. Guided tour overlay (Canvas cut-out from layout bounds) and "Show Me Around".
 
 ## Done when

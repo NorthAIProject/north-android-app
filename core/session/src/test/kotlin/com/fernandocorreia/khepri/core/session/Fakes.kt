@@ -4,10 +4,13 @@ import com.fernandocorreia.khepri.core.common.SignOutCleaner
 import com.fernandocorreia.khepri.core.common.SignOutReason
 import com.fernandocorreia.khepri.core.common.TokenUnreadableException
 import com.fernandocorreia.khepri.core.datastore.SessionStore
+import com.fernandocorreia.khepri.core.model.AccountProfile
 import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.Outcome
 import com.fernandocorreia.khepri.core.model.Session
+import com.fernandocorreia.khepri.core.model.map
 import java.time.Instant
+import kotlinx.coroutines.CompletableDeferred
 
 internal val session = Session("t0ken", "u1", Instant.parse("2030-01-01T00:00:00Z"))
 
@@ -44,12 +47,19 @@ internal class FakeStore(private val journal: Journal, var stored: Session? = nu
 
 internal class FakeRemote(private val journal: Journal, private val store: FakeStore) : SessionRemote {
     var me: Outcome<Boolean> = Outcome.Ok(true)
+    var profile = AccountProfile("u1", "Alex")
+
+    /** Holds the answer to `me` back until it is completed. */
+    var meGate: CompletableDeferred<Unit>? = null
     var logoutFails = false
     var logoutHangs = false
 
-    override suspend fun onboardingComplete(): Outcome<Boolean> {
+    override suspend fun account(): Outcome<AccountCheck> {
         journal += "me"
-        return me
+        val answer = me
+        val sent = profile
+        meGate?.await()
+        return answer.map { AccountCheck(onboarded = it, profile = sent) }
     }
 
     override suspend fun logout(): Outcome<Unit> {

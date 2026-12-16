@@ -11,11 +11,11 @@ Add a row when you find an iOS behaviour that is missing here; the Swift code is
 | ☐ | Behaviour | Ph | How |
 |---|---|---|---|
 | ☐ | Launching spinner, then the right phase | 1 | U |
-| ☐ | Signed out shows login | 1 | M |
+| ☑ | Signed out shows login | 1 | M |
 | ☐ | Failed phase shows Try Again and Sign Out | 1 | U |
 | ☐ | Unreadable token shows a waiting screen and never signs out | 1 | U |
 | ☐ | Onboarding phase shows the wizard | 3 | M |
-| ☐ | AI consent gate covers everything until answered | 2 | M |
+| ☑ | AI consent gate covers everything until answered | 2 | M |
 | ☐ | Declined consent: Coach tab shows "AI is off", orb hidden | 3 | M |
 | ☐ | Five tabs, each keeps its own stack | 1 | M |
 | ☐ | Re-selecting a tab pops to root and reloads | 1 | M |
@@ -70,10 +70,10 @@ Add a row when you find an iOS behaviour that is missing here; the Swift code is
 
 | ☐ | Behaviour | Ph | How |
 |---|---|---|---|
-| ☐ | Header with date and coach briefing | 2 | M |
+| ☑ | Header with date and coach briefing | 2 | M |
 | ☐ | Cards appear together, at most 2 s wait | 2 | S |
-| ☐ | Stat grid: streak, check-in, water, sleep | 2 | M |
-| ☐ | Stat grid stacks at large font scale | 2 | U |
+| ☑ | Stat grid: streak, check-in, water, sleep | 2 | M |
+| ☑ | Stat grid stacks at large font scale | 2 | U |
 | ☐ | Next-step card with the one prominent button | 2 | S |
 | ☐ | First-week card: day N of 7, Done, review from day 7 | 3 | M |
 | ☐ | First-week review sheet | 3 | M |
@@ -84,16 +84,16 @@ Add a row when you find an iOS behaviour that is missing here; the Swift code is
 | ☐ | Fitness-week card opens Fitness | 3 | M |
 | ☐ | Goals card | 3 | S |
 | ☐ | News section only when the ticker is on | 3 | S |
-| ☐ | Previous / next day and Today button | 2 | M |
+| ☑ | Previous / next day and Today button | 2 | M |
 | ☐ | Nudges bell sheet; nudge routes through the navigator | 3 | M |
-| ☐ | Reload on pull, foreground, tab re-select, and after any write | 2 | M |
+| ☑ | Reload on pull, foreground, tab re-select, and after any write | 2 | M |
 | ☐ | My Day vitals strip | 2 | S |
-| ☐ | Eight day cards, each with its detail sheet | 2 | M |
+| ☑ | Eight day cards, each with its detail sheet | 2 | M |
 | ☐ | Day timeline and trends chart | 2 | S |
 | ☐ | Body card: heat or soreness, tap a muscle, soreness strip | 5 | D |
 | ☐ | Body sheet: weight, height, soreness, target weight, blood pressure | 3 | M |
 | ☐ | Quick Add: capture, water, caffeine, supplements, screen time, trackers | 3 | M |
-| ☐ | Offline: cached Today with "Offline, showing HH:mm" (Android only) | 2 | M |
+| ☑ | Offline: cached Today with "Offline, showing HH:mm" (Android only) | 2 | M |
 
 ## Coach
 
@@ -180,11 +180,13 @@ Add a row when you find an iOS behaviour that is missing here; the Swift code is
 
 | ☐ | Behaviour | Ph | How |
 |---|---|---|---|
-| ☐ | Today's check-in form | 2 | M |
-| ☐ | Celebration and coach reply bubble | 2 | M |
-| ☐ | Mood preset from a link | 2 | U |
-| ☐ | Past days: edit, delete; week dots | 3 | M |
-| ☐ | Check-in recorded with source `android` | 2 | U |
+| ☑ | Today's check-in form | 2 | M |
+| ☑ | Celebration and coach reply bubble | 2 | M |
+| ☑ | Streak headline, rest days in hand, moment card inside the streak section | 2 | M |
+| ☑ | Half-filled check-in survives process death the same day | 2 | M |
+| ☑ | Mood preset from a link | 2 | U |
+| ☐ | Earlier list: past days with swipe edit and delete; week dots under the streak headline | 3 | M |
+| ☑ | Check-in recorded with source `android` | 2 | U |
 | ☐ | Capture: parse, preview, commit | 3 | M |
 | ☐ | Inbox: add, file as suggested, file elsewhere, dismiss | 3 | M |
 

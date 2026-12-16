@@ -2,6 +2,7 @@ package com.fernandocorreia.khepri.core.navigation.ui
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -18,13 +19,15 @@ import com.fernandocorreia.khepri.core.navigation.AppTab
 import com.fernandocorreia.khepri.core.navigation.NavCommand
 import com.fernandocorreia.khepri.core.navigation.NavigationState
 import com.fernandocorreia.khepri.core.navigation.Route
+import com.fernandocorreia.khepri.core.navigation.ScreenAsk
 import com.fernandocorreia.khepri.core.navigation.contentKey
 
 /**
  * The selected tab's stack (design 8.2): one `NavDisplay` per tab under `key(tab)`, the tab's composed state kept in a
  * `SaveableStateHolder` while another tab shows, and the tab's ViewModels in its own store, so a tab switch keeps both.
  * Back pops, then returns to Today, then leaves the app. A reset drops everything composed. A route no installer
- * registers shows [unported], so a link to a screen not built yet lands somewhere instead of crashing.
+ * registers, or a More section no installer draws, shows [unported], so a link to a screen not built yet lands
+ * somewhere instead of crashing.
  */
 @Composable
 public fun TabHost(
@@ -37,9 +40,23 @@ public fun TabHost(
     val latestUnported by rememberUpdatedState(unported)
     val provider =
         remember(installers) {
+            val roots =
+                installers.fold(emptyMap<AppTab, @Composable () -> Unit>()) { all, installer ->
+                    val twice = all.keys intersect installer.roots.keys
+                    check(twice.isEmpty()) { "Two features draw the root of $twice" }
+                    all + installer.roots
+                }
+            val sections =
+                installers.fold(emptyMap<String, @Composable () -> Unit>()) { all, installer ->
+                    val twice = all.keys intersect installer.sections.keys
+                    check(twice.isEmpty()) { "Two features draw the section $twice" }
+                    all + installer.sections
+                }
             entryProvider<Route>(
                 fallback = { route -> NavEntry(route, contentKey = route.contentKey()) { latestUnported(route) } }
             ) {
+                screen<Route.TabRoot> { root -> roots[root.tab]?.invoke() ?: UnportedRoot(root, latestUnported) }
+                screen<Route.Section> { section -> sections[section.id]?.invoke() ?: latestUnported(section) }
                 installers.forEach { with(it) { install() } }
             }
         }
@@ -56,19 +73,28 @@ public fun TabHost(
                     state.composing(tab)
                     onDispose { state.leaving(tab) }
                 }
-                NavDisplay(
-                    backStack = stack,
-                    modifier = modifier,
-                    onBack = { state.apply(NavCommand.Pop) },
-                    entryDecorators =
-                        listOf(
-                            rememberSaveableStateHolderNavEntryDecorator(entryStates),
-                            rememberViewModelStoreNavEntryDecorator(state.provider(tab)),
-                        ),
-                    sceneStrategies = listOf(BottomSheetSceneStrategy()),
-                    entryProvider = provider,
-                )
+                CompositionLocalProvider(LocalScreenAsks provides state) {
+                    NavDisplay(
+                        backStack = stack,
+                        modifier = modifier,
+                        onBack = { state.apply(NavCommand.Pop) },
+                        entryDecorators =
+                            listOf(
+                                rememberSaveableStateHolderNavEntryDecorator(entryStates),
+                                rememberViewModelStoreNavEntryDecorator(state.provider(tab)),
+                            ),
+                        sceneStrategies = listOf(BottomSheetSceneStrategy()),
+                        entryProvider = provider,
+                    )
+                }
             }
         }
     }
+}
+
+/** A tab no feature draws yet: shows [unported] and drops the tab's reload asks, which nothing else would take. */
+@Composable
+private fun UnportedRoot(root: Route.TabRoot, unported: @Composable (Route) -> Unit) {
+    ConsumeAsks(pick = { (it as? ScreenAsk.ReloadRoot)?.takeIf { ask -> ask.tab == root.tab } }, onAsk = {})
+    unported(root)
 }
