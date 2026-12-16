@@ -15,6 +15,8 @@ import com.fernandocorreia.khepri.core.navigation.ui.EntryInstaller
 import com.fernandocorreia.khepri.core.navigation.ui.screen
 import com.fernandocorreia.khepri.feature.coach.ui.list.CoachScreen
 import com.fernandocorreia.khepri.feature.coach.ui.list.CoachViewModel
+import com.fernandocorreia.khepri.feature.coach.ui.memories.MemoriesScreen
+import com.fernandocorreia.khepri.feature.coach.ui.memories.MemoriesViewModel
 import com.fernandocorreia.khepri.feature.coach.ui.quick.CoachOrb
 import com.fernandocorreia.khepri.feature.coach.ui.quick.Orb
 import com.fernandocorreia.khepri.feature.coach.ui.quick.QuickCoachEvent
@@ -41,6 +43,7 @@ internal constructor(
     private val list: @Composable () -> CoachViewModel,
     private val model: @Composable (conversationId: String) -> ThreadViewModel,
     private val quick: @Composable () -> QuickCoachViewModel,
+    private val memories: @Composable () -> MemoriesViewModel = { hiltViewModel() },
 ) : EntryInstaller {
     @Inject
     constructor(
@@ -51,6 +54,9 @@ internal constructor(
         { id -> hiltViewModel<ThreadViewModel, ThreadViewModel.Factory>(creationCallback = { it.create(id) }) },
         { hiltViewModel() },
     )
+
+    override val sections: Map<String, @Composable () -> Unit> =
+        mapOf("memories" to { MemoriesScreen(viewModel = memories()) })
 
     override val roots: Map<AppTab, @Composable () -> Unit> =
         mapOf(

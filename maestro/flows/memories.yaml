@@ -1,0 +1,77 @@
+# Memories, from the More section link: Keep files the coach's proposal under
+# Remembered, the row's menu changes when the coach uses one, a new memory is
+# added through the form, Forget comes back with Undo, and a forget left alone
+# is gone when the screen opens again. Needs a new account with --memories; see
+# ../README.md.
+appId: ${APP_ID}
+---
+- runFlow: ../common/sign-in.yaml
+- runFlow: ../common/skip-tour.yaml
+- openLink: khepri://memories
+- extendedWaitUntil:
+    visible: "Has a sore left knee."
+    timeout: 15000
+- assertVisible: "Prefers to run in the morning."
+- takeScreenshot: proposal
+- tapOn:
+    id: "memory-keep"
+- extendedWaitUntil:
+    notVisible:
+      id: "pending-memory"
+    timeout: 10000
+- assertVisible: "Has a sore left knee."
+# The row's menu: Never, and the row says so.
+- longPressOn: "Has a sore left knee."
+- tapOn:
+    id: "memory-use-never"
+- extendedWaitUntil:
+    visible: "Not used"
+    timeout: 10000
+- takeScreenshot: never
+# A new one through the form.
+- tapOn:
+    id: "memories-add"
+- tapOn:
+    id: "memory-content"
+- inputText: "Walks the dog every evening."
+- tapOn:
+    id: "memory-kind"
+- tapOn:
+    id: "memory-kind-habit"
+- tapOn:
+    id: "memory-save"
+- extendedWaitUntil:
+    visible: "Walks the dog every evening."
+    timeout: 10000
+- assertNotVisible:
+    id: "memory-save"
+- takeScreenshot: added
+# Forget, then Undo: it stays.
+- longPressOn: "Walks the dog every evening."
+- tapOn:
+    id: "memory-forget"
+- extendedWaitUntil:
+    notVisible: "Walks the dog every evening."
+    timeout: 5000
+- tapOn: "Undo"
+- extendedWaitUntil:
+    visible: "Walks the dog every evening."
+    timeout: 5000
+# Forget and leave: the server hears of it, and it is gone when the screen opens again.
+- longPressOn: "Walks the dog every evening."
+- tapOn:
+    id: "memory-forget"
+- extendedWaitUntil:
+    notVisible: "Walks the dog every evening."
+    timeout: 5000
+- back
+- extendedWaitUntil:
+    notVisible:
+      id: "memories-screen"
+    timeout: 5000
+- openLink: khepri://memories
+- extendedWaitUntil:
+    visible: "Has a sore left knee."
+    timeout: 15000
+- assertNotVisible: "Walks the dog every evening."
+- assertVisible: "Prefers to run in the morning."

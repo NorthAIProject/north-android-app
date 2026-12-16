@@ -890,6 +890,15 @@
     <string name="medium_confidence">medium confidence</string>
     <string name="memories">Memories</string>
     <string name="memories_did_not_load">Memories did not load</string>
+    <string name="memory_category_coaching">Coaching</string>
+    <string name="memory_category_constraint">Constraint</string>
+    <string name="memory_category_equipment">Equipment</string>
+    <string name="memory_category_general">General</string>
+    <string name="memory_category_habit">Habit</string>
+    <string name="memory_category_injury">Injury</string>
+    <string name="memory_category_preference">Preference</string>
+    <string name="memory_category_schedule">Schedule</string>
+    <string name="memory_forgotten">Memory forgotten</string>
     <string name="mentions_and_replies">Mentions and replies</string>
     <string name="message">Message</string>
     <string name="message_x">Message #%1$s</string>

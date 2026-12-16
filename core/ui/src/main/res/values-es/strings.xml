@@ -887,6 +887,15 @@
     <string name="medium_confidence">confianza media</string>
     <string name="memories">Recuerdos</string>
     <string name="memories_did_not_load">No se pudieron cargar los recuerdos</string>
+    <string name="memory_category_coaching">Coaching</string>
+    <string name="memory_category_constraint">Restricción</string>
+    <string name="memory_category_equipment">Equipamiento</string>
+    <string name="memory_category_general">General</string>
+    <string name="memory_category_habit">Hábito</string>
+    <string name="memory_category_injury">Lesión</string>
+    <string name="memory_category_preference">Preferencia</string>
+    <string name="memory_category_schedule">Horario</string>
+    <string name="memory_forgotten">Recuerdo olvidado</string>
     <string name="mentions_and_replies">Menciones y respuestas</string>
     <string name="message">Mensaje</string>
     <string name="message_x">Escribe en #%1$s</string>

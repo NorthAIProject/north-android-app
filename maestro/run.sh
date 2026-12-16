@@ -44,6 +44,7 @@ for flow in "$@"; do
     daily-loop) seed=(--past-days 6 --briefing) ;;
     my-day) seed=(--consented --past-days 1) ;;
     ai-consent) seed=() ;;
+    memories) seed=(--consented --memories) ;;
     onboarding | onboarding-resume) seed=(--not-onboarded --consented) ;;
     *) seed=(--consented) ;;
     esac

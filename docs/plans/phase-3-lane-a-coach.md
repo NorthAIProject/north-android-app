@@ -299,8 +299,17 @@ As built:
 
 **Files:** `feature/coach/ui/.../memories/*`, data additions; More section registration (`EntryInstaller.sections`); tests, screenshots.
 
-- [ ] **Step 1:** Port `pinnedIsAlwaysAndExcludedIsNever` (MarkdownAndMemoryTests:129). From `MemoriesScreen.swift`: proposals to keep or discard; pinned, normal and excluded groups; edit; forget (destructive); add. Tests per action on the ViewModel; screenshots for each state.
-- [ ] **Step 2:** Commit, push, CI.
+- [x] **Step 1:** Port `pinnedIsAlwaysAndExcludedIsNever` (MarkdownAndMemoryTests:129). From `MemoriesScreen.swift`: proposals to keep or discard; two sections as iOS, Waiting for You and Remembered, each row marked Always used or Not used; edit; forget (destructive); add. Tests per action on the ViewModel; screenshots for each state.
+- [x] **Step 2:** Commit, push, CI.
+
+As built (2026-12-16):
+
+- iOS's context menu is a touch-and-hold `DropdownMenu` (Use: When Relevant, Always, Never; Edit; Forget), offered to TalkBack as custom actions. A swipe towards the start forgets too, as the conversation list does.
+- Forget hides the row at once with an Undo snackbar; the server hears of it when the snackbar goes by itself, a second Forget settles the first, and leaving the screen commits it. iOS confirms with a dialog instead; Undo is the Android way.
+- The form is a state-driven sheet whose words and kind survive process death; the server's field message shows under the field. A category the server no longer lists stays offered for the memory that has it.
+- A change to a memory gone elsewhere (404) reloads with nothing said. No change announces on the bus: no other screen shows memories.
+- Device flow `maestro/flows/memories.yaml` (seed `--consented --memories`).
+- A sheet route no feature draws yet opens as a placeholder sheet (see Task 5's review fixes).
 
 ### Task 7: Decisions
 

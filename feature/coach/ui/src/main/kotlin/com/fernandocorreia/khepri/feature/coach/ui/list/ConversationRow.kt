@@ -116,7 +116,7 @@ private const val TWO_LINE_SCALE = 1.5f
 private const val TITLE_MIN_SHRINK = 12f / 16f
 
 @Composable
-private fun DeleteBackground() {
+internal fun DeleteBackground() {
     Box(
         Modifier.fillMaxSize().background(KhepriTheme.colors.destructive).padding(horizontal = 24.dp),
         contentAlignment = Alignment.CenterEnd,
