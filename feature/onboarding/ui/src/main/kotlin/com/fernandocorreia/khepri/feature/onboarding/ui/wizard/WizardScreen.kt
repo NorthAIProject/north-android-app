@@ -145,7 +145,7 @@ private fun TopBar(state: WizardUiState, onEvent: (WizardEvent) -> Unit, onSignO
             else Modifier.alpha(0f).clearAndSetSemantics { testTag = "wizard-back" }
         IconButton(onClick = { onEvent(WizardEvent.Back) }, enabled = state.canGoBack, modifier = hidden) {
             Icon(
-                painterResource(OnboardingR.drawable.ic_arrow_back),
+                painterResource(R.drawable.ic_arrow_back),
                 contentDescription = stringResource(R.string.back),
             )
         }
