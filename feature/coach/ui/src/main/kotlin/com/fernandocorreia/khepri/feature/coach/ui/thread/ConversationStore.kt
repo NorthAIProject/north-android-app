@@ -27,6 +27,7 @@ import java.time.Duration
 import java.time.Instant
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -48,7 +49,11 @@ import kotlinx.coroutines.launch
  * The thread's cached page only paints the first frame: nothing is sent or allowed from it while the server's answer is
  * awaited, and it is never collected after, since every fetch writes it again. If that answer fails, the page stays to
  * read and write to (the server decides), but its approval is dropped: only a live one can be answered.
+ *
+ * Many functions on purpose: one conversation's whole life, as iOS's single store that the thread and the quick coach
+ * share. Split, its jobs and flags would have to be shared across types.
  */
+@Suppress("TooManyFunctions")
 class ConversationStore
 @AssistedInject
 constructor(
@@ -117,6 +122,9 @@ constructor(
     private var cutByApp = false
     private var inBackground = false
 
+    /** Nobody shows it any more ([finishUnseen]): it goes on whatever the app's state, and flashes nothing. */
+    private var unseen = false
+
     /** Bumped by every attach and remove: an upload answering for an older one is dropped. */
     private var uploadToken = 0
     private var localIds = 0
@@ -151,12 +159,32 @@ constructor(
                     refresh()
                 }
             ThreadEvent.Foreground -> foreground()
-            ThreadEvent.Background -> {
-                inBackground = true
-                backgroundAt = clock.instant()
-                pollJob?.cancel()
-            }
+            ThreadEvent.Background ->
+                if (!unseen) {
+                    inBackground = true
+                    backgroundAt = clock.instant()
+                    pollJob?.cancel()
+                }
         }
+    }
+
+    /**
+     * Something the server needs this store for is under way: an approval being answered, a reply being sent or
+     * written, or tools whose reply the server will wait to be asked for.
+     */
+    val busy: Boolean
+        get() = decision?.isActive == true || replyJob != null || mutable.value.owed == Owed.Decision
+
+    /**
+     * Lets what is [busy] finish with nobody watching, as iOS does: the reply is written and an approval's reply is
+     * asked for. A cut is collected from the server as on screen, whatever the app's state, and gives up as it does.
+     */
+    suspend fun finishUnseen() {
+        unseen = true
+        inBackground = false
+        recoverIfNeeded()
+        decision?.join()
+        mutable.first { it.phase != ThreadPhase.Replying && it.owed == null }
     }
 
     /**
@@ -180,7 +208,7 @@ constructor(
                     mutable.update { it.fresh(detail, clock).copy(phase = ThreadPhase.Ready) }
                     // Answered on another device, reply still owed: collect it.
                     if (detail.awaitingResume) {
-                        stream(resumeReply(conversationId, afterApproval = true))
+                        stream(resumeReply(conversationId, afterApproval = true), resuming = true)
                         return@launch
                     }
                     val inFlight = ReplyRecovery.replyInFlight(detail, clock.instant())
@@ -239,7 +267,7 @@ constructor(
             val owed = mutable.value.owed
             if (detail.awaitingResume) {
                 mutable.update { it.copy(owed = null) }
-                stream(resumeReply(conversationId, afterApproval = true))
+                stream(resumeReply(conversationId, afterApproval = true), resuming = true)
             } else if (owed != null && !ReplyRecovery.stillOwed(detail, waitingOnTools = owed == Owed.Decision)) {
                 mutable.update { it.copy(owed = null) }
             }
@@ -271,7 +299,7 @@ constructor(
                     if (detail.awaitingResume) {
                         mutable.update { it.copy(owed = null) }
                         pollJob = null
-                        stream(resumeReply(conversationId, afterApproval = true))
+                        stream(resumeReply(conversationId, afterApproval = true), resuming = true)
                         return@launch
                     }
                     if (!ReplyRecovery.stillOwed(detail, waitingOnTools = owed == Owed.Decision)) {
@@ -298,12 +326,30 @@ constructor(
         val now = clock.instant()
         val silent = Duration.between(lastEventAt, now).toMillis() >= ReplyRecovery.IDLE_AT_FOREGROUND_MS
         val away = Duration.between(backgroundAt, now).toMillis() >= ReplyRecovery.IDLE_AT_FOREGROUND_MS
-        val frozen = silent && away && !grace.heldSince(backgroundAt)
-        if (replyJob?.isActive == true && frozen) {
-            cutByApp = true
-            replyJob?.cancel()
-        } else {
-            recoverIfNeeded()
+        val held = grace.heldSince(backgroundAt)
+        when {
+            replyJob?.isActive == true && silent && away && !held -> {
+                cutByApp = true
+                replyJob?.cancel()
+            }
+            // An approval's answer can take minutes, so it is not silence that tells: the time away is. The tools run
+            // on, so their reply is collected from the server rather than waited for on a socket that may be dead.
+            decision?.isActive == true && away && !held -> cutDecision()
+            else -> recoverIfNeeded()
+        }
+    }
+
+    /**
+     * Stops waiting on an approval's answer (the write itself goes on, on the account's scope) and collects what it led
+     * to from the server; the buttons keep their progress until then.
+     */
+    private fun cutDecision() {
+        decision?.cancel()
+        mutable.update { it.interrupted(Owed.Decision) }
+        val recovery = recoverIfNeeded()
+        decision = scope.launch {
+            recovery?.join()
+            mutable.update { it.copy(deciding = false) }
         }
     }
 
@@ -387,7 +433,7 @@ constructor(
             when {
                 error == null -> {
                     mutable.update { it.copy(pendingApproval = null, deciding = false) }
-                    stream(resumeReply(conversationId, afterApproval = approve))
+                    stream(resumeReply(conversationId, afterApproval = approve), resuming = true)
                 }
                 error is AppError.Conflict || ReplyRecovery.isInterruption(error, stoppedByPerson = false) -> {
                     mutable.update { it.interrupted(Owed.Decision) }
@@ -417,8 +463,12 @@ constructor(
         }
     }
 
-    /** Streams a reply in. A cut connection is collected from the server; the person's Stop never is. */
-    private fun stream(events: Flow<CoachEvent>) {
+    /**
+     * Streams a reply in. A cut connection is collected from the server; the person's Stop never is. A resume refused
+     * with 409 is being written by another asker, or is not owed, so it is collected too; a send refused with 409 is
+     * not (a reflection that has ended), and fails.
+     */
+    private fun stream(events: Flow<CoachEvent>, resuming: Boolean = false) {
         val id = "local-${++localIds}"
         replyId = id
         generation++
@@ -447,7 +497,7 @@ constructor(
                 // Closed without `done`: the server was cut off mid-reply, and stores what it has.
                 cutOff = !finished && !stoppedByPerson
             } catch (e: CoachStreamException) {
-                if (ReplyRecovery.isInterruption(e.error, stoppedByPerson)) {
+                if (collectable(e.error, stoppedByPerson, resuming)) {
                     cutOff = true
                 } else if (!stoppedByPerson && e.error != AppError.SignedOut) {
                     mutable.update { it.copy(replyError = ReplyProblem.Failed(e.error)) }
@@ -473,12 +523,37 @@ constructor(
     private fun finishedReply() {
         storeJob?.cancel()
         storeJob = scope.launch { loadConversation(conversationId) }
-        if (mutable.value.earnsDone && !inBackground) effectChannel.trySend(ThreadEffect.ReplyDone)
+        if (mutable.value.earnsDone && !inBackground && !unseen) effectChannel.trySend(ThreadEffect.ReplyDone)
     }
 
     @AssistedFactory
     fun interface Factory {
         fun create(conversationId: String, scope: CoroutineScope): ConversationStore
+    }
+}
+
+/**
+ * A reply the server still writes or stores, so it is collected rather than failed: an interruption, or a resume
+ * answered 409 (the reply is already being written, or none is owed). A message answered 409 is a real refusal.
+ */
+private fun collectable(error: AppError, stoppedByPerson: Boolean, resuming: Boolean): Boolean =
+    ReplyRecovery.isInterruption(error, stoppedByPerson) || (resuming && error is AppError.Conflict)
+
+/**
+ * Ends [scope], this store's, when whoever showed the conversation goes. What is [ConversationStore.busy] finishes
+ * first, unseen; the returned job ends with the scope. Null when the scope ends at once.
+ */
+fun ConversationStore.leave(scope: CoroutineScope): Job? {
+    if (!busy) {
+        scope.cancel()
+        return null
+    }
+    return scope.launch {
+        try {
+            finishUnseen()
+        } finally {
+            scope.cancel()
+        }
     }
 }
 

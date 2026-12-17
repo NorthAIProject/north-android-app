@@ -39,6 +39,9 @@ class GraceService : Service() {
         if (goForeground()) {
             if (watching == null) {
                 watching = scope.launch { keeper.holders.collect { if (it == 0) stopSelfResult(lastStart) } }
+            } else if (keeper.holders.value == 0) {
+                // Every grace ended while this start was on its way: the watcher's zero was refused for being older.
+                stopSelfResult(startId)
             }
         } else {
             keeper.expired()

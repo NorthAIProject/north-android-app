@@ -66,6 +66,7 @@ import com.fernandocorreia.khepri.feature.coach.ui.thread.threadRows
 /** How much of the height the conversation may take before it scrolls. */
 private const val MESSAGES_SHARE = 0.6f
 private const val DIM = 0.35f
+private const val DISABLED_ALPHA = 0.38f
 private val CardMaxWidth = 560.dp
 
 /**
@@ -114,6 +115,7 @@ internal fun QuickCoachOverlay(
                     Header(
                         state.activity,
                         state.conversationId,
+                        state.canOpenChat,
                         onOpenChat,
                         onClose = { onEvent(QuickCoachEvent.Close) },
                     )
@@ -129,6 +131,7 @@ internal fun QuickCoachOverlay(
 private fun Header(
     activity: CoachActivity,
     conversationId: String?,
+    canOpenChat: Boolean,
     onOpenChat: (String) -> Unit,
     onClose: () -> Unit,
 ) {
@@ -161,6 +164,7 @@ private fun Header(
                 CoachR.drawable.ic_open_in_full,
                 stringResource(R.string.open_in_chat),
                 onClick = { onOpenChat(it) },
+                enabled = canOpenChat,
                 modifier = Modifier.testTag("quick-coach-open-chat"),
             )
         }
@@ -174,12 +178,18 @@ private fun Header(
 }
 
 @Composable
-private fun HeaderButton(@DrawableRes icon: Int, label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    IconButton(onClick = onClick, modifier = modifier) {
+private fun HeaderButton(
+    @DrawableRes icon: Int,
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+) {
+    IconButton(onClick = onClick, modifier = modifier, enabled = enabled) {
         Icon(
             painterResource(icon),
             contentDescription = label,
-            tint = KhepriTheme.colors.mutedForeground,
+            tint = KhepriTheme.colors.mutedForeground.copy(alpha = if (enabled) 1f else DISABLED_ALPHA),
             modifier = Modifier.size(20.dp),
         )
     }

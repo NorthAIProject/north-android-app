@@ -322,14 +322,32 @@ class QuickCoachViewModelTest {
     }
 
     @Test
-    fun `closing stops a reply being written`() {
+    fun `a reply being written goes on after Close, unseen, and stops at sign-out`() {
         var ended = false
         coach.replyEvents = flow<CoachEvent> { awaitCancellation() }.onCompletion { ended = true }
         send(QuickCoachEvent.Open)
         ask("How much rest")
-        assertFalse(ended)
         send(QuickCoachEvent.Close)
+        assertFalse(ended, "as iOS: the message and its reply are not dropped")
+        assertNull(state.thread)
+
+        accountWork.coroutineContext.job.cancelChildren()
+        settle()
         assertTrue(ended)
+    }
+
+    @Test
+    fun `the chat cannot open in full while an approval is being answered`() {
+        coach.reply = listOf(CoachEvent.Approval(approval), CoachEvent.Done(null))
+        coach.decisionGate = CompletableDeferred()
+        send(QuickCoachEvent.Open)
+        ask("Log my lunch")
+        assertTrue(state.canOpenChat)
+        send(QuickCoachEvent.Decide(approve = true))
+        assertFalse(state.canOpenChat)
+        coach.decisionGate?.complete(Unit)
+        settle()
+        assertTrue(state.canOpenChat)
     }
 
     @Test

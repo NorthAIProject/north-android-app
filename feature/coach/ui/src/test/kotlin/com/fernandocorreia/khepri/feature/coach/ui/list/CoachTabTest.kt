@@ -23,6 +23,7 @@ import androidx.core.app.ActivityOptionsCompat
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.fernandocorreia.khepri.core.common.Cached
+import com.fernandocorreia.khepri.core.common.DispatcherProvider
 import com.fernandocorreia.khepri.core.common.SignedInState
 import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.Outcome
@@ -55,6 +56,7 @@ import java.time.Instant
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -126,6 +128,12 @@ class CoachTabTest {
                 id,
                 conversationStores(coach, clock, bus, writes, picked),
                 SavedStateHandle(),
+                CoroutineScope(SupervisorJob()),
+                object : DispatcherProvider {
+                    override val main = Dispatchers.Main.immediate
+                    override val io = Dispatchers.Main
+                    override val default = Dispatchers.Main
+                },
             )
         }
 
