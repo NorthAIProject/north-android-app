@@ -359,13 +359,15 @@ As built (2026-12-16):
 
 Lane review fixes (2026-12-16, PR after #5):
 
-  - A thread's store, like a quick coach visit's, works on a child of `@AccountScope`. Leaving it (Back, Close, the tabs' owner gone) ends that scope at once unless something the server needs is under way: a reply being sent or written, an approval being answered, or tools whose reply the server waits to be asked for. That goes on unseen (`ConversationStore.leave`), as iOS's unstructured tasks do, and stops at sign-out. Before, Allow then Back left the reply unasked until the thread was opened again, and Send then Back could drop the message.
-  - A store nobody shows ignores `Background`, so a 409 or a cut that came while the app was away is still collected, and the kept scope ends.
-  - An approval's answer outlasting an absence of 15 s or more (with no grace held) is no longer waited on: the call is let go (the write goes on in `AccountWrites`) and the reply is collected from the server.
+  - A thread's store, like a quick coach visit's, works on a child of `@AccountScope`. Leaving it (Back, Close, the tabs' owner gone) ends that scope at once unless something the server needs is under way: a reply being sent or written, an approval being answered, or tools whose reply the server waits to be asked for. That goes on unseen (`ConversationStore.leave`), as iOS's unstructured tasks do, stops at sign-out, and fetches the stored page at the end so the next open paints the exchange. Before, Allow then Back left the reply unasked until the thread was opened again, and Send then Back could drop the message.
+  - The quick coach's Close stops a reply being written first, as iOS's `close()` calls `store?.stop()`; only an approval being answered, and the reply it leads to, goes on.
+  - A store nobody shows does not pause its poll on `Background`, so a 409 or a cut that came while the app was away is still collected and the kept scope ends; it still records when the app left, so a closed quick coach visit's healthy wait is not taken for a frozen one on return.
+  - An approval's answer outlasting an absence of 15 s or more (with no grace held) is raced: the server is asked, and the call on a socket that may be dead goes on beside it. Whichever answers first is used; once the server has answered, the call is dropped. If the server is given up on (iOS's 30 × 2 s), the call goes on to its 300 s read timeout. iOS has no such cut: its suspended connections fail on return.
   - A resume answered 409 (being written by another asker, or not owed) is collected, not shown as a failure; a send answered 409 (a reflection that has ended) still fails.
   - The quick coach's open-in-full is disabled while an approval is being answered: the server reports it unanswered until its tools finish.
   - `GraceService` stops on a start that arrives after every grace has ended.
   - Left: a decision whose `held` this build does not know would be cleared by an edit. Unreachable while the server adds no response enum value, which CLAUDE.md forbids.
+  - Left, as iOS: reopening a thread while the store left behind is still answering an approval shows Allow / Not Now again (each open makes its own store; a second tap is answered 409 and collected). And a resume answered 409 whose conversation ends with a coach line before the tool call is taken as answered at once; the reply shows on the next refresh.
 
 
 ## Not done in this lane

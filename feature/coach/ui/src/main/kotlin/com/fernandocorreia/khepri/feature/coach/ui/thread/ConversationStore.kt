@@ -125,6 +125,9 @@ constructor(
     /** Nobody shows it any more ([finishUnseen]): it goes on whatever the app's state, and flashes nothing. */
     private var unseen = false
 
+    /** The approval's answer was given up on at a return ([cutDecision]) and the server is asked instead. */
+    private var decisionCut = false
+
     /** Bumped by every attach and remove: an upload answering for an older one is dropped. */
     private var uploadToken = 0
     private var localIds = 0
@@ -159,12 +162,14 @@ constructor(
                     refresh()
                 }
             ThreadEvent.Foreground -> foreground()
-            ThreadEvent.Background ->
+            ThreadEvent.Background -> {
+                // Unseen, it goes on as if on screen; the time away still tells a frozen socket on return.
+                backgroundAt = clock.instant()
                 if (!unseen) {
                     inBackground = true
-                    backgroundAt = clock.instant()
                     pollJob?.cancel()
                 }
+            }
         }
     }
 
@@ -178,6 +183,7 @@ constructor(
     /**
      * Lets what is [busy] finish with nobody watching, as iOS does: the reply is written and an approval's reply is
      * asked for. A cut is collected from the server as on screen, whatever the app's state, and gives up as it does.
+     * The stored page is fetched again at the end, so the next open paints the exchange.
      */
     suspend fun finishUnseen() {
         unseen = true
@@ -185,6 +191,7 @@ constructor(
         recoverIfNeeded()
         decision?.join()
         mutable.first { it.phase != ThreadPhase.Replying && it.owed == null }
+        loadConversation(conversationId)
     }
 
     /**
@@ -282,7 +289,8 @@ constructor(
     private fun recoverIfNeeded(): Job? {
         val current = mutable.value
         val owed = current.owed != null && current.phase == ThreadPhase.Ready
-        if (!owed || pollJob != null || inBackground) return null
+        // A poll cancelled by leaving for the background is no longer null until it has unwound.
+        if (!owed || pollJob?.isActive == true || inBackground) return null
         generation++
         return scope
             .launch {
@@ -340,16 +348,22 @@ constructor(
     }
 
     /**
-     * Stops waiting on an approval's answer (the write itself goes on, on the account's scope) and collects what it led
-     * to from the server; the buttons keep their progress until then.
+     * Asks the server for what an approval led to, alongside the answer still awaited on a socket that may be dead:
+     * whichever comes first is used. Once the server's answer is in, the wait is dropped; if the server is given up on,
+     * the wait goes on (to its read timeout), since the socket may yet answer. The buttons keep their progress
+     * meanwhile.
      */
     private fun cutDecision() {
-        decision?.cancel()
+        val waiting = decision ?: return
+        decisionCut = true
         mutable.update { it.interrupted(Owed.Decision) }
-        val recovery = recoverIfNeeded()
-        decision = scope.launch {
-            recovery?.join()
-            mutable.update { it.copy(deciding = false) }
+        val recovery = recoverIfNeeded() ?: return
+        scope.launch {
+            recovery.join()
+            if (waiting.isActive && !mutable.value.replyNote) {
+                waiting.cancel()
+                mutable.update { it.copy(deciding = false) }
+            }
         }
     }
 
@@ -426,19 +440,22 @@ constructor(
         val approval = current.pendingApproval ?: return
         if (current.deciding || current.owed != null || current.phase != ThreadPhase.Ready) return
         generation++
+        decisionCut = false
         mutable.update { it.copy(deciding = true, replyError = null, replyNote = false) }
         decision = scope.launch {
             val outcome = decideApproval(conversationId, approval.messageId, approve)
             val error = (outcome as? Outcome.Err)?.error
             when {
+                error == null && answeredByServer() -> mutable.update { it.copy(deciding = false) }
                 error == null -> {
-                    mutable.update { it.copy(pendingApproval = null, deciding = false) }
+                    pollJob?.cancel()
+                    mutable.update { it.copy(pendingApproval = null, deciding = false, owed = null, replyNote = false) }
                     stream(resumeReply(conversationId, afterApproval = approve), resuming = true)
                 }
                 error is AppError.Conflict || ReplyRecovery.isInterruption(error, stoppedByPerson = false) -> {
                     mutable.update { it.interrupted(Owed.Decision) }
-                    // The buttons keep their progress while the tools finish.
-                    recoverIfNeeded()?.join()
+                    // The buttons keep their progress while the tools finish, also on a poll a return already began.
+                    (recoverIfNeeded() ?: pollJob)?.join()
                     mutable.update { it.copy(deciding = false) }
                 }
                 else ->
@@ -448,6 +465,14 @@ constructor(
                     }
             }
         }
+    }
+
+    /**
+     * Cut at a return ([cutDecision]), and the server already answered: what the approval led to is being collected.
+     */
+    private fun answeredByServer(): Boolean {
+        val current = mutable.value
+        return decisionCut && (replyJob != null || current.owed == null) && !current.replyNote
     }
 
     /** Rates a stored reply; tapping the current answer clears it, and a failed rating puts the old one back. */

@@ -59,10 +59,12 @@ internal class ThreadLeavingTest : ThreadViewModelHarness() {
         send("How much rest")
         leave()
 
+        val fetched = coach.fetches
         gate.complete(Unit)
         settle()
         assertEquals(listOf("How much rest"), coach.sent)
         assertTrue(finished, "collected to the end, not cancelled")
+        assertTrue(coach.fetches > fetched, "the stored page is fetched again, for the next open")
         assertEquals(emptyList<Any>(), work)
     }
 
@@ -131,6 +133,55 @@ internal class ThreadLeavingTest : ThreadViewModelHarness() {
         assertEquals("Your plan is ready.", state.messages.last().text)
         assertFalse(state.deciding)
         assertNull(state.replyError)
+    }
+
+    @Test
+    fun `Back while the server is asked about an Allow, and its reply is still collected`() {
+        coach.reply = listOf(CoachEvent.Approval(planApproval), CoachEvent.Done(null))
+        coach.resume = listOf(CoachEvent.Token("Your plan is ready."), CoachEvent.Done("r2"))
+        coach.decision = Outcome.Err(AppError.Conflict("this approval is already being resolved", null))
+        answers(
+            ok(),
+            // The page stored after the question's reply.
+            ok(),
+            Outcome.Ok(coach.detail(question, approval = planApproval)),
+            Outcome.Ok(coach.detail(question, awaitingResume = true)),
+        )
+        open()
+        send("Make me a plan")
+        model.onEvent(ThreadEvent.Decide(approve = true))
+        main.dispatcher.scheduler.runCurrent()
+        assertEquals(Owed.Decision, state.owed, "the tools still run: the server is asked again in 2 s")
+        leave()
+
+        assertEquals(1, coach.resumes)
+        assertEquals(emptyList<Any>(), work)
+    }
+
+    @Test
+    fun `an Allow's own answer, back after a return, is used once`() {
+        coach.reply = listOf(CoachEvent.Approval(planApproval), CoachEvent.Done(null))
+        coach.resume = listOf(CoachEvent.Token("Your plan is ready."), CoachEvent.Done("r2"))
+        coach.decisionGate = CompletableDeferred()
+        answers(ok(), Outcome.Ok(coach.detail(question, approval = planApproval)))
+        open()
+        send("Make me a plan")
+        model.onEvent(ThreadEvent.Decide(approve = true))
+        settle()
+        model.onEvent(ThreadEvent.Background)
+        clock.now = clock.now.plusMillis(ReplyRecovery.IDLE_AT_FOREGROUND_MS)
+        model.onEvent(ThreadEvent.Foreground)
+        main.dispatcher.scheduler.runCurrent()
+        assertEquals(Owed.Decision, state.owed, "the server is asked, and the tools still run")
+
+        coach.decisionGate?.complete(Unit)
+        settle()
+        assertEquals(listOf(true), coach.decisions)
+        assertEquals(1, coach.resumes)
+        assertEquals("Your plan is ready.", state.messages.last().text)
+        assertNull(state.owed)
+        assertFalse(state.deciding)
+        assertFalse(state.replyNote)
     }
 
     @Test

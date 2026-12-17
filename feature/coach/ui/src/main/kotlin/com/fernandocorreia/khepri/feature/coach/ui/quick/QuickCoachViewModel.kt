@@ -18,6 +18,7 @@ import com.fernandocorreia.khepri.feature.coach.ui.thread.ThreadEvent
 import com.fernandocorreia.khepri.feature.coach.ui.thread.ThreadPhase
 import com.fernandocorreia.khepri.feature.coach.ui.thread.leave
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
@@ -60,7 +61,7 @@ constructor(
     private var visit: Visit? = null
 
     /** Closed visits still finishing a reply or an approval, unseen. */
-    private val leaving = mutableSetOf<Visit>()
+    private val leaving: MutableSet<Visit> = ConcurrentHashMap.newKeySet()
 
     /** Kept here, so a rotation is not taken for a move. */
     private var place: Route? = null
@@ -104,13 +105,14 @@ constructor(
     }
 
     /**
-     * Everything of the visit ends, but what the server needs it for (a reply on its way, an approval being answered):
-     * that goes on unseen, as iOS ([leave]).
+     * Everything of the visit ends, as iOS's `close()`: the reply being written stops, as with Stop. An approval being
+     * answered goes on unseen, with the reply it leads to ([leave]): the server needs that reply asked for.
      */
     private fun close() {
         val ending = visit ?: return
         visit = null
         mutable.value = QuickCoachUiState()
+        ending.store?.onEvent(ThreadEvent.Stop)
         val finishing = ending.store?.leave(ending.scope)
         if (finishing == null) {
             ending.scope.cancel()
