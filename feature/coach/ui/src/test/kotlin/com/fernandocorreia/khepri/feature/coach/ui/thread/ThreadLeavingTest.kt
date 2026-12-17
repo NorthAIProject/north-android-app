@@ -185,6 +185,35 @@ internal class ThreadLeavingTest : ThreadViewModelHarness() {
     }
 
     @Test
+    fun `an Allow cut at a return is still awaited when the app leaves again before the server answers`() {
+        coach.reply = listOf(CoachEvent.Approval(planApproval), CoachEvent.Done(null))
+        coach.resume = listOf(CoachEvent.Token("Your plan is ready."), CoachEvent.Done("r2"))
+        coach.decisionGate = CompletableDeferred()
+        answers(ok(), Outcome.Ok(coach.detail(question, approval = planApproval)))
+        open()
+        send("Make me a plan")
+        model.onEvent(ThreadEvent.Decide(approve = true))
+        settle()
+        model.onEvent(ThreadEvent.Background)
+        clock.now = clock.now.plusMillis(ReplyRecovery.IDLE_AT_FOREGROUND_MS)
+        model.onEvent(ThreadEvent.Foreground)
+        main.dispatcher.scheduler.runCurrent()
+        model.onEvent(ThreadEvent.Background)
+        settle()
+        assertTrue(state.deciding, "a paused poll is no answer: the buttons keep their progress")
+
+        clock.now = clock.now.plusSeconds(1)
+        model.onEvent(ThreadEvent.Foreground)
+        main.dispatcher.scheduler.runCurrent()
+        coach.decisionGate?.complete(Unit)
+        settle()
+        assertEquals(listOf(true), coach.decisions)
+        assertEquals(1, coach.resumes)
+        assertEquals("Your plan is ready.", state.messages.last().text)
+        assertFalse(state.deciding)
+    }
+
+    @Test
     fun `a decision kept alive by a grace is waited on`() {
         coach.reply = listOf(CoachEvent.Approval(planApproval), CoachEvent.Done(null))
         coach.decisionGate = CompletableDeferred()

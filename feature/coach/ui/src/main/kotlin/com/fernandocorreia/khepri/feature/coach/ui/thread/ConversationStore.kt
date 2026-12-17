@@ -305,12 +305,14 @@ constructor(
                     mutable.update { it.fresh(detail, clock) }
                     val owed = mutable.value.owed
                     if (detail.awaitingResume) {
+                        dropCutWait()
                         mutable.update { it.copy(owed = null) }
                         pollJob = null
                         stream(resumeReply(conversationId, afterApproval = true), resuming = true)
                         return@launch
                     }
                     if (!ReplyRecovery.stillOwed(detail, waitingOnTools = owed == Owed.Decision)) {
+                        dropCutWait()
                         mutable.update { it.copy(owed = null) }
                         return@launch
                     }
@@ -349,22 +351,21 @@ constructor(
 
     /**
      * Asks the server for what an approval led to, alongside the answer still awaited on a socket that may be dead:
-     * whichever comes first is used. Once the server's answer is in, the wait is dropped; if the server is given up on,
-     * the wait goes on (to its read timeout), since the socket may yet answer. The buttons keep their progress
-     * meanwhile.
+     * whichever comes first is used. Once the server has answered, the wait is dropped ([dropCutWait]); a poll paused
+     * by the background or given up on leaves it, since the socket may yet answer (to its 300 s read timeout). The
+     * buttons keep their progress meanwhile.
      */
     private fun cutDecision() {
-        val waiting = decision ?: return
         decisionCut = true
         mutable.update { it.interrupted(Owed.Decision) }
-        val recovery = recoverIfNeeded() ?: return
-        scope.launch {
-            recovery.join()
-            if (waiting.isActive && !mutable.value.replyNote) {
-                waiting.cancel()
-                mutable.update { it.copy(deciding = false) }
-            }
-        }
+        recoverIfNeeded()
+    }
+
+    /** The server answered what a cut approval led to: the answer still awaited on the old socket is not needed. */
+    private fun dropCutWait() {
+        if (!decisionCut || decision?.isActive != true) return
+        decision?.cancel()
+        mutable.update { it.copy(deciding = false) }
     }
 
     private fun send() {
