@@ -76,7 +76,7 @@ internal constructor(
                     CoachScreen(
                         viewModel = list(),
                         onOpen = { id, draft -> navigator.open(AppDestination.Conversation(id, draft)) },
-                        onReviewSharing = { navigator.open(AppDestination.Settings) },
+                        onReviewSharing = { navigator.push(Route.AiDataSharing) },
                     )
                 }
         )

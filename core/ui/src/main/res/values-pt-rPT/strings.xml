@@ -191,6 +191,7 @@
     <string name="board">Classificação</string>
     <string name="body">Corpo</string>
     <string name="body_figure">Figura do corpo</string>
+    <string name="body_figure_credit">A figura do corpo são os músculos do modelo anatómico do Z-Anatomy, através de hpfrei/body-anatomy-3d-viewer, com licença CC BY-SA 4.0, dentro de Human Body Base Mesh Male de ferrumiron6, com licença CC BY 4.0, desenhada como um corpo translúcido. A figura tem licença CC BY-SA 4.0.</string>
     <string name="body_goal">Corpo e objetivo</string>
     <string name="body_weight">Peso corporal</string>
     <string name="bodyweight">Peso corporal</string>

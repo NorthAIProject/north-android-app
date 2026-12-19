@@ -232,5 +232,20 @@
     "es": "Aumentar",
     "pt-PT": "Aumentar",
     "pt-BR": "Aumentar"
+  },
+  "body_figure_credit": {
+    "en": "The body figure is the muscles of Z-Anatomy's anatomical model, via hpfrei/body-anatomy-3d-viewer, licensed CC BY-SA 4.0, inside Human Body Base Mesh Male by ferrumiron6, licensed CC BY 4.0, drawn as a translucent body. The figure is licensed CC BY-SA 4.0.",
+    "es": "La figura del cuerpo son los músculos del modelo anatómico de Z-Anatomy, a través de hpfrei/body-anatomy-3d-viewer, con licencia CC BY-SA 4.0, dentro de Human Body Base Mesh Male de ferrumiron6, con licencia CC BY 4.0, dibujada como un cuerpo translúcido. La figura tiene licencia CC BY-SA 4.0.",
+    "pt-PT": "A figura do corpo são os músculos do modelo anatómico do Z-Anatomy, através de hpfrei/body-anatomy-3d-viewer, com licença CC BY-SA 4.0, dentro de Human Body Base Mesh Male de ferrumiron6, com licença CC BY 4.0, desenhada como um corpo translúcido. A figura tem licença CC BY-SA 4.0.",
+    "pt-BR": "A figura do corpo são os músculos do modelo anatômico do Z-Anatomy, por meio de hpfrei/body-anatomy-3d-viewer, licenciado sob CC BY-SA 4.0, dentro de Human Body Base Mesh Male de ferrumiron6, licenciado sob CC BY 4.0, desenhada como um corpo translúcido. A figura é licenciada sob CC BY-SA 4.0."
+  },
+  "body_anatomy_viewer_name": {
+    "en": "hpfrei/body-anatomy-3d-viewer"
+  },
+  "human_body_base_mesh_name": {
+    "en": "Human Body Base Mesh Male"
+  },
+  "cc_by_sa_4_name": {
+    "en": "CC BY-SA 4.0"
   }
 }

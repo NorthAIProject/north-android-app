@@ -25,6 +25,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 import com.fernandocorreia.khepri.core.navigation.Route
 import com.fernandocorreia.khepri.core.navigation.SettingsPageId
+import com.fernandocorreia.khepri.core.navigation.Sheet
 import com.fernandocorreia.khepri.core.ui.GroupedSection
 import com.fernandocorreia.khepri.core.ui.NavigationRow
 import com.fernandocorreia.khepri.core.ui.R
@@ -85,6 +86,13 @@ internal fun SettingsContent(
                     chevron = false,
                     tint = KhepriTheme.colors.destructive,
                     modifier = Modifier.testTag("sign-out"),
+                )
+                NavigationRow(
+                    label = stringResource(R.string.delete_account),
+                    onClick = { onOpen(Sheet.DeleteAccount) },
+                    chevron = false,
+                    tint = KhepriTheme.colors.destructive,
+                    modifier = Modifier.testTag("delete-account"),
                 )
             }
         }

@@ -85,7 +85,7 @@ internal class FakeSettingsRepository : SettingsRepository {
     override suspend fun saveDiets(ids: List<String>): Outcome<List<Diet>> =
         answer(ids) { diets.map { it.copy(selected = it.id in ids) }.also { diets = it } }
 
-    override suspend fun deleteAccount(confirmEmail: String): Outcome<Unit> = error("not used")
+    override suspend fun deleteAccount(confirmEmail: String): Outcome<Unit> = answer("delete:$confirmEmail") {}
 }
 
 internal val samplePreferences =

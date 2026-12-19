@@ -65,7 +65,6 @@ constructor(
             }
             SettingsEvent.ShowMeAround -> {
                 tour.restart()
-                // iOS closes its Settings sheet: here, back to More's root, under the tour.
                 navigator.popToRoot()
             }
         }

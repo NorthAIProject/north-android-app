@@ -91,6 +91,13 @@ public sealed interface Sheet : Route {
     @Serializable public data class Exercise(val slug: String) : Sheet
 
     @Serializable public data class Muscle(val id: String) : Sheet
+
+    /** Settings' Delete Account: the typed confirmation survives process death. */
+    @Serializable
+    public data object DeleteAccount : Sheet {
+        override val survivesProcessDeath: Boolean
+            get() = true
+    }
 }
 
 /**

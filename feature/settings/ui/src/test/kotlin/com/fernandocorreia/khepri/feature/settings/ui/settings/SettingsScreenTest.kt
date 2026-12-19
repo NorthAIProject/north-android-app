@@ -11,6 +11,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 import com.fernandocorreia.khepri.core.navigation.Route
 import com.fernandocorreia.khepri.core.navigation.SettingsPageId
+import com.fernandocorreia.khepri.core.navigation.Sheet
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -52,6 +53,7 @@ class SettingsScreenTest {
                 "settings-row-diets",
                 "settings-row-body-goal",
                 "settings-row-acknowledgements",
+                "delete-account",
             )
             .forEach { compose.onNodeWithTag(it).performScrollTo().performClick() }
         assertEquals(
@@ -70,6 +72,7 @@ class SettingsScreenTest {
                 Route.SettingsPage(SettingsPageId.Diets),
                 Route.BodyAndGoal,
                 Route.SettingsPage(SettingsPageId.Acknowledgements),
+                Sheet.DeleteAccount,
             ),
             opened,
         )

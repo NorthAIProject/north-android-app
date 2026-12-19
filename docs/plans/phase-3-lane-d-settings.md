@@ -227,15 +227,17 @@ Done as planned, with these choices: the hour and stats-digest pickers are menus
 
 **Files:** `ui/settings/DeleteAccountSheet.kt`, `SignOutDialog`, `ui/acknowledgements/AcknowledgementsPage.kt`; `feature/auth/ui/consent/AiDataSharingPage.kt` registered by auth's installer for `Route.AiDataSharing`.
 
-- [ ] **Delete Account.**
+- [x] **Delete Account.**
   - A sheet: the warning text and an email field, with "Type your email to confirm" as the label.
   - Delete is enabled only when the typed email matches, case-insensitive. On 204 the sheet closes and the app signs out; a refusal shows inline.
   - Covered by Review Focus 3.
-- [ ] Point Coach's "Review AI Data Sharing" (`CoachEntries.kt:79`) at `Route.AiDataSharing` (PR #6 is merged), so it never lands on whatever settings page was open.
-- [ ] **AI Data Sharing.** `AiConsentDisclosure` with the server's recipients, an "Allow AI data sharing" switch (disabled while saving or unknown), and the footer, or the save error in its place. This is iOS `AIConsentSettings`, using the existing consent repository.
-- [ ] **Show Me Around.** `GuidedTour.restart()`, then pop Settings to the More root.
-- [ ] **Acknowledgements.** The body-figure credit and four links, as iOS. iOS has the credit in English only, so `convert_strings.py` leaves it out: add it to `tools/strings-android.json` in all four languages, keeping the licence names and work titles as they are. **Discord:** `https://discord.gg/FHHhFUk9e` in the browser.
-- [ ] Gate, scan, commit.
+- [x] Point Coach's "Review AI Data Sharing" (`CoachEntries.kt:79`) at `Route.AiDataSharing` (PR #6 is merged), so it never lands on whatever settings page was open.
+- [x] **AI Data Sharing.** `AiConsentDisclosure` with the server's recipients, an "Allow AI data sharing" switch (disabled while saving or unknown), and the footer, or the save error in its place. This is iOS `AIConsentSettings`, using the existing consent repository.
+- [x] **Show Me Around.** `GuidedTour.restart()`, then pop Settings to the More root.
+- [x] **Acknowledgements.** The body-figure credit and four links, as iOS. iOS has the credit in English only, so `convert_strings.py` leaves it out: add it to `tools/strings-android.json` in all four languages, keeping the licence names and work titles as they are. **Discord:** `https://discord.gg/FHHhFUk9e` in the browser.
+- [x] Gate, scan, commit.
+
+Done with these choices: the sheet is `Sheet.DeleteAccount` (its typed email survives process death), loads the email from the profile card (Try Again if that fails) and sends the typed email without surrounding spaces; `DeleteAccount` signs out inside the same write. `SwitchRow` moved to `:core:ui` so auth can use it. Coach's "Review AI Data Sharing" pushes `Route.AiDataSharing` on the Coach tab, so Back returns there. AI Data Sharing adds a Try Again under the error when the answer never loaded (iOS leaves the switch disabled with no reason). Show Me Around and Discord were already in place.
 
 ### Task 7: Review prompter, flows, docs (closes D1)
 

@@ -21,6 +21,9 @@ Save off until one is picked, and Account says so up front with a link there and
 change through `EditableCard.change`: one save at a time on the account's scope, the latest copy sent, a refused save
 put back. `NotificationsPage` saves from the top bar: switches, hour and stats-digest menus (`MenuRow`, `HourRow`),
 quiet hours through Material's time dialog (`ClockTime` turns "22:00" into a time and back), photo steppers; the open
-picker survives process death, and a digest cadence this build does not know keeps Save off. Spec:
+picker survives process death, and a digest cadence this build does not know keeps Save off. `DeleteAccountSheet`
+(`Sheet.DeleteAccount`) takes the account's email typed as the confirmation, ignoring case and surrounding spaces, and
+signs out once the server deletes it. `AcknowledgementsPage` credits the body figure. AI Data Sharing is drawn by
+`:feature:auth:ui`. Spec:
 `docs/feature-specs/settings.md`. iOS: `K/khepri/Features/Settings/MoreScreen.swift`,
 `SettingsScreen.swift`.

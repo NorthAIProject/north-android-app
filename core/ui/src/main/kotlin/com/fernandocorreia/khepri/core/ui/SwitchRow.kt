@@ -1,4 +1,4 @@
-package com.fernandocorreia.khepri.feature.settings.ui.edit
+package com.fernandocorreia.khepri.core.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -12,14 +12,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
-import com.fernandocorreia.khepri.core.ui.GroupedRow
 
 /**
  * iOS `Toggle` in a form: the [label] with an optional [detail] under it, and a switch. The whole row toggles it,
  * unless it is not [enabled].
  */
 @Composable
-internal fun SwitchRow(
+public fun SwitchRow(
     label: String,
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,

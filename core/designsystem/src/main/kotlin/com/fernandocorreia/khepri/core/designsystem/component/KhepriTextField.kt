@@ -19,7 +19,7 @@ import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 
 /**
  * The standard text field. A trailing action gets a 48 dp touch target. A field that is not [singleLine] grows from
- * [minLines] to [maxLines], then scrolls.
+ * [minLines] to [maxLines], then scrolls. [placeholder] shows while it is empty and focused.
  */
 @Composable
 public fun KhepriTextField(
@@ -36,12 +36,14 @@ public fun KhepriTextField(
     keyboardActions: KeyboardActions = KeyboardActions.Default,
     visualTransformation: VisualTransformation = VisualTransformation.None,
     enabled: Boolean = true,
+    placeholder: String? = null,
 ) {
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
         modifier = modifier.fillMaxWidth(),
         label = { Text(label) },
+        placeholder = placeholder?.let { { Text(it) } },
         trailingIcon =
             trailingAction?.let { action ->
                 {

@@ -11,10 +11,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 import com.fernandocorreia.khepri.core.ui.GroupedSection
 import com.fernandocorreia.khepri.core.ui.R
+import com.fernandocorreia.khepri.core.ui.SwitchRow
 import com.fernandocorreia.khepri.feature.settings.domain.model.Diet
 import com.fernandocorreia.khepri.feature.settings.ui.edit.Editable
 import com.fernandocorreia.khepri.feature.settings.ui.edit.EditablePage
-import com.fernandocorreia.khepri.feature.settings.ui.edit.SwitchRow
 
 @Composable
 internal fun DietsPage(onBack: () -> Unit, modifier: Modifier = Modifier, viewModel: DietsViewModel = hiltViewModel()) {

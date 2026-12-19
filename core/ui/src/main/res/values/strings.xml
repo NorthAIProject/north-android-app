@@ -190,7 +190,9 @@
     <string name="bmi">BMI\u0020</string>
     <string name="board">Board</string>
     <string name="body">Body</string>
+    <string name="body_anatomy_viewer_name" translatable="false">hpfrei/body-anatomy-3d-viewer</string>
     <string name="body_figure">Body figure</string>
+    <string name="body_figure_credit">The body figure is the muscles of Z-Anatomy\'s anatomical model, via hpfrei/body-anatomy-3d-viewer, licensed CC BY-SA 4.0, inside Human Body Base Mesh Male by ferrumiron6, licensed CC BY 4.0, drawn as a translucent body. The figure is licensed CC BY-SA 4.0.</string>
     <string name="body_goal">Body &amp; Goal</string>
     <string name="body_weight">Body weight</string>
     <string name="bodyweight">Bodyweight</string>
@@ -243,6 +245,7 @@
     <string name="care_did_not_load">Care did not load</string>
     <string name="care_reminders">Care reminders</string>
     <string name="cc_by_sa_4_0">CC BY-SA 4.0</string>
+    <string name="cc_by_sa_4_name" translatable="false">CC BY-SA 4.0</string>
     <string name="challenge">Challenge</string>
     <string name="challenge_met">Challenge met</string>
     <string name="change">Change</string>
@@ -712,6 +715,7 @@
     <string name="hrv_resting_heart_rate_and_last_nights">HRV, resting heart rate and last night\'s sleep, each against your last four weeks.</string>
     <string name="hrv_x_ms_x">HRV %1$d ms (%2$s)</string>
     <string name="human_body_base_mesh_male">Human Body Base Mesh Male</string>
+    <string name="human_body_base_mesh_name" translatable="false">Human Body Base Mesh Male</string>
     <string name="i_agree">I agree</string>
     <string name="i_take_time_off_starting_today">I take time off, starting today</string>
     <string name="ideas">Ideas</string>
