@@ -50,7 +50,10 @@ Three PRs, in order:
 - **Toolchain.** `minSdk` is 28. DataStore 1.3.0 is in the catalog; `appcompat` and `androidx.browser` are not.
 - **Sheets inside a page** are `ModalBottomSheet`s owned by the page's state, as in `NewDecisionSheet.kt` and `MemoryEditorSheet.kt`. Their forms are kept in the page's `SavedStateHandle`. The one-time token is never kept: process death loses it, as on iOS.
 - **Icons.** Material shapes standing in for SF Symbols, one vector drawable per icon in the module's `res/drawable`, as in Phase 2.
-- **Copy.** Every iOS label is in the string catalog (`tools/convert_strings.py`). Android-only copy goes in `tools/strings-android.json`: the language footers (Android applies the language at once) and "Save to…" for export.
+- **Copy.** The strings were generated from the stale local iOS checkout, so #111's copy is missing ("Connect your AI assistant": 0 hits in `strings.xml`). Task 1 regenerates from `origin/main` through a detached iOS worktree in the scratchpad, passed as `convert_strings.py`'s path argument; the shared checkout is never moved. Android-only copy goes in `tools/strings-android.json`: the language footers (Android applies the language at once), "Use This Phone's" and "Save to…" for export.
+- **Device zone.** The injected `Clock` is `SystemZoneClock`, which reads the device's zone on every call, so "Use This Phone's" reads `clock.zone`, never `ZoneId.systemDefault()`.
+- **Consent gate.** `ConsentGate` covers the app only while the choice is `Unknown` (`ConsentGate.kt:30,42`), so turning sharing off in Settings does not throw the full-screen question over it. Task 6 confirms this with a test.
+- **Strava return.** `khepri://fitness/...` lands on the Progress tab today (`DeepLinkParser.kt:188`). Task 10 maps `fitness/strava` to `SettingsPage(Strava)`, carrying the result.
 
 ## Fixed interfaces
 
@@ -106,6 +109,7 @@ class AppearanceStore { val appearance: StateFlow<Appearance>; fun choose(a: App
 
 ## Global Constraints
 
+- **Every task** ends with: gate, scan, commit, push, CI green, then Fable's review of that task with its findings fixed. PRs open at D1, D2 and D3.
 - Every rule in `CLAUDE.md` applies: architecture, scopes, `Outcome`, `AccountWrites`, screenshots, strings in four languages, no em dashes, tags in kebab-case, detekt zero.
 - Writes run through `AccountWrites`. A profile save emits `DataScope.Profile` (name, time zone and locale show elsewhere). A units save also emits `DataScope.Profile`, and a diets save `DataScope.Nutrition`. Notifications, AI, assistants, Telegram, Calendar and Strava emit nothing; their page reloads itself.
 - A page that has loaded keeps its content when a later load fails. A refused save keeps the edit and shows the server's reason in an error row (iOS `SettingsTests.aRefusedSaveKeepsTheEditAndSaysWhy`).
@@ -138,6 +142,7 @@ class AppearanceStore { val appearance: StateFlow<Appearance>; fun choose(a: App
   - Opening it again while a settings page is on top keeps the stack, as `sectionStack` does for a section already open.
   - `Route.SettingsPage` round-trips through the saved back stack.
 - [ ] Replace `Sheet.Settings`, update the planner, and run `:core:navigation:test`.
+- [ ] Regenerate strings from iOS `origin/main` (see Copy), with `--check` clean afterwards.
 - [ ] Scaffold the three modules with one empty `SettingsEntries : EntryInstaller`, and run `buildHealth` and `:app:assembleDebug`.
 - [ ] Gate, scan, commit: "Settings: module, and Settings as pages on More".
 
@@ -157,7 +162,7 @@ class AppearanceStore { val appearance: StateFlow<Appearance>; fun choose(a: App
   - a section row lands on the placeholder for an unported section, and on the real screen for `check-ins`;
   - TalkBack reads each row as one button.
 - [ ] Screenshots: light, dark, 2.0, pt-PT.
-- [ ] Move `sign-out`/`sign-out-confirm` to Settings (Task 6). Until Task 6 lands, the flows reach them through `khepri://settings`. Fix `smoke-sign-in`'s stale Coach assertion: assert `coach-screen` or the tag Lane A uses.
+- [ ] Move `sign-out`/`sign-out-confirm` to the Settings root (built in Task 4, which lands with this task's PR). The flows reach them through `khepri://settings`. Fix `smoke-sign-in`'s stale Coach assertion: assert `coach-screen` or the tag Lane A uses.
 - [ ] Gate, scan, commit.
 
 ### Task 3: Settings data and the load-edit-save pattern
@@ -170,7 +175,7 @@ class AppearanceStore { val appearance: StateFlow<Appearance>; fun choose(a: App
   - the quiet-hours argument test (`ClockTime` as `clockTimeOf(String): LocalTime` and `wire(LocalTime): String`).
 - [ ] Repository with `apiCall(map = …)`:
   - The profile save never sends `appearance`.
-  - An unknown enum value is carried as `Unknown` with its raw string and sent back as received. If the generated DTO cannot hold the raw string, keep the received DTO and change only the edited fields.
+  - An unknown enum value decodes to the generated `UNKNOWN`, which has lost the server's string. First check what the serializer writes for `UNKNOWN`. If the value cannot be sent back as received, the page shows it unselected and keeps Save off until the person picks a known value. That never writes a wrong value; iOS fails the whole response.
   - Nothing is cached: iOS loads every page fresh.
 - [ ] Use cases through `AccountWrites`, with the `DataScope`s listed in Global Constraints.
 - [ ] Gate, scan, commit.
@@ -192,6 +197,7 @@ class AppearanceStore { val appearance: StateFlow<Appearance>; fun choose(a: App
   - A free text field, 2 to 6 lines; no dictation button until Phase 4.
   - Tone as four radio rows.
   - Save in the top bar.
+- [ ] **Sign Out** on the root, from this task: a confirmation dialog, "Sign out of Khepri?", with Sign Out, then `SessionManager.signOut`. Tags as in Global Constraints. Task 2's flows depend on it.
 - [ ] **Units.** Metric/Imperial segmented, saves on change. **Diets:** toggles with name and description, each saving on change with the footer.
 - [ ] Each page shows loading, content, the failed state ("Could not load", with the reason) and inline error rows.
 - [ ] Gate, scan, commit.
@@ -211,11 +217,10 @@ class AppearanceStore { val appearance: StateFlow<Appearance>; fun choose(a: App
 - [ ] `HourPicker`: 0–23, each labelled `timeOfDay` of that hour.
 - [ ] Gate, scan, commit.
 
-### Task 6: Sign Out, Delete Account, AI Data Sharing, Show Me Around, Acknowledgements, Discord
+### Task 6: Delete Account, AI Data Sharing, Show Me Around, Acknowledgements, Discord
 
 **Files:** `ui/settings/DeleteAccountSheet.kt`, `SignOutDialog`, `ui/acknowledgements/AcknowledgementsPage.kt`; `feature/auth/ui/consent/AiDataSharingPage.kt` registered by auth's installer for `Route.AiDataSharing`.
 
-- [ ] **Sign Out.** A confirmation dialog, "Sign out of Khepri?", with Sign Out, then `SessionManager.signOut(SignOutReason.User)` (or the existing reason). Tags as in Global Constraints.
 - [ ] **Delete Account.**
   - A sheet: the warning text and an email field, with "Type your email to confirm" as the label.
   - Delete is enabled only when the typed email matches, case-insensitive. On 204 the sheet closes and the app signs out; a refusal shows inline.
@@ -301,6 +306,11 @@ class AppearanceStore { val appearance: StateFlow<Appearance>; fun choose(a: App
   - The first saved workout is a milestone (`once`).
 - [ ] The presenter that asks Play stays held (gate 5).
 - [ ] Close D3: flows (`settings` with appearance), docs, Fable's review, PR, report.
+
+## Risks recorded now
+
+- **Language on API 28–32 (gate 4's default).** Reading DataStore in `attachBaseContext` is disk I/O on the main thread, which StrictMode reports and the flows fail on. The emulator is API 37, so that path has no device proof. Before Task 12, recommend `appcompat` to the owner. Without it, keep the tag in a `SharedPreferences` read inside an explicit `StrictMode` allowance with a reason, and test on an API 28 AVD.
+- **Appearance before the first frame.** The theme must have this phone's choice before anything draws, or a dark-choosing person sees a light flash. Task 11 reads it synchronously at activity creation, the same way.
 
 ## Not done in this lane
 
