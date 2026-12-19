@@ -30,7 +30,8 @@ class DietsViewModelTest {
     private val watching = CoroutineScope(SupervisorJob())
 
     private val model by lazy {
-        DietsViewModel(LoadDiets(repository), SaveDiets(repository, bus, immediateAccountWrites())).also { model ->
+        val writes = immediateAccountWrites()
+        DietsViewModel(LoadDiets(repository), SaveDiets(repository, bus, writes), writes).also { model ->
             watching.launch(main.dispatcher) { model.state.collect {} }
         }
     }

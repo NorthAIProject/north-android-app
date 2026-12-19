@@ -4,11 +4,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.fernandocorreia.khepri.core.designsystem.theme.Appearance
 import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.screenshot.ScreenshotHarness
 import com.fernandocorreia.khepri.feature.settings.domain.model.CoachingPreset
+import com.fernandocorreia.khepri.feature.settings.domain.model.CoachingTone
 import com.fernandocorreia.khepri.feature.settings.domain.model.Preferences
 import com.fernandocorreia.khepri.feature.settings.domain.model.Profile
 import com.fernandocorreia.khepri.feature.settings.ui.account.AccountContent
@@ -51,7 +54,7 @@ class SettingsPagesScreenshotTest {
     fun `account, with this phone's zone offered and an edit to save`() {
         val edited = previewProfile.copy(displayName = "Ana M. Moreira")
         shots.show {
-            AccountContent(AccountUiState(Editable(edited, previewProfile), "Europe/Lisbon"), {}, onBack = {})
+            AccountContent(AccountUiState(Editable(edited, previewProfile), "Europe/Lisbon"), {}, {}, onBack = {})
         }
         variants("account")
     }
@@ -59,12 +62,15 @@ class SettingsPagesScreenshotTest {
     @Test
     fun `account loading, failed, and a refused save`() {
         var editable by mutableStateOf(Editable<Profile>())
-        shots.show { AccountContent(AccountUiState(editable, "Europe/Lisbon"), {}, onBack = {}) }
+        shots.show { AccountContent(AccountUiState(editable, "Europe/Lisbon"), {}, {}, onBack = {}) }
         shots.capture("account_loading")
         editable = Editable(error = AppError.Network(interrupted = false))
         shots.capture("account_failed")
         editable = Editable(previewProfile, previewProfile, error = AppError.Refused("bad_zone", "Unknown time zone."))
         shots.capture("account_refused")
+        val unknown = previewProfile.copy(coachingTone = CoachingTone.Unknown)
+        editable = Editable(unknown.copy(displayName = "Ana M."), unknown)
+        shots.capture("account_needs_tone")
     }
 
     @Test
@@ -83,6 +89,14 @@ class SettingsPagesScreenshotTest {
     }
 
     @Test
+    fun `coaching style with a tone this build does not know`() {
+        val profile = previewProfile.copy(coachingTone = CoachingTone.Unknown)
+        shots.show { CoachingStyleContent(CoachingStyleUiState(Editable(profile, profile)), {}, onBack = {}) }
+        compose.onNodeWithText("Choose a tone to save your changes.").performScrollTo()
+        shots.capture("coaching_style_needs_tone")
+    }
+
+    @Test
     fun `units`() {
         val preferences = Preferences(samplePreferences.units, "maintain", "balanced")
         shots.show { UnitsContent(Editable(preferences, preferences), {}, onBack = {}) }
@@ -93,5 +107,15 @@ class SettingsPagesScreenshotTest {
     fun `diets`() {
         shots.show { DietsContent(Editable(previewDiets, previewDiets), {}, onBack = {}) }
         variants("diets")
+    }
+
+    @Test
+    fun `a refused diet, and none to choose from`() {
+        var editable by
+            mutableStateOf(Editable(previewDiets, previewDiets, error = AppError.Network(interrupted = false)))
+        shots.show { DietsContent(editable, {}, onBack = {}) }
+        shots.capture("diets_refused")
+        editable = Editable(emptyList(), emptyList())
+        shots.capture("diets_empty")
     }
 }

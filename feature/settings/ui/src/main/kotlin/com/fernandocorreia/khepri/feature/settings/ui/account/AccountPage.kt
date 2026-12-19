@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -22,26 +23,31 @@ import com.fernandocorreia.khepri.core.ui.NavigationRow
 import com.fernandocorreia.khepri.core.ui.R
 import com.fernandocorreia.khepri.feature.settings.domain.model.CoachingTone
 import com.fernandocorreia.khepri.feature.settings.domain.model.Profile
+import com.fernandocorreia.khepri.feature.settings.ui.R as SettingsR
 import com.fernandocorreia.khepri.feature.settings.ui.edit.Editable
 import com.fernandocorreia.khepri.feature.settings.ui.edit.EditablePage
 
 @Composable
 internal fun AccountPage(
+    onOpenCoachingStyle: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: AccountViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    AccountContent(state, viewModel::onEvent, onBack, modifier)
+    AccountContent(state, viewModel::onEvent, onOpenCoachingStyle, onBack, modifier)
 }
 
 /**
- * The name, the read-only email, and the time zone with the phone's offered when it differs (iOS `ProfileSettings`).
+ * The name, the read-only email, and the time zone with the phone's offered when it differs (iOS `ProfileSettings`). A
+ * profile holding a tone this build does not know cannot be saved: the page says so before any edit and links to
+ * Coaching Style, where one is picked; this page keeps its edits meanwhile.
  */
 @Composable
 internal fun AccountContent(
     state: AccountUiState,
     onEvent: (AccountEvent) -> Unit,
+    onOpenCoachingStyle: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -53,7 +59,18 @@ internal fun AccountContent(
         tag = "account-page",
         modifier = modifier,
         onSave = { onEvent(AccountEvent.Save) },
+        canSave = state.profile.hasChanges && !state.needsTone,
     ) { profile ->
+        if (state.needsTone) {
+            GroupedSection(footer = stringResource(R.string.choose_a_tone_in_coaching_style_first)) {
+                NavigationRow(
+                    label = stringResource(R.string.coaching_style),
+                    onClick = onOpenCoachingStyle,
+                    icon = painterResource(SettingsR.drawable.ic_coaching_style),
+                    modifier = Modifier.testTag("account-pick-tone"),
+                )
+            }
+        }
         KhepriTextField(
             value = profile.displayName,
             onValueChange = { onEvent(AccountEvent.NameChanged(it)) },
@@ -110,6 +127,7 @@ private fun AccountPreview() {
         AccountContent(
             AccountUiState(Editable(previewProfile, previewProfile), deviceZone = "Europe/Lisbon"),
             onEvent = {},
+            onOpenCoachingStyle = {},
             onBack = {},
         )
     }

@@ -18,7 +18,9 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.feature.settings.domain.model.CoachingTone
+import com.fernandocorreia.khepri.feature.settings.domain.model.UnitsSystem
 import com.fernandocorreia.khepri.feature.settings.domain.repository.UNKNOWN_VALUE
+import com.fernandocorreia.khepri.feature.settings.domain.repository.UnknownField
 import com.fernandocorreia.khepri.feature.settings.ui.account.AccountContent
 import com.fernandocorreia.khepri.feature.settings.ui.account.AccountEvent
 import com.fernandocorreia.khepri.feature.settings.ui.account.AccountUiState
@@ -28,6 +30,8 @@ import com.fernandocorreia.khepri.feature.settings.ui.coaching.CoachingStyleUiSt
 import com.fernandocorreia.khepri.feature.settings.ui.diets.DietsContent
 import com.fernandocorreia.khepri.feature.settings.ui.diets.DietsEvent
 import com.fernandocorreia.khepri.feature.settings.ui.edit.Editable
+import com.fernandocorreia.khepri.feature.settings.ui.units.UnitsContent
+import com.fernandocorreia.khepri.feature.settings.ui.units.UnitsEvent
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -42,7 +46,7 @@ class SettingsPagesTest {
     private fun show(content: @Composable () -> Unit) = compose.setContent { KhepriTheme { content() } }
 
     private fun account(state: AccountUiState) = show {
-        AccountContent(state, onEvent = { events += it }, onBack = {})
+        AccountContent(state, onEvent = { events += it }, onOpenCoachingStyle = { events += "coaching" }, onBack = {})
     }
 
     private fun role(role: Role) = SemanticsMatcher.expectValue(SemanticsProperties.Role, role)
@@ -57,13 +61,32 @@ class SettingsPagesTest {
 
     @Test
     fun `Account shows Save for an edit, and a tone it cannot send points to Coaching Style`() {
-        val refused = AppError.FieldValidation(UNKNOWN_VALUE, mapOf("coachingTone" to UNKNOWN_VALUE))
+        val refused = AppError.FieldValidation(UNKNOWN_VALUE, mapOf(UnknownField.COACHING_TONE to UNKNOWN_VALUE))
         val edited = sampleProfile.copy(displayName = "Ana M")
         account(AccountUiState(Editable(edited, sampleProfile, error = refused), deviceZone = "Europe/Lisbon"))
         compose.onNodeWithTag("account-use-device-zone").assertDoesNotExist()
         compose.onNodeWithText("Choose a tone in Coaching Style first, then save again.").performScrollTo()
         compose.onNodeWithTag("settings-save").performClick()
         assertEquals(listOf<Any>(AccountEvent.Save), events)
+    }
+
+    @Test
+    fun `Account with a tone it cannot send says so before any edit, links to Coaching Style and offers no Save`() {
+        val unknown = sampleProfile.copy(coachingTone = CoachingTone.Unknown)
+        account(AccountUiState(Editable(unknown.copy(displayName = "Ana M"), unknown), deviceZone = "Europe/Lisbon"))
+        compose.onNodeWithText("Choose a tone in Coaching Style first, then save again.").assertIsDisplayed()
+        compose.onNodeWithTag("settings-save").assertDoesNotExist()
+        compose.onNodeWithTag("account-pick-tone").performClick()
+        assertEquals(listOf<Any>("coaching"), events)
+    }
+
+    @Test
+    fun `Units read as one choice of two, and picking sends it`() {
+        val preferences = samplePreferences
+        show { UnitsContent(Editable(preferences, preferences), { events += it }, onBack = {}) }
+        compose.onNodeWithTag("units-metric").assertIsSelected()
+        compose.onNodeWithTag("units-imperial").assertIsNotSelected().performClick()
+        assertEquals(listOf<Any>(UnitsEvent.Pick(UnitsSystem.Imperial)), events)
     }
 
     @Test

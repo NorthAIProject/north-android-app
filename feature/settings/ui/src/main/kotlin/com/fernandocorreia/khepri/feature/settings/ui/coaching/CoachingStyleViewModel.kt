@@ -3,23 +3,20 @@ package com.fernandocorreia.khepri.feature.settings.ui.coaching
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.fernandocorreia.khepri.core.model.Outcome
 import com.fernandocorreia.khepri.feature.settings.domain.model.CoachingPreset
 import com.fernandocorreia.khepri.feature.settings.domain.model.CoachingTone
 import com.fernandocorreia.khepri.feature.settings.domain.model.Profile
 import com.fernandocorreia.khepri.feature.settings.domain.usecase.LoadProfile
 import com.fernandocorreia.khepri.feature.settings.domain.usecase.SaveProfile
 import com.fernandocorreia.khepri.feature.settings.ui.edit.Editable
+import com.fernandocorreia.khepri.feature.settings.ui.edit.EditableCard
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
 
 /**
  * Settings → Coaching Style (iOS `CoachingSettings`): a preset or the person's own words, and the tone, saved together.
@@ -29,18 +26,19 @@ import kotlinx.coroutines.launch
 @HiltViewModel
 class CoachingStyleViewModel
 @Inject
-constructor(
-    private val loadProfile: LoadProfile,
-    private val saveProfile: SaveProfile,
-    private val saved: SavedStateHandle,
-) : ViewModel() {
-    private val mutable = MutableStateFlow(CoachingStyleUiState())
-    private var loading: Job? = null
+constructor(loadProfile: LoadProfile, private val saveProfile: SaveProfile, private val saved: SavedStateHandle) :
+    ViewModel() {
+    private val card = EditableCard(viewModelScope, { loadProfile() }, ::withDrafts)
 
     val state: StateFlow<CoachingStyleUiState> =
-        mutable
-            .onStart { launchLoad() }
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), mutable.value)
+        card.state
+            .map(::CoachingStyleUiState)
+            .onStart { card.load() }
+            .stateIn(
+                viewModelScope,
+                SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
+                CoachingStyleUiState(card.state.value),
+            )
 
     fun onEvent(event: CoachingStyleEvent) {
         when (event) {
@@ -48,13 +46,21 @@ constructor(
             is CoachingStyleEvent.StyleChanged -> draft(STYLE, event.text)
             is CoachingStyleEvent.PickTone -> draft(TONE, event.tone.name)
             CoachingStyleEvent.Save -> save()
-            CoachingStyleEvent.Retry -> launchLoad()
+            CoachingStyleEvent.Retry -> card.load()
+        }
+    }
+
+    private fun save() {
+        if (!CoachingStyleUiState(card.state.value).canSave) return
+        card.save({ saveProfile(it) }) { sent, _ ->
+            if (saved.get<String>(STYLE) == sent.coachingStyle) saved.remove<String>(STYLE)
+            if (saved.get<String>(TONE) == sent.coachingTone.name) saved.remove<String>(TONE)
         }
     }
 
     private fun draft(key: String, text: String) {
         saved[key] = text
-        mutable.update { it.copy(profile = it.profile.edit(::withDrafts)) }
+        card.edit(::withDrafts)
     }
 
     private fun withDrafts(profile: Profile): Profile =
@@ -65,37 +71,10 @@ constructor(
                     ?: profile.coachingTone,
         )
 
-    private fun launchLoad() {
-        if (mutable.value.profile.saving) return
-        loading?.cancel()
-        loading = viewModelScope.launch {
-            val outcome = loadProfile()
-            mutable.update { state ->
-                val loaded = state.profile.loaded(outcome)
-                state.copy(profile = if (outcome is Outcome.Ok) loaded.edit(::withDrafts) else loaded)
-            }
-        }
-    }
-
-    private fun save() {
-        if (!mutable.value.canSave) return
-        val draft = mutable.value.profile.value ?: return
-        loading?.cancel()
-        mutable.update { it.copy(profile = it.profile.sending()) }
-        viewModelScope.launch {
-            val outcome = saveProfile(draft)
-            if (outcome is Outcome.Ok) {
-                saved.remove<String>(STYLE)
-                saved.remove<String>(TONE)
-            }
-            mutable.update { it.copy(profile = it.profile.saved(outcome)) }
-        }
-    }
-
     private companion object {
         const val STOP_TIMEOUT_MS = 5_000L
-        const val STYLE = "coachingStyle"
-        const val TONE = "coachingTone"
+        const val STYLE = "coaching-style"
+        const val TONE = "coaching-tone"
     }
 }
 

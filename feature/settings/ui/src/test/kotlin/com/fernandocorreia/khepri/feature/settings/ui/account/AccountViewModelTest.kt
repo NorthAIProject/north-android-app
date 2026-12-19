@@ -16,6 +16,7 @@ import com.fernandocorreia.khepri.feature.settings.ui.sampleProfile
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneId
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
@@ -40,7 +41,13 @@ class AccountViewModelTest {
     private val clock = Clock.fixed(Instant.parse("2026-12-19T10:00:00Z"), ZoneId.of("Asia/Tokyo"))
 
     private fun build() =
-        AccountViewModel(LoadProfile(repository), SaveProfile(repository, bus, immediateAccountWrites()), saved, clock)
+        AccountViewModel(
+                LoadProfile(repository),
+                SaveProfile(repository, bus, immediateAccountWrites()),
+                saved,
+                clock,
+                bus,
+            )
             .also { model -> watching.launch(main.dispatcher) { model.state.collect {} } }
 
     private fun settle() = main.dispatcher.scheduler.runCurrent()
@@ -75,7 +82,7 @@ class AccountViewModelTest {
         assertTrue(restored.state.value.profile.hasChanges)
         restored.onEvent(AccountEvent.Save)
         settle()
-        assertEquals(null, saved.get<String>("name"))
+        assertEquals(null, saved.get<String>("account-name"))
     }
 
     @Test
@@ -103,5 +110,37 @@ class AccountViewModelTest {
         model.onEvent(AccountEvent.Retry)
         settle()
         assertEquals(sampleProfile, model.state.value.profile.value)
+    }
+
+    @Test
+    fun `a tone picked in Coaching Style reaches Account, keeping its unsaved name`() {
+        repository.profile = sampleProfile.copy(coachingTone = CoachingTone.Unknown)
+        val model = build()
+        settle()
+        assertTrue(model.state.value.needsTone)
+        model.onEvent(AccountEvent.NameChanged("Ana M"))
+        settle()
+        repository.profile = sampleProfile.copy(coachingTone = CoachingTone.Warm)
+        bus.changed(DataScope.Profile)
+        settle()
+        assertFalse(model.state.value.needsTone)
+        assertEquals("Ana M", model.state.value.profile.value?.displayName)
+    }
+
+    @Test
+    fun `a name typed while the save runs stays, and so does its draft`() {
+        val model = build()
+        settle()
+        val gate = CompletableDeferred<Unit>()
+        repository.gate = gate
+        model.onEvent(AccountEvent.NameChanged("Ana M"))
+        model.onEvent(AccountEvent.Save)
+        settle()
+        model.onEvent(AccountEvent.NameChanged("Ana Moreira"))
+        gate.complete(Unit)
+        settle()
+        assertEquals("Ana Moreira", model.state.value.profile.value?.displayName)
+        assertEquals("Ana M", repository.profile.displayName)
+        assertEquals("Ana Moreira", saved.get<String>("account-name"))
     }
 }

@@ -19,6 +19,7 @@ import com.fernandocorreia.khepri.feature.settings.domain.model.Preferences
 import com.fernandocorreia.khepri.feature.settings.domain.model.Profile
 import com.fernandocorreia.khepri.feature.settings.domain.repository.SettingsRepository
 import com.fernandocorreia.khepri.feature.settings.domain.repository.UNKNOWN_VALUE
+import com.fernandocorreia.khepri.feature.settings.domain.repository.UnknownField
 import javax.inject.Inject
 
 /** Live calls only, as iOS `SettingsService`: nothing is stored, so there is nothing to clear at sign-out. */
@@ -28,7 +29,7 @@ constructor(private val api: SettingsApi, private val accountApi: AccountApi) : 
     override suspend fun profile(): Outcome<Profile> = apiCall(map = { it.toProfile() }) { api.getProfile() }
 
     override suspend fun saveProfile(profile: Profile): Outcome<Profile> {
-        val request = profile.toRequest() ?: return unsendable("coachingTone")
+        val request = profile.toRequest() ?: return unsendable(UnknownField.COACHING_TONE)
         return apiCall(map = { it.toProfile() }) { api.updateProfile(request) }
     }
 
@@ -36,7 +37,7 @@ constructor(private val api: SettingsApi, private val accountApi: AccountApi) : 
         apiCall(map = { it.toPreferences() }) { api.getPreferences() }
 
     override suspend fun savePreferences(preferences: Preferences): Outcome<Preferences> {
-        val request = preferences.toRequest() ?: return unsendable("unitsSystem")
+        val request = preferences.toRequest() ?: return unsendable(UnknownField.UNITS_SYSTEM)
         return apiCall(map = { it.toPreferences() }) { api.updatePreferences(request) }
     }
 
@@ -44,7 +45,7 @@ constructor(private val api: SettingsApi, private val accountApi: AccountApi) : 
         apiCall(map = { it.toSettings() }) { api.getNotificationSettings() }
 
     override suspend fun saveNotifications(settings: NotificationSettings): Outcome<NotificationSettings> {
-        val request = settings.toRequest() ?: return unsendable("statsDigestCadence")
+        val request = settings.toRequest() ?: return unsendable(UnknownField.STATS_DIGEST_CADENCE)
         return apiCall(map = { it.toSettings() }) { api.updateNotificationSettings(request) }
     }
 

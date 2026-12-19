@@ -38,7 +38,13 @@ internal constructor(private val navigator: Navigator, private val settings: @Co
     /** The pages built so far; the rest land on the placeholder through `TabHost`. */
     override val settingsPages: Map<SettingsPageId, @Composable () -> Unit> =
         mapOf(
-            SettingsPageId.Account to { AccountPage(onBack = navigator::pop) },
+            SettingsPageId.Account to
+                {
+                    AccountPage(
+                        onOpenCoachingStyle = { navigator.push(Route.SettingsPage(SettingsPageId.CoachingStyle)) },
+                        onBack = navigator::pop,
+                    )
+                },
             SettingsPageId.CoachingStyle to { CoachingStylePage(onBack = navigator::pop) },
             SettingsPageId.Units to { UnitsPage(onBack = navigator::pop) },
             SettingsPageId.Diets to { DietsPage(onBack = navigator::pop) },

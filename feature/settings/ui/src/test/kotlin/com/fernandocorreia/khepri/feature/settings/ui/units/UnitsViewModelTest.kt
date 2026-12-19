@@ -1,6 +1,8 @@
 package com.fernandocorreia.khepri.feature.settings.ui.units
 
+import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.DataScope
+import com.fernandocorreia.khepri.core.model.Outcome
 import com.fernandocorreia.khepri.core.testing.FakeDataChangeBus
 import com.fernandocorreia.khepri.core.testing.MainDispatcherExtension
 import com.fernandocorreia.khepri.core.testing.immediateAccountWrites
@@ -27,8 +29,8 @@ class UnitsViewModelTest {
     private val watching = CoroutineScope(SupervisorJob())
 
     private val model by lazy {
-        UnitsViewModel(LoadPreferences(repository), SavePreferences(repository, bus, immediateAccountWrites())).also {
-            model ->
+        val writes = immediateAccountWrites()
+        UnitsViewModel(LoadPreferences(repository), SavePreferences(repository, bus, writes), writes).also { model ->
             watching.launch(main.dispatcher) { model.state.collect {} }
         }
     }
@@ -66,5 +68,17 @@ class UnitsViewModelTest {
         model.onEvent(UnitsEvent.Pick(UnitsSystem.Metric))
         settle()
         assertEquals(emptyList<Any>(), repository.sent)
+    }
+
+    @Test
+    fun `refused units go back to what the server has and say why`() {
+        model
+        settle()
+        val refused = AppError.Server(status = 500, message = "Try later.", code = null)
+        repository.saveFailure = Outcome.Err(refused)
+        model.onEvent(UnitsEvent.Pick(UnitsSystem.Imperial))
+        settle()
+        assertEquals(UnitsSystem.Metric, model.state.value.value?.units)
+        assertEquals(refused, model.state.value.error)
     }
 }

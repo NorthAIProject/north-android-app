@@ -21,7 +21,8 @@ internal val sampleProfile = Profile("ana@example.com", "Ana", "Europe/Lisbon", 
 
 /**
  * Answers [profile], [preferences] and [diets] (or [failure]) for reads. A save answers [saveFailure] or echoes what it
- * was sent, after [gate] when one is set; [sent] records each save.
+ * was sent, after [gate] when one is set; [sent] records each save. A read of preferences or diets waits for [loadGate]
+ * when one is set; [loads] counts those reads.
  */
 internal class FakeSettingsRepository : SettingsRepository {
     var profile: Profile = sampleProfile
@@ -30,6 +31,8 @@ internal class FakeSettingsRepository : SettingsRepository {
     var failure: Outcome.Err? = null
     var saveFailure: Outcome.Err? = null
     var gate: CompletableDeferred<Unit>? = null
+    var loadGate: CompletableDeferred<Unit>? = null
+    var loads = 0
     var profileLoads = 0
     val sent = mutableListOf<Any>()
 
@@ -51,7 +54,12 @@ internal class FakeSettingsRepository : SettingsRepository {
             answer(profile) { profile.also { this.profile = it } }
         }
 
-    override suspend fun preferences(): Outcome<Preferences> = failure ?: Outcome.Ok(preferences)
+    override suspend fun preferences(): Outcome<Preferences> {
+        val answer = failure ?: Outcome.Ok(preferences)
+        loads++
+        loadGate?.await()
+        return answer
+    }
 
     override suspend fun savePreferences(preferences: Preferences): Outcome<Preferences> =
         answer(preferences) { preferences.also { this.preferences = it } }
@@ -61,7 +69,12 @@ internal class FakeSettingsRepository : SettingsRepository {
     override suspend fun saveNotifications(settings: NotificationSettings): Outcome<NotificationSettings> =
         error("not used")
 
-    override suspend fun diets(): Outcome<List<Diet>> = failure ?: Outcome.Ok(diets)
+    override suspend fun diets(): Outcome<List<Diet>> {
+        val answer = failure ?: Outcome.Ok(diets)
+        loads++
+        loadGate?.await()
+        return answer
+    }
 
     override suspend fun saveDiets(ids: List<String>): Outcome<List<Diet>> =
         answer(ids) { diets.map { it.copy(selected = it.id in ids) }.also { diets = it } }

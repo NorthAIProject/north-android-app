@@ -32,6 +32,12 @@ out=${MAESTRO_OUT:-build/maestro}
     echo "refused: $app is not installed on the device" >&2
     exit 2
 }
+# With both builds installed, a khepri:// link opens the app chooser and the flow stalls on it.
+other=com.fernandocorreia.khepri.$([ "$variant" = debug ] && echo minified || echo debug)
+"$adb" shell pm path "$other" > /dev/null 2>&1 && {
+    echo "refused: $other is installed too, so khepri:// links open a chooser; uninstall it first" >&2
+    exit 2
+}
 # Maestro picks its own device and prefers a booted iOS simulator, where it hangs; pin it to adb's.
 serial=${ANDROID_SERIAL:-$("$adb" get-serialno)}
 

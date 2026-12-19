@@ -32,10 +32,19 @@ data class Editable<T>(
 
     fun sending(): Editable<T> = copy(saving = true)
 
-    /** A save's answer: the server's copy, or the edit kept with the reason. */
-    fun saved(outcome: Outcome<T>): Editable<T> =
+    /**
+     * A save's answer for what was [sent]: the server's copy, unless the person changed it while the save ran (then the
+     * newer edit stays, still to save); or the edit kept with the reason.
+     */
+    fun saved(outcome: Outcome<T>, sent: T? = value): Editable<T> =
         when (outcome) {
-            is Outcome.Ok -> copy(value = outcome.value, saved = outcome.value, error = null, saving = false)
+            is Outcome.Ok ->
+                copy(
+                    value = if (value == sent) outcome.value else value,
+                    saved = outcome.value,
+                    error = null,
+                    saving = false,
+                )
             is Outcome.Err -> copy(error = outcome.error, saving = false)
         }
 }

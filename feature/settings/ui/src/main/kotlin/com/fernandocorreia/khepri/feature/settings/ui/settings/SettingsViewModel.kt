@@ -88,7 +88,7 @@ constructor(
 
     private companion object {
         const val STOP_TIMEOUT_MS = 5_000L
-        const val CONFIRMING_SIGN_OUT = "confirmingSignOut"
+        const val CONFIRMING_SIGN_OUT = "confirming-sign-out"
     }
 }
 

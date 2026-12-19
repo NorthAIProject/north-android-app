@@ -120,7 +120,7 @@ class AppearanceStore { val appearance: StateFlow<Appearance>; fun choose(a: App
 
 ## Review Focus
 
-1. **A server value this build does not know.** A coaching tone, stats cadence or units value outside the generated enum must not stop the page and must be sent back unchanged when the person edits something else. A test per DTO covers it.
+1. **A server value this build does not know.** A coaching tone, stats cadence or units value outside the generated enum must not stop the page. The generated `UNKNOWN` has lost the server's string, so it cannot be sent back: the repository sends nothing and answers `FieldValidation(UNKNOWN_VALUE)` naming the field (`UnknownField`), and the page shows the value unpicked and asks for a known one (Coaching Style keeps Save off; Account says so up front and links there). Repository and page tests cover it.
 2. **`coachCheckIns` / `coachAdjustsTraining` missing.** The toggles show on; the lighten-a-session toggle is disabled while the first is off. A save that did not touch them sends them absent, as received. Unit test.
 3. **Delete Account.**
    - The email matches case-insensitively, and Delete is off until it does.
@@ -184,7 +184,7 @@ class AppearanceStore { val appearance: StateFlow<Appearance>; fun choose(a: App
 
 ### Task 4: Settings root, Account, Coaching Style, Units, Diets
 
-> Done. `Editable` and `EditableTest` landed here; the quiet-hours `ClockTime` test moves to Task 5, the only page with times. Pages are drawn through a new `EntryInstaller.settingsPages` (`TabHost` registers `Route.SettingsPage`), so unbuilt pages still reach the placeholder. Units and Diets save through `SaveAsChanged`, one save at a time with the latest copy: iOS builds each diet save from a copy the previous save has not updated, so two quick toggles lose the first. Unsaved Account and Coaching Style edits are kept in `SavedStateHandle`. Account with an unknown tone answers "Choose a tone in Coaching Style first, then save again."
+> Done. `Editable` and `EditableTest` landed here; the quiet-hours `ClockTime` test moves to Task 5, the only page with times. Pages are drawn through a new `EntryInstaller.settingsPages` (`TabHost` registers `Route.SettingsPage`), so unbuilt pages still reach the placeholder. Units and Diets save through `EditableCard.change`, one save at a time with the latest copy, on the account's scope so leaving the page never drops one: iOS builds each diet save from a copy the previous save has not updated, so two quick toggles lose the first. Unsaved Account and Coaching Style edits are kept in `SavedStateHandle`. Account with an unknown tone answers "Choose a tone in Coaching Style first, then save again."
 
 **Files:** `ui/settings/SettingsScreen.kt` (+ViewModel), `ui/account/AccountPage.kt`, `ui/coaching/CoachingStylePage.kt`, `ui/units/UnitsPage.kt`, `ui/diets/DietsPage.kt`, each with ViewModel, previews, tests, screenshots.
 

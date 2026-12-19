@@ -12,7 +12,7 @@ import com.fernandocorreia.khepri.feature.settings.domain.model.Profile
  *
  * A card holding a value this build does not know (a tone, units or a digest cadence read as `Unknown`) cannot be sent
  * back as it came: its save sends nothing and answers `AppError.FieldValidation` with [UNKNOWN_VALUE] as the message
- * and as that field's entry (`coachingTone`, `unitsSystem`, `statsDigestCadence`). The page asks for a known value.
+ * and as that field's entry (one of [UnknownField]). The page asks for a known value.
  */
 interface SettingsRepository {
     suspend fun profile(): Outcome<Profile>
@@ -38,3 +38,10 @@ interface SettingsRepository {
 
 /** The [com.fernandocorreia.khepri.core.model.AppError.FieldValidation] code of a save holding an `Unknown` value. */
 const val UNKNOWN_VALUE: String = "unknown_value"
+
+/** The fields a save holding an `Unknown` value names in its [UNKNOWN_VALUE] refusal. */
+object UnknownField {
+    const val COACHING_TONE: String = "coachingTone"
+    const val UNITS_SYSTEM: String = "unitsSystem"
+    const val STATS_DIGEST_CADENCE: String = "statsDigestCadence"
+}

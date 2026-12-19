@@ -100,4 +100,17 @@ class CoachingStyleViewModelTest {
         assertEquals(CoachingTone.Analytical, restored.state.value.profile.value?.coachingTone)
         assertTrue(restored.state.value.canSave)
     }
+
+    @Test
+    fun `a stored save lets its drafts go`() {
+        val model = build()
+        settle()
+        model.onEvent(CoachingStyleEvent.PickPreset(CoachingPreset.Supportive))
+        model.onEvent(CoachingStyleEvent.PickTone(CoachingTone.Warm))
+        model.onEvent(CoachingStyleEvent.Save)
+        settle()
+        assertNull(saved.get<String>("coaching-style"))
+        assertNull(saved.get<String>("coaching-tone"))
+        assertFalse(model.state.value.profile.hasChanges)
+    }
 }

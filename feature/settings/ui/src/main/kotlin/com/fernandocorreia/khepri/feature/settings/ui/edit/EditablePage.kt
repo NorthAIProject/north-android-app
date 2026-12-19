@@ -5,8 +5,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
@@ -16,12 +19,15 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -34,6 +40,7 @@ import com.fernandocorreia.khepri.core.ui.R
 import com.fernandocorreia.khepri.core.ui.SectionTopBar
 import com.fernandocorreia.khepri.core.ui.description
 import com.fernandocorreia.khepri.feature.settings.domain.repository.UNKNOWN_VALUE
+import com.fernandocorreia.khepri.feature.settings.domain.repository.UnknownField
 
 /**
  * A settings page over one [Editable] card (iOS `Loaded` with `saveToolbar`): a spinner until it loads, "Could not
@@ -68,6 +75,7 @@ internal fun <T> EditablePage(
                 Column(
                     Modifier.fillMaxSize()
                         .padding(padding)
+                        .imePadding()
                         .verticalScroll(rememberScrollState())
                         .padding(horizontal = KhepriTheme.spacing.lg)
                         .padding(top = KhepriTheme.spacing.sm, bottom = KhepriTheme.spacing.xl),
@@ -96,12 +104,18 @@ internal fun <T> EditablePage(
 @Composable
 private fun SaveAction(saving: Boolean, canSave: Boolean, onSave: () -> Unit) {
     when {
-        saving ->
+        saving -> {
+            val label = stringResource(R.string.saving)
             CircularProgressIndicator(
                 color = KhepriTheme.colors.signal,
                 strokeWidth = 2.dp,
-                modifier = Modifier.padding(horizontal = KhepriTheme.spacing.lg).size(20.dp),
+                modifier =
+                    Modifier.padding(horizontal = KhepriTheme.spacing.lg).size(20.dp).semantics {
+                        contentDescription = label
+                        liveRegion = LiveRegionMode.Polite
+                    },
             )
+        }
         canSave ->
             TextButton(onClick = onSave, modifier = Modifier.testTag("settings-save")) {
                 Text(stringResource(R.string.save), color = KhepriTheme.colors.signal)
@@ -109,11 +123,16 @@ private fun SaveAction(saving: Boolean, canSave: Boolean, onSave: () -> Unit) {
     }
 }
 
-/** iOS `ErrorRow`: the reason a load or save failed, in red, announced as it appears. */
+/**
+ * iOS `ErrorRow`: the reason a load or save failed, in red, announced as it appears and scrolled into view, so a
+ * refused save is never below the fold while Save sits in the top bar.
+ */
 @Composable
 internal fun ErrorRow(error: AppError, modifier: Modifier = Modifier) {
     if (error is AppError.SignedOut) return
-    GroupedSection(modifier.testTag("settings-error")) {
+    val view = remember { BringIntoViewRequester() }
+    LaunchedEffect(error) { view.bringIntoView() }
+    GroupedSection(modifier.bringIntoViewRequester(view).testTag("settings-error")) {
         GroupedRow(Modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
             Icon(
                 painterResource(R.drawable.ic_error),
@@ -138,8 +157,7 @@ internal fun ErrorRow(error: AppError, modifier: Modifier = Modifier) {
 private fun AppError.settingsText(): String =
     when {
         this !is AppError.FieldValidation || message != UNKNOWN_VALUE -> description()
-        fields[TONE_FIELD] == UNKNOWN_VALUE -> stringResource(R.string.choose_a_tone_in_coaching_style_first)
+        fields[UnknownField.COACHING_TONE] == UNKNOWN_VALUE ->
+            stringResource(R.string.choose_a_tone_in_coaching_style_first)
         else -> stringResource(R.string.error_generic_body)
     }
-
-private const val TONE_FIELD = "coachingTone"
