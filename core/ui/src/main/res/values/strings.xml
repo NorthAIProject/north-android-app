@@ -81,6 +81,7 @@
     <string name="agent">Agent</string>
     <string name="agents">Agents</string>
     <string name="agents_act_on_your_behalf_with_the_same">Agents act on your behalf with the same tools the coach has. Revoke one to cut it off at once.</string>
+    <string name="ai_assistants">AI Assistants</string>
     <string name="ai_consent_health_connect">Health and fitness: workouts, sleep, weight, measurements, nutrition, medications and data you share from Health Connect</string>
     <string name="ai_data_sharing">AI Data Sharing</string>
     <string name="ai_is_off">AI is off</string>
@@ -138,6 +139,7 @@
     <string name="ask_me_to_rate_khepri">Ask me to rate Khepri</string>
     <string name="ask_questions_help_me_think_it_through">Ask questions. Help me think it through.</string>
     <string name="ask_the_coach_about_this">Ask the Coach About This</string>
+    <string name="ask_your_ai_assistant_about_your_goals">Ask your AI assistant about your goals, check-ins and training.</string>
     <string name="ask_your_coach">Ask your coach</string>
     <string name="at">At</string>
     <string name="at_most_once_a_day_when_it_notices">At most once a day, when it notices something: a low-recovery morning, a missed session. When it lightens a session it tells you why, and you can undo it.</string>
@@ -291,6 +293,7 @@
     <string name="choose_what_khepri_reads">Choose What Khepri Reads</string>
     <string name="choose_which_x">Choose which %1$s</string>
     <string name="claude_code">Claude Code</string>
+    <string name="claude_or_chatgpt_sign_in">Claude or ChatGPT: sign in</string>
     <string name="clear">Clear</string>
     <string name="clear_text">Clear text</string>
     <string name="climbed">Climbed</string>
@@ -323,6 +326,7 @@
     <string name="connect_apple_health">Connect Apple Health</string>
     <string name="connect_facebook">Connect Facebook</string>
     <string name="connect_strava">Connect Strava</string>
+    <string name="connect_your_ai_assistant">Connect your AI assistant</string>
     <string name="connected">Connected</string>
     <string name="connecting">Connecting…</string>
     <string name="connections">Connections</string>
@@ -338,7 +342,9 @@
     <string name="conversations">Conversations</string>
     <string name="copied">Copied</string>
     <string name="copy">Copy</string>
+    <string name="copy_message">Copy Message</string>
     <string name="copy_token">Copy Token</string>
+    <string name="copy_url">Copy URL</string>
     <string name="core">Core</string>
     <string name="core_2">Core</string>
     <string name="cost">Cost</string>
@@ -362,6 +368,8 @@
     <string name="counted_from_your_most_recent_messages">Counted from your most recent messages only.</string>
     <string name="country">Country</string>
     <string name="create">Create</string>
+    <string name="create_a_key">Create a Key</string>
+    <string name="create_a_key_then_send_your_assistant">Create a key, then send your assistant this message. Paste your key only into your assistant\'s secure credential prompt, never into a chat.</string>
     <string name="create_a_plan">Create a Plan</string>
     <string name="create_account">Create Account</string>
     <string name="creatine">Creatine</string>
@@ -678,13 +686,16 @@
     <string name="hours">Hours</string>
     <string name="hours_slept">Hours Slept</string>
     <string name="hours_x">Hours: %1$d</string>
+    <string name="how_am_i_doing_on_my_goals">“How am I doing on my goals?”</string>
     <string name="how_did_it_turn_out_tap_to_add">How did it turn out? Tap to add.</string>
     <string name="how_earlier_forecasts_landed">How earlier forecasts landed</string>
     <string name="how_friends_find_you_without_one_only">How friends find you. Without one, only your invite link does.</string>
+    <string name="how_has_my_mood_been_this_week">“How has my mood been this week?”</string>
     <string name="how_it_turned_out">How it turned out</string>
     <string name="how_many_more_you_could_have_done_0_is">How many more you could have done. 0 is to failure.</string>
     <string name="how_many_x">How many: %1$d</string>
     <string name="how_much_bedtime_and_wake_time_vary">How much bedtime and wake time vary matters about as much as how long you sleep.</string>
+    <string name="how_much_have_i_trained_lately">“How much have I trained lately?”</string>
     <string name="how_should_your_coach_talk_to_you">How should your coach talk to you?</string>
     <string name="how_the_things_you_log_move_together">How the things you log move together over the last %1$d days. Each compares two groups of days: it shows what went together, not what caused what.</string>
     <string name="how_tired_each_muscle_would_be_that">How tired each muscle would be that morning, if you follow your plan.</string>
@@ -807,6 +818,7 @@
     <string name="lats">Lats</string>
     <string name="lb_lifted">LB LIFTED</string>
     <string name="leaderboard">Leaderboard</string>
+    <string name="learn_more">Learn More</string>
     <string name="learning">Learning</string>
     <string name="leave">Leave</string>
     <string name="leave_blank_to_follow_the_plan_nothing">Leave blank to follow the plan. Nothing can go above your daily target.</string>
@@ -953,6 +965,7 @@
     <string name="muscle">Muscle</string>
     <string name="muscles">Muscles</string>
     <string name="muscles_this_week">Muscles This Week</string>
+    <string name="muse_or_an_assistant_with_a_secure">Muse, or an assistant with a secure credential prompt</string>
     <string name="mute">Mute</string>
     <string name="muted_until_x">Muted until %1$s</string>
     <string name="my_last_30_days_on_khepri_x">My last 30 days on Khepri — %1$s</string>
@@ -1131,6 +1144,7 @@
     <string name="on_target">On target</string>
     <string name="on_this_iphone">On this iPhone</string>
     <string name="once_an_evening_a_check_in_if_you_havent">Once an evening: a check-in if you haven\'t done one, otherwise a line in your journal.</string>
+    <string name="once_connected_ask_it_things_like">Once connected, ask it things like:</string>
     <string name="one_extra_set_on_each_days_first_two">One extra set on each day\'s first two exercises.</string>
     <string name="one_more_session_a_week">One more session a week</string>
     <string name="one_next_step_your_streak_and_what_moved">One next step, your streak, and what moved. Pull down to refresh; the web and Telegram update the same day.</string>
@@ -1375,6 +1389,7 @@
     <string name="send_code">Send Code</string>
     <string name="send_report">Send report</string>
     <string name="send_reset_link">Send Reset Link</string>
+    <string name="send_setup_to_my_computer">Send setup to my computer</string>
     <string name="send_start_x_to_the_bot">Send /start %1$s to the bot.</string>
     <string name="send_them_your_invite_link">Send them your invite link.</string>
     <string name="sends_the_front_and_side_photos_of_your">Sends the front and side photos of your first and latest checks to %1$s, on your own key. The result is saved here and your coach can read it.</string>
@@ -1549,6 +1564,7 @@
     <string name="text_1_is_low_5_is_great">1 is low, 5 is great.</string>
     <string name="text_1_is_rough_5_is_great">1 is rough, 5 is great.</string>
     <string name="text_1_minute">1 minute</string>
+    <string name="text_1_open_settings_connectors">1. Open Settings → Connectors.</string>
     <string name="text_1_other_option">1 other option</string>
     <string name="text_1_person_joined_through_your_links">1 person joined through your links.</string>
     <string name="text_1_rest_day">1 rest day</string>
@@ -1558,8 +1574,11 @@
     <string name="text_1_workout">1 workout</string>
     <string name="text_200_g_chicken_breast_100_g_rice_and_two">200 g chicken breast, 100 g rice and two eggs</string>
     <string name="text_250_ml">250 ml</string>
+    <string name="text_2_choose_add_custom_connector">2. Choose Add custom connector.</string>
     <string name="text_30_days">30 days</string>
     <string name="text_3_of_3_days_you_have_kept_it_every_day">3 of 3 days. You have kept it every day so far.</string>
+    <string name="text_3_paste_the_connector_url">3. Paste the connector URL.</string>
+    <string name="text_4_sign_in_to_khepri_and_approve_no_key">4. Sign in to Khepri and approve. No key needed.</string>
     <string name="text_6_digit_code">6-digit code</string>
     <string name="text_7_days">7 days</string>
     <string name="text_8h_or_more">8h or more</string>
@@ -1760,6 +1779,7 @@
     <string name="what">What</string>
     <string name="what_are_you_deciding">What are you deciding?</string>
     <string name="what_are_you_training_for">What are you training for?</string>
+    <string name="what_can_it_do">What can it do?</string>
     <string name="what_do_you_want_to_achieve">What do you want to achieve?</string>
     <string name="what_followers_see">What Followers See</string>
     <string name="what_got_in_the_way">What got in the way</string>
@@ -1817,6 +1837,7 @@
     <string name="workouts_you_finish">Workouts you finish</string>
     <string name="workouts_you_time_and_anything_you_log">Workouts you time, and anything you log here, show up in this list.</string>
     <string name="works">Works</string>
+    <string name="works_with_mcp_compatible_ai_assistants">Works with MCP-compatible AI assistants. Optional; revoke a connection here anytime.</string>
     <string name="worth_a_look">Worth a look</string>
     <string name="worth_watching">Worth Watching</string>
     <string name="write">Write</string>

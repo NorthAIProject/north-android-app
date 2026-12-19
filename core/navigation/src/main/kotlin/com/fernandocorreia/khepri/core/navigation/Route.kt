@@ -25,7 +25,40 @@ public sealed interface Route : NavKey {
 
     @Serializable public data class TrainingDay(val day: Int) : Route
 
+    /**
+     * Settings, pushed on More. iOS presents it as a sheet with its own stack; here its pages are routes, because a
+     * sheet shows only the top entry and some pages belong to other features.
+     */
+    @Serializable public data object Settings : Route
+
+    /** One of Settings' own pages. */
+    @Serializable public data class SettingsPage(val page: SettingsPageId) : Route
+
+    /** Settings → AI Data Sharing, drawn by the auth feature beside the consent question. */
+    @Serializable public data object AiDataSharing : Route
+
+    /** Settings → Body & Goal, drawn by nutrition. */
+    @Serializable public data object BodyAndGoal : Route
+
     @Serializable public data class CoachThread(val conversationId: String) : FullScreen
+}
+
+/** The pages `:feature:settings` draws under [Route.SettingsPage]. */
+@Serializable
+public enum class SettingsPageId {
+    Account,
+    CoachingStyle,
+    AiProvider,
+    Assistants,
+    AssistantActivity,
+    Telegram,
+    Calendar,
+    Strava,
+    Language,
+    Notifications,
+    Units,
+    Diets,
+    Acknowledgements,
 }
 
 /** A route that hides the tab bar. */
@@ -41,8 +74,6 @@ public sealed interface Sheet : Route {
      */
     public val survivesProcessDeath: Boolean
         get() = false
-
-    @Serializable public data object Settings : Sheet
 
     /** Today's check-in over the current tab; its half-filled form survives process death. */
     @Serializable
