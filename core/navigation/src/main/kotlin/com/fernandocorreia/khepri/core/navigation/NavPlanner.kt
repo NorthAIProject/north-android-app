@@ -57,7 +57,13 @@ internal object NavPlanner {
     private fun open(state: TabStacks, destination: AppDestination, newOpening: () -> String): NavPlan =
         when (destination) {
             is AppDestination.Tab -> NavPlan(state.copy(selected = destination.tab))
-            AppDestination.Settings -> NavPlan(overMore(state, Route.Settings))
+            // iOS opens its Settings sheet over whatever More shows; here it is pushed on it, over any sheet there.
+            AppDestination.Settings -> {
+                val stack = state.stack(AppTab.More)
+                val opened =
+                    if (Route.Settings in stack) stack else stack.dropLastWhile { it is Sheet } + Route.Settings
+                NavPlan(state.with(AppTab.More, opened))
+            }
             is AppDestination.TrainingDay -> NavPlan(trainingDay(state, destination.day))
             is AppDestination.StartWorkout ->
                 NavPlan(trainingDay(state, destination.day), listOf(ScreenAsk.StartWorkout))
@@ -104,7 +110,7 @@ internal object NavPlanner {
         state.with(AppTab.Training, root(AppTab.Training) + Route.TrainingDay(day))
 
     /**
-     * [route] alone over More's root (a section, Settings), unless More already starts there; then nothing moves. iOS
+     * [route] alone over More's root (a section), unless More already starts there; then nothing moves. iOS
      * `MorePath.opening(section:)`.
      */
     private fun overMore(state: TabStacks, route: Route): TabStacks {

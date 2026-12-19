@@ -18,7 +18,7 @@ Five tabs: Today, Coach, Training, Progress, More. One saved back stack per tab 
 | Destination | Lands on |
 |---|---|
 | `Tab(tab)` | That tab |
-| `Settings` | More, Settings sheet |
+| `Settings` | More, Settings pushed over what More shows (`Route.Settings`) |
 | `TrainingDay(day)` | Training, that plan day |
 | `StartWorkout(day)` | Training, that day, workout started |
 | `NextWorkout(start)` | Training, next session resolved once the plan loads |

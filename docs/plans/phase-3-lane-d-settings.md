@@ -65,7 +65,7 @@ enum class SettingsPageId { Account, CoachingStyle, AiProvider, Assistants, Assi
     Language, Notifications, Units, Diets, Acknowledgements }
 @Serializable data object AiDataSharing : Route      // drawn by :feature:auth
 @Serializable data object BodyAndGoal : Route        // drawn by :feature:nutrition (Lane D item 1); placeholder until then
-// AppDestination.Settings -> push(More, Route.Settings); khepri://settings unchanged.
+// AppDestination.Settings -> pushed over what More shows (trailing sheets dropped); kept if already open. khepri://settings unchanged.
 
 // :feature:settings:domain
 data class Profile(val email: String, val displayName: String, val timezone: String, val locale: String,
@@ -225,9 +225,10 @@ class AppearanceStore { val appearance: StateFlow<Appearance>; fun choose(a: App
   - A sheet: the warning text and an email field, with "Type your email to confirm" as the label.
   - Delete is enabled only when the typed email matches, case-insensitive. On 204 the sheet closes and the app signs out; a refusal shows inline.
   - Covered by Review Focus 3.
+- [ ] Point Coach's "Review AI Data Sharing" (`CoachEntries.kt:79`) at `Route.AiDataSharing` (PR #6 is merged), so it never lands on whatever settings page was open.
 - [ ] **AI Data Sharing.** `AiConsentDisclosure` with the server's recipients, an "Allow AI data sharing" switch (disabled while saving or unknown), and the footer, or the save error in its place. This is iOS `AIConsentSettings`, using the existing consent repository.
 - [ ] **Show Me Around.** `GuidedTour.restart()`, then pop Settings to the More root.
-- [ ] **Acknowledgements.** The body-figure credit and four links, as iOS. **Discord:** `https://discord.gg/FHHhFUk9e` in the browser.
+- [ ] **Acknowledgements.** The body-figure credit and four links, as iOS. iOS has the credit in English only, so `convert_strings.py` leaves it out: add it to `tools/strings-android.json` in all four languages, keeping the licence names and work titles as they are. **Discord:** `https://discord.gg/FHHhFUk9e` in the browser.
 - [ ] Gate, scan, commit.
 
 ### Task 7: Review prompter, flows, docs (closes D1)

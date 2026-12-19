@@ -406,7 +406,7 @@ How it is built (proven in `docs/spikes/S9-navigation3.md`):
 | Destination | Lands on |
 |---|---|
 | `Tab(tab)` | That tab |
-| `Settings` | More, Settings sheet |
+| `Settings` | More, Settings pushed over what More shows (`Route.Settings`) |
 | `TrainingDay(day)` | Training, that plan day |
 | `StartWorkout(day)` | Training, that day, workout started |
 | `NextWorkout(start)` | Training, next session resolved once the plan loads |
@@ -608,7 +608,7 @@ Read `WorkoutSession.swift` in full before starting; it is the specification.
 
 ### 10.15 settings (`Settings`, `Account`, `More`, `Review`)
 
-- **More tab:** top section (Plan the Week, Horizon), Growth (Daily Post, Goals, Check-ins, Progress check, Reports, Memories, Knowledge, Awards, Friends, Crews, Inbox), Life (Nutrition, Care, Mind, Decisions), Settings as a sheet.
+- **More tab:** top section (Plan the Week, Horizon), Growth (Daily Post, Goals, Check-ins, Progress check, Reports, Memories, Knowledge, Awards, Friends, Crews, Inbox), Life (Nutrition, Care, Mind, Decisions), Settings. iOS shows Settings as a sheet with its own stack; here its pages are routes pushed on More (`Route.Settings`, `Route.SettingsPage`), because a sheet shows only its top entry and some pages belong to other features (decided in `docs/plans/phase-3-lane-d-settings.md`).
 - **Settings:** Account (name, time zone, "use this phone's"); Coach (coaching style with dictation, tone, AI provider with bring-your-own-key, AI data sharing); Connections (Health Connect: toggle, sync now, allow new data types, stop or stop-and-delete; Strava OAuth connect/sync/disconnect; Agents: create with one-time token sheet, revoke, activity log; Telegram link; Calendar); App (language, appearance, notifications, units, diets, Body & Goal, export as a zip to the share sheet, Show Me Around, review rows, Discord link, acknowledgements); Sign Out with confirmation; Delete Account (type to confirm).
 - **Notifications settings:** missed check-in, goal deadlines, training reminders, coach activity, "let my coach message me first", "lighten a session when recovery is low", daily briefing and hour, weekly report, stats digest, evening reflection and hour, quiet hours, on-device workout reminders and lead time, progress-photo cadence.
 - **Review prompt** (`Review/`): after successes on 3 different days, never in the first 24 hours, at most once per 120 days, switchable in Settings.
