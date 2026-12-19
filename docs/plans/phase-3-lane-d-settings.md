@@ -221,7 +221,7 @@ class AppearanceStore { val appearance: StateFlow<Appearance>; fun choose(a: App
 - [x] `HourPicker`: 0–23, each labelled `timeOfDay` of that hour.
 - [x] Gate, scan, commit.
 
-Done as planned, with these choices: the hour and stats-digest pickers are menus anchored to the row's value (scrolled to the chosen hour); quiet hours use Material 3's `TimePickerDialog`; which picker is open survives process death. A digest cadence this build does not know shows blank and keeps Save off, with "Choose a stats digest to save your changes." in the footer. `ClockTime` writes the wire with Latin digits whatever the language. `NavigationRow` values now right-align (they floated mid-row when short).
+Done as planned, with these choices: the hour and stats-digest pickers are menus anchored to the row's value (scrolled to the chosen hour, read as drop-down lists); quiet hours use Material 3's `TimePickerDialog` with the switch to typing; the steppers repeat while held and read as one adjustable element. A reload keeps unsaved edits; which picker is open is not kept across process death. A digest cadence this build does not know shows blank and keeps Save off, with "Choose a stats digest to save your changes." in the footer. `ClockTime` writes the wire with Latin digits whatever the language. `NavigationRow` values now right-align (they floated mid-row when short).
 
 ### Task 6: Delete Account, AI Data Sharing, Show Me Around, Acknowledgements, Discord
 

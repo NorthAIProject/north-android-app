@@ -30,7 +30,8 @@ data class Editable<T>(
     /** The person's change, before anything loaded a no-op. */
     fun edit(change: (T) -> T): Editable<T> = value?.let { copy(value = change(it)) } ?: this
 
-    fun sending(): Editable<T> = copy(saving = true)
+    /** A save starting: the last reason goes, so the same refusal again is shown and announced again. */
+    fun sending(): Editable<T> = copy(saving = true, error = null)
 
     /**
      * A save's answer for what was [sent]: the server's copy, unless the person changed it while the save ran (then the

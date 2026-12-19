@@ -14,7 +14,7 @@ class ClockTimeTest {
     }
 
     @Test
-    fun `a part that is missing or out of range reads as zero, as iOS does`() {
+    fun `a part that is missing or out of range reads as zero`() {
         assertEquals(LocalTime.MIDNIGHT, ClockTime.clockTimeOf(""))
         assertEquals(LocalTime.of(7, 0), ClockTime.clockTimeOf("7"))
         assertEquals(LocalTime.of(0, 30), ClockTime.clockTimeOf("25:30"))

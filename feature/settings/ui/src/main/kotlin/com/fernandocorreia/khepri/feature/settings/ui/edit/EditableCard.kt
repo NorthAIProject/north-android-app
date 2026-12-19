@@ -14,9 +14,10 @@ import kotlinx.coroutines.sync.withLock
 
 /**
  * One settings card a page loads, edits and saves, on the page's [scope]. [fetch] loads it; [overlay] lays the person's
- * unsaved edits (kept elsewhere, such as a `SavedStateHandle`) over each copy that loads.
- * - [load] runs one load at a time; a load that started before an edit or a save never puts back what they replaced.
- *   Try Again on a card that never loaded shows the spinner again.
+ * unsaved edits (kept elsewhere, such as a `SavedStateHandle`) over each copy that loads. Without one, a reload never
+ * replaces an unsaved edit: only the server's copy is refreshed under it.
+ * - [load] runs one load at a time, none while a save runs; a load that started before an edit or a save's answer never
+ *   puts back what they replaced. Try Again on a card that never loaded shows the spinner again.
  * - [save] sends the edit (a Save button); text typed while it runs stays on screen, unsent.
  * - [change] edits and sends at once (Units, each diet): the change shows at once, saves run one at a time on the
  *   account's scope with the latest copy, so leaving the page never drops one still waiting, and a refused save puts
@@ -25,7 +26,7 @@ import kotlinx.coroutines.sync.withLock
 internal class EditableCard<T>(
     private val scope: CoroutineScope,
     private val fetch: suspend () -> Outcome<T>,
-    private val overlay: (T) -> T = { it },
+    private val overlay: ((T) -> T)? = null,
 ) {
     private val mutable = MutableStateFlow(Editable<T>())
     private val edits = AtomicInteger()
@@ -35,7 +36,7 @@ internal class EditableCard<T>(
     val state: StateFlow<Editable<T>> = mutable
 
     fun load() {
-        if (loading?.isActive == true || mutable.value.saving) return
+        if (loading?.isActive == true || mutable.value.saving || sending.isLocked) return
         mutable.update { if (it.value == null) it.copy(error = null) else it }
         val started = edits.get()
         loading = scope.launch {
@@ -43,7 +44,9 @@ internal class EditableCard<T>(
             mutable.update { card ->
                 when {
                     edits.get() != started -> card
-                    outcome is Outcome.Ok -> card.loaded(outcome).edit(overlay)
+                    outcome !is Outcome.Ok -> card.loaded(outcome)
+                    overlay != null -> card.loaded(outcome).edit(overlay)
+                    card.hasChanges -> card.copy(saved = outcome.value)
                     else -> card.loaded(outcome)
                 }
             }
@@ -52,19 +55,21 @@ internal class EditableCard<T>(
 
     /** The person's edit, kept until it is saved. */
     fun edit(change: (T) -> T) {
+        if (mutable.value.value == null) return
         edits.incrementAndGet()
         mutable.update { it.edit(change) }
     }
 
-    /** Sends the edit once; [stored] hears what was sent and what the server kept, before the page shows it. */
-    fun save(send: suspend (T) -> Outcome<T>, stored: (sent: T, kept: T) -> Unit = { _, _ -> }) {
+    /** Sends the edit once; [stored] hears what was sent once the server keeps it, before the page shows it. */
+    fun save(send: suspend (T) -> Outcome<T>, stored: (sent: T) -> Unit = {}) {
         val draft = mutable.value.value ?: return
         if (mutable.value.saving) return
         edits.incrementAndGet()
         mutable.update { it.sending() }
         scope.launch {
             val outcome = send(draft)
-            if (outcome is Outcome.Ok) stored(draft, outcome.value)
+            if (outcome is Outcome.Ok) stored(draft)
+            edits.incrementAndGet()
             mutable.update { it.saved(outcome, sent = draft) }
         }
     }
@@ -81,7 +86,9 @@ internal class EditableCard<T>(
         val draft = mutable.value.value
         if (draft == null || draft == mutable.value.saved) return@withLock Outcome.Ok(Unit)
         mutable.update { it.sending() }
-        when (val outcome = send(draft)) {
+        val outcome = send(draft)
+        edits.incrementAndGet()
+        when (outcome) {
             is Outcome.Ok -> mutable.update { it.saved(outcome, sent = draft) }
             is Outcome.Err -> mutable.update { it.saved(outcome).copy(value = it.saved) }
         }

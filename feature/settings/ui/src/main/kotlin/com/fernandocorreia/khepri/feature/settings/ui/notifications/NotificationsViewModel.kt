@@ -1,6 +1,5 @@
 package com.fernandocorreia.khepri.feature.settings.ui.notifications
 
-import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.fernandocorreia.khepri.feature.settings.domain.model.NotificationSettings
@@ -21,8 +20,8 @@ import kotlinx.coroutines.flow.stateIn
 
 /**
  * Settings → Notifications (iOS `NotificationSettings`): what the server sends and when, saved from the top bar. A
- * digest cadence this build does not know shows unpicked and keeps Save off until one is. The open picker survives
- * process death.
+ * digest cadence this build does not know shows unpicked and keeps Save off until one is. A reload keeps unsaved edits.
+ * Which picker is open is not kept across process death: the edits it belongs to are not either.
  */
 @HiltViewModel
 class NotificationsViewModel
@@ -30,13 +29,9 @@ class NotificationsViewModel
 constructor(
     load: LoadNotificationSettings,
     private val saveSettings: SaveNotificationSettings,
-    private val saved: SavedStateHandle,
 ) : ViewModel() {
     private val card = EditableCard(viewModelScope, { load() })
-    private val picker =
-        MutableStateFlow(
-            saved.get<String>(PICKER)?.let { name -> NotificationPicker.entries.firstOrNull { it.name == name } }
-        )
+    private val picker = MutableStateFlow<NotificationPicker?>(null)
 
     val state: StateFlow<NotificationsUiState> =
         combine(card.state, picker, ::NotificationsUiState)
@@ -83,7 +78,6 @@ constructor(
     }
 
     private fun open(which: NotificationPicker?) {
-        saved[PICKER] = which?.name
         picker.value = which
     }
 
@@ -92,7 +86,6 @@ constructor(
         val EVERY_DAYS: IntRange = 1..90
         val REMIND_DAYS: IntRange = 0..30
         private const val STOP_TIMEOUT_MS = 5_000L
-        private const val PICKER = "open-picker"
     }
 }
 

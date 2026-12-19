@@ -31,7 +31,7 @@ class DietsViewModelTest {
 
     private val model by lazy {
         val writes = immediateAccountWrites()
-        DietsViewModel(LoadDiets(repository), SaveDiets(repository, bus, writes), writes).also { model ->
+        DietsViewModel(LoadDiets(repository), SaveDiets(repository, bus, writes), writes, bus).also { model ->
             watching.launch(main.dispatcher) { model.state.collect {} }
         }
     }
@@ -84,5 +84,23 @@ class DietsViewModelTest {
         settle()
         assertEquals(sampleDiets, model.state.value.value)
         assertEquals(refused, model.state.value.error)
+    }
+
+    @Test
+    fun `a page opened again while an earlier save is still sending shows it once it lands`() {
+        model
+        settle()
+        val gate = CompletableDeferred<Unit>()
+        repository.gate = gate
+        model.onEvent(DietsEvent.Toggle("vegetarian", true))
+        settle()
+        val writes = immediateAccountWrites()
+        val again = DietsViewModel(LoadDiets(repository), SaveDiets(repository, bus, writes), writes, bus)
+        watching.launch(main.dispatcher) { again.state.collect {} }
+        settle()
+        assertEquals(emptyList<String>(), again.state.value.value.orEmpty().filter { it.selected }.map { it.id })
+        gate.complete(Unit)
+        settle()
+        assertEquals(listOf("vegetarian"), again.state.value.value.orEmpty().filter { it.selected }.map { it.id })
     }
 }

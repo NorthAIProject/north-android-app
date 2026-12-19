@@ -247,5 +247,11 @@
   },
   "cc_by_sa_4_name": {
     "en": "CC BY-SA 4.0"
+  },
+  "not_chosen": {
+    "en": "Not chosen",
+    "es": "Sin elegir",
+    "pt-PT": "Por escolher",
+    "pt-BR": "Não escolhido"
   }
 }

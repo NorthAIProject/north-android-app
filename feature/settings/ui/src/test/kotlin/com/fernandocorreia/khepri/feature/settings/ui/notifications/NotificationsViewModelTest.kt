@@ -1,6 +1,5 @@
 package com.fernandocorreia.khepri.feature.settings.ui.notifications
 
-import androidx.lifecycle.SavedStateHandle
 import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.Outcome
 import com.fernandocorreia.khepri.core.testing.MainDispatcherExtension
@@ -14,6 +13,7 @@ import java.time.LocalTime
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import org.junit.jupiter.api.AfterEach
@@ -29,13 +29,11 @@ class NotificationsViewModelTest {
 
     private val repository = FakeSettingsRepository()
     private val watching = CoroutineScope(SupervisorJob())
-    private var saved = SavedStateHandle()
 
     private fun build() =
         NotificationsViewModel(
                 LoadNotificationSettings(repository),
                 SaveNotificationSettings(repository, immediateAccountWrites()),
-                saved,
             )
             .also { model -> watching.launch(main.dispatcher) { model.state.collect {} } }
 
@@ -86,20 +84,21 @@ class NotificationsViewModelTest {
     }
 
     @Test
-    fun `an open picker comes back after process death`() {
-        build().send(NotificationsEvent.Open(NotificationPicker.BriefingHour))
-        assertEquals(NotificationPicker.BriefingHour.name, saved.get<String>("open-picker"))
-        val again = build()
-        settle()
-        assertEquals(NotificationPicker.BriefingHour, again.state.value.picker)
-    }
-
-    @Test
-    fun `a stored picker name this build does not know opens nothing`() {
-        saved = SavedStateHandle(mapOf("open-picker" to "Gone"))
+    fun `coming back to the page reloads it under unsaved edits, which stay`() {
         val model = build()
         settle()
-        assertNull(model.state.value.picker)
+        model.send(NotificationsEvent.Toggle(NotificationSwitch.CoachActivity, true))
+        watching.coroutineContext.cancelChildren()
+        main.dispatcher.scheduler.advanceTimeBy(6_000)
+        repository.notifications = repository.notifications.copy(weeklyReportAuto = false)
+        watching.launch(main.dispatcher) { model.state.collect {} }
+        settle()
+        assertEquals(2, repository.loads)
+        val shown = requireNotNull(model.state.value.settings.value)
+        assertTrue(shown.coachActivity)
+        assertTrue(shown.weeklyReportAuto)
+        assertFalse(requireNotNull(model.state.value.settings.saved).weeklyReportAuto)
+        assertTrue(model.state.value.canSave)
     }
 
     @Test

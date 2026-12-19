@@ -1062,6 +1062,7 @@
     <string name="none_yet">ainda nenhuma</string>
     <string name="not_added">Não adicionado</string>
     <string name="not_checked_in_yet">Ainda sem registo</string>
+    <string name="not_chosen">Por escolher</string>
     <string name="not_done">Por fazer</string>
     <string name="not_enough_history_yet">Ainda não há histórico suficiente</string>
     <string name="not_enough_logged_this_week">não há registos suficientes esta semana</string>

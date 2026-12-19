@@ -3,6 +3,9 @@ package com.fernandocorreia.khepri.feature.settings.ui.diets
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.fernandocorreia.khepri.core.common.AccountWrites
+import com.fernandocorreia.khepri.core.common.DataChangeBus
+import com.fernandocorreia.khepri.core.common.reloads
+import com.fernandocorreia.khepri.core.model.DataScope
 import com.fernandocorreia.khepri.feature.settings.domain.model.Diet
 import com.fernandocorreia.khepri.feature.settings.domain.usecase.LoadDiets
 import com.fernandocorreia.khepri.feature.settings.domain.usecase.SaveDiets
@@ -14,6 +17,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 /**
  * Settings → Diets (iOS `DietSettings`): the diets the coach and the meal planner respect. Each switch saves as it
@@ -22,13 +26,22 @@ import kotlinx.coroutines.flow.stateIn
 @HiltViewModel
 class DietsViewModel
 @Inject
-constructor(loadDiets: LoadDiets, private val saveDiets: SaveDiets, private val writes: AccountWrites) : ViewModel() {
+constructor(
+    loadDiets: LoadDiets,
+    private val saveDiets: SaveDiets,
+    private val writes: AccountWrites,
+    bus: DataChangeBus,
+) : ViewModel() {
     private val card = EditableCard(viewModelScope, { loadDiets() })
 
     val state: StateFlow<Editable<List<Diet>>> =
         card.state
             .onStart { card.load() }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), card.state.value)
+
+    init {
+        viewModelScope.launch { bus.reloads(DataScope.Nutrition).collect { card.load() } }
+    }
 
     fun onEvent(event: DietsEvent) {
         when (event) {

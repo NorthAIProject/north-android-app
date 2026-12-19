@@ -30,7 +30,8 @@ class UnitsViewModelTest {
 
     private val model by lazy {
         val writes = immediateAccountWrites()
-        UnitsViewModel(LoadPreferences(repository), SavePreferences(repository, bus, writes), writes).also { model ->
+        UnitsViewModel(LoadPreferences(repository), SavePreferences(repository, bus, writes), writes, bus).also { model
+            ->
             watching.launch(main.dispatcher) { model.state.collect {} }
         }
     }

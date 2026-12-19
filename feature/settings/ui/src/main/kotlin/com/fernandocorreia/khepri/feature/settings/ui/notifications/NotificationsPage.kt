@@ -133,7 +133,9 @@ private fun WrittenForYou(
         val cadences = CADENCES.map { (cadence, label) -> cadence to stringResource(label) }
         MenuRow(
             label = stringResource(R.string.stats_digest),
-            value = cadences.firstOrNull { it.first == settings.statsDigestCadence }?.second.orEmpty(),
+            value =
+                cadences.firstOrNull { it.first == settings.statsDigestCadence }?.second
+                    ?: stringResource(R.string.not_chosen),
             options = cadences,
             chosen = settings.statsDigestCadence,
             open = state.picker == NotificationPicker.StatsDigest,
@@ -198,8 +200,11 @@ private fun Toggle(
     )
 }
 
+private val TAGS =
+    NotificationSwitch.entries.associateWith { it.name.replace(Regex("(?<=[a-z])(?=[A-Z])"), "-").lowercase() }
+
 private val NotificationSwitch.tag: String
-    get() = name.replace(Regex("(?<=[a-z])(?=[A-Z])"), "-").lowercase()
+    get() = TAGS.getValue(this)
 
 private val CADENCES =
     listOf(

@@ -52,7 +52,7 @@ constructor(loadProfile: LoadProfile, private val saveProfile: SaveProfile, priv
 
     private fun save() {
         if (!CoachingStyleUiState(card.state.value).canSave) return
-        card.save({ saveProfile(it) }) { sent, _ ->
+        card.save({ saveProfile(it) }) { sent ->
             if (saved.get<String>(STYLE) == sent.coachingStyle) saved.remove<String>(STYLE)
             if (saved.get<String>(TONE) == sent.coachingTone.name) saved.remove<String>(TONE)
         }

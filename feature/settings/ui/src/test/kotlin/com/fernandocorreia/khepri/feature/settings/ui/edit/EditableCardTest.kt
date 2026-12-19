@@ -125,19 +125,77 @@ class EditableCardTest {
         val card = EditableCard(page, { Outcome.Ok("Ana") })
         card.load()
         card.edit { "Ana M" }
-        var stored: Pair<String, String>? = null
+        var stored: String? = null
         card.save({
             gate.await()
             Outcome.Ok(it)
-        }) { sent, kept ->
-            stored = sent to kept
+        }) { sent ->
+            stored = sent
         }
         card.edit { "Ana Moreira" }
         gate.complete(Unit)
-        assertEquals("Ana M" to "Ana M", stored)
+        assertEquals("Ana M", stored)
         assertEquals("Ana Moreira", card.state.value.value)
         assertEquals("Ana M", card.state.value.saved)
         assertTrue(card.state.value.hasChanges)
+    }
+
+    @Test
+    fun `a reload leaves an unsaved edit on screen and refreshes only the server's copy under it`() {
+        var server = "Ana"
+        val card = EditableCard(page, { Outcome.Ok(server) })
+        card.load()
+        card.edit { "Ana M" }
+        server = "Ana Moreira"
+        card.load()
+        assertEquals("Ana M", card.state.value.value)
+        assertEquals("Ana Moreira", card.state.value.saved)
+    }
+
+    @Test
+    fun `no load starts while a queued change is sending`() {
+        val gate = CompletableDeferred<Unit>()
+        var loads = 0
+        val card =
+            EditableCard(
+                page,
+                {
+                    loads++
+                    Outcome.Ok(emptySet<String>())
+                },
+            )
+        card.load()
+        card.change(
+            writes,
+            {
+                gate.await()
+                Outcome.Ok(it)
+            },
+        ) {
+            it + "vegetarian"
+        }
+        card.load()
+        gate.complete(Unit)
+        waitFor { !card.state.value.saving }
+        assertEquals(1, loads)
+        assertEquals(setOf("vegetarian"), card.state.value.value)
+    }
+
+    @Test
+    fun `a save starting again drops the last reason, so the same refusal shows again`() {
+        val card = EditableCard(page, { Outcome.Ok("Ana") })
+        card.load()
+        card.edit { "Ana M" }
+        val gate = CompletableDeferred<Unit>()
+        card.save({ Outcome.Err(offline) })
+        assertEquals(offline, card.state.value.error)
+        card.save({
+            gate.await()
+            Outcome.Err(offline)
+        })
+        assertNull(card.state.value.error)
+        gate.complete(Unit)
+        assertEquals(offline, card.state.value.error)
     }
 
     private companion object {

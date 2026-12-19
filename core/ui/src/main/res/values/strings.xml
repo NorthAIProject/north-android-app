@@ -1068,6 +1068,7 @@
     <string name="none_yet">none yet</string>
     <string name="not_added">Not added</string>
     <string name="not_checked_in_yet">Not checked in yet</string>
+    <string name="not_chosen">Not chosen</string>
     <string name="not_done">Not done</string>
     <string name="not_enough_history_yet">Not enough history yet</string>
     <string name="not_enough_logged_this_week">not enough logged this week</string>

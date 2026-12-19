@@ -62,7 +62,7 @@ constructor(
             is AccountEvent.NameChanged -> draft(NAME, event.name)
             AccountEvent.UseDeviceZone -> draft(ZONE, deviceZone.value)
             AccountEvent.Save ->
-                card.save({ saveProfile(it) }) { sent, _ ->
+                card.save({ saveProfile(it) }) { sent ->
                     if (saved.get<String>(NAME) == sent.displayName) saved.remove<String>(NAME)
                     if (saved.get<String>(ZONE) == sent.timezone) saved.remove<String>(ZONE)
                 }

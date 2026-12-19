@@ -3,13 +3,26 @@ package com.fernandocorreia.khepri.feature.settings.ui.notifications
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performCustomAccessibilityActionWithLabel
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.fernandocorreia.khepri.core.designsystem.theme.Appearance
 import com.fernandocorreia.khepri.core.model.AppError
@@ -50,9 +63,16 @@ class NotificationsPageTest {
         shots.fontScale = 1f
         shots.language = "pt-PT"
         shots.capture("notifications_pt_pt")
-        shots.language = "en"
         compose.onNodeWithTag("notifications-photo-remind").performScrollTo()
+        shots.capture("notifications_bottom_pt_pt")
+        shots.language = "en"
         shots.capture("notifications_bottom")
+        shots.appearance = Appearance.Dark
+        shots.capture("notifications_bottom_dark")
+        shots.appearance = Appearance.Light
+        shots.fontScale = 2f
+        compose.onNodeWithTag("notifications-photo-remind").performScrollTo()
+        shots.capture("notifications_bottom_2x")
     }
 
     @Test
@@ -79,6 +99,11 @@ class NotificationsPageTest {
         shots.captureScreen("notifications_hour_menu")
         state = loaded().copy(picker = NotificationPicker.QuietStart)
         shots.captureScreen("notifications_time_dialog")
+        state = loaded()
+        shots.fontScale = 2f
+        compose.onNodeWithTag("notifications-evening-hour").performScrollTo()
+        state = loaded().copy(picker = NotificationPicker.EveningHour)
+        shots.captureScreen("notifications_hour_menu_2x")
     }
 
     @Test
@@ -91,14 +116,39 @@ class NotificationsPageTest {
         compose.onNodeWithTag("notifications-coach-adjusts-training").assertIsEnabled()
     }
 
+    @OptIn(ExperimentalTestApi::class)
     @Test
-    fun `steppers stop at their ends`() {
+    fun `a stepper is one adjustable element that stops at its ends, and its buttons step`() {
         state = NotificationsUiState(Editable(previewNotifications.copy(photoEveryDays = 1, photoReminderDays = 30)))
         show()
-        compose.onNodeWithTag("notifications-photo-every-decrease").performScrollTo().assertIsNotEnabled()
-        compose.onNodeWithTag("notifications-photo-remind-increase").performScrollTo().assertIsNotEnabled()
-        compose.onNodeWithTag("notifications-photo-every-increase").performClick()
-        assertEquals(listOf<NotificationsEvent>(NotificationsEvent.PhotoEvery(2)), events)
+        val every = compose.onNodeWithTag("notifications-photo-every").performScrollTo()
+        every.assert(SemanticsMatcher.expectValue(SemanticsProperties.ContentDescription, listOf("Every 1 days")))
+        every.assert(
+            SemanticsMatcher.expectValue(
+                SemanticsProperties.ProgressBarRangeInfo,
+                ProgressBarRangeInfo(1f, 1f..90f, 88),
+            )
+        )
+        every.performSemanticsAction(SemanticsActions.SetProgress) { it(5f) }
+        every.performCustomAccessibilityActionWithLabel("Decrease")
+        every.performTouchInput { click(Offset(right - 24.dp.toPx(), centerY)) }
+        compose
+            .onNodeWithTag("notifications-photo-remind")
+            .performScrollTo()
+            .performCustomAccessibilityActionWithLabel("Increase")
+        assertEquals(
+            listOf<NotificationsEvent>(NotificationsEvent.PhotoEvery(5), NotificationsEvent.PhotoEvery(2)),
+            events,
+        )
+    }
+
+    @Test
+    fun `menu rows read as drop-down lists`() {
+        show()
+        compose
+            .onNodeWithTag("notifications-briefing-hour")
+            .performScrollTo()
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.DropdownList))
     }
 
     @Test
@@ -115,6 +165,7 @@ class NotificationsPageTest {
         )
         events.clear()
         state = loaded().copy(picker = NotificationPicker.QuietStart)
+        compose.onNodeWithTag("time-dialog-mode").performClick()
         compose.onNodeWithTag("time-dialog-ok").performClick()
         assertEquals(
             listOf<NotificationsEvent>(NotificationsEvent.PickTime(NotificationPicker.QuietStart, LocalTime.of(22, 0))),
