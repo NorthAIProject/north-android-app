@@ -1,0 +1,320 @@
+# Phase 3, Lane D (items 5–7): More and Settings Implementation Plan
+
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+
+**Goal:** The More tab and Settings at iOS parity: every More row; Settings with Account, Coaching Style, Units, Diets, Notifications, AI provider, assistants (MCP agents), Telegram, Calendar, Strava, language, appearance, AI data sharing, Show Me Around, review rows, Discord, acknowledgements, Sign Out and Delete Account.
+
+**Architecture:** `:feature:settings` (domain, data, ui) per `docs/feature-template.md`. The More root is this feature's `EntryInstaller.roots[More]`; its sections stay with their own features (`sections`), and the ones not ported yet land on the existing placeholder. Settings is a stack of pages pushed on More, not a sheet (see Owner gates, decision 1). The per-device appearance and the review prompter live in core, because the shell and other features use them.
+
+**Tech Stack:** Kotlin, Compose, Hilt, Retrofit (generated `SettingsApi`-group operations listed under Facts), DataStore (catalog), Maestro.
+
+**Spec:** `docs/feature-specs/settings.md` and the Swift files it lists, read at iOS `origin/main` (`fc74f66`): the local checkout is 13 commits behind and lacks #111 (`AssistantSetup.swift`, the new Connections copy). Also `docs/plans/phase-3-feature-lanes.md` Lane D items 5–7 and `docs/design.md` 10.15.
+
+Branch `feat/phase-3-lane-d-settings`, cut from `main` at `4c6bb9e`. PR #6 (Lane A review fixes) is open and waits for the owner; this lane changes no file it touches until it is merged or closed.
+
+Three PRs, in order:
+- **D1:** navigation, the More root, Settings root, the load-edit-save pattern, Account, Coaching Style, Units, Diets, Notifications, AI Data Sharing, Sign Out, Delete Account, Show Me Around, the review prompter and its switch, Discord, Acknowledgements (Tasks 1–7).
+- **D2:** AI provider, assistants (agents, activity), Telegram, Calendar, Strava (Tasks 8–10).
+- **D3:** appearance, language, export, and the review successes in coach and workout (Tasks 11–13).
+
+## Owner gates and decisions
+
+1. **Decision (made, not a gate): Settings is pushed pages on More, not a sheet.** iOS presents Settings as a sheet holding its own `NavigationStack`. Here a sheet shows only the top entry (`BottomSheetSceneStrategy`), so pages pushed above it would replace it, and three of its pages belong to other features: AI Data Sharing (`:feature:auth`), Body & Goal (`:feature:nutrition`) and Health (Phase 4). No feature may draw another's screen. Pushed routes give each page its own ViewModel, `SavedStateHandle`, predictive Back and deep link, the way Android settings work. `Sheet.Settings` becomes `Route.Settings`; `docs/design.md` 10.15 and the feature spec record the change.
+2. **Custom Tabs (`androidx.browser`, not in the catalog).** Strava's sign-in, the connect guide, Discord and the acknowledgement links open in the browser (`ACTION_VIEW`) by default. Strava returns on `khepri://fitness/strava`, which `DeepLinkParser` already maps. A Custom Tab instead is a new dependency and needs the owner's yes.
+3. **Export.** iOS writes the zip to a temporary file and hands it to the share sheet, which needs a `FileProvider` (pending approval). By default, "Export My Data" asks where to save it (`ACTION_CREATE_DOCUMENT`, `application/zip`, `khepri-export.zip`) and streams the response into the chosen file. No dependency is needed. The share sheet waits for the FileProvider decision.
+4. **Language on API 28–32.** The platform per-app locale API (`LocaleManager`) is API 33+, and `appcompat` (whose `AppCompatDelegate.setApplicationLocales` backports it) is not in the catalog. By default, API 33+ uses `LocaleManager`. API 28–32 uses this build's own copy: the tag in DataStore, applied in `MainActivity.attachBaseContext`, with the activity recreated. `appcompat` instead needs the owner's yes. A `locales_config.xml` (en, es, pt-PT, pt-BR) lists the app in the system's per-app language screen on 33+.
+5. **Play In-App Review (not approved).** Port `ReviewPrompter`, its tests and the "Ask me to rate Khepri" switch. Requesting the review waits for approval. Like iOS, which hides the link until the app has a store ID, the "Rate Khepri" link stays hidden until the app is on Play.
+
+## Facts checked against the code (2026-12-19)
+
+- **More tab today.** The More root is `PlaceholderScreen`, which also carries Sign Out (`sign-out`, `sign-out-confirm`). `maestro/flows/smoke-sign-in.yaml`, `ai-consent.yaml` and `onboarding-resume.yaml` sign out through it after `openLink: khepri://more`. `smoke-sign-in` also still expects the Coach tab's placeholder, which is stale since Lane A; Task 2 fixes all four.
+- **Routes.**
+  - `Sheet.Settings`, `AppDestination.Settings` (`khepri://settings`), `NavPlanner` (pushes `Sheet.Settings` on More) and `NavPlannerTest:93` exist.
+  - `AppDestination.WeeklyReview` → `Sheet.WeeklyReview` and `Horizon` → `Sheet.Horizon` exist; Lane C draws them, so they show the sheet placeholder until then.
+  - `Route.Section(id)` with `NavPlanner.sectionStack`.
+  - `CoachEntries.kt:79` opens `AppDestination.Settings` for "Review AI Data Sharing". It is left as is, landing on the Settings root, until PR #6 is settled.
+- **Sections drawn today.** `check-ins` (`:feature:checkins`), `memories` and `decisions` (`:feature:coach`). Every other More row lands on `TabHost`'s `unported` placeholder.
+- **Generated operations.** `getProfile`/`updateProfile`, `getPreferences`/`updatePreferences`, `getNotificationSettings`/`updateNotificationSettings`, `getAISettings`/`saveAIProvider`/`removeAIProvider`, `listConnections`/`createConnection`/`revokeConnection`, `listActivity`, `getTelegramSettings`/`issueTelegramCode`/`unlinkTelegram`, `getDiets`/`updateDiets`, `getCalendarSettings`/`connectCalendar`/`disconnectCalendar`, `getStravaStatus`/`connectStrava`/`syncStrava`/`disconnectStrava`, `exportAccount`, `deleteAccount`. Confirm each name in `core/api/build/generated` at the task that uses it.
+- **DTO facts at the pin.**
+  - `ProfileDto(email, displayName, timezone, locale, coachingStyle, coachingTone: CoachingTone, appearance: String?)`.
+  - `NotificationSettingsDto` has 16 required fields, plus `coachCheckIns: Boolean?` and `coachAdjustsTraining: Boolean?` (absent from older servers: shown on; on iOS, sent back only once changed).
+  - `PreferencesDto(unitsSystem, defaultGoal, defaultMacroSplit)`.
+  - `ConnectionListDto(connections, connectorUrl, previews)` has no `museMessage`, so the assistant message is always the template (iOS `AssistantSetup`'s fallback, word for word).
+  - `StravaStatusDto(configured, connected, syncPending, unavailable?, lastSyncedAt?, lastSyncAttemptedAt?, lastSyncError?)`.
+- **Profile save.** iOS `SettingsService.save(profile)` sets `appearance = nil`, so a page holding an older profile cannot undo a newer appearance choice. Only `saveAppearance` sends it. Check in Task 3 that the request leaves out a null (kotlinx `explicitNulls = false`); if it sends `null`, map to a copy that leaves it out without adding a field.
+- **Coaching style.** The profile stores iOS `CoachingStyle.wireDetail`, the English instruction ("Be direct. Skip pep talks. Challenge me."), not onboarding's preset key (`feature/onboarding/domain/.../CoachingStyle.kt` sends `direct`). Settings keeps its own `CoachingPreset` with the three wire texts copied verbatim from iOS `WizardModel.swift`. Never show a wire text; show `displayDetail`.
+- **Already in place.**
+  - `Appearance` (`System, Light, Dark`) and `KhepriTheme(appearance)` exist, but nothing stores or chooses an appearance (always `System`).
+  - `GuidedTour.restart()` and `SessionManager.signOut(reason)` exist.
+  - The AI consent pieces are in `feature/auth/ui/consent`: `AiConsentDisclosure`, `AiConsentViewModel` and the repository.
+- **Toolchain.** `minSdk` is 28. DataStore 1.3.0 is in the catalog; `appcompat` and `androidx.browser` are not.
+- **Sheets inside a page** are `ModalBottomSheet`s owned by the page's state, as in `NewDecisionSheet.kt` and `MemoryEditorSheet.kt`. Their forms are kept in the page's `SavedStateHandle`. The one-time token is never kept: process death loses it, as on iOS.
+- **Icons.** Material shapes standing in for SF Symbols, one vector drawable per icon in the module's `res/drawable`, as in Phase 2.
+- **Copy.** Every iOS label is in the string catalog (`tools/convert_strings.py`). Android-only copy goes in `tools/strings-android.json`: the language footers (Android applies the language at once) and "Save to…" for export.
+
+## Fixed interfaces
+
+```kotlin
+// :core:navigation (Route.kt), replacing Sheet.Settings
+@Serializable data object Settings : Route
+@Serializable data class SettingsPage(val page: SettingsPageId) : Route
+enum class SettingsPageId { Account, CoachingStyle, AiProvider, Assistants, AssistantActivity, Telegram, Calendar, Strava,
+    Language, Notifications, Units, Diets, Acknowledgements }
+@Serializable data object AiDataSharing : Route      // drawn by :feature:auth
+@Serializable data object BodyAndGoal : Route        // drawn by :feature:nutrition (Lane D item 1); placeholder until then
+// AppDestination.Settings -> push(More, Route.Settings); khepri://settings unchanged.
+
+// :feature:settings:domain
+data class Profile(val email: String, val displayName: String, val timezone: String, val locale: String,
+    val coachingStyle: String, val coachingTone: CoachingTone)          // appearance is not part of it
+enum class CoachingTone { Direct, Warm, Analytical, ToughLove, Unknown }  // Unknown: sent back as received
+enum class CoachingPreset(val wireDetail: String) { Direct(...), Supportive(...), Socratic(...) }
+data class Preferences(val units: UnitsSystem, val raw: PreferencesSnapshot)
+data class NotificationSettings(/* the 16 fields as iOS */, val coachCheckIns: Boolean?, val coachAdjustsTraining: Boolean?)
+data class Diet(val id: String, val name: String, val description: String, val selected: Boolean)
+interface SettingsRepository {
+    suspend fun profile(): Outcome<Profile>
+    suspend fun saveProfile(profile: Profile): Outcome<Profile>
+    suspend fun preferences(): Outcome<Preferences>
+    suspend fun savePreferences(preferences: Preferences): Outcome<Preferences>
+    suspend fun notifications(): Outcome<NotificationSettings>
+    suspend fun saveNotifications(settings: NotificationSettings): Outcome<NotificationSettings>
+    suspend fun diets(): Outcome<List<Diet>>
+    suspend fun saveDiets(ids: List<String>): Outcome<List<Diet>>
+    suspend fun deleteAccount(confirmEmail: String): Outcome<Unit>
+    // D2: ai, saveAi, removeAi, connections, createConnection, revokeConnection, activity,
+    //     telegram, telegramCode, unlinkTelegram, calendar, connectCalendar, disconnectCalendar,
+    //     stravaStatus, stravaAuthorizeUrl, stravaSync, stravaDisconnect
+    // D3: export(target: OutputStream sink)
+}
+
+// :feature:settings:ui: iOS Editable, one per page ViewModel
+class Editable<T>(/* value, saved, error, isSaving */) { val hasChanges: Boolean }
+
+// :core:common (logic) + :core:datastore (storage)
+interface ReviewStore { /* enabled, firstSeenAt, successCount, lastCountedDay, lastPromptAt, milestones */ }
+class ReviewPrompter(store: ReviewStore, clock: Clock) {
+    val isEnabled: StateFlow<Boolean>; fun setEnabled(on: Boolean)
+    val isPromptDue: StateFlow<Boolean>
+    fun recordSuccess(); fun recordMilestone(once: String? = null)
+    val shouldPrompt: Boolean; fun didPrompt(); fun skipPrompt()
+}
+
+// D3, :core:datastore + app shell
+class AppearanceStore { val appearance: StateFlow<Appearance>; fun choose(a: Appearance); var pendingUpload: Boolean }
+```
+
+## Global Constraints
+
+- Every rule in `CLAUDE.md` applies: architecture, scopes, `Outcome`, `AccountWrites`, screenshots, strings in four languages, no em dashes, tags in kebab-case, detekt zero.
+- Writes run through `AccountWrites`. A profile save emits `DataScope.Profile` (name, time zone and locale show elsewhere). A units save also emits `DataScope.Profile`, and a diets save `DataScope.Nutrition`. Notifications, AI, assistants, Telegram, Calendar and Strava emit nothing; their page reloads itself.
+- A page that has loaded keeps its content when a later load fails. A refused save keeps the edit and shows the server's reason in an error row (iOS `SettingsTests.aRefusedSaveKeepsTheEditAndSaysWhy`).
+- Save appears in the top bar only when there are changes (iOS `saveToolbar`). Units and each diet toggle save as they change.
+- Hours follow the device's 24 h setting and the app's language (`timeOfDay`). Quiet hours are `HH:MM` on the wire.
+- No secret is ever logged, cached or put in `SavedStateHandle`: AI keys, agent tokens, calendar tokens.
+- Test tags: `more-screen`, `more-row-<id>`, `settings-screen`, `settings-row-<page>`, `settings-save`, `sign-out`, `sign-out-confirm`, `delete-account`, `delete-account-email`, `delete-account-confirm`, `show-me-around`.
+
+## Review Focus
+
+1. **A server value this build does not know.** A coaching tone, stats cadence or units value outside the generated enum must not stop the page and must be sent back unchanged when the person edits something else. A test per DTO covers it.
+2. **`coachCheckIns` / `coachAdjustsTraining` missing.** The toggles show on; the lighten-a-session toggle is disabled while the first is off. A save that did not touch them sends them absent, as received. Unit test.
+3. **Delete Account.**
+   - The email matches case-insensitively, and Delete is off until it does.
+   - A 204 signs out even when the logout call fails (the account is gone).
+   - A refusal keeps the sheet and shows why.
+4. **Quiet-hours round trip.** `00:00`, `07:05`, `22:00` and `23:59` survive picker → wire → picker. This ports iOS's argument test.
+5. **Sign-out from Settings at sign-in with a stale stack.** Signing out from a pushed Settings page, then signing in, opens More at its root, not on a settings page of the previous account. `NavigationState` is reset at sign-out; one test proves it for `Route.Settings`.
+
+---
+
+### Task 1: Module and navigation
+
+**Files:**
+- Create `feature/settings/{domain,data,ui}/build.gradle.kts` and the Hilt module per `docs/feature-template.md`; register them in `settings.gradle.kts` and `app`.
+- Modify `core/navigation`: `Route.kt` (interfaces above), `NavPlanner.kt:60`, `NavPlannerTest`, `DeepLinkParserTest` (`khepri://settings` → `AppDestination.Settings` → `[root(More), Route.Settings]`).
+
+- [ ] Write the failing tests:
+  - `open(AppDestination.Settings)` gives `listOf(root(More), Route.Settings)`.
+  - Opening it again while a settings page is on top keeps the stack, as `sectionStack` does for a section already open.
+  - `Route.SettingsPage` round-trips through the saved back stack.
+- [ ] Replace `Sheet.Settings`, update the planner, and run `:core:navigation:test`.
+- [ ] Scaffold the three modules with one empty `SettingsEntries : EntryInstaller`, and run `buildHealth` and `:app:assembleDebug`.
+- [ ] Gate, scan, commit: "Settings: module, and Settings as pages on More".
+
+### Task 2: More root
+
+**Files:** `feature/settings/ui/more/MoreScreen.kt`, `MoreRows.kt` (the row model), icons, previews, `MoreScreenTest`, `MoreScreenshotTest`; `app` PlaceholderScreen loses Sign Out; flows `smoke-sign-in`, `ai-consent`, `onboarding-resume`.
+
+- [ ] Rows as iOS `MoreScreen`:
+  - Top: Plan the Week → `AppDestination.WeeklyReview`; Horizon → `AppDestination.Horizon`.
+  - Growth: `daily, goals, check-ins, progress-check, reports, memories, knowledge, awards, friends, crews, inbox`.
+  - Life: `nutrition, care, mind, decisions`.
+  - Then Settings → `Route.Settings`.
+  - Section ids are the web names (`Navigator.open(AppDestination.Section(id))`, or the existing equivalent). Headers are "Growth" and "Life".
+- [ ] Crew badge slot: `MoreScreen(crewUnread: Int)`, fed by an optional `CrewUnreadSource` binding (`@BindsOptionalOf`) that Lane E provides. Here it is always 0 and no badge is drawn.
+- [ ] Tests:
+  - every row opens its destination;
+  - a section row lands on the placeholder for an unported section, and on the real screen for `check-ins`;
+  - TalkBack reads each row as one button.
+- [ ] Screenshots: light, dark, 2.0, pt-PT.
+- [ ] Move `sign-out`/`sign-out-confirm` to Settings (Task 6). Until Task 6 lands, the flows reach them through `khepri://settings`. Fix `smoke-sign-in`'s stale Coach assertion: assert `coach-screen` or the tag Lane A uses.
+- [ ] Gate, scan, commit.
+
+### Task 3: Settings data and the load-edit-save pattern
+
+**Files:** domain models and `SettingsRepository` (D1 part), `SettingsRepositoryImpl`, mappers, `Editable.kt`; tests `SettingsRepositoryImplTest`, `EditableTest`, `SettingsMappersTest`.
+
+- [ ] Port `SettingsTests`:
+  - `tracksChangesAgainstWhatTheServerHas`;
+  - `aRefusedSaveKeepsTheEditAndSaysWhy`;
+  - the quiet-hours argument test (`ClockTime` as `clockTimeOf(String): LocalTime` and `wire(LocalTime): String`).
+- [ ] Repository with `apiCall(map = …)`:
+  - The profile save never sends `appearance`.
+  - An unknown enum value is carried as `Unknown` with its raw string and sent back as received. If the generated DTO cannot hold the raw string, keep the received DTO and change only the edited fields.
+  - Nothing is cached: iOS loads every page fresh.
+- [ ] Use cases through `AccountWrites`, with the `DataScope`s listed in Global Constraints.
+- [ ] Gate, scan, commit.
+
+### Task 4: Settings root, Account, Coaching Style, Units, Diets
+
+**Files:** `ui/settings/SettingsScreen.kt` (+ViewModel), `ui/account/AccountPage.kt`, `ui/coaching/CoachingStylePage.kt`, `ui/units/UnitsPage.kt`, `ui/diets/DietsPage.kt`, each with ViewModel, previews, tests, screenshots.
+
+- [ ] **Root.**
+  - Rows in iOS order: Account (display name or "Account", email as value); Coach (Coaching Style, AI Provider, AI Data Sharing); Connections (Strava, assistants, Telegram, Calendar; Health hidden until Phase 4); App (Language, Appearance, Notifications, Units, Diets, Body & Goal, Export, Show Me Around, review rows, Discord, Acknowledgements); then Sign Out and Delete Account, with "Version x (n)" in the footer.
+  - D2 and D3 rows not built yet land on the placeholder through their routes.
+  - The root shows the `/me` user it already has, with no load of its own.
+- [ ] **Account.**
+  - Name field; email shown read-only.
+  - Time zone shown, with "Use This Phone's (zone)" when it differs from the device's (Android-only copy, from iOS "Use This iPhone's"). The device zone is read through the injected clock.
+  - Footer copy as iOS.
+- [ ] **Coaching Style.**
+  - Three presets as choices: the check mark is tinted, the row is not, and the row is selected for TalkBack.
+  - A free text field, 2 to 6 lines; no dictation button until Phase 4.
+  - Tone as four radio rows.
+  - Save in the top bar.
+- [ ] **Units.** Metric/Imperial segmented, saves on change. **Diets:** toggles with name and description, each saving on change with the footer.
+- [ ] Each page shows loading, content, the failed state ("Could not load", with the reason) and inline error rows.
+- [ ] Gate, scan, commit.
+
+### Task 5: Notifications
+
+**Files:** `ui/notifications/NotificationsPage.kt` (+ViewModel), `HourPicker.kt`, tests, screenshots.
+
+- [ ] Sections and copy as iOS:
+  - Nudges.
+  - Your Coach: the two nullable toggles, the second disabled while the first is off.
+  - Written for you: briefing, with "Arrives at" when on; weekly report; stats digest Off/Daily/Weekly/Monthly.
+  - Evening reflection, with "At" when on.
+  - Quiet hours: From/Until with the Material time picker in the device's 24 h mode.
+  - Progress photos, with two steppers when on: 1–90 days and 0–30 days.
+- [ ] iOS's "On this iPhone" workout reminders section is left out; it lands with the workout reminders (Lane B item 10). The plan's "Not done" list records it.
+- [ ] `HourPicker`: 0–23, each labelled `timeOfDay` of that hour.
+- [ ] Gate, scan, commit.
+
+### Task 6: Sign Out, Delete Account, AI Data Sharing, Show Me Around, Acknowledgements, Discord
+
+**Files:** `ui/settings/DeleteAccountSheet.kt`, `SignOutDialog`, `ui/acknowledgements/AcknowledgementsPage.kt`; `feature/auth/ui/consent/AiDataSharingPage.kt` registered by auth's installer for `Route.AiDataSharing`.
+
+- [ ] **Sign Out.** A confirmation dialog, "Sign out of Khepri?", with Sign Out, then `SessionManager.signOut(SignOutReason.User)` (or the existing reason). Tags as in Global Constraints.
+- [ ] **Delete Account.**
+  - A sheet: the warning text and an email field, with "Type your email to confirm" as the label.
+  - Delete is enabled only when the typed email matches, case-insensitive. On 204 the sheet closes and the app signs out; a refusal shows inline.
+  - Covered by Review Focus 3.
+- [ ] **AI Data Sharing.** `AiConsentDisclosure` with the server's recipients, an "Allow AI data sharing" switch (disabled while saving or unknown), and the footer, or the save error in its place. This is iOS `AIConsentSettings`, using the existing consent repository.
+- [ ] **Show Me Around.** `GuidedTour.restart()`, then pop Settings to the More root.
+- [ ] **Acknowledgements.** The body-figure credit and four links, as iOS. **Discord:** `https://discord.gg/FHHhFUk9e` in the browser.
+- [ ] Gate, scan, commit.
+
+### Task 7: Review prompter, flows, docs (closes D1)
+
+**Files:** `core/common/review/ReviewPrompter.kt`, `ReviewStore.kt`; `core/datastore/DataStoreReviewStore.kt` (+Hilt binding; one DataStore file, not cleared at sign-out: per device, as iOS `UserDefaults`); the settings switch row; `ReviewPrompterTest`; `maestro/flows/settings.yaml`; `docs/feature-specs/settings.md`, `docs/design.md` 10.15, `docs/parity-checklist.md`, `phase-3-feature-lanes.md`.
+
+- [ ] Port all 16 `ReviewPrompterTests` with the clock injected (3 successes on 3 days, 24 h guard, 120-day cooldown, milestones).
+- [ ] The switch row "Ask me to rate Khepri", on by default. The "Rate Khepri" link stays hidden (gate 5).
+- [ ] **Flow `settings`.** Port iOS `SettingsUITests`:
+  - More → Settings → Coaching Style → Warm → Save → Back;
+  - Delete Account with the seeded email → signed out → login screen.
+  - The agent token step joins in D2.
+- [ ] Run `smoke-sign-in`, `ai-consent`, `onboarding-resume` and `settings` on debug and minified.
+- [ ] Docs: the Settings-as-pages decision, what is held, and the parity rows ticked.
+- [ ] Gate, scan, CI, then Fable's review of D1. Fix its findings, open PR D1 and report to the owner.
+
+### Task 8 (D2): AI provider
+
+- [ ] Read `ConnectionSettings.swift` 1–151 again.
+- [ ] Port `AIProviderSettings` and `AIKeySheet`:
+  - States: off, current, none.
+  - Coach tools: Supported, Not supported (orange), or Checking.
+  - Last problem; Change Key; "Use Khepri's Providers" (destructive).
+  - In the sheet: provider picker, a password field for the key, optional model and base URL (blank is sent absent), and Save, disabled until a provider and key are given.
+- [ ] Tests:
+  - the key never reaches `SavedStateHandle` or a log;
+  - a refusal keeps the sheet.
+
+### Task 9 (D2): Assistants, Telegram, Calendar
+
+- [ ] **Assistants.** Port `AgentConnections` with `AssistantExamples`, `ConnectAssistantSections` (copy URL, copy message, share message with `ACTION_SEND` text, never a key), `NewConnectionSheet` and `TokenSheet` (cannot be dismissed until Copy Token; not kept across process death), plus revoke and `ActivityList`.
+  - Port `AssistantSetupTests` (5). The message is always the template at this pin.
+  - The guide link is `https://kheprios.com/connect?from=app`.
+  - Relative times use the app clock and the app's language.
+- [ ] **Telegram.**
+  - States: not set up, linked (status, bot, last message), not linked.
+  - Link: issue the code, then open the deep link when there is one; otherwise show "Send /start CODE".
+  - Reload when the app comes back to the front, as iOS's `scenePhase`.
+- [ ] **Calendar.** Not available, connected (server, status, last problem, Disconnect), or connect (URL and an optional token; Connect, disabled while working).
+- [ ] Extend the `settings` flow with the agent token step: Connect an Agent → Create → Copy Token → Done.
+
+### Task 10 (D2): Strava
+
+- [ ] Read `FitnessSettings.swift` 1–143 and `StravaConnectResult`.
+- [ ] Status, Sync Now, and Disconnect with its confirmation ("Activities already imported stay in your history.").
+- [ ] Connect: fetch `authorizeUrl` and open it in the browser (gate 2). The return on `khepri://fitness/strava?...` is parsed by a port of `StravaConnectResult` into its message, then the page reloads. Port its tests if iOS has them.
+- [ ] Close D2 as Task 7 closes D1: flows, docs, Fable's review, PR, report.
+
+### Task 11 (D3): Appearance
+
+- [ ] `AppearanceStore` in `:core:datastore`: per device, kept across sign-out, starting at `System`. The `MainActivity` theme reads it.
+- [ ] Settings row: a picker with System/Light/Dark that applies at once. The account save runs one at a time, and each sends the choice current when it runs. A failure marks it pending and shows "Saved on this phone, but not to your account: reason" (Android-only copy from iOS's "this iPhone").
+- [ ] Sync after `/me`:
+  - a pending choice is sent and wins;
+  - otherwise the account's value is adopted, unless the person chose while the profile loaded;
+  - an account that never chose keeps this phone's choice.
+- [ ] Port `AppearanceSettingTests` (11).
+
+### Task 12 (D3): Language and export
+
+- [ ] **Language page.**
+  - The four tags, each named in itself.
+  - Save sends the profile's `locale` and applies the app language. This uses gate 4's default, `LocaleManager` on API 33+ or this build's own copy below it, and the app switches at once.
+  - Android-only footer.
+- [ ] **Language sync after `/me`.** The account's locale is applied if it differs.
+- [ ] **Language tests.** Port `AppLanguageTests`: apply ignores a tag the app does not ship, and every account language has a translation. Add a `locales_config.xml` test that the four tags are listed.
+- [ ] **Export.**
+  - "Export My Data", then "Preparing…" while it runs.
+  - The save destination is chosen first (gate 3). The zip is streamed to the chosen file through `exportAccount` (a long call), and an error shows under the row.
+
+### Task 13 (D3): Review successes, then close
+
+- [ ] Once PR #6 is settled:
+  - a coach reply counts as a success;
+  - so does a saved workout (Lane B) and a logged activity, as iOS.
+  - The first saved workout is a milestone (`once`).
+- [ ] The presenter that asks Play stays held (gate 5).
+- [ ] Close D3: flows (`settings` with appearance), docs, Fable's review, PR, report.
+
+## Not done in this lane
+
+- Health Connect row and page (Phase 4).
+- Dictation in Coaching Style (Phase 4).
+- "On this phone" workout reminders (Lane B item 10).
+- Body & Goal page (Lane D item 1; the row lands on the placeholder).
+- Play review request, Custom Tabs and the export share sheet (owner gates 2, 3 and 5).
+- More's crew deep-link handling (`MorePath`, `CrewLinkLanding`) and the unread badge's source (Lane E).
+
+## Done when
+
+- D1, D2 and D3 are merged, with CI green on each.
+- Every page has loading, content, failed and (where it lists) empty states, with goldens in dark, font scale 2.0 and pt-PT.
+- These iOS tests are ported: `ReviewPrompterTests` (16), `SettingsTests` (3), `AssistantSetupTests` (5), `AppearanceSettingTests` (11), `AppLanguageTests` (the cases that apply).
+- The `settings` flow passes on debug and minified.
+- The settings rows in `docs/parity-checklist.md` are ticked, or marked with the lane that holds them.
