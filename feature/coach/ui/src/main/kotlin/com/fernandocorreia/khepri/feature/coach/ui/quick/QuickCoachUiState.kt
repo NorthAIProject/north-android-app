@@ -3,6 +3,7 @@ package com.fernandocorreia.khepri.feature.coach.ui.quick
 import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.navigation.Route
 import com.fernandocorreia.khepri.feature.coach.ui.header.CoachActivity
+import com.fernandocorreia.khepri.feature.coach.ui.thread.Owed
 import com.fernandocorreia.khepri.feature.coach.ui.thread.ThreadPhase
 import com.fernandocorreia.khepri.feature.coach.ui.thread.ThreadUiState
 
@@ -32,6 +33,13 @@ data class QuickCoachUiState(
 
     val replying: Boolean
         get() = thread?.phase == ThreadPhase.Replying
+
+    /**
+     * The chat can open in full. Not while an approval is being answered: the server reports it unanswered until its
+     * tools are done, so the full thread would offer the same Allow and Not Now again.
+     */
+    val canOpenChat: Boolean
+        get() = thread?.deciding != true && thread?.owed != Owed.Decision
 
     val activity: CoachActivity
         get() =

@@ -93,6 +93,13 @@ class QuickCoachTest {
     private val writes = immediateAccountWrites()
     private val stores = conversationStores(coach, clock, FakeDataChangeBus(), writes)
     private val tour = GuidedTour(FinishedTour, CoroutineScope(Dispatchers.Unconfined))
+    private val account = CoroutineScope(SupervisorJob())
+    private val dispatchers =
+        object : DispatcherProvider {
+            override val main = Dispatchers.Main.immediate
+            override val io = Dispatchers.Main
+            override val default = Dispatchers.Main
+        }
     private val quick by lazy {
         QuickCoachViewModel(
             StartConversation(coach, writes),
@@ -101,12 +108,8 @@ class QuickCoachTest {
             FakeAiSharing(),
             tour,
             signedIn,
-            CoroutineScope(SupervisorJob()),
-            object : DispatcherProvider {
-                override val main = Dispatchers.Main
-                override val io = Dispatchers.Main
-                override val default = Dispatchers.Main
-            },
+            account,
+            dispatchers,
         )
     }
     private val threads = mutableMapOf<String, ThreadViewModel>()
@@ -132,7 +135,9 @@ class QuickCoachTest {
             CoachEntries(
                 navigator,
                 list = { error("the list is CoachTabTest's") },
-                model = { id -> threads.getOrPut(id) { ThreadViewModel(id, stores, SavedStateHandle()) } },
+                model = { id ->
+                    threads.getOrPut(id) { ThreadViewModel(id, stores, SavedStateHandle(), account, dispatchers) }
+                },
                 quick = { quick },
             )
         compose.setContent {

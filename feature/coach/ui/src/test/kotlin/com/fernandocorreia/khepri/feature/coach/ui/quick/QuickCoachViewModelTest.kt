@@ -20,6 +20,7 @@ import com.fernandocorreia.khepri.core.testing.TestDispatcherProvider
 import com.fernandocorreia.khepri.core.testing.immediateAccountWrites
 import com.fernandocorreia.khepri.feature.coach.domain.model.ApprovalCall
 import com.fernandocorreia.khepri.feature.coach.domain.model.CoachEvent
+import com.fernandocorreia.khepri.feature.coach.domain.model.ReplyRecovery
 import com.fernandocorreia.khepri.feature.coach.domain.model.ToolApproval
 import com.fernandocorreia.khepri.feature.coach.domain.usecase.StartConversation
 import com.fernandocorreia.khepri.feature.coach.ui.FakeAiSharing
@@ -322,7 +323,7 @@ class QuickCoachViewModelTest {
     }
 
     @Test
-    fun `closing stops a reply being written`() {
+    fun `closing stops a reply being written, as iOS`() {
         var ended = false
         coach.replyEvents = flow<CoachEvent> { awaitCancellation() }.onCompletion { ended = true }
         send(QuickCoachEvent.Open)
@@ -330,6 +331,42 @@ class QuickCoachViewModelTest {
         assertFalse(ended)
         send(QuickCoachEvent.Close)
         assertTrue(ended)
+        assertNull(state.thread)
+    }
+
+    @Test
+    fun `a closed visit's decision is not given up on after a short trip away`() {
+        coach.reply = listOf(CoachEvent.Approval(approval), CoachEvent.Done(null))
+        coach.resume = listOf(CoachEvent.Token("Logged it."), CoachEvent.Done("s2"))
+        coach.decisionGate = CompletableDeferred()
+        send(QuickCoachEvent.Open)
+        ask("Log my lunch")
+        send(QuickCoachEvent.Decide(approve = true))
+        send(QuickCoachEvent.Close)
+        clock.now = clock.now.plusMillis(ReplyRecovery.IDLE_AT_FOREGROUND_MS)
+        val fetched = coach.fetches
+        send(QuickCoachEvent.Background)
+        clock.now = clock.now.plusSeconds(1)
+        send(QuickCoachEvent.Foreground)
+        assertEquals(fetched, coach.fetches, "the wait goes on: nothing asked of the server")
+
+        coach.decisionGate?.complete(Unit)
+        settle()
+        assertEquals(1, coach.resumes)
+    }
+
+    @Test
+    fun `the chat cannot open in full while an approval is being answered`() {
+        coach.reply = listOf(CoachEvent.Approval(approval), CoachEvent.Done(null))
+        coach.decisionGate = CompletableDeferred()
+        send(QuickCoachEvent.Open)
+        ask("Log my lunch")
+        assertTrue(state.canOpenChat)
+        send(QuickCoachEvent.Decide(approve = true))
+        assertFalse(state.canOpenChat)
+        coach.decisionGate?.complete(Unit)
+        settle()
+        assertTrue(state.canOpenChat)
     }
 
     @Test

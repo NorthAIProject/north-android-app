@@ -16,7 +16,9 @@ import com.fernandocorreia.khepri.feature.coach.domain.usecase.StartConversation
 import com.fernandocorreia.khepri.feature.coach.ui.thread.ConversationStore
 import com.fernandocorreia.khepri.feature.coach.ui.thread.ThreadEvent
 import com.fernandocorreia.khepri.feature.coach.ui.thread.ThreadPhase
+import com.fernandocorreia.khepri.feature.coach.ui.thread.leave
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
@@ -35,8 +37,8 @@ import kotlinx.coroutines.launch
 /**
  * iOS `QuickCoachSession`, typed: the orb, and visits to the overlay. Each visit is a normal Coach chat, made when its
  * first message goes, so opening and closing leaves nothing behind. It lives as long as the tabs' owner, so a rotation
- * keeps it; another account finds it closed. A visit runs on the account's scope: an approval answered before Close
- * goes on after it, also when the tabs' owner is gone, and stops at sign-out. Speech comes in Phase 4.
+ * keeps it; another account finds it closed. A visit runs on the account's scope: a reply or an approval under way at
+ * Close goes on after it, also when the tabs' owner is gone, and stops at sign-out. Speech comes in Phase 4.
  */
 @HiltViewModel
 class QuickCoachViewModel
@@ -58,8 +60,8 @@ constructor(
 
     private var visit: Visit? = null
 
-    /** Closed visits still taking a decided approval's reply. */
-    private val leaving = mutableSetOf<Visit>()
+    /** Closed visits still finishing a reply or an approval, unseen. */
+    private val leaving: MutableSet<Visit> = ConcurrentHashMap.newKeySet()
 
     /** Kept here, so a rotation is not taken for a move. */
     private var place: Route? = null
@@ -103,29 +105,21 @@ constructor(
     }
 
     /**
-     * Everything of the visit ends, but an approval being answered: the server runs its tools and waits to be asked for
-     * the reply, so that goes on unseen, as iOS.
+     * Everything of the visit ends, as iOS's `close()`: the reply being written stops, as with Stop. An approval being
+     * answered goes on unseen, with the reply it leads to ([leave]): the server needs that reply asked for.
      */
     private fun close() {
-        val leaving = visit ?: return
+        val ending = visit ?: return
         visit = null
         mutable.value = QuickCoachUiState()
-        val store = leaving.store
-        if (store?.decision?.isActive != true) {
-            leaving.scope.cancel()
+        ending.store?.onEvent(ThreadEvent.Stop)
+        val finishing = ending.store?.leave(ending.scope)
+        if (finishing == null) {
+            ending.scope.cancel()
             return
         }
-        this.leaving += leaving
-        leaving.scope.launch {
-            try {
-                store.decision?.join()
-                // Also through a cut reply: the store asks the server until it has it.
-                store.state.first { it.phase != ThreadPhase.Replying && it.owed == null }
-            } finally {
-                this@QuickCoachViewModel.leaving -= leaving
-                leaving.scope.cancel()
-            }
-        }
+        leaving += ending
+        finishing.invokeOnCompletion { leaving -= ending }
     }
 
     private fun stores(): List<ConversationStore> = listOfNotNull(visit?.store) + leaving.mapNotNull { it.store }

@@ -65,6 +65,8 @@ internal class FakeCoachRepository(private val clock: Clock) : CoachRepository {
     var resumes = 0
         private set
 
+    var resumeFailure: AppError? = null
+
     var decision: Outcome<Unit> = Outcome.Ok(Unit)
     var decisionGate: CompletableDeferred<Unit>? = null
     val decisions = mutableListOf<Boolean>()
@@ -131,6 +133,7 @@ internal class FakeCoachRepository(private val clock: Clock) : CoachRepository {
     override fun resume(id: String): Flow<CoachEvent> = flow {
         resumes++
         resume.forEach { emit(it) }
+        resumeFailure?.let { throw CoachStreamException(it) }
     }
 
     override suspend fun decide(id: String, messageId: String, approve: Boolean): Outcome<Unit> {
