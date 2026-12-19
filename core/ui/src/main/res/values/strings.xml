@@ -1953,6 +1953,7 @@
     <string name="x_this_week">%1$d this week</string>
     <string name="x_this_week_x">%1$d this week, %2$s</string>
     <string name="x_times_a_week">%1$d times a week</string>
+    <string name="x_unread">%1$d unread</string>
     <string name="x_used_x">%1$s · used %2$s</string>
     <string name="x_warm_up">%1$s · Warm-up</string>
     <string name="x_weeks_x_days_a_week">%1$d weeks · %2$d days a week</string>

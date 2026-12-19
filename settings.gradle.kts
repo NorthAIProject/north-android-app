@@ -41,6 +41,8 @@ include(":feature:onboarding:domain", ":feature:onboarding:data", ":feature:onbo
 
 include(":feature:coach:domain", ":feature:coach:data", ":feature:coach:ui")
 
+include(":feature:settings:domain", ":feature:settings:data", ":feature:settings:ui")
+
 include(":detekt-rules")
 
 project(":detekt-rules").projectDir = file("build-logic/detekt-rules")

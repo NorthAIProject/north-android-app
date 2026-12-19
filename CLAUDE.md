@@ -48,6 +48,7 @@ Kotlin + Jetpack Compose port of the iOS app in `../north-ios-app/khepri` (abbre
 - A ViewModel test that relies on `stateIn` or `viewModelScope.launch` runs as a plain test, not inside `runTest`: under `runTest` the test Main queues those launches and they never run before the assertions.
 - While the guided tour runs, the tabs are out of the accessibility tree, so Maestro cannot see them either: a flow runs `maestro/common/skip-tour.yaml` before it looks for anything on the tabs. Every flow starts from a cleared app, so the tour is always there the first time.
 - `SnapshotCache.putIf` throws `SQLException` on a full disk: a repository answers `AppError.Storage`.
+- R8: an endpoint interface whose every call is still unreachable (wired ahead of its screen) loses its Retrofit annotations and is treated as never instantiated, so injecting it throws `ClassCastException` in `minified` only. `app/proguard-rules.pro` keeps every `core.api.endpoint` interface; do not drop that rule.
 - Never on disk (design 6.5): blood pressure, sleep stages and blocks (`DayResponseDto.forCache()` strips them), health samples, trends. Map a response before `putIf`, so one this build cannot map is never cached.
 
 ## Code style

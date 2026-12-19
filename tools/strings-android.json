@@ -190,5 +190,11 @@
     "es": "Decisión eliminada",
     "pt-PT": "Decisão eliminada",
     "pt-BR": "Decisão excluída"
+  },
+  "x_unread": {
+    "en": "%1$d unread",
+    "es": "%1$d sin leer",
+    "pt-PT": "%1$d por ler",
+    "pt-BR": "%1$d não lidas"
   }
 }

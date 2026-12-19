@@ -1,0 +1,174 @@
+package com.fernandocorreia.khepri.feature.settings.data
+
+import com.fernandocorreia.khepri.core.api.endpoint.AccountApi
+import com.fernandocorreia.khepri.core.api.endpoint.SettingsApi
+import com.fernandocorreia.khepri.core.model.AppError
+import com.fernandocorreia.khepri.core.model.Outcome
+import com.fernandocorreia.khepri.core.network.khepriRetrofit
+import com.fernandocorreia.khepri.feature.settings.domain.model.CoachingTone
+import com.fernandocorreia.khepri.feature.settings.domain.model.Diet
+import com.fernandocorreia.khepri.feature.settings.domain.model.Profile
+import com.fernandocorreia.khepri.feature.settings.domain.model.StatsDigestCadence
+import com.fernandocorreia.khepri.feature.settings.domain.model.UnitsSystem
+import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.jsonObject
+import mockwebserver3.MockResponse
+import mockwebserver3.MockWebServer
+import mockwebserver3.RecordedRequest
+import okhttp3.OkHttpClient
+import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+
+class SettingsRepositoryImplTest {
+    private val server = MockWebServer()
+    private lateinit var repository: SettingsRepositoryImpl
+
+    @BeforeEach
+    fun start() {
+        server.start()
+        val client = OkHttpClient.Builder().retryOnConnectionFailure(false).build()
+        val retrofit = khepriRetrofit(server.url("/").toString(), client)
+        repository =
+            SettingsRepositoryImpl(retrofit.create(SettingsApi::class.java), retrofit.create(AccountApi::class.java))
+    }
+
+    @AfterEach fun stop() = server.close()
+
+    private fun answer(body: String, code: Int = 200) =
+        server.enqueue(
+            MockResponse.Builder().code(code).addHeader("Content-Type", "application/json").body(body).build()
+        )
+
+    private fun golden(name: String): String =
+        requireNotNull(javaClass.getResource("/$name.golden.json")) { name }.readText()
+
+    private fun sent(): Pair<RecordedRequest, JsonObject> {
+        val request = requireNotNull(server.takeRequest(1, TimeUnit.SECONDS))
+        val text = request.body?.utf8().orEmpty()
+        return request to if (text.isEmpty()) JsonObject(emptyMap()) else Json.parseToJsonElement(text).jsonObject
+    }
+
+    private val ana =
+        Profile(
+            "ana@example.com",
+            "Ana",
+            "Europe/Lisbon",
+            "en",
+            "Be direct. Skip pep talks. Challenge me.",
+            CoachingTone.Direct,
+        )
+
+    @Test
+    fun `the profile reads every field the pages show`() = runTest {
+        answer(golden("profile"))
+        assertEquals(Outcome.Ok(ana), repository.profile())
+        assertEquals("/api/v1/settings/profile", sent().first.url.encodedPath)
+    }
+
+    @Test
+    fun `a profile save sends every field but the appearance, so another device's choice stays`() = runTest {
+        answer(golden("profile"))
+        repository.saveProfile(ana.copy(displayName = "Ana M", coachingTone = CoachingTone.ToughLove))
+        val (request, body) = sent()
+        assertEquals("PUT", request.method)
+        assertEquals(setOf("email", "displayName", "timezone", "locale", "coachingStyle", "coachingTone"), body.keys)
+        assertEquals(JsonPrimitive("tough_love"), body["coachingTone"])
+        assertEquals(JsonPrimitive("Ana M"), body["displayName"])
+    }
+
+    @Test
+    fun `a tone this build does not know reads as unknown, and the profile still loads`() = runTest {
+        answer(golden("profile").replace("\"direct\"", "\"stoic\""))
+        assertEquals(Outcome.Ok(ana.copy(coachingTone = CoachingTone.Unknown)), repository.profile())
+    }
+
+    @Test
+    fun `notifications round-trip every field, the newer two included`() = runTest {
+        answer(golden("notifications"))
+        val settings = (repository.notifications() as Outcome.Ok).value
+        assertEquals(StatsDigestCadence.Weekly, settings.statsDigestCadence)
+        assertEquals("22:00", settings.quietStart)
+        assertEquals(false, settings.coachCheckIns)
+        sent()
+        answer(golden("notifications"))
+        repository.saveNotifications(settings.copy(eveningHour = 20))
+        val (request, body) = sent()
+        assertEquals("PUT", request.method)
+        assertEquals(Json.parseToJsonElement(golden("notifications")).jsonObject.keys, body.keys)
+        assertEquals(JsonPrimitive(20), body["eveningHour"])
+    }
+
+    @Test
+    fun `notifications from a server without the coach switches send them back left out`() = runTest {
+        val older =
+            Json.parseToJsonElement(golden("notifications")).jsonObject.filterKeys {
+                it != "coachCheckIns" && it != "coachAdjustsTraining"
+            }
+        answer(JsonObject(older).toString())
+        val settings = (repository.notifications() as Outcome.Ok).value
+        assertNull(settings.coachCheckIns)
+        sent()
+        answer(JsonObject(older).toString())
+        repository.saveNotifications(settings)
+        val body = sent().second
+        assertEquals(false, "coachCheckIns" in body || "coachAdjustsTraining" in body)
+    }
+
+    @Test
+    fun `units read and save with the defaults sent back as they came`() = runTest {
+        answer("""{"unitsSystem":"metric","defaultGoal":"general","defaultMacroSplit":"balanced"}""")
+        val preferences = (repository.preferences() as Outcome.Ok).value
+        assertEquals(UnitsSystem.Metric, preferences.units)
+        sent()
+        answer("""{"unitsSystem":"imperial","defaultGoal":"general","defaultMacroSplit":"balanced"}""")
+        repository.savePreferences(preferences.copy(units = UnitsSystem.Imperial))
+        val body = sent().second
+        assertEquals(JsonPrimitive("imperial"), body["unitsSystem"])
+        assertEquals(JsonPrimitive("general"), body["defaultGoal"])
+        assertEquals(JsonPrimitive("balanced"), body["defaultMacroSplit"])
+    }
+
+    @Test
+    fun `diets save as the exact selected ids`() = runTest {
+        answer(golden("diets"))
+        val diets = (repository.diets() as Outcome.Ok).value
+        assertEquals(
+            Diet("12121212-1212-1212-1212-121212121212", "Vegetarian", "No meat or fish.", selected = true),
+            diets.first(),
+        )
+        sent()
+        answer(golden("diets"))
+        repository.saveDiets(emptyList())
+        val (request, body) = sent()
+        assertEquals("/api/v1/settings/diets", request.url.encodedPath)
+        assertEquals(JsonObject(mapOf("dietIds" to JsonArray(emptyList()))), body)
+    }
+
+    @Test
+    fun `delete account posts the typed email and takes a 204`() = runTest {
+        server.enqueue(MockResponse.Builder().code(204).build())
+        assertEquals(Outcome.Ok(Unit), repository.deleteAccount("ana@example.com"))
+        val (request, body) = sent()
+        assertEquals("POST", request.method)
+        assertEquals("/api/v1/account/delete", request.url.encodedPath)
+        assertEquals(JsonObject(mapOf("confirmEmail" to JsonPrimitive("ana@example.com"))), body)
+    }
+
+    @Test
+    fun `a rejected profile field maps to FieldValidation and is not retried`() = runTest {
+        answer("""{"error":{"message":"Check the form","fields":{"timezone":"unknown zone"}}}""", code = 422)
+        assertEquals(
+            Outcome.Err(AppError.FieldValidation("Check the form", mapOf("timezone" to "unknown zone"))),
+            repository.saveProfile(ana),
+        )
+        assertEquals(1, server.requestCount)
+    }
+}

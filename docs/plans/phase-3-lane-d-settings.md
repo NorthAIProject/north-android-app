@@ -19,10 +19,10 @@ Three PRs, in order:
 
 ## Owner gates and decisions
 
-1. **Decision (made, not a gate): Settings is pushed pages on More, not a sheet.** iOS presents Settings as a sheet holding its own `NavigationStack`. Here a sheet shows only the top entry (`BottomSheetSceneStrategy`), so pages pushed above it would replace it, and three of its pages belong to other features: AI Data Sharing (`:feature:auth`), Body & Goal (`:feature:nutrition`) and Health (Phase 4). No feature may draw another's screen. Pushed routes give each page its own ViewModel, `SavedStateHandle`, predictive Back and deep link, the way Android settings work. `Sheet.Settings` becomes `Route.Settings`; `docs/design.md` 10.15 and the feature spec record the change.
-2. **Custom Tabs (`androidx.browser`, not in the catalog).** Strava's sign-in, the connect guide, Discord and the acknowledgement links open in the browser (`ACTION_VIEW`) by default. Strava returns on `khepri://fitness/strava`, which `DeepLinkParser` already maps. A Custom Tab instead is a new dependency and needs the owner's yes.
+1. **Decision (owner confirmed 2026-12-19): Settings is pushed pages on More, not a sheet.** iOS presents Settings as a sheet holding its own `NavigationStack`. Here a sheet shows only the top entry (`BottomSheetSceneStrategy`), so pages pushed above it would replace it, and three of its pages belong to other features: AI Data Sharing (`:feature:auth`), Body & Goal (`:feature:nutrition`) and Health (Phase 4). No feature may draw another's screen. Pushed routes give each page its own ViewModel, `SavedStateHandle`, predictive Back and deep link, the way Android settings work. `Sheet.Settings` becomes `Route.Settings`; `docs/design.md` 10.15 and the feature spec record the change.
+2. **Custom Tabs (`androidx.browser`): approved by the owner 2026-12-19.** Strava's sign-in opens in a Custom Tab, added to the catalog at its current stable version in Task 10. The text below was the fallback. Strava's sign-in, the connect guide, Discord and the acknowledgement links open in the browser (`ACTION_VIEW`) by default. Strava returns on `khepri://fitness/strava`, which `DeepLinkParser` already maps. A Custom Tab instead is a new dependency and needs the owner's yes.
 3. **Export.** iOS writes the zip to a temporary file and hands it to the share sheet, which needs a `FileProvider` (pending approval). By default, "Export My Data" asks where to save it (`ACTION_CREATE_DOCUMENT`, `application/zip`, `khepri-export.zip`) and streams the response into the chosen file. No dependency is needed. The share sheet waits for the FileProvider decision.
-4. **Language on API 28–32.** The platform per-app locale API (`LocaleManager`) is API 33+, and `appcompat` (whose `AppCompatDelegate.setApplicationLocales` backports it) is not in the catalog. By default, API 33+ uses `LocaleManager`. API 28–32 uses this build's own copy: the tag in DataStore, applied in `MainActivity.attachBaseContext`, with the activity recreated. `appcompat` instead needs the owner's yes. A `locales_config.xml` (en, es, pt-PT, pt-BR) lists the app in the system's per-app language screen on 33+.
+4. **Language on API 28–32: `appcompat` approved by the owner 2026-12-19.** Task 12 uses `AppCompatDelegate.setApplicationLocales` (with `autoStoreLocales`), current stable version. The text below was the fallback. The platform per-app locale API (`LocaleManager`) is API 33+, and `appcompat` (whose `AppCompatDelegate.setApplicationLocales` backports it) is not in the catalog. By default, API 33+ uses `LocaleManager`. API 28–32 uses this build's own copy: the tag in DataStore, applied in `MainActivity.attachBaseContext`, with the activity recreated. `appcompat` instead needs the owner's yes. A `locales_config.xml` (en, es, pt-PT, pt-BR) lists the app in the system's per-app language screen on 33+.
 5. **Play In-App Review (not approved).** Port `ReviewPrompter`, its tests and the "Ask me to rate Khepri" switch. Requesting the review waits for approval. Like iOS, which hides the link until the app has a store ID, the "Rate Khepri" link stays hidden until the app is on Play.
 
 ## Facts checked against the code (2026-12-19)
@@ -167,18 +167,20 @@ class AppearanceStore { val appearance: StateFlow<Appearance>; fun choose(a: App
 
 ### Task 3: Settings data and the load-edit-save pattern
 
+> Done with Task 2 (one commit): the domain, repository, mappers, use cases and their tests. buildHealth fails a ui module that does not use its domain, so the root loads the profile there. `Editable`, `EditableTest` and the quiet-hours test move to Task 4, with the first page that edits.
+
 **Files:** domain models and `SettingsRepository` (D1 part), `SettingsRepositoryImpl`, mappers, `Editable.kt`; tests `SettingsRepositoryImplTest`, `EditableTest`, `SettingsMappersTest`.
 
 - [ ] Port `SettingsTests`:
   - `tracksChangesAgainstWhatTheServerHas`;
   - `aRefusedSaveKeepsTheEditAndSaysWhy`;
   - the quiet-hours argument test (`ClockTime` as `clockTimeOf(String): LocalTime` and `wire(LocalTime): String`).
-- [ ] Repository with `apiCall(map = …)`:
+- [x] Repository with `apiCall(map = …)`:
   - The profile save never sends `appearance`.
   - An unknown enum value decodes to the generated `UNKNOWN`, which has lost the server's string. First check what the serializer writes for `UNKNOWN`. If the value cannot be sent back as received, the page shows it unselected and keeps Save off until the person picks a known value. That never writes a wrong value; iOS fails the whole response.
   - Nothing is cached: iOS loads every page fresh.
-- [ ] Use cases through `AccountWrites`, with the `DataScope`s listed in Global Constraints.
-- [ ] Gate, scan, commit.
+- [x] Use cases through `AccountWrites`, with the `DataScope`s listed in Global Constraints.
+- [x] Gate, scan, commit.
 
 ### Task 4: Settings root, Account, Coaching Style, Units, Diets
 
@@ -187,7 +189,7 @@ class AppearanceStore { val appearance: StateFlow<Appearance>; fun choose(a: App
 - [ ] **Root.**
   - Rows in iOS order: Account (display name or "Account", email as value); Coach (Coaching Style, AI Provider, AI Data Sharing); Connections (Strava, assistants, Telegram, Calendar; Health hidden until Phase 4); App (Language, Appearance, Notifications, Units, Diets, Body & Goal, Export, Show Me Around, review rows, Discord, Acknowledgements); then Sign Out and Delete Account, with "Version x (n)" in the footer.
   - D2 and D3 rows not built yet land on the placeholder through their routes.
-  - The root shows the `/me` user it already has, with no load of its own.
+  - ~~The root shows the `/me` user it already has, with no load of its own.~~ `AccountProfile` holds no email, so the root loads `/settings/profile` (`LoadProfile`) and reloads on `DataScope.Profile`; until it loads, or if it fails, the row reads "Account". The email sits under the name as its detail line.
 - [ ] **Account.**
   - Name field; email shown read-only.
   - Time zone shown, with "Use This Phone's (zone)" when it differs from the device's (Android-only copy, from iOS "Use This iPhone's"). The device zone is read through the injected clock.
