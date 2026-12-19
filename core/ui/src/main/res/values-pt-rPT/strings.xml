@@ -81,6 +81,7 @@
     <string name="agent">Agente</string>
     <string name="agents">Agentes</string>
     <string name="agents_act_on_your_behalf_with_the_same">Os agentes agem em teu nome com as mesmas ferramentas do treinador. Revoga um para lhe cortar o acesso de imediato.</string>
+    <string name="ai_assistants">Assistentes de IA</string>
     <string name="ai_consent_health_connect">Saúde e condição física: treinos, sono, peso, medidas, nutrição, medicação e os dados que partilhas do Health Connect</string>
     <string name="ai_data_sharing">Partilha de dados com a IA</string>
     <string name="ai_is_off">A IA está desligada</string>
@@ -138,6 +139,7 @@
     <string name="ask_me_to_rate_khepri">Pedir-me para avaliar o Khepri</string>
     <string name="ask_questions_help_me_think_it_through">Faz-me perguntas. Ajuda-me a pensar.</string>
     <string name="ask_the_coach_about_this">Perguntar ao coach sobre isto</string>
+    <string name="ask_your_ai_assistant_about_your_goals">Pergunta ao teu assistente de IA pelos teus objetivos, registos e treinos.</string>
     <string name="ask_your_coach">Pergunta ao teu treinador</string>
     <string name="at">Às</string>
     <string name="at_most_once_a_day_when_it_notices">No máximo uma vez por dia, quando repara em algo: uma manhã de recuperação baixa, uma sessão que ficou por fazer. Quando alivia uma sessão diz-te porquê e podes desfazer.</string>
@@ -288,6 +290,7 @@
     <string name="choose_what_khepri_reads">Escolhe o que o Khepri lê</string>
     <string name="choose_which_x">Escolhe quais %1$s</string>
     <string name="claude_code">Claude Code</string>
+    <string name="claude_or_chatgpt_sign_in">Claude ou ChatGPT: inicia sessão</string>
     <string name="clear">Limpar</string>
     <string name="clear_text">Limpar texto</string>
     <string name="climbed">Desnível</string>
@@ -320,6 +323,7 @@
     <string name="connect_apple_health">Ligar o Apple Health</string>
     <string name="connect_facebook">Ligar o Facebook</string>
     <string name="connect_strava">Ligar o Strava</string>
+    <string name="connect_your_ai_assistant">Liga o teu assistente de IA</string>
     <string name="connected">Ligado</string>
     <string name="connecting">A ligar…</string>
     <string name="connections">Ligações</string>
@@ -335,7 +339,9 @@
     <string name="conversations">Conversas</string>
     <string name="copied">Copiado</string>
     <string name="copy">Copiar</string>
+    <string name="copy_message">Copiar mensagem</string>
     <string name="copy_token">Copiar token</string>
+    <string name="copy_url">Copiar URL</string>
     <string name="core">Core</string>
     <string name="core_2">Essencial</string>
     <string name="cost">Custo</string>
@@ -359,6 +365,8 @@
     <string name="counted_from_your_most_recent_messages">Contado apenas a partir das tuas mensagens mais recentes.</string>
     <string name="country">País</string>
     <string name="create">Criar</string>
+    <string name="create_a_key">Criar uma chave</string>
+    <string name="create_a_key_then_send_your_assistant">Cria uma chave e depois envia esta mensagem ao teu assistente. Cola a tua chave apenas no pedido seguro de credenciais do teu assistente, nunca numa conversa.</string>
     <string name="create_a_plan">Criar um plano</string>
     <string name="create_account">Criar conta</string>
     <string name="creatine">Creatina</string>
@@ -675,13 +683,16 @@
     <string name="hours">Horas</string>
     <string name="hours_slept">Horas dormidas</string>
     <string name="hours_x">Horas: %1$d</string>
+    <string name="how_am_i_doing_on_my_goals">“Como estou a ir nos meus objetivos?”</string>
     <string name="how_did_it_turn_out_tap_to_add">Como correu? Toca para adicionar.</string>
     <string name="how_earlier_forecasts_landed">Como ficaram as previsões anteriores</string>
     <string name="how_friends_find_you_without_one_only">Como os amigos te encontram. Sem um, só funciona o teu link de convite.</string>
+    <string name="how_has_my_mood_been_this_week">“Como tem estado o meu humor esta semana?”</string>
     <string name="how_it_turned_out">Como correu</string>
     <string name="how_many_more_you_could_have_done_0_is">Quantas mais conseguirias ter feito. 0 é até à falha.</string>
     <string name="how_many_x">Quantidade: %1$d</string>
     <string name="how_much_bedtime_and_wake_time_vary">O quanto variam as horas a que te deitas e acordas importa quase tanto como o tempo que dormes.</string>
+    <string name="how_much_have_i_trained_lately">“Quanto tenho treinado ultimamente?”</string>
     <string name="how_should_your_coach_talk_to_you">Como deve o teu treinador falar contigo?</string>
     <string name="how_the_things_you_log_move_together">Como as coisas que registas variam em conjunto nos últimos %1$d dias. Cada uma compara dois grupos de dias: mostra o que andou junto, não o que causou o quê.</string>
     <string name="how_tired_each_muscle_would_be_that">Quão cansado estaria cada músculo nessa manhã, se seguires o teu plano.</string>
@@ -804,6 +815,7 @@
     <string name="lats">Dorsais</string>
     <string name="lb_lifted">LB LEVANTADAS</string>
     <string name="leaderboard">Classificação</string>
+    <string name="learn_more">Saber mais</string>
     <string name="learning">Aprendizagem</string>
     <string name="leave">Sair</string>
     <string name="leave_blank_to_follow_the_plan_nothing">Deixa em branco para seguir o plano. Nada pode ultrapassar o teu objetivo diário.</string>
@@ -950,6 +962,7 @@
     <string name="muscle">Músculo</string>
     <string name="muscles">Músculos</string>
     <string name="muscles_this_week">Músculos esta semana</string>
+    <string name="muse_or_an_assistant_with_a_secure">Muse, ou um assistente com pedido seguro de credenciais</string>
     <string name="mute">Silenciar</string>
     <string name="muted_until_x">Silenciado até %1$s</string>
     <string name="my_last_30_days_on_khepri_x">Os meus últimos 30 dias no Khepri — %1$s</string>
@@ -1128,6 +1141,7 @@
     <string name="on_target">Dentro do objetivo</string>
     <string name="on_this_iphone">Neste iPhone</string>
     <string name="once_an_evening_a_check_in_if_you_havent">Uma vez à noite: um registo se ainda não o fizeste, senão uma linha no teu diário.</string>
+    <string name="once_connected_ask_it_things_like">Depois de ligado, pergunta-lhe coisas como:</string>
     <string name="one_extra_set_on_each_days_first_two">Uma série extra nos dois primeiros exercícios de cada dia.</string>
     <string name="one_more_session_a_week">Mais uma sessão por semana</string>
     <string name="one_next_step_your_streak_and_what_moved">Um próximo passo, a tua sequência e o que mudou. Puxa para baixo para atualizar; a web e o Telegram atualizam no mesmo dia.</string>
@@ -1371,6 +1385,7 @@
     <string name="send_code">Enviar código</string>
     <string name="send_report">Enviar denúncia</string>
     <string name="send_reset_link">Enviar ligação de reposição</string>
+    <string name="send_setup_to_my_computer">Enviar a configuração para o meu computador</string>
     <string name="send_start_x_to_the_bot">Envia /start %1$s ao bot.</string>
     <string name="send_them_your_invite_link">Envia-lhes a tua ligação de convite.</string>
     <string name="sends_the_front_and_side_photos_of_your">Envia as fotografias de frente e de lado do teu primeiro e último registo para %1$s, com a tua própria chave. O resultado fica guardado aqui e o teu coach pode lê-lo.</string>
@@ -1545,6 +1560,7 @@
     <string name="text_1_is_low_5_is_great">1 é baixo, 5 é ótimo.</string>
     <string name="text_1_is_rough_5_is_great">1 é péssimo, 5 é ótimo.</string>
     <string name="text_1_minute">1 minuto</string>
+    <string name="text_1_open_settings_connectors">1. Abre Definições → Conectores.</string>
     <string name="text_1_other_option">Mais 1 opção</string>
     <string name="text_1_person_joined_through_your_links">1 pessoa entrou através dos teus links.</string>
     <string name="text_1_rest_day">1 dia de descanso</string>
@@ -1554,8 +1570,11 @@
     <string name="text_1_workout">1 treino</string>
     <string name="text_200_g_chicken_breast_100_g_rice_and_two">200 g de peito de frango, 100 g de arroz e dois ovos</string>
     <string name="text_250_ml">250 ml</string>
+    <string name="text_2_choose_add_custom_connector">2. Escolhe Adicionar conector personalizado.</string>
     <string name="text_30_days">30 dias</string>
     <string name="text_3_of_3_days_you_have_kept_it_every_day">3 de 3 dias. Cumpriste todos os dias até agora.</string>
+    <string name="text_3_paste_the_connector_url">3. Cola o URL do conector.</string>
+    <string name="text_4_sign_in_to_khepri_and_approve_no_key">4. Inicia sessão no Khepri e aprova. Não precisas de chave.</string>
     <string name="text_6_digit_code">Código de 6 dígitos</string>
     <string name="text_7_days">7 dias</string>
     <string name="text_8h_or_more">8 h ou mais</string>
@@ -1756,6 +1775,7 @@
     <string name="what">O quê</string>
     <string name="what_are_you_deciding">O que estás a decidir?</string>
     <string name="what_are_you_training_for">Para que estás a treinar?</string>
+    <string name="what_can_it_do">O que pode fazer?</string>
     <string name="what_do_you_want_to_achieve">O que queres alcançar?</string>
     <string name="what_followers_see">O que os seguidores veem</string>
     <string name="what_got_in_the_way">O que atrapalhou</string>
@@ -1813,6 +1833,7 @@
     <string name="workouts_you_finish">Treinos que terminas</string>
     <string name="workouts_you_time_and_anything_you_log">Os treinos que cronometrares e tudo o que registares aqui aparecem nesta lista.</string>
     <string name="works">Funciona</string>
+    <string name="works_with_mcp_compatible_ai_assistants">Funciona com assistentes de IA compatíveis com MCP. É opcional; revoga uma ligação aqui a qualquer momento.</string>
     <string name="worth_a_look">Vale a pena ver</string>
     <string name="worth_watching">A acompanhar</string>
     <string name="write">Escrever</string>
@@ -1930,6 +1951,7 @@
     <string name="x_this_week">%1$d esta semana</string>
     <string name="x_this_week_x">%1$d esta semana, %2$s</string>
     <string name="x_times_a_week">%1$d vezes por semana</string>
+    <string name="x_unread">Por ler: %1$d</string>
     <string name="x_used_x">%1$s · usado %2$s</string>
     <string name="x_warm_up">%1$s · Aquecimento</string>
     <string name="x_weeks_x_days_a_week">%1$d semanas · %2$d dias por semana</string>

@@ -57,7 +57,13 @@ internal object NavPlanner {
     private fun open(state: TabStacks, destination: AppDestination, newOpening: () -> String): NavPlan =
         when (destination) {
             is AppDestination.Tab -> NavPlan(state.copy(selected = destination.tab))
-            AppDestination.Settings -> NavPlan(push(state, AppTab.More, Sheet.Settings))
+            // iOS opens its Settings sheet over whatever More shows; here it is pushed on it, over any sheet there.
+            AppDestination.Settings -> {
+                val stack = state.stack(AppTab.More)
+                val opened =
+                    if (Route.Settings in stack) stack else stack.dropLastWhile { it is Sheet } + Route.Settings
+                NavPlan(state.with(AppTab.More, opened))
+            }
             is AppDestination.TrainingDay -> NavPlan(trainingDay(state, destination.day))
             is AppDestination.StartWorkout ->
                 NavPlan(trainingDay(state, destination.day), listOf(ScreenAsk.StartWorkout))
@@ -66,13 +72,14 @@ internal object NavPlanner {
                     state.with(AppTab.Training, root(AppTab.Training)),
                     listOf(ScreenAsk.NextWorkout(destination.start)),
                 )
-            is AppDestination.Section -> NavPlan(section(state, destination.id))
+            is AppDestination.Section -> NavPlan(overMore(state, Route.Section(destination.id)))
             is AppDestination.Decision -> NavPlan(more(state, "decisions", Route.Decision(destination.id)))
             is AppDestination.Goal -> NavPlan(more(state, "goals", Route.Goal(destination.id)))
             is AppDestination.CheckIn ->
-                NavPlan(section(state, "check-ins"), listOf(ScreenAsk.CheckInMood(destination.mood)))
-            is AppDestination.Invite -> NavPlan(section(state, "friends"), listOf(ScreenAsk.RedeemInvite))
-            is AppDestination.CrewJoin -> NavPlan(section(state, "crews"), listOf(ScreenAsk.JoinCrew))
+                NavPlan(overMore(state, Route.Section("check-ins")), listOf(ScreenAsk.CheckInMood(destination.mood)))
+            is AppDestination.Invite ->
+                NavPlan(overMore(state, Route.Section("friends")), listOf(ScreenAsk.RedeemInvite))
+            is AppDestination.CrewJoin -> NavPlan(overMore(state, Route.Section("crews")), listOf(ScreenAsk.JoinCrew))
             is AppDestination.CrewChannel -> crewChannel(state, destination, newOpening)
             is AppDestination.AskCoach ->
                 NavPlan(state.with(AppTab.Coach, root(AppTab.Coach)), listOf(ScreenAsk.CoachDraft(destination.draft)))
@@ -102,10 +109,13 @@ internal object NavPlanner {
     private fun trainingDay(state: TabStacks, day: Int): TabStacks =
         state.with(AppTab.Training, root(AppTab.Training) + Route.TrainingDay(day))
 
-    /** iOS `MorePath.opening(section:)`: the section alone, unless More already starts there; then nothing moves. */
-    private fun section(state: TabStacks, id: String): TabStacks {
+    /**
+     * [route] alone over More's root (a section), unless More already starts there; then nothing moves. iOS
+     * `MorePath.opening(section:)`.
+     */
+    private fun overMore(state: TabStacks, route: Route): TabStacks {
         val stack = state.stack(AppTab.More)
-        return state.with(AppTab.More, if (stack.getOrNull(1) == Route.Section(id)) stack else sectionStack(id))
+        return state.with(AppTab.More, if (stack.getOrNull(1) == route) stack else root(AppTab.More) + route)
     }
 
     private fun more(state: TabStacks, section: String, route: Route): TabStacks =

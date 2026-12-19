@@ -89,10 +89,16 @@ class NavPlannerTest {
     }
 
     @Test
-    fun `settings is a sheet over More`() {
+    fun `settings opens over what More shows, and keeps settings already open`() {
         val plan = open(AppDestination.Settings)
         assertEquals(More, plan.state.selected)
-        assertEquals(listOf(root(More), Sheet.Settings), plan.state.stack(More))
+        assertEquals(listOf(root(More), Route.Settings), plan.state.stack(More))
+        val inPage = plan.state.with(More, plan.state.stack(More) + Route.SettingsPage(SettingsPageId.Notifications))
+        assertEquals(inPage, open(AppDestination.Settings, inPage).state)
+        val inCrew = open(AppDestination.CrewChannel(crew, null)).state
+        assertEquals(inCrew.stack(More) + Route.Settings, open(AppDestination.Settings, inCrew).state.stack(More))
+        val overSheet = inCrew.with(More, inCrew.stack(More) + Sheet.Horizon)
+        assertEquals(inCrew.stack(More) + Route.Settings, open(AppDestination.Settings, overSheet).state.stack(More))
     }
 
     @Test

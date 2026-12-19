@@ -216,6 +216,19 @@ class NavigationStateTest {
     }
 
     @Test
+    fun `a settings page survives process death with its stack`() = runTest {
+        val handle = SavedStateHandle()
+        val state = state(handle)
+        state.apply(NavCommand.Open(AppDestination.Settings))
+        state.apply(NavCommand.Push(Route.SettingsPage(SettingsPageId.Notifications)))
+        val restored = state(SavedStateHandle(mapOf("navigation" to handle.get<String>("navigation"))))
+        assertEquals(
+            listOf(Route.TabRoot(More), Route.Settings, Route.SettingsPage(SettingsPageId.Notifications)),
+            restored.stack(More),
+        )
+    }
+
+    @Test
     fun `the check-in sheet, which holds a form, survives process death with its stack`() = runTest {
         val handle = SavedStateHandle()
         val state = state(handle)

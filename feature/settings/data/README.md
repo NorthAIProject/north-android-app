@@ -1,5 +1,10 @@
 # :feature:settings:data
 
-DTO mappers, Room entities and DAOs, repository implementations, Hilt module.
+DTO mappers, repository implementation, Hilt module. Nothing is cached: every page loads its card fresh, as iOS.
 
-Empty until Phase 3. Spec: `docs/feature-specs/settings.md`.
+`SettingsRepositoryImpl`: `GET`/`PUT /settings/profile` (the save leaves `appearance` out, so the stored choice stays),
+`/settings/preferences`, `/settings/notifications` (the save sends every field; the two newer coach switches only when
+the server sent them) and `/settings/diets` (the save sends the exact selected ids), and `POST /account/delete` (a
+`204`). A tone, units or digest cadence read as `Unknown` cannot be sent back: the save sends nothing and answers
+`FieldValidation(UNKNOWN_VALUE)` naming the field. Spec: `docs/feature-specs/settings.md`. iOS:
+`K/khepri/Features/Settings/SettingsService.swift`.

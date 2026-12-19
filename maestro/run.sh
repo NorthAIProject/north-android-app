@@ -32,6 +32,8 @@ out=${MAESTRO_OUT:-build/maestro}
     echo "refused: $app is not installed on the device" >&2
     exit 2
 }
+# Maestro picks its own device and prefers a booted iOS simulator, where it hangs; pin it to adb's.
+serial=${ANDROID_SERIAL:-$("$adb" get-serialno)}
 
 secrets=$(mktemp -d)
 trap 'rm -rf "$secrets"' EXIT
@@ -79,7 +81,7 @@ for flow in "$@"; do
         }
     fi
     "$adb" logcat -c
-    MAESTRO_CLI_NO_ANALYTICS=1 "$maestro" test \
+    MAESTRO_CLI_NO_ANALYTICS=1 "$maestro" --device "$serial" test \
         -e APP_ID="$app" -e EMAIL="$email" -e PASSWORD="$(cat "$secrets/$flow")" \
         --test-output-dir "$out/$variant-$flow" \
         "maestro/flows/$flow.yaml" > "$out/$variant-$flow.log" 2>&1

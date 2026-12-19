@@ -105,6 +105,8 @@ dependencies {
     implementation(project(":feature:onboarding:ui"))
     implementation(project(":feature:coach:data"))
     implementation(project(":feature:coach:ui"))
+    implementation(project(":feature:settings:data"))
+    implementation(project(":feature:settings:ui"))
     implementation(libs.lifecycle.runtime.compose)
     implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
     implementation(libs.lifecycle.process)

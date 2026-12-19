@@ -1,0 +1,108 @@
+package com.fernandocorreia.khepri.feature.settings.ui.settings
+
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
+import com.fernandocorreia.khepri.core.navigation.Route
+import com.fernandocorreia.khepri.core.navigation.SettingsPageId
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class SettingsScreenTest {
+    @get:Rule val compose = createComposeRule()
+
+    private val events = mutableListOf<SettingsEvent>()
+    private val opened = mutableListOf<Route>()
+
+    private fun show(state: SettingsUiState = SettingsUiState(version = "0.1.0 (1)")) = compose.setContent {
+        KhepriTheme {
+            SettingsContent(
+                state,
+                onEvent = { events += it },
+                onOpen = { opened += it },
+                onBack = {},
+            )
+        }
+    }
+
+    @Test
+    fun `each row opens its page, and the other features' pages by their own routes`() {
+        show()
+        listOf(
+                "settings-row-account",
+                "settings-row-coaching-style",
+                "settings-row-ai-provider",
+                "settings-row-ai-data-sharing",
+                "settings-row-strava",
+                "settings-row-assistants",
+                "settings-row-telegram",
+                "settings-row-calendar",
+                "settings-row-language",
+                "settings-row-notifications",
+                "settings-row-units",
+                "settings-row-diets",
+                "settings-row-body-goal",
+                "settings-row-acknowledgements",
+            )
+            .forEach { compose.onNodeWithTag(it).performScrollTo().performClick() }
+        assertEquals(
+            listOf(
+                Route.SettingsPage(SettingsPageId.Account),
+                Route.SettingsPage(SettingsPageId.CoachingStyle),
+                Route.SettingsPage(SettingsPageId.AiProvider),
+                Route.AiDataSharing,
+                Route.SettingsPage(SettingsPageId.Strava),
+                Route.SettingsPage(SettingsPageId.Assistants),
+                Route.SettingsPage(SettingsPageId.Telegram),
+                Route.SettingsPage(SettingsPageId.Calendar),
+                Route.SettingsPage(SettingsPageId.Language),
+                Route.SettingsPage(SettingsPageId.Notifications),
+                Route.SettingsPage(SettingsPageId.Units),
+                Route.SettingsPage(SettingsPageId.Diets),
+                Route.BodyAndGoal,
+                Route.SettingsPage(SettingsPageId.Acknowledgements),
+            ),
+            opened,
+        )
+    }
+
+    @Test
+    fun `sign out asks, and the confirmation either signs out or cancels`() {
+        show()
+        compose.onNodeWithTag("sign-out").performScrollTo().performClick()
+        compose.onNodeWithTag("sign-out-confirm").assertDoesNotExist()
+        assertEquals(listOf(SettingsEvent.AskSignOut), events)
+    }
+
+    @Test
+    fun `the open confirmation signs out or cancels`() {
+        show(SettingsUiState(version = "0.1.0 (1)", confirmingSignOut = true))
+        compose.onNodeWithText("Sign out of Khepri?").assertExists()
+        compose.onNodeWithText("Cancel").performClick()
+        compose.onNodeWithTag("sign-out-confirm").performClick()
+        assertEquals(listOf(SettingsEvent.CancelSignOut, SettingsEvent.SignOut), events)
+    }
+
+    @Test
+    fun `the account row reads Account until the profile loads, and for a blank name`() {
+        show(SettingsUiState(version = "0.1.0 (1)", account = AccountLine(" ", "ana@example.com")))
+        compose.onNodeWithTag("settings-row-account").assert(hasText("Account")).assert(hasText("ana@example.com"))
+    }
+
+    @Test
+    fun `show me around restarts the tour, and the version is under sign out`() {
+        show()
+        compose.onNodeWithTag("show-me-around").performScrollTo().performClick()
+        assertEquals(listOf(SettingsEvent.ShowMeAround), events)
+        compose.onNodeWithText("Version 0.1.0 (1)").performScrollTo()
+    }
+}
