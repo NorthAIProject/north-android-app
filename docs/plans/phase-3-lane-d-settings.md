@@ -208,18 +208,20 @@ class AppearanceStore { val appearance: StateFlow<Appearance>; fun choose(a: App
 
 ### Task 5: Notifications
 
-**Files:** `ui/notifications/NotificationsPage.kt` (+ViewModel), `HourPicker.kt`, tests, screenshots.
+**Files:** `ui/notifications/NotificationsPage.kt` (+ViewModel), `NotificationRows.kt` (`MenuRow`, `HourRow`, `TimeRow`, `TimeDialog`, `StepperRow`), `ClockTime.kt`, tests, screenshots.
 
-- [ ] Sections and copy as iOS:
+- [x] Sections and copy as iOS:
   - Nudges.
   - Your Coach: the two nullable toggles, the second disabled while the first is off.
   - Written for you: briefing, with "Arrives at" when on; weekly report; stats digest Off/Daily/Weekly/Monthly.
   - Evening reflection, with "At" when on.
   - Quiet hours: From/Until with the Material time picker in the device's 24 h mode.
   - Progress photos, with two steppers when on: 1–90 days and 0–30 days.
-- [ ] iOS's "On this iPhone" workout reminders section is left out; it lands with the workout reminders (Lane B item 10). The plan's "Not done" list records it.
-- [ ] `HourPicker`: 0–23, each labelled `timeOfDay` of that hour.
-- [ ] Gate, scan, commit.
+- [x] iOS's "On this iPhone" workout reminders section is left out; it lands with the workout reminders (Lane B item 10). The plan's "Not done" list records it.
+- [x] `HourPicker`: 0–23, each labelled `timeOfDay` of that hour.
+- [x] Gate, scan, commit.
+
+Done as planned, with these choices: the hour and stats-digest pickers are menus anchored to the row's value (scrolled to the chosen hour); quiet hours use Material 3's `TimePickerDialog`; which picker is open survives process death. A digest cadence this build does not know shows blank and keeps Save off, with "Choose a stats digest to save your changes." in the footer. `ClockTime` writes the wire with Latin digits whatever the language. `NavigationRow` values now right-align (they floated mid-row when short).
 
 ### Task 6: Delete Account, AI Data Sharing, Show Me Around, Acknowledgements, Discord
 

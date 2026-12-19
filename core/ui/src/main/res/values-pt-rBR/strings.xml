@@ -284,6 +284,7 @@
     <string name="chest">Peito</string>
     <string name="choose">Escolher…</string>
     <string name="choose_a_clip">Escolher um vídeo</string>
+    <string name="choose_a_stats_digest_to_save">Escolha um resumo de estatísticas para salvar as alterações.</string>
     <string name="choose_a_tone_in_coaching_style_first">Escolha primeiro um tom em Estilo do treinador e salve de novo.</string>
     <string name="choose_a_tone_to_save">Escolha um tom para salvar as alterações.</string>
     <string name="choose_exactly_what_to_share_on_the_next">Escolha exatamente o que compartilhar na próxima tela; mude quando quiser nos Ajustes.</string>
@@ -406,6 +407,7 @@
     <string name="decisions">Decisões</string>
     <string name="decisions_did_not_load">Não foi possível carregar as decisões</string>
     <string name="declined">Recusado</string>
+    <string name="decrease">Diminuir</string>
     <string name="deep">Profundo</string>
     <string name="delete">Excluir</string>
     <string name="delete_account">Excluir conta</string>
@@ -727,6 +729,7 @@
     <string name="in_x_weeks_x">Daqui a %1$d semanas, %2$s</string>
     <string name="inbox">Caixa de entrada</string>
     <string name="inbox_x">Caixa de entrada (%1$d)</string>
+    <string name="increase">Aumentar</string>
     <string name="indoors">Interior</string>
     <string name="ingredient">Ingrediente</string>
     <string name="ingredients">Ingredientes</string>

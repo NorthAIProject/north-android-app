@@ -19,5 +19,8 @@ is a change). `AccountPage` (name, read-only email, time zone with "Use This Pho
 bar; their unsaved edits survive process death. A tone this build does not know is shown unpicked: Coaching Style keeps
 Save off until one is picked, and Account says so up front with a link there and reloads when the profile changes. `UnitsPage` and `DietsPage` save as they
 change through `EditableCard.change`: one save at a time on the account's scope, the latest copy sent, a refused save
-put back. Spec: `docs/feature-specs/settings.md`. iOS: `K/khepri/Features/Settings/MoreScreen.swift`,
+put back. `NotificationsPage` saves from the top bar: switches, hour and stats-digest menus (`MenuRow`, `HourRow`),
+quiet hours through Material's time dialog (`ClockTime` turns "22:00" into a time and back), photo steppers; the open
+picker survives process death, and a digest cadence this build does not know keeps Save off. Spec:
+`docs/feature-specs/settings.md`. iOS: `K/khepri/Features/Settings/MoreScreen.swift`,
 `SettingsScreen.swift`.

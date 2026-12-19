@@ -14,7 +14,10 @@ import androidx.compose.ui.unit.dp
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 import com.fernandocorreia.khepri.core.ui.GroupedRow
 
-/** iOS `Toggle` in a form: the [label] with an optional [detail] under it, and a switch. The whole row toggles it. */
+/**
+ * iOS `Toggle` in a form: the [label] with an optional [detail] under it, and a switch. The whole row toggles it,
+ * unless it is not [enabled].
+ */
 @Composable
 internal fun SwitchRow(
     label: String,
@@ -22,10 +25,15 @@ internal fun SwitchRow(
     onCheckedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     detail: String? = null,
+    enabled: Boolean = true,
 ) {
-    GroupedRow(modifier.toggleable(checked, role = Role.Switch, onValueChange = onCheckedChange)) {
+    GroupedRow(modifier.toggleable(checked, enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange)) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(label, style = MaterialTheme.typography.bodyLarge, color = KhepriTheme.colors.foreground)
+            Text(
+                label,
+                style = MaterialTheme.typography.bodyLarge,
+                color = if (enabled) KhepriTheme.colors.foreground else KhepriTheme.colors.mutedForeground,
+            )
             if (!detail.isNullOrEmpty()) {
                 Text(detail, style = MaterialTheme.typography.bodySmall, color = KhepriTheme.colors.mutedForeground)
             }
@@ -33,6 +41,7 @@ internal fun SwitchRow(
         Switch(
             checked = checked,
             onCheckedChange = null,
+            enabled = enabled,
             colors =
                 SwitchDefaults.colors(
                     checkedTrackColor = KhepriTheme.colors.signal,

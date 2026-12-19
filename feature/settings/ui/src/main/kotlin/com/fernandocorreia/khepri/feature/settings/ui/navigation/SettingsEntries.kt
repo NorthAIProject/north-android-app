@@ -13,6 +13,7 @@ import com.fernandocorreia.khepri.feature.settings.ui.account.AccountPage
 import com.fernandocorreia.khepri.feature.settings.ui.coaching.CoachingStylePage
 import com.fernandocorreia.khepri.feature.settings.ui.diets.DietsPage
 import com.fernandocorreia.khepri.feature.settings.ui.more.MoreScreen
+import com.fernandocorreia.khepri.feature.settings.ui.notifications.NotificationsPage
 import com.fernandocorreia.khepri.feature.settings.ui.settings.SettingsScreen
 import com.fernandocorreia.khepri.feature.settings.ui.settings.SettingsViewModel
 import com.fernandocorreia.khepri.feature.settings.ui.units.UnitsPage
@@ -46,6 +47,7 @@ internal constructor(private val navigator: Navigator, private val settings: @Co
                     )
                 },
             SettingsPageId.CoachingStyle to { CoachingStylePage(onBack = navigator::pop) },
+            SettingsPageId.Notifications to { NotificationsPage(onBack = navigator::pop) },
             SettingsPageId.Units to { UnitsPage(onBack = navigator::pop) },
             SettingsPageId.Diets to { DietsPage(onBack = navigator::pop) },
         )

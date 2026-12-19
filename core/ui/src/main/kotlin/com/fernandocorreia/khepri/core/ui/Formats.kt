@@ -8,6 +8,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import java.text.NumberFormat
 import java.time.Instant
+import java.time.LocalTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -42,6 +43,14 @@ public fun timeOfDay(at: Instant, zone: ZoneId): String {
     val skeleton = if (DateFormat.is24HourFormat(LocalContext.current)) "Hm" else "hm"
     return DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, skeleton), locale)
         .format(at.atZone(zone))
+}
+
+/** [timeOfDay] for a wall-clock [time] with no day or zone (a quiet-hours bound, a reminder hour). */
+@Composable
+public fun timeOfDay(time: LocalTime): String {
+    val locale = appLocale()
+    val skeleton = if (DateFormat.is24HourFormat(LocalContext.current)) "Hm" else "hm"
+    return DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, skeleton), locale).format(time)
 }
 
 /**

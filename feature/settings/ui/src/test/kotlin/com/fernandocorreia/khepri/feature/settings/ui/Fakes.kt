@@ -15,6 +15,8 @@ import com.fernandocorreia.khepri.feature.settings.domain.model.Profile
 import com.fernandocorreia.khepri.feature.settings.domain.model.UnitsSystem
 import com.fernandocorreia.khepri.feature.settings.domain.repository.SettingsRepository
 import com.fernandocorreia.khepri.feature.settings.domain.repository.UNKNOWN_VALUE
+import com.fernandocorreia.khepri.feature.settings.domain.repository.UnknownField
+import com.fernandocorreia.khepri.feature.settings.ui.notifications.previewNotifications
 import kotlinx.coroutines.CompletableDeferred
 
 internal val sampleProfile = Profile("ana@example.com", "Ana", "Europe/Lisbon", "en", "", CoachingTone.Direct)
@@ -28,6 +30,7 @@ internal class FakeSettingsRepository : SettingsRepository {
     var profile: Profile = sampleProfile
     var preferences: Preferences = samplePreferences
     var diets: List<Diet> = sampleDiets
+    var notifications: NotificationSettings = previewNotifications
     var failure: Outcome.Err? = null
     var saveFailure: Outcome.Err? = null
     var gate: CompletableDeferred<Unit>? = null
@@ -49,7 +52,7 @@ internal class FakeSettingsRepository : SettingsRepository {
 
     override suspend fun saveProfile(profile: Profile): Outcome<Profile> =
         if (profile.coachingTone == CoachingTone.Unknown) {
-            Outcome.Err(AppError.FieldValidation(UNKNOWN_VALUE, mapOf("coachingTone" to UNKNOWN_VALUE)))
+            Outcome.Err(AppError.FieldValidation(UNKNOWN_VALUE, mapOf(UnknownField.COACHING_TONE to UNKNOWN_VALUE)))
         } else {
             answer(profile) { profile.also { this.profile = it } }
         }
@@ -64,10 +67,13 @@ internal class FakeSettingsRepository : SettingsRepository {
     override suspend fun savePreferences(preferences: Preferences): Outcome<Preferences> =
         answer(preferences) { preferences.also { this.preferences = it } }
 
-    override suspend fun notifications(): Outcome<NotificationSettings> = error("not used")
+    override suspend fun notifications(): Outcome<NotificationSettings> {
+        loads++
+        return failure ?: Outcome.Ok(notifications)
+    }
 
     override suspend fun saveNotifications(settings: NotificationSettings): Outcome<NotificationSettings> =
-        error("not used")
+        answer(settings) { settings.also { notifications = it } }
 
     override suspend fun diets(): Outcome<List<Diet>> {
         val answer = failure ?: Outcome.Ok(diets)

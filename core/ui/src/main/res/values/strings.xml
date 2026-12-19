@@ -287,6 +287,7 @@
     <string name="chest">Chest</string>
     <string name="choose">Choose…</string>
     <string name="choose_a_clip">Choose a Clip</string>
+    <string name="choose_a_stats_digest_to_save">Choose a stats digest to save your changes.</string>
     <string name="choose_a_tone_in_coaching_style_first">Choose a tone in Coaching Style first, then save again.</string>
     <string name="choose_a_tone_to_save">Choose a tone to save your changes.</string>
     <string name="choose_exactly_what_to_share_on_the_next">Choose exactly what to share on the next screen; change it any time in Settings.</string>
@@ -409,6 +410,7 @@
     <string name="decisions">Decisions</string>
     <string name="decisions_did_not_load">Decisions did not load</string>
     <string name="declined">Declined</string>
+    <string name="decrease">Decrease</string>
     <string name="deep">Deep</string>
     <string name="delete">Delete</string>
     <string name="delete_account">Delete Account</string>
@@ -730,6 +732,7 @@
     <string name="in_x_weeks_x">In %1$d weeks, %2$s</string>
     <string name="inbox">Inbox</string>
     <string name="inbox_x">Inbox (%1$d)</string>
+    <string name="increase">Increase</string>
     <string name="indoors">Indoors</string>
     <string name="ingredient">Ingredient</string>
     <string name="ingredients">Ingredients</string>

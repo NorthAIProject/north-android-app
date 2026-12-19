@@ -214,5 +214,23 @@
     "es": "Elige primero un tono en Estilo del entrenador y vuelve a guardar.",
     "pt-PT": "Escolhe primeiro um tom em Estilo do treinador e volta a guardar.",
     "pt-BR": "Escolha primeiro um tom em Estilo do treinador e salve de novo."
+  },
+  "choose_a_stats_digest_to_save": {
+    "en": "Choose a stats digest to save your changes.",
+    "es": "Elige un resumen de estadísticas para guardar los cambios.",
+    "pt-PT": "Escolhe um resumo de estatísticas para guardar as alterações.",
+    "pt-BR": "Escolha um resumo de estatísticas para salvar as alterações."
+  },
+  "decrease": {
+    "en": "Decrease",
+    "es": "Disminuir",
+    "pt-PT": "Diminuir",
+    "pt-BR": "Diminuir"
+  },
+  "increase": {
+    "en": "Increase",
+    "es": "Aumentar",
+    "pt-PT": "Aumentar",
+    "pt-BR": "Aumentar"
   }
 }

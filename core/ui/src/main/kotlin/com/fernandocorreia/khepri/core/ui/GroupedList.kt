@@ -140,7 +140,7 @@ public fun NavigationRow(
                 style = MaterialTheme.typography.bodyLarge,
                 color = KhepriTheme.colors.mutedForeground,
                 textAlign = TextAlign.End,
-                modifier = Modifier.weight(1f, fill = false),
+                modifier = Modifier.weight(1f),
             )
         }
         // Read through the row's state description instead.
