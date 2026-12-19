@@ -1951,7 +1951,7 @@
     <string name="x_this_week">%1$d nesta semana</string>
     <string name="x_this_week_x">%1$d nesta semana, %2$s</string>
     <string name="x_times_a_week">%1$d vezes por semana</string>
-    <string name="x_unread">%1$d não lidas</string>
+    <string name="x_unread">Não lidas: %1$d</string>
     <string name="x_used_x">%1$s · usado %2$s</string>
     <string name="x_warm_up">%1$s · Aquecimento</string>
     <string name="x_weeks_x_days_a_week">%1$d semanas · %2$d dias por semana</string>

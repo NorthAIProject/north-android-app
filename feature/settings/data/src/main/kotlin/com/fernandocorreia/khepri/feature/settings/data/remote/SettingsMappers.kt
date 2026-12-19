@@ -30,10 +30,10 @@ internal fun ProfileDto.toProfile(): Profile =
     )
 
 /**
- * The request for a profile save, without the appearance (left out keeps the stored one). An unknown tone cannot be
- * sent back as it came, so the screen never saves one: this throws rather than send the placeholder.
+ * The request for a profile save, without the appearance (left out keeps the stored one). Null for a tone this build
+ * does not know: the generated enum has lost the server's string, so it cannot be sent back as it came.
  */
-internal fun Profile.toRequest(): ProfileDto =
+internal fun Profile.toRequest(): ProfileDto? =
     ProfileDto(
         email = email,
         displayName = displayName,
@@ -46,7 +46,7 @@ internal fun Profile.toRequest(): ProfileDto =
                 CoachingTone.Warm -> ProfileDto.CoachingTone.WARM
                 CoachingTone.Analytical -> ProfileDto.CoachingTone.ANALYTICAL
                 CoachingTone.ToughLove -> ProfileDto.CoachingTone.TOUGH_LOVE
-                CoachingTone.Unknown -> error("an unknown coaching tone is never saved")
+                CoachingTone.Unknown -> return null
             },
         appearance = null,
     )
@@ -63,13 +63,14 @@ internal fun PreferencesDto.toPreferences(): Preferences =
         defaultMacroSplit = defaultMacroSplit,
     )
 
-internal fun Preferences.toRequest(): PreferencesDto =
+/** Null for units this build does not know. */
+internal fun Preferences.toRequest(): PreferencesDto? =
     PreferencesDto(
         unitsSystem =
             when (units) {
                 UnitsSystem.Metric -> PreferencesDto.UnitsSystem.METRIC
                 UnitsSystem.Imperial -> PreferencesDto.UnitsSystem.IMPERIAL
-                UnitsSystem.Unknown -> error("unknown units are never saved")
+                UnitsSystem.Unknown -> return null
             },
         defaultGoal = defaultGoal,
         defaultMacroSplit = defaultMacroSplit,
@@ -104,7 +105,8 @@ internal fun NotificationSettingsDto.toSettings(): NotificationSettings =
         coachAdjustsTraining = coachAdjustsTraining,
     )
 
-internal fun NotificationSettings.toRequest(): NotificationSettingsDto =
+/** Null for a digest cadence this build does not know. */
+internal fun NotificationSettings.toRequest(): NotificationSettingsDto? =
     NotificationSettingsDto(
         nudgeMissedCheckIn = nudgeMissedCheckIn,
         nudgeGoalDeadline = nudgeGoalDeadline,
@@ -118,7 +120,7 @@ internal fun NotificationSettings.toRequest(): NotificationSettingsDto =
                 StatsDigestCadence.Daily -> NotificationSettingsDto.StatsDigestCadence.DAILY
                 StatsDigestCadence.Weekly -> NotificationSettingsDto.StatsDigestCadence.WEEKLY
                 StatsDigestCadence.Monthly -> NotificationSettingsDto.StatsDigestCadence.MONTHLY
-                StatsDigestCadence.Unknown -> error("an unknown digest cadence is never saved")
+                StatsDigestCadence.Unknown -> return null
             },
         quietHoursEnabled = quietHoursEnabled,
         quietStart = quietStart,

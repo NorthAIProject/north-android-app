@@ -9,6 +9,10 @@ import com.fernandocorreia.khepri.feature.settings.domain.model.Profile
 /**
  * Settings, one card per call, as the web page and iOS have them. Every call is live: nothing is stored, and each page
  * loads its card when it opens. A save answers the server's copy.
+ *
+ * A card holding a value this build does not know (a tone, units or a digest cadence read as `Unknown`) cannot be sent
+ * back as it came: its save sends nothing and answers `AppError.FieldValidation` with [UNKNOWN_VALUE] as the message
+ * and as that field's entry (`coachingTone`, `unitsSystem`, `statsDigestCadence`). The page asks for a known value.
  */
 interface SettingsRepository {
     suspend fun profile(): Outcome<Profile>
@@ -31,3 +35,6 @@ interface SettingsRepository {
     /** Erases the account everywhere. [confirmEmail] must be the account's email. */
     suspend fun deleteAccount(confirmEmail: String): Outcome<Unit>
 }
+
+/** The [com.fernandocorreia.khepri.core.model.AppError.FieldValidation] code of a save holding an `Unknown` value. */
+const val UNKNOWN_VALUE: String = "unknown_value"

@@ -150,20 +150,20 @@ class AppearanceStore { val appearance: StateFlow<Appearance>; fun choose(a: App
 
 **Files:** `feature/settings/ui/more/MoreScreen.kt`, `MoreRows.kt` (the row model), icons, previews, `MoreScreenTest`, `MoreScreenshotTest`; `app` PlaceholderScreen loses Sign Out; flows `smoke-sign-in`, `ai-consent`, `onboarding-resume`.
 
-- [ ] Rows as iOS `MoreScreen`:
+- [x] Rows as iOS `MoreScreen`:
   - Top: Plan the Week → `AppDestination.WeeklyReview`; Horizon → `AppDestination.Horizon`.
   - Growth: `daily, goals, check-ins, progress-check, reports, memories, knowledge, awards, friends, crews, inbox`.
   - Life: `nutrition, care, mind, decisions`.
   - Then Settings → `Route.Settings`.
   - Section ids are the web names (`Navigator.open(AppDestination.Section(id))`, or the existing equivalent). Headers are "Growth" and "Life".
-- [ ] Crew badge slot: `MoreScreen(crewUnread: Int)`, fed by an optional `CrewUnreadSource` binding (`@BindsOptionalOf`) that Lane E provides. Here it is always 0 and no badge is drawn.
-- [ ] Tests:
+- [ ] Crew badge slot: `MoreScreen(crewUnread: Int)` is built and tested; the optional `CrewUnreadSource` binding is left to Lane E, which adds it with the source (an empty optional binding has nothing to test here). Until then it is always 0 and no badge is drawn.
+- [x] Tests:
   - every row opens its destination;
   - a section row lands on the placeholder for an unported section, and on the real screen for `check-ins`;
   - TalkBack reads each row as one button.
-- [ ] Screenshots: light, dark, 2.0, pt-PT.
-- [ ] Move `sign-out`/`sign-out-confirm` to the Settings root (built in Task 4, which lands with this task's PR). The flows reach them through `khepri://settings`. Fix `smoke-sign-in`'s stale Coach assertion: assert `coach-screen` or the tag Lane A uses.
-- [ ] Gate, scan, commit.
+- [x] Screenshots: light, dark, 2.0, pt-PT.
+- [x] Move `sign-out`/`sign-out-confirm` to the Settings root (built in Task 4, which lands with this task's PR). The flows reach them through `khepri://settings`. Fix `smoke-sign-in`'s stale Coach assertion: assert `coach-screen` or the tag Lane A uses.
+- [x] Gate, scan, commit.
 
 ### Task 3: Settings data and the load-edit-save pattern
 

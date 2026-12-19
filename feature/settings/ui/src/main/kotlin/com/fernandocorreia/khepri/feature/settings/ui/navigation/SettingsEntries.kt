@@ -32,13 +32,7 @@ internal constructor(private val navigator: Navigator, private val settings: @Co
 
     override fun EntryProviderScope<Route>.install() {
         screen<Route.Settings> {
-            SettingsScreen(
-                onOpen = navigator::push,
-                onBack = navigator::pop,
-                // iOS closes its Settings sheet: here, back to More's root, under the tour.
-                onShowMeAround = navigator::popToRoot,
-                viewModel = settings(),
-            )
+            SettingsScreen(onOpen = navigator::push, onBack = navigator::pop, viewModel = settings())
         }
     }
 }

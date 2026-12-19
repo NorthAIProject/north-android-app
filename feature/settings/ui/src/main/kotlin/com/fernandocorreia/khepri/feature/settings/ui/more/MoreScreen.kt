@@ -11,6 +11,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -20,10 +21,15 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 import com.fernandocorreia.khepri.core.navigation.AppDestination
+import com.fernandocorreia.khepri.core.navigation.AppTab
+import com.fernandocorreia.khepri.core.navigation.ScreenAsk
+import com.fernandocorreia.khepri.core.navigation.ui.ConsumeAsks
 import com.fernandocorreia.khepri.core.ui.GroupedSection
+import com.fernandocorreia.khepri.core.ui.LocalReduceMotion
 import com.fernandocorreia.khepri.core.ui.NavigationRow
 import com.fernandocorreia.khepri.core.ui.R
 import com.fernandocorreia.khepri.core.ui.sectionTopBarColors
+import kotlinx.coroutines.launch
 
 /**
  * The More tab's root (iOS `MoreScreen`): everything that does not earn a tab, and Settings. [crewUnread] is the crews'
@@ -32,6 +38,13 @@ import com.fernandocorreia.khepri.core.ui.sectionTopBarColors
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun MoreScreen(onOpen: (AppDestination) -> Unit, modifier: Modifier = Modifier, crewUnread: Int = 0) {
+    val scroll = rememberScrollState()
+    val scope = rememberCoroutineScope()
+    val reduceMotion = LocalReduceMotion.current
+    // The tab tapped again: back to the top, as Android tabs do. More has nothing to reload.
+    ConsumeAsks(pick = { (it as? ScreenAsk.ReloadRoot)?.takeIf { ask -> ask.tab == AppTab.More } }) {
+        scope.launch { if (reduceMotion) scroll.scrollTo(0) else scroll.animateScrollTo(0) }
+    }
     Scaffold(
         modifier = modifier.fillMaxSize().testTag("more-screen"),
         containerColor = KhepriTheme.colors.background,
@@ -45,7 +58,7 @@ internal fun MoreScreen(onOpen: (AppDestination) -> Unit, modifier: Modifier = M
         Column(
             Modifier.fillMaxSize()
                 .padding(padding)
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(scroll)
                 .padding(horizontal = KhepriTheme.spacing.lg)
                 .padding(top = KhepriTheme.spacing.sm, bottom = KhepriTheme.spacing.xl),
             verticalArrangement = Arrangement.spacedBy(KhepriTheme.spacing.xl),

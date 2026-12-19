@@ -276,10 +276,12 @@ Proved 2026-12-16 by `coach-chat`, `coach-approval`, `coach-attach`, `ai-off`, `
 | ☐ | Every notification setting | 3 | M |
 | ☐ | Units, diets | 3 | M |
 | ☐ | Export as a zip | 3 | M |
-| ☐ | Sign out with confirmation | 1 | M |
+| ☑ | Sign out with confirmation | 1 | M |
 | ☐ | Delete account, type to confirm | 3 | M |
 | ☐ | Review prompt rules (3 days, 24 h, 120 days) | 3 | U |
 | ☐ | Daily post with kudos | 3 | M |
+
+Sign-out proved 2026-12-19 by `smoke-sign-in` and `ai-consent` on `debug` and `minified` (Settings › Sign Out, through `maestro/common/sign-out.yaml`). More's rows are in iOS `MoreScreen` order with its icons, and Settings' root in iOS `SettingsScreen` order (Health waits for Phase 4); both wait for the side-by-side check. The More tab badge needs Lane E's crew unread count.
 
 ## Push, reminders, widgets, share, shortcuts
 

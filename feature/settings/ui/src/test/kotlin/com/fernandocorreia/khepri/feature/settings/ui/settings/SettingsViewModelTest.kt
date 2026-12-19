@@ -1,5 +1,6 @@
 package com.fernandocorreia.khepri.feature.settings.ui.settings
 
+import androidx.lifecycle.SavedStateHandle
 import com.fernandocorreia.khepri.core.common.AppVersion
 import com.fernandocorreia.khepri.core.common.SignOutAction
 import com.fernandocorreia.khepri.core.model.AppError
@@ -12,6 +13,7 @@ import com.fernandocorreia.khepri.core.testing.MainDispatcherExtension
 import com.fernandocorreia.khepri.feature.settings.domain.usecase.LoadProfile
 import com.fernandocorreia.khepri.feature.settings.ui.FakeSettingsRepository
 import com.fernandocorreia.khepri.feature.settings.ui.FakeTourFlags
+import com.fernandocorreia.khepri.feature.settings.ui.RecordingNavigator
 import com.fernandocorreia.khepri.feature.settings.ui.sampleProfile
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
@@ -35,10 +37,22 @@ class SettingsViewModelTest {
         GuidedTour(FakeTourFlags(), CoroutineScope(watching.coroutineContext + main.dispatcher))
     }
 
-    private val model by lazy {
-        SettingsViewModel(LoadProfile(repository), SignOutAction { signOuts++ }, tour, bus, AppVersion("1.2.0", 42))
+    private val navigator = RecordingNavigator()
+    private var saved = SavedStateHandle()
+
+    private fun build() =
+        SettingsViewModel(
+                LoadProfile(repository),
+                SignOutAction { signOuts++ },
+                tour,
+                navigator,
+                saved,
+                bus,
+                AppVersion("1.2.0", 42),
+            )
             .also { model -> watching.launch(main.dispatcher) { model.state.collect {} } }
-    }
+
+    private val model by lazy { build() }
 
     private fun settle() = main.dispatcher.scheduler.runCurrent()
 
@@ -74,13 +88,37 @@ class SettingsViewModelTest {
     }
 
     @Test
-    fun `sign out and show me around reach the app`() {
-        model
+    fun `sign out asks first, and a cancel signs nobody out`() {
+        model.onEvent(SettingsEvent.AskSignOut)
         settle()
+        assertEquals(true, model.state.value.confirmingSignOut)
+        model.onEvent(SettingsEvent.CancelSignOut)
+        settle()
+        assertEquals(false, model.state.value.confirmingSignOut)
+        assertEquals(0, signOuts)
+        model.onEvent(SettingsEvent.AskSignOut)
         model.onEvent(SettingsEvent.SignOut)
-        model.onEvent(SettingsEvent.ShowMeAround)
         settle()
         assertEquals(1, signOuts)
+        assertEquals(false, model.state.value.confirmingSignOut)
+    }
+
+    @Test
+    fun `an open sign-out confirmation survives process death`() {
+        model.onEvent(SettingsEvent.AskSignOut)
+        saved = SavedStateHandle(saved.keys().associateWith { saved.get<Any>(it) })
+        val restored = build()
+        settle()
+        assertEquals(true, restored.state.value.confirmingSignOut)
+    }
+
+    @Test
+    fun `show me around restarts the tour and leaves Settings for More's root`() {
+        model
+        settle()
+        model.onEvent(SettingsEvent.ShowMeAround)
+        settle()
         assertEquals(TourStep.entries.first(), tour.current.value)
+        assertEquals(listOf("popToRoot"), navigator.calls)
     }
 }

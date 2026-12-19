@@ -1,6 +1,10 @@
 package com.fernandocorreia.khepri.feature.settings.ui
 
 import com.fernandocorreia.khepri.core.model.Outcome
+import com.fernandocorreia.khepri.core.navigation.AppDestination
+import com.fernandocorreia.khepri.core.navigation.AppTab
+import com.fernandocorreia.khepri.core.navigation.Navigator
+import com.fernandocorreia.khepri.core.navigation.Route
 import com.fernandocorreia.khepri.core.navigation.tour.TourFlagStore
 import com.fernandocorreia.khepri.feature.settings.domain.model.CoachingTone
 import com.fernandocorreia.khepri.feature.settings.domain.model.Diet
@@ -48,5 +52,36 @@ internal class FakeTourFlags : TourFlagStore {
 
     override suspend fun setFinished(value: Boolean) {
         written += value
+    }
+}
+
+/** Records each call by name; opens nothing. */
+internal class RecordingNavigator : Navigator {
+    val calls = mutableListOf<String>()
+
+    override fun open(destination: AppDestination) {
+        calls += "open"
+    }
+
+    override fun open(link: String): Boolean = true.also { calls += "open" }
+
+    override fun push(route: Route) {
+        calls += "push"
+    }
+
+    override fun pop() {
+        calls += "pop"
+    }
+
+    override fun close(route: Route) {
+        calls += "close"
+    }
+
+    override fun popToRoot() {
+        calls += "popToRoot"
+    }
+
+    override fun select(tab: AppTab) {
+        calls += "select"
     }
 }

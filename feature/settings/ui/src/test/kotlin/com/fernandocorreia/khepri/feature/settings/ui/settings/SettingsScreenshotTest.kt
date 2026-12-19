@@ -1,5 +1,8 @@
 package com.fernandocorreia.khepri.feature.settings.ui.settings
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performScrollTo
@@ -48,5 +51,16 @@ class SettingsScreenshotTest {
         shots.fontScale = 1f
         end()
         shots.capture("settings_end_pt_pt")
+    }
+
+    @Test
+    fun `before the profile loads, and the sign-out confirmation`() {
+        var state by mutableStateOf(SettingsUiState("0.1.0 (1)"))
+        shots.show { SettingsContent(state, onEvent = {}, onOpen = {}, onBack = {}) }
+        shots.capture("settings_loading")
+        state = state.copy(confirmingSignOut = true)
+        shots.captureScreen("settings_sign_out")
+        shots.appearance = Appearance.Dark
+        shots.captureScreen("settings_sign_out_dark")
     }
 }

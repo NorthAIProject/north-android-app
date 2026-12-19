@@ -5,10 +5,13 @@ import com.fernandocorreia.khepri.core.model.DataScope
 import com.fernandocorreia.khepri.core.model.Outcome
 import com.fernandocorreia.khepri.core.testing.FakeDataChangeBus
 import com.fernandocorreia.khepri.core.testing.immediateAccountWrites
+import com.fernandocorreia.khepri.feature.settings.domain.model.NotificationSettings
 import com.fernandocorreia.khepri.feature.settings.domain.model.Preferences
+import com.fernandocorreia.khepri.feature.settings.domain.model.StatsDigestCadence
 import com.fernandocorreia.khepri.feature.settings.domain.model.UnitsSystem
 import com.fernandocorreia.khepri.feature.settings.domain.usecase.DeleteAccount
 import com.fernandocorreia.khepri.feature.settings.domain.usecase.SaveDiets
+import com.fernandocorreia.khepri.feature.settings.domain.usecase.SaveNotificationSettings
 import com.fernandocorreia.khepri.feature.settings.domain.usecase.SavePreferences
 import com.fernandocorreia.khepri.feature.settings.domain.usecase.SaveProfile
 import kotlinx.coroutines.test.runTest
@@ -37,9 +40,48 @@ class SettingsWritesTest {
     }
 
     @Test
-    fun `deleting the account sends the typed email and announces nothing`() = runTest {
-        assertEquals(Outcome.Ok(Unit), DeleteAccount(repository, writes)("ana@example.com"))
+    fun `deleting the account sends the typed email, then signs out, and announces nothing`() = runTest {
+        var signOuts = 0
+        assertEquals(Outcome.Ok(Unit), DeleteAccount(repository, writes) { signOuts++ }("ana@example.com"))
         assertEquals(listOf("deleteAccount"), repository.calls)
+        assertEquals(1, signOuts)
+        assertEquals(emptyList<DataScope>(), bus.emitted)
+    }
+
+    @Test
+    fun `a delete the server refuses keeps the account signed in`() = runTest {
+        var signOuts = 0
+        repository.failure = Outcome.Err(AppError.Network(interrupted = false))
+        DeleteAccount(repository, writes) { signOuts++ }("ana@example.com")
+        assertEquals(0, signOuts)
+    }
+
+    @Test
+    fun `notification settings announce nothing, as no other screen shows them`() = runTest {
+        SaveNotificationSettings(repository, writes)(sampleNotifications)
+        assertEquals(listOf("saveNotifications"), repository.calls)
         assertEquals(emptyList<DataScope>(), bus.emitted)
     }
 }
+
+private val sampleNotifications =
+    NotificationSettings(
+        nudgeMissedCheckIn = true,
+        nudgeGoalDeadline = false,
+        coachActivity = false,
+        trainingReminders = true,
+        weeklyReportAuto = false,
+        dailyBriefingAuto = false,
+        statsDigestCadence = StatsDigestCadence.Weekly,
+        quietHoursEnabled = true,
+        quietStart = "22:00",
+        quietEnd = "07:00",
+        photoAskEnabled = true,
+        photoEveryDays = 14,
+        photoReminderDays = 2,
+        briefingHour = 7,
+        eveningReflection = true,
+        eveningHour = 21,
+        coachCheckIns = null,
+        coachAdjustsTraining = null,
+    )

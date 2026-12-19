@@ -192,9 +192,9 @@
     "pt-BR": "Decisão excluída"
   },
   "x_unread": {
-    "en": "%1$d unread",
-    "es": "%1$d sin leer",
-    "pt-PT": "%1$d por ler",
-    "pt-BR": "%1$d não lidas"
+    "en": "Unread: %1$d",
+    "es": "Sin leer: %1$d",
+    "pt-PT": "Por ler: %1$d",
+    "pt-BR": "Não lidas: %1$d"
   }
 }

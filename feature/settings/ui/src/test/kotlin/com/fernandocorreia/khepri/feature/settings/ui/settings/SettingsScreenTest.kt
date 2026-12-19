@@ -1,5 +1,7 @@
 package com.fernandocorreia.khepri.feature.settings.ui.settings
 
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -21,10 +23,10 @@ class SettingsScreenTest {
     private val events = mutableListOf<SettingsEvent>()
     private val opened = mutableListOf<Route>()
 
-    private fun show() = compose.setContent {
+    private fun show(state: SettingsUiState = SettingsUiState(version = "0.1.0 (1)")) = compose.setContent {
         KhepriTheme {
             SettingsContent(
-                SettingsUiState(version = "0.1.0 (1)"),
+                state,
                 onEvent = { events += it },
                 onOpen = { opened += it },
                 onBack = {},
@@ -74,14 +76,26 @@ class SettingsScreenTest {
     }
 
     @Test
-    fun `sign out asks first, and only the confirmation signs out`() {
+    fun `sign out asks, and the confirmation either signs out or cancels`() {
         show()
         compose.onNodeWithTag("sign-out").performScrollTo().performClick()
+        compose.onNodeWithTag("sign-out-confirm").assertDoesNotExist()
+        assertEquals(listOf(SettingsEvent.AskSignOut), events)
+    }
+
+    @Test
+    fun `the open confirmation signs out or cancels`() {
+        show(SettingsUiState(version = "0.1.0 (1)", confirmingSignOut = true))
+        compose.onNodeWithText("Sign out of Khepri?").assertExists()
         compose.onNodeWithText("Cancel").performClick()
-        assertEquals(emptyList<SettingsEvent>(), events)
-        compose.onNodeWithTag("sign-out").performScrollTo().performClick()
         compose.onNodeWithTag("sign-out-confirm").performClick()
-        assertEquals(listOf(SettingsEvent.SignOut), events)
+        assertEquals(listOf(SettingsEvent.CancelSignOut, SettingsEvent.SignOut), events)
+    }
+
+    @Test
+    fun `the account row reads Account until the profile loads, and for a blank name`() {
+        show(SettingsUiState(version = "0.1.0 (1)", account = AccountLine(" ", "ana@example.com")))
+        compose.onNodeWithTag("settings-row-account").assert(hasText("Account")).assert(hasText("ana@example.com"))
     }
 
     @Test

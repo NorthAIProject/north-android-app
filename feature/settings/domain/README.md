@@ -1,0 +1,12 @@
+# :feature:settings:domain
+
+Models, repository interface, use cases. Pure Kotlin.
+
+`Profile` (name, email, time zone, language, coaching style and `CoachingTone`), `Preferences` (`UnitsSystem` and the
+defaults sent back as they came), `NotificationSettings` (every field, so a save never resets what it did not change;
+the two coach switches are null from a server that predates them), `Diet`, and `CoachingPreset` (the three style
+presets with iOS's wire text). Server enums stay open: a value this build does not know reads as `Unknown`, and a card
+holding one is not saved (`SettingsRepository` answers `FieldValidation` with `UNKNOWN_VALUE`). `SettingsRepository`;
+`LoadProfile`, `LoadPreferences`, `LoadNotificationSettings`, `LoadDiets`; `SaveProfile` and `SavePreferences` emit
+`DataScope.Profile`, `SaveDiets` emits `DataScope.Nutrition`, `SaveNotificationSettings` emits nothing (no other
+screen shows them), and `DeleteAccount` signs out inside the same write. Spec: `docs/feature-specs/settings.md`.

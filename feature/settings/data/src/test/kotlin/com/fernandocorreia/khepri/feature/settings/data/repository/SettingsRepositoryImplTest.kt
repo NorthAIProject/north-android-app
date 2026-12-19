@@ -1,4 +1,4 @@
-package com.fernandocorreia.khepri.feature.settings.data
+package com.fernandocorreia.khepri.feature.settings.data.repository
 
 import com.fernandocorreia.khepri.core.api.endpoint.AccountApi
 import com.fernandocorreia.khepri.core.api.endpoint.SettingsApi
@@ -7,9 +7,11 @@ import com.fernandocorreia.khepri.core.model.Outcome
 import com.fernandocorreia.khepri.core.network.khepriRetrofit
 import com.fernandocorreia.khepri.feature.settings.domain.model.CoachingTone
 import com.fernandocorreia.khepri.feature.settings.domain.model.Diet
+import com.fernandocorreia.khepri.feature.settings.domain.model.Preferences
 import com.fernandocorreia.khepri.feature.settings.domain.model.Profile
 import com.fernandocorreia.khepri.feature.settings.domain.model.StatsDigestCadence
 import com.fernandocorreia.khepri.feature.settings.domain.model.UnitsSystem
+import com.fernandocorreia.khepri.feature.settings.domain.repository.UNKNOWN_VALUE
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
@@ -160,6 +162,35 @@ class SettingsRepositoryImplTest {
         assertEquals("POST", request.method)
         assertEquals("/api/v1/account/delete", request.url.encodedPath)
         assertEquals(JsonObject(mapOf("confirmEmail" to JsonPrimitive("ana@example.com"))), body)
+    }
+
+    @Test
+    fun `units and a digest cadence this build does not know read as unknown`() = runTest {
+        answer("""{"unitsSystem":"furlongs","defaultGoal":"general","defaultMacroSplit":"balanced"}""")
+        assertEquals(UnitsSystem.Unknown, (repository.preferences() as Outcome.Ok).value.units)
+        answer(golden("notifications").replace("\"weekly\"", "\"hourly\""))
+        assertEquals(
+            StatsDigestCadence.Unknown,
+            (repository.notifications() as Outcome.Ok).value.statsDigestCadence,
+        )
+    }
+
+    @Test
+    fun `a card holding an unknown value saves nothing and names the field`() = runTest {
+        fun refused(field: String) = Outcome.Err(AppError.FieldValidation(UNKNOWN_VALUE, mapOf(field to UNKNOWN_VALUE)))
+        assertEquals(refused("coachingTone"), repository.saveProfile(ana.copy(coachingTone = CoachingTone.Unknown)))
+        assertEquals(
+            refused("unitsSystem"),
+            repository.savePreferences(Preferences(UnitsSystem.Unknown, "general", "balanced")),
+        )
+        answer(golden("notifications"))
+        val settings = (repository.notifications() as Outcome.Ok).value
+        sent()
+        assertEquals(
+            refused("statsDigestCadence"),
+            repository.saveNotifications(settings.copy(statsDigestCadence = StatsDigestCadence.Unknown)),
+        )
+        assertEquals(1, server.requestCount)
     }
 
     @Test

@@ -1,13 +1,17 @@
 package com.fernandocorreia.khepri.feature.settings.ui.more
 
+import android.content.Context
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertHasClickAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 import com.fernandocorreia.khepri.core.navigation.AppDestination
@@ -59,12 +63,24 @@ class MoreScreenTest {
     }
 
     @Test
+    fun `TalkBack reads each row as one button with its title`() {
+        show()
+        MoreGroups.flatMap { it.rows }
+            .forEach { row ->
+                compose
+                    .onNodeWithTag("more-row-${row.id}")
+                    .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
+                    .assert(hasText(ApplicationProvider.getApplicationContext<Context>().getString(row.title)))
+            }
+    }
+
+    @Test
     fun `the crews row reads its unread count as part of the row, and no other row has one`() {
         show(crewUnread = 3)
         compose
             .onNodeWithTag("more-row-crews")
             .performScrollTo()
-            .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "3 unread"))
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Unread: 3"))
         compose
             .onNodeWithTag("more-row-friends")
             .assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.StateDescription))

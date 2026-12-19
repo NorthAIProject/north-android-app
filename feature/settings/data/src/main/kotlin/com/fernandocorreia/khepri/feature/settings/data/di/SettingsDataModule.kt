@@ -3,7 +3,7 @@ package com.fernandocorreia.khepri.feature.settings.data.di
 import com.fernandocorreia.khepri.core.api.endpoint.AccountApi
 import com.fernandocorreia.khepri.core.api.endpoint.SettingsApi
 import com.fernandocorreia.khepri.core.network.di.ApiServices
-import com.fernandocorreia.khepri.feature.settings.data.SettingsRepositoryImpl
+import com.fernandocorreia.khepri.feature.settings.data.repository.SettingsRepositoryImpl
 import com.fernandocorreia.khepri.feature.settings.domain.repository.SettingsRepository
 import dagger.Binds
 import dagger.Module

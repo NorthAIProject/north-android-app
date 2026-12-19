@@ -12,9 +12,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
@@ -32,27 +29,24 @@ import com.fernandocorreia.khepri.core.ui.GroupedSection
 import com.fernandocorreia.khepri.core.ui.NavigationRow
 import com.fernandocorreia.khepri.core.ui.R
 import com.fernandocorreia.khepri.core.ui.SectionTopBar
+import com.fernandocorreia.khepri.core.ui.openOrIgnore
 import com.fernandocorreia.khepri.feature.settings.ui.R as SettingsR
 
 /**
  * Settings' root (iOS `SettingsScreen`), pushed on More: Account, Coach, Connections and App, then Sign Out with the
- * version under it. [onOpen] pushes a page; [onShowMeAround] runs after the tour restarts, to leave Settings.
+ * version under it. [onOpen] pushes a page.
  */
 @Composable
 internal fun SettingsScreen(
     onOpen: (Route) -> Unit,
     onBack: () -> Unit,
-    onShowMeAround: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     SettingsContent(
         state = state,
-        onEvent = { event ->
-            viewModel.onEvent(event)
-            if (event == SettingsEvent.ShowMeAround) onShowMeAround()
-        },
+        onEvent = viewModel::onEvent,
         onOpen = onOpen,
         onBack = onBack,
         modifier = modifier,
@@ -67,7 +61,6 @@ internal fun SettingsContent(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var confirmingSignOut by rememberSaveable { mutableStateOf(false) }
     Scaffold(
         modifier = modifier.fillMaxSize().testTag("settings-screen"),
         containerColor = KhepriTheme.colors.background,
@@ -88,7 +81,7 @@ internal fun SettingsContent(
             GroupedSection(footer = stringResource(R.string.version_x, state.version)) {
                 NavigationRow(
                     label = stringResource(R.string.sign_out),
-                    onClick = { confirmingSignOut = true },
+                    onClick = { onEvent(SettingsEvent.AskSignOut) },
                     chevron = false,
                     tint = KhepriTheme.colors.destructive,
                     modifier = Modifier.testTag("sign-out"),
@@ -96,13 +89,10 @@ internal fun SettingsContent(
             }
         }
     }
-    if (confirmingSignOut) {
+    if (state.confirmingSignOut) {
         SignOutDialog(
-            onConfirm = {
-                confirmingSignOut = false
-                onEvent(SettingsEvent.SignOut)
-            },
-            onDismiss = { confirmingSignOut = false },
+            onConfirm = { onEvent(SettingsEvent.SignOut) },
+            onDismiss = { onEvent(SettingsEvent.CancelSignOut) },
         )
     }
 }
@@ -161,7 +151,7 @@ private fun AppSection(onEvent: (SettingsEvent) -> Unit, onOpen: (Route) -> Unit
         )
         NavigationRow(
             label = stringResource(R.string.join_us_on_discord),
-            onClick = { links.openUri(DISCORD) },
+            onClick = { links.openOrIgnore(DISCORD) },
             icon = painterResource(SettingsR.drawable.ic_discord),
             chevron = false,
             modifier = Modifier.testTag("settings-row-discord"),
