@@ -284,6 +284,8 @@
     <string name="chest">Pecho</string>
     <string name="choose">Elegir…</string>
     <string name="choose_a_clip">Elegir un vídeo</string>
+    <string name="choose_a_tone_in_coaching_style_first">Elige primero un tono en Estilo del entrenador y vuelve a guardar.</string>
+    <string name="choose_a_tone_to_save">Elige un tono para guardar los cambios.</string>
     <string name="choose_exactly_what_to_share_on_the_next">Elige exactamente qué compartir en la siguiente pantalla; cámbialo cuando quieras en Ajustes.</string>
     <string name="choose_file_or_photo">Elegir archivo o foto</string>
     <string name="choose_weekdays_and_a_custom_carb_share">Elige los días de la semana y un reparto de carbohidratos personalizado; cada día puede tener su propio objetivo y puedes pasarte si lo confirmas.</string>
@@ -1072,7 +1074,7 @@
     <string name="not_today">Hoy no toca</string>
     <string name="not_trained_yet">Aún sin entrenar</string>
     <string name="not_understood_x">No entendido: %1$s</string>
-    <string name="not_updated_showing_x" formatted="false">Sin actualizar, mostrando %1$s</string>
+    <string name="not_updated_showing_x">Sin actualizar, mostrando %1$s</string>
     <string name="not_used">Sin usar</string>
     <string name="not_useful">No sirve</string>
     <string name="not_yet">Todavía no</string>
@@ -1124,14 +1126,14 @@
     <string name="oauth_sign_in_was_cancelled">Se canceló el inicio de sesión con OAuth.</string>
     <string name="obese">Obesidad</string>
     <string name="observation_from_photos_not_a">Observación a partir de fotos, no una medida · %1$s</string>
-    <string name="of_amount_ml" formatted="false">de %1$s ml</string>
+    <string name="of_amount_ml">de %1$s ml</string>
     <string name="of_the_x_replies_you_rated">De las %1$d respuestas que valoraste.</string>
     <string name="of_x_kcal">de %1$d kcal</string>
     <string name="of_x_l">de %1$s L</string>
     <string name="of_x_ml">de %1$d ml</string>
     <string name="off">Desactivado</string>
     <string name="offline">Sin conexión</string>
-    <string name="offline_showing_x" formatted="false">Sin conexión, mostrando %1$s</string>
+    <string name="offline_showing_x">Sin conexión, mostrando %1$s</string>
     <string name="ok">OK</string>
     <string name="okay">Bien</string>
     <string name="omega_3">Ácidos omega-3</string>
@@ -1266,7 +1268,7 @@
     <string name="queued_to_read_again">En cola para volver a leer</string>
     <string name="quiet_hours">Horas de silencio</string>
     <string name="range">Intervalo</string>
-    <string name="range_x_to_y" formatted="false">Intervalo de %1$s a %2$s</string>
+    <string name="range_x_to_y">Intervalo de %1$s a %2$s</string>
     <string name="rate_khepri_on_the_app_store">Valora Khepri en el App Store</string>
     <string name="re_read_everything">Volver a leer todo</string>
     <string name="react">Reaccionar</string>
@@ -1434,7 +1436,7 @@
     <string name="show_me_around">Hazme un recorrido</string>
     <string name="show_password">Mostrar contraseña</string>
     <string name="showing_the_most_recent_entries_pick_a">Se muestran las entradas más recientes. Elige un periodo más corto para ver el resto.</string>
-    <string name="showing_x" formatted="false">Mostrando %1$s</string>
+    <string name="showing_x">Mostrando %1$s</string>
     <string name="shown_once_if_you_lose_it_revoke_this">Se muestra una sola vez. Si lo pierdes, revoca esta conexión y crea otra.</string>
     <string name="shows_this_lifts_history_and_forecast">Muestra el historial y la previsión de este ejercicio</string>
     <string name="shows_this_moment_in_the_clip">Muestra este momento del clip</string>
@@ -1708,6 +1710,7 @@
     <string name="use_khepris_providers">Usar los proveedores de Khepri</string>
     <string name="use_my_own_key">Usar mi propia clave</string>
     <string name="use_this_iphones_x">Usar el de este iPhone (%1$s)</string>
+    <string name="use_this_phones_x">Usar el de este teléfono (%1$s)</string>
     <string name="use_x_built_for_x_days">Usar %1$s — pensado para %2$d días</string>
     <string name="used_for_workout_calories_and_your_macro">Se usa para las calorías de los entrenos y tu objetivo de macros.</string>
     <string name="useful">Útil</string>

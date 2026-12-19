@@ -1,5 +1,6 @@
 package com.fernandocorreia.khepri.feature.settings.ui
 
+import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.Outcome
 import com.fernandocorreia.khepri.core.navigation.AppDestination
 import com.fernandocorreia.khepri.core.navigation.AppTab
@@ -11,38 +12,71 @@ import com.fernandocorreia.khepri.feature.settings.domain.model.Diet
 import com.fernandocorreia.khepri.feature.settings.domain.model.NotificationSettings
 import com.fernandocorreia.khepri.feature.settings.domain.model.Preferences
 import com.fernandocorreia.khepri.feature.settings.domain.model.Profile
+import com.fernandocorreia.khepri.feature.settings.domain.model.UnitsSystem
 import com.fernandocorreia.khepri.feature.settings.domain.repository.SettingsRepository
+import com.fernandocorreia.khepri.feature.settings.domain.repository.UNKNOWN_VALUE
+import kotlinx.coroutines.CompletableDeferred
 
 internal val sampleProfile = Profile("ana@example.com", "Ana", "Europe/Lisbon", "en", "", CoachingTone.Direct)
 
-/** Answers [profile] (or [failure]) for reads and echoes saves; counts profile loads. */
+/**
+ * Answers [profile], [preferences] and [diets] (or [failure]) for reads. A save answers [saveFailure] or echoes what it
+ * was sent, after [gate] when one is set; [sent] records each save.
+ */
 internal class FakeSettingsRepository : SettingsRepository {
     var profile: Profile = sampleProfile
+    var preferences: Preferences = samplePreferences
+    var diets: List<Diet> = sampleDiets
     var failure: Outcome.Err? = null
+    var saveFailure: Outcome.Err? = null
+    var gate: CompletableDeferred<Unit>? = null
     var profileLoads = 0
+    val sent = mutableListOf<Any>()
+
+    private suspend fun <T> answer(request: Any, stored: () -> T): Outcome<T> {
+        sent += request
+        gate?.await()
+        return saveFailure ?: Outcome.Ok(stored())
+    }
 
     override suspend fun profile(): Outcome<Profile> {
         profileLoads++
         return failure ?: Outcome.Ok(profile)
     }
 
-    override suspend fun saveProfile(profile: Profile): Outcome<Profile> = failure ?: Outcome.Ok(profile)
+    override suspend fun saveProfile(profile: Profile): Outcome<Profile> =
+        if (profile.coachingTone == CoachingTone.Unknown) {
+            Outcome.Err(AppError.FieldValidation(UNKNOWN_VALUE, mapOf("coachingTone" to UNKNOWN_VALUE)))
+        } else {
+            answer(profile) { profile.also { this.profile = it } }
+        }
 
-    override suspend fun preferences(): Outcome<Preferences> = error("not used")
+    override suspend fun preferences(): Outcome<Preferences> = failure ?: Outcome.Ok(preferences)
 
-    override suspend fun savePreferences(preferences: Preferences): Outcome<Preferences> = error("not used")
+    override suspend fun savePreferences(preferences: Preferences): Outcome<Preferences> =
+        answer(preferences) { preferences.also { this.preferences = it } }
 
     override suspend fun notifications(): Outcome<NotificationSettings> = error("not used")
 
     override suspend fun saveNotifications(settings: NotificationSettings): Outcome<NotificationSettings> =
         error("not used")
 
-    override suspend fun diets(): Outcome<List<Diet>> = error("not used")
+    override suspend fun diets(): Outcome<List<Diet>> = failure ?: Outcome.Ok(diets)
 
-    override suspend fun saveDiets(ids: List<String>): Outcome<List<Diet>> = error("not used")
+    override suspend fun saveDiets(ids: List<String>): Outcome<List<Diet>> =
+        answer(ids) { diets.map { it.copy(selected = it.id in ids) }.also { diets = it } }
 
     override suspend fun deleteAccount(confirmEmail: String): Outcome<Unit> = error("not used")
 }
+
+internal val samplePreferences =
+    Preferences(UnitsSystem.Metric, defaultGoal = "maintain", defaultMacroSplit = "balanced")
+
+internal val sampleDiets =
+    listOf(
+        Diet("vegetarian", "Vegetarian", "No meat or fish.", selected = false),
+        Diet("gluten_free", "Gluten-free", "No wheat, barley or rye.", selected = false),
+    )
 
 /** A tour stored as finished, with what was written. */
 internal class FakeTourFlags : TourFlagStore {

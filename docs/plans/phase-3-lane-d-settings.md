@@ -184,25 +184,27 @@ class AppearanceStore { val appearance: StateFlow<Appearance>; fun choose(a: App
 
 ### Task 4: Settings root, Account, Coaching Style, Units, Diets
 
+> Done. `Editable` and `EditableTest` landed here; the quiet-hours `ClockTime` test moves to Task 5, the only page with times. Pages are drawn through a new `EntryInstaller.settingsPages` (`TabHost` registers `Route.SettingsPage`), so unbuilt pages still reach the placeholder. Units and Diets save through `SaveAsChanged`, one save at a time with the latest copy: iOS builds each diet save from a copy the previous save has not updated, so two quick toggles lose the first. Unsaved Account and Coaching Style edits are kept in `SavedStateHandle`. Account with an unknown tone answers "Choose a tone in Coaching Style first, then save again."
+
 **Files:** `ui/settings/SettingsScreen.kt` (+ViewModel), `ui/account/AccountPage.kt`, `ui/coaching/CoachingStylePage.kt`, `ui/units/UnitsPage.kt`, `ui/diets/DietsPage.kt`, each with ViewModel, previews, tests, screenshots.
 
-- [ ] **Root.**
+- [x] **Root.**
   - Rows in iOS order: Account (display name or "Account", email as value); Coach (Coaching Style, AI Provider, AI Data Sharing); Connections (Strava, assistants, Telegram, Calendar; Health hidden until Phase 4); App (Language, Appearance, Notifications, Units, Diets, Body & Goal, Export, Show Me Around, review rows, Discord, Acknowledgements); then Sign Out and Delete Account, with "Version x (n)" in the footer.
   - D2 and D3 rows not built yet land on the placeholder through their routes.
   - ~~The root shows the `/me` user it already has, with no load of its own.~~ `AccountProfile` holds no email, so the root loads `/settings/profile` (`LoadProfile`) and reloads on `DataScope.Profile`; until it loads, or if it fails, the row reads "Account". The email sits under the name as its detail line.
-- [ ] **Account.**
+- [x] **Account.**
   - Name field; email shown read-only.
   - Time zone shown, with "Use This Phone's (zone)" when it differs from the device's (Android-only copy, from iOS "Use This iPhone's"). The device zone is read through the injected clock.
   - Footer copy as iOS.
-- [ ] **Coaching Style.**
+- [x] **Coaching Style.**
   - Three presets as choices: the check mark is tinted, the row is not, and the row is selected for TalkBack.
   - A free text field, 2 to 6 lines; no dictation button until Phase 4.
   - Tone as four radio rows.
   - Save in the top bar.
-- [ ] **Sign Out** on the root, from this task: a confirmation dialog, "Sign out of Khepri?", with Sign Out, then `SessionManager.signOut`. Tags as in Global Constraints. Task 2's flows depend on it.
-- [ ] **Units.** Metric/Imperial segmented, saves on change. **Diets:** toggles with name and description, each saving on change with the footer.
-- [ ] Each page shows loading, content, the failed state ("Could not load", with the reason) and inline error rows.
-- [ ] Gate, scan, commit.
+- [x] **Sign Out** on the root, from this task: a confirmation dialog, "Sign out of Khepri?", with Sign Out, then `SessionManager.signOut`. Tags as in Global Constraints. Task 2's flows depend on it.
+- [x] **Units.** Metric/Imperial segmented, saves on change. **Diets:** toggles with name and description, each saving on change with the footer.
+- [x] Each page shows loading, content, the failed state ("Could not load", with the reason) and inline error rows.
+- [x] Gate, scan, commit.
 
 ### Task 5: Notifications
 

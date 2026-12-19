@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Badge
 import androidx.compose.material3.Icon
@@ -70,19 +71,25 @@ public fun GroupedSection(
 }
 
 /**
- * One row of a [GroupedSection], read by TalkBack as one element: a button when [onClick] is given. At least 48 dp
- * tall; its content wraps rather than truncates.
+ * One row of a [GroupedSection], read by TalkBack as one element: a button when [onClick] is given, or one choice of
+ * several (a radio button, selected or not) when [selected] is too; the section then needs `Modifier.selectableGroup`.
+ * At least 48 dp tall; its content wraps rather than truncates.
  */
 @Composable
 public fun GroupedRow(
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
     enabled: Boolean = true,
+    selected: Boolean? = null,
     content: @Composable RowScope.() -> Unit,
 ) {
     val clickable =
-        if (onClick == null) Modifier.semantics(mergeDescendants = true) {}
-        else Modifier.clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+        when {
+            onClick == null -> Modifier.semantics(mergeDescendants = true) {}
+            selected != null ->
+                Modifier.selectable(selected, enabled = enabled, role = Role.RadioButton, onClick = onClick)
+            else -> Modifier.clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+        }
     Row(
         modifier
             .fillMaxWidth()

@@ -48,6 +48,9 @@ class TabHostTest {
                 AppTab.entries.filter { it != AppTab.More }.associateWith { tab -> { Root(tab) } }
 
             override val sections: Map<String, @Composable () -> Unit> = mapOf("goals" to { Text("section goals") })
+
+            override val settingsPages: Map<SettingsPageId, @Composable () -> Unit> =
+                mapOf(SettingsPageId.Units to { Text("page units") })
         }
 
     private fun state(): NavigationState {
@@ -128,6 +131,31 @@ class TabHostTest {
         compose.onNodeWithText("section goals").assertIsDisplayed()
         compose.runOnIdle { state.apply(NavCommand.Open(AppDestination.Section("care"))) }
         compose.onNodeWithText("unported ${Route.Section("care")}").assertIsDisplayed()
+    }
+
+    @Test
+    fun `a settings page shows what its feature draws, and one nobody draws shows unported`() {
+        val state = state()
+        compose.setContent { TabHost(state, setOf(installer), unported = { route -> Text("unported $route") }) }
+        compose.runOnIdle { state.apply(NavCommand.Push(Route.SettingsPage(SettingsPageId.Units))) }
+        compose.onNodeWithText("page units").assertIsDisplayed()
+        compose.runOnIdle { state.apply(NavCommand.Push(Route.SettingsPage(SettingsPageId.Telegram))) }
+        compose.onNodeWithText("unported ${Route.SettingsPage(SettingsPageId.Telegram)}").assertIsDisplayed()
+    }
+
+    @Test
+    fun `two features drawing the same settings page fail fast`() {
+        val twin =
+            object : EntryInstaller {
+                override val settingsPages: Map<SettingsPageId, @Composable () -> Unit> =
+                    mapOf(SettingsPageId.Units to { Text("twin units") })
+            }
+        val failure =
+            assertThrows(IllegalStateException::class.java) {
+                compose.setContent { TabHost(state(), setOf(installer, twin)) }
+                compose.waitForIdle()
+            }
+        assertEquals("Two features draw the settings page [Units]", failure.message)
     }
 
     @Test

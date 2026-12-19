@@ -7,6 +7,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.EntryProviderScope
 import com.fernandocorreia.khepri.core.navigation.AppTab
 import com.fernandocorreia.khepri.core.navigation.Route
+import com.fernandocorreia.khepri.core.navigation.SettingsPageId
 import com.fernandocorreia.khepri.core.navigation.Sheet
 import com.fernandocorreia.khepri.core.navigation.contentKey
 
@@ -26,6 +27,14 @@ public interface EntryInstaller {
      * `TabHost` registers it and shows the section from here; never register `Route.Section` in [install].
      */
     public val sections: Map<String, @Composable () -> Unit>
+        get() = emptyMap()
+
+    /**
+     * Settings' pages this feature draws. `Route.SettingsPage` is one route for every page, so `TabHost` registers it
+     * and shows the page from here, and a page not built yet lands on `unported`; never register `Route.SettingsPage`
+     * in [install].
+     */
+    public val settingsPages: Map<SettingsPageId, @Composable () -> Unit>
         get() = emptyMap()
 
     /**

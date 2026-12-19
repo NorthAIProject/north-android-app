@@ -284,6 +284,8 @@
     <string name="chest">Peito</string>
     <string name="choose">Escolher…</string>
     <string name="choose_a_clip">Escolher um vídeo</string>
+    <string name="choose_a_tone_in_coaching_style_first">Escolha primeiro um tom em Estilo do treinador e salve de novo.</string>
+    <string name="choose_a_tone_to_save">Escolha um tom para salvar as alterações.</string>
     <string name="choose_exactly_what_to_share_on_the_next">Escolha exatamente o que compartilhar na próxima tela; mude quando quiser nos Ajustes.</string>
     <string name="choose_file_or_photo">Escolher arquivo ou foto</string>
     <string name="choose_weekdays_and_a_custom_carb_share">Escolha os dias da semana e uma porcentagem de carboidratos personalizada; cada dia pode ter sua meta e você pode passar dela depois de confirmar.</string>
@@ -1072,7 +1074,7 @@
     <string name="not_today">Hoje não</string>
     <string name="not_trained_yet">Ainda não treinado</string>
     <string name="not_understood_x">Não entendido: %1$s</string>
-    <string name="not_updated_showing_x" formatted="false">Não atualizado, mostrando %1$s</string>
+    <string name="not_updated_showing_x">Não atualizado, mostrando %1$s</string>
     <string name="not_used">Não usado</string>
     <string name="not_useful">Não é útil</string>
     <string name="not_yet">Ainda não</string>
@@ -1124,14 +1126,14 @@
     <string name="oauth_sign_in_was_cancelled">O login com OAuth foi cancelado.</string>
     <string name="obese">Obesidade</string>
     <string name="observation_from_photos_not_a">Observação a partir de fotos, não uma medição · %1$s</string>
-    <string name="of_amount_ml" formatted="false">de %1$s ml</string>
+    <string name="of_amount_ml">de %1$s ml</string>
     <string name="of_the_x_replies_you_rated">Das %1$d respostas que você avaliou.</string>
     <string name="of_x_kcal">de %1$d kcal</string>
     <string name="of_x_l">de %1$s L</string>
     <string name="of_x_ml">de %1$d ml</string>
     <string name="off">Desativado</string>
     <string name="offline">Sem conexão</string>
-    <string name="offline_showing_x" formatted="false">Sem conexão, mostrando %1$s</string>
+    <string name="offline_showing_x">Sem conexão, mostrando %1$s</string>
     <string name="ok">OK</string>
     <string name="okay">Bem</string>
     <string name="omega_3">Ômega-3</string>
@@ -1266,7 +1268,7 @@
     <string name="queued_to_read_again">Na fila para ler de novo</string>
     <string name="quiet_hours">Horário de silêncio</string>
     <string name="range">Intervalo</string>
-    <string name="range_x_to_y" formatted="false">Intervalo de %1$s a %2$s</string>
+    <string name="range_x_to_y">Intervalo de %1$s a %2$s</string>
     <string name="rate_khepri_on_the_app_store">Avalie o Khepri na App Store</string>
     <string name="re_read_everything">Ler tudo de novo</string>
     <string name="react">Reagir</string>
@@ -1434,7 +1436,7 @@
     <string name="show_me_around">Me mostre o app</string>
     <string name="show_password">Mostrar senha</string>
     <string name="showing_the_most_recent_entries_pick_a">Mostrando as entradas mais recentes. Escolha um período mais curto para ver o resto.</string>
-    <string name="showing_x" formatted="false">Mostrando %1$s</string>
+    <string name="showing_x">Mostrando %1$s</string>
     <string name="shown_once_if_you_lose_it_revoke_this">Exibido só uma vez. Se você perder, revogue esta conexão e crie outra.</string>
     <string name="shows_this_lifts_history_and_forecast">Mostra o histórico e a previsão deste exercício</string>
     <string name="shows_this_moment_in_the_clip">Mostra este momento do clipe</string>
@@ -1708,6 +1710,7 @@
     <string name="use_khepris_providers">Usar os provedores do Khepri</string>
     <string name="use_my_own_key">Usar minha própria chave</string>
     <string name="use_this_iphones_x">Usar o deste iPhone (%1$s)</string>
+    <string name="use_this_phones_x">Usar o deste celular (%1$s)</string>
     <string name="use_x_built_for_x_days">Usar %1$s — feito para %2$d dias</string>
     <string name="used_for_workout_calories_and_your_macro">Usado para as calorias dos treinos e sua meta de macros.</string>
     <string name="useful">Útil</string>

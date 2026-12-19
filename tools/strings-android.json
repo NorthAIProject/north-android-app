@@ -196,5 +196,23 @@
     "es": "Sin leer: %1$d",
     "pt-PT": "Por ler: %1$d",
     "pt-BR": "Não lidas: %1$d"
+  },
+  "use_this_phones_x": {
+    "en": "Use This Phone's (%1$s)",
+    "es": "Usar el de este teléfono (%1$s)",
+    "pt-PT": "Usar o deste telemóvel (%1$s)",
+    "pt-BR": "Usar o deste celular (%1$s)"
+  },
+  "choose_a_tone_to_save": {
+    "en": "Choose a tone to save your changes.",
+    "es": "Elige un tono para guardar los cambios.",
+    "pt-PT": "Escolhe um tom para guardar as alterações.",
+    "pt-BR": "Escolha um tom para salvar as alterações."
+  },
+  "choose_a_tone_in_coaching_style_first": {
+    "en": "Choose a tone in Coaching Style first, then save again.",
+    "es": "Elige primero un tono en Estilo del entrenador y vuelve a guardar.",
+    "pt-PT": "Escolhe primeiro um tom em Estilo do treinador e volta a guardar.",
+    "pt-BR": "Escolha primeiro um tom em Estilo do treinador e salve de novo."
   }
 }

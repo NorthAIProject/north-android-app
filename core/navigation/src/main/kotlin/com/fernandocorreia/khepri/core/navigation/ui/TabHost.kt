@@ -25,6 +25,7 @@ import com.fernandocorreia.khepri.core.navigation.NavCommand
 import com.fernandocorreia.khepri.core.navigation.NavigationState
 import com.fernandocorreia.khepri.core.navigation.Route
 import com.fernandocorreia.khepri.core.navigation.ScreenAsk
+import com.fernandocorreia.khepri.core.navigation.SettingsPageId
 import com.fernandocorreia.khepri.core.navigation.Sheet
 import com.fernandocorreia.khepri.core.navigation.contentKey
 
@@ -32,8 +33,8 @@ import com.fernandocorreia.khepri.core.navigation.contentKey
  * The selected tab's stack (design 8.2): one `NavDisplay` per tab under `key(tab)`, the tab's composed state kept in a
  * `SaveableStateHolder` while another tab shows, and the tab's ViewModels in its own store, so a tab switch keeps both.
  * Back pops, then returns to Today, then leaves the app. A reset drops everything composed. A route no installer
- * registers, or a More section no installer draws, shows [unported], so a link to a screen not built yet lands
- * somewhere instead of crashing.
+ * registers, or a More section or Settings page no installer draws, shows [unported], so a link to a screen not built
+ * yet lands somewhere instead of crashing.
  */
 @Composable
 public fun TabHost(
@@ -58,6 +59,12 @@ public fun TabHost(
                     check(twice.isEmpty()) { "Two features draw the section $twice" }
                     all + installer.sections
                 }
+            val pages =
+                installers.fold(emptyMap<SettingsPageId, @Composable () -> Unit>()) { all, installer ->
+                    val twice = all.keys intersect installer.settingsPages.keys
+                    check(twice.isEmpty()) { "Two features draw the settings page $twice" }
+                    all + installer.settingsPages
+                }
             entryProvider<Route>(
                 fallback = { route ->
                     // A sheet no feature draws yet still opens as a sheet, in its own window over what is shown.
@@ -67,6 +74,7 @@ public fun TabHost(
             ) {
                 screen<Route.TabRoot> { root -> roots[root.tab]?.invoke() ?: UnportedRoot(root, latestUnported) }
                 screen<Route.Section> { section -> sections[section.id]?.invoke() ?: latestUnported(section) }
+                screen<Route.SettingsPage> { page -> pages[page.page]?.invoke() ?: latestUnported(page) }
                 installers.forEach { with(it) { install() } }
             }
         }

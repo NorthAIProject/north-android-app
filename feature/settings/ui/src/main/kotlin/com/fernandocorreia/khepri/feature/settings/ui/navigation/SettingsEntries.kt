@@ -6,11 +6,16 @@ import androidx.navigation3.runtime.EntryProviderScope
 import com.fernandocorreia.khepri.core.navigation.AppTab
 import com.fernandocorreia.khepri.core.navigation.Navigator
 import com.fernandocorreia.khepri.core.navigation.Route
+import com.fernandocorreia.khepri.core.navigation.SettingsPageId
 import com.fernandocorreia.khepri.core.navigation.ui.EntryInstaller
 import com.fernandocorreia.khepri.core.navigation.ui.screen
+import com.fernandocorreia.khepri.feature.settings.ui.account.AccountPage
+import com.fernandocorreia.khepri.feature.settings.ui.coaching.CoachingStylePage
+import com.fernandocorreia.khepri.feature.settings.ui.diets.DietsPage
 import com.fernandocorreia.khepri.feature.settings.ui.more.MoreScreen
 import com.fernandocorreia.khepri.feature.settings.ui.settings.SettingsScreen
 import com.fernandocorreia.khepri.feature.settings.ui.settings.SettingsViewModel
+import com.fernandocorreia.khepri.feature.settings.ui.units.UnitsPage
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -19,8 +24,8 @@ import dagger.multibindings.IntoSet
 import javax.inject.Inject
 
 /**
- * Draws the More tab's root and Settings, pushed on More (`Route.Settings`). The sections More lists are drawn by their
- * own features. [settings] gives Settings' entry its ViewModel; tests pass their own.
+ * Draws the More tab's root, Settings, pushed on More (`Route.Settings`), and Settings' own pages. The sections More
+ * lists are drawn by their own features. [settings] gives Settings' entry its ViewModel; tests pass their own.
  */
 class SettingsEntries
 internal constructor(private val navigator: Navigator, private val settings: @Composable () -> SettingsViewModel) :
@@ -29,6 +34,15 @@ internal constructor(private val navigator: Navigator, private val settings: @Co
 
     override val roots: Map<AppTab, @Composable () -> Unit> =
         mapOf(AppTab.More to { MoreScreen(onOpen = navigator::open) })
+
+    /** The pages built so far; the rest land on the placeholder through `TabHost`. */
+    override val settingsPages: Map<SettingsPageId, @Composable () -> Unit> =
+        mapOf(
+            SettingsPageId.Account to { AccountPage(onBack = navigator::pop) },
+            SettingsPageId.CoachingStyle to { CoachingStylePage(onBack = navigator::pop) },
+            SettingsPageId.Units to { UnitsPage(onBack = navigator::pop) },
+            SettingsPageId.Diets to { DietsPage(onBack = navigator::pop) },
+        )
 
     override fun EntryProviderScope<Route>.install() {
         screen<Route.Settings> {
