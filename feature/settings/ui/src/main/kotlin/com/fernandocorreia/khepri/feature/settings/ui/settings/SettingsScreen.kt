@@ -30,6 +30,7 @@ import com.fernandocorreia.khepri.core.ui.GroupedSection
 import com.fernandocorreia.khepri.core.ui.NavigationRow
 import com.fernandocorreia.khepri.core.ui.R
 import com.fernandocorreia.khepri.core.ui.SectionTopBar
+import com.fernandocorreia.khepri.core.ui.SwitchRow
 import com.fernandocorreia.khepri.core.ui.openOrIgnore
 import com.fernandocorreia.khepri.feature.settings.ui.R as SettingsR
 
@@ -78,7 +79,7 @@ internal fun SettingsContent(
             GroupedSection { AccountRow(state.account, onOpen) }
             CoachSection(onOpen)
             ConnectionsSection(onOpen)
-            AppSection(onEvent, onOpen)
+            AppSection(state.askToRate, onEvent, onOpen)
             GroupedSection(footer = stringResource(R.string.version_x, state.version)) {
                 NavigationRow(
                     label = stringResource(R.string.sign_out),
@@ -137,7 +138,7 @@ private fun ConnectionsSection(onOpen: (Route) -> Unit) {
 }
 
 @Composable
-private fun AppSection(onEvent: (SettingsEvent) -> Unit, onOpen: (Route) -> Unit) {
+private fun AppSection(askToRate: Boolean, onEvent: (SettingsEvent) -> Unit, onOpen: (Route) -> Unit) {
     val links = LocalUriHandler.current
     GroupedSection(header = stringResource(R.string.app)) {
         Page(SettingsPageId.Language, R.string.language, SettingsR.drawable.ic_language, onOpen)
@@ -156,6 +157,13 @@ private fun AppSection(onEvent: (SettingsEvent) -> Unit, onOpen: (Route) -> Unit
             icon = painterResource(SettingsR.drawable.ic_show_me_around),
             chevron = false,
             modifier = Modifier.testTag("show-me-around"),
+        )
+        SwitchRow(
+            label = stringResource(R.string.ask_me_to_rate_khepri),
+            checked = askToRate,
+            onCheckedChange = { onEvent(SettingsEvent.AskToRate(it)) },
+            icon = painterResource(SettingsR.drawable.ic_rate),
+            modifier = Modifier.testTag("ask-to-rate"),
         )
         NavigationRow(
             label = stringResource(R.string.join_us_on_discord),

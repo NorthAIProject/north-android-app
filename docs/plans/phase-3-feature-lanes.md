@@ -104,7 +104,7 @@ Same for every module (also at the bottom of each feature spec):
 4. Care, Mind (journal), Knowledge (search, note, file upload, re-read, document view with heading jumps).
 5. More tab with all sections and the crew unread badge slot.
 6. Settings sheet: account, coach (style, tone, AI provider and key sheet, AI data sharing), connections (Strava via Custom Tab returning to `khepri://fitness/strava`, agents with one-time token sheet, Telegram, calendar; the Health row is wired in Phase 4), app (language through the per-app locale API, appearance with pending-upload flag, notification settings, units, diets, export zip to the share sheet, acknowledgements), sign out, delete account.
-7. Review prompt rules (port `ReviewPrompter` and its tests; Play In-App Review call).
+7. Review prompt rules (port `ReviewPrompter` and its tests; Play In-App Review call). **Rules and the Settings switch done 2026-12-20** (D1, PR #7); the Play call waits for the owner's approval of the dependency.
 8. Nudges bell and Daily Post.
 
 ## Lane E: friends, crews

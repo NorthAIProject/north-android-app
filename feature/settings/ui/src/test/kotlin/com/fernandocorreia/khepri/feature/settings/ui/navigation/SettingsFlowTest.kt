@@ -17,6 +17,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.fernandocorreia.khepri.core.common.AppVersion
 import com.fernandocorreia.khepri.core.common.SignOutAction
 import com.fernandocorreia.khepri.core.common.SignedInState
+import com.fernandocorreia.khepri.core.common.review.ReviewPrompter
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 import com.fernandocorreia.khepri.core.navigation.AppDestination
 import com.fernandocorreia.khepri.core.navigation.AppTab
@@ -29,10 +30,12 @@ import com.fernandocorreia.khepri.core.navigation.tour.GuidedTour
 import com.fernandocorreia.khepri.core.navigation.ui.EntryInstaller
 import com.fernandocorreia.khepri.core.navigation.ui.TabHost
 import com.fernandocorreia.khepri.core.testing.FakeDataChangeBus
+import com.fernandocorreia.khepri.core.testing.FakeReviewStore
 import com.fernandocorreia.khepri.feature.settings.domain.usecase.LoadProfile
 import com.fernandocorreia.khepri.feature.settings.ui.FakeSettingsRepository
 import com.fernandocorreia.khepri.feature.settings.ui.FakeTourFlags
 import com.fernandocorreia.khepri.feature.settings.ui.settings.SettingsViewModel
+import java.time.Clock
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -78,6 +81,7 @@ class SettingsFlowTest {
                     SignOutAction {},
                     tour,
                     navigator,
+                    ReviewPrompter(FakeReviewStore(), Clock.systemUTC(), CoroutineScope(Dispatchers.Unconfined)),
                     createSavedStateHandle(),
                     FakeDataChangeBus(),
                     AppVersion("1.0", 1),

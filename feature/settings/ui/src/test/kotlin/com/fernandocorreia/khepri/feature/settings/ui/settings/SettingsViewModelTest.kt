@@ -3,19 +3,24 @@ package com.fernandocorreia.khepri.feature.settings.ui.settings
 import androidx.lifecycle.SavedStateHandle
 import com.fernandocorreia.khepri.core.common.AppVersion
 import com.fernandocorreia.khepri.core.common.SignOutAction
+import com.fernandocorreia.khepri.core.common.review.ReviewPrompter
+import com.fernandocorreia.khepri.core.common.review.ReviewRecord
 import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.DataScope
 import com.fernandocorreia.khepri.core.model.Outcome
 import com.fernandocorreia.khepri.core.navigation.tour.GuidedTour
 import com.fernandocorreia.khepri.core.navigation.tour.TourStep
 import com.fernandocorreia.khepri.core.testing.FakeDataChangeBus
+import com.fernandocorreia.khepri.core.testing.FakeReviewStore
 import com.fernandocorreia.khepri.core.testing.MainDispatcherExtension
 import com.fernandocorreia.khepri.feature.settings.domain.usecase.LoadProfile
 import com.fernandocorreia.khepri.feature.settings.ui.FakeSettingsRepository
 import com.fernandocorreia.khepri.feature.settings.ui.FakeTourFlags
 import com.fernandocorreia.khepri.feature.settings.ui.RecordingNavigator
 import com.fernandocorreia.khepri.feature.settings.ui.sampleProfile
+import java.time.Clock
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
@@ -38,6 +43,7 @@ class SettingsViewModelTest {
     }
 
     private val navigator = RecordingNavigator()
+    private val reviews = FakeReviewStore()
     private var saved = SavedStateHandle()
 
     private fun build() =
@@ -46,6 +52,7 @@ class SettingsViewModelTest {
                 SignOutAction { signOuts++ },
                 tour,
                 navigator,
+                ReviewPrompter(reviews, Clock.systemUTC(), CoroutineScope(Dispatchers.Unconfined)),
                 saved,
                 bus,
                 AppVersion("1.2.0", 42),
@@ -120,5 +127,17 @@ class SettingsViewModelTest {
         settle()
         assertEquals(TourStep.entries.first(), tour.current.value)
         assertEquals(listOf("popToRoot"), navigator.calls)
+    }
+
+    @Test
+    fun `the rating switch shows this device's choice and keeps a change`() {
+        reviews.stored.value = ReviewRecord(enabled = false)
+        model
+        settle()
+        assertEquals(false, model.state.value.askToRate)
+        model.onEvent(SettingsEvent.AskToRate(true))
+        settle()
+        assertEquals(true, model.state.value.askToRate)
+        assertEquals(true, reviews.stored.value.enabled)
     }
 }

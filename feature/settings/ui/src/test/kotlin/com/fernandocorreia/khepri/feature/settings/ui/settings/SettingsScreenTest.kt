@@ -1,6 +1,7 @@
 package com.fernandocorreia.khepri.feature.settings.ui.settings
 
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -107,5 +108,17 @@ class SettingsScreenTest {
         compose.onNodeWithTag("show-me-around").performScrollTo().performClick()
         assertEquals(listOf(SettingsEvent.ShowMeAround), events)
         compose.onNodeWithText("Version 0.1.0 (1)").performScrollTo()
+    }
+
+    @Test
+    fun `the rating switch is one switch that sends the new choice`() {
+        show()
+        compose
+            .onNodeWithTag("ask-to-rate")
+            .performScrollTo()
+            .assert(hasText("Ask me to rate Khepri"))
+            .assertIsOn()
+            .performClick()
+        assertEquals(listOf<SettingsEvent>(SettingsEvent.AskToRate(false)), events)
     }
 }

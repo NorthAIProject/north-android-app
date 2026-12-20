@@ -263,25 +263,27 @@ Proved 2026-12-16 by `coach-chat`, `coach-approval`, `coach-attach`, `ai-off`, `
 | ☐ | Behaviour | Ph | How |
 |---|---|---|---|
 | ☐ | More tab sections in iOS order | 3 | S |
-| ☐ | Account: name, time zone, use this phone's | 3 | M |
-| ☐ | Coaching style and tone | 3 | M |
+| ☑ | Account: name, time zone, use this phone's | 3 | M |
+| ☑ | Coaching style and tone | 3 | M |
 | ☐ | AI provider and own key | 3 | M |
-| ☐ | AI data sharing | 3 | M |
+| ☑ | AI data sharing | 3 | M |
 | ☐ | Health Connect: toggle, sync now, new types, stop, stop and delete | 4 | D |
 | ☐ | Strava connect, sync, disconnect | 3 | D |
 | ☐ | Agents: create with one-time token, revoke, activity | 3 | M |
 | ☐ | Telegram link; calendar | 3 | M |
 | ☐ | Language, applied to the whole app | 3 | M |
 | ☐ | Appearance, saved to the account | 3 | M |
-| ☐ | Every notification setting | 3 | M |
-| ☐ | Units, diets | 3 | M |
+| ☑ | Every notification setting | 3 | M |
+| ☑ | Units, diets | 3 | M |
 | ☐ | Export as a zip | 3 | M |
 | ☑ | Sign out with confirmation | 1 | M |
-| ☐ | Delete account, type to confirm | 3 | M |
-| ☐ | Review prompt rules (3 days, 24 h, 120 days) | 3 | U |
+| ☑ | Delete account, type to confirm | 3 | M |
+| ☑ | Review prompt rules (3 days, 24 h, 120 days) | 3 | U |
 | ☐ | Daily post with kudos | 3 | M |
 
 Sign-out proved 2026-12-19 by `smoke-sign-in` and `ai-consent` on `debug` and `minified` (Settings › Sign Out, through `maestro/common/sign-out.yaml`). More's rows are in iOS `MoreScreen` order with its icons, and Settings' root in iOS `SettingsScreen` order (Health waits for Phase 4); both wait for the side-by-side check. The More tab badge needs Lane E's crew unread count.
+
+Lane D1 proved 2026-12-20 by `settings` on `debug` and `minified`: from More, Coaching Style saves Socratic and Warm and reads both back from the server, the rating switch keeps its choice, and Delete Account takes the email typed back and signs out. Account, Notifications, Units and Diets are covered by their ViewModel and screen tests, including a refusal and a reload under unsaved edits. The review prompt's rules are iOS `ReviewPrompterTests`, all 16, in `ReviewPrompterTest`; the presenter that asks Play waits for the owner's approval of Play In-App Review (Lane D3), so nothing asks yet and the "Rate Khepri" link stays hidden, as iOS without a store ID.
 
 ## Push, reminders, widgets, share, shortcuts
 

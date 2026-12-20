@@ -7,6 +7,7 @@ import com.fernandocorreia.khepri.core.common.AppVersion
 import com.fernandocorreia.khepri.core.common.DataChangeBus
 import com.fernandocorreia.khepri.core.common.SignOutAction
 import com.fernandocorreia.khepri.core.common.reloads
+import com.fernandocorreia.khepri.core.common.review.ReviewPrompter
 import com.fernandocorreia.khepri.core.model.DataScope
 import com.fernandocorreia.khepri.core.model.Outcome
 import com.fernandocorreia.khepri.core.navigation.Navigator
@@ -24,9 +25,10 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
- * Settings' root: the account line, the rows, Show Me Around and Sign Out. The pages each load their own card. The
- * account line comes from the profile card and follows a rename; until it loads, and if it fails, the row reads
- * "Account" and still opens. An open sign-out confirmation survives process death.
+ * Settings' root: the account line, the rows, Show Me Around, the switch for being asked to rate Khepri (this device's,
+ * read live) and Sign Out. The pages each load their own card. The account line comes from the profile card and follows
+ * a rename; until it loads, and if it fails, the row reads "Account" and still opens. An open sign-out confirmation
+ * survives process death.
  */
 @HiltViewModel
 class SettingsViewModel
@@ -36,6 +38,7 @@ constructor(
     private val signOut: SignOutAction,
     private val tour: GuidedTour,
     private val navigator: Navigator,
+    private val reviews: ReviewPrompter,
     private val saved: SavedStateHandle,
     bus: DataChangeBus,
     version: AppVersion,
@@ -53,6 +56,7 @@ constructor(
 
     init {
         viewModelScope.launch { bus.reloads(DataScope.Profile).collect { launchLoad() } }
+        viewModelScope.launch { reviews.enabled.collect { on -> mutable.update { it.copy(askToRate = on) } } }
     }
 
     fun onEvent(event: SettingsEvent) {
@@ -66,6 +70,10 @@ constructor(
             SettingsEvent.ShowMeAround -> {
                 tour.restart()
                 navigator.popToRoot()
+            }
+            is SettingsEvent.AskToRate -> {
+                mutable.update { it.copy(askToRate = event.on) }
+                viewModelScope.launch { reviews.setEnabled(event.on) }
             }
         }
     }
@@ -96,6 +104,7 @@ data class SettingsUiState(
     val version: String,
     val account: AccountLine? = null,
     val confirmingSignOut: Boolean = false,
+    val askToRate: Boolean = true,
 )
 
 /** The first row: the name (or "Account" when blank) with the email beside it. */
@@ -112,4 +121,7 @@ sealed interface SettingsEvent {
 
     /** Replays the guided tour and leaves Settings for More's root (iOS restarts it and closes Settings). */
     data object ShowMeAround : SettingsEvent
+
+    /** "Ask me to rate Khepri" switched; kept on this device, as iOS. */
+    data class AskToRate(val on: Boolean) : SettingsEvent
 }

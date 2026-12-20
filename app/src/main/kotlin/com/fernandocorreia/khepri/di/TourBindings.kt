@@ -11,6 +11,8 @@ import com.fernandocorreia.khepri.core.common.ApplicationScope
 import com.fernandocorreia.khepri.core.common.OrbHint
 import com.fernandocorreia.khepri.core.common.SignOutCleaner
 import com.fernandocorreia.khepri.core.common.SignOutReason
+import com.fernandocorreia.khepri.core.common.review.ReviewPrompter
+import com.fernandocorreia.khepri.core.common.review.ReviewStore
 import com.fernandocorreia.khepri.core.navigation.tour.GuidedTour
 import com.fernandocorreia.khepri.core.navigation.tour.TourFlagStore
 import dagger.Module
@@ -49,6 +51,11 @@ internal object TourBindings {
     @Provides @Singleton fun tourFlags(@DeviceStore store: DataStore<Preferences>): TourFlagStore = TourFlags(store)
 
     @Provides @Singleton fun orbHint(@DeviceStore store: DataStore<Preferences>): OrbHint = OrbFlag(store)
+
+    @Provides @Singleton fun reviewStore(@DeviceStore store: DataStore<Preferences>): ReviewStore = ReviewFlags(store)
+
+    /** A prompt that was due goes at sign-out; the record is the device's and stays. */
+    @Provides @IntoSet fun reviewCleaner(prompter: ReviewPrompter): SignOutCleaner = prompter
 
     /** Built with the root's ViewModel at launch, so the flag is read before the tabs first draw. */
     @Provides

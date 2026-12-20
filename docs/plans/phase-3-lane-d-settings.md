@@ -243,15 +243,17 @@ Done with these choices: the sheet is `Sheet.DeleteAccount` (its typed email sur
 
 **Files:** `core/common/review/ReviewPrompter.kt`, `ReviewStore.kt`; `core/datastore/DataStoreReviewStore.kt` (+Hilt binding; one DataStore file, not cleared at sign-out: per device, as iOS `UserDefaults`); the settings switch row; `ReviewPrompterTest`; `maestro/flows/settings.yaml`; `docs/feature-specs/settings.md`, `docs/design.md` 10.15, `docs/parity-checklist.md`, `phase-3-feature-lanes.md`.
 
-- [ ] Port all 16 `ReviewPrompterTests` with the clock injected (3 successes on 3 days, 24 h guard, 120-day cooldown, milestones).
-- [ ] The switch row "Ask me to rate Khepri", on by default. The "Rate Khepri" link stays hidden (gate 5).
-- [ ] **Flow `settings`.** Port iOS `SettingsUITests`:
+- [x] Port all 16 `ReviewPrompterTests` with the clock injected (3 successes on 3 days, 24 h guard, 120-day cooldown, milestones).
+- [x] The switch row "Ask me to rate Khepri", on by default. The "Rate Khepri" link stays hidden (gate 5).
+- [x] **Flow `settings`.** Port iOS `SettingsUITests`:
   - More → Settings → Coaching Style → Warm → Save → Back;
   - Delete Account with the seeded email → signed out → login screen.
   - The agent token step joins in D2.
-- [ ] Run `smoke-sign-in`, `ai-consent`, `onboarding-resume` and `settings` on debug and minified.
-- [ ] Docs: the Settings-as-pages decision, what is held, and the parity rows ticked.
+- [x] Run `smoke-sign-in`, `ai-consent`, `onboarding-resume` and `settings` on debug and minified.
+- [x] Docs: the Settings-as-pages decision, what is held, and the parity rows ticked.
 - [ ] Gate, scan, CI, then Fable's review of D1. Fix its findings, open PR D1 and report to the owner.
+
+Done 2026-12-20, with these choices: the store is `ReviewFlags` in `:app` on the device file the tour and the orb already use (not a new file in `:core:datastore`), since that file is already the one kept across sign-out; an unreadable file reads as switched off and an unwritable one asks nothing. The flow checks the saved style by opening the page again, which loads from the server, rather than calling the API as iOS does. The four flows passed on `debug` and `minified`.
 
 ### Task 8 (D2): AI provider
 

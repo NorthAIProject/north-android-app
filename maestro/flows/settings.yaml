@@ -1,0 +1,98 @@
+# Settings, as iOS SettingsUITests: from More, Coaching Style saves Socratic and
+# Warm, and both are there when the page is opened again (it loads from the
+# server); the rating switch keeps its choice; then Delete Account takes the
+# email typed back, deletes the account and signs out. Needs a new account,
+# which the flow deletes; see ../README.md.
+appId: ${APP_ID}
+---
+- runFlow: ../common/sign-in.yaml
+- runFlow: ../common/skip-tour.yaml
+- tapOn:
+    id: "tab-more"
+- scrollUntilVisible:
+    element:
+      id: "more-row-settings"
+    direction: DOWN
+- tapOn:
+    id: "more-row-settings"
+- extendedWaitUntil:
+    visible:
+      id: "settings-screen"
+    timeout: 10000
+- takeScreenshot: settings
+# Coaching style and tone, saved, then read back.
+- tapOn:
+    id: "settings-row-coaching-style"
+- extendedWaitUntil:
+    visible:
+      id: "coaching-preset-socratic"
+    timeout: 15000
+- tapOn:
+    id: "coaching-preset-socratic"
+- scrollUntilVisible:
+    element:
+      id: "coaching-tone-warm"
+    direction: DOWN
+- tapOn:
+    id: "coaching-tone-warm"
+- takeScreenshot: coaching
+- tapOn:
+    id: "settings-save"
+# Save leaves the bar once the server has it.
+- extendedWaitUntil:
+    notVisible:
+      id: "settings-save"
+    timeout: 15000
+- pressKey: Back
+- tapOn:
+    id: "settings-row-coaching-style"
+- scrollUntilVisible:
+    element:
+      id: "coaching-tone-warm"
+      checked: true
+    direction: DOWN
+    timeout: 15000
+- assertVisible:
+    id: "coaching-preset-socratic"
+    checked: true
+- assertNotVisible:
+    id: "settings-save"
+- pressKey: Back
+# The rating switch is this device's and stays off once turned off.
+- scrollUntilVisible:
+    element:
+      id: "ask-to-rate"
+    direction: DOWN
+- assertVisible:
+    id: "ask-to-rate"
+    checked: true
+- tapOn:
+    id: "ask-to-rate"
+- assertVisible:
+    id: "ask-to-rate"
+    checked: false
+# Deletion needs the email typed back, then it signs out.
+- scrollUntilVisible:
+    element:
+      id: "delete-account"
+    direction: DOWN
+- tapOn:
+    id: "delete-account"
+- extendedWaitUntil:
+    visible:
+      id: "delete-account-email"
+    timeout: 10000
+- assertVisible:
+    id: "delete-account-confirm"
+    enabled: false
+- tapOn:
+    id: "delete-account-email"
+- inputText: ${EMAIL}
+- hideKeyboard
+- takeScreenshot: delete
+- tapOn:
+    id: "delete-account-confirm"
+- extendedWaitUntil:
+    visible:
+      id: "login-email"
+    timeout: 20000
