@@ -31,7 +31,7 @@ class SettingsScreenshotTest {
     fun `the rows, the top and the end, in each setting`() {
         shots.show {
             SettingsContent(
-                SettingsUiState("0.1.0 (1)", AccountLine("Ana Moreira", "ana.moreira@example.com")),
+                SettingsUiState("0.1.0 (1)", AccountLine("Ana Moreira", "ana.moreira@example.com"), askToRate = true),
                 onEvent = {},
                 onOpen = {},
                 onBack = {},
@@ -55,7 +55,7 @@ class SettingsScreenshotTest {
 
     @Test
     fun `before the profile loads, and the sign-out confirmation`() {
-        var state by mutableStateOf(SettingsUiState("0.1.0 (1)"))
+        var state by mutableStateOf(SettingsUiState("0.1.0 (1)", askToRate = true))
         shots.show { SettingsContent(state, onEvent = {}, onOpen = {}, onBack = {}) }
         shots.capture("settings_loading")
         state = state.copy(confirmingSignOut = true)

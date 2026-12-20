@@ -31,6 +31,7 @@ import com.fernandocorreia.khepri.feature.settings.domain.model.StatsDigestCaden
 import com.fernandocorreia.khepri.feature.settings.ui.edit.Editable
 import java.time.LocalTime
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -122,7 +123,7 @@ class NotificationsPageTest {
         state = NotificationsUiState(Editable(previewNotifications.copy(photoEveryDays = 1, photoReminderDays = 30)))
         show()
         val every = compose.onNodeWithTag("notifications-photo-every").performScrollTo()
-        every.assert(SemanticsMatcher.expectValue(SemanticsProperties.ContentDescription, listOf("Every 1 days")))
+        every.assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Every 1 days"))
         every.assert(
             SemanticsMatcher.expectValue(
                 SemanticsProperties.ProgressBarRangeInfo,
@@ -140,6 +141,30 @@ class NotificationsPageTest {
             listOf<NotificationsEvent>(NotificationsEvent.PhotoEvery(5), NotificationsEvent.PhotoEvery(2)),
             events,
         )
+    }
+
+    @Test
+    fun `a scroll that starts on a stepper button steps nothing`() {
+        show()
+        val every = compose.onNodeWithTag("notifications-photo-every").performScrollTo()
+        every.performTouchInput {
+            down(Offset(right - 24.dp.toPx(), centerY))
+            moveBy(Offset(0f, -200f))
+            up()
+        }
+        assertEquals(emptyList<NotificationsEvent>(), events)
+    }
+
+    @Test
+    fun `a held stepper button repeats, and letting go adds no extra step`() {
+        show()
+        val every = compose.onNodeWithTag("notifications-photo-every").performScrollTo()
+        every.performTouchInput { down(Offset(right - 24.dp.toPx(), centerY)) }
+        compose.mainClock.advanceTimeBy(700)
+        every.performTouchInput { up() }
+        compose.waitForIdle()
+        assertTrue(events.size >= 2)
+        assertTrue(events.all { it == NotificationsEvent.PhotoEvery(15) })
     }
 
     @Test

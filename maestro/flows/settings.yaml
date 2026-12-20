@@ -71,6 +71,21 @@ appId: ${APP_ID}
 - assertVisible:
     id: "ask-to-rate"
     checked: false
+# Kept on this device: still off once Settings is opened again.
+- pressKey: Back
+- scrollUntilVisible:
+    element:
+      id: "more-row-settings"
+    direction: DOWN
+- tapOn:
+    id: "more-row-settings"
+- scrollUntilVisible:
+    element:
+      id: "ask-to-rate"
+    direction: DOWN
+- assertVisible:
+    id: "ask-to-rate"
+    checked: false
 # Deletion needs the email typed back, then it signs out.
 - scrollUntilVisible:
     element:
@@ -96,3 +111,4 @@ appId: ${APP_ID}
     visible:
       id: "login-email"
     timeout: 20000
+- takeScreenshot: signed-out

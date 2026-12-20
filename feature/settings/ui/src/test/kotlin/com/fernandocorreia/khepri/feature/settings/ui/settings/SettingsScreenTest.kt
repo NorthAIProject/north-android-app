@@ -25,16 +25,17 @@ class SettingsScreenTest {
     private val events = mutableListOf<SettingsEvent>()
     private val opened = mutableListOf<Route>()
 
-    private fun show(state: SettingsUiState = SettingsUiState(version = "0.1.0 (1)")) = compose.setContent {
-        KhepriTheme {
-            SettingsContent(
-                state,
-                onEvent = { events += it },
-                onOpen = { opened += it },
-                onBack = {},
-            )
+    private fun show(state: SettingsUiState = SettingsUiState(version = "0.1.0 (1)", askToRate = true)) =
+        compose.setContent {
+            KhepriTheme {
+                SettingsContent(
+                    state,
+                    onEvent = { events += it },
+                    onOpen = { opened += it },
+                    onBack = {},
+                )
+            }
         }
-    }
 
     @Test
     fun `each row opens its page, and the other features' pages by their own routes`() {

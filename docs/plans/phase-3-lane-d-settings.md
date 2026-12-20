@@ -253,7 +253,7 @@ Done with these choices: the sheet is `Sheet.DeleteAccount` (its typed email sur
 - [x] Docs: the Settings-as-pages decision, what is held, and the parity rows ticked.
 - [ ] Gate, scan, CI, then Fable's review of D1. Fix its findings, open PR D1 and report to the owner.
 
-Done 2026-12-20, with these choices: the store is `ReviewFlags` in `:app` on the device file the tour and the orb already use (not a new file in `:core:datastore`), since that file is already the one kept across sign-out; an unreadable file reads as switched off and an unwritable one asks nothing. The flow checks the saved style by opening the page again, which loads from the server, rather than calling the API as iOS does. The four flows passed on `debug` and `minified`.
+Done 2026-12-20, with these choices: the store is `ReviewFlags` in `:app` on the device file the tour and the orb already use (not a new file in `:core:datastore`), since that file is already the one kept across sign-out; an unreadable file reads as switched off and an unwritable one asks nothing. The flow checks the saved style by opening the page again, which loads from the server, rather than calling the API as iOS does. The four flows passed on `minified` and `settings` and `smoke-sign-in` on `debug`, on the build with the review fixes (2026-12-20). Fable's review of D1 is still to run: the Agent call is refused under auto mode because a hook rewrites its prompt, so the last box stays open.
 
 ### Task 8 (D2): AI provider
 

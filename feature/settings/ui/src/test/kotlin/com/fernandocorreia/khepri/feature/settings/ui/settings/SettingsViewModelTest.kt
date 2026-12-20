@@ -5,6 +5,7 @@ import com.fernandocorreia.khepri.core.common.AppVersion
 import com.fernandocorreia.khepri.core.common.SignOutAction
 import com.fernandocorreia.khepri.core.common.review.ReviewPrompter
 import com.fernandocorreia.khepri.core.common.review.ReviewRecord
+import com.fernandocorreia.khepri.core.common.review.ReviewStore
 import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.DataScope
 import com.fernandocorreia.khepri.core.model.Outcome
@@ -23,6 +24,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import org.junit.jupiter.api.AfterEach
@@ -46,13 +48,15 @@ class SettingsViewModelTest {
     private val reviews = FakeReviewStore()
     private var saved = SavedStateHandle()
 
-    private fun build() =
+    private fun build(
+        prompter: ReviewPrompter = ReviewPrompter(reviews, Clock.systemUTC(), CoroutineScope(Dispatchers.Unconfined))
+    ) =
         SettingsViewModel(
                 LoadProfile(repository),
                 SignOutAction { signOuts++ },
                 tour,
                 navigator,
-                ReviewPrompter(reviews, Clock.systemUTC(), CoroutineScope(Dispatchers.Unconfined)),
+                prompter,
                 saved,
                 bus,
                 AppVersion("1.2.0", 42),
@@ -139,5 +143,26 @@ class SettingsViewModelTest {
         settle()
         assertEquals(true, model.state.value.askToRate)
         assertEquals(true, reviews.stored.value.enabled)
+    }
+
+    @Test
+    fun `the rating switch is unknown until read, and a write that fails leaves the stored choice`() {
+        val unread =
+            ReviewPrompter(
+                object : ReviewStore {
+                    override val record = MutableStateFlow(ReviewRecord(enabled = false))
+
+                    override suspend fun update(change: (ReviewRecord) -> ReviewRecord): ReviewRecord? = null
+                },
+                Clock.systemUTC(),
+                CoroutineScope(Dispatchers.Unconfined),
+            )
+        val model = build(unread)
+        assertNull(SettingsUiState(version = "").askToRate)
+        settle()
+        assertEquals(false, model.state.value.askToRate)
+        model.onEvent(SettingsEvent.AskToRate(true))
+        settle()
+        assertEquals(false, model.state.value.askToRate)
     }
 }

@@ -32,6 +32,16 @@
 | `K/khepri/Features/Settings/SettingsScreen.swift` | 613 |
 | `K/khepri/Features/Settings/SettingsService.swift` | 149 |
 
+## Where Android differs
+
+Lane D1 (2026-12-20, PR #7):
+
+- **Settings is pages pushed on More**, not a sheet with its own stack. Each page owns its Save; a page that saves as it changes (Units, Diets) runs one save at a time on the account's scope.
+- **Notifications:** the hours and the stats digest are drop-down menus anchored at the row's value; quiet hours use Material's time dialog, which can switch to typing; the steppers are one adjustable element for TalkBack and repeat while held. A reload keeps unsaved edits. Which picker is open is not kept across process death.
+- **Delete Account** is a bottom sheet; it signs out inside the same write, so closing the sheet mid-delete still ends signed out.
+- **Review prompt:** the record lives in the device's own DataStore file (iOS `UserDefaults`) and stays at sign-out; a prompt that was due is let go. The Play In-App Review presenter and the "Rate Khepri" link wait for the owner's approval of the dependency, so nothing asks yet.
+- **Not yet:** AI provider, Assistants, Telegram, Calendar, Strava (D2); Appearance, Language, Export (D3); Health Connect (Phase 4).
+
 ## Done when
 
 - Every screen above exists with loading, content, empty and failed states.

@@ -138,7 +138,7 @@ private fun ConnectionsSection(onOpen: (Route) -> Unit) {
 }
 
 @Composable
-private fun AppSection(askToRate: Boolean, onEvent: (SettingsEvent) -> Unit, onOpen: (Route) -> Unit) {
+private fun AppSection(askToRate: Boolean?, onEvent: (SettingsEvent) -> Unit, onOpen: (Route) -> Unit) {
     val links = LocalUriHandler.current
     GroupedSection(header = stringResource(R.string.app)) {
         Page(SettingsPageId.Language, R.string.language, SettingsR.drawable.ic_language, onOpen)
@@ -158,13 +158,15 @@ private fun AppSection(askToRate: Boolean, onEvent: (SettingsEvent) -> Unit, onO
             chevron = false,
             modifier = Modifier.testTag("show-me-around"),
         )
-        SwitchRow(
-            label = stringResource(R.string.ask_me_to_rate_khepri),
-            checked = askToRate,
-            onCheckedChange = { onEvent(SettingsEvent.AskToRate(it)) },
-            icon = painterResource(SettingsR.drawable.ic_rate),
-            modifier = Modifier.testTag("ask-to-rate"),
-        )
+        if (askToRate != null) {
+            SwitchRow(
+                label = stringResource(R.string.ask_me_to_rate_khepri),
+                checked = askToRate,
+                onCheckedChange = { onEvent(SettingsEvent.AskToRate(it)) },
+                icon = painterResource(SettingsR.drawable.ic_rate),
+                modifier = Modifier.testTag("ask-to-rate"),
+            )
+        }
         NavigationRow(
             label = stringResource(R.string.join_us_on_discord),
             onClick = { links.openOrIgnore(DISCORD) },
@@ -226,7 +228,7 @@ private const val DISCORD = "https://discord.gg/FHHhFUk9e"
 private fun SettingsPreview() {
     KhepriTheme {
         SettingsContent(
-            SettingsUiState("0.1.0 (1)", AccountLine("Ana Moreira", "ana.moreira@example.com")),
+            SettingsUiState("0.1.0 (1)", AccountLine("Ana Moreira", "ana.moreira@example.com"), askToRate = true),
             onEvent = {},
             onOpen = {},
             onBack = {},

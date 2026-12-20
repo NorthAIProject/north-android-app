@@ -1,6 +1,7 @@
 package com.fernandocorreia.khepri.feature.settings.ui.notifications
 
 import android.text.format.DateFormat
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
@@ -43,6 +44,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -61,6 +67,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.unit.dp
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
@@ -218,7 +225,7 @@ internal fun TimeDialog(title: String, time: LocalTime, onDismiss: () -> Unit, o
 /**
  * iOS `Stepper`: [label] with minus and plus, which stop at the ends of [range] and repeat while held. TalkBack reads
  * one adjustable element (the label, then swipe up or down, or the Increase and Decrease actions), and says the new
- * label after each step.
+ * label after each step (as its state, so it is not read as a percentage).
  */
 @Composable
 internal fun StepperRow(
@@ -233,7 +240,7 @@ internal fun StepperRow(
     val increase = stringResource(R.string.increase)
     GroupedRow(
         modifier.heightIn(min = 56.dp).testTag(tag).clearAndSetSemantics {
-            contentDescription = label
+            stateDescription = label
             liveRegion = LiveRegionMode.Polite
             progressBarRangeInfo =
                 ProgressBarRangeInfo(
@@ -263,36 +270,51 @@ internal fun StepperRow(
     }
 }
 
-/** A 48 dp round button that steps once on press, then again every [REPEAT_MS] while held after [FIRST_REPEAT_MS]. */
+/**
+ * A 48 dp round button: a tap steps once on release; held past [FIRST_REPEAT_MS] it steps every [REPEAT_MS] until let
+ * go. A scroll that starts on it steps nothing. A hardware keyboard reaches it too (Enter, Space, the D-pad centre).
+ */
 @Composable
 private fun StepButton(icon: Int, enabled: Boolean, onStep: () -> Unit, modifier: Modifier = Modifier) {
     val step by rememberUpdatedState(onStep)
     val presses = remember { MutableInteractionSource() }
     Box(
-        modifier.size(48.dp).clip(CircleShape).indication(presses, ripple()).pointerInput(enabled) {
-            if (!enabled) return@pointerInput
-            coroutineScope {
-                awaitEachGesture {
-                    val press = PressInteraction.Press(awaitFirstDown().position)
-                    launch { presses.emit(press) }
-                    val repeating = launch {
-                        step()
-                        delay(FIRST_REPEAT_MS)
-                        while (isActive) {
-                            step()
-                            delay(REPEAT_MS)
+        modifier
+            .size(48.dp)
+            .clip(CircleShape)
+            .indication(presses, ripple())
+            .onKeyEvent { event ->
+                val activates = event.type == KeyEventType.KeyUp && event.key in ACTIVATING_KEYS
+                if (enabled && activates) step()
+                enabled && activates
+            }
+            .focusable(enabled, presses)
+            .pointerInput(enabled) {
+                if (!enabled) return@pointerInput
+                coroutineScope {
+                    awaitEachGesture {
+                        val press = PressInteraction.Press(awaitFirstDown().position)
+                        launch { presses.emit(press) }
+                        var repeated = false
+                        val repeating = launch {
+                            delay(FIRST_REPEAT_MS)
+                            repeated = true
+                            while (isActive) {
+                                step()
+                                delay(REPEAT_MS)
+                            }
+                        }
+                        val up = waitForUpOrCancellation()
+                        repeating.cancel()
+                        if (up != null && !repeated) step()
+                        launch {
+                            presses.emit(
+                                if (up != null) PressInteraction.Release(press) else PressInteraction.Cancel(press)
+                            )
                         }
                     }
-                    val up = waitForUpOrCancellation()
-                    repeating.cancel()
-                    launch {
-                        presses.emit(
-                            if (up != null) PressInteraction.Release(press) else PressInteraction.Cancel(press)
-                        )
-                    }
                 }
-            }
-        },
+            },
         contentAlignment = Alignment.Center,
     ) {
         Icon(
@@ -303,6 +325,7 @@ private fun StepButton(icon: Int, enabled: Boolean, onStep: () -> Unit, modifier
     }
 }
 
+private val ACTIVATING_KEYS = setOf(Key.Enter, Key.NumPadEnter, Key.Spacebar, Key.DirectionCenter)
 private val HOURS = 0..23
 private val MENU_MAX_HEIGHT = 336.dp
 private const val FIRST_REPEAT_MS = 400L

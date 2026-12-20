@@ -71,10 +71,7 @@ constructor(
                 tour.restart()
                 navigator.popToRoot()
             }
-            is SettingsEvent.AskToRate -> {
-                mutable.update { it.copy(askToRate = event.on) }
-                viewModelScope.launch { reviews.setEnabled(event.on) }
-            }
+            is SettingsEvent.AskToRate -> viewModelScope.launch { reviews.setEnabled(event.on) }
         }
     }
 
@@ -104,7 +101,8 @@ data class SettingsUiState(
     val version: String,
     val account: AccountLine? = null,
     val confirmingSignOut: Boolean = false,
-    val askToRate: Boolean = true,
+    /** This device's rating switch as stored, null until read: the row waits for it, so it never flips on screen. */
+    val askToRate: Boolean? = null,
 )
 
 /** The first row: the name (or "Account" when blank) with the email beside it. */
