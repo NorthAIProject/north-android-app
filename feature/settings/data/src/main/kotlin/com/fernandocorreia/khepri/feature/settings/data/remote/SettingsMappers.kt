@@ -1,9 +1,15 @@
 package com.fernandocorreia.khepri.feature.settings.data.remote
 
+import com.fernandocorreia.khepri.core.api.model.AIProviderRequestDto
+import com.fernandocorreia.khepri.core.api.model.AISettingsDto
 import com.fernandocorreia.khepri.core.api.model.DietSettingsDto
 import com.fernandocorreia.khepri.core.api.model.NotificationSettingsDto
 import com.fernandocorreia.khepri.core.api.model.PreferencesDto
 import com.fernandocorreia.khepri.core.api.model.ProfileDto
+import com.fernandocorreia.khepri.feature.settings.domain.model.AiCurrent
+import com.fernandocorreia.khepri.feature.settings.domain.model.AiKey
+import com.fernandocorreia.khepri.feature.settings.domain.model.AiProvider
+import com.fernandocorreia.khepri.feature.settings.domain.model.AiSettings
 import com.fernandocorreia.khepri.feature.settings.domain.model.CoachingTone
 import com.fernandocorreia.khepri.feature.settings.domain.model.Diet
 import com.fernandocorreia.khepri.feature.settings.domain.model.NotificationSettings
@@ -138,3 +144,40 @@ internal fun NotificationSettings.toRequest(): NotificationSettingsDto? =
 internal fun DietSettingsDto.toDiets(): List<Diet> = diets.map {
     Diet(id = it.id, name = it.name, description = it.description, selected = it.selected)
 }
+
+internal fun AISettingsDto.toAiSettings(): AiSettings =
+    AiSettings(
+        enabled = enabled,
+        providers =
+            providers.map {
+                AiProvider(
+                    name = it.name,
+                    label = it.label,
+                    baseUrl = it.baseUrl,
+                    defaultModel = it.defaultModel,
+                    keyHint = it.keyHint,
+                    note = it.note,
+                    requiresBaseUrl = it.requiresBaseUrl == true,
+                )
+            },
+        current =
+            current?.let {
+                AiCurrent(
+                    provider = it.provider,
+                    keyHint = it.keyHint,
+                    model = it.model,
+                    baseUrl = it.baseUrl,
+                    lastError = it.lastError,
+                    supportsTools = it.supportsTools,
+                )
+            },
+    )
+
+/** Blank model and base URL go absent, as iOS sends them. */
+internal fun AiKey.toRequest(): AIProviderRequestDto =
+    AIProviderRequestDto(
+        provider = provider,
+        apiKey = apiKey,
+        model = model.ifEmpty { null },
+        baseUrl = baseUrl.ifEmpty { null },
+    )

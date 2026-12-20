@@ -58,6 +58,14 @@ appId: ${APP_ID}
 - assertNotVisible:
     id: "settings-save"
 - pressKey: Back
+# AI Provider loads the server's answer; the local backend holds no encryption key, so it is off.
+- tapOn:
+    id: "settings-row-ai-provider"
+- extendedWaitUntil:
+    visible:
+      id: "ai-off"
+    timeout: 15000
+- pressKey: Back
 # The rating switch is this device's and stays off once turned off.
 - scrollUntilVisible:
     element:

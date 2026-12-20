@@ -257,15 +257,17 @@ Done 2026-12-20, with these choices: the store is `ReviewFlags` in `:app` on the
 
 ### Task 8 (D2): AI provider
 
-- [ ] Read `ConnectionSettings.swift` 1–151 again.
-- [ ] Port `AIProviderSettings` and `AIKeySheet`:
+- [x] Read `ConnectionSettings.swift` 1–151 again.
+- [x] Port `AIProviderSettings` and `AIKeySheet`:
   - States: off, current, none.
   - Coach tools: Supported, Not supported (orange), or Checking.
   - Last problem; Change Key; "Use Khepri's Providers" (destructive).
   - In the sheet: provider picker, a password field for the key, optional model and base URL (blank is sent absent), and Save, disabled until a provider and key are given.
-- [ ] Tests:
+- [x] Tests:
   - the key never reaches `SavedStateHandle` or a log;
   - a refusal keeps the sheet.
+
+Done 2026-12-20 on `feat/phase-3-lane-d2-connections`, with these choices: the calls live in their own `AiProviderRepository` (the settings repository was at detekt's function limit, and the rest of D2 adds more). The base URL field shows only for a provider that requires one (recorded in the spec's "Where Android differs"). The local backend runs without `ENCRYPTION_KEY`, so the `settings` flow checks only the "off" page on the device; the key sheet, Save and removal are covered by unit and screenshot tests against stubs.
 
 ### Task 9 (D2): Assistants, Telegram, Calendar
 

@@ -98,6 +98,9 @@ public sealed interface Sheet : Route {
         override val survivesProcessDeath: Boolean
             get() = true
     }
+
+    /** Settings' "Your Key": not restored after process death, since the key it holds is never saved. */
+    @Serializable public data object AiKey : Sheet
 }
 
 /**

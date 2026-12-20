@@ -265,7 +265,7 @@ Proved 2026-12-16 by `coach-chat`, `coach-approval`, `coach-attach`, `ai-off`, `
 | ☐ | More tab sections in iOS order | 3 | S |
 | ☑ | Account: name, time zone, use this phone's | 3 | M |
 | ☑ | Coaching style and tone | 3 | M |
-| ☐ | AI provider and own key | 3 | M |
+| ☑ | AI provider and own key | 3 | M |
 | ☑ | AI data sharing | 3 | M |
 | ☐ | Health Connect: toggle, sync now, new types, stop, stop and delete | 4 | D |
 | ☐ | Strava connect, sync, disconnect | 3 | D |

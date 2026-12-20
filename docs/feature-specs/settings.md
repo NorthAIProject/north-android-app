@@ -40,7 +40,10 @@ Lane D1 (2026-12-20, PR #7):
 - **Notifications:** the hours and the stats digest are drop-down menus anchored at the row's value; quiet hours use Material's time dialog, which can switch to typing; the steppers are one adjustable element for TalkBack and repeat while held. A reload keeps unsaved edits. Which picker is open is not kept across process death.
 - **Delete Account** is a bottom sheet; it signs out inside the same write, so closing the sheet mid-delete still ends signed out.
 - **Review prompt:** the record lives in the device's own DataStore file (iOS `UserDefaults`) and stays at sign-out; a prompt that was due is let go. The Play In-App Review presenter and the "Rate Khepri" link wait for the owner's approval of the dependency, so nothing asks yet.
-- **Not yet:** AI provider, Assistants, Telegram, Calendar, Strava (D2); Appearance, Language, Export (D3); Health Connect (Phase 4).
+Lane D2:
+
+- **AI provider:** the key sheet asks for a base URL only for a provider the server marks `requiresBaseUrl` (Hermes), and Save waits for it there; for the others the server keeps no base URL, so none is sent. iOS shows the field for every provider. Each provider's note shows under its name. "Not supported" uses the theme's ember for iOS's orange. The key field is masked with a password keyboard but not marked as a password for autofill, so the phone never offers to save it as the Khepri sign-in. The sheet is not restored after process death: the key is never written to saved state.
+- **Not yet:** Assistants, Telegram, Calendar, Strava (D2); Appearance, Language, Export (D3); Health Connect (Phase 4).
 
 ## Done when
 

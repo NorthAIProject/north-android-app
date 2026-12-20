@@ -7,30 +7,36 @@ import com.fernandocorreia.khepri.core.navigation.AppTab
 import com.fernandocorreia.khepri.core.navigation.Navigator
 import com.fernandocorreia.khepri.core.navigation.Route
 import com.fernandocorreia.khepri.core.navigation.tour.TourFlagStore
+import com.fernandocorreia.khepri.feature.settings.domain.model.AiCurrent
+import com.fernandocorreia.khepri.feature.settings.domain.model.AiKey
+import com.fernandocorreia.khepri.feature.settings.domain.model.AiSettings
 import com.fernandocorreia.khepri.feature.settings.domain.model.CoachingTone
 import com.fernandocorreia.khepri.feature.settings.domain.model.Diet
 import com.fernandocorreia.khepri.feature.settings.domain.model.NotificationSettings
 import com.fernandocorreia.khepri.feature.settings.domain.model.Preferences
 import com.fernandocorreia.khepri.feature.settings.domain.model.Profile
 import com.fernandocorreia.khepri.feature.settings.domain.model.UnitsSystem
+import com.fernandocorreia.khepri.feature.settings.domain.repository.AiProviderRepository
 import com.fernandocorreia.khepri.feature.settings.domain.repository.SettingsRepository
 import com.fernandocorreia.khepri.feature.settings.domain.repository.UNKNOWN_VALUE
 import com.fernandocorreia.khepri.feature.settings.domain.repository.UnknownField
+import com.fernandocorreia.khepri.feature.settings.ui.ai.previewAi
 import com.fernandocorreia.khepri.feature.settings.ui.notifications.previewNotifications
 import kotlinx.coroutines.CompletableDeferred
 
 internal val sampleProfile = Profile("ana@example.com", "Ana", "Europe/Lisbon", "en", "", CoachingTone.Direct)
 
 /**
- * Answers [profile], [preferences] and [diets] (or [failure]) for reads. A save answers [saveFailure] or echoes what it
- * was sent, after [gate] when one is set; [sent] records each save. A read of preferences or diets waits for [loadGate]
- * when one is set; [loads] counts those reads.
+ * Answers [profile], [preferences], [diets], [notifications] and [ai] (or [failure]) for reads. A save answers
+ * [saveFailure] or echoes what it was sent, after [gate] when one is set; [sent] records each save. A read of
+ * preferences or diets waits for [loadGate] when one is set; [loads] counts those reads.
  */
-internal class FakeSettingsRepository : SettingsRepository {
+internal class FakeSettingsRepository : SettingsRepository, AiProviderRepository {
     var profile: Profile = sampleProfile
     var preferences: Preferences = samplePreferences
     var diets: List<Diet> = sampleDiets
     var notifications: NotificationSettings = previewNotifications
+    var ai: AiSettings = previewAi
     var failure: Outcome.Err? = null
     var saveFailure: Outcome.Err? = null
     var gate: CompletableDeferred<Unit>? = null
@@ -85,6 +91,20 @@ internal class FakeSettingsRepository : SettingsRepository {
     override suspend fun saveDiets(ids: List<String>): Outcome<List<Diet>> =
         answer(ids) { diets.map { it.copy(selected = it.id in ids) }.also { diets = it } }
 
+    override suspend fun aiSettings(): Outcome<AiSettings> {
+        loads++
+        return failure ?: Outcome.Ok(ai)
+    }
+
+    override suspend fun saveAiKey(key: AiKey): Outcome<AiSettings> =
+        answer(key) {
+            ai.copy(current = AiCurrent(key.provider, "…" + key.apiKey.takeLast(4), key.model.ifEmpty { null })).also {
+                ai = it
+            }
+        }
+
+    override suspend fun removeAiKey(): Outcome<Unit> = answer("remove-ai") { ai = ai.copy(current = null) }
+
     override suspend fun deleteAccount(confirmEmail: String): Outcome<Unit> = answer("delete:$confirmEmail") {}
 }
 
@@ -112,6 +132,9 @@ internal class FakeTourFlags : TourFlagStore {
 internal class RecordingNavigator : Navigator {
     val calls = mutableListOf<String>()
 
+    /** The route of each push and close. */
+    val routes = mutableListOf<Route>()
+
     override fun open(destination: AppDestination) {
         calls += "open"
     }
@@ -120,6 +143,7 @@ internal class RecordingNavigator : Navigator {
 
     override fun push(route: Route) {
         calls += "push"
+        routes += route
     }
 
     override fun pop() {
@@ -128,6 +152,7 @@ internal class RecordingNavigator : Navigator {
 
     override fun close(route: Route) {
         calls += "close"
+        routes += route
     }
 
     override fun popToRoot() {

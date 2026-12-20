@@ -13,6 +13,8 @@ import com.fernandocorreia.khepri.core.navigation.ui.screen
 import com.fernandocorreia.khepri.core.ui.R
 import com.fernandocorreia.khepri.feature.settings.ui.account.AccountPage
 import com.fernandocorreia.khepri.feature.settings.ui.acknowledgements.AcknowledgementsPage
+import com.fernandocorreia.khepri.feature.settings.ui.ai.AiKeySheet
+import com.fernandocorreia.khepri.feature.settings.ui.ai.AiProviderPage
 import com.fernandocorreia.khepri.feature.settings.ui.coaching.CoachingStylePage
 import com.fernandocorreia.khepri.feature.settings.ui.delete.DeleteAccountSheet
 import com.fernandocorreia.khepri.feature.settings.ui.diets.DietsPage
@@ -29,9 +31,9 @@ import dagger.multibindings.IntoSet
 import javax.inject.Inject
 
 /**
- * Draws the More tab's root, Settings, pushed on More (`Route.Settings`), Settings' own pages and its Delete Account
- * sheet. The sections More lists are drawn by their own features. [settings] gives Settings' entry its ViewModel; tests
- * pass their own.
+ * Draws the More tab's root, Settings, pushed on More (`Route.Settings`), Settings' own pages, its Delete Account sheet
+ * and the AI key sheet. The sections More lists are drawn by their own features. [settings] gives Settings' entry its
+ * ViewModel; tests pass their own.
  */
 class SettingsEntries
 internal constructor(private val navigator: Navigator, private val settings: @Composable () -> SettingsViewModel) :
@@ -52,6 +54,7 @@ internal constructor(private val navigator: Navigator, private val settings: @Co
                     )
                 },
             SettingsPageId.CoachingStyle to { CoachingStylePage(onBack = navigator::pop) },
+            SettingsPageId.AiProvider to { AiProviderPage(onBack = navigator::pop) },
             SettingsPageId.Notifications to { NotificationsPage(onBack = navigator::pop) },
             SettingsPageId.Units to { UnitsPage(onBack = navigator::pop) },
             SettingsPageId.Diets to { DietsPage(onBack = navigator::pop) },
@@ -63,6 +66,7 @@ internal constructor(private val navigator: Navigator, private val settings: @Co
             SettingsScreen(onOpen = navigator::push, onBack = navigator::pop, viewModel = settings())
         }
         screen<Sheet.DeleteAccount>(sheetTitle = R.string.delete_account) { DeleteAccountSheet() }
+        screen<Sheet.AiKey>(sheetTitle = R.string.your_key) { AiKeySheet() }
     }
 }
 

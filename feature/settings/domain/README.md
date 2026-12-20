@@ -9,4 +9,8 @@ presets with iOS's wire text). Server enums stay open: a value this build does n
 holding one is not saved (`SettingsRepository` answers `FieldValidation` with `UNKNOWN_VALUE`). `SettingsRepository`;
 `LoadProfile`, `LoadPreferences`, `LoadNotificationSettings`, `LoadDiets`; `SaveProfile` and `SavePreferences` emit
 `DataScope.Profile`, `SaveDiets` emits `DataScope.Nutrition`, `SaveNotificationSettings` emits nothing (no other
-screen shows them), and `DeleteAccount` signs out inside the same write. Spec: `docs/feature-specs/settings.md`.
+screen shows them), and `DeleteAccount` signs out inside the same write.
+`AiSettings` (whether the server can store a key, the providers with their hints and whether one needs its own base
+URL, and the key in use by its last characters, its model, its last problem and whether it runs the coach's tools) and
+`AiKey` (its `toString` leaves the key out); `AiProviderRepository`; `LoadAiSettings`, and `SaveAiKey` and
+`RemoveAiKey` emit `DataScope.Profile`. Spec: `docs/feature-specs/settings.md`.

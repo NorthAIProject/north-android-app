@@ -253,5 +253,11 @@
     "es": "Sin elegir",
     "pt-PT": "Por escolher",
     "pt-BR": "Não escolhido"
+  },
+  "base_url": {
+    "en": "Base URL",
+    "es": "URL base",
+    "pt-PT": "URL base",
+    "pt-BR": "URL base"
   }
 }
