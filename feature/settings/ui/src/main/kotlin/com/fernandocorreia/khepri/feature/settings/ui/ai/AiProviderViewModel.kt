@@ -23,8 +23,9 @@ import kotlinx.coroutines.launch
 
 /**
  * Settings → AI Provider (iOS `AIProviderSettings`): the key in use and whether it runs the coach's tools, or Khepri's
- * providers. Change Key and Use My Own Key open the key sheet; the page reloads when the sheet's save lands. Use
- * Khepri's Providers removes the key; a refusal stays on the page with the reason.
+ * providers. Change Key and Use My Own Key open the key sheet; the page reloads when the sheet's save lands, and says
+ * so if that reload fails (the key in use has changed under what it shows). Use Khepri's Providers removes the key; a
+ * refusal stays on the page with the reason.
  */
 @HiltViewModel
 class AiProviderViewModel
@@ -43,7 +44,7 @@ constructor(
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), card.state.value)
 
     init {
-        viewModelScope.launch { bus.reloads(DataScope.Profile).collect { card.load() } }
+        viewModelScope.launch { bus.reloads(DataScope.Profile).collect { card.load(announce = true) } }
     }
 
     fun onEvent(event: AiProviderEvent) {

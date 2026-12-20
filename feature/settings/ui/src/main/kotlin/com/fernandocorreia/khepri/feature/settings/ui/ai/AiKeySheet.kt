@@ -19,15 +19,22 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.autofill.ContentDataType
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDataType
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
@@ -39,6 +46,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fernandocorreia.khepri.core.designsystem.component.KhepriTextField
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 import com.fernandocorreia.khepri.core.model.AppError
+import com.fernandocorreia.khepri.core.navigation.ui.HoldSheet
 import com.fernandocorreia.khepri.core.ui.GroupedSection
 import com.fernandocorreia.khepri.core.ui.R
 import com.fernandocorreia.khepri.core.ui.description
@@ -54,6 +62,7 @@ internal fun AiKeySheet(modifier: Modifier = Modifier, viewModel: AiKeyViewModel
 /** "Your Key": the providers, the key, the model and (for a gateway) the base URL, the reason a save was refused. */
 @Composable
 internal fun AiKeyContent(state: AiKeyUiState, onEvent: (AiKeyEvent) -> Unit, modifier: Modifier = Modifier) {
+    HoldSheet(state.saving)
     Column(
         modifier
             .fillMaxWidth()
@@ -81,7 +90,7 @@ internal fun AiKeyContent(state: AiKeyUiState, onEvent: (AiKeyEvent) -> Unit, mo
                     )
                 }
         }
-        Problem(state.error, state.canRetry) { onEvent(AiKeyEvent.Retry) }
+        Problem(state.error, state.fieldError(PROVIDER), state.canRetry) { onEvent(AiKeyEvent.Retry) }
         Row(
             Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(KhepriTheme.spacing.sm, Alignment.End),
@@ -94,10 +103,11 @@ internal fun AiKeyContent(state: AiKeyUiState, onEvent: (AiKeyEvent) -> Unit, mo
             ) {
                 Text(stringResource(R.string.cancel))
             }
+            val saving = stringResource(R.string.saving)
             Button(
                 onClick = { onEvent(AiKeyEvent.Save) },
                 enabled = state.canSave,
-                modifier = Modifier.testTag("ai-key-save"),
+                modifier = Modifier.semantics { if (state.saving) stateDescription = saving }.testTag("ai-key-save"),
             ) {
                 if (state.saving) {
                     CircularProgressIndicator(
@@ -115,6 +125,10 @@ internal fun AiKeyContent(state: AiKeyUiState, onEvent: (AiKeyEvent) -> Unit, mo
 @Composable
 private fun Form(settings: AiSettings, state: AiKeyUiState, onEvent: (AiKeyEvent) -> Unit) {
     val chosen = state.chosen
+    val focus = remember { Fields.entries.associateWith { FocusRequester() } }
+    LaunchedEffect(state.error) {
+        Fields.entries.firstOrNull { state.fieldError(it.key) != null }?.let { focus.getValue(it).requestFocus() }
+    }
     Column(verticalArrangement = Arrangement.spacedBy(KhepriTheme.spacing.lg)) {
         GroupedSection(Modifier.selectableGroup(), header = stringResource(R.string.provider)) {
             settings.providers.forEach { provider ->
@@ -123,6 +137,7 @@ private fun Form(settings: AiSettings, state: AiKeyUiState, onEvent: (AiKeyEvent
                     detail = provider.note,
                     selected = provider.name == state.provider,
                     onClick = { onEvent(AiKeyEvent.Pick(provider.name)) },
+                    enabled = !state.saving,
                     modifier = Modifier.testTag("ai-key-provider-${provider.name}"),
                 )
             }
@@ -132,20 +147,25 @@ private fun Form(settings: AiSettings, state: AiKeyUiState, onEvent: (AiKeyEvent
             onValueChange = { onEvent(AiKeyEvent.KeyTyped(it)) },
             label = stringResource(R.string.api_key),
             placeholder = chosen?.keyHint,
+            error = state.fieldError(Fields.Key.key),
             enabled = !state.saving,
             visualTransformation = PasswordVisualTransformation(),
             keyboardOptions = plain(KeyboardType.Password),
-            modifier = Modifier.testTag("ai-key-field"),
+            modifier =
+                Modifier.focusRequester(focus.getValue(Fields.Key))
+                    .semantics { contentDataType = ContentDataType.None }
+                    .testTag("ai-key-field"),
         )
         KhepriTextField(
             value = state.model,
             onValueChange = { onEvent(AiKeyEvent.ModelTyped(it)) },
             label = stringResource(R.string.model_optional),
             placeholder = chosen?.defaultModel,
+            error = state.fieldError(Fields.Model.key),
             enabled = !state.saving,
             keyboardOptions = plain(KeyboardType.Ascii, last = chosen?.requiresBaseUrl != true),
             keyboardActions = KeyboardActions(onDone = { onEvent(AiKeyEvent.Save) }),
-            modifier = Modifier.testTag("ai-key-model"),
+            modifier = Modifier.focusRequester(focus.getValue(Fields.Model)).testTag("ai-key-model"),
         )
         if (chosen?.requiresBaseUrl == true) {
             KhepriTextField(
@@ -153,14 +173,24 @@ private fun Form(settings: AiSettings, state: AiKeyUiState, onEvent: (AiKeyEvent
                 onValueChange = { onEvent(AiKeyEvent.BaseUrlTyped(it)) },
                 label = stringResource(R.string.base_url),
                 placeholder = chosen.baseUrl,
+                error = state.fieldError(Fields.BaseUrl.key),
                 enabled = !state.saving,
                 keyboardOptions = plain(KeyboardType.Uri, last = true),
                 keyboardActions = KeyboardActions(onDone = { onEvent(AiKeyEvent.Save) }),
-                modifier = Modifier.testTag("ai-key-base-url"),
+                modifier = Modifier.focusRequester(focus.getValue(Fields.BaseUrl)).testTag("ai-key-base-url"),
             )
         }
     }
 }
+
+/** The sheet's fields, by the key the server names them with in a refusal. */
+private enum class Fields(val key: String) {
+    Key("api_key"),
+    Model("model"),
+    BaseUrl("base_url"),
+}
+
+private const val PROVIDER = "provider"
 
 /** No capitals, no corrections: a key, a model id and a URL are typed exactly. */
 private fun plain(type: KeyboardType, last: Boolean = false) =
@@ -171,12 +201,13 @@ private fun plain(type: KeyboardType, last: Boolean = false) =
         imeAction = if (last) ImeAction.Done else ImeAction.Next,
     )
 
+/** The reason a save was refused (the provider's own when the server names it), or a load failed, with Try Again. */
 @Composable
-private fun Problem(error: AppError?, canRetry: Boolean, onRetry: () -> Unit) {
+private fun Problem(error: AppError?, providerError: String?, canRetry: Boolean, onRetry: () -> Unit) {
     val shown = error?.takeUnless { it is AppError.SignedOut } ?: return
     Column(verticalArrangement = Arrangement.spacedBy(KhepriTheme.spacing.xs)) {
         Text(
-            shown.description(),
+            providerError ?: shown.description(),
             style = MaterialTheme.typography.bodyMedium,
             color = KhepriTheme.colors.destructive,
             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag("ai-key-error"),

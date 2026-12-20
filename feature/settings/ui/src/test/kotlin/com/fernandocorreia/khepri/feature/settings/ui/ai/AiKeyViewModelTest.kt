@@ -12,6 +12,7 @@ import com.fernandocorreia.khepri.feature.settings.domain.usecase.LoadAiSettings
 import com.fernandocorreia.khepri.feature.settings.domain.usecase.SaveAiKey
 import com.fernandocorreia.khepri.feature.settings.ui.FakeSettingsRepository
 import com.fernandocorreia.khepri.feature.settings.ui.RecordingNavigator
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
@@ -93,6 +94,51 @@ class AiKeyViewModelTest {
     }
 
     @Test
+    fun `another provider starts without the model in use, and the one in use brings it back`() {
+        val model = build()
+        model.onEvent(AiKeyEvent.Pick("hermes"))
+        assertEquals("", model.state.value.model)
+        model.onEvent(AiKeyEvent.Pick("openrouter"))
+        assertEquals("openai/gpt-4o-mini", model.state.value.model)
+    }
+
+    @Test
+    fun `a key of spaces keeps Save off`() {
+        val model = build()
+        model.typeKey("   ")
+        assertFalse(model.state.value.canSave)
+    }
+
+    @Test
+    fun `while it saves, the provider, Cancel and a second Save do nothing`() {
+        val model = build()
+        val gate = CompletableDeferred<Unit>()
+        repository.gate = gate
+        model.typeKey()
+        model.onEvent(AiKeyEvent.Save)
+        assertTrue(model.state.value.saving)
+        model.onEvent(AiKeyEvent.Pick("hermes"))
+        model.onEvent(AiKeyEvent.Cancel)
+        model.onEvent(AiKeyEvent.Save)
+        assertEquals("openrouter", model.state.value.provider)
+        assertEquals(emptyList<Any>(), navigator.routes)
+        gate.complete(Unit)
+        assertEquals(1, repository.sent.size)
+        assertEquals(listOf(Sheet.AiKey), navigator.routes)
+    }
+
+    @Test
+    fun `a refusal names the field the server names`() {
+        val model = build()
+        repository.saveFailure =
+            Outcome.Err(AppError.FieldValidation(COULD_NOT_SAVE, mapOf("api_key" to "The provider refused this key.")))
+        model.typeKey()
+        model.onEvent(AiKeyEvent.Save)
+        assertEquals("The provider refused this key.", model.state.value.fieldError("api_key"))
+        assertEquals(null, model.state.value.fieldError("base_url"))
+    }
+
+    @Test
     fun `the key never shows in the state's or an event's text`() {
         val model = build()
         model.typeKey()
@@ -110,5 +156,9 @@ class AiKeyViewModelTest {
         assertEquals(previewAi, model.state.value.settings)
         model.onEvent(AiKeyEvent.Cancel)
         assertEquals(listOf(Sheet.AiKey), navigator.routes)
+    }
+
+    private companion object {
+        const val COULD_NOT_SAVE = "That provider could not be saved."
     }
 }

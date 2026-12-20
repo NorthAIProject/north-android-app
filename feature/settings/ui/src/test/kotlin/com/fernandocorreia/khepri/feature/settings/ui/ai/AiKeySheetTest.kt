@@ -3,6 +3,7 @@ package com.fernandocorreia.khepri.feature.settings.ui.ai
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.autofill.ContentDataType
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
@@ -61,8 +62,17 @@ class AiKeySheetTest {
         state = state.copy(provider = "openrouter", saving = true)
         compose.onNodeWithTag("ai-key-base-url").assertDoesNotExist()
         shots.captureScreen("ai_key_saving")
-        state = state.copy(saving = false, error = AppError.FieldValidation("That key is too long.", emptyMap()))
+        state =
+            state.copy(
+                saving = false,
+                error =
+                    AppError.FieldValidation(
+                        "That provider could not be saved.",
+                        mapOf("api_key" to "The provider refused this key."),
+                    ),
+            )
         shots.captureScreen("ai_key_refused")
+        compose.onNodeWithTag("ai-key-field").assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.Error))
         state = AiKeyUiState(error = AppError.Network(interrupted = false))
         shots.captureScreen("ai_key_failed")
         compose.onNodeWithTag("ai-key-retry").performClick()
@@ -75,6 +85,9 @@ class AiKeySheetTest {
         compose.onNodeWithTag("ai-key-provider-openrouter").assertIsSelected()
         compose.onNodeWithTag("ai-key-field").performTextInput("key-under-test")
         compose.onNodeWithTag("ai-key-field").assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.Password))
+        compose
+            .onNodeWithTag("ai-key-field")
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.ContentDataType, ContentDataType.None))
         compose.onNodeWithTag("ai-key-provider-hermes").performClick()
         val typed = events.filterIsInstance<AiKeyEvent.KeyTyped>().single()
         assertEquals("key-under-test", typed.text)

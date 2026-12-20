@@ -25,8 +25,10 @@ import kotlinx.coroutines.launch
 
 /**
  * iOS `AIKeySheet`: a provider, the key, an optional model, and the gateway's base URL for a provider that needs one.
- * Opens on the provider and model in use (or the first provider). Save is off until a provider and a key are given (and
- * the base URL where it is required); a refusal keeps the sheet with the reason, a success closes it.
+ * Opens on the provider and model in use (or the first provider); picking another provider starts its model and base
+ * URL empty, so one provider's model is never sent to another. Save is off until a provider and a key are given (and
+ * the base URL where it is required); while it saves the sheet holds still, and a refusal keeps it with the reason
+ * under the field it is about. A success closes it.
  *
  * The key is held in this ViewModel only: never in `SavedStateHandle`, so it is never written into the saved state, and
  * the sheet is not restored after process death.
@@ -49,7 +51,7 @@ constructor(
 
     fun onEvent(event: AiKeyEvent) {
         when (event) {
-            is AiKeyEvent.Pick -> mutable.update { it.copy(provider = event.provider, error = null) }
+            is AiKeyEvent.Pick -> if (!mutable.value.saving) mutable.update { it.picked(event.provider) }
             is AiKeyEvent.KeyTyped -> mutable.update { it.copy(apiKey = event.text, error = null) }
             is AiKeyEvent.ModelTyped -> mutable.update { it.copy(model = event.text, error = null) }
             is AiKeyEvent.BaseUrlTyped -> mutable.update { it.copy(baseUrl = event.text, error = null) }
@@ -107,11 +109,25 @@ data class AiKeyUiState(
     val canSave: Boolean
         get() {
             val chosen = chosen ?: return false
-            return !saving && apiKey.isNotEmpty() && (!chosen.requiresBaseUrl || baseUrl.isNotBlank())
+            return !saving && apiKey.isNotBlank() && (!chosen.requiresBaseUrl || baseUrl.isNotBlank())
         }
 
     val canRetry: Boolean
         get() = settings == null && error != null && error !is AppError.SignedOut
+
+    /** The server's reason for one field of a refused save (`api_key`, `model`, `base_url`, `provider`). */
+    fun fieldError(field: String): String? = (error as? AppError.FieldValidation)?.fields?.get(field)
+
+    /** [name] chosen: the one in use comes back with its model and base URL, any other starts them empty. */
+    fun picked(name: String): AiKeyUiState {
+        val current = settings?.current?.takeIf { it.provider == name }
+        return copy(
+            provider = name,
+            model = current?.model.orEmpty(),
+            baseUrl = current?.baseUrl.orEmpty(),
+            error = null,
+        )
+    }
 
     /** As iOS's sheet opens: the provider, model and base URL in use, else the first provider. */
     fun opened(loaded: AiSettings): AiKeyUiState =
