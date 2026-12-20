@@ -11,3 +11,7 @@ the server sent them) and `/settings/diets` (the save sends the exact selected i
 `AiProviderRepositoryImpl`: `GET`/`PUT`/`DELETE /settings/ai` (the delete is a `204`). The save sends a blank model or
 base URL absent, as iOS; the key is sent once and never read back (the server answers only its last characters). Spec: `docs/feature-specs/settings.md`. iOS:
 `K/khepri/Features/Settings/SettingsService.swift`.
+
+`AgentsRepositoryImpl` (`/settings/connections`, `/settings/activity`), `TelegramRepositoryImpl` (`/settings/telegram`)
+and `CalendarRepositoryImpl` (`/settings/calendar`), mapped in `ConnectionMappers.kt`. Nothing is stored. An agent of a
+kind this build does not know is never sent; a calendar's blank token is sent absent.

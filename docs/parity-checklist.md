@@ -269,8 +269,8 @@ Proved 2026-12-16 by `coach-chat`, `coach-approval`, `coach-attach`, `ai-off`, `
 | ☑ | AI data sharing | 3 | M |
 | ☐ | Health Connect: toggle, sync now, new types, stop, stop and delete | 4 | D |
 | ☐ | Strava connect, sync, disconnect | 3 | D |
-| ☐ | Agents: create with one-time token, revoke, activity | 3 | M |
-| ☐ | Telegram link; calendar | 3 | M |
+| ☑ | Agents: create with one-time token, revoke, activity | 3 | M |
+| ☑ | Telegram link; calendar | 3 | M |
 | ☐ | Language, applied to the whole app | 3 | M |
 | ☐ | Appearance, saved to the account | 3 | M |
 | ☑ | Every notification setting | 3 | M |

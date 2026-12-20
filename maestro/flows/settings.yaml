@@ -66,6 +66,108 @@ appId: ${APP_ID}
       id: "ai-off"
     timeout: 15000
 - pressKey: Back
+# AI Assistants: connect an agent. Its token holds the sheet (Back does nothing) until it is copied.
+- scrollUntilVisible:
+    element:
+      id: "settings-row-assistants"
+    direction: DOWN
+- tapOn:
+    id: "settings-row-assistants"
+- extendedWaitUntil:
+    visible:
+      id: "assistants-empty"
+    timeout: 15000
+- scrollUntilVisible:
+    element:
+      id: "assistants-connect"
+    direction: DOWN
+- tapOn:
+    id: "assistants-connect"
+- tapOn:
+    id: "new-agent-name"
+- inputText: "Flow laptop"
+- hideKeyboard
+- tapOn:
+    id: "new-agent-create"
+- extendedWaitUntil:
+    visible:
+      id: "new-agent-token"
+    timeout: 15000
+- pressKey: Back
+- assertVisible:
+    id: "new-agent-token"
+- takeScreenshot: agent-token
+- tapOn:
+    id: "new-agent-copy-token"
+- assertVisible:
+    id: "new-agent-copy-token"
+    text: "Copied"
+- tapOn:
+    id: "new-agent-done"
+- extendedWaitUntil:
+    visible:
+      id: "assistants-agent-menu-.*"
+    timeout: 15000
+# Opened again, the sheet starts on an empty form, not the last token.
+- scrollUntilVisible:
+    element:
+      id: "assistants-connect"
+    direction: DOWN
+- tapOn:
+    id: "assistants-connect"
+- assertVisible:
+    id: "new-agent-name"
+- assertNotVisible:
+    id: "new-agent-token"
+- tapOn:
+    id: "new-agent-cancel"
+- scrollUntilVisible:
+    element:
+      id: "assistants-agent-menu-.*"
+    direction: UP
+- tapOn:
+    id: "assistants-agent-menu-.*"
+- tapOn:
+    id: "assistants-revoke-.*"
+- extendedWaitUntil:
+    visible:
+      id: "assistants-empty"
+    timeout: 15000
+- scrollUntilVisible:
+    element:
+      id: "assistants-activity"
+    direction: DOWN
+- tapOn:
+    id: "assistants-activity"
+- extendedWaitUntil:
+    visible:
+      id: "activity-page"
+    timeout: 15000
+- pressKey: Back
+- pressKey: Back
+# Telegram is off on a server without a bot; the local backend has none.
+- scrollUntilVisible:
+    element:
+      id: "settings-row-telegram"
+    direction: DOWN
+- tapOn:
+    id: "settings-row-telegram"
+- extendedWaitUntil:
+    visible:
+      id: "telegram-off"
+    timeout: 15000
+- pressKey: Back
+# Calendar is on: the form to connect one.
+- tapOn:
+    id: "settings-row-calendar"
+- extendedWaitUntil:
+    visible:
+      id: "calendar-endpoint"
+    timeout: 15000
+- assertVisible:
+    id: "calendar-connect"
+    enabled: false
+- pressKey: Back
 # The rating switch is this device's and stays off once turned off.
 - scrollUntilVisible:
     element:

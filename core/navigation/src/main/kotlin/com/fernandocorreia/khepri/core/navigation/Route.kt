@@ -101,6 +101,12 @@ public sealed interface Sheet : Route {
 
     /** Settings' "Your Key": not restored after process death, since the key it holds is never saved. */
     @Serializable public data object AiKey : Sheet
+
+    /**
+     * Settings' Connect an Agent, opened on the agent [kind] its button chose (the server's wire name), then the token,
+     * shown once. Not restored after process death: the token is never saved.
+     */
+    @Serializable public data class NewAgent(val kind: String) : Sheet
 }
 
 /**

@@ -51,7 +51,15 @@ Lane D2:
   - The sheet loads the settings itself, and holds still (no swipe, tap outside or Back) while a save runs. After a save the page loads again rather than taking the save's answer, and says so if that load fails.
   - Each provider's note shows under its name. "Not supported" uses the theme's ember for iOS's orange.
   - The key field is masked with a password keyboard and tells autofill it holds nothing to fill or save, so the phone does not offer to keep it as the Khepri sign-in. The sheet is not restored after process death: the key is never written to saved state. The generated request type would print the key in its `toString`; nothing logs it.
-- **Not yet:** Assistants, Telegram, Calendar, Strava (D2); Appearance, Language, Export (D3); Health Connect (Phase 4); dictation in Coaching Style and the "On this iPhone" workout reminders in Notifications (see the plan's "Not done").
+- **AI Assistants:**
+  - Revoke is in each agent's overflow menu and a TalkBack action on the row (iOS: swipe). The agent leaves the list once the server confirms.
+  - Connect an Agent and its token are one sheet in two steps. Creating, then the token until Copy Token, hold the sheet (no swipe, tap outside or Back), as iOS holds the token; Done always closes. The sheet is not restored after process death: the token is never written to saved state, and the UI state's `toString` leaves it out.
+  - The token and the setup snippet (which can embed the token) go on the clipboard marked sensitive, so the system's copy preview hides them. The snippet has its own Copy; iOS relies on text selection. The token, snippet, endpoint, connector URL and message are selectable as on iOS.
+  - The examples show once the list has loaded (iOS shows them during the load). The message is always the template: the pinned contract has no server message.
+  - An agent kind this build does not know shows the server's `kindLabel`; an activity outcome it does not know shows no outcome. Each call reads "Agent · Dec 20, 2026 at 9:00 AM" (iOS `.abbreviated` date, `.shortened` time).
+- **Telegram:** the code issued on a visit is held in memory and survives the reloads when the page comes back to the front. A refused Link or Disconnect shows under the page.
+- **Calendar:** a blank token is sent absent, as iOS; the token is cleared after a connection and its field opts out of autofill. Disconnect shows the form at once instead of reloading.
+- **Not yet:** Strava (D2); Appearance, Language, Export (D3); Health Connect (Phase 4); dictation in Coaching Style and the "On this iPhone" workout reminders in Notifications (see the plan's "Not done").
 
 ## Done when
 

@@ -144,7 +144,7 @@ class SettingsFlowTest {
     fun `a page not built yet lands on the placeholder, and Show Me Around leaves Settings for More under the tour`() {
         show()
         tap("more-row-settings")
-        tap("settings-row-telegram")
+        tap("settings-row-strava")
         compose.onNodeWithTag("unported").assertIsDisplayed()
         compose.runOnIdle { navigator.pop() }
         tap("show-me-around")

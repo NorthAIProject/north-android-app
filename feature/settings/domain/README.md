@@ -13,4 +13,7 @@ screen shows them), and `DeleteAccount` signs out inside the same write.
 `AiSettings` (whether the server can store a key, the providers with their hints and whether one needs its own base
 URL, and the key in use by its last characters, its model, its last problem and whether it runs the coach's tools) and
 `AiKey` (its `toString` leaves the key out); `AiProviderRepository`; `LoadAiSettings`, and `SaveAiKey` and
-`RemoveAiKey` emit `DataScope.Profile`. Spec: `docs/feature-specs/settings.md`.
+`RemoveAiKey` emit `DataScope.Profile`. Agents, Telegram and the calendar (`Connections.kt`): `CreatedAgent` and
+`CalendarLink` leave their secrets out of `toString`; `CreateAgent` and `RevokeAgent` emit `DataScope.Profile`, the
+Telegram and calendar writes emit nothing (only their own pages show them). `AssistantSetup` holds the connector message
+template, which never carries a key. Spec: `docs/feature-specs/settings.md`.

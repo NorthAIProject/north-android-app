@@ -29,7 +29,11 @@ shows the key in use (provider, key hint, model, coach tools Supported, Not supp
 with Change Key and Use Khepri's Providers, Khepri's providers with Use My Own Key, or that the server cannot store
 keys. `AiKeySheet` (`Sheet.AiKey`) picks a provider, takes the key masked, an optional model and, for a provider that
 needs its own gateway, its base URL; the key lives only in its ViewModel, never in `SavedStateHandle`, so the sheet is
-not restored after process death. AI Data Sharing is drawn by
+not restored after process death. `AssistantsPage` lists the agents connected over MCP (revoke from each row's menu),
+opens `NewAgentSheet` (`Sheet.NewAgent(kind)`: a name and a kind, then the token, held open until it is copied) and
+`AgentActivityPage`, and shows the connector URL and the message for an assistant that takes a key (copy, share).
+`TelegramPage` links Telegram with a one-time code and reloads when it comes back to the front; `CalendarPage` connects
+an MCP calendar with an optional token. AI Data Sharing is drawn by
 `:feature:auth:ui`. Spec:
 `docs/feature-specs/settings.md`. iOS: `K/khepri/Features/Settings/MoreScreen.swift`,
 `SettingsScreen.swift`.

@@ -271,16 +271,18 @@ Done 2026-12-20 on `feat/phase-3-lane-d2-connections`, with these choices: the c
 
 ### Task 9 (D2): Assistants, Telegram, Calendar
 
-- [ ] **Assistants.** Port `AgentConnections` with `AssistantExamples`, `ConnectAssistantSections` (copy URL, copy message, share message with `ACTION_SEND` text, never a key), `NewConnectionSheet` and `TokenSheet` (cannot be dismissed until Copy Token; not kept across process death), plus revoke and `ActivityList`.
+- [x] **Assistants.** Port `AgentConnections` with `AssistantExamples`, `ConnectAssistantSections` (copy URL, copy message, share message with `ACTION_SEND` text, never a key), `NewConnectionSheet` and `TokenSheet` (cannot be dismissed until Copy Token; not kept across process death), plus revoke and `ActivityList`.
   - Port `AssistantSetupTests` (5). The message is always the template at this pin.
   - The guide link is `https://kheprios.com/connect?from=app`.
   - Relative times use the app clock and the app's language.
-- [ ] **Telegram.**
+- [x] **Telegram.**
   - States: not set up, linked (status, bot, last message), not linked.
   - Link: issue the code, then open the deep link when there is one; otherwise show "Send /start CODE".
   - Reload when the app comes back to the front, as iOS's `scenePhase`.
-- [ ] **Calendar.** Not available, connected (server, status, last problem, Disconnect), or connect (URL and an optional token; Connect, disabled while working).
-- [ ] Extend the `settings` flow with the agent token step: Connect an Agent → Create → Copy Token → Done.
+- [x] **Calendar.** Not available, connected (server, status, last problem, Disconnect), or connect (URL and an optional token; Connect, disabled while working).
+- [x] Extend the `settings` flow with the agent token step: Connect an Agent → Create → Copy Token → Done.
+
+Done 2026-12-20 on `feat/phase-3-lane-d2-connections`. Agents, Telegram and Calendar each have their own repository (`AgentsRepository` with activity, `TelegramRepository`, `CalendarRepository`), mapped in `ConnectionMappers.kt`; only connecting and revoking an agent emit `DataScope.Profile` (the Assistants page reloads on it), since no other screen shows Telegram or the calendar. Connect an Agent and its token are one sheet (`Sheet.NewAgent(kind)`) whose ViewModel holds the token in memory only; `HoldSheet` keeps it open until Copy Token. The clipboard and share helpers are new in `:core:ui` (`Clipboard.copy(text, sensitive)`, `Context.shareText`). Differences from iOS are in the spec. The `settings` flow now connects an agent, checks Back does not close the token, copies it, reopens the sheet on an empty form, revokes the agent, opens Activity, and checks Telegram is off and the calendar form is on. Known flake, unchanged: in a whole-project `check` under parallel load, a first capture in `feature:settings:ui` (`notifications_loading`, `delete_account`) can come out blank; the module's own verification passes alone, and CI is green.
 
 ### Task 10 (D2): Strava
 

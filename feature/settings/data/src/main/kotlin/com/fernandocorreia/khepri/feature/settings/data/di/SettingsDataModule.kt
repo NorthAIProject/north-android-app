@@ -3,10 +3,16 @@ package com.fernandocorreia.khepri.feature.settings.data.di
 import com.fernandocorreia.khepri.core.api.endpoint.AccountApi
 import com.fernandocorreia.khepri.core.api.endpoint.SettingsApi
 import com.fernandocorreia.khepri.core.network.di.ApiServices
+import com.fernandocorreia.khepri.feature.settings.data.repository.AgentsRepositoryImpl
 import com.fernandocorreia.khepri.feature.settings.data.repository.AiProviderRepositoryImpl
+import com.fernandocorreia.khepri.feature.settings.data.repository.CalendarRepositoryImpl
 import com.fernandocorreia.khepri.feature.settings.data.repository.SettingsRepositoryImpl
+import com.fernandocorreia.khepri.feature.settings.data.repository.TelegramRepositoryImpl
+import com.fernandocorreia.khepri.feature.settings.domain.repository.AgentsRepository
 import com.fernandocorreia.khepri.feature.settings.domain.repository.AiProviderRepository
+import com.fernandocorreia.khepri.feature.settings.domain.repository.CalendarRepository
 import com.fernandocorreia.khepri.feature.settings.domain.repository.SettingsRepository
+import com.fernandocorreia.khepri.feature.settings.domain.repository.TelegramRepository
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
@@ -19,6 +25,12 @@ internal abstract class SettingsDataModule {
     @Binds internal abstract fun repository(impl: SettingsRepositoryImpl): SettingsRepository
 
     @Binds internal abstract fun aiProvider(impl: AiProviderRepositoryImpl): AiProviderRepository
+
+    @Binds internal abstract fun agents(impl: AgentsRepositoryImpl): AgentsRepository
+
+    @Binds internal abstract fun telegram(impl: TelegramRepositoryImpl): TelegramRepository
+
+    @Binds internal abstract fun calendar(impl: CalendarRepositoryImpl): CalendarRepository
 
     internal companion object {
         @Provides internal fun settingsApi(services: ApiServices): SettingsApi = services.create()
