@@ -52,8 +52,9 @@ constructor(observe: ObserveAiConsent, private val load: LoadAiConsent, private 
     private fun launchLoad() {
         if (loading?.isActive == true || work.value.saving) return
         loading = viewModelScope.launch {
-            val outcome = load()
-            if (!work.value.saving) work.value = Work(error = (outcome as? Outcome.Err)?.error)
+            val failed = (load() as? Outcome.Err)?.error
+            val known = consent.value.choice != ConsentChoice.Unknown
+            if (!work.value.saving) work.value = Work(error = failed.takeUnless { known })
         }
     }
 

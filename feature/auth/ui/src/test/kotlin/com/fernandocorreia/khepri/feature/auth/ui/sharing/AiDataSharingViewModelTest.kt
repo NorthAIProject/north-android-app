@@ -19,6 +19,7 @@ import kotlinx.coroutines.launch
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.RegisterExtension
@@ -93,6 +94,16 @@ class AiDataSharingViewModelTest {
         model.onEvent(AiDataSharingEvent.Allow(false))
         assertTrue(model.state.value.allowed)
         assertEquals(refused, model.state.value.error)
+    }
+
+    @Test
+    fun `a refresh that fails once the answer is known keeps the footer`() {
+        model
+        repository.loadResult = Outcome.Err(AppError.Network(interrupted = false))
+        model.onEvent(AiDataSharingEvent.Retry)
+        assertEquals(2, repository.loads)
+        assertNull(model.state.value.error)
+        assertTrue(model.state.value.allowed)
     }
 
     @Test

@@ -16,8 +16,10 @@ import kotlinx.coroutines.sync.withLock
  * One settings card a page loads, edits and saves, on the page's [scope]. [fetch] loads it; [overlay] lays the person's
  * unsaved edits (kept elsewhere, such as a `SavedStateHandle`) over each copy that loads. Without one, a reload never
  * replaces an unsaved edit: only the server's copy is refreshed under it.
- * - [load] runs one load at a time, none while a save runs; a load that started before an edit or a save's answer never
- *   puts back what they replaced. Try Again on a card that never loaded shows the spinner again.
+ * - [load] runs one load at a time, none while a save runs. A reload after a change made elsewhere (`announce`)
+ *   replaces one still running, so it never takes an answer from before the change, and says so if it fails. A load
+ *   that started before an edit or a save's answer never puts back what they replaced. Try Again on a card that never
+ *   loaded shows the spinner again.
  * - [save] sends the edit (a Save button); text typed while it runs stays on screen, unsent.
  * - [change] edits and sends at once (Units, each diet): the change shows at once, saves run one at a time on the
  *   account's scope with the latest copy, so leaving the page never drops one still waiting, and a refused save puts
@@ -35,8 +37,10 @@ internal class EditableCard<T>(
 
     val state: StateFlow<Editable<T>> = mutable
 
-    fun load() {
-        if (loading?.isActive == true || mutable.value.saving || sending.isLocked) return
+    fun load(announce: Boolean = false) {
+        if (mutable.value.saving || sending.isLocked) return
+        if (loading?.isActive == true && !announce) return
+        loading?.cancel()
         mutable.update { if (it.value == null) it.copy(error = null) else it }
         val started = edits.get()
         loading = scope.launch {
@@ -44,7 +48,7 @@ internal class EditableCard<T>(
             mutable.update { card ->
                 when {
                     edits.get() != started -> card
-                    outcome !is Outcome.Ok -> card.loaded(outcome)
+                    outcome !is Outcome.Ok -> card.loaded(outcome, announce)
                     overlay != null -> card.loaded(outcome).edit(overlay)
                     card.hasChanges -> card.copy(saved = outcome.value)
                     else -> card.loaded(outcome)

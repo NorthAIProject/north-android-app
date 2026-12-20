@@ -72,7 +72,9 @@ constructor(
         mutable.update { it.copy(deleting = true, error = null) }
         viewModelScope.launch {
             val outcome = deleteAccount(current.typed.trim())
-            if (outcome is Outcome.Err) mutable.update { it.copy(deleting = false, error = outcome.error) }
+            if (outcome is Outcome.Err && outcome.error !is AppError.SignedOut) {
+                mutable.update { it.copy(deleting = false, error = outcome.error) }
+            }
         }
     }
 

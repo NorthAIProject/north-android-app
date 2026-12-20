@@ -40,7 +40,8 @@ Lane D1 (2026-12-20, PR #7):
 - **Notifications:** the hours and the stats digest are drop-down menus anchored at the row's value; quiet hours use Material's time dialog, which can switch to typing; the steppers are one adjustable element for TalkBack and repeat while held. A reload keeps unsaved edits. Which picker is open is not kept across process death.
 - **Delete Account** is a bottom sheet; it signs out inside the same write, so closing the sheet mid-delete still ends signed out.
 - **Review prompt:** the record lives in the device's own DataStore file (iOS `UserDefaults`) and stays at sign-out; a prompt that was due is let go. The Play In-App Review presenter and the "Rate Khepri" link wait for the owner's approval of the dependency, so nothing asks yet.
-- **Not yet:** AI provider, Assistants, Telegram, Calendar, Strava (D2); Appearance, Language, Export (D3); Health Connect (Phase 4).
+- **Delete Account:** the keyboard's Done only hides the keyboard; only the Delete button deletes.
+- **Not yet:** AI provider, Assistants, Telegram, Calendar, Strava (D2); Appearance, Language, Export (D3); Health Connect (Phase 4); dictation in Coaching Style and the "On this iPhone" workout reminders in Notifications (see the plan's "Not done").
 
 ## Done when
 

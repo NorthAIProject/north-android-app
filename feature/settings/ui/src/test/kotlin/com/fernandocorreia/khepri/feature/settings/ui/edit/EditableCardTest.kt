@@ -120,6 +120,28 @@ class EditableCardTest {
     }
 
     @Test
+    fun `a reload after a change elsewhere replaces a load still running, and says so when it fails`() {
+        val before = CompletableDeferred<Unit>()
+        var calls = 0
+        val answers: List<suspend () -> Outcome<String>> =
+            listOf(
+                { Outcome.Ok("Ana") },
+                { before.await().let { Outcome.Ok("old") } },
+                { Outcome.Ok("new") },
+                { Outcome.Err(offline) },
+            )
+        val card = EditableCard(page, { answers[calls++].invoke() })
+        card.load()
+        card.load()
+        card.load(announce = true)
+        before.complete(Unit)
+        assertEquals("new", card.state.value.value)
+        card.load(announce = true)
+        assertEquals("new", card.state.value.value)
+        assertEquals(offline, card.state.value.error)
+    }
+
+    @Test
     fun `text typed while a save runs stays on screen, still to save`() {
         val gate = CompletableDeferred<Unit>()
         val card = EditableCard(page, { Outcome.Ok("Ana") })

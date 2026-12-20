@@ -18,6 +18,7 @@ import kotlinx.coroutines.launch
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.RegisterExtension
@@ -74,6 +75,16 @@ class DeleteAccountViewModelTest {
         assertFalse(model.state.value.deleting)
         assertEquals(0, signOuts)
         assertEquals(emptyList<String>(), navigator.calls)
+    }
+
+    @Test
+    fun `a delete cut short by its own sign-out keeps the button busy`() {
+        val model = build()
+        repository.saveFailure = Outcome.Err(AppError.SignedOut)
+        model.onEvent(DeleteAccountEvent.Typed("ana@example.com"))
+        model.onEvent(DeleteAccountEvent.Delete)
+        assertTrue(model.state.value.deleting)
+        assertNull(model.state.value.error)
     }
 
     @Test
