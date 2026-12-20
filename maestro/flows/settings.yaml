@@ -100,8 +100,9 @@ appId: ${APP_ID}
 - tapOn:
     id: "new-agent-copy-token"
 - assertVisible:
-    id: "new-agent-copy-token"
     text: "Copied"
+    childOf:
+      id: "new-agent-copy-token"
 - tapOn:
     id: "new-agent-done"
 - extendedWaitUntil:
@@ -127,8 +128,9 @@ appId: ${APP_ID}
     direction: UP
 - tapOn:
     id: "assistants-agent-menu-.*"
+# The menu is its own window, which does not carry test tags as ids.
 - tapOn:
-    id: "assistants-revoke-.*"
+    text: "Revoke"
 - extendedWaitUntil:
     visible:
       id: "assistants-empty"
