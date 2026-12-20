@@ -54,7 +54,7 @@ constructor(
             )
 
     init {
-        viewModelScope.launch { bus.reloads(DataScope.Profile).collect { card.load() } }
+        viewModelScope.launch { bus.reloads(DataScope.Profile).collect { card.load(announce = true) } }
     }
 
     fun onEvent(event: AccountEvent) {

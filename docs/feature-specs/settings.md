@@ -40,10 +40,18 @@ Lane D1 (2026-12-20, PR #7):
 - **Notifications:** the hours and the stats digest are drop-down menus anchored at the row's value; quiet hours use Material's time dialog, which can switch to typing; the steppers are one adjustable element for TalkBack and repeat while held. A reload keeps unsaved edits. Which picker is open is not kept across process death.
 - **Delete Account** is a bottom sheet; it signs out inside the same write, so closing the sheet mid-delete still ends signed out.
 - **Review prompt:** the record lives in the device's own DataStore file (iOS `UserDefaults`) and stays at sign-out; a prompt that was due is let go. The Play In-App Review presenter and the "Rate Khepri" link wait for the owner's approval of the dependency, so nothing asks yet.
+- **Delete Account:** the keyboard's Done only hides the keyboard; only the Delete button deletes.
+
 Lane D2:
 
-- **AI provider:** the key sheet asks for a base URL only for a provider the server marks `requiresBaseUrl` (Hermes), and Save waits for it there; for the others the server keeps no base URL, so none is sent. iOS shows the field for every provider. Each provider's note shows under its name. "Not supported" uses the theme's ember for iOS's orange. The key field is masked with a password keyboard but not marked as a password for autofill, so the phone never offers to save it as the Khepri sign-in. The sheet is not restored after process death: the key is never written to saved state.
-- **Not yet:** Assistants, Telegram, Calendar, Strava (D2); Appearance, Language, Export (D3); Health Connect (Phase 4).
+- **AI provider:**
+  - The key sheet asks for a base URL only for a provider the server marks `requiresBaseUrl` (Hermes), and Save waits for it there; for the others the server keeps no base URL, so none is sent. iOS shows the field for every provider.
+  - Picking another provider than the one in use starts its model and base URL empty, so one provider's model is never sent to another; iOS carries the model over.
+  - A refusal shows the server's reason under the field it names (`api_key`, `model`, `base_url`) and moves focus there; iOS shows only the general message. A key of spaces keeps Save off.
+  - The sheet loads the settings itself, and holds still (no swipe, tap outside or Back) while a save runs. After a save the page loads again rather than taking the save's answer, and says so if that load fails.
+  - Each provider's note shows under its name. "Not supported" uses the theme's ember for iOS's orange.
+  - The key field is masked with a password keyboard and tells autofill it holds nothing to fill or save, so the phone does not offer to keep it as the Khepri sign-in. The sheet is not restored after process death: the key is never written to saved state. The generated request type would print the key in its `toString`; nothing logs it.
+- **Not yet:** Assistants, Telegram, Calendar, Strava (D2); Appearance, Language, Export (D3); Health Connect (Phase 4); dictation in Coaching Style and the "On this iPhone" workout reminders in Notifications (see the plan's "Not done").
 
 ## Done when
 

@@ -128,6 +128,19 @@ class AccountViewModelTest {
     }
 
     @Test
+    fun `a reload after Coaching Style saved that fails says so, and keeps what is shown`() {
+        repository.profile = sampleProfile.copy(coachingTone = CoachingTone.Unknown)
+        val model = build()
+        settle()
+        val offline = AppError.Network(interrupted = false)
+        repository.failure = Outcome.Err(offline)
+        bus.changed(DataScope.Profile)
+        settle()
+        assertEquals(offline, model.state.value.profile.error)
+        assertEquals(CoachingTone.Unknown, model.state.value.profile.value?.coachingTone)
+    }
+
+    @Test
     fun `a name typed while the save runs stays, and so does its draft`() {
         val model = build()
         settle()

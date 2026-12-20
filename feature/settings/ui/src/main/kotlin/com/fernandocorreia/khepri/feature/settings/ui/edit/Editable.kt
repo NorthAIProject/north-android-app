@@ -20,11 +20,14 @@ data class Editable<T>(
     val hasChanges: Boolean
         get() = value != null && value != saved
 
-    /** A load's answer. A failed reload keeps what is shown and says nothing; only an empty card fails. */
-    fun loaded(outcome: Outcome<T>): Editable<T> =
+    /**
+     * A load's answer. A failed reload keeps what is shown and says nothing, unless [announce] (a reload after a change
+     * made elsewhere, whose answer the page would otherwise miss); an empty card always fails.
+     */
+    fun loaded(outcome: Outcome<T>, announce: Boolean = false): Editable<T> =
         when (outcome) {
             is Outcome.Ok -> copy(value = outcome.value, saved = outcome.value, error = null)
-            is Outcome.Err -> if (value == null) copy(error = outcome.error) else this
+            is Outcome.Err -> if (value == null || announce) copy(error = outcome.error) else this
         }
 
     /** The person's change, before anything loaded a no-op. */

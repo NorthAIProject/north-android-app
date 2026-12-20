@@ -49,6 +49,7 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -272,11 +273,13 @@ internal fun StepperRow(
 
 /**
  * A 48 dp round button: a tap steps once on release; held past [FIRST_REPEAT_MS] it steps every [REPEAT_MS] until let
- * go. A scroll that starts on it steps nothing. A hardware keyboard reaches it too (Enter, Space, the D-pad centre).
+ * go, or until it reaches the end of the range, where the press still lets go of its ripple. A scroll that starts on it
+ * steps nothing. A hardware keyboard reaches it too (Enter, Space, the D-pad centre).
  */
 @Composable
 private fun StepButton(icon: Int, enabled: Boolean, onStep: () -> Unit, modifier: Modifier = Modifier) {
     val step by rememberUpdatedState(onStep)
+    val canStep by rememberUpdatedState(enabled)
     val presses = remember { MutableInteractionSource() }
     Box(
         modifier
@@ -289,29 +292,32 @@ private fun StepButton(icon: Int, enabled: Boolean, onStep: () -> Unit, modifier
                 enabled && activates
             }
             .focusable(enabled, presses)
-            .pointerInput(enabled) {
-                if (!enabled) return@pointerInput
+            .pointerInput(Unit) {
                 coroutineScope {
                     awaitEachGesture {
-                        val press = PressInteraction.Press(awaitFirstDown().position)
-                        launch { presses.emit(press) }
+                        val down = awaitFirstDown()
+                        if (!canStep) return@awaitEachGesture
+                        val press = PressInteraction.Press(down.position)
+                        presses.tryEmit(press)
                         var repeated = false
                         val repeating = launch {
                             delay(FIRST_REPEAT_MS)
                             repeated = true
-                            while (isActive) {
+                            while (isActive && canStep) {
                                 step()
                                 delay(REPEAT_MS)
                             }
                         }
-                        val up = waitForUpOrCancellation()
-                        repeating.cancel()
-                        if (up != null && !repeated) step()
-                        launch {
-                            presses.emit(
+                        var up: PointerInputChange? = null
+                        try {
+                            up = waitForUpOrCancellation()
+                        } finally {
+                            repeating.cancel()
+                            presses.tryEmit(
                                 if (up != null) PressInteraction.Release(press) else PressInteraction.Cancel(press)
                             )
                         }
+                        if (up != null && !repeated && canStep) step()
                     }
                 }
             },

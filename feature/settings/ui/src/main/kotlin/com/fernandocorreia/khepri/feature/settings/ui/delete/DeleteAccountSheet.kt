@@ -21,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -53,6 +54,7 @@ internal fun DeleteAccountContent(
     onEvent: (DeleteAccountEvent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val keyboard = LocalSoftwareKeyboardController.current
     Column(
         modifier
             .fillMaxWidth()
@@ -87,7 +89,7 @@ internal fun DeleteAccountContent(
                     keyboardType = KeyboardType.Email,
                     imeAction = ImeAction.Done,
                 ),
-            keyboardActions = KeyboardActions(onDone = { onEvent(DeleteAccountEvent.Delete) }),
+            keyboardActions = KeyboardActions(onDone = { keyboard?.hide() }),
             modifier = Modifier.testTag("delete-account-email"),
         )
         Problem(state.error, state.canRetry) { onEvent(DeleteAccountEvent.Retry) }

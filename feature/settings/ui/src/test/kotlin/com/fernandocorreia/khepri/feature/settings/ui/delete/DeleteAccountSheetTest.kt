@@ -8,6 +8,7 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performImeAction
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.fernandocorreia.khepri.core.designsystem.theme.Appearance
 import com.fernandocorreia.khepri.core.model.AppError
@@ -60,10 +61,12 @@ class DeleteAccountSheetTest {
     }
 
     @Test
-    fun `Delete is off until the email matches, then sends Delete`() {
+    fun `Delete is off until the email matches, then sends Delete, and the keyboard's Done deletes nothing`() {
         show()
         compose.onNodeWithTag("delete-account-confirm").assertIsNotEnabled()
         state = state.copy(typed = "Ana@Example.com")
+        compose.onNodeWithTag("delete-account-email").performImeAction()
+        assertEquals(emptyList<DeleteAccountEvent>(), events)
         compose.onNodeWithTag("delete-account-confirm").assertIsEnabled().performClick()
         compose.onNodeWithTag("delete-account-cancel").performClick()
         assertEquals(listOf(DeleteAccountEvent.Delete, DeleteAccountEvent.Cancel), events)
