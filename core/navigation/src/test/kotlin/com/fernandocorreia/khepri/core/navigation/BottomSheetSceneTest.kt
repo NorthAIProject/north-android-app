@@ -8,6 +8,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalView
@@ -16,10 +19,12 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -30,6 +35,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.fernandocorreia.khepri.core.navigation.ui.EntryInstaller
+import com.fernandocorreia.khepri.core.navigation.ui.HoldSheet
 import com.fernandocorreia.khepri.core.navigation.ui.TabHost
 import com.fernandocorreia.khepri.core.navigation.ui.screen
 import kotlinx.coroutines.CoroutineScope
@@ -50,6 +56,8 @@ class BottomSheetSceneTest {
 
     private var rootTaps = 0
 
+    private var held by mutableStateOf(false)
+
     /** The sheet's own window, for a Back pressed on it as the system would. */
     private var sheetView: View? = null
 
@@ -58,6 +66,7 @@ class BottomSheetSceneTest {
             override fun EntryProviderScope<Route>.install() {
                 screen<Sheet.Exercise>(sheetTitle = android.R.string.ok) { exercise ->
                     sheetView = LocalView.current
+                    HoldSheet(held)
                     Column(Modifier.fillMaxWidth().height(SHEET_HEIGHT.dp).testTag("sheet")) {
                         Text("exercise ${exercise.slug}")
                     }
@@ -166,6 +175,44 @@ class BottomSheetSceneTest {
                 .onBackPressedDispatcher
                 .onBackPressed()
         }
+        compose.waitForIdle()
+        assertEquals(listOf(Route.TabRoot(AppTab.Today)), state.stack(AppTab.Today))
+        assertSheetGone()
+    }
+
+    private fun pressBackOnSheet() = compose.runOnUiThread {
+        checkNotNull(sheetView?.rootView?.findViewTreeOnBackPressedDispatcherOwner())
+            .onBackPressedDispatcher
+            .onBackPressed()
+    }
+
+    @Test
+    fun `a held sheet stays through a swipe down, a tap outside and Back, and closes by state`() {
+        held = true
+        show(AppDestination.Exercise("push-up"))
+        val shownTop = checkNotNull(sheetTop())
+        val open = listOf(Route.TabRoot(AppTab.Today), sheet)
+        compose.onNodeWithTag("sheet").performTouchInput { swipeDown(startY = top, endY = bottom, durationMillis = 50) }
+        compose.waitForIdle()
+        pressBackOnSheet()
+        compose.waitForIdle()
+        compose.onAllNodes(isDialog()).onFirst().performTouchInput { click(Offset(centerX, 4f)) }
+        compose.waitForIdle()
+        assertEquals(open, state.stack(AppTab.Today))
+        assertEquals(shownTop, sheetTop())
+        compose.runOnUiThread { state.apply(NavCommand.Close(sheet)) }
+        compose.waitForIdle()
+        assertEquals(listOf(Route.TabRoot(AppTab.Today)), state.stack(AppTab.Today))
+        assertSheetGone()
+    }
+
+    @Test
+    fun `a sheet let go of closes with a tap outside again`() {
+        held = true
+        show(AppDestination.Exercise("push-up"))
+        held = false
+        compose.waitForIdle()
+        compose.onAllNodes(isDialog()).onFirst().performTouchInput { click(Offset(centerX, 4f)) }
         compose.waitForIdle()
         assertEquals(listOf(Route.TabRoot(AppTab.Today)), state.stack(AppTab.Today))
         assertSheetGone()
