@@ -311,7 +311,7 @@ Clearing:
 
 | Key | Purpose |
 |---|---|
-| `appearance`, `appearance_unsent_for` | System/Light/Dark; last write wins; an unsent choice is pushed the next time the account that made it signs in |
+| `appearance`, `appearance_unsent_for` | System/Light/Dark; last write wins; an unsent choice is pushed the next time the account that made it signs in, unless another account's choice replaced it |
 | app language | Account setting; applied through the per-app locale API |
 | `push.fcmToken` | Last registered token |
 | `health.sync.enabled`, `health.sync.lastReport`, backfill flag | Health sync state |

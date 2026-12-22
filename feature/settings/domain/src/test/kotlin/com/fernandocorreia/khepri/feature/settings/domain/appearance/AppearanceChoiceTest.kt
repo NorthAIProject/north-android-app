@@ -146,7 +146,36 @@ class AppearanceChoiceTest {
     }
 
     @Test
-    fun `quick choices leave the last one on the account, and only it reports a failure`() = runTest {
+    fun `an unsent choice waits out another account that never chose`() = runTest {
+        store.stored = StoredAppearance(AppearanceSetting.Dark, unsentFor = "ana")
+        val choice = build()
+        signIn("rui")
+        assertEquals(StoredAppearance(AppearanceSetting.Dark, unsentFor = "ana"), choice.stored.value)
+        signIn(null)
+        signIn("ana")
+        assertEquals(listOf(AppearanceSetting.Dark), repository.appearances)
+        assertEquals(StoredAppearance(AppearanceSetting.Dark), store.stored)
+    }
+
+    @Test
+    fun `quick choices leave the last one on the account`() = runTest {
+        val choice = build()
+        signIn("ana")
+        val gate = CompletableDeferred<Unit>()
+        repository.saveGate = gate
+        val first = async { choice.choose(AppearanceSetting.Dark) }
+        runCurrent()
+        val second = async { choice.choose(AppearanceSetting.Light) }
+        runCurrent()
+        gate.complete(Unit)
+        assertEquals(listOf(Outcome.Ok(Unit), Outcome.Ok(Unit)), listOf(first.await(), second.await()))
+        runCurrent()
+        assertEquals(listOf(AppearanceSetting.Dark, AppearanceSetting.Light), repository.appearances)
+        assertEquals(StoredAppearance(AppearanceSetting.Light), store.stored)
+    }
+
+    @Test
+    fun `of two quick choices that both fail, only the last says so`() = runTest {
         val choice = build()
         signIn("ana")
         val gate = CompletableDeferred<Unit>()

@@ -71,8 +71,9 @@ Lane D2:
   - After Sync Now or Disconnect the page shows the server's status, or what the action did if that cannot be read. It also reloads when it comes to the front, and by pulling down as on iOS.
   - The footer says Health Connect where iOS says Apple Health.
 - **Appearance:**
-  - A choice the account did not take is kept with the account that made it and sent the next time that one signs in. iOS sends it to whoever signs in next.
+  - A choice the account did not take is kept with the account that made it and sent the next time that one signs in, unless someone else's choice replaced it on this phone in between. iOS sends it to whoever signs in next.
   - It is marked unsent as it is made, not when the save fails, so closing the app or signing out during the save does not lose it.
+  - A sign-in that stops at onboarding does not read the account's choice until the wizard is done; iOS reads it in the wizard too.
   - The launch screen stays up until the stored choice is read, so the first frame is already right. The launch screen itself is dark for everyone (the activity's theme), as before.
   - A profile whose coaching tone this build does not know cannot be sent back whole: the choice stays on the phone and the row asks for a tone first.
 - **Not yet:** Language, Export (D3); Health Connect (Phase 4); dictation in Coaching Style and the "On this iPhone" workout reminders in Notifications (see the plan's "Not done").

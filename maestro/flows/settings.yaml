@@ -214,7 +214,7 @@ appId: ${APP_ID}
 - assertNotVisible:
     id: "appearance-error"
 - takeScreenshot: appearance-dark
-# A restart opens dark, before anything loads.
+# Still Dark after a restart. The account has it by then too; MainActivityTest covers the phone's own copy.
 - stopApp
 - launchApp:
     stopApp: false

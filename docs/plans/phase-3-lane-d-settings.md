@@ -301,7 +301,7 @@ Checked on the emulator (2026-12-22): Connect opens Strava's page in Chrome, ask
 
 ### Task 11 (D3): Appearance
 
-- [x] `AppearanceStore` in `:core:datastore`: per device, kept across sign-out, starting at `System`. The `MainActivity` theme reads it.
+- [x] `AppearanceStore` (see "As built" for where it lives): per device, kept across sign-out, starting at `System`. The `MainActivity` theme reads it.
 - [x] Settings row: a picker with System/Light/Dark that applies at once. The account save runs one at a time, and each sends the choice current when it runs. A failure marks it pending and shows "Saved on this phone, but not to your account: reason" (Android-only copy from iOS's "this iPhone").
 - [x] Sync after `/me`:
   - a pending choice is sent and wins;

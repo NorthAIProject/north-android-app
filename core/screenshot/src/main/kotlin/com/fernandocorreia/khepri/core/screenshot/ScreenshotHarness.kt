@@ -50,7 +50,7 @@ public class ScreenshotHarness(private val compose: ComposeContentTestRule) {
     }
 
     public fun capture(name: String) {
-        awaitDrawn { compose.onRoot().captureRoboImage(it, roborazziOptions = PROBE) }
+        awaitDrawn(name) { compose.onRoot().captureRoboImage(it, roborazziOptions = PROBE) }
         compose.onRoot().captureRoboImage("src/test/screenshots/$name.png", roborazziOptions = OPTIONS)
     }
 
@@ -60,16 +60,16 @@ public class ScreenshotHarness(private val compose: ComposeContentTestRule) {
      */
     @OptIn(ExperimentalRoborazziApi::class)
     public fun captureScreen(name: String) {
-        awaitDrawn { captureScreenRoboImage(it, roborazziOptions = PROBE) }
+        awaitDrawn(name) { captureScreenRoboImage(it, roborazziOptions = PROBE) }
         captureScreenRoboImage("src/test/screenshots/$name.png", roborazziOptions = OPTIONS)
     }
 
     /**
      * On a busy machine a window can be captured before its content is drawn: one flat colour, its own background. So
      * the same capture is tried first, with a redraw after each miss, until it shows more than that. It stays empty
-     * without one. A screen that never draws still reaches the real capture, and fails there.
+     * without one. A screen that never draws fails here, so no run records an empty golden.
      */
-    private fun awaitDrawn(probe: (File) -> Unit) {
+    private fun awaitDrawn(name: String, probe: (File) -> Unit) {
         val file = File.createTempFile("probe", ".png")
         try {
             repeat(DRAW_ATTEMPTS) {
@@ -79,6 +79,7 @@ public class ScreenshotHarness(private val compose: ComposeContentTestRule) {
                 println("ScreenshotHarness: nothing drawn yet, attempt ${it + 1}")
                 redraw()
             }
+            error("$name: nothing drawn after $DRAW_ATTEMPTS attempts")
         } finally {
             file.delete()
         }
@@ -90,6 +91,7 @@ public class ScreenshotHarness(private val compose: ComposeContentTestRule) {
         appearance = if (wanted == Appearance.Dark) Appearance.Light else Appearance.Dark
         compose.waitForIdle()
         appearance = wanted
+        compose.waitForIdle()
     }
 
     private fun isFlat(file: File): Boolean {
