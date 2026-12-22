@@ -26,20 +26,25 @@ constructor(
     override suspend fun export(destination: String): Outcome<Unit> =
         withContext(dispatchers.io) {
             var saved = false
+            // The picker makes a new document before anything is asked of the server, or hands back one that was there.
+            var ours = documents.isEmpty(destination)
             try {
                 when (val answer = apiCall { api.export() }) {
                     is Outcome.Err -> answer
-                    is Outcome.Ok -> save(answer.value, destination).also { saved = it is Outcome.Ok }
+                    is Outcome.Ok -> save(answer.value, destination) { ours = true }.also { saved = it is Outcome.Ok }
                 }
             } finally {
-                // The picker made the document before anything was asked of the server.
-                if (!saved) documents.delete(destination)
+                if (!saved && ours) documents.delete(destination)
             }
         }
 
-    private suspend fun save(body: ResponseBody, destination: String): Outcome<Unit> = body.use {
+    /** [opened] runs once the document holds nothing but this export. */
+    private suspend fun save(body: ResponseBody, destination: String, opened: () -> Unit): Outcome<Unit> = body.use {
         try {
-            documents.open(destination).use { file -> copy(it.byteStream(), file) }
+            documents.open(destination).use { file ->
+                opened()
+                copy(it.byteStream(), file)
+            }
         } catch (expected: IOException) {
             Outcome.Err(AppError.Storage)
         }

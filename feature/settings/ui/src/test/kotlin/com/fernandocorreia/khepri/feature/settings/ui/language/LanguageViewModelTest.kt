@@ -43,7 +43,7 @@ class LanguageViewModelTest {
                     shown += language
                 }
             }
-        val save = SaveLanguage(SaveProfile(repository, bus, writes), LanguageChoice(switch), writes)
+        val save = SaveLanguage(SaveProfile(repository, bus, writes), LanguageChoice(switch), bus, writes)
         val model = LanguageViewModel(LoadProfile(repository), save, saved, bus)
         watching.launch(main.dispatcher) { model.state.collect {} }
         settle()
@@ -65,7 +65,7 @@ class LanguageViewModelTest {
         settle()
         assertEquals(listOf<Any>(sampleProfile.copy(locale = "es")), repository.sent)
         assertEquals(listOf(AccountLanguage.Spanish), shown)
-        assertEquals(listOf(DataScope.Profile), bus.emitted)
+        assertEquals(DataScope.entries.toSet(), bus.emitted.toSet())
         assertFalse(model.state.value.hasChanges)
     }
 

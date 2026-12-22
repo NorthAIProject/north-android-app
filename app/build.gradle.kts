@@ -15,6 +15,8 @@ android {
         versionCode = 1
         versionName = "0.1.0"
     }
+    // Without it a library's French decides for a phone set to French, then Spanish, and the app shows English.
+    androidResources { localeFilters += listOf("en", "es", "pt-rPT", "pt-rBR") }
     // Play would leave out the languages the phone does not speak, and Settings offers all four.
     bundle { language { enableSplit = false } }
     buildFeatures { buildConfig = true }

@@ -328,13 +328,15 @@ Checked on the emulator (2026-12-22): Connect opens Strava's page in Chrome, ask
 - [x] **Language tests.** Port `AppLanguageTests`: apply ignores a tag the app does not ship, and every account language has a translation. Add a `locales_config.xml` test that the four tags are listed.
 - [x] **Export.**
   - "Export My Data", then "Preparing…" while it runs.
-  - The save destination is chosen first (gate 3). The zip is streamed to the chosen file through `exportAccount` (a long call), and an error shows under the row.
+  - The save destination is chosen first (gate 3). The zip is streamed to the chosen file through `exportAccount`, and an error shows under the row.
 
 As built:
 
 - `LanguageSwitch` is the domain's port and `AppCompatLanguageSwitch` in `:app` the only place that touches AppCompat. `MainActivity` is an `AppCompatActivity` with the dark AppCompat theme.
 - `AccountSettingsSync` reads the profile once per sign-in and hands it to `LanguageChoice` and `AppearanceChoice`.
 - What the app shows is asked of the resources (`shown_language`, one per translation), so nothing is set, and the activity not recreated, when it already shows the account's language.
+- From API 33 the language is set through `LocaleManager`, off the main thread: Android writes it to disk before it answers, and AppCompat sets nothing while no activity is alive.
+- `localeFilters` keeps only the app's four languages. With a library's French in the app, a phone set to French, then Spanish, would show English.
 - `ExportApi` is hand-written with `@Streaming`: the generated call would hold the whole archive, photos included, in memory.
 - Robolectric shares one `Resources` between app and activity under AppCompat, so going back to the phone's own language is proved by the `language` flow on an API 28 emulator, not by a unit test.
 

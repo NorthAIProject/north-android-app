@@ -49,7 +49,9 @@ class ExportRepositoryImplTest {
     fun `the archive is written to the document picked, byte for byte`() = runBlocking {
         server.enqueue(archive().build())
         assertEquals(Outcome.Ok(Unit), repository.export(PICKED))
-        assertEquals("/api/v1/account/export", server.takeRequest().url.encodedPath)
+        val request = server.takeRequest()
+        assertEquals("/api/v1/account/export", request.url.encodedPath)
+        assertEquals("application/zip", request.headers["Accept"], "or the export is retried")
         assertArrayEquals(zip, documents.written[PICKED]?.toByteArray())
     }
 
@@ -60,6 +62,23 @@ class ExportRepositoryImplTest {
         val error = (repository.export(PICKED) as Outcome.Err).error
         assertEquals(429, (error as AppError.Server).status)
         assertEquals("You have exported your data a few times just now.", error.message)
+        assertEquals(listOf(PICKED), documents.deleted)
+    }
+
+    @Test
+    fun `a refusal leaves an earlier export where it was`() = runBlocking {
+        documents.written[PICKED] = ByteArrayOutputStream().apply { write(zip) }
+        server.enqueue(MockResponse.Builder().code(429).body("{}").build())
+        assertEquals(429, ((repository.export(PICKED) as Outcome.Err).error as AppError.Server).status)
+        assertEquals(emptyList<String>(), documents.deleted)
+        assertArrayEquals(zip, documents.written[PICKED]?.toByteArray())
+    }
+
+    @Test
+    fun `an earlier export half replaced goes, it is no archive any more`() = runBlocking {
+        documents.written[PICKED] = ByteArrayOutputStream().apply { write(zip) }
+        server.enqueue(archive().onResponseBody(SocketEffect.ShutdownConnection).build())
+        assertEquals(Outcome.Err(AppError.Network(interrupted = true)), repository.export(PICKED))
         assertEquals(listOf(PICKED), documents.deleted)
     }
 
@@ -101,6 +120,8 @@ private class FakeDocuments : ExportDocuments {
     val deleted = mutableListOf<String>()
     var failure: IOException? = null
     var onWrite: () -> Unit = {}
+
+    override fun isEmpty(uri: String) = (written[uri]?.size() ?: 0) == 0
 
     override fun open(uri: String): OutputStream {
         val file = ByteArrayOutputStream().also { written[uri] = it }

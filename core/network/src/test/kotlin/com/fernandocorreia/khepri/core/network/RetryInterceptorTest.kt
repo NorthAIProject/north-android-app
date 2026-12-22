@@ -73,6 +73,14 @@ class RetryInterceptorTest {
     }
 
     @Test
+    fun `an archive is never retried`() {
+        server.enqueue(dropped())
+        server.enqueue(ok())
+        assertThrows<IOException> { client.call(server, "GET", "/api/v1/account/export", accept = "application/zip") }
+        assertEquals(1, server.requestCount)
+    }
+
+    @Test
     fun `a 500 is not retried`() {
         server.enqueue(status(500))
         server.enqueue(ok())

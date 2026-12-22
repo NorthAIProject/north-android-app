@@ -6,6 +6,7 @@ import android.os.Build
 import android.os.LocaleList
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.core.app.LocaleManagerCompat
 import androidx.core.os.LocaleListCompat
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -32,7 +33,7 @@ import org.robolectric.annotation.Config
 import org.xmlpull.v1.XmlPullParser
 
 /** The test already runs on the main thread, so work queued on it would wait for the test to end. */
-private object OnThisThread : DispatcherProvider {
+internal object OnThisThread : DispatcherProvider {
     override val main: CoroutineDispatcher = Dispatchers.Unconfined
     override val io: CoroutineDispatcher = Dispatchers.Unconfined
     override val default: CoroutineDispatcher = Dispatchers.Unconfined
@@ -85,6 +86,15 @@ class AppCompatLanguageSwitchTest {
         // What it shows then is for a device: under Robolectric AppCompat has the activity share the app's resources.
         show(AccountLanguage.English)
         assertEquals("", AppCompatDelegate.getApplicationLocales().toLanguageTags())
+    }
+
+    @Test
+    fun `the language is on disk for the next launch`() {
+        show(AccountLanguage.Spanish)
+        assertEquals(
+            "es",
+            runBlocking(Dispatchers.IO) { LocaleManagerCompat.getApplicationLocales(context) }.toLanguageTags(),
+        )
     }
 
     @Test

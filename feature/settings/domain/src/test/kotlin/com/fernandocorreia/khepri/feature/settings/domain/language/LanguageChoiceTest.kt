@@ -3,6 +3,7 @@ package com.fernandocorreia.khepri.feature.settings.domain.language
 import com.fernandocorreia.khepri.core.common.AccountWrites
 import com.fernandocorreia.khepri.core.common.SignedInState
 import com.fernandocorreia.khepri.core.model.AppError
+import com.fernandocorreia.khepri.core.model.DataScope
 import com.fernandocorreia.khepri.core.model.Outcome
 import com.fernandocorreia.khepri.core.testing.FakeDataChangeBus
 import com.fernandocorreia.khepri.feature.settings.domain.AccountSettingsSync
@@ -30,9 +31,11 @@ class LanguageChoiceTest {
     private val signedInAs = MutableStateFlow<String?>(null)
     private val offline = Outcome.Err(AppError.Network(interrupted = false))
 
+    private val bus = FakeDataChangeBus()
+
     private fun TestScope.save(): SaveLanguage {
         val writes = AccountWrites(backgroundScope)
-        return SaveLanguage(SaveProfile(repository, FakeDataChangeBus(), writes), language, writes)
+        return SaveLanguage(SaveProfile(repository, bus, writes), language, bus, writes)
     }
 
     private fun TestScope.startSync() {
@@ -64,6 +67,17 @@ class LanguageChoiceTest {
         save(sampleProfile.copy(locale = "fr"))
         assertEquals(listOf(AccountLanguage.PortuguesePortugal), switch.shown)
     }
+
+    @Test
+    fun `every screen reloads what the server wrote in the old language, once the account holds the new one`() =
+        runTest {
+            save()(sampleProfile.copy(locale = "es"))
+            assertEquals(DataScope.entries.toSet(), bus.emitted.toSet())
+            bus.emitted.clear()
+            repository.failure = offline
+            save()(sampleProfile.copy(locale = "pt-PT"))
+            assertEquals(emptyList<DataScope>(), bus.emitted)
+        }
 
     @Test
     fun `a refused save leaves the app as it was`() = runTest {
