@@ -2,24 +2,31 @@ package com.fernandocorreia.khepri.core.ui
 
 import android.app.Activity
 import android.content.ActivityNotFoundException
+import android.content.ComponentName
+import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.net.Uri
 import androidx.activity.compose.LocalActivityResultRegistryOwner
 import androidx.activity.result.ActivityResultRegistry
 import androidx.activity.result.ActivityResultRegistryOwner
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.browser.auth.AuthTabIntent
+import androidx.browser.customtabs.CustomTabsService
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.core.app.ActivityOptionsCompat
 import androidx.core.net.toUri
+import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.Shadows.shadowOf
 
 @RunWith(AndroidJUnit4::class)
 class SignInTabTest {
@@ -80,7 +87,33 @@ class SignInTabTest {
         assertTrue(returned.isEmpty())
     }
 
+    @Test
+    fun `the page goes to the default browser by name, or to whoever opens it when that has no Custom Tabs`() {
+        show { Activity.RESULT_CANCELED to null }
+        compose.runOnIdle { open(PAGE) }
+        assertNull(launched.last().`package`)
+        val app = ApplicationProvider.getApplicationContext<Context>()
+        val packages = shadowOf(app.packageManager)
+        val page = ComponentName(BROWSER, "$BROWSER.Main")
+        packages.addActivityIfNotPresent(page)
+        packages.addIntentFilterForActivity(
+            page,
+            IntentFilter(Intent.ACTION_VIEW).apply {
+                addCategory(Intent.CATEGORY_DEFAULT)
+                addDataScheme("http")
+            },
+        )
+        compose.runOnIdle { open(PAGE) }
+        assertNull(launched.last().`package`)
+        val tabs = ComponentName(BROWSER, "$BROWSER.Tabs")
+        packages.addServiceIfNotPresent(tabs)
+        packages.addIntentFilterForService(tabs, IntentFilter(CustomTabsService.ACTION_CUSTOM_TABS_CONNECTION))
+        compose.runOnIdle { open(PAGE) }
+        assertEquals(BROWSER, launched.last().`package`)
+    }
+
     private companion object {
+        const val BROWSER = "com.example.browser"
         const val PAGE = "https://www.strava.com/oauth/authorize?state=abc"
     }
 }

@@ -64,6 +64,8 @@ Lane D2:
   - Its sign-in opens in an Auth Tab (`androidx.browser`), Android's counterpart of iOS's authentication session. A browser without Auth Tab shows a Custom Tab, and `khepri://fitness/strava?result=…` then comes back as a link to this page. That link only picks the message: whether Strava is connected is always read from the server, since any app can open the link.
   - "Strava was not connected.", "That took too long…" and "Strava did not connect…" stay until the next action, and only while the server says Strava is not connected. On iOS the reload that follows clears them at once.
   - A sign-in address that arrives after the person left the page is dropped, so no browser opens unasked when they come back. Connect waits while a sign-in is opening.
+  - Going Home during the sign-in and coming back by the app's icon closes it, with no message: the icon clears what sits over the app's one activity (`singleTask`, which the deep links need), as confirmed on the emulator on 2026-12-22. Coming back through Recents keeps it. iOS keeps its session either way. The page then offers Connect again.
+  - The sign-in is sent to the default browser by name, so the Strava app cannot take the address.
   - The link back never replaces a form or a secret More still shows (a new agent's token, an AI key), and it is dropped when someone else signs in next.
   - A connection the server could not read (`unavailable`) offers no Connect, as the web; iOS ignores the field.
   - After Sync Now or Disconnect the page shows the server's status, or what the action did if that cannot be read. It also reloads when it comes to the front, and by pulling down as on iOS.

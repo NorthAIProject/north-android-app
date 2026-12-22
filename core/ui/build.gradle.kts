@@ -11,4 +11,5 @@ dependencies {
     implementation(libs.lifecycle.runtime.compose)
     implementation(libs.activity.compose)
     implementation(libs.browser)
+    testImplementation(libs.robolectric.shadows)
 }
