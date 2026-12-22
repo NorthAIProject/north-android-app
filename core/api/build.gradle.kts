@@ -36,6 +36,7 @@ val excludedOperations = setOf("replyInConversation", "resumeConversation", "str
 val longOperations =
     setOf(
         "createPlan",
+        "parsePlanImport",
         "parseWorkoutImport",
         "parseMealImport",
         "generateMealPlan",
@@ -46,9 +47,9 @@ val longOperations =
     )
 
 /** Counts at the pinned contract. A change means the spec moved: check the new operations, then update these. */
-val expectedRemoved = 12
-val expectedOperations = 378
-val expectedInterfaces = 68
+val expectedRemoved = 13
+val expectedOperations = 384
+val expectedInterfaces = 69
 
 val normalizeSpec by tasks.registering {
     val input = contractDir.file("openapi.yaml")

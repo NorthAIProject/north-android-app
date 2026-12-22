@@ -38,6 +38,8 @@ dependencyAnalysis {
         }
         // Test support with no UI of its own: khepri.compose adds material3 to every Compose module.
         project(":core:screenshot") { onUnusedDependencies { exclude("androidx.compose.material3:material3") } }
+        // Reads only, so nothing from :core:common yet: khepri.feature.domain adds it to every domain module.
+        project(":feature:progress:domain") { onUnusedDependencies { exclude(":core:common") } }
     }
     structure {
         bundle("junit-jupiter") { includeGroup("org.junit.jupiter") }

@@ -1,7 +1,6 @@
 package com.fernandocorreia.khepri.background
 
 import android.content.Context
-import android.content.Intent
 import android.os.Build
 import com.fernandocorreia.khepri.core.common.GraceStarter
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -13,7 +12,7 @@ internal class ServiceGraceStarter @Inject constructor(@ApplicationContext priva
     override fun start(name: String): Boolean {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) return false
         return try {
-            context.startForegroundService(Intent(context, GraceService::class.java))
+            context.startForegroundService(GraceService.intent(context, name))
             true
         } catch (expected: IllegalStateException) {
             // ForegroundServiceStartNotAllowedException: Android starts one only while the app is in front.

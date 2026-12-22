@@ -13,6 +13,7 @@
     <string name="a_goal_you_are_working_toward">Um objetivo pelo qual estás a trabalhar</string>
     <string name="a_lighter_week_is_worth_considering">Vale a pena considerar uma semana mais leve</string>
     <string name="a_lighter_week_now">Uma semana mais leve agora</string>
+    <string name="a_muscle_that_assists_a_lift_counts_as">Um músculo que ajuda num exercício conta como parte de uma série, tanto no planeado como no feito. Séries por músculo conta apenas os músculos principais, por isso os números são diferentes.</string>
     <string name="a_note_on_a_goal">Uma nota sobre um objetivo</string>
     <string name="a_note_on_x">Uma nota sobre %1$s</string>
     <string name="a_nudge_before_it_matters">Um aviso antes da hora</string>
@@ -21,10 +22,9 @@
     <string name="a_race_getting_stronger_feeling_better">Uma corrida, ficar mais forte, sentir-te melhor. Por palavras tuas.</string>
     <string name="a_rest_week_nothing_is_scheduled">Uma semana de descanso: não há nada agendado.</string>
     <string name="a_sentence_your_coach_can_remind_you_of">Uma frase que o teu treinador te possa lembrar</string>
-    <string name="a_spreadsheet_needs_a_header_row_day">Uma folha de cálculo precisa de uma linha de cabeçalho: day, exercise, sets, reps, load, rest, notes. O que o teu ficheiro não disser fica em branco para ti, nunca é adivinhado.</string>
-    <string name="a_spreadsheet_needs_a_header_row_day_2">Uma folha de cálculo precisa de uma linha de cabeçalho: day, meal, food, quantity, unit, protein, carbs, fat. Os alimentos são associados a ingredientes e medidos face à tua meta de macros, que não muda.</string>
     <string name="a_thought_a_link_something_that_happened">Uma ideia, um link, algo que aconteceu…</string>
     <string name="a_win_however_small">Uma vitória, por mais pequena que seja</string>
+    <string name="a_workout_plan_a_meal_plan_or_both_in">Um plano de treino, um plano alimentar ou os dois num ficheiro. Nada é guardado até confirmares.</string>
     <string name="abandoned">Abandonado</string>
     <string name="about_60_of_the_sets_to_recover" formatted="false">Cerca de 60% das séries, para recuperares.</string>
     <string name="about_a_goal">Sobre um objetivo</string>
@@ -165,6 +165,7 @@
     <string name="back_to_mood">Voltar ao humor</string>
     <string name="back_to_today">Voltar a hoje</string>
     <string name="back_to_your_usual_week">Voltar à tua semana habitual</string>
+    <string name="balance">Equilíbrio</string>
     <string name="barbell">Barra</string>
     <string name="base">Base</string>
     <string name="base_url">URL base</string>
@@ -196,6 +197,7 @@
     <string name="body_figure_credit">A figura do corpo são os músculos do modelo anatómico do Z-Anatomy, através de hpfrei/body-anatomy-3d-viewer, com licença CC BY-SA 4.0, dentro de Human Body Base Mesh Male de ferrumiron6, com licença CC BY 4.0, desenhada como um corpo translúcido. A figura tem licença CC BY-SA 4.0.</string>
     <string name="body_goal">Corpo e objetivo</string>
     <string name="body_weight">Peso corporal</string>
+    <string name="body_weight_by_day">Peso corporal por dia</string>
     <string name="bodyweight">Peso corporal</string>
     <string name="born">Data de nascimento</string>
     <string name="bot">Bot</string>
@@ -474,7 +476,9 @@
     <string name="e_g_morning_runners">por exemplo, Corredores matinais</string>
     <string name="e_g_protein_after_training">por exemplo, Proteína depois do treino</string>
     <string name="e_g_stretch_10_minutes">por exemplo, Alongar 10 minutos</string>
+    <string name="each_days_weight">Peso de cada dia</string>
     <string name="each_is_the_forecast_made_that_day_for">Cada uma é a previsão feita nesse dia para quatro semanas depois, ao lado do que levantaste então.</string>
+    <string name="each_lifts_estimated_max_over_the_last">O máximo estimado de cada exercício nos últimos três meses. Abre um para ver os seus recordes.</string>
     <string name="each_line_is_one_week_monday_to_sunday">Cada linha é uma semana, de segunda a domingo; a última é esta semana até agora.</string>
     <string name="each_night">Cada noite</string>
     <string name="earlier">Anteriores</string>
@@ -529,6 +533,7 @@
     <string name="estimate_not_a_measurement_x">Estimativa, não uma medição · %1$s</string>
     <string name="estimated">≈ estimado</string>
     <string name="estimated_1rm">1RM estimado</string>
+    <string name="estimated_max_by_day">Máximo estimado por dia</string>
     <string name="estimated_then_confirmed">Estimado e confirmado</string>
     <string name="estimated_weight">peso estimado</string>
     <string name="estimating">A estimar…</string>
@@ -816,6 +821,7 @@
     <string name="last_time_x">Da última vez: %1$s</string>
     <string name="last_trained">Treinado pela última vez</string>
     <string name="last_trained_x">Último treino: %1$s</string>
+    <string name="last_week">Semana passada</string>
     <string name="last_workout">Último treino</string>
     <string name="last_workout_x">Último treino · %1$s</string>
     <string name="last_workout_x_x">Último treino · %1$s, %2$s</string>
@@ -1037,10 +1043,13 @@
     <string name="no_earlier_photo">Sem fotografia anterior</string>
     <string name="no_equipment">sem material</string>
     <string name="no_equipment_2">Sem equipamento</string>
+    <string name="no_estimate">Sem estimativa</string>
     <string name="no_food_found_in_that_name_each_food_and">Não foi encontrado nenhum alimento. Indica cada alimento e a quantidade, como “150 g de salmão”.</string>
     <string name="no_goals_yet">Ainda sem objetivos</string>
     <string name="no_handle">Sem nome de utilizador</string>
     <string name="no_hate_harassment_sexual_content">Nada de ódio, assédio, conteúdo sexual sem o consentimento de quem aparece, ameaças ou spam. O conteúdo que viola estas regras é removido e as contas que o publicam são suspensas. Denuncia tudo o que passe dos limites.</string>
+    <string name="no_lifts_logged_yet_enter_the_weight_of">Ainda não há exercícios com carga registados. Indica a carga de cada série durante um treino e o máximo estimado de cada exercício aparece aqui.</string>
+    <string name="no_loaded_set_of_12_reps_or_fewer_yet">Ainda não há nenhuma série com carga de 12 repetições ou menos.</string>
     <string name="no_messages_yet">Ainda não há mensagens</string>
     <string name="no_microphone_is_available">Não há nenhum microfone disponível.</string>
     <string name="no_plan_yet">Ainda sem plano</string>
@@ -1066,6 +1075,7 @@
     <string name="none_of_your_facebook_friends_have">Ainda nenhum dos teus amigos do Facebook ligou o Khepri.</string>
     <string name="none_yet">ainda nenhuma</string>
     <string name="not_added">Não adicionado</string>
+    <string name="not_available_yet_it_will_show_up_here">Ainda não está disponível. Vai aparecer aqui sem fazeres nada.</string>
     <string name="not_checked_in_yet">Ainda sem registo</string>
     <string name="not_chosen">Por escolher</string>
     <string name="not_done">Por fazer</string>
@@ -1076,6 +1086,7 @@
     <string name="not_fasting">Sem jejum.</string>
     <string name="not_helpful">Pouco útil</string>
     <string name="not_imported">Não importado</string>
+    <string name="not_in_the_plan">fora do plano</string>
     <string name="not_logged">não registado</string>
     <string name="not_logged_2">Não registado</string>
     <string name="not_now">Agora não</string>
@@ -1109,6 +1120,7 @@
     <string name="nothing_matches_yet">Ainda sem correspondências.</string>
     <string name="nothing_needs_you_right_now">Nada precisa de ti agora.</string>
     <string name="nothing_pinned_yet">Ainda não há nada afixado.</string>
+    <string name="nothing_planned_or_trained_in_this_week">Nada planeado nem treinado nesta semana.</string>
     <string name="nothing_stands_out_yet">Ainda nada se destaca</string>
     <string name="nothing_this_year">Nada este ano</string>
     <string name="nothing_to_fix">Nada a corrigir</string>
@@ -1165,6 +1177,7 @@
     <string name="only_the_reminders_you_set_up_nothing">Só os lembretes que configurares. Nada promocional.</string>
     <string name="only_when_you_choose_to_send_or_connect">Só quando decides enviá-los ou ligá-los: ficheiros, fotos e o teu calendário</string>
     <string name="only_you_so_far_friends_appear_here_once">Por agora só tu. Os amigos aparecem aqui quando partilharem isto com os seguidores.</string>
+    <string name="only_your_most_trained_lifts_have_a_line">Só os exercícios que mais treinas têm gráfico aqui, e este ainda não está entre eles.</string>
     <string name="open">Por fazer</string>
     <string name="open_goal">Abrir objetivo</string>
     <string name="open_in_chat">Abrir no chat</string>
@@ -1238,12 +1251,28 @@
     <string name="pinned_messages">Mensagens afixadas</string>
     <string name="plain_forecast">Previsão normal</string>
     <string name="plan">Plano</string>
+    <string name="plan_and_done">Planeado e feito</string>
+    <string name="plan_changed">Mudança de plano</string>
     <string name="plan_days">Dias do plano</string>
+    <string name="plan_import_discard_text">O que não guardaste deste ficheiro perde-se.</string>
+    <string name="plan_import_discard_title">Descartar esta importação?</string>
+    <string name="plan_import_keep">Continuar a rever</string>
+    <string name="plan_import_no_camera">Não foi possível abrir uma app de câmara.</string>
+    <string name="plan_import_nutrition_body">Importa um plano alimentar de um ficheiro ou de uma fotografia. Por agora, vê os teus planos alimentares no site ou no iPhone.</string>
+    <string name="plan_import_remove_row">Remover %1$s</string>
+    <string name="plan_import_saved_meal">O plano alimentar “%1$s” está guardado.</string>
+    <string name="plan_import_saved_unnamed">O teu plano está guardado.</string>
+    <string name="plan_import_saved_workout">O plano de treino “%1$s” está guardado.</string>
+    <string name="plan_import_training_body">Importa um plano de treino de um ficheiro ou de uma fotografia. Por agora, vê os teus planos no site ou no iPhone.</string>
     <string name="plan_name">Nome do plano</string>
     <string name="plan_settings">Definições do plano</string>
     <string name="plan_the_week">Planear a semana</string>
     <string name="plan_this_week">Plano desta semana</string>
     <string name="plan_type">Tipo de plano</string>
+    <string name="plan_x_x">plano %1$s–%2$s</string>
+    <string name="planned_and_done_sessions_by_week">Sessões planeadas e feitas por semana</string>
+    <string name="planned_range">Intervalo planeado</string>
+    <string name="planned_sessions">Sessões planeadas</string>
     <string name="plans">Planos</string>
     <string name="please_enter_a_valid_email_address">Introduz um email válido.</string>
     <string name="please_enter_a_valid_email_and_display">Introduz primeiro um email e um nome de apresentação válidos.</string>
@@ -1296,6 +1325,7 @@
     <string name="recent">Recentes</string>
     <string name="recent_fasts">Jejuns recentes</string>
     <string name="recently">Recentemente</string>
+    <string name="record_day">Dia de recorde</string>
     <string name="records">Registos</string>
     <string name="recovery">Recuperação</string>
     <string name="recovery_today">Recuperação de hoje</string>
@@ -1316,6 +1346,7 @@
     <string name="remove_photo">Remover fotografia</string>
     <string name="remove_x">Remover %1$s?</string>
     <string name="remove_your_phone_number">Remover o teu número de telemóvel?</string>
+    <string name="rep_records">Recordes por repetições</string>
     <string name="reply">Responder</string>
     <string name="replying_to_x">A responder a %1$s</string>
     <string name="report">Denunciar</string>
@@ -1422,7 +1453,11 @@
     <string name="set_x_of_x_x_reps">Série %1$d de %2$d · %3$s repetições</string>
     <string name="sets">Séries</string>
     <string name="sets_2">SÉRIES</string>
+    <string name="sets_against_the_plan">Séries face ao plano</string>
+    <string name="sets_done">Séries feitas</string>
+    <string name="sets_done_x">Séries feitas: %1$s</string>
     <string name="sets_per_muscle">Séries por músculo</string>
+    <string name="sets_per_week">Séries por semana</string>
     <string name="sets_reps_not_set">Séries e repetições por definir</string>
     <string name="settings">Definições</string>
     <string name="setup">Configuração</string>
@@ -1494,7 +1529,22 @@
     <string name="starts_at">Começa às</string>
     <string name="starts_in_x_minutes">Começa daqui a %1$d minutos.</string>
     <string name="starts_in_x_minutes_opening_with_x">Começa daqui a %1$d minutos, com %2$s em primeiro lugar.</string>
+    <string name="stats_assisting_muscles">Um músculo que ajuda num exercício conta como parte de uma série, tanto no planeado como no feito.</string>
+    <string name="stats_body_window">Peso e medidas dos últimos três meses.</string>
     <string name="stats_digest">Resumo de estatísticas</string>
+    <string name="stats_next_month">Mês seguinte</string>
+    <string name="stats_next_week">Semana seguinte</string>
+    <string name="stats_on_their_way_body">Ainda não estão disponíveis. Vão aparecer aqui sozinhas.</string>
+    <string name="stats_planned_not_done">Planeada, não feita</string>
+    <string name="stats_previous_month">Mês anterior</string>
+    <string name="stats_previous_week">Semana anterior</string>
+    <string name="stats_rule_edited">Editado</string>
+    <string name="stats_rule_new_plan">Plano novo</string>
+    <string name="stats_rule_switched">Trocado</string>
+    <string name="stats_still_to_come">Por fazer esta semana</string>
+    <string name="stats_week_nothing_planned">%1$s: nada planeado</string>
+    <string name="stats_week_of_x">Semana de %1$s</string>
+    <string name="stats_week_planned_done">%1$s: planeadas %2$d, feitas %3$d</string>
     <string name="status">Estado</string>
     <string name="steps">passos</string>
     <string name="steps_2">Passos</string>
@@ -1586,6 +1636,7 @@
     <string name="text_250_ml">250 ml</string>
     <string name="text_2_choose_add_custom_connector">2. Escolhe Adicionar conector personalizado.</string>
     <string name="text_30_days">30 dias</string>
+    <string name="text_3_months">3 meses</string>
     <string name="text_3_of_3_days_you_have_kept_it_every_day">3 de 3 dias. Cumpriste todos os dias até agora.</string>
     <string name="text_3_paste_the_connector_url">3. Cola o URL do conector.</string>
     <string name="text_4_sign_in_to_khepri_and_approve_no_key">4. Inicia sessão no Khepri e aprova. Não precisas de chave.</string>
@@ -1603,7 +1654,7 @@
     <string name="that_was_yesterdays_check_in">Esse era o registo de ontem</string>
     <string name="that_would_go_over_your_target">Isso ultrapassaria o teu objetivo</string>
     <string name="the_app_switches_when_you_save">A app muda ao guardar, tal como o treinador, os relatórios e os lembretes.</string>
-    <string name="the_best_set_of_each_day_by_epleys">A melhor série de cada dia, pela fórmula de Epley: peso × (1 + repetições ÷ 30).</string>
+    <string name="the_best_set_of_each_day_estimated_from">A melhor série de cada dia, estimada a partir da carga e das repetições. As repetições que ainda farias contam, até 4. Séries com mais de 12 repetições não dão estimativa.</string>
     <string name="the_briefing_reads_your_sleep_heart_rate">O resumo lê o teu sono, a tua frequência cardíaca e a sessão de hoje, e sugere um dia mais leve quando precisas.</string>
     <string name="the_clip_did_not_show_the_lift_clearly">O vídeo não mostrava bem o exercício; lê com cautela.</string>
     <string name="the_clip_is_no_longer_on_this_iphone">O vídeo já não está neste iPhone. Escolhe-o novamente.</string>
@@ -1614,6 +1665,7 @@
     <string name="the_coach_reports_and_reminders_switch">O treinador, os relatórios e os lembretes mudam de imediato. A app muda da próxima vez que a abrires.</string>
     <string name="the_coach_suggests_where_each_thing">O treinador sugere onde fica cada coisa. Tu decides.</string>
     <string name="the_code_works_for_ten_minutes">O código é válido durante dez minutos.</string>
+    <string name="the_heaviest_set_you_have_done_for_each">A série mais pesada que já fizeste com cada número de repetições, em tudo o que registaste.</string>
     <string name="the_journal_did_not_load">Não foi possível carregar o diário</string>
     <string name="the_last_twelve_months">Os últimos doze meses.</string>
     <string name="the_leaderboard_did_not_load">Não foi possível carregar a classificação</string>
@@ -1621,6 +1673,7 @@
     <string name="the_options">As opções</string>
     <string name="the_rest_of_khepri_is_open_now_pick_one">O resto do Khepri já está aberto. Escolhe uma coisa para continuar.</string>
     <string name="the_same_coach_the_same_memory_what_you">O mesmo treinador, a mesma memória: o que disseres lá aparece aqui.</string>
+    <string name="the_trend_is_read_over_the_last_eight">A tendência é lida nas últimas oito semanas e precisa de seis sessões nas últimas seis semanas.</string>
     <string name="the_upload_stopped_before_it_finished">O carregamento parou antes de terminar.</string>
     <string name="the_week">A semana</string>
     <string name="the_workout_finished_here_but_the_server">O treino terminou aqui, mas o servidor não o registou: %1$s</string>
@@ -1629,6 +1682,7 @@
     <string name="these_change_how_rested_each_muscle">Isto muda quão descansado estaria cada músculo e quando o teu progresso retoma. Uma pausa nunca sobe uma previsão.</string>
     <string name="these_lines_looked_like_part_of_the_plan">Estas linhas pareciam fazer parte do plano, mas não foi possível lê-las como exercícios.</string>
     <string name="these_lines_looked_like_part_of_the_plan_2">Estas linhas pareciam fazer parte do plano, mas não foi possível lê-las como alimentos.</string>
+    <string name="they_are_not_available_yet_everything">Ainda não estão disponíveis. Tudo o resto em Progresso funciona como sempre.</string>
     <string name="thigh">Coxa</string>
     <string name="things_your_coach_noticed_in">Coisas que o teu treinador notou na conversa. Não usa nenhuma até as guardares.</string>
     <string name="this_can_take_up_to_a_minute">Pode demorar até um minuto.</string>
@@ -1639,8 +1693,11 @@
     <string name="this_did_not_load">Não foi possível carregar</string>
     <string name="this_erases_your_goals_check_ins">Isto apaga os teus objetivos, registos diários, conversas, memórias e tudo o resto, em todos os dispositivos. Não pode ser anulado.</string>
     <string name="this_facebook_account_is_already">Esta conta do Facebook já está ligada a outra conta do Khepri.</string>
+    <string name="this_file_has_a_workout_plan_and_a_meal">Este ficheiro tem um plano de treino e um plano alimentar. Confirma um de cada vez.</string>
     <string name="this_goal_did_not_load">Não foi possível carregar este objetivo</string>
     <string name="this_iphone_doesnt_allow_khepri_to_read">Este iPhone não permite que o Khepri leia os contactos.</string>
+    <string name="this_is_a_meal_plan_once_saved_its_in">É um plano alimentar. Depois de guardado, fica em Nutrição.</string>
+    <string name="this_is_a_workout_plan_once_saved_its_in">É um plano de treino. Depois de guardado, fica em Treino.</string>
     <string name="this_is_what_was_read_from_your_file">Isto é o que foi lido do teu ficheiro. Os campos vazios não estavam lá. Atribui um dia da semana a cada dia, corrige o que estiver errado e guarda.</string>
     <string name="this_message_isnt_available">Esta mensagem não está disponível.</string>
     <string name="this_message_was_deleted">Esta mensagem foi apagada.</string>
@@ -1654,6 +1711,8 @@
     <string name="this_takes_up_to_a_minute_youll_review">Demora até um minuto. Vais rever cada refeição antes de guardar.</string>
     <string name="this_week">Esta semana</string>
     <string name="this_week_2">Esta semana</string>
+    <string name="this_week_so_far">Esta semana</string>
+    <string name="this_week_so_far_2">Esta semana, até agora</string>
     <string name="this_weeks_focus">O foco desta semana</string>
     <string name="this_workout_is_not_being_recorded_x">Este treino não está a ser registado: %1$s</string>
     <string name="time">Tempo</string>
@@ -1672,6 +1731,7 @@
     <string name="tokens">Tokens</string>
     <string name="tomorrow">Amanhã</string>
     <string name="tone">Tom</string>
+    <string name="too_few_sessions_in_this_window_to_draw">Há poucas sessões neste período para traçar uma linha. Escolhe um mais longo.</string>
     <string name="total_x">Total %1$s</string>
     <string name="touch_and_hold_to_choose_when_your_coach">Mantém premido para escolher quando o teu treinador a usa, para a editar ou para a esquecer.</string>
     <string name="tough_love">Exigente</string>
@@ -1686,7 +1746,10 @@
     <string name="training_options">Opções de treino</string>
     <string name="training_regularly">Treino com regularidade</string>
     <string name="training_reminders">Lembretes de treino</string>
+    <string name="training_stats">Estatísticas de treino</string>
+    <string name="training_stats_are_on_their_way">As estatísticas de treino vêm a caminho</string>
     <string name="treadmill">Passadeira</string>
+    <string name="trend">Tendência</string>
     <string name="trends">Tendências</string>
     <string name="triceps">Tríceps</string>
     <string name="try_again">Tentar outra vez</string>
@@ -1772,6 +1835,8 @@
     <string name="weak">Fraca</string>
     <string name="web">Web</string>
     <string name="week">Semana</string>
+    <string name="week_before">Semana anterior</string>
+    <string name="week_before_x">Semana anterior: %1$s</string>
     <string name="weekdays">Dias da semana</string>
     <string name="weekdays_and_weekends">Dias úteis e fins de semana</string>
     <string name="weekends">Fins de semana</string>
@@ -1786,12 +1851,15 @@
     <string name="weight_in_pounds">Peso em libras</string>
     <string name="weight_kg">Peso (kg)</string>
     <string name="weight_lb">Peso (lb)</string>
+    <string name="weight_trend">Tendência do peso</string>
     <string name="welcome_to_khepri">Bem-vindo ao Khepri</string>
     <string name="welcome_x">Olá, %1$s</string>
     <string name="what">O quê</string>
     <string name="what_are_you_deciding">O que estás a decidir?</string>
     <string name="what_are_you_training_for">Para que estás a treinar?</string>
     <string name="what_can_it_do">O que pode fazer?</string>
+    <string name="what_changed">O que mudou</string>
+    <string name="what_changed_x">O que mudou · %1$s</string>
     <string name="what_do_you_want_to_achieve">O que queres alcançar?</string>
     <string name="what_followers_see">O que os seguidores veem</string>
     <string name="what_got_in_the_way">O que atrapalhou</string>
@@ -1816,6 +1884,8 @@
     <string name="where_is_it_sore">Onde está dorido?</string>
     <string name="where_the_plan_no_longer_matches_what">Onde o plano já não corresponde ao que pediste. As alterações são tuas; nada é alterado sem ti.</string>
     <string name="where_this_is_heading">Para onde isto vai</string>
+    <string name="where_this_lift_has_been">Histórico deste exercício</string>
+    <string name="where_this_lift_is_heading">Para onde vai este exercício</string>
     <string name="which_days">Que dias?</string>
     <string name="which_goal">Que objetivo?</string>
     <string name="who_receives_it">Quem os recebe</string>
@@ -1836,6 +1906,8 @@
     <string name="work_out_your_macro_target">Calcula o teu objetivo de macros</string>
     <string name="work_out_your_macro_target_first">Calcula primeiro o teu objetivo de macros</string>
     <string name="working">A processar</string>
+    <string name="working_sets">Séries de trabalho</string>
+    <string name="working_sets_by_week">Séries de trabalho por semana</string>
     <string name="workout">Treino</string>
     <string name="workout_done">Treino feito</string>
     <string name="workout_time">Hora do treino</string>
@@ -1950,7 +2022,11 @@
     <string name="x_readings">%1$d leituras</string>
     <string name="x_ready">%1$d prontos</string>
     <string name="x_reps">%1$s repetições</string>
-    <string name="x_reps_2">%1$d repetições</string>
+    <plurals name="x_reps_2">
+        <item quantity="one">%1$d repetição</item>
+        <item quantity="many">%1$d repetições</item>
+        <item quantity="other">%1$d repetições</item>
+    </plurals>
     <string name="x_rest_days">%1$d dias de descanso</string>
     <string name="x_rest_days_in_hand">%1$d dias de descanso disponíveis</string>
     <string name="x_s_awards">Prémios de %1$s</string>
@@ -1997,6 +2073,7 @@
     <string name="x_x_of_100_x_x">%1$s, %2$d de 100, %3$s. %4$s</string>
     <string name="x_x_of_your_carbs">%1$d%% dos teus hidratos</string>
     <string name="x_x_on_x">%1$s %2$s a %3$s.</string>
+    <string name="x_x_since_x">%1$s %2$s desde %3$s</string>
     <string name="x_x_steps">%1$s %2$s passos</string>
     <string name="x_x_steps_workout">%1$s %2$s passos, treino</string>
     <string name="x_x_weekly_scores_x">%1$s, %2$s. Pontuações semanais: %3$s</string>
@@ -2013,6 +2090,7 @@
     <string name="xp_all_time">XP de sempre</string>
     <string name="xp_comes_only_from_things_done_workouts">Os XP só vêm do que fazes: treinos, hábitos cumpridos, sequências, revisões semanais, desafios de grupo, marcos e objetivos.</string>
     <string name="xp_this_week">XP esta semana</string>
+    <string name="year">Ano</string>
     <string name="years_of_consistent_training">Anos de treino consistente</string>
     <string name="yes">Sim</string>
     <string name="yoga">Ioga</string>
@@ -2064,6 +2142,7 @@
     <string name="your_session_has_expired_please_sign_in">A tua sessão expirou. Inicia sessão novamente.</string>
     <string name="your_streak_and_todays_check_in_in_one">A tua sequência e o registo de hoje, com um toque.</string>
     <string name="your_usual_is_the_shaded_band_your_last">O habitual é a faixa sombreada: as tuas últimas quatro semanas, com a variação de um dia típico para cima ou para baixo.</string>
+    <string name="your_usual_week">A tua semana habitual</string>
     <string name="your_week">A tua semana</string>
     <string name="your_week_x_active_days_x_workouts_x">A tua semana: %1$d dias ativos, %2$d treinos, %3$d registos</string>
     <string name="your_weekly_report_is_being_written_you">O teu relatório semanal está a ser escrito. Podes planear a semana agora e lê-lo mais tarde em Relatórios.</string>

@@ -90,6 +90,15 @@ for flow in "$@"; do
         }
     fi
     [ "$flow" = export ] && "$adb" shell "rm -f /sdcard/Download/khepri-export*.zip"
+    if [ "$flow" = plan-import ]; then
+        "$adb" push maestro/fixtures/khepri-import-plan.csv /sdcard/Download/ > /dev/null &&
+            "$adb" shell touch /sdcard/Download/khepri-import-plan.csv &&
+            "$adb" shell content call --uri content://media --method scan_volume --arg external_primary > /dev/null || {
+            echo "$flow ($variant): pushing the file failed"
+            failed=1
+            continue
+        }
+    fi
     "$adb" logcat -c
     MAESTRO_CLI_NO_ANALYTICS=1 "$maestro" --device "$serial" test \
         -e APP_ID="$app" -e SDK="$sdk" -e EMAIL="$email" -e PASSWORD="$(cat "$secrets/$flow")" \

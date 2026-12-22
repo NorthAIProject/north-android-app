@@ -7,11 +7,12 @@
 
 
 - **Insights (Progress tab):** range picker, awards card, "N of M on track", recovery today, areas (By Week → Areas; each score → domain view for body, mind, progress, training, nutrition, sleep, cardio, patterns, timeline, coach, spend), Worth Watching and health metrics → metric detail, highlights, links to Horizon, the 12-week consistency grid and the stats pages (sleep, cardio, cardio by kind, eating, patterns). Lifting sections with exercise detail.
+- **Training Stats (built, the Progress tab's root for now):** what changed by month, planned and done sessions, strength per lift, sets against the plan, balance, sets per week, then the weight trend and measurements. A lift opens `Route.LiftStats`: Month, 3 Months or Year, records and plan changes marked, and rep records asked for when opened. iOS reaches it from Insights and keeps the last two blocks on its Body page; when Insights is ported it becomes the tab's root, Training Stats a page of it, and the lift page gains its link to Horizon.
 - **Fitness:** week, workouts, weight, steps and VO2 max trends read directly from Health Connect on the phone.
 - **Horizon (sheet):** body figure with a slider from today to 12 weeks out; each forecast as a range bar; lift detail (fan chart, track record); share card image at 4:5.
 - **Progress check:** front/side/back photos and measurements, camera, estimates (300 s), reminder cadence, first-vs-latest comparison (300 s), delete.
 - **Goals:** list, detail (milestones add/edit/re-date/delete, progress notes, status, delete), goal form sheet.
-- **API:** insights (14), stats (5), horizon (3), progress checks (7), goals and milestones (11), `getXP`.
+- **API:** insights (14), stats (5), training stats (6, built), horizon (3), progress checks (7), goals and milestones (11), `getXP`.
 - 14 screens use charts; build them on `:core:charts`.
 - **Tests to port:** Horizon, progress check.
 
@@ -45,6 +46,13 @@
 | `K/khepri/Features/Progress/MetricDetailView.swift` | 155 |
 | `K/khepri/Features/Progress/RecoveryViews.swift` | 79 |
 | `K/khepri/Features/Progress/StatsViews.swift` | 508 |
+| `K/khepri/Features/Progress/BodyTrendSections.swift` | 141 |
+| `K/khepri/Features/Progress/TrainingBalanceSections.swift` | 255 |
+| `K/khepri/Features/Progress/TrainingStatsLiftScreen.swift` | 208 |
+| `K/khepri/Features/Progress/TrainingStatsParts.swift` | 222 |
+| `K/khepri/Features/Progress/TrainingStatsScreen.swift` | 299 |
+| `K/khepri/Features/Progress/TrainingStatsService.swift` | 109 |
+| `K/khepri/Features/Progress/TrainingStatsStore.swift` | 152 |
 | `K/khepri/Features/ProgressCheck/NewProgressCheckSheet.swift` | 287 |
 | `K/khepri/Features/ProgressCheck/ProgressCheckDraft.swift` | 170 |
 | `K/khepri/Features/ProgressCheck/ProgressCheckScreen.swift` | 209 |

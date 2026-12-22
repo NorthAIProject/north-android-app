@@ -283,5 +283,167 @@
     "es": "Tu exportación está guardada.",
     "pt-PT": "A tua exportação está guardada.",
     "pt-BR": "Sua exportação está salva."
+  },
+  "unit_kg": {
+    "en": "kg"
+  },
+  "unit_lb": {
+    "en": "lb"
+  },
+  "unit_cm": {
+    "en": "cm"
+  },
+  "unit_in": {
+    "en": "in"
+  },
+  "stats_on_their_way_body": {
+    "en": "They are not available yet. They will show up here by themselves.",
+    "es": "Aún no están disponibles. Aparecerán aquí por sí solas.",
+    "pt-PT": "Ainda não estão disponíveis. Vão aparecer aqui sozinhas.",
+    "pt-BR": "Ainda não estão disponíveis. Elas vão aparecer aqui sozinhas."
+  },
+  "stats_previous_month": {
+    "en": "Previous month",
+    "es": "Mes anterior",
+    "pt-PT": "Mês anterior",
+    "pt-BR": "Mês anterior"
+  },
+  "stats_next_month": {
+    "en": "Next month",
+    "es": "Mes siguiente",
+    "pt-PT": "Mês seguinte",
+    "pt-BR": "Próximo mês"
+  },
+  "stats_previous_week": {
+    "en": "Previous week",
+    "es": "Semana anterior",
+    "pt-PT": "Semana anterior",
+    "pt-BR": "Semana anterior"
+  },
+  "stats_next_week": {
+    "en": "Next week",
+    "es": "Semana siguiente",
+    "pt-PT": "Semana seguinte",
+    "pt-BR": "Próxima semana"
+  },
+  "stats_week_of_x": {
+    "en": "Week of %1$s",
+    "es": "Semana del %1$s",
+    "pt-PT": "Semana de %1$s",
+    "pt-BR": "Semana de %1$s"
+  },
+  "stats_planned_not_done": {
+    "en": "Planned, not done",
+    "es": "Planificada, no hecha",
+    "pt-PT": "Planeada, não feita",
+    "pt-BR": "Planejada, não feita"
+  },
+  "stats_still_to_come": {
+    "en": "Still to come this week",
+    "es": "Pendiente esta semana",
+    "pt-PT": "Por fazer esta semana",
+    "pt-BR": "Ainda por fazer nesta semana"
+  },
+  "stats_rule_new_plan": {
+    "en": "New plan",
+    "es": "Plan nuevo",
+    "pt-PT": "Plano novo",
+    "pt-BR": "Plano novo"
+  },
+  "stats_rule_edited": {
+    "en": "Edited",
+    "es": "Editado",
+    "pt-PT": "Editado",
+    "pt-BR": "Editado"
+  },
+  "stats_rule_switched": {
+    "en": "Switched",
+    "es": "Cambiado",
+    "pt-PT": "Trocado",
+    "pt-BR": "Trocado"
+  },
+  "stats_body_window": {
+    "en": "Weight and measurements over the last three months.",
+    "es": "Peso y medidas de los últimos tres meses.",
+    "pt-PT": "Peso e medidas dos últimos três meses.",
+    "pt-BR": "Peso e medidas dos últimos três meses."
+  },
+  "stats_week_planned_done": {
+    "en": "%1$s: planned %2$d, done %3$d",
+    "es": "%1$s: planificadas %2$d, hechas %3$d",
+    "pt-PT": "%1$s: planeadas %2$d, feitas %3$d",
+    "pt-BR": "%1$s: planejadas %2$d, feitas %3$d"
+  },
+  "stats_week_nothing_planned": {
+    "en": "%1$s: nothing planned",
+    "es": "%1$s: nada planificado",
+    "pt-PT": "%1$s: nada planeado",
+    "pt-BR": "%1$s: nada planejado"
+  },
+  "stats_assisting_muscles": {
+    "en": "A muscle that assists a lift counts as part of a set, planned and done alike.",
+    "es": "Un músculo que ayuda en un ejercicio cuenta como parte de una serie, tanto en lo planificado como en lo hecho.",
+    "pt-PT": "Um músculo que ajuda num exercício conta como parte de uma série, tanto no planeado como no feito.",
+    "pt-BR": "Um músculo que auxilia em um exercício conta como parte de uma série, tanto no planejado quanto no feito."
+  },
+  "plan_import_discard_text": {
+    "en": "What you haven't saved from this file will be lost.",
+    "es": "Se perderá lo que no hayas guardado de este archivo.",
+    "pt-PT": "O que não guardaste deste ficheiro perde-se.",
+    "pt-BR": "O que você não salvou deste arquivo será perdido."
+  },
+  "plan_import_discard_title": {
+    "en": "Discard this import?",
+    "es": "¿Descartar esta importación?",
+    "pt-PT": "Descartar esta importação?",
+    "pt-BR": "Descartar esta importação?"
+  },
+  "plan_import_keep": {
+    "en": "Keep Checking",
+    "es": "Seguir revisando",
+    "pt-PT": "Continuar a rever",
+    "pt-BR": "Continuar revisando"
+  },
+  "plan_import_no_camera": {
+    "en": "No camera app could be opened.",
+    "es": "No se pudo abrir ninguna app de cámara.",
+    "pt-PT": "Não foi possível abrir uma app de câmara.",
+    "pt-BR": "Não foi possível abrir um app de câmera."
+  },
+  "plan_import_nutrition_body": {
+    "en": "Import a meal plan from a file or a photo. For now, view your meal plans on the website or on your iPhone.",
+    "es": "Importa un plan de comidas desde un archivo o una foto. Por ahora, consulta tus planes de comidas en la web o en tu iPhone.",
+    "pt-PT": "Importa um plano alimentar de um ficheiro ou de uma fotografia. Por agora, vê os teus planos alimentares no site ou no iPhone.",
+    "pt-BR": "Importe um plano alimentar de um arquivo ou de uma foto. Por enquanto, veja seus planos alimentares no site ou no iPhone."
+  },
+  "plan_import_remove_row": {
+    "en": "Remove %1$s",
+    "es": "Quitar %1$s",
+    "pt-PT": "Remover %1$s",
+    "pt-BR": "Remover %1$s"
+  },
+  "plan_import_saved_meal": {
+    "en": "Meal plan “%1$s” is saved.",
+    "es": "El plan de comidas «%1$s» está guardado.",
+    "pt-PT": "O plano alimentar “%1$s” está guardado.",
+    "pt-BR": "O plano alimentar “%1$s” está salvo."
+  },
+  "plan_import_saved_unnamed": {
+    "en": "Your plan is saved.",
+    "es": "Tu plan está guardado.",
+    "pt-PT": "O teu plano está guardado.",
+    "pt-BR": "Seu plano está salvo."
+  },
+  "plan_import_saved_workout": {
+    "en": "Workout plan “%1$s” is saved.",
+    "es": "El plan de entrenamiento «%1$s» está guardado.",
+    "pt-PT": "O plano de treino “%1$s” está guardado.",
+    "pt-BR": "O plano de treino “%1$s” está salvo."
+  },
+  "plan_import_training_body": {
+    "en": "Import a workout plan from a file or a photo. For now, view your plans on the website or on your iPhone.",
+    "es": "Importa un plan de entrenamiento desde un archivo o una foto. Por ahora, consulta tus planes en la web o en tu iPhone.",
+    "pt-PT": "Importa um plano de treino de um ficheiro ou de uma fotografia. Por agora, vê os teus planos no site ou no iPhone.",
+    "pt-BR": "Importe um plano de treino de um arquivo ou de uma foto. Por enquanto, veja seus planos no site ou no iPhone."
   }
 }

@@ -162,11 +162,14 @@ Proved 2026-12-16 by `coach-chat`, `coach-approval`, `coach-attach`, `ai-off`, `
 
 ## Plan import
 
+Built 2026-12-22 except the last two rows. The other rows are ticked once `plan-import` has run on `debug` and `minified` (it covers a workout plan from a file) and the camera, the photo picker and a meal plan have been checked on a device. "Build with AI" goes with the Nutrition lane.
+
 | ☐ | Behaviour | Ph | How |
 |---|---|---|---|
 | ☐ | Import a workout plan from camera, photo, file | 3 | M |
-| ☐ | Draft review and commit; partial import message | 3 | M |
+| ☐ | Draft review and commit | 3 | M |
 | ☐ | Import a meal plan; preview; commit | 3 | M |
+| ☐ | Partial import message (Hevy lift import only, not a plan import) | 3 | M |
 | ☐ | Build a meal plan with AI | 3 | M |
 
 ## Nutrition
@@ -204,6 +207,7 @@ Proved 2026-12-16 by `coach-chat`, `coach-approval`, `coach-attach`, `ai-off`, `
 | ☐ | Consistency 12-week grid | 3 | S |
 | ☐ | Stats: sleep, cardio, cardio by kind, eating, patterns | 3 | M |
 | ☐ | Lifting sections and exercise detail | 3 | M |
+| ☐ | Training stats: what changed, plan and done, strength with a page per lift, sets, balance, weight and measurements | 3 | M |
 | ☐ | Awards card | 3 | M |
 | ☐ | Fitness screen from Health Connect | 4 | D |
 | ☐ | Horizon: slider, range bars | 3 | M |
