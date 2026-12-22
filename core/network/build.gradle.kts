@@ -17,5 +17,6 @@ dependencies {
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.androidx.test.ext.junit)
     testRuntimeOnly(libs.robolectric)
+    testImplementation(libs.robolectric.annotations)
     testRuntimeOnly(libs.junit.vintage.engine)
 }

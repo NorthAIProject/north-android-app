@@ -1,24 +1,30 @@
-package com.fernandocorreia.khepri.feature.coach.data.remote
+package com.fernandocorreia.khepri.core.network.multipart
 
 import android.annotation.SuppressLint
 import android.content.ContentResolver
 import android.net.Uri
-import com.fernandocorreia.khepri.core.network.multipart.UriRequestBody
-import com.fernandocorreia.khepri.feature.coach.domain.model.PickedFile
+import com.fernandocorreia.khepri.core.model.PickedFile
 import okhttp3.MediaType
 import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.MultipartBody
 import okhttp3.RequestBody
 
 /** The bytes of a picked file, streamed as it is sent. */
-internal fun interface AttachmentBodies {
-    fun body(file: PickedFile, type: MediaType): RequestBody
+public fun interface PickedFileBodies {
+    public fun body(file: PickedFile, type: MediaType): RequestBody
 }
 
-internal class ContentAttachmentBodies(private val resolver: ContentResolver) : AttachmentBodies {
+public class ContentPickedFileBodies(private val resolver: ContentResolver) : PickedFileBodies {
     // core-ktx is not a dependency; Uri.parse is what its toUri() calls.
     @SuppressLint("UseKtx")
     override fun body(file: PickedFile, type: MediaType): RequestBody =
         UriRequestBody(resolver, Uri.parse(file.uri), type)
+}
+
+/** [file] as the part named [field] of an upload, under the name and type the server reads it by. */
+public fun PickedFileBodies.part(field: String, file: PickedFile): MultipartBody.Part {
+    val type = uploadType(file.name, file.mimeType)
+    return MultipartBody.Part.createFormData(field, uploadName(file.name, type), body(file, type))
 }
 
 /**
@@ -50,6 +56,8 @@ private val TYPES =
         "pdf" to "application/pdf",
         "docx" to "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
         "xlsx" to "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        // Not read by the server; it answers how to convert one, which it can only do when it knows it.
+        "xls" to "application/vnd.ms-excel",
         "csv" to "text/csv",
         "tsv" to "text/tab-separated-values",
         "txt" to "text/plain",

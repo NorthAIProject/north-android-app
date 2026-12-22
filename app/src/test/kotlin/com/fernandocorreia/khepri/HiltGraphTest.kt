@@ -85,7 +85,15 @@ class HiltGraphTest {
         // Every class that holds account state in memory is listed here: implementing SignOutCleaner without binding
         // it into the set compiles and passes detekt, and leaves the last account's data for the next.
         val kinds = cleaners.map { it::class.java.simpleName }
-        val expected = listOf("DatabaseCleaner", "AiConsentRepositoryImpl", "AccountSnapshots", "WizardDraftStore")
+        val expected =
+            listOf(
+                "DatabaseCleaner",
+                "AiConsentRepositoryImpl",
+                "AccountSnapshots",
+                "WizardDraftStore",
+                "ContentPickedFiles",
+                "ContentPhotoCaptures",
+            )
         assertTrue(kinds.toString(), kinds.containsAll(expected))
     }
 }
