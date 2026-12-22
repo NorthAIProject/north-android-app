@@ -41,7 +41,7 @@ include(":feature:onboarding:domain", ":feature:onboarding:data", ":feature:onbo
 
 include(":feature:coach:domain", ":feature:coach:data", ":feature:coach:ui")
 
-include(":feature:progress:domain", ":feature:progress:data")
+include(":feature:progress:domain", ":feature:progress:data", ":feature:progress:ui")
 
 include(":detekt-rules")
 

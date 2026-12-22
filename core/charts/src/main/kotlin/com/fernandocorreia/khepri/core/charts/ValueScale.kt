@@ -17,11 +17,15 @@ internal data class ValueScale(val min: Double, val max: Double, val step: Doubl
 internal fun spanScale(values: List<Double>, ticks: Int): ValueScale {
     val low = values.minOrNull() ?: 0.0
     val high = values.maxOrNull() ?: 1.0
-    val room = max(max((high - low) * SPAN_ROOM, high * LEVEL_ROOM), MIN_ROOM)
+    val room = levelRoom(low, high)
     val step = roundStep((high - low + 2 * room) / ticks.coerceAtLeast(1))
     val min = floor((low - room) / step) * step
     return ValueScale(if (low >= 0) max(min, 0.0) else min, ceil((high + room) / step) * step, step)
 }
+
+/** The room above and below values from [low] to [high] that keeps a nearly flat line looking nearly flat. */
+internal fun levelRoom(low: Double, high: Double): Double =
+    max(max((high - low) * SPAN_ROOM, high * LEVEL_ROOM), MIN_ROOM)
 
 /**
  * An axis from zero to at least [most], in whole steps so about [ticks] labels read as round numbers. Nothing to show

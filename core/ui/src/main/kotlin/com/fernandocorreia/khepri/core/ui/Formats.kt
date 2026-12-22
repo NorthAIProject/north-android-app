@@ -6,8 +6,11 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import java.math.RoundingMode
 import java.text.NumberFormat
 import java.time.Instant
+import java.time.LocalDate
+import java.time.YearMonth
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -31,6 +34,34 @@ public fun oneDecimal(value: Double): String =
             maximumFractionDigits = 1
         }
         .format(value)
+
+/**
+ * One decimal at most, and none when it would be zero (iOS `.fractionLength(0...1)`): "132.5", "90", "1,250". Takes the
+ * [locale], [appLocale] in a composable, so a chart can write its axis with it.
+ */
+public fun upToOneDecimal(value: Double, locale: Locale): String {
+    val format =
+        NumberFormat.getNumberInstance(locale).apply {
+            maximumFractionDigits = 1
+            roundingMode = RoundingMode.HALF_UP
+        }
+    val text = format.format(value)
+    // A small negative number rounds to "-0".
+    return if (text == format.format(MINUS_ZERO)) format.format(0.0) else text
+}
+
+/** A calendar day without its year in the language's own order: "28 Oct", "Oct 28". */
+public fun dayAndMonth(date: LocalDate, locale: Locale): String = date.inPattern("dMMM", locale)
+
+/** A calendar day with its year: "28 Oct 2026". The same as [abbreviatedDate], for a day that has no time. */
+public fun abbreviatedDate(date: LocalDate, locale: Locale): String = date.inPattern("yMMMd", locale)
+
+/** A month standing alone: "November 2026", "Novembro de 2026". */
+public fun monthAndYear(month: YearMonth, locale: Locale): String =
+    month.atDay(1).inPattern("yLLLL", locale).replaceFirstChar { it.titlecase(locale) }
+
+private fun LocalDate.inPattern(skeleton: String, locale: Locale): String =
+    DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, skeleton), locale).format(this)
 
 /**
  * iOS `formatted(date: .omitted, time: .shortened)`: hours and minutes of [at] in [zone], in the language's own short
@@ -61,3 +92,5 @@ public fun abbreviatedDate(at: Instant, zone: ZoneId): String {
  */
 public fun clockTime(locale: Locale, use24Hour: Boolean): DateTimeFormatter =
     DateTimeFormatter.ofPattern(if (use24Hour) "HH:mm" else "h:mm a", locale)
+
+private const val MINUS_ZERO = -0.0

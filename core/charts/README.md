@@ -8,7 +8,8 @@ spaced by time, so two readings on one day both show, that fills its space, with
 cubic (Fritsch–Carlson, `MonotoneCurve.kt`, iOS `.monotone`: no overshoot, flat stretches stay flat), a y range from
 the lowest value to the highest (as iOS's trend charts, `includesZero: false`), a dot for a single point and nothing
 for none. Accessibility reads the caller's localised `rangeLabel(low, high)` ("Range 71.4 to 72.9 kg"); a single value
-reads alone. Used by My Day's trends; later phases add charts here when they need another shape. See `docs/design.md`.
+reads alone. `keepsLevel` leaves the room `MarkedLineChart` leaves, so a small change stays small (the lines beside a
+lift and a girth in Training Stats). Used by My Day's trends; later phases add charts here when they need another shape. See `docs/design.md`.
 
 The training stats shapes are stateless and take plain values. The caller writes every label, number and accessibility
 description (so units and language are its job) and each chart is one element for accessibility services, except

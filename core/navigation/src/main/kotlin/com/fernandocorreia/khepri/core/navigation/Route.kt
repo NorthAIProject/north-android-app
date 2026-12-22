@@ -25,6 +25,9 @@ public sealed interface Route : NavKey {
 
     @Serializable public data class TrainingDay(val day: Int) : Route
 
+    /** One lift's history over Training Stats. [name] titles the page before anything loads. */
+    @Serializable public data class LiftStats(val key: String, val name: String) : Route
+
     @Serializable public data class CoachThread(val conversationId: String) : FullScreen
 }
 

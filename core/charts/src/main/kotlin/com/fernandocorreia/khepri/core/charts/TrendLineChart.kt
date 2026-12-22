@@ -37,7 +37,8 @@ import java.util.Locale
  * no axes, no gestures, a monotone curve (iOS `.monotone`), and a y range from the lowest value to the highest rather
  * than from zero, as iOS's trend charts draw. One point draws a dot; none draws nothing. Accessibility services read
  * the range through [rangeLabel], given the lowest value and the highest with [unit] ("Range 118 to 122 mmHg"); a
- * single value reads alone ("72.4 kg").
+ * single value reads alone ("72.4 kg"). [keepsLevel] leaves the room [MarkedLineChart] leaves around the values, so a
+ * small change does not climb the whole height; for a small line beside a number it stands for.
  */
 @Composable
 public fun TrendLineChart(
@@ -46,6 +47,7 @@ public fun TrendLineChart(
     modifier: Modifier = Modifier,
     unit: String? = null,
     color: Color = KhepriTheme.colors.signal,
+    keepsLevel: Boolean = false,
 ) {
     val sorted = remember(points) { points.sortedBy { it.at } }
     if (sorted.isEmpty()) {
@@ -81,7 +83,7 @@ public fun TrendLineChart(
     val layer =
         rememberLineCartesianLayer(
             lineProvider = remember(line) { LineCartesianLayer.LineProvider.series(line) },
-            rangeProvider = SpanRange,
+            rangeProvider = remember(keepsLevel) { SpanRange(keepsLevel) },
         )
     val chart =
         rememberCartesianChart(
@@ -122,13 +124,14 @@ private fun hoursBetween(from: Instant, to: Instant): Double =
     Duration.between(from, to).toMillis().toDouble() / Duration.ofHours(1).toMillis()
 
 private const val HOURS_PER_DAY = 24.0
+private const val SPAN_MARGIN = 0.08
 private val EDGE = 3.dp
 
 /**
  * The values' own span with a little room above and below, so the stroke is never cut; a flat line sits mid-height and
  * a single point sits mid-width.
  */
-private object SpanRange : CartesianLayerRangeProvider {
+private data class SpanRange(val keepsLevel: Boolean) : CartesianLayerRangeProvider {
     override fun getMinX(minX: Double, maxX: Double, extraStore: ExtraStore): Double =
         if (maxX > minX) minX else minX - 1
 
@@ -139,7 +142,10 @@ private object SpanRange : CartesianLayerRangeProvider {
 
     override fun getMaxY(minY: Double, maxY: Double, extraStore: ExtraStore): Double = maxY + margin(minY, maxY)
 
-    private fun margin(minY: Double, maxY: Double): Double = if (maxY > minY) (maxY - minY) * MARGIN else 1.0
-
-    private const val MARGIN = 0.08
+    private fun margin(minY: Double, maxY: Double): Double =
+        when {
+            keepsLevel -> levelRoom(minY, maxY)
+            maxY > minY -> (maxY - minY) * SPAN_MARGIN
+            else -> 1.0
+        }
 }
