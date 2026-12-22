@@ -162,11 +162,14 @@ Proved 2026-12-16 by `coach-chat`, `coach-approval`, `coach-attach`, `ai-off`, `
 
 ## Plan import
 
+Built 2026-12-22 except the last two rows. The other rows are ticked once `plan-import` has run on `debug` and `minified` (it covers a workout plan from a file) and the camera, the photo picker and a meal plan have been checked on a device. "Build with AI" goes with the Nutrition lane.
+
 | ☐ | Behaviour | Ph | How |
 |---|---|---|---|
 | ☐ | Import a workout plan from camera, photo, file | 3 | M |
-| ☐ | Draft review and commit; partial import message | 3 | M |
+| ☐ | Draft review and commit | 3 | M |
 | ☐ | Import a meal plan; preview; commit | 3 | M |
+| ☐ | Partial import message (Hevy lift import only, not a plan import) | 3 | M |
 | ☐ | Build a meal plan with AI | 3 | M |
 
 ## Nutrition

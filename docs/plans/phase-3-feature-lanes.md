@@ -84,7 +84,9 @@ Same for every module (also at the bottom of each feature spec):
 8. Workout screen: full-screen entry, exercise art, set entry sheet, rest countdown (+15 s, Skip, heavy haptic), pause/resume, end options, recap with chart.
 9. Restore after process death; resumed-workout full-screen entry at launch.
 10. Foreground service and ongoing notification (per S8). Rest-over alert.
-11. Plan import: source picker (camera, photo, file), parse (300 s multipart), draft review, commit; `import_partial`.
+11. Plan import: source picker (camera, photo, file), parse (300 s multipart), draft review, commit. **Built 2026-12-22**, ahead of the lane (`docs/feature-specs/planimport.md`); its Maestro flow still has to run on a device. `import_partial` belongs to the Hevy lift import and goes with it.
+
+**Taking the Training tab over.** `:feature:planimport:ui` draws it for now: a title, a sentence and "Import a Plan". When item 1 lands, delete `AppTab.Training` from `PlanImportEntries.roots` and supply it from `:feature:training:ui`; open the import with `navigator.push(Sheet.PlanImport(PlanKind.Workout))` from the empty state and the menu, and reload on `DataScope.Training`. Two installers must not supply the same root. Keep `tourAnchor` for the training step on the new screen, and change `training-root` in `maestro/flows/smoke-sign-in.yaml` and `plan-import.yaml`.
 
 ## Lane C: progress, reviews
 
@@ -98,6 +100,7 @@ Same for every module (also at the bottom of each feature spec):
 
 ## Lane D: nutrition, check-ins (rest), wellbeing, settings
 
+0. **Taking the Nutrition section over.** `:feature:planimport:ui` draws it for now, reachable only at `khepri://nutrition` until the More tab is built. Delete `"nutrition"` from `PlanImportEntries.sections`, supply it from `:feature:nutrition:ui`, open the import with `navigator.push(Sheet.PlanImport(PlanKind.Meal))` and reload on `DataScope.Nutrition`. "Build with AI" (`K/khepri/Features/PlanImport/MealGenerateForm.swift`) is not built and belongs here. Once Training is taken over too, delete `root/` and `SavedPlans` from planimport.
 1. Nutrition: food log, log-food sheet, ingredients, meal plans and plan detail with all sheets, Body & Goal calculator. Speak-meal sheet takes typed text until Phase 4.
 2. Check-ins, the rest of iOS `CheckInsScreen` beyond Phase 2's today, streak headline and moment card: the week dots under the streak headline (`CheckInWeekDots`, Monday to Sunday, rest days as rings, a perfect week in ember); the Earlier list of past days, each with edit (swipe, the form in a sheet, Save Changes) and delete (swipe, destructive). Capture composer (parse, preview, commit). Inbox.
 3. Quick Add sheet on Today (capture, water, caffeine, supplements, screen time, trackers).
