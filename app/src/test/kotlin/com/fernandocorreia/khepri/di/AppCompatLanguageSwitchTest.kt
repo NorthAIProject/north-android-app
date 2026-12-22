@@ -57,11 +57,11 @@ class AppCompatLanguageSwitchTest {
     @get:Rule val rules: RuleChain = RuleChain.outerRule(hilt).around(StrictModeOn).around(compose)
 
     private val context = ApplicationProvider.getApplicationContext<Context>()
+    private val switch = AppCompatLanguageSwitch(context, OnThisThread)
 
-    private fun show(language: AccountLanguage) {
-        compose.runOnUiThread {
-            runBlocking { AppCompatLanguageSwitch(context, OnThisThread).show(language) }
-        }
+    /** One after the other, with nothing of the activity's in between. */
+    private fun show(vararg languages: AccountLanguage) {
+        compose.runOnUiThread { runBlocking { languages.forEach { switch.show(it) } } }
         compose.waitForIdle()
     }
 
@@ -86,6 +86,14 @@ class AppCompatLanguageSwitchTest {
         // What it shows then is for a device: under Robolectric AppCompat has the activity share the app's resources.
         show(AccountLanguage.English)
         assertEquals("", AppCompatDelegate.getApplicationLocales().toLanguageTags())
+    }
+
+    @Test
+    fun `a language set before the last one is stored still counts`() {
+        show(AccountLanguage.Spanish)
+        show(AccountLanguage.English, AccountLanguage.Spanish)
+        assertEquals("es", shown())
+        assertEquals("es", AppCompatDelegate.getApplicationLocales().toLanguageTags())
     }
 
     @Test

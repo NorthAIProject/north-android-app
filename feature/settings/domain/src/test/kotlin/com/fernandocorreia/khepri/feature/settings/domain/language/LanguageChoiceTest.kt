@@ -16,6 +16,7 @@ import com.fernandocorreia.khepri.feature.settings.domain.usecase.SaveLanguage
 import com.fernandocorreia.khepri.feature.settings.domain.usecase.SaveProfile
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -118,5 +119,19 @@ class LanguageChoiceTest {
         gate.complete(Unit)
         runCurrent()
         assertEquals(listOf(AccountLanguage.Spanish), switch.shown)
+    }
+
+    @Test
+    fun `a language saved while the account's older one is being shown comes last`() = runTest {
+        val gate = CompletableDeferred<Unit>()
+        switch.gate = gate
+        backgroundScope.launch { language.adopt("en", language.mark()) }
+        runCurrent()
+        switch.gate = null
+        backgroundScope.launch { language.saved("es") }
+        runCurrent()
+        gate.complete(Unit)
+        runCurrent()
+        assertEquals(listOf(AccountLanguage.English, AccountLanguage.Spanish), switch.shown)
     }
 }

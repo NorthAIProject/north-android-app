@@ -2,4 +2,5 @@
 <resources>
     <!-- iOS LaunchBackground: KhepriColors.background, which LaunchThemeTest holds it to. -->
     <color name="launch_background">#F6F2EA</color>
+    <bool name="launch_is_light">true</bool>
 </resources>

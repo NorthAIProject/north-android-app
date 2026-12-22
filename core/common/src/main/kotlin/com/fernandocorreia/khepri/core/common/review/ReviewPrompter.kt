@@ -56,7 +56,7 @@ constructor(private val store: ReviewStore, private val clock: Clock, @Applicati
     /** Something went well: a coach reply, a saved workout, a logged activity. Counts once per calendar day. */
     public suspend fun recordSuccess() {
         lock.withLock {
-            val today = LocalDate.ofInstant(clock.instant(), clock.zone)
+            val today = LocalDate.now(clock)
             val record = store.update { stored ->
                 val record = seen(stored)
                 if (record.lastCountedDay == today) record

@@ -54,7 +54,7 @@ val checkTranslations =
 
 val testStringTools =
     tasks.register<Exec>("testStringTools") {
-        description = "Runs the tests of the string and theme tools in tools/."
+        description = "Runs the tests of the tools in tools/."
         group = "verification"
         commandLine("python3", "-m", "unittest", "discover", "-s", "tools", "-p", "test_*.py")
     }

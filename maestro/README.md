@@ -88,6 +88,7 @@ Never commit credentials, and never point a flow at production.
 
 - `offline-today` turns airplane mode on and off again, even when it fails. If Maestro itself was killed, run `adb shell cmd connectivity airplane-mode disable`.
 - On a busy machine the emulator starves: a `start timeout` in logcat means Android gave up on the process before any app code ran. Check `uptime` and run again.
+- `settings` on `debug` below Android 10 stops at the copied token: that emulator writes the host's clipboard to disk inside the call, which StrictMode ends the app for. Run it on `minified` there.
 - "System UI isn't responding" after a cold boot is the emulator, not the app: `adb shell settings put global hide_error_dialogs 1`, wait a minute, run again.
 - A StrictMode `LeakedClosableViolation` whose trace holds only `SurfaceControl.finalize` is the platform's, not the app's: seen once on API 37 at a load average of 70. Run again; one that names app code is a bug.
 - A tile or card is one node for TalkBack, with its text in child nodes: match `text` with `childOf: { id: … }`. A scale's number reports `checked`, not `selected`.

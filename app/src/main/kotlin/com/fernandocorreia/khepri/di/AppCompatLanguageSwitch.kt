@@ -14,6 +14,7 @@ import com.fernandocorreia.khepri.feature.settings.domain.language.AccountLangua
 import com.fernandocorreia.khepri.feature.settings.domain.language.LanguageSwitch
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.withContext
 
 /**
@@ -21,41 +22,44 @@ import kotlinx.coroutines.withContext
  * nothing is set when the app already shows the language. On a phone that speaks it by itself the app's own is cleared,
  * not set: an English (UK) phone keeps its dates and numbers.
  */
+@Singleton
 class AppCompatLanguageSwitch
 @Inject
 constructor(@ApplicationContext private val context: Context, private val dispatchers: DispatcherProvider) :
     LanguageSwitch {
+    /** What this process last set below API 33: AppCompat stores it a little later. */
+    @Suppress("AccountStateNeedsCleaner") // The phone's, as the language itself: it stays at sign-out.
+    @Volatile
+    private var set: LocaleListCompat? = null
+
     override suspend fun show(language: AccountLanguage) {
         val own = own()
         val phone = LocaleManagerCompat.getSystemLocales(context)
         when (language.tag) {
             shownFor(if (own.isEmpty) phone else own) -> Unit
-            shownFor(phone) -> set("")
-            else -> set(language.tag)
+            shownFor(phone) -> change("")
+            else -> change(language.tag)
         }
     }
 
-    /** AppCompat knows its own once an activity has started; before that, and from API 33, the stored one counts. */
-    private suspend fun own(): LocaleListCompat {
-        val loaded =
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) LocaleListCompat.getEmptyLocaleList()
-            else withContext(dispatchers.main) { AppCompatDelegate.getApplicationLocales() }
-        return if (loaded.isEmpty) withContext(dispatchers.io) { LocaleManagerCompat.getApplicationLocales(context) }
-        else loaded
-    }
+    /** The stored one, or below API 33 what was set since: its file is written later. */
+    private suspend fun own(): LocaleListCompat =
+        set ?: withContext(dispatchers.io) { LocaleManagerCompat.getApplicationLocales(context) }
 
     /**
      * From API 33 not through AppCompat, which sets nothing while no activity is alive, and not on the main thread:
      * Android writes the language to disk before it answers.
      */
-    private suspend fun set(tag: String) {
+    private suspend fun change(tag: String) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             withContext(dispatchers.io) {
                 context.getSystemService(LocaleManager::class.java).applicationLocales = LocaleList.forLanguageTags(tag)
             }
         } else {
             withContext(dispatchers.main) {
-                AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag))
+                val locales = LocaleListCompat.forLanguageTags(tag)
+                AppCompatDelegate.setApplicationLocales(locales)
+                set = locales
             }
         }
     }
