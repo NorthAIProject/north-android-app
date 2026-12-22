@@ -1,6 +1,7 @@
 package com.fernandocorreia.khepri.feature.planimport.ui.sheet
 
 import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.viewModelScope
 import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.DataScope
 import com.fernandocorreia.khepri.core.model.Outcome
@@ -122,6 +123,23 @@ class PlanImportViewModelTest {
     }
 
     @Test
+    fun `both plans are saved, one after the other, before the sheet closes`() {
+        repository.parseResult = Outcome.Ok(PlanDrafts(ready, previewMeal))
+        val model = model()
+        model.pick()
+        model.send(PlanImportEvent.Save)
+        assertEquals(
+            PlanImportUiState(ImportPage.Meal(previewMeal), listOf(ImportNote.OtherKind(PlanKind.Meal))),
+            model.state.value,
+        )
+        assertTrue(navigator.closed.isEmpty())
+        model.send(PlanImportEvent.Save)
+        assertEquals(1, navigator.closed.size)
+        assertEquals(listOf(DataScope.Training, DataScope.Nutrition), bus.emitted)
+        assertEquals(setOf(ready.name, previewMeal.name), harness.savedPlans.plans.value.map { it.name }.toSet())
+    }
+
+    @Test
     fun `why the second plan could not be read is said beside the first`() {
         repository.parseResult = Outcome.Ok(PlanDrafts(workout = ready, unread = "Page 3 is blurred."))
         val model = model()
@@ -199,6 +217,20 @@ class PlanImportViewModelTest {
         gate.complete(Unit)
         settle()
         assertEquals(1, navigator.closed.size)
+    }
+
+    @Test
+    fun `a save under way lands though the sheet is gone`() {
+        val gate = CompletableDeferred<Unit>().also { repository.saveGate = it }
+        repository.parseResult = Outcome.Ok(PlanDrafts(ready))
+        val model = model()
+        model.pick()
+        model.send(PlanImportEvent.Save)
+        model.viewModelScope.cancel()
+        gate.complete(Unit)
+        settle()
+        assertEquals(listOf(DataScope.Training), bus.emitted)
+        assertEquals(listOf(ready.name), harness.savedPlans.plans.value.map { it.name })
     }
 
     @Test

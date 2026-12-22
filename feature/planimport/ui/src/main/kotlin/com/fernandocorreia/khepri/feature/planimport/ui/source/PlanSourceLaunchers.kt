@@ -1,5 +1,6 @@
 package com.fernandocorreia.khepri.feature.planimport.ui.source
 
+import android.annotation.SuppressLint
 import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.Context
@@ -35,8 +36,9 @@ private val PLAN_TYPES =
     )
 
 /** Opens the system's pickers and the camera app; what they give back becomes an event. */
-internal class PlanSourceLaunchers(val pick: (PlanSource.Kind) -> Unit, val camera: (Uri) -> Unit)
+internal class PlanSourceLaunchers(val pick: (PlanSource.Kind) -> Unit, val camera: (uri: String) -> Unit)
 
+@SuppressLint("UseKtx") // core-ktx is not in the catalog; a new dependency needs the owner.
 @Composable
 internal fun rememberPlanSourceLaunchers(onEvent: (PlanImportEvent) -> Unit): PlanSourceLaunchers {
     val send by rememberUpdatedState(onEvent)
@@ -60,7 +62,7 @@ internal fun rememberPlanSourceLaunchers(onEvent: (PlanImportEvent) -> Unit): Pl
             },
             camera = { uri ->
                 try {
-                    camera.launch(uri)
+                    camera.launch(Uri.parse(uri))
                 } catch (expected: ActivityNotFoundException) {
                     send(PlanImportEvent.CameraMissing)
                 }

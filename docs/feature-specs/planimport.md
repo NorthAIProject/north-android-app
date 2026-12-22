@@ -57,6 +57,14 @@ One flow for any plan. A file or photo is sent once (`POST /plans/import/parse?e
 
 Callers: `K/khepri/Features/Training/TrainingScreen.swift`, `K/khepri/Features/Nutrition/`. Tests: `K/khepriTests/PlanImportTests.swift`.
 
+## Done when
+
+- Every screen above exists with loading, content, empty and failed states. Done (there is no empty state: a file without a plan is refused).
+- The iOS tests named above are ported. Done; the photo ones are in `:core:network` (`ContentPickedFilesTest`).
+- Screenshots recorded: light/dark, font scale 1.0 and 2.0, en and pt-PT. Done.
+- Strings exist in en, es, pt-PT, pt-BR. Done.
+- A Maestro flow covers the main path, and the rows in `docs/parity-checklist.md` are ticked. Open, see below.
+
 ## Open
 
 - The Maestro flow `plan-import` is written but has not run on a device, nor have the camera and photo picker.

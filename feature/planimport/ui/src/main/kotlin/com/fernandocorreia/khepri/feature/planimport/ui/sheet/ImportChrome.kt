@@ -43,7 +43,7 @@ internal fun ImportTopBar(state: PlanImportUiState, onEvent: (PlanImportEvent) -
     val title = if (state.page is ImportPage.Meal) R.string.import_meal_plan else R.string.import_plan
     TopAppBar(
         title = {
-            ShrinkingText(stringResource(title), style = LocalTextStyle.current, fontWeight = null, maxLines = 2)
+            ShrinkingText(stringResource(title), style = LocalTextStyle.current, fontWeight = null, minShrink = 0.45f)
         },
         navigationIcon = {
             TextButton(

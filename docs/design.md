@@ -420,6 +420,8 @@ How it is built (proven in `docs/spikes/S9-navigation3.md`):
 | `AskCoach(draft)` | Coach, new conversation with the draft in the composer, unsent |
 | `Conversation(id)` | Coach, that thread (iOS passes the summary; Android passes the id and the thread loads its own header) |
 
+`Sheet.PlanImport(expecting)` is a route, not a destination: a screen pushes it, nothing outside the app opens it. A sheet that must not be swiped away while it works or holds a draft calls `HoldSheet(held, onBack)`: gestures and the scrim stop closing it, and Back goes to `onBack`.
+
 ### 8.4 Deep links
 
 `DeepLinkParser` ports `destination(for:)` as a pure function with the same test table (iOS tests: `MorePathTests`, `ShellTests`). It accepts `khepri://…`, `https://kheprios.com/app/…` and bare server paths.

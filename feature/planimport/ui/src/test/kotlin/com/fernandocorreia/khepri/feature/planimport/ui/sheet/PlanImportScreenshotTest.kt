@@ -52,10 +52,13 @@ class PlanImportScreenshotTest {
     @Test
     @Config(qualifiers = PHONE)
     fun `the start, reading and a file that could not be read`() {
-        show(PlanImportUiState())
-        shots.capture("plan_import_start")
-        screen = PlanImportUiState(busy = ImportBusy.Reading)
+        compose.mainClock.autoAdvance = false
+        show(PlanImportUiState(busy = ImportBusy.Reading))
+        compose.mainClock.advanceTimeBy(500)
         shots.capture("plan_import_reading")
+        compose.mainClock.autoAdvance = true
+        screen = PlanImportUiState()
+        shots.capture("plan_import_start")
         val locked = mapOf("file" to "This PDF is password-protected. Save a copy without the password.")
         screen = PlanImportUiState(problem = ImportProblem.Failed(AppError.FieldValidation("Invalid upload.", locked)))
         shots.capture("plan_import_failed")

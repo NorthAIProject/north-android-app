@@ -1,6 +1,5 @@
 package com.fernandocorreia.khepri.feature.planimport.ui.sheet
 
-import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -59,7 +58,7 @@ fun PlanImportScreen(viewModel: PlanImportViewModel, modifier: Modifier = Modifi
     val launchers = rememberPlanSourceLaunchers(viewModel::onEvent)
     CollectEffects(viewModel.effects) { effect ->
         when (effect) {
-            is PlanImportEffect.OpenCamera -> launchers.camera(Uri.parse(effect.uri))
+            is PlanImportEffect.OpenCamera -> launchers.camera(effect.uri)
         }
     }
     HoldSheet(state.isHeld, onBack = { viewModel.onEvent(PlanImportEvent.Back) })
