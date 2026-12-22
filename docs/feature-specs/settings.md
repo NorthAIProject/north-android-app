@@ -54,12 +54,19 @@ Lane D2:
 - **AI Assistants:**
   - Revoke is in each agent's overflow menu and a TalkBack action on the row (iOS: swipe). The agent leaves the list once the server confirms.
   - Connect an Agent and its token are one sheet in two steps. Creating, then the token until Copy Token, hold the sheet (no swipe, tap outside or Back), as iOS holds the token; Done always closes. The sheet is not restored after process death: the token is never written to saved state, and the UI state's `toString` leaves it out.
-  - The token and the setup snippet (which can embed the token) go on the clipboard marked sensitive, so the system's copy preview hides them. The snippet has its own Copy; iOS relies on text selection. The token, snippet, endpoint, connector URL and message are selectable as on iOS.
+  - The token and the setup snippet (which can embed the token) go on the clipboard marked sensitive, so the system's copy preview hides them. The snippet has its own Copy; iOS relies on text selection. The endpoint, connector URL and message are selectable as on iOS; the token and the snippet are not, because the selection toolbar's own Copy would leave them unmarked.
+  - A link that opens another tab leaves the sheet, and an uncopied token, waiting on More; iOS keeps the sheet over the new tab. A link that opens something on More itself still replaces it.
   - The examples show once the list has loaded (iOS shows them during the load). The message is always the template: the pinned contract has no server message.
   - An agent kind this build does not know shows the server's `kindLabel`; an activity outcome it does not know shows no outcome. Each call reads "Agent · Dec 20, 2026 at 9:00 AM" (iOS `.abbreviated` date, `.shortened` time).
 - **Telegram:** the code issued on a visit is held in memory and survives the reloads when the page comes back to the front. A refused Link or Disconnect shows under the page.
 - **Calendar:** a blank token is sent absent, as iOS; the token is cleared after a connection and its field opts out of autofill. Disconnect shows the form at once instead of reloading.
-- **Not yet:** Strava (D2); Appearance, Language, Export (D3); Health Connect (Phase 4); dictation in Coaching Style and the "On this iPhone" workout reminders in Notifications (see the plan's "Not done").
+- **Strava:**
+  - Its sign-in opens in an Auth Tab (`androidx.browser`), Android's counterpart of iOS's authentication session. A browser without Auth Tab shows a Custom Tab, and `khepri://fitness/strava?result=…` then comes back as a link to this page. That link only picks the message: whether Strava is connected is always read from the server, since any app can open the link.
+  - "Strava was not connected.", "That took too long…" and "Strava did not connect…" stay until the next action. On iOS the reload that follows clears them at once.
+  - A connection the server could not read (`unavailable`) offers no Connect, as the web; iOS ignores the field.
+  - After Sync Now or Disconnect the page shows the server's status, or what the action did if that cannot be read. It also reloads when it comes to the front, and by pulling down as on iOS.
+  - The footer says Health Connect where iOS says Apple Health.
+- **Not yet:** Appearance, Language, Export (D3); Health Connect (Phase 4); dictation in Coaching Style and the "On this iPhone" workout reminders in Notifications (see the plan's "Not done").
 
 ## Done when
 

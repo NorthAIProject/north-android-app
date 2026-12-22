@@ -106,7 +106,7 @@ public fun GroupedRow(
 /**
  * iOS `NavigationLink` with a `Label` (and `LabeledContent`): an [icon], the [label] with an optional [detail] line
  * under it, a [value] at the end, an unread [badge] when above zero, and a chevron. [tint] colours the label (a
- * destructive or plain button row leaves out the chevron with [chevron] false).
+ * destructive or plain button row leaves out the chevron with [chevron] false); a row not [enabled] is muted.
  */
 @Composable
 public fun NavigationRow(
@@ -119,17 +119,23 @@ public fun NavigationRow(
     badge: Int = 0,
     chevron: Boolean = true,
     tint: Color = KhepriTheme.colors.foreground,
+    enabled: Boolean = true,
 ) {
     val unread = if (badge > 0) stringResource(R.string.x_unread, badge) else null
     GroupedRow(
         modifier.semantics { if (unread != null) stateDescription = unread },
         onClick = onClick,
+        enabled = enabled,
     ) {
         if (icon != null) {
             Icon(icon, contentDescription = null, tint = KhepriTheme.colors.signal, modifier = Modifier.size(ICON_SIZE))
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(label, style = MaterialTheme.typography.bodyLarge, color = tint)
+            Text(
+                label,
+                style = MaterialTheme.typography.bodyLarge,
+                color = if (enabled) tint else KhepriTheme.colors.mutedForeground,
+            )
             if (detail != null) {
                 Text(detail, style = MaterialTheme.typography.bodySmall, color = KhepriTheme.colors.mutedForeground)
             }

@@ -13,6 +13,7 @@ import com.fernandocorreia.khepri.core.navigation.AppDestination.NextWorkout
 import com.fernandocorreia.khepri.core.navigation.AppDestination.Section
 import com.fernandocorreia.khepri.core.navigation.AppDestination.Settings
 import com.fernandocorreia.khepri.core.navigation.AppDestination.StartWorkout
+import com.fernandocorreia.khepri.core.navigation.AppDestination.StravaReturn
 import com.fernandocorreia.khepri.core.navigation.AppDestination.Tab
 import com.fernandocorreia.khepri.core.navigation.AppDestination.TrainingDay
 import com.fernandocorreia.khepri.core.navigation.AppDestination.WeeklyReview
@@ -121,6 +122,12 @@ class DeepLinkParserTest {
                 row("khepri://training/plan1/3/start", StartWorkout(3)),
                 row("khepri://training/plan1/x", Tab(AppTab.Training)),
                 row("/app/fitness", Tab(AppTab.Progress)),
+                row("khepri://fitness", Tab(AppTab.Progress)),
+                row("khepri://fitness/strava?result=connected", StravaReturn("connected")),
+                row("khepri://fitness/strava?state=a&result=timed%20out", StravaReturn("timed out")),
+                row("khepri://fitness/strava", StravaReturn(null)),
+                row("khepri://fitness/strava/x?result=connected", Tab(AppTab.Progress)),
+                row("https://kheprios.com/app/fitness/strava?result=connected", Tab(AppTab.Progress)),
                 row("khepri://check-ins", Section("check-ins")),
                 row("khepri://decisions/$UPPER", Decision(UPPER)),
                 row("khepri://decisions/not-a-uuid", Section("decisions")),

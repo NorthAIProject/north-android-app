@@ -20,6 +20,7 @@ import com.fernandocorreia.khepri.feature.settings.ui.connections.AgentActivityP
 import com.fernandocorreia.khepri.feature.settings.ui.connections.AssistantsPage
 import com.fernandocorreia.khepri.feature.settings.ui.connections.CalendarPage
 import com.fernandocorreia.khepri.feature.settings.ui.connections.NewAgentSheet
+import com.fernandocorreia.khepri.feature.settings.ui.connections.StravaPage
 import com.fernandocorreia.khepri.feature.settings.ui.connections.TelegramPage
 import com.fernandocorreia.khepri.feature.settings.ui.delete.DeleteAccountSheet
 import com.fernandocorreia.khepri.feature.settings.ui.diets.DietsPage
@@ -64,6 +65,7 @@ internal constructor(private val navigator: Navigator, private val settings: @Co
             SettingsPageId.AssistantActivity to { AgentActivityPage(onBack = navigator::pop) },
             SettingsPageId.Telegram to { TelegramPage(onBack = navigator::pop) },
             SettingsPageId.Calendar to { CalendarPage(onBack = navigator::pop) },
+            SettingsPageId.Strava to { StravaPage(onBack = navigator::pop) },
             SettingsPageId.Notifications to { NotificationsPage(onBack = navigator::pop) },
             SettingsPageId.Units to { UnitsPage(onBack = navigator::pop) },
             SettingsPageId.Diets to { DietsPage(onBack = navigator::pop) },

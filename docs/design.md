@@ -681,7 +681,7 @@ Read `WorkoutSession.swift` in full before starting; it is the specification.
 |---|---|
 | Photo/camera/file pickers | Photo Picker, `TakePicture`, `OpenDocument` |
 | Share cards via image renderer | Compose to bitmap, shared through FileProvider |
-| Strava, Facebook OAuth sheet | Custom Tabs returning to `khepri://` |
+| Strava, Facebook OAuth sheet | Auth Tab returning to `khepri://` (`rememberSignInTab`), with a Custom Tab where the browser has no Auth Tab |
 | Background time for long calls | Expedited WorkManager or short foreground service |
 | On foreground | Clean up leftover workout notification, refresh crew unread and awards, run health sync, refresh shortcuts |
 

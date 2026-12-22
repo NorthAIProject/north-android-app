@@ -1,5 +1,6 @@
 package com.fernandocorreia.khepri.feature.settings.ui.connections
 
+import android.content.ClipData
 import android.content.ClipDescription
 import android.content.ClipboardManager
 import android.content.Context
@@ -101,24 +102,33 @@ class NewAgentSheetTest {
         show()
         compose.onNodeWithTag("new-agent-copy-config").performScrollTo().performClick()
         compose.waitForIdle()
-        assertEquals(previewCreated.config, clipText())
+        assertEquals(previewCreated.config, clip()?.getItemAt(0)?.text?.toString())
+        assertTrue(clip().isSensitive())
         compose.onNodeWithTag("new-agent-copy-token").performScrollTo().performClick()
         compose.onNodeWithTag("new-agent-done").performScrollTo().performClick()
         assertEquals(listOf(NewAgentEvent.CopiedConfig, NewAgentEvent.Copied, NewAgentEvent.Done), events)
         compose.waitForIdle()
-        val clip =
-            ApplicationProvider.getApplicationContext<Context>()
-                .getSystemService(ClipboardManager::class.java)
-                .primaryClip
-        assertEquals(previewCreated.token, clip?.getItemAt(0)?.text?.toString())
-        assertTrue(clip?.description?.extras?.getBoolean(ClipDescription.EXTRA_IS_SENSITIVE) == true)
+        assertEquals(previewCreated.token, clip()?.getItemAt(0)?.text?.toString())
+        assertTrue(clip().isSensitive())
     }
 
-    private fun clipText(): String? =
-        ApplicationProvider.getApplicationContext<Context>()
-            .getSystemService(ClipboardManager::class.java)
-            .primaryClip
-            ?.getItemAt(0)
-            ?.text
-            ?.toString()
+    @Test
+    fun `the token in every variant`() {
+        state = NewAgentUiState(created = previewCreated)
+        show()
+        shots.appearance = Appearance.Dark
+        shots.captureScreen("new_agent_token_dark")
+        shots.appearance = Appearance.Light
+        shots.fontScale = 2f
+        shots.captureScreen("new_agent_token_2x")
+        shots.fontScale = 1f
+        shots.language = "pt-PT"
+        shots.captureScreen("new_agent_token_pt_pt")
+    }
+
+    private fun clip(): ClipData? =
+        ApplicationProvider.getApplicationContext<Context>().getSystemService(ClipboardManager::class.java).primaryClip
+
+    private fun ClipData?.isSensitive(): Boolean =
+        this?.description?.extras?.getBoolean(ClipDescription.EXTRA_IS_SENSITIVE) == true
 }

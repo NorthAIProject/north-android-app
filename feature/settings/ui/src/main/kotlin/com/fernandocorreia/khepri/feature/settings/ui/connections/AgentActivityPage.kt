@@ -37,29 +37,28 @@ internal fun AgentActivityPage(
     viewModel: AgentActivityViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    AgentActivityContent(state, viewModel.zone, onRetry = viewModel::retry, onBack = onBack, modifier = modifier)
+    AgentActivityContent(state, viewModel::onEvent, onBack, modifier)
 }
 
 /** Each call: the tool, how it ended (orange unless it ran), who made it and when. */
 @Composable
 internal fun AgentActivityContent(
-    state: Editable<List<AgentActivity>>,
-    zone: ZoneId,
-    onRetry: () -> Unit,
+    state: AgentActivityUiState,
+    onEvent: (AgentActivityEvent) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     EditablePage(
         title = stringResource(R.string.activity),
-        editable = state,
+        editable = state.calls,
         onBack = onBack,
-        onRetry = onRetry,
+        onRetry = { onEvent(AgentActivityEvent.Retry) },
         tag = "activity-page",
         modifier = modifier,
     ) { calls ->
         GroupedSection {
             if (calls.isEmpty()) InfoLine(stringResource(R.string.nothing_yet), muted = true, tag = "activity-empty")
-            calls.forEach { CallRow(it, zone) }
+            calls.forEach { CallRow(it, state.zone) }
         }
     }
 }
@@ -127,6 +126,10 @@ internal val previewActivity =
 @Composable
 private fun AgentActivityPreview() {
     KhepriTheme {
-        AgentActivityContent(Editable(previewActivity, previewActivity), ZoneOffset.UTC, onRetry = {}, onBack = {})
+        AgentActivityContent(
+            AgentActivityUiState(Editable(previewActivity, previewActivity), ZoneOffset.UTC),
+            onEvent = {},
+            onBack = {},
+        )
     }
 }

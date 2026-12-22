@@ -33,7 +33,8 @@ not restored after process death. `AssistantsPage` lists the agents connected ov
 opens `NewAgentSheet` (`Sheet.NewAgent(kind)`: a name and a kind, then the token, held open until it is copied) and
 `AgentActivityPage`, and shows the connector URL and the message for an assistant that takes a key (copy, share).
 `TelegramPage` links Telegram with a one-time code and reloads when it comes back to the front; `CalendarPage` connects
-an MCP calendar with an optional token. AI Data Sharing is drawn by
+an MCP calendar with an optional token. `StravaPage` signs in through `rememberSignInTab` (`:core:ui`) and hears how it
+ended from there or from `ScreenAsk.StravaReturned`, the `khepri://fitness/strava` link. AI Data Sharing is drawn by
 `:feature:auth:ui`. Spec:
 `docs/feature-specs/settings.md`. iOS: `K/khepri/Features/Settings/MoreScreen.swift`,
 `SettingsScreen.swift`.

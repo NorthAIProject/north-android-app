@@ -24,7 +24,9 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -180,7 +182,7 @@ private fun AgentRow(agent: AgentConnection, now: Instant, onRevoke: () -> Unit,
             ) {
                 Icon(
                     painterResource(SettingsR.drawable.ic_more),
-                    contentDescription = stringResource(R.string.more),
+                    contentDescription = stringResource(R.string.x_x_2, stringResource(R.string.more), agent.name),
                     tint = KhepriTheme.colors.mutedForeground,
                 )
             }
@@ -222,8 +224,10 @@ private fun ConnectSections(setup: AssistantSetup, onCreateKey: () -> Unit) {
                 selectable = true,
             )
             CopyRow(R.string.copy_url, copiedUrl, tag = "assistants-copy-url") {
-                scope.launch { clipboard.copy(setup.connectorUrl) }
-                copiedUrl = true
+                scope.launch {
+                    clipboard.copy(setup.connectorUrl)
+                    copiedUrl = true
+                }
             }
         }
         GroupedSection(header = stringResource(R.string.claude_or_chatgpt_sign_in)) {
@@ -250,8 +254,10 @@ private fun ConnectSections(setup: AssistantSetup, onCreateKey: () -> Unit) {
             )
             InfoLine(setup.message, muted = false, tag = "assistants-message", style = monoStyle(), selectable = true)
             CopyRow(R.string.copy_message, copiedMessage, tag = "assistants-copy-message") {
-                scope.launch { clipboard.copy(setup.message) }
-                copiedMessage = true
+                scope.launch {
+                    clipboard.copy(setup.message)
+                    copiedMessage = true
+                }
             }
             NavigationRow(
                 stringResource(R.string.send_setup_to_my_computer),
@@ -264,7 +270,7 @@ private fun ConnectSections(setup: AssistantSetup, onCreateKey: () -> Unit) {
     }
 }
 
-/** A Copy button that reads Copied, with a check, once tapped. */
+/** A Copy button that reads Copied, with a check, once tapped; TalkBack hears the change. */
 @Composable
 internal fun CopyRow(label: Int, copied: Boolean, tag: String, onCopy: () -> Unit) {
     NavigationRow(
@@ -272,7 +278,7 @@ internal fun CopyRow(label: Int, copied: Boolean, tag: String, onCopy: () -> Uni
         onClick = onCopy,
         icon = painterResource(if (copied) SettingsR.drawable.ic_check else SettingsR.drawable.ic_copy),
         chevron = false,
-        modifier = Modifier.testTag(tag),
+        modifier = Modifier.semantics { if (copied) liveRegion = LiveRegionMode.Polite }.testTag(tag),
     )
 }
 

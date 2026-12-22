@@ -9,18 +9,23 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeDown
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.fernandocorreia.khepri.core.designsystem.theme.Appearance
 import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.screenshot.ScreenshotHarness
 import com.fernandocorreia.khepri.feature.settings.domain.model.AgentActivity
 import com.fernandocorreia.khepri.feature.settings.domain.model.CalendarConnection
+import com.fernandocorreia.khepri.feature.settings.domain.model.StravaConnectResult
+import com.fernandocorreia.khepri.feature.settings.domain.model.StravaStatus
 import com.fernandocorreia.khepri.feature.settings.domain.model.TelegramCode
 import com.fernandocorreia.khepri.feature.settings.domain.model.TelegramSettings
 import com.fernandocorreia.khepri.feature.settings.domain.model.ToolOutcome
@@ -28,13 +33,14 @@ import com.fernandocorreia.khepri.feature.settings.ui.edit.Editable
 import java.time.Instant
 import java.time.ZoneOffset
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** Activity, Telegram and Calendar. */
+/** Activity, Telegram, Calendar and Strava. */
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "w360dp-h800dp-xhdpi")
@@ -62,7 +68,7 @@ class ConnectionPagesTest {
     @Test
     fun `activity in every variant, then empty, loading and failed`() {
         var state by mutableStateOf(loaded(previewActivity))
-        shots.show { AgentActivityContent(state, ZoneOffset.UTC, onRetry = {}, onBack = {}) }
+        shots.show { AgentActivityContent(AgentActivityUiState(state, ZoneOffset.UTC), onEvent = {}, onBack = {}) }
         variants("activity")
         compose.onNodeWithTag("activity-e1").assert(hasText("Log Check In")).assert(hasText("Executed"))
         compose.onNodeWithTag("activity-e2").assert(hasText("Coach", substring = true)).assert(hasText("Declined"))
@@ -136,4 +142,64 @@ class ConnectionPagesTest {
         assertEquals(CalendarEvent.EndpointTyped("https://cal.example/mcp"), events[0])
         assertEquals(CalendarEvent.Connect, events[1])
     }
+
+    @Test
+    fun `Strava connected in every variant, then syncing, a failed sync, not connected, off, loading and failed`() {
+        var state by mutableStateOf(strava(previewStrava))
+        val events = mutableListOf<StravaEvent>()
+        shots.show { StravaContent(state, { events += it }, onBack = {}) }
+        variants("strava")
+        compose.onNodeWithTag("strava-status").assert(hasText("Connected"))
+        compose.onNodeWithTag("strava-last-sync").assert(hasText("1 hour ago"))
+        state = strava(previewStrava.copy(syncPending = true, lastSyncError = "Strava did not answer."))
+        shots.capture("strava_syncing")
+        compose.onNodeWithTag("strava-status").assert(hasText("Syncing…"))
+        compose.onNodeWithTag("strava-sync-problem").assert(hasText("Strava did not answer."))
+        compose.onNodeWithTag("strava-sync").assertIsNotEnabled()
+        val none = StravaStatus(configured = true, connected = false, syncPending = false)
+        state = strava(none)
+        shots.capture("strava_not_connected")
+        state = strava(none, StravaPageState(result = StravaConnectResult.Expired))
+        shots.capture("strava_expired")
+        compose.onNodeWithText("That took too long. Try connecting again.").assertIsDisplayed()
+        state = strava(none.copy(unavailable = true))
+        compose.onNodeWithTag("strava-unavailable").assertIsDisplayed()
+        compose.onNodeWithTag("strava-connect").assertDoesNotExist()
+        state = strava(none.copy(configured = false))
+        shots.capture("strava_off")
+        state = StravaUiState(now = now)
+        shots.capture("strava_loading")
+        state = StravaUiState(Editable(error = AppError.Network(interrupted = false)), now = now)
+        shots.capture("strava_failed")
+        assertTrue(events.isEmpty())
+    }
+
+    @Test
+    fun `Strava asks before disconnecting, and its rows and a pull send their events`() {
+        var state by mutableStateOf(strava(previewStrava, StravaPageState(confirming = true)))
+        val events = mutableListOf<StravaEvent>()
+        shots.show { StravaContent(state, { events += it }, onBack = {}) }
+        shots.captureScreen("strava_disconnect")
+        compose.onNodeWithText("Activities already imported stay in your history.").assertIsDisplayed()
+        compose.onNodeWithTag("strava-disconnect-confirm").performClick()
+        state = strava(previewStrava)
+        compose.onNodeWithTag("strava-sync").performClick()
+        compose.onNodeWithTag("strava-disconnect").performClick()
+        compose.onNode(hasScrollAction()).performTouchInput { swipeDown() }
+        state = strava(previewStrava.copy(connected = false))
+        compose.onNodeWithTag("strava-connect").performClick()
+        assertEquals(
+            listOf(
+                StravaEvent.Disconnect,
+                StravaEvent.Sync,
+                StravaEvent.AskDisconnect,
+                StravaEvent.Refresh,
+                StravaEvent.Connect,
+            ),
+            events,
+        )
+    }
+
+    private fun strava(status: StravaStatus, page: StravaPageState = StravaPageState()) =
+        StravaUiState(loaded(status), page, now)
 }

@@ -98,6 +98,7 @@
     <string name="allow_the_microphone_and_speech">Allow the microphone and speech recognition for Khepri in Settings to dictate.</string>
     <string name="allowing">Allowing</string>
     <string name="already_checked_in_today">Already checked in today</string>
+    <string name="already_trained_this_mark_it_done">Already trained this? Mark it done without starting a workout.</string>
     <string name="always">Always</string>
     <string name="always_used">Always used</string>
     <string name="amount_estimated">Amount estimated</string>
@@ -374,6 +375,7 @@
     <string name="count_meal_2">Count Meal</string>
     <string name="counted_from_your_most_recent_messages">Counted from your most recent messages only.</string>
     <string name="country">Country</string>
+    <string name="counts_the_day_as_done_without_sets_or">Counts the day as done, without sets or weights. The time is used to estimate calories.</string>
     <string name="create">Create</string>
     <string name="create_a_key">Create a Key</string>
     <string name="create_a_key_then_send_your_assistant">Create a key, then send your assistant this message. Paste your key only into your assistant\'s secure credential prompt, never into a chat.</string>
@@ -550,7 +552,7 @@
     <string name="exercise_unavailable">Exercise unavailable</string>
     <string name="exercise_x_of_x">EXERCISE %1$d OF %2$d</string>
     <string name="exercises">Exercises</string>
-    <string name="exercises_without_a_set_count_wont">Exercises without a set count won\'t appear in a live workout until you add one.</string>
+    <string name="exercises_without_a_set_count_are_done">Exercises without a set count are done as one set until you add one.</string>
     <string name="experience">Experience</string>
     <string name="export_my_data">Export My Data</string>
     <string name="extra_heavy">Extra Heavy</string>
@@ -700,6 +702,7 @@
     <string name="how_friends_find_you_without_one_only">How friends find you. Without one, only your invite link does.</string>
     <string name="how_has_my_mood_been_this_week">“How has my mood been this week?”</string>
     <string name="how_it_turned_out">How it turned out</string>
+    <string name="how_long_did_it_take">How long did it take?</string>
     <string name="how_many_more_you_could_have_done_0_is">How many more you could have done. 0 is to failure.</string>
     <string name="how_many_x">How many: %1$d</string>
     <string name="how_much_bedtime_and_wake_time_vary">How much bedtime and wake time vary matters about as much as how long you sleep.</string>
@@ -901,6 +904,7 @@
     <string name="make_meal_optional">Make meal optional</string>
     <string name="make_optional">Make optional</string>
     <string name="male">Male</string>
+    <string name="mark_as_done">Mark as Done</string>
     <string name="mark_read">Mark Read</string>
     <string name="markdown">Markdown</string>
     <string name="matches">Matches</string>
@@ -1514,6 +1518,7 @@
     <string name="stop_syncing_apple_health">Stop syncing Apple Health?</string>
     <string name="strava">Strava</string>
     <string name="strava_did_not_connect_try_again_in_a">Strava did not connect. Try again in a moment.</string>
+    <string name="strava_import_footer">Activities import every few hours. A run that Health Connect also recorded is counted once.</string>
     <string name="strava_is_not_set_up_on_this_server">Strava is not set up on this server.</string>
     <string name="strava_was_not_connected">Strava was not connected.</string>
     <string name="streak">Streak</string>

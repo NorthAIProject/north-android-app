@@ -259,5 +259,11 @@
     "es": "URL base",
     "pt-PT": "URL base",
     "pt-BR": "URL base"
+  },
+  "strava_import_footer": {
+    "en": "Activities import every few hours. A run that Health Connect also recorded is counted once.",
+    "es": "Las actividades se importan cada pocas horas. Una carrera que Health Connect también registró se cuenta una vez.",
+    "pt-PT": "As atividades são importadas de poucas em poucas horas. Uma corrida que o Health Connect também registou conta uma só vez.",
+    "pt-BR": "As atividades são importadas a cada poucas horas. Uma corrida que o Health Connect também registrou conta só uma vez."
   }
 }

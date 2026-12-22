@@ -170,6 +170,31 @@ appId: ${APP_ID}
     id: "calendar-connect"
     enabled: false
 - pressKey: Back
+# Strava is set up and not connected. The link its sign-in ends on says what happened, on Strava's page, and claims
+# nothing: "connected" from anywhere but the server leaves Connect there. The sign-in itself is strava.com's.
+- scrollUntilVisible:
+    element:
+      id: "settings-row-strava"
+    direction: UP
+- tapOn:
+    id: "settings-row-strava"
+- extendedWaitUntil:
+    visible:
+      id: "strava-connect"
+    timeout: 15000
+- openLink: khepri://fitness/strava?result=expired
+- extendedWaitUntil:
+    visible: "That took too long. Try connecting again."
+    timeout: 15000
+- takeScreenshot: strava-expired
+- pressKey: Back
+- openLink: khepri://fitness/strava?result=connected
+- extendedWaitUntil:
+    visible:
+      id: "strava-connect"
+    timeout: 15000
+- assertNotVisible: "That took too long. Try connecting again."
+- pressKey: Back
 # The rating switch is this device's and stays off once turned off.
 - scrollUntilVisible:
     element:

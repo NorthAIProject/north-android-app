@@ -70,6 +70,15 @@ class NavPlannerTest {
     }
 
     @Test
+    fun `a link that leaves a tab keeps a sheet holding a secret there, though it does not survive process death`() {
+        listOf(Sheet.NewAgent("codex"), Sheet.AiKey).forEach { sheet ->
+            val open = TabStacks.Roots.with(More, listOf(root(More), sheet))
+            assertEquals(open.stack(More), open(AppDestination.AskCoach("Hi"), open).state.stack(More))
+            assertFalse(sheet.survivesProcessDeath)
+        }
+    }
+
+    @Test
     fun `close pops only the route it names, once, and only on the selected tab`() {
         val section = open(AppDestination.Section("check-ins")).state
         val sheetOverSection = open(AppDestination.CheckInFlow, section).state
@@ -86,6 +95,18 @@ class NavPlannerTest {
         assertEquals(once, open(AppDestination.Exercise("push-up"), once).state)
         val replaced = open(AppDestination.WeeklyReview, once).state
         assertEquals(listOf(root(Today), Sheet.WeeklyReview), replaced.stack(Today))
+    }
+
+    @Test
+    fun `back from Strava's sign-in, its page is on top of More with the result asked of it`() {
+        val page = Route.SettingsPage(SettingsPageId.Strava)
+        val fresh = open(AppDestination.StravaReturn("expired"))
+        assertEquals(More, fresh.state.selected)
+        assertEquals(listOf(root(More), Route.Settings, page), fresh.state.stack(More))
+        assertEquals(listOf(ScreenAsk.StravaReturned("expired")), fresh.asks)
+        assertEquals(fresh.state, open(AppDestination.StravaReturn("connected"), fresh.state).state)
+        val covered = fresh.state.with(More, fresh.state.stack(More) + Sheet.Horizon)
+        assertEquals(fresh.state, open(AppDestination.StravaReturn("connected"), covered).state)
     }
 
     @Test

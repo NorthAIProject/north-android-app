@@ -17,9 +17,9 @@ import kotlinx.coroutines.sync.withLock
  * unsaved edits (kept elsewhere, such as a `SavedStateHandle`) over each copy that loads. Without one, a reload never
  * replaces an unsaved edit: only the server's copy is refreshed under it.
  * - [load] runs one load at a time, none while a save runs. A reload after a change made elsewhere (`announce`)
- *   replaces one still running, so it never takes an answer from before the change, and says so if it fails. A load
- *   that started before an edit or a save's answer never puts back what they replaced. Try Again on a card that never
- *   loaded shows the spinner again.
+ *   replaces one still running, so it never takes an answer from before the change, and says so if it fails; asked for
+ *   while a save runs, it runs once the save ends. A load that started before an edit or a save's answer never puts
+ *   back what they replaced. Try Again on a card that never loaded shows the spinner again.
  * - [save] sends the edit (a Save button); text typed while it runs stays on screen, unsent.
  * - [change] edits and sends at once (Units, each diet): the change shows at once, saves run one at a time on the
  *   account's scope with the latest copy, so leaving the page never drops one still waiting, and a refused save puts
@@ -34,27 +34,37 @@ internal class EditableCard<T>(
     private val edits = AtomicInteger()
     private val sending = Mutex()
     private var loading: Job? = null
+    private var reloadAfterSave = false
 
     val state: StateFlow<Editable<T>> = mutable
 
-    fun load(announce: Boolean = false) {
-        if (mutable.value.saving || sending.isLocked) return
-        if (loading?.isActive == true && !announce) return
+    /** The load now running, to wait for; null when a save keeps it from starting. */
+    fun load(announce: Boolean = false): Job? {
+        if (mutable.value.saving || sending.isLocked) {
+            if (announce) reloadAfterSave = true
+            return null
+        }
+        return loading?.takeIf { it.isActive && !announce } ?: startLoad(announce)
+    }
+
+    private fun startLoad(announce: Boolean): Job {
         loading?.cancel()
         mutable.update { if (it.value == null) it.copy(error = null) else it }
         val started = edits.get()
-        loading = scope.launch {
-            val outcome = fetch()
-            mutable.update { card ->
-                when {
-                    edits.get() != started -> card
-                    outcome !is Outcome.Ok -> card.loaded(outcome, announce)
-                    overlay != null -> card.loaded(outcome).edit(overlay)
-                    card.hasChanges -> card.copy(saved = outcome.value)
-                    else -> card.loaded(outcome)
+        return scope
+            .launch {
+                val outcome = fetch()
+                mutable.update { card ->
+                    when {
+                        edits.get() != started -> card
+                        outcome !is Outcome.Ok -> card.loaded(outcome, announce)
+                        overlay != null -> card.loaded(outcome).edit(overlay)
+                        card.hasChanges -> card.copy(saved = outcome.value)
+                        else -> card.loaded(outcome)
+                    }
                 }
             }
-        }
+            .also { loading = it }
     }
 
     /** The person's edit, kept until it is saved. */
@@ -75,6 +85,7 @@ internal class EditableCard<T>(
             if (outcome is Outcome.Ok) stored(draft)
             edits.incrementAndGet()
             mutable.update { it.saved(outcome, sent = draft) }
+            reloadIfAsked()
         }
     }
 
@@ -83,7 +94,17 @@ internal class EditableCard<T>(
         if (mutable.value.value == null) return
         edits.incrementAndGet()
         mutable.update { it.edit(change).copy(error = null) }
-        scope.launch { writes.run { sendLatest(send) } }
+        scope.launch {
+            writes.run { sendLatest(send) }
+            reloadIfAsked()
+        }
+    }
+
+    /** The reload a save held back; a save queued behind it holds it on. */
+    private fun reloadIfAsked() {
+        if (!reloadAfterSave || mutable.value.saving || sending.isLocked) return
+        reloadAfterSave = false
+        load(announce = true)
     }
 
     private suspend fun sendLatest(send: suspend (T) -> Outcome<T>): Outcome<Unit> = sending.withLock {

@@ -85,7 +85,8 @@ internal fun TelegramContent(
                 GroupedSection {
                     NavigationRow(
                         stringResource(R.string.disconnect_telegram),
-                        onClick = { if (!working) onEvent(TelegramEvent.Unlink) },
+                        onClick = { onEvent(TelegramEvent.Unlink) },
+                        enabled = !working,
                         chevron = false,
                         tint = KhepriTheme.colors.destructive,
                         modifier = Modifier.testTag("telegram-disconnect"),
@@ -97,7 +98,8 @@ internal fun TelegramContent(
                 GroupedSection(footer = footer(code)) {
                     NavigationRow(
                         stringResource(R.string.link_telegram),
-                        onClick = { if (!working) onEvent(TelegramEvent.Link) },
+                        onClick = { onEvent(TelegramEvent.Link) },
+                        enabled = !working,
                         chevron = false,
                         modifier = Modifier.testTag("telegram-link"),
                     )

@@ -9,4 +9,6 @@ dependencies {
     api(project(":core:model"))
     implementation(project(":core:designsystem"))
     implementation(libs.lifecycle.runtime.compose)
+    implementation(libs.activity.compose)
+    implementation(libs.browser)
 }

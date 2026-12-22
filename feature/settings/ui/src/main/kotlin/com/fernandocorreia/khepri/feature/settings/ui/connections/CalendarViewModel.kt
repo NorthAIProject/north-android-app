@@ -54,7 +54,8 @@ constructor(
             is CalendarEvent.TokenTyped -> form.update { it.copy(token = event.text) }
             CalendarEvent.Connect -> {
                 val typed = form.value
-                if (!state.value.canConnect) return
+                // From the sources, not [state]: it lags what was just typed, and Done on the keyboard comes at once.
+                if (!CalendarUiState(card.state.value, typed).canConnect) return
                 card.save({ connect(CalendarLink(typed.endpoint.trim(), typed.token)) }) {
                     form.update { it.copy(token = "") }
                 }

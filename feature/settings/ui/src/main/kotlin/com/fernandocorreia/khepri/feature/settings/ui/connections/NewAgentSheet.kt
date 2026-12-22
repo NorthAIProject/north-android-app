@@ -84,7 +84,12 @@ internal fun NewAgentContent(state: NewAgentUiState, onEvent: (NewAgentEvent) ->
             created?.connection?.name ?: stringResource(R.string.connect_an_agent),
             style = MaterialTheme.typography.titleLarge,
             color = KhepriTheme.colors.foreground,
-            modifier = Modifier.semantics { heading() },
+            // The form turning into the token is announced: nothing else says so to TalkBack.
+            modifier =
+                Modifier.semantics {
+                    heading()
+                    if (created != null) liveRegion = LiveRegionMode.Polite
+                },
         )
         if (created == null) Form(state, onEvent) else Token(created, state.copied, state.copiedConfig, onEvent)
     }
@@ -149,7 +154,8 @@ private fun Form(state: NewAgentUiState, onEvent: (NewAgentEvent) -> Unit) {
 
 /**
  * iOS `TokenSheet`: the only time the token is visible. Done always closes; anything else waits for Copy Token. The
- * setup snippet can embed the token, so it is copied as sensitive too.
+ * setup snippet can embed the token, so it is copied as sensitive too. Neither can be selected: the selection toolbar's
+ * own Copy would leave them unmarked, and the system would show them.
  */
 @Composable
 private fun Token(created: CreatedAgent, copied: Boolean, copiedConfig: Boolean, onEvent: (NewAgentEvent) -> Unit) {
@@ -160,20 +166,24 @@ private fun Token(created: CreatedAgent, copied: Boolean, copiedConfig: Boolean,
             header = stringResource(R.string.token),
             footer = stringResource(R.string.shown_once_if_you_lose_it_revoke_this),
         ) {
-            InfoLine(created.token, muted = false, tag = "new-agent-token", style = monoStyle(), selectable = true)
+            InfoLine(created.token, muted = false, tag = "new-agent-token", style = monoStyle())
             CopyRow(R.string.copy_token, copied, tag = "new-agent-copy-token") {
-                scope.launch { clipboard.copy(created.token, sensitive = true) }
-                onEvent(NewAgentEvent.Copied)
+                scope.launch {
+                    clipboard.copy(created.token, sensitive = true)
+                    onEvent(NewAgentEvent.Copied)
+                }
             }
         }
         val config = created.config
         if (config != null) {
             val label = created.configLabel ?: stringResource(R.string.setup)
             GroupedSection(header = label.split(' ').joinToString(" ") { it.capitalized() }) {
-                InfoLine(config, muted = false, tag = "new-agent-config", style = monoStyle(), selectable = true)
+                InfoLine(config, muted = false, tag = "new-agent-config", style = monoStyle())
                 CopyRow(R.string.copy, copiedConfig, tag = "new-agent-copy-config") {
-                    scope.launch { clipboard.copy(config, sensitive = true) }
-                    onEvent(NewAgentEvent.CopiedConfig)
+                    scope.launch {
+                        clipboard.copy(config, sensitive = true)
+                        onEvent(NewAgentEvent.CopiedConfig)
+                    }
                 }
             }
         }

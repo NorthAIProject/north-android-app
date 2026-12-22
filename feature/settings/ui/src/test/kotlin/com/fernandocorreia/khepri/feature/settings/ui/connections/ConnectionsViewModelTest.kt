@@ -10,6 +10,7 @@ import com.fernandocorreia.khepri.core.testing.FakeDataChangeBus
 import com.fernandocorreia.khepri.core.testing.MainDispatcherExtension
 import com.fernandocorreia.khepri.core.testing.immediateAccountWrites
 import com.fernandocorreia.khepri.feature.settings.domain.model.AgentKind
+import com.fernandocorreia.khepri.feature.settings.domain.model.TelegramCode
 import com.fernandocorreia.khepri.feature.settings.domain.model.TelegramSettings
 import com.fernandocorreia.khepri.feature.settings.domain.usecase.ConnectCalendar
 import com.fernandocorreia.khepri.feature.settings.domain.usecase.CreateAgent
@@ -122,6 +123,20 @@ class ConnectionsViewModelTest {
     }
 
     @Test
+    fun `an agent connected while a revoke runs shows once the revoke ends, even refused`() {
+        val model = assistants()
+        repository.gate = CompletableDeferred()
+        repository.saveFailure = Outcome.Err(AppError.Server(503, "Could not revoke.", null))
+        model.onEvent(AssistantsEvent.Revoke("a1"))
+        val third = previewAgents.connections[0].copy(id = "a3", name = "Tablet")
+        repository.agents = previewAgents.copy(connections = previewAgents.connections + third)
+        bus.changed(DataScope.Profile)
+        assertEquals(2, model.state.value.list.value?.connections?.size)
+        repository.gate?.complete(Unit)
+        assertEquals(listOf("a1", "a2", "a3"), model.state.value.list.value?.connections?.map { it.id })
+    }
+
+    @Test
     fun `the sheet opens on the kind its button chose, and Create waits for a name`() {
         val model = newAgent(AgentKind.Other)
         assertEquals(AgentKind.Other, model.state.value.kind)
@@ -168,6 +183,7 @@ class ConnectionsViewModelTest {
         assertNull(model.state.value.created)
         repository.saveFailure = null
         model.onEvent(NewAgentEvent.Create)
+        assertEquals(previewCreated, model.state.value.created)
         assertFalse(model.state.value.toString().contains(previewCreated.token))
         assertFalse(model.state.value.toString().contains(previewCreated.config.orEmpty()))
     }
@@ -187,6 +203,24 @@ class ConnectionsViewModelTest {
         repository.telegram = previewTelegram
         model.onEvent(TelegramEvent.Resumed)
         assertTrue(model.state.value.view.value?.settings?.linked == true)
+    }
+
+    @Test
+    fun `a refused link says why, and a code with no link opens nothing`() {
+        repository.telegram = TelegramSettings(enabled = true, linked = false)
+        val model = telegram()
+        val opened = mutableListOf<String>()
+        watching.launch(main.dispatcher) { model.effects.collect { opened += it } }
+        val refused = AppError.Server(503, "Try again in a moment.", null)
+        repository.saveFailure = Outcome.Err(refused)
+        model.onEvent(TelegramEvent.Link)
+        assertEquals(refused, model.state.value.view.error)
+        assertNull(model.state.value.view.value?.code)
+        repository.saveFailure = null
+        repository.code = TelegramCode("XYZ789")
+        model.onEvent(TelegramEvent.Link)
+        assertEquals("XYZ789", model.state.value.view.value?.code?.code)
+        assertTrue(opened.isEmpty())
     }
 
     @Test

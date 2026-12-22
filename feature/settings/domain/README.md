@@ -15,5 +15,5 @@ URL, and the key in use by its last characters, its model, its last problem and 
 `AiKey` (its `toString` leaves the key out); `AiProviderRepository`; `LoadAiSettings`, and `SaveAiKey` and
 `RemoveAiKey` emit `DataScope.Profile`. Agents, Telegram and the calendar (`Connections.kt`): `CreatedAgent` and
 `CalendarLink` leave their secrets out of `toString`; `CreateAgent` and `RevokeAgent` emit `DataScope.Profile`, the
-Telegram and calendar writes emit nothing (only their own pages show them). `AssistantSetup` holds the connector message
+Telegram, calendar and Strava writes emit nothing (only their own pages show them). `AssistantSetup` holds the connector message
 template, which never carries a key. Spec: `docs/feature-specs/settings.md`.

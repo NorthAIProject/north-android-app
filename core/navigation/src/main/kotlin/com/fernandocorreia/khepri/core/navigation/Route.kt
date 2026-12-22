@@ -68,12 +68,18 @@ public enum class SettingsPageId {
 @Serializable
 public sealed interface Sheet : Route {
     /**
-     * Kept with its stack across process death, as Android restores a dialog with what was typed in it, and kept on its
-     * tab when a link selects another. Only a sheet holding a form says so; iOS restores no sheet, and the others may
-     * act on opening.
+     * Kept with its stack across process death, as Android restores a dialog with what was typed in it. Only a sheet
+     * holding a form says so; iOS restores no sheet, and the others may act on opening.
      */
     public val survivesProcessDeath: Boolean
         get() = false
+
+    /**
+     * Kept on its tab when a link selects another. A sheet holding a form is; so is one holding a secret, which is
+     * never saved and so does not survive process death.
+     */
+    public val staysOnItsTab: Boolean
+        get() = survivesProcessDeath
 
     /** Today's check-in over the current tab; its half-filled form survives process death. */
     @Serializable
@@ -100,13 +106,21 @@ public sealed interface Sheet : Route {
     }
 
     /** Settings' "Your Key": not restored after process death, since the key it holds is never saved. */
-    @Serializable public data object AiKey : Sheet
+    @Serializable
+    public data object AiKey : Sheet {
+        override val staysOnItsTab: Boolean
+            get() = true
+    }
 
     /**
      * Settings' Connect an Agent, opened on the agent [kind] its button chose (the server's wire name), then the token,
      * shown once. Not restored after process death: the token is never saved.
      */
-    @Serializable public data class NewAgent(val kind: String) : Sheet
+    @Serializable
+    public data class NewAgent(val kind: String) : Sheet {
+        override val staysOnItsTab: Boolean
+            get() = true
+    }
 }
 
 /**

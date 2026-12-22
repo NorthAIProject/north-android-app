@@ -94,7 +94,8 @@ private fun Connected(connected: CalendarConnection, working: Boolean, onEvent: 
         GroupedSection {
             NavigationRow(
                 stringResource(R.string.disconnect_calendar),
-                onClick = { if (!working) onEvent(CalendarEvent.Disconnect) },
+                onClick = { onEvent(CalendarEvent.Disconnect) },
+                enabled = !working,
                 chevron = false,
                 tint = KhepriTheme.colors.destructive,
                 modifier = Modifier.testTag("calendar-disconnect"),

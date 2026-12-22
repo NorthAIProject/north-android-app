@@ -50,6 +50,9 @@ public sealed interface ScreenAsk {
     /** For the open space of [crewId]: move to [channelId] (its default when null) and to Chat. */
     public data class SwitchChannel(val crewId: String, val channelId: String?) : ScreenAsk
 
+    /** For Strava's page: its sign-in in the browser came back with [result], the server's verdict as sent. */
+    public data class StravaReturned(val result: String?) : ScreenAsk
+
     /** For [tab]'s root: the tab was re-selected; reload. */
     public data class ReloadRoot(val tab: AppTab) : ScreenAsk
 }

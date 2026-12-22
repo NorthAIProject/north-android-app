@@ -98,6 +98,7 @@
     <string name="allow_the_microphone_and_speech">Permite el micrófono y el reconocimiento de voz para Khepri en Ajustes para dictar.</string>
     <string name="allowing">Permitiendo</string>
     <string name="already_checked_in_today">Ya te registraste hoy</string>
+    <string name="already_trained_this_mark_it_done">¿Ya lo entrenaste? Márcalo como hecho sin empezar un entreno.</string>
     <string name="always">Siempre</string>
     <string name="always_used">Siempre se usa</string>
     <string name="amount_estimated">Cantidad estimada</string>
@@ -369,6 +370,7 @@
     <string name="count_meal_2">Contar comida</string>
     <string name="counted_from_your_most_recent_messages">Calculado solo con tus mensajes más recientes.</string>
     <string name="country">País</string>
+    <string name="counts_the_day_as_done_without_sets_or">Cuenta el día como hecho, sin series ni pesos. El tiempo sirve para estimar las calorías.</string>
     <string name="create">Crear</string>
     <string name="create_a_key">Crear una clave</string>
     <string name="create_a_key_then_send_your_assistant">Crea una clave y luego envía este mensaje a tu asistente. Pega tu clave solo en la solicitud segura de credenciales de tu asistente, nunca en un chat.</string>
@@ -545,7 +547,7 @@
     <string name="exercise_unavailable">Ejercicio no disponible</string>
     <string name="exercise_x_of_x">EJERCICIO %1$d DE %2$d</string>
     <string name="exercises">Ejercicios</string>
-    <string name="exercises_without_a_set_count_wont">Los ejercicios sin número de series no aparecerán en un entreno en curso hasta que añadas uno.</string>
+    <string name="exercises_without_a_set_count_are_done">Los ejercicios sin número de series se hacen como una sola serie hasta que añadas uno.</string>
     <string name="experience">Experiencia</string>
     <string name="export_my_data">Exportar mis datos</string>
     <string name="extra_heavy">Muy alta</string>
@@ -695,6 +697,7 @@
     <string name="how_friends_find_you_without_one_only">Cómo te encuentran tus amigos. Sin uno, solo funciona tu enlace de invitación.</string>
     <string name="how_has_my_mood_been_this_week">“¿Cómo ha estado mi ánimo esta semana?”</string>
     <string name="how_it_turned_out">Cómo salió</string>
+    <string name="how_long_did_it_take">¿Cuánto duró?</string>
     <string name="how_many_more_you_could_have_done_0_is">Cuántas más podrías haber hecho. 0 es al fallo.</string>
     <string name="how_many_x">Cantidad: %1$d</string>
     <string name="how_much_bedtime_and_wake_time_vary">Cuánto varían tus horas de acostarte y levantarte importa casi tanto como cuánto duermes.</string>
@@ -895,6 +898,7 @@
     <string name="make_meal_optional">Hacer opcional la comida</string>
     <string name="make_optional">Hacer opcional</string>
     <string name="male">Hombre</string>
+    <string name="mark_as_done">Marcar como hecho</string>
     <string name="mark_read">Marcar como leído</string>
     <string name="markdown">Markdown</string>
     <string name="matches">Resultados</string>
@@ -1507,6 +1511,7 @@
     <string name="stop_syncing_apple_health">¿Dejar de sincronizar Apple Health?</string>
     <string name="strava">Strava</string>
     <string name="strava_did_not_connect_try_again_in_a">Strava no se ha conectado. Inténtalo de nuevo en un momento.</string>
+    <string name="strava_import_footer">Las actividades se importan cada pocas horas. Una carrera que Health Connect también registró se cuenta una vez.</string>
     <string name="strava_is_not_set_up_on_this_server">Strava no está configurado en este servidor.</string>
     <string name="strava_was_not_connected">Strava no se conectó.</string>
     <string name="streak">Racha</string>

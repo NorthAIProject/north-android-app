@@ -284,12 +284,16 @@ Done 2026-12-20 on `feat/phase-3-lane-d2-connections`, with these choices: the c
 
 Done 2026-12-20 on `feat/phase-3-lane-d2-connections`. Agents, Telegram and Calendar each have their own repository (`AgentsRepository` with activity, `TelegramRepository`, `CalendarRepository`), mapped in `ConnectionMappers.kt`; only connecting and revoking an agent emit `DataScope.Profile` (the Assistants page reloads on it), since no other screen shows Telegram or the calendar. Connect an Agent and its token are one sheet (`Sheet.NewAgent(kind)`) whose ViewModel holds the token in memory only; `HoldSheet` keeps it open until Copy Token. The clipboard and share helpers are new in `:core:ui` (`Clipboard.copy(text, sensitive)`, `Context.shareText`). Differences from iOS are in the spec. The `settings` flow now connects an agent, checks Back does not close the token, copies it, reopens the sheet on an empty form, revokes the agent, opens Activity, and checks Telegram is off and the calendar form is on. Known flake, unchanged: in a whole-project `check` under parallel load, a first capture in `feature:settings:ui` (`notifications_loading`, `delete_account`) can come out blank; the module's own verification passes alone, and CI is green.
 
+Fable review of Task 9 (fixed): the new-agent and AI key sheets stay on More when a link opens another tab (`Sheet.staysOnItsTab`); the token and the setup snippet are no longer selectable, since the selection toolbar copies without the sensitive mark, and that mark is now set on every Android version; a reload asked for during a save runs when the save ends (`EditableCard`); Copied shows only once the clipboard has the text; Telegram and Calendar rows are disabled while a write runs (`NavigationRow(enabled)`); TalkBack hears the form turn into the token, "Copied", and which agent a More button belongs to. Left as it is: connecting or revoking an agent emits `DataScope.Profile`, which also reloads the Settings account row (one extra GET).
+
 ### Task 10 (D2): Strava
 
-- [ ] Read `FitnessSettings.swift` 1–143 and `StravaConnectResult`.
-- [ ] Status, Sync Now, and Disconnect with its confirmation ("Activities already imported stay in your history.").
-- [ ] Connect: fetch `authorizeUrl` and open it in the browser (gate 2). The return on `khepri://fitness/strava?...` is parsed by a port of `StravaConnectResult` into its message, then the page reloads. Port its tests if iOS has them.
+- [x] Read `FitnessSettings.swift` 1–143 and `StravaConnectResult`.
+- [x] Status, Sync Now, and Disconnect with its confirmation ("Activities already imported stay in your history.").
+- [x] Connect: fetch `authorizeUrl` and open it in the browser (gate 2). The return on `khepri://fitness/strava?...` is parsed by a port of `StravaConnectResult` into its message, then the page reloads. Port its tests if iOS has them.
 - [ ] Close D2 as Task 7 closes D1: flows, docs, Fable's review, PR, report.
+
+Built with an Auth Tab (`AuthTabIntent`, stable since `androidx.browser` 1.9.0), not a plain Custom Tab: it is Android's counterpart of `ASWebAuthenticationSession`, closes itself on the `khepri` scheme, and falls back to a Custom Tab by itself. The result therefore arrives in one of two ways, through the launcher or as the deep link (`AppDestination.StravaReturn`, `ScreenAsk.StravaReturned`), and both reach the same event. `rememberSignInTab` is in `:core:ui` for Facebook (Lane C). Web links to `/app/fitness/strava` still open Progress.
 
 ### Task 11 (D3): Appearance
 

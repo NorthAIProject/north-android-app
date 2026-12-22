@@ -35,14 +35,17 @@ public object DeepLinkParser {
     private const val WEB_HOST = "kheprios.com"
     private const val PROGRESS_CHECK = "progress-check"
     private val moods = 1..5
+    private val strava = listOf("fitness", "strava")
 
     public fun parse(link: String): AppDestination? {
         val uri = link.takeIf { it.isNotBlank() }?.let { uriOf(it) ?: uriOf(encodeIllegal(it)) }
         val parts = uri?.let(::parts)
-        val mood = uri?.let(::mood)?.takeIf { it in moods }
+        val mood = uri?.let { query(it, "mood") }?.swiftInt()?.takeIf { it in moods }
         return when {
             uri == null || parts == null -> null
             uri.scheme != SCHEME && parts.firstOrNull() == "progress" -> AppDestination.Section(PROGRESS_CHECK)
+            // Only the app's own scheme: that is where the server sends the browser after Strava's sign-in.
+            uri.scheme == SCHEME && parts == strava -> AppDestination.StravaReturn(query(uri, "result"))
             parts == listOf("check-ins") && mood != null -> AppDestination.CheckIn(mood)
             else -> PathRules.forPath(parts)
         }
@@ -62,14 +65,13 @@ public object DeepLinkParser {
         }
     }
 
-    /** `mood` from the raw query, each item decoded on its own as `URLComponents.queryItems` does. */
-    private fun mood(uri: URI): Int? =
+    /** The first [name] in the raw query, each item decoded on its own as `URLComponents.queryItems` does. */
+    private fun query(uri: URI, name: String): String? =
         uri.rawQuery
             ?.split('&')
             ?.map { it.substringBefore('=').decoded() to it.substringAfter('=', missingDelimiterValue = "").decoded() }
-            ?.firstOrNull { (name, _) -> name == "mood" }
+            ?.firstOrNull { (key, _) -> key == name }
             ?.second
-            ?.swiftInt()
 
     private fun uriOf(text: String): URI? =
         try {

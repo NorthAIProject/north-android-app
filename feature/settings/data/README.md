@@ -13,5 +13,6 @@ base URL absent, as iOS; the key is sent once and never read back (the server an
 `K/khepri/Features/Settings/SettingsService.swift`.
 
 `AgentsRepositoryImpl` (`/settings/connections`, `/settings/activity`), `TelegramRepositoryImpl` (`/settings/telegram`)
-and `CalendarRepositoryImpl` (`/settings/calendar`), mapped in `ConnectionMappers.kt`. Nothing is stored. An agent of a
+and `CalendarRepositoryImpl` (`/settings/calendar`), mapped in `ConnectionMappers.kt`; `StravaRepositoryImpl`
+(`/fitness/strava`, `StravaMappers.kt`) refuses a sign-in address that is not `https`. Nothing is stored. An agent of a
 kind this build does not know is never sent; a calendar's blank token is sent absent.
