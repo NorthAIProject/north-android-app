@@ -77,11 +77,11 @@ Same for every module (also at the bottom of each feature spec):
 1. Training screen: states, plan overview, week section, plan days, problems section, toolbar menu.
 2. Week editor sheet. Plan intake sheet and `createPlan` (300 s, survives backgrounding).
 3. Day view: start time, exercise rows with swipe and menu actions, add exercise picker, prescription sheet; 409 adopts the newer version and shows a notice. Only the followed plan is editable.
-4. Exercise library, exercise sheet (`Exercise(slug)` destination), muscles screen (flat figure until Phase 5), activity history and log-activity sheet.
+4. Exercise library, exercise sheet (`Exercise(slug)` destination), muscles screen (flat figure until Phase 5), activity history and log-activity sheet (a logged activity calls `ReviewPrompter.recordSuccess`).
 5. Cache: current plan, exercise library.
 6. **Workout engine** (`:feature:workout:domain`, pure Kotlin): port `WorkoutSession.swift` as a state machine with injected clock and delay. Port the iOS workout tests first, then implement.
 7. Room: `workout_snapshot` (12-hour expiry) and `set_outbox` (2 s doubling to 60 s, 8 automatic tries, non-retryable refusals wait for foreground or finish).
-8. Workout screen: full-screen entry, exercise art, set entry sheet, rest countdown (+15 s, Skip, heavy haptic), pause/resume, end options, recap with chart.
+8. Workout screen: full-screen entry, exercise art, set entry sheet, rest countdown (+15 s, Skip, heavy haptic), pause/resume, end options, recap with chart. A workout the server recorded calls `ReviewPrompter.recordSuccess` and `recordMilestone(once = "firstWorkout")`.
 9. Restore after process death; resumed-workout full-screen entry at launch.
 10. Foreground service and ongoing notification (per S8). Rest-over alert.
 11. Plan import: source picker (camera, photo, file), parse (300 s multipart), draft review, commit; `import_partial`.

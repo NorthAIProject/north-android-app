@@ -342,11 +342,9 @@ As built:
 
 ### Task 13 (D3): Review successes, then close
 
-- [ ] Once PR #6 is settled:
-  - a coach reply counts as a success;
-  - so does a saved workout (Lane B) and a logged activity, as iOS.
-  - The first saved workout is a milestone (`once`).
-- [ ] The presenter that asks Play stays held (gate 5).
+- [x] A coach reply that ends well on screen counts as a success (`ThreadViewModel`), as iOS.
+- A saved workout, a logged activity and the first saved workout as a milestone move to Lane B, where those screens are built.
+- The presenter that asks Play stays held (gate 5).
 - [ ] Close D3: flows (`settings` with appearance), docs, Fable's review, PR, report.
 
 ## Risks recorded now

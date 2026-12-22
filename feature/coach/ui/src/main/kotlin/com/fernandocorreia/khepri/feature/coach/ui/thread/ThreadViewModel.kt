@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.fernandocorreia.khepri.core.common.AccountScope
 import com.fernandocorreia.khepri.core.common.DispatcherProvider
+import com.fernandocorreia.khepri.core.common.review.ReviewPrompter
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
@@ -14,9 +15,11 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.job
+import kotlinx.coroutines.launch
 
 /**
  * A thread on screen: its [ConversationStore], and the words in the composer kept across process death. The store works
@@ -30,6 +33,7 @@ constructor(
     @Assisted conversationId: String,
     stores: ConversationStore.Factory,
     private val saved: SavedStateHandle,
+    private val reviews: ReviewPrompter,
     @AccountScope account: CoroutineScope,
     dispatchers: DispatcherProvider,
 ) : ViewModel() {
@@ -54,7 +58,9 @@ constructor(
             }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), store.state.value)
 
-    val effects: Flow<ThreadEffect> = store.effects
+    /** A reply that ends well on screen is also a success for the rating prompt (iOS `ConversationView`). */
+    val effects: Flow<ThreadEffect> =
+        store.effects.onEach { if (it is ThreadEffect.ReplyDone) viewModelScope.launch { reviews.recordSuccess() } }
 
     fun onEvent(event: ThreadEvent) {
         store.onEvent(event)

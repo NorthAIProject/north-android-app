@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- What Android draws while the app starts; KhepriTheme draws everything after. -->
+    <style name="Theme.Khepri" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowBackground">@color/launch_background</item>
+    </style>
+</resources>
