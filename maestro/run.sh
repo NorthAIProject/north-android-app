@@ -3,7 +3,7 @@
 #
 #   maestro/run.sh <debug|minified> <flow>...        e.g. maestro/run.sh minified daily-loop my-day
 #
-# Only the two local builds are accepted. Both point at 10.0.2.2:8090; a flow signs in, files check-ins
+# Only the two local builds are accepted. Both point at 10.0.2.2:8090 (or KHEPRI_API_PORT); a flow signs in, files check-ins
 # and answers the AI question, so it must never run against the release build, which talks to production.
 # Prints one line per flow and exits non-zero if any flow failed, logged a StrictMode violation, a crash
 # or an ANR, or (for the flows that kill the app) did not start a second process.

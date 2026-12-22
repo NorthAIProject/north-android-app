@@ -5,6 +5,9 @@ plugins {
     id("khepri.screenshot")
 }
 
+// The local backend's port on the dev machine; KHEPRI_API_PORT moves it when another program holds 8090.
+val localApiPort = providers.environmentVariable("KHEPRI_API_PORT").map(String::toInt).getOrElse(8090)
+
 android {
     namespace = "com.fernandocorreia.khepri"
     defaultConfig {
@@ -16,7 +19,7 @@ android {
     buildTypes {
         debug {
             applicationIdSuffix = ".debug"
-            buildConfigField("String", "API_BASE_URL", "\"http://10.0.2.2:8090\"")
+            buildConfigField("String", "API_BASE_URL", "\"http://10.0.2.2:$localApiPort\"")
         }
         release {
             isMinifyEnabled = true
@@ -31,7 +34,7 @@ android {
             applicationIdSuffix = ".minified"
             signingConfig = signingConfigs.getByName("debug")
             matchingFallbacks += "release"
-            buildConfigField("String", "API_BASE_URL", "\"http://10.0.2.2:8090\"")
+            buildConfigField("String", "API_BASE_URL", "\"http://10.0.2.2:$localApiPort\"")
         }
     }
 }

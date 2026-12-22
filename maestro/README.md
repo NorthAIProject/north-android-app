@@ -52,6 +52,7 @@ By hand:
      - `fail`: the provider answers 500 and the backend refuses the turn before streaming: `503` "The coach is busy right now. Try again in a moment." A stream the provider cuts short is not an error to the backend: it stores what arrived and sends `done`, so no script produces an `error` event (unit tests cover it).
    - `coach-attach` uploads, so the backend needs somewhere to store them. Without storage an upload is a 500. A local SeaweedFS does it: `docker run -d --name <name> -p 127.0.0.1:9100:8333 chrislusf/seaweedfs server -s3 -dir=/data`, then `curl -X PUT http://127.0.0.1:9100/north-media` to create the bucket, and start the backend with `STORAGE_ENDPOINT=http://127.0.0.1:9100 STORAGE_BUCKET=north-media STORAGE_REGION=us-east-1 STORAGE_USE_PATH_STYLE=true` and any `STORAGE_ACCESS_KEY` / `STORAGE_SECRET_KEY` (this SeaweedFS has no identities configured, so it checks none).
    - In development the backend refuses to start without `POSTHOG_API_KEY`. Give it a dummy key and point `POSTHOG_HOST` at a closed local port, so no events leave the machine.
+   - `settings` expects Strava to be set up: start the backend with any `STRAVA_CLIENT_ID` and `STRAVA_CLIENT_SECRET`. The flow never opens strava.com.
 
 2. Create a throwaway account for each run. A check-in and a consent answer cannot be taken back, so a used account fails the flow. The script generates the password into the file, never prints it, and refuses a host that is not local:
 
@@ -61,7 +62,9 @@ By hand:
 
    `--help` lists the other seeds (past check-ins, a briefing, an account mid-onboarding, a friend, a crew, a training plan, weeks of history). The inventory of what each lane needs, and how each seed is created and read back, is in `docs/plans/phase-3-feature-lanes.md`. A new seed is added only after it has been read back through the API on the local backend. Use a new email for every account. The backend allows 10 sign-ups, sign-ins and password resets a minute from one address, and `--friend` spends two of them.
 
-3. Install a build that points at `10.0.2.2:8090`: `debug` (`com.fernandocorreia.khepri.debug`) or `minified` (`com.fernandocorreia.khepri.minified`, release code under R8). These builds declare `ACCESS_LOCAL_NETWORK`: from API 37 an app cannot reach a private address without it, and the connection times out silently. The flows grant it at launch; by hand, run `adb shell pm grant <app id> android.permission.ACCESS_LOCAL_NETWORK`.
+3. When another program holds port 8090, export `KHEPRI_API_PORT` (and start the backend with the same `PORT`) before building and before `run.sh`: the local builds and `new-account.py` both read it.
+
+   Install a build that points at `10.0.2.2:8090`: `debug` (`com.fernandocorreia.khepri.debug`) or `minified` (`com.fernandocorreia.khepri.minified`, release code under R8). These builds declare `ACCESS_LOCAL_NETWORK`: from API 37 an app cannot reach a private address without it, and the connection times out silently. The flows grant it at launch; by hand, run `adb shell pm grant <app id> android.permission.ACCESS_LOCAL_NETWORK`.
 
    Install only that one build. With two apps claiming `khepri://`, the link step stops at Android's "Open with" chooser.
 
