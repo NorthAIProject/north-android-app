@@ -1,0 +1,45 @@
+# Settings -> Export My Data: Android's file picker offers khepri-export.zip, the
+# zip goes straight to Downloads, and the row says it is saved. A picker closed
+# without a place exports nothing. run.sh then checks the file on the device.
+appId: ${APP_ID}
+---
+- runFlow: ../common/sign-in.yaml
+- runFlow: ../common/skip-tour.yaml
+- tapOn:
+    id: "tab-more"
+- scrollUntilVisible:
+    element:
+      id: "more-row-settings"
+    direction: DOWN
+- tapOn:
+    id: "more-row-settings"
+- scrollUntilVisible:
+    element:
+      id: "export"
+    direction: DOWN
+    centerElement: true
+- tapOn:
+    id: "export"
+- extendedWaitUntil:
+    visible: "khepri-export.zip"
+    timeout: 15000
+- takeScreenshot: picker
+- pressKey: Back
+- extendedWaitUntil:
+    visible:
+      id: "export"
+    timeout: 10000
+- assertNotVisible: "Your export is saved."
+- tapOn:
+    id: "export"
+- extendedWaitUntil:
+    visible: "khepri-export.zip"
+    timeout: 15000
+- tapOn:
+    id: "android:id/button1"
+- extendedWaitUntil:
+    visible: "Your export is saved."
+    timeout: 30000
+- assertNotVisible:
+    id: "export-error"
+- takeScreenshot: saved

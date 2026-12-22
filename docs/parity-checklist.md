@@ -271,11 +271,11 @@ Proved 2026-12-16 by `coach-chat`, `coach-approval`, `coach-attach`, `ai-off`, `
 | ☑ | Strava connect, sync, disconnect | 3 | D |
 | ☑ | Agents: create with one-time token, revoke, activity | 3 | M |
 | ☑ | Telegram link; calendar | 3 | M |
-| ☐ | Language, applied to the whole app | 3 | M |
+| ☑ | Language, applied to the whole app | 3 | M |
 | ☑ | Appearance, saved to the account | 3 | M |
 | ☑ | Every notification setting | 3 | M |
 | ☑ | Units, diets | 3 | M |
-| ☐ | Export as a zip | 3 | M |
+| ☑ | Export as a zip | 3 | M |
 | ☑ | Sign out with confirmation | 1 | M |
 | ☑ | Delete account, type to confirm | 3 | M |
 | ☑ | Review prompt rules (3 days, 24 h, 120 days) | 3 | U |

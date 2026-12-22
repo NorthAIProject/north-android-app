@@ -24,6 +24,7 @@ val sampleProfile = Profile("ana@example.com", "Ana", "Europe/Lisbon", "en", "",
 class FakeSettingsRepository : SettingsRepository, AccountSettingsRepository, AiProviderRepository {
     var failure: Outcome.Err? = null
     var accountAppearance: AppearanceSetting? = null
+    var accountLocale = "en"
     var loadGate: CompletableDeferred<Unit>? = null
     var saveGate: CompletableDeferred<Unit>? = null
     val appearances = mutableListOf<AppearanceSetting>()
@@ -39,7 +40,7 @@ class FakeSettingsRepository : SettingsRepository, AccountSettingsRepository, Ai
     override suspend fun saveProfile(profile: Profile) = answer("saveProfile", profile)
 
     override suspend fun accountSettings(): Outcome<AccountSettings> {
-        val answer = answer("accountSettings", AccountSettings("en", accountAppearance))
+        val answer = answer("accountSettings", AccountSettings(accountLocale, accountAppearance))
         loadGate?.await()
         return answer
     }

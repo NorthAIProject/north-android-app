@@ -1,6 +1,11 @@
 package com.fernandocorreia.khepri.feature.settings.ui.settings
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasText
@@ -27,6 +32,7 @@ class SettingsScreenTest {
 
     private val events = mutableListOf<SettingsEvent>()
     private val opened = mutableListOf<Route>()
+    private var exports = 0
 
     private fun show(state: SettingsUiState = SettingsUiState(version = "0.1.0 (1)", askToRate = true)) =
         compose.setContent {
@@ -35,10 +41,27 @@ class SettingsScreenTest {
                     state,
                     onEvent = { events += it },
                     onOpen = { opened += it },
+                    onExport = { exports++ },
                     onBack = {},
                 )
             }
         }
+
+    @Test
+    fun `Export My Data asks for a place, waits while it runs, then says it is saved`() {
+        var state by mutableStateOf(SettingsUiState(version = "0.1.0 (1)"))
+        compose.setContent {
+            KhepriTheme {
+                SettingsContent(state, onEvent = {}, onOpen = {}, onExport = { exports++ }, onBack = {})
+            }
+        }
+        compose.onNodeWithText("Export My Data").performScrollTo().performClick()
+        assertEquals(1, exports)
+        state = state.copy(export = ExportState.Running)
+        compose.onNodeWithText("Preparing…").performScrollTo().assertIsNotEnabled()
+        state = state.copy(export = ExportState.Saved)
+        compose.onNodeWithText("Your export is saved.").assertIsDisplayed()
+    }
 
     @Test
     fun `each row opens its page, and the other features' pages by their own routes`() {

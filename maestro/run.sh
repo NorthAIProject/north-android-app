@@ -60,7 +60,7 @@ for flow in "$@"; do
     esac
     # Flows that kill the app must see it start again, or they passed on a warm app.
     case $flow in
-    check-in-draft | offline-today | onboarding-resume | settings) starts=2 ;;
+    check-in-draft | offline-today | onboarding-resume | settings | language) starts=2 ;;
     *) starts=1 ;;
     esac
     [ -f "maestro/flows/$flow.yaml" ] || {
@@ -86,6 +86,7 @@ for flow in "$@"; do
             continue
         }
     fi
+    [ "$flow" = export ] && "$adb" shell "rm -f /sdcard/Download/khepri-export*.zip"
     "$adb" logcat -c
     MAESTRO_CLI_NO_ANALYTICS=1 "$maestro" --device "$serial" test \
         -e APP_ID="$app" -e EMAIL="$email" -e PASSWORD="$(cat "$secrets/$flow")" \
@@ -99,6 +100,11 @@ for flow in "$@"; do
     [ "$code" -eq 0 ] || verdict="FAIL (maestro exit $code, see $out/$variant-$flow.log)"
     [ "$bad" -eq 0 ] || verdict="FAIL ($bad StrictMode, crash or ANR lines)"
     [ "$started" -ge "$starts" ] || verdict="FAIL (the app started $started times, expected $starts or more)"
+    if [ "$flow" = export ]; then
+        "$adb" pull /sdcard/Download/khepri-export.zip "$out/$variant-export.zip" > /dev/null 2>&1
+        python3 -m zipfile -t "$out/$variant-export.zip" > /dev/null 2>&1 ||
+            verdict="FAIL (no whole zip in the device's Downloads)"
+    fi
     echo "$flow ($variant): $verdict"
     [ "$verdict" = pass ] || failed=1
 done

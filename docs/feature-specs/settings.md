@@ -76,7 +76,16 @@ Lane D2:
   - A sign-in that stops at onboarding does not read the account's choice until the wizard is done; iOS reads it in the wizard too.
   - The launch screen stays up until the stored choice is read, so the first frame is already right. The launch screen itself is dark for everyone (the activity's theme), as before.
   - A profile whose coaching tone this build does not know cannot be sent back whole: the choice stays on the phone and the row asks for a tone first.
-- **Not yet:** Language, Export (D3); Health Connect (Phase 4); dictation in Coaching Style and the "On this iPhone" workout reminders in Notifications (see the plan's "Not done").
+- **Language:**
+  - The app switches as soon as the account holds the new language; iOS switches the next time it is opened.
+  - The account's language wins, as iOS: one picked for Khepri in Android's own settings (Android 13 and up) is replaced at the next launch.
+  - On a phone that already speaks the account's language the app sets none of its own, so an English (UK) or Spanish (Mexico) phone keeps its region's dates and numbers. On any other phone they follow the language picked; iOS keeps the phone's region then too.
+  - A sign-in that stops at onboarding does not read the account's language until the wizard is done, as with the appearance.
+  - Below Android 13 AppCompat stores the language in a small file that it reads, and writes, on the main thread as the activity starts; `MainActivity.attachBaseContext` lets only that past StrictMode.
+- **Export:**
+  - The place is picked first (Android's own file picker, "khepri-export.zip") and the zip is streamed straight there; the row then says it is saved. iOS prepares a temporary file, then offers the share sheet.
+  - It goes on when Settings is left; signing out ends it. An export that does not end well deletes the document, so no empty file or half archive is left.
+- **Not yet:** Health Connect (Phase 4); dictation in Coaching Style and the "On this iPhone" workout reminders in Notifications (see the plan's "Not done").
 
 ## Done when
 

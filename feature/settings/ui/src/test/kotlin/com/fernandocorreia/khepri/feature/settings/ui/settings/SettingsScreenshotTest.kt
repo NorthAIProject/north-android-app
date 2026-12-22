@@ -41,6 +41,7 @@ class SettingsScreenshotTest {
                 ),
                 onEvent = {},
                 onOpen = {},
+                onExport = {},
                 onBack = {},
             )
         }
@@ -66,7 +67,7 @@ class SettingsScreenshotTest {
             mutableStateOf(
                 SettingsUiState("0.1.0 (1)", appearance = AppearanceState(AppearanceSetting.Dark, open = true))
             )
-        shots.show { SettingsContent(state, onEvent = {}, onOpen = {}, onBack = {}) }
+        shots.show { SettingsContent(state, onEvent = {}, onOpen = {}, onExport = {}, onBack = {}) }
         compose.onNodeWithTag("appearance").performScrollTo()
         shots.captureScreen("settings_appearance_menu")
         state =
@@ -86,11 +87,29 @@ class SettingsScreenshotTest {
     @Test
     fun `before the profile loads, and the sign-out confirmation`() {
         var state by mutableStateOf(SettingsUiState("0.1.0 (1)", askToRate = true))
-        shots.show { SettingsContent(state, onEvent = {}, onOpen = {}, onBack = {}) }
+        shots.show { SettingsContent(state, onEvent = {}, onOpen = {}, onExport = {}, onBack = {}) }
         shots.capture("settings_loading")
         state = state.copy(confirmingSignOut = true)
         shots.captureScreen("settings_sign_out")
         shots.appearance = Appearance.Dark
         shots.captureScreen("settings_sign_out_dark")
+    }
+
+    @Test
+    fun `an export running, saved and refused`() {
+        var state by mutableStateOf(SettingsUiState("0.1.0 (1)", askToRate = true, export = ExportState.Running))
+        shots.show { SettingsContent(state, onEvent = {}, onOpen = {}, onExport = {}, onBack = {}) }
+        compose.onNodeWithTag("export").performScrollTo()
+        shots.capture("settings_export_running")
+        state = state.copy(export = ExportState.Saved)
+        shots.appearance = Appearance.Dark
+        compose.onNodeWithTag("export").performScrollTo()
+        shots.capture("settings_export_saved_dark")
+        state = state.copy(export = ExportState.Failed(AppError.Storage))
+        shots.appearance = Appearance.Light
+        shots.fontScale = 2f
+        shots.language = "pt-PT"
+        compose.onNodeWithTag("export-error").performScrollTo()
+        shots.capture("settings_export_error_2x_pt_pt")
     }
 }

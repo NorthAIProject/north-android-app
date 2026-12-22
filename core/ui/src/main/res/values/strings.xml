@@ -1609,6 +1609,7 @@
     <string name="that_took_too_long_try_connecting_again">That took too long. Try connecting again.</string>
     <string name="that_was_yesterdays_check_in">That was yesterday\'s check-in</string>
     <string name="that_would_go_over_your_target">That would go over your target</string>
+    <string name="the_app_switches_when_you_save">The app switches when you save, and so do the coach, reports and reminders.</string>
     <string name="the_best_set_of_each_day_by_epleys">The best set of each day, by Epley\'s formula: weight × (1 + reps ÷ 30).</string>
     <string name="the_briefing_reads_your_sleep_heart_rate">The briefing reads your sleep, heart rate and today\'s session, and suggests an easier day when you need one.</string>
     <string name="the_clip_did_not_show_the_lift_clearly">The clip did not show the lift clearly, so read this loosely.</string>
@@ -2049,6 +2050,7 @@
     <string name="your_daily_target">Your daily target</string>
     <string name="your_data_is_used_to_answer_you_and_to">Your data is used to answer you and to run these features. Khepri does not sell it or use it for advertising.</string>
     <string name="your_day_at_a_glance">Your day, at a glance</string>
+    <string name="your_export_is_saved">Your export is saved.</string>
     <string name="your_first_one_sets_the_starting_point">Your first one sets the starting point; each one after shows how things moved.</string>
     <string name="your_first_week">Your first week</string>
     <string name="your_first_week_is_done">Your first week is done</string>

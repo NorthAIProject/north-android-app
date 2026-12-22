@@ -4,7 +4,10 @@ import com.fernandocorreia.khepri.core.common.AccountWrites
 import com.fernandocorreia.khepri.core.common.SignedInState
 import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.Outcome
+import com.fernandocorreia.khepri.feature.settings.domain.AccountSettingsSync
 import com.fernandocorreia.khepri.feature.settings.domain.FakeSettingsRepository
+import com.fernandocorreia.khepri.feature.settings.domain.language.FakeLanguageSwitch
+import com.fernandocorreia.khepri.feature.settings.domain.language.LanguageChoice
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
@@ -34,9 +37,10 @@ class AppearanceChoiceTest {
             object : SignedInState {
                 override val account = this@AppearanceChoiceTest.account
             }
-        return AppearanceChoice(store, repository, signedIn, AccountWrites(work), work, backgroundScope).also {
-            runCurrent()
-        }
+        val choice = AppearanceChoice(store, repository, signedIn, AccountWrites(work), backgroundScope)
+        AccountSettingsSync(repository, choice, LanguageChoice(FakeLanguageSwitch()), signedIn, work, backgroundScope)
+        runCurrent()
+        return choice
     }
 
     private fun TestScope.signIn(id: String?) {

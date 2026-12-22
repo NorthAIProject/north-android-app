@@ -18,13 +18,15 @@ They are not part of `./gradlew check`. Run every flow on both `debug` and `mini
 | `coach-attach` | Attachments through the system pickers: a photo from Photo Library and a text file from Files are uploaded and sent; a 9 MB file is refused ("That file is larger than 8 MB.") before anything is sent. `run.sh` pushes `maestro/fixtures/` and the large file first | New, `--consented`, local storage |
 | `ai-off` | AI sharing declined: Coach shows AI is off with its review, Today has no orb | New, `--declined` |
 | `offline-today` | A failed save stays in the form; a cold offline launch opens on the stored Today; a pull back online clears the line | New, `--consented` |
-| `settings` | From More: Coaching Style saves Socratic and Warm and both are there when it is opened again; the rating switch keeps its choice; Delete Account is off until the email is typed, then deletes the account and lands on sign-in | New, `--consented` (deleted by the flow) |
+| `settings` | From More: Coaching Style saves Socratic and Warm and both are there when it is opened again; Dark is there after a restart; the rating switch keeps its choice; Delete Account is off until the email is typed, then deletes the account and lands on sign-in | New, `--consented` (deleted by the flow) |
+| `language` | Settings, Language, on an English phone: Spanish is saved and the app switches on the spot, still speaks it after a restart, and English puts the phone's own back. Run it below Android 13 too, where AppCompat keeps the language instead of Android | New, `--consented` |
+| `export` | Settings, Export My Data: the system file picker closed once without a place, then the zip saved to Downloads, which `run.sh` pulls and tests | New, `--consented` |
 
 Steps several flows share are in `common/`. Every flow starts from a cleared app, so the guided tour comes up over the tabs the first time they show; `common/skip-tour.yaml` skips it, and a flow runs it before it looks for anything on the tabs (the tour hides them from the accessibility tree). A flow that kills the app skips the tour first, so the finished flag is on disk.
 
 ## Run them
 
-`maestro/run.sh <debug|minified> <flow>...` does steps 2 and 4 for each flow once the backend runs and the build is installed: it seeds a new account with the right options, runs the flow, and fails it on a StrictMode line, a crash or an ANR, or, for `check-in-draft`, `offline-today` and `onboarding-resume`, when the app did not start a second time (the flow passed on a warm app). It refuses any build but the two local ones. `ADB`, `MAESTRO` and `MAESTRO_OUT` override the tools and the output folder (`build/maestro`).
+`maestro/run.sh <debug|minified> <flow>...` does steps 2 and 4 for each flow once the backend runs and the build is installed: it seeds a new account with the right options, runs the flow, and fails it on a StrictMode line, a crash or an ANR, or, for the flows that restart it (`check-in-draft`, `offline-today`, `onboarding-resume`, `settings`, `language`), when the app did not start a second time (the flow passed on a warm app). It refuses any build but the two local ones. `ADB`, `MAESTRO` and `MAESTRO_OUT` override the tools and the output folder (`build/maestro`).
 
 By hand:
 

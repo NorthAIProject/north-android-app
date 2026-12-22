@@ -1,5 +1,7 @@
 package com.fernandocorreia.khepri.feature.settings.ui.settings
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts.CreateDocument
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -17,6 +19,8 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.tooling.preview.Preview
@@ -50,10 +54,15 @@ internal fun SettingsScreen(
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val destination =
+        rememberLauncherForActivityResult(CreateDocument("application/zip")) { picked ->
+            if (picked != null) viewModel.onEvent(SettingsEvent.Export(picked.toString()))
+        }
     SettingsContent(
         state = state,
         onEvent = viewModel::onEvent,
         onOpen = onOpen,
+        onExport = { destination.launch(EXPORT_NAME) },
         onBack = onBack,
         modifier = modifier,
     )
@@ -64,6 +73,7 @@ internal fun SettingsContent(
     state: SettingsUiState,
     onEvent: (SettingsEvent) -> Unit,
     onOpen: (Route) -> Unit,
+    onExport: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -83,7 +93,7 @@ internal fun SettingsContent(
             GroupedSection { AccountRow(state.account, onOpen) }
             CoachSection(onOpen)
             ConnectionsSection(onOpen)
-            AppSection(state, onEvent, onOpen)
+            AppSection(state, onEvent, onOpen, onExport)
             GroupedSection(footer = stringResource(R.string.version_x, state.version)) {
                 NavigationRow(
                     label = stringResource(R.string.sign_out),
@@ -142,7 +152,12 @@ private fun ConnectionsSection(onOpen: (Route) -> Unit) {
 }
 
 @Composable
-private fun AppSection(state: SettingsUiState, onEvent: (SettingsEvent) -> Unit, onOpen: (Route) -> Unit) {
+private fun AppSection(
+    state: SettingsUiState,
+    onEvent: (SettingsEvent) -> Unit,
+    onOpen: (Route) -> Unit,
+    onExport: () -> Unit,
+) {
     val links = LocalUriHandler.current
     GroupedSection(header = stringResource(R.string.app)) {
         Page(SettingsPageId.Language, R.string.language, SettingsR.drawable.ic_language, onOpen)
@@ -156,6 +171,10 @@ private fun AppSection(state: SettingsUiState, onEvent: (SettingsEvent) -> Unit,
             icon = painterResource(SettingsR.drawable.ic_body_goal),
             modifier = Modifier.testTag("settings-row-body-goal"),
         )
+        ExportRow(state.export, onExport)
+        if (state.export is ExportState.Failed) {
+            ErrorLine(state.export.error.settingsText(), Modifier.testTag("export-error"), key = state.export)
+        }
         NavigationRow(
             label = stringResource(R.string.show_me_around),
             onClick = { onEvent(SettingsEvent.ShowMeAround) },
@@ -181,6 +200,24 @@ private fun AppSection(state: SettingsUiState, onEvent: (SettingsEvent) -> Unit,
         )
         Page(SettingsPageId.Acknowledgements, R.string.acknowledgements, SettingsR.drawable.ic_acknowledgements, onOpen)
     }
+}
+
+/**
+ * iOS `ExportRow`, except that the place is picked first and the zip goes straight there: iOS prepares it, then offers
+ * the share sheet.
+ */
+@Composable
+private fun ExportRow(state: ExportState, onExport: () -> Unit) {
+    val running = state is ExportState.Running
+    NavigationRow(
+        label = stringResource(if (running) R.string.preparing else R.string.export_my_data),
+        onClick = onExport,
+        icon = painterResource(SettingsR.drawable.ic_export),
+        detail = if (state is ExportState.Saved) stringResource(R.string.your_export_is_saved) else null,
+        chevron = false,
+        enabled = !running,
+        modifier = Modifier.testTag("export").semantics { liveRegion = LiveRegionMode.Polite },
+    )
 }
 
 /** iOS `AppearancePicker`: a choice draws at once; if the account did not take it, the reason stays under the row. */
@@ -258,6 +295,8 @@ private fun SignOutDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
     )
 }
 
+/** iOS's file name; the person can change it as they pick the place. */
+private const val EXPORT_NAME = "khepri-export.zip"
 private const val DISCORD = "https://discord.gg/FHHhFUk9e"
 
 @Preview
@@ -268,6 +307,7 @@ private fun SettingsPreview() {
             SettingsUiState("0.1.0 (1)", AccountLine("Ana Moreira", "ana.moreira@example.com"), askToRate = true),
             onEvent = {},
             onOpen = {},
+            onExport = {},
             onBack = {},
         )
     }

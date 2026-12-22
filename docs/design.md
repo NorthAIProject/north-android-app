@@ -312,7 +312,7 @@ Clearing:
 | Key | Purpose |
 |---|---|
 | `appearance`, `appearance_unsent_for` | System/Light/Dark; last write wins; an unsent choice is pushed the next time the account that made it signs in, unless another account's choice replaced it |
-| app language | Account setting; applied through the per-app locale API |
+| app language | Account setting; kept by Android from API 33 and by AppCompat below it (`AppCompatLanguageSwitch`), not in DataStore. The bundle keeps every language (`enableSplit = false`), or Play would leave out those the phone does not speak |
 | `push.fcmToken` | Last registered token |
 | `health.sync.enabled`, `health.sync.lastReport`, backfill flag | Health sync state |
 | `workoutReminders.enabled`, `workoutReminders.leadMinutes` (default 15) | On-device reminders |

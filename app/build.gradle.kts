@@ -15,6 +15,8 @@ android {
         versionCode = 1
         versionName = "0.1.0"
     }
+    // Play would leave out the languages the phone does not speak, and Settings offers all four.
+    bundle { language { enableSplit = false } }
     buildFeatures { buildConfig = true }
     buildTypes {
         debug {
@@ -117,6 +119,7 @@ dependencies {
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.activity.compose)
+    implementation(libs.androidx.appcompat)
     implementation(libs.compose.ui.tooling.preview)
     testImplementation(project(":core:screenshot"))
     testImplementation(libs.hilt.android.testing)

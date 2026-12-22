@@ -15,6 +15,7 @@ import com.fernandocorreia.khepri.core.navigation.Navigator
 import com.fernandocorreia.khepri.core.navigation.tour.GuidedTour
 import com.fernandocorreia.khepri.feature.settings.domain.appearance.AppearanceChoice
 import com.fernandocorreia.khepri.feature.settings.domain.appearance.AppearanceSetting
+import com.fernandocorreia.khepri.feature.settings.domain.usecase.ExportAccount
 import com.fernandocorreia.khepri.feature.settings.domain.usecase.LoadProfile
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -44,6 +45,7 @@ constructor(
     private val navigator: Navigator,
     private val reviews: ReviewPrompter,
     private val appearance: AppearanceChoice,
+    private val exportAccount: ExportAccount,
     private val saved: SavedStateHandle,
     bus: DataChangeBus,
     version: AppVersion,
@@ -88,6 +90,7 @@ constructor(
             SettingsEvent.OpenAppearance -> updateAppearance { it.copy(open = true) }
             SettingsEvent.CloseAppearance -> updateAppearance { it.copy(open = false) }
             is SettingsEvent.ChooseAppearance -> choose(event.setting)
+            is SettingsEvent.Export -> export(event.destination)
         }
     }
 
@@ -97,6 +100,20 @@ constructor(
         viewModelScope.launch {
             val error = (appearance.choose(setting) as? Outcome.Err)?.error
             updateAppearance { it.copy(error = error.takeUnless { reason -> reason is AppError.SignedOut }) }
+        }
+    }
+
+    private fun export(destination: String) {
+        if (mutable.value.export is ExportState.Running) return
+        mutable.update { it.copy(export = ExportState.Running) }
+        viewModelScope.launch {
+            val ended =
+                when (val outcome = exportAccount(destination)) {
+                    is Outcome.Ok -> ExportState.Saved
+                    is Outcome.Err ->
+                        if (outcome.error is AppError.SignedOut) ExportState.Idle else ExportState.Failed(outcome.error)
+                }
+            mutable.update { it.copy(export = ended) }
         }
     }
 
@@ -133,7 +150,19 @@ data class SettingsUiState(
     /** This device's rating switch as stored, null until read: the row waits for it, so it never flips on screen. */
     val askToRate: Boolean? = null,
     val appearance: AppearanceState = AppearanceState(),
+    val export: ExportState = ExportState.Idle,
 )
+
+/** The Export My Data row: what the last export came to, until Settings is left. */
+sealed interface ExportState {
+    data object Idle : ExportState
+
+    data object Running : ExportState
+
+    data object Saved : ExportState
+
+    data class Failed(val error: AppError) : ExportState
+}
 
 /** The Appearance row: the choice (null until read), whether its menu is open, and why the account did not take it. */
 data class AppearanceState(
@@ -166,4 +195,7 @@ sealed interface SettingsEvent {
 
     /** Drawn at once, kept on this phone and saved to the account. */
     data class ChooseAppearance(val setting: AppearanceSetting) : SettingsEvent
+
+    /** Everything in the account goes to the document picked for it, by its content URI. */
+    data class Export(val destination: String) : SettingsEvent
 }

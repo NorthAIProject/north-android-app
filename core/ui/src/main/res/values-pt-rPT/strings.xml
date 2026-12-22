@@ -1602,6 +1602,7 @@
     <string name="that_took_too_long_try_connecting_again">Demorou demasiado. Tenta ligar novamente.</string>
     <string name="that_was_yesterdays_check_in">Esse era o registo de ontem</string>
     <string name="that_would_go_over_your_target">Isso ultrapassaria o teu objetivo</string>
+    <string name="the_app_switches_when_you_save">A app muda ao guardar, tal como o treinador, os relatórios e os lembretes.</string>
     <string name="the_best_set_of_each_day_by_epleys">A melhor série de cada dia, pela fórmula de Epley: peso × (1 + repetições ÷ 30).</string>
     <string name="the_briefing_reads_your_sleep_heart_rate">O resumo lê o teu sono, a tua frequência cardíaca e a sessão de hoje, e sugere um dia mais leve quando precisas.</string>
     <string name="the_clip_did_not_show_the_lift_clearly">O vídeo não mostrava bem o exercício; lê com cautela.</string>
@@ -2044,6 +2045,7 @@
     <string name="your_daily_target">O teu objetivo diário</string>
     <string name="your_data_is_used_to_answer_you_and_to">Os teus dados são usados para te responder e para pôr estas funcionalidades a funcionar. O Khepri não os vende nem os usa para publicidade.</string>
     <string name="your_day_at_a_glance">O teu dia, num relance</string>
+    <string name="your_export_is_saved">A tua exportação está guardada.</string>
     <string name="your_first_one_sets_the_starting_point">O primeiro marca o ponto de partida; cada um a seguir mostra como as coisas mudaram.</string>
     <string name="your_first_week">A tua primeira semana</string>
     <string name="your_first_week_is_done">A tua primeira semana terminou</string>

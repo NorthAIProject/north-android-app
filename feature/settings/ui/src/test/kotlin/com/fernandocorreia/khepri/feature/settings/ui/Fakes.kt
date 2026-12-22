@@ -25,9 +25,11 @@ import com.fernandocorreia.khepri.feature.settings.domain.model.Profile
 import com.fernandocorreia.khepri.feature.settings.domain.model.UnitsSystem
 import com.fernandocorreia.khepri.feature.settings.domain.repository.AccountSettingsRepository
 import com.fernandocorreia.khepri.feature.settings.domain.repository.AiProviderRepository
+import com.fernandocorreia.khepri.feature.settings.domain.repository.ExportRepository
 import com.fernandocorreia.khepri.feature.settings.domain.repository.SettingsRepository
 import com.fernandocorreia.khepri.feature.settings.domain.repository.UNKNOWN_VALUE
 import com.fernandocorreia.khepri.feature.settings.domain.repository.UnknownField
+import com.fernandocorreia.khepri.feature.settings.domain.usecase.ExportAccount
 import com.fernandocorreia.khepri.feature.settings.ui.ai.previewAi
 import com.fernandocorreia.khepri.feature.settings.ui.notifications.previewNotifications
 import kotlinx.coroutines.CompletableDeferred
@@ -161,8 +163,24 @@ internal fun appearanceChoice(
             override val account = MutableStateFlow<String?>("ana")
         }
     val atOnce = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
-    return AppearanceChoice(store, repository, signedIn, AccountWrites(atOnce), atOnce, atOnce)
+    return AppearanceChoice(store, repository, signedIn, AccountWrites(atOnce), atOnce)
 }
+
+/** Answers [outcome] after [gate], when one is set; [destinations] records where each export went. */
+internal class FakeExportRepository : ExportRepository {
+    var outcome: Outcome<Unit> = Outcome.Ok(Unit)
+    var gate: CompletableDeferred<Unit>? = null
+    val destinations = mutableListOf<String>()
+
+    override suspend fun export(destination: String): Outcome<Unit> {
+        destinations += destination
+        gate?.await()
+        return outcome
+    }
+}
+
+internal fun exportAccount(repository: ExportRepository = FakeExportRepository()): ExportAccount =
+    ExportAccount(repository, AccountWrites(CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)))
 
 /** Records each call by name; opens nothing. */
 internal class RecordingNavigator : Navigator {

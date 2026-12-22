@@ -1,0 +1,76 @@
+# Settings -> Language on an English phone: Spanish is saved, the app switches at
+# once and stays on the page, still speaks it after a restart, and English puts
+# the phone's own language back. Below Android 13 the app keeps the language
+# itself, so run this one there too; see ../README.md.
+appId: ${APP_ID}
+---
+- runFlow: ../common/sign-in.yaml
+- runFlow: ../common/skip-tour.yaml
+- tapOn:
+    id: "tab-more"
+- scrollUntilVisible:
+    element:
+      id: "more-row-settings"
+    direction: DOWN
+- tapOn:
+    id: "more-row-settings"
+- scrollUntilVisible:
+    element:
+      id: "settings-row-language"
+    direction: DOWN
+- tapOn:
+    id: "settings-row-language"
+- extendedWaitUntil:
+    visible:
+      id: "language-en"
+      checked: true
+    timeout: 15000
+- tapOn:
+    id: "language-es"
+- tapOn:
+    id: "settings-save"
+- extendedWaitUntil:
+    visible: "Idioma"
+    timeout: 15000
+- assertVisible:
+    id: "language-es"
+    checked: true
+- assertNotVisible:
+    id: "settings-save"
+- takeScreenshot: spanish
+- stopApp
+- launchApp:
+    stopApp: false
+- extendedWaitUntil:
+    visible:
+      id: "tab-more"
+    timeout: 20000
+- takeScreenshot: spanish-restarted
+- tapOn:
+    id: "tab-more"
+- scrollUntilVisible:
+    element:
+      id: "more-row-settings"
+    direction: DOWN
+- tapOn:
+    id: "more-row-settings"
+- scrollUntilVisible:
+    element:
+      id: "settings-row-language"
+    direction: DOWN
+- assertVisible: "Idioma"
+- tapOn:
+    id: "settings-row-language"
+- extendedWaitUntil:
+    visible:
+      id: "language-es"
+      checked: true
+    timeout: 15000
+- tapOn:
+    id: "language-en"
+- tapOn:
+    id: "settings-save"
+- extendedWaitUntil:
+    visible: "Language"
+    timeout: 15000
+- takeScreenshot: english

@@ -35,6 +35,7 @@ import com.fernandocorreia.khepri.feature.settings.domain.usecase.LoadProfile
 import com.fernandocorreia.khepri.feature.settings.ui.FakeSettingsRepository
 import com.fernandocorreia.khepri.feature.settings.ui.FakeTourFlags
 import com.fernandocorreia.khepri.feature.settings.ui.appearanceChoice
+import com.fernandocorreia.khepri.feature.settings.ui.exportAccount
 import com.fernandocorreia.khepri.feature.settings.ui.settings.SettingsViewModel
 import java.time.Clock
 import kotlinx.coroutines.CoroutineScope
@@ -84,6 +85,7 @@ class SettingsFlowTest {
                     navigator,
                     ReviewPrompter(FakeReviewStore(), Clock.systemUTC(), CoroutineScope(Dispatchers.Unconfined)),
                     appearanceChoice(FakeSettingsRepository()),
+                    exportAccount(),
                     createSavedStateHandle(),
                     FakeDataChangeBus(),
                     AppVersion("1.0", 1),
@@ -143,12 +145,9 @@ class SettingsFlowTest {
     }
 
     @Test
-    fun `a page not built yet lands on the placeholder, and Show Me Around leaves Settings for More under the tour`() {
+    fun `Show Me Around leaves Settings for More under the tour`() {
         show()
         tap("more-row-settings")
-        tap("settings-row-language")
-        compose.onNodeWithTag("unported").assertIsDisplayed()
-        compose.runOnIdle { navigator.pop() }
         tap("show-me-around")
         assertEquals(listOf(Route.TabRoot(AppTab.More)), host.stack(AppTab.More))
         assertEquals(true, tour.current.value != null)

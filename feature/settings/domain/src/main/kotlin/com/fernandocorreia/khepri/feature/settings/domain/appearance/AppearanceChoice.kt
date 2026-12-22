@@ -1,6 +1,5 @@
 package com.fernandocorreia.khepri.feature.settings.domain.appearance
 
-import com.fernandocorreia.khepri.core.common.AccountScope
 import com.fernandocorreia.khepri.core.common.AccountWrites
 import com.fernandocorreia.khepri.core.common.ApplicationScope
 import com.fernandocorreia.khepri.core.common.SignedInState
@@ -34,7 +33,6 @@ constructor(
     private val repository: AccountSettingsRepository,
     private val signedIn: SignedInState,
     private val writes: AccountWrites,
-    @AccountScope private val account: CoroutineScope,
     @ApplicationScope private val scope: CoroutineScope,
 ) {
     private val current = MutableStateFlow<StoredAppearance?>(null)
@@ -47,7 +45,6 @@ constructor(
 
     init {
         scope.launch { current.compareAndSet(null, store.read()) }
-        scope.launch { signedIn.account.collect { id -> if (id != null) account.launch { sync(id) } } }
     }
 
     /**
@@ -71,19 +68,19 @@ constructor(
         if (current.value?.setting == sent.setting) outcome else Outcome.Ok(Unit)
     }
 
+    /** Taken before the account is read, for [adopt]. */
+    internal fun mark(): Int = choices.get()
+
     /**
-     * The choice may have changed on the web or another phone. Best effort: offline keeps this phone's copy. An account
-     * that never chose keeps it too, and so does a choice made here while the profile was loading.
+     * What account [id] answered to a read begun at [mark]. An account that never chose keeps this phone's copy, and so
+     * does a choice made here since [mark]; one that account did not take yet is sent instead.
      */
-    private suspend fun sync(id: String) {
-        val before = choices.get()
-        current.filterNotNull().first()
-        val profile = (repository.accountSettings() as? Outcome.Ok)?.value ?: return
-        val here = current.value ?: return
+    internal suspend fun adopt(id: String, setting: AppearanceSetting?, mark: Int) {
+        val here = current.filterNotNull().first()
         if (here.unsentFor == id) {
             send(id)
-        } else if (profile.appearance != null && choices.get() == before) {
-            if (current.compareAndSet(here, StoredAppearance(profile.appearance))) persist()
+        } else if (setting != null && choices.get() == mark) {
+            if (current.compareAndSet(here, StoredAppearance(setting))) persist()
         }
     }
 

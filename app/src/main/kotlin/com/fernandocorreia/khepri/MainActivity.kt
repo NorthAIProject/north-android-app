@@ -1,11 +1,14 @@
 package com.fernandocorreia.khepri
 
 import android.content.ActivityNotFoundException
+import android.content.Context
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
-import androidx.activity.ComponentActivity
+import android.os.StrictMode
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
@@ -31,13 +34,31 @@ import com.fernandocorreia.khepri.shell.ScopedViewModels
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
+/** An `AppCompatActivity` because only that one follows the app's own language below API 33. */
 @AndroidEntryPoint
-class MainActivity : ComponentActivity() {
+class MainActivity : AppCompatActivity() {
     @Inject lateinit var navigator: Navigator
 
     @Inject lateinit var installers: Set<@JvmSuppressWildcards EntryInstaller>
 
     @Inject lateinit var appearance: AppearanceChoice
+
+    /**
+     * Below API 33 AppCompat reads the app's own language here, and stores a new one, both on the main thread: a tag in
+     * one small file, needed before anything is drawn. Only that is let past StrictMode.
+     */
+    override fun attachBaseContext(newBase: Context) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            super.attachBaseContext(newBase)
+            return
+        }
+        val policy = StrictMode.allowThreadDiskWrites()
+        try {
+            super.attachBaseContext(newBase)
+        } finally {
+            StrictMode.setThreadPolicy(policy)
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
