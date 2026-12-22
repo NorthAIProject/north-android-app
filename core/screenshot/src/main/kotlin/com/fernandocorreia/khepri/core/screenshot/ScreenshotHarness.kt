@@ -2,6 +2,7 @@ package com.fernandocorreia.khepri.core.screenshot
 
 import android.annotation.SuppressLint
 import android.content.res.Configuration
+import android.graphics.BitmapFactory
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -20,9 +21,11 @@ import com.fernandocorreia.khepri.core.designsystem.theme.Appearance
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.RoborazziOptions
+import com.github.takahirom.roborazzi.RoborazziTaskType
 import com.github.takahirom.roborazzi.ThresholdValidator
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.github.takahirom.roborazzi.captureScreenRoboImage
+import java.io.File
 import java.util.Locale
 
 /**
@@ -47,7 +50,7 @@ public class ScreenshotHarness(private val compose: ComposeContentTestRule) {
     }
 
     public fun capture(name: String) {
-        compose.waitForIdle()
+        awaitDrawn { compose.onRoot().captureRoboImage(it, roborazziOptions = PROBE) }
         compose.onRoot().captureRoboImage("src/test/screenshots/$name.png", roborazziOptions = OPTIONS)
     }
 
@@ -57,11 +60,53 @@ public class ScreenshotHarness(private val compose: ComposeContentTestRule) {
      */
     @OptIn(ExperimentalRoborazziApi::class)
     public fun captureScreen(name: String) {
-        compose.waitForIdle()
+        awaitDrawn { captureScreenRoboImage(it, roborazziOptions = PROBE) }
         captureScreenRoboImage("src/test/screenshots/$name.png", roborazziOptions = OPTIONS)
     }
 
+    /**
+     * On a busy machine a window can be captured before its content is drawn: one flat colour, its own background. So
+     * the same capture is tried first, with a redraw after each miss, until it shows more than that. It stays empty
+     * without one. A screen that never draws still reaches the real capture, and fails there.
+     */
+    private fun awaitDrawn(probe: (File) -> Unit) {
+        val file = File.createTempFile("probe", ".png")
+        try {
+            repeat(DRAW_ATTEMPTS) {
+                compose.waitForIdle()
+                probe(file)
+                if (!isFlat(file)) return
+                println("ScreenshotHarness: nothing drawn yet, attempt ${it + 1}")
+                redraw()
+            }
+        } finally {
+            file.delete()
+        }
+    }
+
+    /** The other theme and back: every colour is drawn again, and nothing is laid out or loses its state. */
+    private fun redraw() {
+        val wanted = appearance
+        appearance = if (wanted == Appearance.Dark) Appearance.Light else Appearance.Dark
+        compose.waitForIdle()
+        appearance = wanted
+    }
+
+    private fun isFlat(file: File): Boolean {
+        // Not decodeFile: it reads through Android, where the app's own StrictMode forbids it on the main thread.
+        val png = file.readBytes()
+        val image = BitmapFactory.decodeByteArray(png, 0, png.size)
+        val pixels = IntArray(image.width * image.height)
+        image.getPixels(pixels, 0, image.width, 0, 0, image.width, image.height)
+        return pixels.all { it == pixels[0] }
+    }
+
     private companion object {
+        const val DRAW_ATTEMPTS = 5
+
+        /** Always writes its file, whether the run records or verifies. */
+        @OptIn(ExperimentalRoborazziApi::class) val PROBE = RoborazziOptions(taskType = RoborazziTaskType.Record)
+
         /**
          * Linux and macOS antialias a curve up to 2 levels in 255 apart per channel (measured on CI), just over
          * Roborazzi's 0.007. Two levels on all four channels are 0.0157; no pixel may differ by more.
