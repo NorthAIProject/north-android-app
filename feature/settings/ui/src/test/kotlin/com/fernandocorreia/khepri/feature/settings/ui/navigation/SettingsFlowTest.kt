@@ -34,6 +34,7 @@ import com.fernandocorreia.khepri.core.testing.FakeReviewStore
 import com.fernandocorreia.khepri.feature.settings.domain.usecase.LoadProfile
 import com.fernandocorreia.khepri.feature.settings.ui.FakeSettingsRepository
 import com.fernandocorreia.khepri.feature.settings.ui.FakeTourFlags
+import com.fernandocorreia.khepri.feature.settings.ui.appearanceChoice
 import com.fernandocorreia.khepri.feature.settings.ui.settings.SettingsViewModel
 import java.time.Clock
 import kotlinx.coroutines.CoroutineScope
@@ -82,6 +83,7 @@ class SettingsFlowTest {
                     tour,
                     navigator,
                     ReviewPrompter(FakeReviewStore(), Clock.systemUTC(), CoroutineScope(Dispatchers.Unconfined)),
+                    appearanceChoice(FakeSettingsRepository()),
                     createSavedStateHandle(),
                     FakeDataChangeBus(),
                     AppVersion("1.0", 1),

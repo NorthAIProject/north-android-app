@@ -32,7 +32,11 @@ import com.fernandocorreia.khepri.core.ui.R
 import com.fernandocorreia.khepri.core.ui.SectionTopBar
 import com.fernandocorreia.khepri.core.ui.SwitchRow
 import com.fernandocorreia.khepri.core.ui.openOrIgnore
+import com.fernandocorreia.khepri.feature.settings.domain.appearance.AppearanceSetting
 import com.fernandocorreia.khepri.feature.settings.ui.R as SettingsR
+import com.fernandocorreia.khepri.feature.settings.ui.edit.ErrorLine
+import com.fernandocorreia.khepri.feature.settings.ui.edit.MenuRow
+import com.fernandocorreia.khepri.feature.settings.ui.edit.settingsText
 
 /**
  * Settings' root (iOS `SettingsScreen`), pushed on More: Account, Coach, Connections and App, then Sign Out with the
@@ -79,7 +83,7 @@ internal fun SettingsContent(
             GroupedSection { AccountRow(state.account, onOpen) }
             CoachSection(onOpen)
             ConnectionsSection(onOpen)
-            AppSection(state.askToRate, onEvent, onOpen)
+            AppSection(state, onEvent, onOpen)
             GroupedSection(footer = stringResource(R.string.version_x, state.version)) {
                 NavigationRow(
                     label = stringResource(R.string.sign_out),
@@ -138,10 +142,11 @@ private fun ConnectionsSection(onOpen: (Route) -> Unit) {
 }
 
 @Composable
-private fun AppSection(askToRate: Boolean?, onEvent: (SettingsEvent) -> Unit, onOpen: (Route) -> Unit) {
+private fun AppSection(state: SettingsUiState, onEvent: (SettingsEvent) -> Unit, onOpen: (Route) -> Unit) {
     val links = LocalUriHandler.current
     GroupedSection(header = stringResource(R.string.app)) {
         Page(SettingsPageId.Language, R.string.language, SettingsR.drawable.ic_language, onOpen)
+        AppearanceRow(state.appearance, onEvent)
         Page(SettingsPageId.Notifications, R.string.notifications, SettingsR.drawable.ic_notifications, onOpen)
         Page(SettingsPageId.Units, R.string.units, SettingsR.drawable.ic_units, onOpen)
         Page(SettingsPageId.Diets, R.string.diets, SettingsR.drawable.ic_diets, onOpen)
@@ -158,10 +163,10 @@ private fun AppSection(askToRate: Boolean?, onEvent: (SettingsEvent) -> Unit, on
             chevron = false,
             modifier = Modifier.testTag("show-me-around"),
         )
-        if (askToRate != null) {
+        if (state.askToRate != null) {
             SwitchRow(
                 label = stringResource(R.string.ask_me_to_rate_khepri),
-                checked = askToRate,
+                checked = state.askToRate,
                 onCheckedChange = { onEvent(SettingsEvent.AskToRate(it)) },
                 icon = painterResource(SettingsR.drawable.ic_rate),
                 modifier = Modifier.testTag("ask-to-rate"),
@@ -177,6 +182,38 @@ private fun AppSection(askToRate: Boolean?, onEvent: (SettingsEvent) -> Unit, on
         Page(SettingsPageId.Acknowledgements, R.string.acknowledgements, SettingsR.drawable.ic_acknowledgements, onOpen)
     }
 }
+
+/** iOS `AppearancePicker`: a choice draws at once; if the account did not take it, the reason stays under the row. */
+@Composable
+private fun AppearanceRow(state: AppearanceState, onEvent: (SettingsEvent) -> Unit) {
+    val options = APPEARANCES.map { (setting, label) -> setting to stringResource(label) }
+    MenuRow(
+        label = stringResource(R.string.appearance),
+        value = options.firstOrNull { it.first == state.chosen }?.second.orEmpty(),
+        options = options,
+        chosen = state.chosen,
+        open = state.open,
+        onOpen = { onEvent(SettingsEvent.OpenAppearance) },
+        onDismiss = { onEvent(SettingsEvent.CloseAppearance) },
+        onPick = { onEvent(SettingsEvent.ChooseAppearance(it)) },
+        tag = "appearance",
+        icon = painterResource(SettingsR.drawable.ic_appearance),
+    )
+    if (state.error != null) {
+        ErrorLine(
+            stringResource(R.string.saved_on_this_phone_but_not_to_your_account, state.error.settingsText()),
+            Modifier.testTag("appearance-error"),
+            key = state.error,
+        )
+    }
+}
+
+private val APPEARANCES =
+    listOf(
+        AppearanceSetting.System to R.string.system,
+        AppearanceSetting.Light to R.string.light,
+        AppearanceSetting.Dark to R.string.dark,
+    )
 
 @Composable
 private fun Page(page: SettingsPageId, title: Int, icon: Int, onOpen: (Route) -> Unit) {

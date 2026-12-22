@@ -9,19 +9,12 @@ import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.relocation.BringIntoViewRequester
-import androidx.compose.foundation.relocation.bringIntoViewRequester
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimeInput
@@ -32,16 +25,13 @@ import androidx.compose.material3.TimePickerDisplayMode
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.key.Key
@@ -58,18 +48,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.progressBarRangeInfo
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.unit.dp
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 import com.fernandocorreia.khepri.core.ui.GroupedRow
@@ -77,84 +62,13 @@ import com.fernandocorreia.khepri.core.ui.NavigationRow
 import com.fernandocorreia.khepri.core.ui.R
 import com.fernandocorreia.khepri.core.ui.timeOfDay
 import com.fernandocorreia.khepri.feature.settings.ui.R as SettingsR
+import com.fernandocorreia.khepri.feature.settings.ui.edit.MenuRow
 import java.time.LocalTime
 import kotlin.math.roundToInt
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-
-/**
- * iOS `Picker` in a form (`HourPicker`, the stats digest): the [label] and the chosen [value], read by TalkBack as a
- * drop-down list; a tap opens a menu of [options] anchored at the value's end, scrolled to the chosen one, which is
- * marked. [open] and the choice live in the page's state.
- */
-@Composable
-internal fun <T> MenuRow(
-    label: String,
-    value: String,
-    options: List<Pair<T, String>>,
-    chosen: T?,
-    open: Boolean,
-    onOpen: () -> Unit,
-    onDismiss: () -> Unit,
-    onPick: (T) -> Unit,
-    tag: String,
-    modifier: Modifier = Modifier,
-) {
-    Box(modifier) {
-        NavigationRow(
-            label,
-            onClick = onOpen,
-            value = value,
-            chevron = false,
-            modifier = Modifier.semantics { role = Role.DropdownList }.testTag(tag),
-        )
-        Box(Modifier.align(Alignment.TopEnd)) {
-            Menu(open, onDismiss) {
-                options.forEachIndexed { index, (option, text) ->
-                    MenuItem(text, option == chosen, { onPick(option) }, "$tag-$index")
-                }
-            }
-        }
-    }
-}
-
-/** The menu's own window, at most [MENU_MAX_HEIGHT] tall, one choice of several, its tags readable by Maestro. */
-@OptIn(ExperimentalComposeUiApi::class)
-@Composable
-private fun Menu(open: Boolean, onDismiss: () -> Unit, content: @Composable () -> Unit) {
-    DropdownMenu(
-        expanded = open,
-        onDismissRequest = onDismiss,
-        modifier = Modifier.heightIn(max = MENU_MAX_HEIGHT).semantics { testTagsAsResourceId = true },
-    ) {
-        Column(Modifier.selectableGroup()) { content() }
-    }
-}
-
-@Composable
-private fun MenuItem(text: String, chosen: Boolean, onClick: () -> Unit, tag: String) {
-    val requester = remember { BringIntoViewRequester() }
-    if (chosen) {
-        LaunchedEffect(Unit) {
-            withFrameNanos {}
-            requester.bringIntoView()
-        }
-    }
-    DropdownMenuItem(
-        text = { Text(text) },
-        onClick = onClick,
-        leadingIcon = { RadioButton(selected = chosen, onClick = null) },
-        modifier =
-            Modifier.bringIntoViewRequester(requester)
-                .semantics {
-                    selected = chosen
-                    role = Role.RadioButton
-                }
-                .testTag(tag),
-    )
-}
 
 /** A whole local hour, 0 to 23, labelled as the app writes a time ("08:00", "8:00 AM"). iOS `HourPicker`. */
 @Composable
@@ -333,6 +247,5 @@ private fun StepButton(icon: Int, enabled: Boolean, onStep: () -> Unit, modifier
 
 private val ACTIVATING_KEYS = setOf(Key.Enter, Key.NumPadEnter, Key.Spacebar, Key.DirectionCenter)
 private val HOURS = 0..23
-private val MENU_MAX_HEIGHT = 336.dp
 private const val FIRST_REPEAT_MS = 400L
 private const val REPEAT_MS = 90L

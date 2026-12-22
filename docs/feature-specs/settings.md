@@ -70,7 +70,12 @@ Lane D2:
   - A connection the server could not read (`unavailable`) offers no Connect, as the web; iOS ignores the field.
   - After Sync Now or Disconnect the page shows the server's status, or what the action did if that cannot be read. It also reloads when it comes to the front, and by pulling down as on iOS.
   - The footer says Health Connect where iOS says Apple Health.
-- **Not yet:** Appearance, Language, Export (D3); Health Connect (Phase 4); dictation in Coaching Style and the "On this iPhone" workout reminders in Notifications (see the plan's "Not done").
+- **Appearance:**
+  - A choice the account did not take is kept with the account that made it and sent the next time that one signs in. iOS sends it to whoever signs in next.
+  - It is marked unsent as it is made, not when the save fails, so closing the app or signing out during the save does not lose it.
+  - The launch screen stays up until the stored choice is read, so the first frame is already right. The launch screen itself is dark for everyone (the activity's theme), as before.
+  - A profile whose coaching tone this build does not know cannot be sent back whole: the choice stays on the phone and the row asks for a tone first.
+- **Not yet:** Language, Export (D3); Health Connect (Phase 4); dictation in Coaching Style and the "On this iPhone" workout reminders in Notifications (see the plan's "Not done").
 
 ## Done when
 

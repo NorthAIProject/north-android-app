@@ -1367,6 +1367,7 @@
     <string name="save_to_knowledge">Salvar em Conhecimento</string>
     <string name="save_to_knowledge_for_your_coach_to_draw">Salve em Conhecimento para seu treinador usar, ou na Caixa de entrada para decidir depois.</string>
     <string name="saved_on_this_iphone_but_not_to_your">Salvo neste iPhone, mas não na sua conta: %1$s</string>
+    <string name="saved_on_this_phone_but_not_to_your_account">Salvo neste celular, mas não na sua conta: %1$s</string>
     <string name="saved_to_inbox">Salvo na Caixa de entrada</string>
     <string name="saved_to_knowledge">Salvo em Conhecimento</string>
     <string name="saved_to_your_activity_your_coach_will">Salvo na sua atividade. Seu treinador vai ver.</string>

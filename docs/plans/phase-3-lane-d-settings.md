@@ -4,7 +4,7 @@
 
 **Goal:** The More tab and Settings at iOS parity: every More row; Settings with Account, Coaching Style, Units, Diets, Notifications, AI provider, assistants (MCP agents), Telegram, Calendar, Strava, language, appearance, AI data sharing, Show Me Around, review rows, Discord, acknowledgements, Sign Out and Delete Account.
 
-**Architecture:** `:feature:settings` (domain, data, ui) per `docs/feature-template.md`. The More root is this feature's `EntryInstaller.roots[More]`; its sections stay with their own features (`sections`), and the ones not ported yet land on the existing placeholder. Settings is a stack of pages pushed on More, not a sheet (see Owner gates, decision 1). The per-device appearance and the review prompter live in core, because the shell and other features use them.
+**Architecture:** `:feature:settings` (domain, data, ui) per `docs/feature-template.md`. The More root is this feature's `EntryInstaller.roots[More]`; its sections stay with their own features (`sections`), and the ones not ported yet land on the existing placeholder. Settings is a stack of pages pushed on More, not a sheet (see Owner gates, decision 1). The review prompter lives in core, because other features use it; the per-device appearance lives in this feature's domain, which the shell reads.
 
 **Tech Stack:** Kotlin, Compose, Hilt, Retrofit (generated `SettingsApi`-group operations listed under Facts), DataStore (catalog), Maestro.
 
@@ -103,8 +103,8 @@ class ReviewPrompter(store: ReviewStore, clock: Clock) {
     val shouldPrompt: Boolean; fun didPrompt(); fun skipPrompt()
 }
 
-// D3, :core:datastore + app shell
-class AppearanceStore { val appearance: StateFlow<Appearance>; fun choose(a: Appearance); var pendingUpload: Boolean }
+// D3, :feature:settings:domain; its AppearanceStore port is implemented in :app
+class AppearanceChoice { val stored: StateFlow<StoredAppearance?>; suspend fun choose(setting: AppearanceSetting): Outcome<Unit> }
 ```
 
 ## Global Constraints
@@ -301,25 +301,22 @@ Checked on the emulator (2026-12-22): Connect opens Strava's page in Chrome, ask
 
 ### Task 11 (D3): Appearance
 
-- [ ] `AppearanceStore` in `:core:datastore`: per device, kept across sign-out, starting at `System`. The `MainActivity` theme reads it.
-- [ ] Settings row: a picker with System/Light/Dark that applies at once. The account save runs one at a time, and each sends the choice current when it runs. A failure marks it pending and shows "Saved on this phone, but not to your account: reason" (Android-only copy from iOS's "this iPhone").
-- [ ] Sync after `/me`:
+- [x] `AppearanceStore` in `:core:datastore`: per device, kept across sign-out, starting at `System`. The `MainActivity` theme reads it.
+- [x] Settings row: a picker with System/Light/Dark that applies at once. The account save runs one at a time, and each sends the choice current when it runs. A failure marks it pending and shows "Saved on this phone, but not to your account: reason" (Android-only copy from iOS's "this iPhone").
+- [x] Sync after `/me`:
   - a pending choice is sent and wins;
   - otherwise the account's value is adopted, unless the person chose while the profile loaded;
   - an account that never chose keeps this phone's choice.
-- [ ] Port `AppearanceSettingTests` (11).
+- [x] Port `AppearanceSettingTests` (11).
 
-**Design notes (2026-12-22, from reading iOS and this repo; no code yet, not reviewed yet):**
+**As built (2026-12-22):**
 
-- `Appearance` moves from `:core:designsystem` to `:core:model`, so the settings domain can use it (33 files import it).
-- The logic of iOS `AppModel` (choose, save, sync) becomes one singleton in `:feature:settings:domain`. Its storage port is implemented in `:app` over the `device` DataStore, beside `ReviewFlags`, instead of in `:core:datastore`.
-- `SettingsRepository` gains a read and a save of the appearance. The save reads the profile and sends it back with the appearance, as iOS `saveAppearance`; `saveProfile` keeps leaving it out.
-- An unsent choice is kept with the account that made it, so the next person to sign in never gets it. iOS sends it to whoever signs in next. It is marked before the call and cleared on success, so a sign-out or process death during a save does not lose it.
-- The sync runs once each time the phase becomes signed in or onboarding, on `@AccountScope`. A choice made while the profile loads wins.
-- First frame: hold drawing with a pre-draw listener until the stored choice is read, rather than read the disk on the main thread, which StrictMode kills in debug.
-- The system bars must follow the choice too: `enableEdgeToEdge` is called again with a style for the chosen appearance. Check sheets and dialogs on the emulator, since each has its own window.
-- The row is `MenuRow` (in `NotificationRows.kt`) with an icon, after Language. The error under it needs new copy in `tools/strings-android.json`: iOS's says "this iPhone".
-- Open question: whether `AppCompatDelegate.setDefaultNightMode`, which Task 12's approved `appcompat` brings, should replace the theme parameter. The launch window is dark for everyone today (`Theme.Material.NoActionBar`).
+- `AppearanceChoice` in `:feature:settings:domain` holds iOS `AppModel`'s logic (choose, save, sync). Its port `AppearanceStore` is `AppearanceFlags` in `:app`, over the `device` DataStore beside `ReviewFlags`, not in `:core:datastore`.
+- It syncs whenever `SignedInState.account` becomes known. Onboarding at launch does not sync: nobody can open Settings there, and the account is known once the wizard is done.
+- An unsent choice names its account (`unsentFor`), so the next person to sign in never gets it.
+- `AccountSettingsRepository.accountSettings()` reads the language and the appearance in one call; Task 12's sync uses the same one.
+- The domain's `AppearanceSetting` is mapped once, in `AppWindow.kt`, to the theme's `Appearance`, so `:core:designsystem` still depends on nothing.
+- `AppCompatDelegate.setDefaultNightMode` is not used: the theme parameter applies without recreating the activity.
 
 ### Task 12 (D3): Language and export
 

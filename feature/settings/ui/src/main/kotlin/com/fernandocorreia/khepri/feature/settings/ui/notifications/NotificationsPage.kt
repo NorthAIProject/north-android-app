@@ -16,6 +16,7 @@ import com.fernandocorreia.khepri.feature.settings.domain.model.NotificationSett
 import com.fernandocorreia.khepri.feature.settings.domain.model.StatsDigestCadence
 import com.fernandocorreia.khepri.feature.settings.ui.edit.Editable
 import com.fernandocorreia.khepri.feature.settings.ui.edit.EditablePage
+import com.fernandocorreia.khepri.feature.settings.ui.edit.MenuRow
 
 @Composable
 internal fun NotificationsPage(

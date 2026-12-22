@@ -1374,6 +1374,7 @@
     <string name="save_to_knowledge">Save to Knowledge</string>
     <string name="save_to_knowledge_for_your_coach_to_draw">Save to Knowledge for your coach to draw on, or to the Inbox to decide later.</string>
     <string name="saved_on_this_iphone_but_not_to_your">Saved on this iPhone, but not to your account: %1$s</string>
+    <string name="saved_on_this_phone_but_not_to_your_account">Saved on this phone, but not to your account: %1$s</string>
     <string name="saved_to_inbox">Saved to Inbox</string>
     <string name="saved_to_knowledge">Saved to Knowledge</string>
     <string name="saved_to_your_activity_your_coach_will">Saved to your activity. Your coach will see it.</string>

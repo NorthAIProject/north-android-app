@@ -8,10 +8,13 @@ import com.fernandocorreia.khepri.core.common.DataChangeBus
 import com.fernandocorreia.khepri.core.common.SignOutAction
 import com.fernandocorreia.khepri.core.common.reloads
 import com.fernandocorreia.khepri.core.common.review.ReviewPrompter
+import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.DataScope
 import com.fernandocorreia.khepri.core.model.Outcome
 import com.fernandocorreia.khepri.core.navigation.Navigator
 import com.fernandocorreia.khepri.core.navigation.tour.GuidedTour
+import com.fernandocorreia.khepri.feature.settings.domain.appearance.AppearanceChoice
+import com.fernandocorreia.khepri.feature.settings.domain.appearance.AppearanceSetting
 import com.fernandocorreia.khepri.feature.settings.domain.usecase.LoadProfile
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -19,6 +22,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -39,6 +43,7 @@ constructor(
     private val tour: GuidedTour,
     private val navigator: Navigator,
     private val reviews: ReviewPrompter,
+    private val appearance: AppearanceChoice,
     private val saved: SavedStateHandle,
     bus: DataChangeBus,
     version: AppVersion,
@@ -59,6 +64,14 @@ constructor(
         viewModelScope.launch { reviews.enabled.collect { on -> mutable.update { it.copy(askToRate = on) } } }
     }
 
+    init {
+        viewModelScope.launch {
+            appearance.stored.filterNotNull().collect { stored ->
+                updateAppearance { it.copy(chosen = stored.setting) }
+            }
+        }
+    }
+
     fun onEvent(event: SettingsEvent) {
         when (event) {
             SettingsEvent.AskSignOut -> confirmSignOut(true)
@@ -72,7 +85,23 @@ constructor(
                 navigator.popToRoot()
             }
             is SettingsEvent.AskToRate -> viewModelScope.launch { reviews.setEnabled(event.on) }
+            SettingsEvent.OpenAppearance -> updateAppearance { it.copy(open = true) }
+            SettingsEvent.CloseAppearance -> updateAppearance { it.copy(open = false) }
+            is SettingsEvent.ChooseAppearance -> choose(event.setting)
         }
+    }
+
+    /** The last reason stays until this choice is settled, as iOS. */
+    private fun choose(setting: AppearanceSetting) {
+        updateAppearance { it.copy(open = false) }
+        viewModelScope.launch {
+            val error = (appearance.choose(setting) as? Outcome.Err)?.error
+            updateAppearance { it.copy(error = error.takeUnless { reason -> reason is AppError.SignedOut }) }
+        }
+    }
+
+    private fun updateAppearance(change: (AppearanceState) -> AppearanceState) = mutable.update {
+        it.copy(appearance = change(it.appearance))
     }
 
     private fun confirmSignOut(open: Boolean) {
@@ -103,6 +132,14 @@ data class SettingsUiState(
     val confirmingSignOut: Boolean = false,
     /** This device's rating switch as stored, null until read: the row waits for it, so it never flips on screen. */
     val askToRate: Boolean? = null,
+    val appearance: AppearanceState = AppearanceState(),
+)
+
+/** The Appearance row: the choice (null until read), whether its menu is open, and why the account did not take it. */
+data class AppearanceState(
+    val chosen: AppearanceSetting? = null,
+    val open: Boolean = false,
+    val error: AppError? = null,
 )
 
 /** The first row: the name (or "Account" when blank) with the email beside it. */
@@ -122,4 +159,11 @@ sealed interface SettingsEvent {
 
     /** "Ask me to rate Khepri" switched; kept on this device, as iOS. */
     data class AskToRate(val on: Boolean) : SettingsEvent
+
+    data object OpenAppearance : SettingsEvent
+
+    data object CloseAppearance : SettingsEvent
+
+    /** Drawn at once, kept on this phone and saved to the account. */
+    data class ChooseAppearance(val setting: AppearanceSetting) : SettingsEvent
 }

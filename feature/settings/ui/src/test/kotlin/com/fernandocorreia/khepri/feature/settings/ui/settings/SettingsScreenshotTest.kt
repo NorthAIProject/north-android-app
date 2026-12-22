@@ -8,7 +8,9 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.fernandocorreia.khepri.core.designsystem.theme.Appearance
+import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.screenshot.ScreenshotHarness
+import com.fernandocorreia.khepri.feature.settings.domain.appearance.AppearanceSetting
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -31,7 +33,12 @@ class SettingsScreenshotTest {
     fun `the rows, the top and the end, in each setting`() {
         shots.show {
             SettingsContent(
-                SettingsUiState("0.1.0 (1)", AccountLine("Ana Moreira", "ana.moreira@example.com"), askToRate = true),
+                SettingsUiState(
+                    "0.1.0 (1)",
+                    AccountLine("Ana Moreira", "ana.moreira@example.com"),
+                    askToRate = true,
+                    appearance = AppearanceState(AppearanceSetting.System),
+                ),
                 onEvent = {},
                 onOpen = {},
                 onBack = {},
@@ -51,6 +58,29 @@ class SettingsScreenshotTest {
         shots.fontScale = 1f
         end()
         shots.capture("settings_end_pt_pt")
+    }
+
+    @Test
+    fun `the appearance menu, and a choice the account did not take`() {
+        var state by
+            mutableStateOf(
+                SettingsUiState("0.1.0 (1)", appearance = AppearanceState(AppearanceSetting.Dark, open = true))
+            )
+        shots.show { SettingsContent(state, onEvent = {}, onOpen = {}, onBack = {}) }
+        compose.onNodeWithTag("appearance").performScrollTo()
+        shots.captureScreen("settings_appearance_menu")
+        state =
+            state.copy(
+                appearance = AppearanceState(AppearanceSetting.Dark, error = AppError.Network(interrupted = false))
+            )
+        compose.onNodeWithTag("appearance-error").performScrollTo()
+        shots.appearance = Appearance.Dark
+        shots.capture("settings_appearance_error_dark")
+        shots.appearance = Appearance.Light
+        shots.language = "pt-PT"
+        shots.fontScale = 2f
+        compose.onNodeWithTag("appearance-error").performScrollTo()
+        shots.capture("settings_appearance_error_2x_pt_pt")
     }
 
     @Test

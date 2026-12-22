@@ -8,6 +8,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.semantics
@@ -23,6 +24,7 @@ import com.fernandocorreia.khepri.core.ui.ProvideReduceMotion
 import com.fernandocorreia.khepri.feature.auth.ui.consent.AiConsentScreen
 import com.fernandocorreia.khepri.feature.auth.ui.navigation.SignedOutRoot
 import com.fernandocorreia.khepri.feature.onboarding.ui.wizard.WizardScreen
+import com.fernandocorreia.khepri.feature.settings.domain.appearance.AppearanceChoice
 import com.fernandocorreia.khepri.shell.AppViewModel
 import com.fernandocorreia.khepri.shell.MainTabs
 import com.fernandocorreia.khepri.shell.ScopedViewModels
@@ -35,17 +37,27 @@ class MainActivity : ComponentActivity() {
 
     @Inject lateinit var installers: Set<@JvmSuppressWildcards EntryInstaller>
 
+    @Inject lateinit var appearance: AppearanceChoice
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         // A recreated activity gets its original intent again; the link was handled the first time.
         if (savedInstanceState == null) consume(intent)
+        var composed = false
+        holdFirstFrameUntil { composed }
         setContent {
-            KhepriTheme {
-                ProvideReduceMotion {
-                    // Test tags as resource ids, so UI flows (Maestro) find `login-email` and the like.
-                    Box(Modifier.semantics { testTagsAsResourceId = true }) { AppRoot(installers) }
+            val stored by appearance.stored.collectAsStateWithLifecycle()
+            stored?.let {
+                val theme = it.setting.toTheme()
+                KhepriTheme(theme) {
+                    WindowFollows(theme)
+                    ProvideReduceMotion {
+                        // Test tags as resource ids, so UI flows (Maestro) find `login-email` and the like.
+                        Box(Modifier.semantics { testTagsAsResourceId = true }) { AppRoot(installers) }
+                    }
                 }
+                SideEffect { composed = true }
             }
         }
     }

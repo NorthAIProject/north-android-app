@@ -1,6 +1,7 @@
 package com.fernandocorreia.khepri
 
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import dagger.hilt.android.testing.HiltAndroidRule
@@ -25,7 +26,14 @@ class MainActivityTest {
     @get:Rule val rules: RuleChain = RuleChain.outerRule(hilt).around(compose)
 
     @Test
-    fun `the activity composes the phase root`() {
+    fun `the activity composes the phase root once this phone's appearance is read`() {
+        compose.waitUntil(TIMEOUT_MS) {
+            compose.onAllNodesWithTag("phase-launching").fetchSemanticsNodes().isNotEmpty()
+        }
         compose.onNodeWithTag("phase-launching").assertExists()
+    }
+
+    private companion object {
+        const val TIMEOUT_MS = 10_000L
     }
 }

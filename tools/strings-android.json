@@ -197,6 +197,12 @@
     "pt-PT": "Por ler: %1$d",
     "pt-BR": "Não lidas: %1$d"
   },
+  "saved_on_this_phone_but_not_to_your_account": {
+    "en": "Saved on this phone, but not to your account: %1$s",
+    "es": "Guardado en este teléfono, pero no en tu cuenta: %1$s",
+    "pt-PT": "Guardado neste telemóvel, mas não na tua conta: %1$s",
+    "pt-BR": "Salvo neste celular, mas não na sua conta: %1$s"
+  },
   "use_this_phones_x": {
     "en": "Use This Phone's (%1$s)",
     "es": "Usar el de este teléfono (%1$s)",

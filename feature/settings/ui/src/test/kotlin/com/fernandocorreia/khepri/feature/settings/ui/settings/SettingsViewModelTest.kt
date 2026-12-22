@@ -14,12 +14,15 @@ import com.fernandocorreia.khepri.core.navigation.tour.TourStep
 import com.fernandocorreia.khepri.core.testing.FakeDataChangeBus
 import com.fernandocorreia.khepri.core.testing.FakeReviewStore
 import com.fernandocorreia.khepri.core.testing.MainDispatcherExtension
+import com.fernandocorreia.khepri.feature.settings.domain.appearance.AppearanceSetting
 import com.fernandocorreia.khepri.feature.settings.domain.usecase.LoadProfile
 import com.fernandocorreia.khepri.feature.settings.ui.FakeSettingsRepository
 import com.fernandocorreia.khepri.feature.settings.ui.FakeTourFlags
 import com.fernandocorreia.khepri.feature.settings.ui.RecordingNavigator
+import com.fernandocorreia.khepri.feature.settings.ui.appearanceChoice
 import com.fernandocorreia.khepri.feature.settings.ui.sampleProfile
 import java.time.Clock
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -57,6 +60,7 @@ class SettingsViewModelTest {
                 tour,
                 navigator,
                 prompter,
+                appearanceChoice(repository),
                 saved,
                 bus,
                 AppVersion("1.2.0", 42),
@@ -143,6 +147,46 @@ class SettingsViewModelTest {
         settle()
         assertEquals(true, model.state.value.askToRate)
         assertEquals(true, reviews.stored.value.enabled)
+    }
+
+    @Test
+    fun `an appearance picked from the menu shows at once and is saved to the account`() {
+        model
+        settle()
+        assertEquals(AppearanceState(AppearanceSetting.System), model.state.value.appearance)
+        model.onEvent(SettingsEvent.OpenAppearance)
+        settle()
+        assertEquals(true, model.state.value.appearance.open)
+        repository.gate = CompletableDeferred()
+        model.onEvent(SettingsEvent.ChooseAppearance(AppearanceSetting.Dark))
+        settle()
+        assertEquals(AppearanceState(AppearanceSetting.Dark), model.state.value.appearance)
+        assertEquals(listOf<Any>(AppearanceSetting.Dark), repository.sent)
+    }
+
+    @Test
+    fun `an appearance the account did not take stays chosen and says why, until a save works`() {
+        val offline = AppError.Network(interrupted = false)
+        repository.saveFailure = Outcome.Err(offline)
+        model
+        settle()
+        model.onEvent(SettingsEvent.ChooseAppearance(AppearanceSetting.Light))
+        settle()
+        assertEquals(AppearanceState(AppearanceSetting.Light, error = offline), model.state.value.appearance)
+        repository.saveFailure = null
+        model.onEvent(SettingsEvent.ChooseAppearance(AppearanceSetting.Light))
+        settle()
+        assertEquals(AppearanceState(AppearanceSetting.Light), model.state.value.appearance)
+    }
+
+    @Test
+    fun `an appearance save cut short by a sign-out says nothing`() {
+        repository.saveFailure = Outcome.Err(AppError.SignedOut)
+        model
+        settle()
+        model.onEvent(SettingsEvent.ChooseAppearance(AppearanceSetting.Light))
+        settle()
+        assertNull(model.state.value.appearance.error)
     }
 
     @Test

@@ -154,22 +154,26 @@ internal fun ErrorRow(error: AppError, modifier: Modifier = Modifier) {
 /** The same row for a reason that is no [AppError]; a new [key] scrolls it into view again. */
 @Composable
 internal fun ErrorRow(text: String, modifier: Modifier = Modifier, key: Any = text) {
+    GroupedSection(modifier.testTag("settings-error")) { ErrorLine(text, key = key) }
+}
+
+/** The row alone, for a section that holds what failed. */
+@Composable
+internal fun ErrorLine(text: String, modifier: Modifier = Modifier, key: Any = text) {
     val view = remember { BringIntoViewRequester() }
     LaunchedEffect(key) { view.bringIntoView() }
-    GroupedSection(modifier.bringIntoViewRequester(view).testTag("settings-error")) {
-        GroupedRow(Modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
-            Icon(
-                painterResource(R.drawable.ic_error),
-                contentDescription = null,
-                tint = KhepriTheme.colors.destructive,
-                modifier = Modifier.size(20.dp),
-            )
-            Text(
-                text,
-                style = MaterialTheme.typography.bodyMedium,
-                color = KhepriTheme.colors.destructive,
-            )
-        }
+    GroupedRow(modifier.bringIntoViewRequester(view).semantics { liveRegion = LiveRegionMode.Polite }) {
+        Icon(
+            painterResource(R.drawable.ic_error),
+            contentDescription = null,
+            tint = KhepriTheme.colors.destructive,
+            modifier = Modifier.size(20.dp),
+        )
+        Text(
+            text,
+            style = MaterialTheme.typography.bodyMedium,
+            color = KhepriTheme.colors.destructive,
+        )
     }
 }
 
@@ -178,7 +182,7 @@ internal fun ErrorRow(text: String, modifier: Modifier = Modifier, key: Any = te
  * field. Only the tone can be fixed elsewhere (Coaching Style); the rest are picked on their own page.
  */
 @Composable
-private fun AppError.settingsText(): String =
+internal fun AppError.settingsText(): String =
     when {
         this !is AppError.FieldValidation || message != UNKNOWN_VALUE -> description()
         fields[UnknownField.COACHING_TONE] == UNKNOWN_VALUE ->

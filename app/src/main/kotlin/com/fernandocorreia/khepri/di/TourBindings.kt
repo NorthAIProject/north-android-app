@@ -15,6 +15,7 @@ import com.fernandocorreia.khepri.core.common.review.ReviewPrompter
 import com.fernandocorreia.khepri.core.common.review.ReviewStore
 import com.fernandocorreia.khepri.core.navigation.tour.GuidedTour
 import com.fernandocorreia.khepri.core.navigation.tour.TourFlagStore
+import com.fernandocorreia.khepri.feature.settings.domain.appearance.AppearanceStore
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -53,6 +54,10 @@ internal object TourBindings {
     @Provides @Singleton fun orbHint(@DeviceStore store: DataStore<Preferences>): OrbHint = OrbFlag(store)
 
     @Provides @Singleton fun reviewStore(@DeviceStore store: DataStore<Preferences>): ReviewStore = ReviewFlags(store)
+
+    @Provides
+    @Singleton
+    fun appearanceStore(@DeviceStore store: DataStore<Preferences>): AppearanceStore = AppearanceFlags(store)
 
     /** A prompt that was due goes at sign-out; the record is the device's and stays. */
     @Provides @IntoSet fun reviewCleaner(prompter: ReviewPrompter): SignOutCleaner = prompter
