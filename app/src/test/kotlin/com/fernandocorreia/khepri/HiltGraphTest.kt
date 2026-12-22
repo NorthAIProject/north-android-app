@@ -71,7 +71,7 @@ class HiltGraphTest {
         val included = module.findAll(File("../settings.gradle.kts").readText()).map { it.groupValues[1] }.toSet()
         val depended = module.findAll(File("build.gradle.kts").readText()).map { it.groupValues[1] }.toSet()
         assertEquals(emptySet<String>(), included - depended)
-        assertEquals(setOf(AppTab.Today, AppTab.Coach, AppTab.Progress), installers.flatMap { it.roots.keys }.toSet())
+        assertEquals(AppTab.entries.toSet() - AppTab.More, installers.flatMap { it.roots.keys }.toSet())
         assertEquals(listOf(AppTab.Today), installers.flatMap { it.floats.keys })
         assertEquals(1, installers.count { it.shell != null })
         assertEquals(
@@ -85,7 +85,16 @@ class HiltGraphTest {
         // Every class that holds account state in memory is listed here: implementing SignOutCleaner without binding
         // it into the set compiles and passes detekt, and leaves the last account's data for the next.
         val kinds = cleaners.map { it::class.java.simpleName }
-        val expected = listOf("DatabaseCleaner", "AiConsentRepositoryImpl", "AccountSnapshots", "WizardDraftStore")
+        val expected =
+            listOf(
+                "DatabaseCleaner",
+                "AiConsentRepositoryImpl",
+                "AccountSnapshots",
+                "WizardDraftStore",
+                "ContentPickedFiles",
+                "ContentPhotoCaptures",
+                "SavedPlans",
+            )
         assertTrue(kinds.toString(), kinds.containsAll(expected))
     }
 }

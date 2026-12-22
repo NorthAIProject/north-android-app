@@ -22,10 +22,9 @@
     <string name="a_race_getting_stronger_feeling_better">A race, getting stronger, feeling better. Your own words.</string>
     <string name="a_rest_week_nothing_is_scheduled">A rest week: nothing is scheduled.</string>
     <string name="a_sentence_your_coach_can_remind_you_of">A sentence your coach can remind you of</string>
-    <string name="a_spreadsheet_needs_a_header_row_day">A spreadsheet needs a header row: day, exercise, sets, reps, load, rest, notes. Anything your file doesn\'t say is left blank for you, never guessed.</string>
-    <string name="a_spreadsheet_needs_a_header_row_day_2">A spreadsheet needs a header row: day, meal, food, quantity, unit, protein, carbs, fat. Foods are matched to ingredients and measured against your macro target, which doesn\'t change.</string>
     <string name="a_thought_a_link_something_that_happened">A thought, a link, something that happened…</string>
     <string name="a_win_however_small">A win, however small</string>
+    <string name="a_workout_plan_a_meal_plan_or_both_in">A workout plan, a meal plan, or both in one file. Nothing is saved until you\'ve checked it.</string>
     <string name="abandoned">Abandoned</string>
     <string name="about_60_of_the_sets_to_recover" formatted="false">About 60% of the sets, to recover.</string>
     <string name="about_a_goal">About a goal</string>
@@ -99,6 +98,7 @@
     <string name="allow_the_microphone_and_speech">Allow the microphone and speech recognition for Khepri in Settings to dictate.</string>
     <string name="allowing">Allowing</string>
     <string name="already_checked_in_today">Already checked in today</string>
+    <string name="already_trained_this_mark_it_done">Already trained this? Mark it done without starting a workout.</string>
     <string name="always">Always</string>
     <string name="always_used">Always used</string>
     <string name="amount_estimated">Amount estimated</string>
@@ -370,6 +370,7 @@
     <string name="count_meal_2">Count Meal</string>
     <string name="counted_from_your_most_recent_messages">Counted from your most recent messages only.</string>
     <string name="country">Country</string>
+    <string name="counts_the_day_as_done_without_sets_or">Counts the day as done, without sets or weights. The time is used to estimate calories.</string>
     <string name="create">Create</string>
     <string name="create_a_key">Create a Key</string>
     <string name="create_a_key_then_send_your_assistant">Create a key, then send your assistant this message. Paste your key only into your assistant\'s secure credential prompt, never into a chat.</string>
@@ -548,7 +549,7 @@
     <string name="exercise_unavailable">Exercise unavailable</string>
     <string name="exercise_x_of_x">EXERCISE %1$d OF %2$d</string>
     <string name="exercises">Exercises</string>
-    <string name="exercises_without_a_set_count_wont">Exercises without a set count won\'t appear in a live workout until you add one.</string>
+    <string name="exercises_without_a_set_count_are_done">Exercises without a set count are done as one set until you add one.</string>
     <string name="experience">Experience</string>
     <string name="export_my_data">Export My Data</string>
     <string name="extra_heavy">Extra Heavy</string>
@@ -698,6 +699,7 @@
     <string name="how_friends_find_you_without_one_only">How friends find you. Without one, only your invite link does.</string>
     <string name="how_has_my_mood_been_this_week">“How has my mood been this week?”</string>
     <string name="how_it_turned_out">How it turned out</string>
+    <string name="how_long_did_it_take">How long did it take?</string>
     <string name="how_many_more_you_could_have_done_0_is">How many more you could have done. 0 is to failure.</string>
     <string name="how_many_x">How many: %1$d</string>
     <string name="how_much_bedtime_and_wake_time_vary">How much bedtime and wake time vary matters about as much as how long you sleep.</string>
@@ -898,6 +900,7 @@
     <string name="make_meal_optional">Make meal optional</string>
     <string name="make_optional">Make optional</string>
     <string name="male">Male</string>
+    <string name="mark_as_done">Mark as Done</string>
     <string name="mark_read">Mark Read</string>
     <string name="markdown">Markdown</string>
     <string name="matches">Matches</string>
@@ -1247,6 +1250,16 @@
     <string name="plan_and_done">Plan and Done</string>
     <string name="plan_changed">Plan changed</string>
     <string name="plan_days">Plan Days</string>
+    <string name="plan_import_discard_text">What you haven\'t saved from this file will be lost.</string>
+    <string name="plan_import_discard_title">Discard this import?</string>
+    <string name="plan_import_keep">Keep Checking</string>
+    <string name="plan_import_no_camera">No camera app could be opened.</string>
+    <string name="plan_import_nutrition_body">Import a meal plan from a file or a photo. For now, view your meal plans on the website or on your iPhone.</string>
+    <string name="plan_import_remove_row" formatted="false">Remove %1$s</string>
+    <string name="plan_import_saved_meal" formatted="false">Meal plan “%1$s” is saved.</string>
+    <string name="plan_import_saved_unnamed">Your plan is saved.</string>
+    <string name="plan_import_saved_workout" formatted="false">Workout plan “%1$s” is saved.</string>
+    <string name="plan_import_training_body">Import a workout plan from a file or a photo. For now, view your plans on the website or on your iPhone.</string>
     <string name="plan_name">Plan name</string>
     <string name="plan_settings">Plan Settings</string>
     <string name="plan_the_week">Plan the Week</string>
@@ -1673,8 +1686,11 @@
     <string name="this_did_not_load">This did not load</string>
     <string name="this_erases_your_goals_check_ins">This erases your goals, check-ins, conversations, memories and everything else, on every device. It cannot be undone.</string>
     <string name="this_facebook_account_is_already">This Facebook account is already connected to another Khepri account.</string>
+    <string name="this_file_has_a_workout_plan_and_a_meal">This file has a workout plan and a meal plan. Check them one at a time.</string>
     <string name="this_goal_did_not_load">This goal did not load</string>
     <string name="this_iphone_doesnt_allow_khepri_to_read">This iPhone doesn\'t allow Khepri to read contacts.</string>
+    <string name="this_is_a_meal_plan_once_saved_its_in">This is a meal plan. Once saved, it\'s in Nutrition.</string>
+    <string name="this_is_a_workout_plan_once_saved_its_in">This is a workout plan. Once saved, it\'s in Training.</string>
     <string name="this_is_what_was_read_from_your_file">This is what was read from your file. Blank fields weren\'t in it. Give each day a day of the week, fix anything wrong, then save.</string>
     <string name="this_message_isnt_available">This message isn\'t available.</string>
     <string name="this_message_was_deleted">This message was deleted.</string>

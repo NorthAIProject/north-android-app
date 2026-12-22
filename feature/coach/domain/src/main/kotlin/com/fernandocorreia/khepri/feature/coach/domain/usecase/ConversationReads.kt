@@ -1,14 +1,14 @@
 package com.fernandocorreia.khepri.feature.coach.domain.usecase
 
 import com.fernandocorreia.khepri.core.common.Cached
+import com.fernandocorreia.khepri.core.common.PickedFiles
 import com.fernandocorreia.khepri.core.model.Outcome
+import com.fernandocorreia.khepri.core.model.PickedFile
 import com.fernandocorreia.khepri.feature.coach.domain.model.ConversationDetail
 import com.fernandocorreia.khepri.feature.coach.domain.model.ConversationSummary
 import com.fernandocorreia.khepri.feature.coach.domain.model.ExerciseSummary
-import com.fernandocorreia.khepri.feature.coach.domain.model.PickedFile
 import com.fernandocorreia.khepri.feature.coach.domain.repository.CoachRepository
 import com.fernandocorreia.khepri.feature.coach.domain.repository.ExerciseCatalog
-import com.fernandocorreia.khepri.feature.coach.domain.repository.PickedFiles
 import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 

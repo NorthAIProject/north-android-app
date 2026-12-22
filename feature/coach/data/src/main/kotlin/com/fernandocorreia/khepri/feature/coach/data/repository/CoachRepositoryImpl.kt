@@ -9,10 +9,12 @@ import com.fernandocorreia.khepri.core.database.snapshot.AccountSnapshots
 import com.fernandocorreia.khepri.core.database.snapshot.Prune
 import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.Outcome
+import com.fernandocorreia.khepri.core.model.PickedFile
 import com.fernandocorreia.khepri.core.network.apiCall
 import com.fernandocorreia.khepri.core.network.apiCallUnit
+import com.fernandocorreia.khepri.core.network.multipart.PickedFileBodies
+import com.fernandocorreia.khepri.core.network.multipart.part
 import com.fernandocorreia.khepri.feature.coach.data.local.CacheKeys
-import com.fernandocorreia.khepri.feature.coach.data.remote.AttachmentBodies
 import com.fernandocorreia.khepri.feature.coach.data.remote.CoachStreams
 import com.fernandocorreia.khepri.feature.coach.data.remote.CoachUploadApi
 import com.fernandocorreia.khepri.feature.coach.data.remote.replyRequest
@@ -21,21 +23,17 @@ import com.fernandocorreia.khepri.feature.coach.data.remote.toDetail
 import com.fernandocorreia.khepri.feature.coach.data.remote.toMessage
 import com.fernandocorreia.khepri.feature.coach.data.remote.toRequest
 import com.fernandocorreia.khepri.feature.coach.data.remote.toSummary
-import com.fernandocorreia.khepri.feature.coach.data.remote.uploadName
-import com.fernandocorreia.khepri.feature.coach.data.remote.uploadType
 import com.fernandocorreia.khepri.feature.coach.domain.model.Attachment
 import com.fernandocorreia.khepri.feature.coach.domain.model.ChatMessage
 import com.fernandocorreia.khepri.feature.coach.domain.model.CoachEvent
 import com.fernandocorreia.khepri.feature.coach.domain.model.ConversationDetail
 import com.fernandocorreia.khepri.feature.coach.domain.model.ConversationKind
 import com.fernandocorreia.khepri.feature.coach.domain.model.ConversationSummary
-import com.fernandocorreia.khepri.feature.coach.domain.model.PickedFile
 import com.fernandocorreia.khepri.feature.coach.domain.repository.CoachRepository
 import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
-import okhttp3.MultipartBody
 
 /**
  * iOS `CoachService`, with the list and each opened thread's newest page cache first on [AccountSnapshots] (iOS keeps
@@ -47,7 +45,7 @@ constructor(
     private val conversationsApi: ConversationsApi,
     private val uploadApi: CoachUploadApi,
     private val streams: CoachStreams,
-    private val bodies: AttachmentBodies,
+    private val bodies: PickedFileBodies,
     private val snapshots: AccountSnapshots,
     private val grace: BackgroundGrace,
 ) : CoachRepository {
@@ -121,8 +119,7 @@ constructor(
         }
 
     override suspend fun upload(id: String, file: PickedFile): Outcome<Attachment> {
-        val type = uploadType(file.name, file.mimeType)
-        val part = MultipartBody.Part.createFormData(FILE_FIELD, uploadName(file.name, type), bodies.body(file, type))
+        val part = bodies.part(FILE_FIELD, file)
         return grace.run("Chat attachment") { apiCall(map = { it.toAttachment() }) { uploadApi.upload(id, part) } }
     }
 

@@ -4,12 +4,16 @@ import androidx.annotation.StringRes
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.ModalBottomSheetProperties
 import androidx.compose.material3.SheetState
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -29,7 +33,7 @@ import kotlin.coroutines.cancellation.CancellationException
  * window. It names itself to TalkBack with the entry's pane title, in place of Material's "Bottom sheet". Popped by
  * state (a Done button, a saved form), it slides away before it leaves, even when a drag, a scrim tap or Back takes it
  * on the way; Back and swipe-down hide it first and then pop. Once it is leaving, a dismiss pops nothing more, and the
- * same sheet opened again while it slides comes back up.
+ * same sheet opened again while it slides comes back up. Its content can keep it from being dismissed ([HoldSheet]).
  */
 public class BottomSheetSceneStrategy<T : Any> : SceneStrategy<T> {
     override fun SceneStrategyScope<T>.calculateScene(entries: List<NavEntry<T>>): Scene<T>? {
@@ -78,6 +82,7 @@ private class BottomSheetScene<T : Any>(
         val state = rememberModalBottomSheetState(skipPartiallyExpanded = true)
         sheetState = state
         LaunchedEffect(returns) { if (returns > 0) state.show() }
+        val hold = remember { mutableStateOf(false) }
         val title = BottomSheetSceneStrategy.paneTitle(entry.metadata)?.let { stringResource(it) }
         ModalBottomSheet(
             onDismissRequest = { if (!removing) onBack() },
@@ -89,8 +94,11 @@ private class BottomSheetScene<T : Any>(
             sheetState = state,
             containerColor = MaterialTheme.colorScheme.background,
             contentColor = MaterialTheme.colorScheme.onBackground,
+            sheetGesturesEnabled = !hold.value,
+            // Back stays Material's to dismiss with: HoldSheet's own handler, registered later, takes it first.
+            properties = ModalBottomSheetProperties(shouldDismissOnClickOutside = !hold.value),
         ) {
-            entry.Content()
+            CompositionLocalProvider(LocalSheetHold provides hold) { entry.Content() }
         }
     }
 

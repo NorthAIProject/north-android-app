@@ -1,4 +1,4 @@
-package com.fernandocorreia.khepri.feature.coach.data
+package com.fernandocorreia.khepri.core.network.multipart
 
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -7,8 +7,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.fernandocorreia.khepri.core.common.DispatcherProvider
 import com.fernandocorreia.khepri.core.common.SignOutReason
-import com.fernandocorreia.khepri.feature.coach.data.remote.ContentPickedFiles
-import com.fernandocorreia.khepri.feature.coach.domain.model.PickedFile
+import com.fernandocorreia.khepri.core.model.PickedFile
 import java.io.File
 import java.time.Clock
 import kotlinx.coroutines.Dispatchers

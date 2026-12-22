@@ -16,15 +16,15 @@ appId: ${APP_ID}
       - tapOn:
           id: "ai-consent-allow"
 - runFlow: ../common/skip-tour.yaml
-# Every tab draws its screen: the ones later phases build show their placeholder.
+# Every tab draws its screen.
 - tapOn:
     id: "tab-coach"
 - assertVisible:
-    id: "placeholder"
+    id: "new-conversation"
 - tapOn:
     id: "tab-training"
 - assertVisible:
-    id: "placeholder"
+    id: "training-root"
 - tapOn:
     id: "tab-progress"
 - assertVisible:

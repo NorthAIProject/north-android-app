@@ -1,4 +1,4 @@
-package com.fernandocorreia.khepri.feature.coach.data.remote
+package com.fernandocorreia.khepri.core.network.multipart
 
 import android.annotation.SuppressLint
 import android.content.ContentResolver
@@ -7,10 +7,10 @@ import android.graphics.ImageDecoder
 import android.net.Uri
 import android.provider.OpenableColumns
 import com.fernandocorreia.khepri.core.common.DispatcherProvider
+import com.fernandocorreia.khepri.core.common.PickedFiles
 import com.fernandocorreia.khepri.core.common.SignOutCleaner
 import com.fernandocorreia.khepri.core.common.SignOutReason
-import com.fernandocorreia.khepri.feature.coach.domain.model.PickedFile
-import com.fernandocorreia.khepri.feature.coach.domain.repository.PickedFiles
+import com.fernandocorreia.khepri.core.model.PickedFile
 import java.io.File
 import java.io.IOException
 import java.time.Clock
@@ -24,7 +24,7 @@ import kotlinx.coroutines.withContext
  * `photosIn`. The upload deletes its own, a photo left over an hour by a dead process goes at the next pick, and
  * sign-out empties the folder.
  */
-internal class ContentPickedFiles(
+public class ContentPickedFiles(
     private val resolver: ContentResolver,
     photosIn: () -> File,
     private val dispatchers: DispatcherProvider,

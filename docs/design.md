@@ -365,7 +365,7 @@ One generated `OperationIndex` (method, path template, operationId, isPublic, is
 - **Codes to handle** (sent by the server; not all are declared in the spec): `ai_consent_required` (403, `internal/shared/httpx/httpx.go`), `terms_required` and `suspended` (403, `internal/crews/chat_api.go`), `import_partial` (500 with a code, so `Server.code`), `invalid_reset_token`. Also statuses 402 (quota), 413, 422, 429 (`Retry-After: 60` on sign-in routes, `1` on signed-in routes), 503.
 - **Unknown request fields are rejected by the server.** Only 21 schemas say `additionalProperties: false`, so schema validation alone would miss most. The test serialises a fully populated instance of every request type and fails on any key that is not a declared property of its schema, then also validates against the schema.
 - **Clients:** two OkHttp clients sharing one pool: default (60 s read timeout) and streaming (300 s read timeout, as the iOS generation client, so a half-open stream after a network switch fails and reconnects; a stream with server pings, such as crew live every 20 s, sets 60 s per call; used only by `SseClient`). Long calls stay on the default client; an interceptor raises the read timeout to 300 s with `chain.withReadTimeout` for operations whose `OperationIndex` entry is long.
-- **300 s operations:** `createPlan`, `parseWorkoutImport`, `parseMealImport`, `generateMealPlan`, `estimateProgressCheck`, `compareProgressChecks`, `decideToolCalls`, `uploadChatAttachment`.
+- **300 s operations:** `createPlan`, `parsePlanImport`, `parseWorkoutImport`, `parseMealImport`, `generateMealPlan`, `estimateProgressCheck`, `compareProgressChecks`, `decideToolCalls`, `uploadChatAttachment`.
 - **Long calls in the background:** coach replies, plan approval (1–3 minutes), attachments and crew replies must survive the app going to the background (iOS uses `BackgroundActivity.run`); use expedited work or a short foreground service.
 
 ### 7.4 Auth contract
@@ -419,6 +419,8 @@ How it is built (proven in `docs/spikes/S9-navigation3.md`):
 | `Exercise(slug)`, `Muscle(id)` | Sheet over whatever is open |
 | `AskCoach(draft)` | Coach, new conversation with the draft in the composer, unsent |
 | `Conversation(id)` | Coach, that thread (iOS passes the summary; Android passes the id and the thread loads its own header) |
+
+`Sheet.PlanImport(expecting)` is a route, not a destination: a screen pushes it, nothing outside the app opens it. A sheet that must not be swiped away while it works or holds a draft calls `HoldSheet(held, onBack)`: gestures and the scrim stop closing it, and Back goes to `onBack`.
 
 ### 8.4 Deep links
 
@@ -544,8 +546,8 @@ Read `WorkoutSession.swift` in full before starting; it is the specification.
 
 ### 10.7 planimport (`PlanImport`)
 
-- Import a training plan or a meal plan from a photo, camera, or file: parse (300 s, multipart), review the draft, commit. Meal plans can also be built with AI from a form. `import_partial` is a refusal code to surface.
-- **API:** `parseWorkoutImport`, `commitWorkoutImport`, `parseMealImport`, preview, import, meal intake, `generateMealPlan`.
+- Import a training plan, a meal plan or both from one photo, camera picture or file: parse (300 s, multipart), review each plan found, commit. Meal plans can also be built with AI from a form (not built yet; it goes with Nutrition). `import_partial` belongs to the Hevy lift import only.
+- **API:** `parsePlanImport`, `commitWorkoutImport`, `previewMealImport`, `commitMealImport`; later meal intake and `generateMealPlan`.
 
 ### 10.8 nutrition (`Nutrition`)
 
