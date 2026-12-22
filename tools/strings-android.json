@@ -292,5 +292,65 @@
     "es": "Un músculo que ayuda en un ejercicio cuenta como parte de una serie, tanto en lo planificado como en lo hecho.",
     "pt-PT": "Um músculo que ajuda num exercício conta como parte de uma série, tanto no planeado como no feito.",
     "pt-BR": "Um músculo que auxilia em um exercício conta como parte de uma série, tanto no planejado quanto no feito."
+  },
+  "plan_import_discard_text": {
+    "en": "What you haven't saved from this file will be lost.",
+    "es": "Se perderá lo que no hayas guardado de este archivo.",
+    "pt-PT": "O que não guardaste deste ficheiro perde-se.",
+    "pt-BR": "O que você não salvou deste arquivo será perdido."
+  },
+  "plan_import_discard_title": {
+    "en": "Discard this import?",
+    "es": "¿Descartar esta importación?",
+    "pt-PT": "Descartar esta importação?",
+    "pt-BR": "Descartar esta importação?"
+  },
+  "plan_import_keep": {
+    "en": "Keep Checking",
+    "es": "Seguir revisando",
+    "pt-PT": "Continuar a rever",
+    "pt-BR": "Continuar revisando"
+  },
+  "plan_import_no_camera": {
+    "en": "No camera app could be opened.",
+    "es": "No se pudo abrir ninguna app de cámara.",
+    "pt-PT": "Não foi possível abrir uma app de câmara.",
+    "pt-BR": "Não foi possível abrir um app de câmera."
+  },
+  "plan_import_nutrition_body": {
+    "en": "Import a meal plan from a file or a photo. For now, view your meal plans on the website or on your iPhone.",
+    "es": "Importa un plan de comidas desde un archivo o una foto. Por ahora, consulta tus planes de comidas en la web o en tu iPhone.",
+    "pt-PT": "Importa um plano alimentar de um ficheiro ou de uma fotografia. Por agora, vê os teus planos alimentares no site ou no iPhone.",
+    "pt-BR": "Importe um plano alimentar de um arquivo ou de uma foto. Por enquanto, veja seus planos alimentares no site ou no iPhone."
+  },
+  "plan_import_remove_row": {
+    "en": "Remove %1$s",
+    "es": "Quitar %1$s",
+    "pt-PT": "Remover %1$s",
+    "pt-BR": "Remover %1$s"
+  },
+  "plan_import_saved_meal": {
+    "en": "Meal plan “%1$s” is saved.",
+    "es": "El plan de comidas «%1$s» está guardado.",
+    "pt-PT": "O plano alimentar “%1$s” está guardado.",
+    "pt-BR": "O plano alimentar “%1$s” está salvo."
+  },
+  "plan_import_saved_unnamed": {
+    "en": "Your plan is saved.",
+    "es": "Tu plan está guardado.",
+    "pt-PT": "O teu plano está guardado.",
+    "pt-BR": "Seu plano está salvo."
+  },
+  "plan_import_saved_workout": {
+    "en": "Workout plan “%1$s” is saved.",
+    "es": "El plan de entrenamiento «%1$s» está guardado.",
+    "pt-PT": "O plano de treino “%1$s” está guardado.",
+    "pt-BR": "O plano de treino “%1$s” está salvo."
+  },
+  "plan_import_training_body": {
+    "en": "Import a workout plan from a file or a photo. For now, view your plans on the website or on your iPhone.",
+    "es": "Importa un plan de entrenamiento desde un archivo o una foto. Por ahora, consulta tus planes en la web o en tu iPhone.",
+    "pt-PT": "Importa um plano de treino de um ficheiro ou de uma fotografia. Por agora, vê os teus planos no site ou no iPhone.",
+    "pt-BR": "Importe um plano de treino de um arquivo ou de uma foto. Por enquanto, veja seus planos no site ou no iPhone."
   }
 }

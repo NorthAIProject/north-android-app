@@ -22,10 +22,9 @@
     <string name="a_race_getting_stronger_feeling_better">Uma corrida, ficar mais forte, se sentir melhor. Com suas palavras.</string>
     <string name="a_rest_week_nothing_is_scheduled">Uma semana de descanso: não há nada agendado.</string>
     <string name="a_sentence_your_coach_can_remind_you_of">Uma frase que seu treinador possa te lembrar</string>
-    <string name="a_spreadsheet_needs_a_header_row_day">Uma planilha precisa de uma linha de cabeçalho: day, exercise, sets, reps, load, rest, notes. O que seu arquivo não disser fica em branco para você, nunca é inventado.</string>
-    <string name="a_spreadsheet_needs_a_header_row_day_2">Uma planilha precisa de uma linha de cabeçalho: day, meal, food, quantity, unit, protein, carbs, fat. Os alimentos são associados a ingredientes e medidos em relação à sua meta de macros, que não muda.</string>
     <string name="a_thought_a_link_something_that_happened">Uma ideia, um link, algo que aconteceu…</string>
     <string name="a_win_however_small">Uma conquista, por menor que seja</string>
+    <string name="a_workout_plan_a_meal_plan_or_both_in">Um plano de treino, um plano alimentar ou os dois em um arquivo. Nada é salvo até você conferir.</string>
     <string name="abandoned">Abandonado</string>
     <string name="about_60_of_the_sets_to_recover" formatted="false">Cerca de 60% das séries, para se recuperar.</string>
     <string name="about_a_goal">Sobre um objetivo</string>
@@ -99,6 +98,7 @@
     <string name="allow_the_microphone_and_speech">Permita o microfone e o reconhecimento de fala para o Khepri nos Ajustes para ditar.</string>
     <string name="allowing">Permitindo</string>
     <string name="already_checked_in_today">Você já fez o registro hoje</string>
+    <string name="already_trained_this_mark_it_done">Já treinou isto? Marque como feito sem iniciar um treino.</string>
     <string name="always">Sempre</string>
     <string name="always_used">Sempre usada</string>
     <string name="amount_estimated">Quantidade estimada</string>
@@ -367,6 +367,7 @@
     <string name="count_meal_2">Contar refeição</string>
     <string name="counted_from_your_most_recent_messages">Contado apenas com base nas suas mensagens mais recentes.</string>
     <string name="country">País</string>
+    <string name="counts_the_day_as_done_without_sets_or">Conta o dia como feito, sem séries nem cargas. O tempo serve para estimar as calorias.</string>
     <string name="create">Criar</string>
     <string name="create_a_key">Criar uma chave</string>
     <string name="create_a_key_then_send_your_assistant">Crie uma chave e depois envie esta mensagem ao seu assistente. Cole sua chave apenas no pedido seguro de credenciais do seu assistente, nunca em um chat.</string>
@@ -545,7 +546,7 @@
     <string name="exercise_unavailable">Exercício indisponível</string>
     <string name="exercise_x_of_x">EXERCÍCIO %1$d DE %2$d</string>
     <string name="exercises">Exercícios</string>
-    <string name="exercises_without_a_set_count_wont">Exercícios sem número de séries não aparecem em um treino em andamento até você adicionar um.</string>
+    <string name="exercises_without_a_set_count_are_done">Exercícios sem número de séries são feitos como uma única série até você adicionar um.</string>
     <string name="experience">Experiência</string>
     <string name="export_my_data">Exportar meus dados</string>
     <string name="extra_heavy">Muito intensa</string>
@@ -695,6 +696,7 @@
     <string name="how_friends_find_you_without_one_only">Como seus amigos encontram você. Sem um, só funciona seu link de convite.</string>
     <string name="how_has_my_mood_been_this_week">“Como esteve meu humor esta semana?”</string>
     <string name="how_it_turned_out">Como foi</string>
+    <string name="how_long_did_it_take">Quanto tempo durou?</string>
     <string name="how_many_more_you_could_have_done_0_is">Quantas a mais você conseguiria ter feito. 0 é até a falha.</string>
     <string name="how_many_x">Quantidade: %1$d</string>
     <string name="how_much_bedtime_and_wake_time_vary">O quanto variam seus horários de dormir e acordar importa quase tanto quanto o tempo que você dorme.</string>
@@ -895,6 +897,7 @@
     <string name="make_meal_optional">Tornar refeição opcional</string>
     <string name="make_optional">Tornar opcional</string>
     <string name="male">Masculino</string>
+    <string name="mark_as_done">Marcar como feito</string>
     <string name="mark_read">Marcar como lido</string>
     <string name="markdown">Markdown</string>
     <string name="matches">Resultados</string>
@@ -1243,6 +1246,16 @@
     <string name="plan_and_done">Planejado e feito</string>
     <string name="plan_changed">Mudança de plano</string>
     <string name="plan_days">Dias do plano</string>
+    <string name="plan_import_discard_text">O que você não salvou deste arquivo será perdido.</string>
+    <string name="plan_import_discard_title">Descartar esta importação?</string>
+    <string name="plan_import_keep">Continuar revisando</string>
+    <string name="plan_import_no_camera">Não foi possível abrir um app de câmera.</string>
+    <string name="plan_import_nutrition_body">Importe um plano alimentar de um arquivo ou de uma foto. Por enquanto, veja seus planos alimentares no site ou no iPhone.</string>
+    <string name="plan_import_remove_row" formatted="false">Remover %1$s</string>
+    <string name="plan_import_saved_meal" formatted="false">O plano alimentar “%1$s” está salvo.</string>
+    <string name="plan_import_saved_unnamed">Seu plano está salvo.</string>
+    <string name="plan_import_saved_workout" formatted="false">O plano de treino “%1$s” está salvo.</string>
+    <string name="plan_import_training_body">Importe um plano de treino de um arquivo ou de uma foto. Por enquanto, veja seus planos no site ou no iPhone.</string>
     <string name="plan_name">Nome do plano</string>
     <string name="plan_settings">Configurações do plano</string>
     <string name="plan_the_week">Planejar a semana</string>
@@ -1669,8 +1682,11 @@
     <string name="this_did_not_load">Não foi possível carregar</string>
     <string name="this_erases_your_goals_check_ins">Isso apaga seus objetivos, registros diários, conversas, memórias e todo o resto, em todos os dispositivos. Não é possível desfazer.</string>
     <string name="this_facebook_account_is_already">Esta conta do Facebook já está conectada a outra conta do Khepri.</string>
+    <string name="this_file_has_a_workout_plan_and_a_meal">Este arquivo tem um plano de treino e um plano alimentar. Confira um de cada vez.</string>
     <string name="this_goal_did_not_load">Não foi possível carregar este objetivo</string>
     <string name="this_iphone_doesnt_allow_khepri_to_read">Este iPhone não permite que o Khepri leia os contatos.</string>
+    <string name="this_is_a_meal_plan_once_saved_its_in">É um plano alimentar. Depois de salvo, fica em Nutrição.</string>
+    <string name="this_is_a_workout_plan_once_saved_its_in">É um plano de treino. Depois de salvo, fica em Treino.</string>
     <string name="this_is_what_was_read_from_your_file">Isto é o que foi lido do seu arquivo. Os campos em branco não estavam nele. Atribua um dia da semana a cada dia, corrija o que estiver errado e salve.</string>
     <string name="this_message_isnt_available">Esta mensagem não está disponível.</string>
     <string name="this_message_was_deleted">Esta mensagem foi excluída.</string>

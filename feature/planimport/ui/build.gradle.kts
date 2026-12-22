@@ -9,6 +9,7 @@ dependencies {
     implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.javax.inject)
+    implementation(libs.activity.compose)
 
     testImplementation(project(":core:testing"))
     testImplementation(project(":core:screenshot"))
