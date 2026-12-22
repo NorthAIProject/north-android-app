@@ -1,7 +1,7 @@
 # UI flows
 
 [Maestro](https://maestro.mobile.dev) flows run against an emulator and a local backend.
-They are not part of `./gradlew check`. Run every flow on both `debug` and `minified` before a phase closes.
+They are not part of `./gradlew check`. Run every flow on both `debug` and `minified` before a phase closes, and on `minified` on an API 28 emulator too, the oldest Android the app supports.
 
 | Flow | Proves | Account |
 |---|---|---|
@@ -75,7 +75,7 @@ By hand:
    ```sh
    adb logcat -c
    MAESTRO_CLI_NO_ANALYTICS=1 maestro test \
-     -e APP_ID=com.fernandocorreia.khepri.minified \
+     -e APP_ID=com.fernandocorreia.khepri.minified -e SDK=<API level> \
      -e EMAIL=<throwaway-email> -e PASSWORD="$(cat <password-file>)" \
      --test-output-dir <folder for screenshots> \
      maestro/flows/daily-loop.yaml

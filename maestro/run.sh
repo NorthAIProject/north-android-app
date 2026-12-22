@@ -40,6 +40,7 @@ other=com.fernandocorreia.khepri.$([ "$variant" = debug ] && echo minified || ec
 }
 # Maestro picks its own device and prefers a booted iOS simulator, where it hangs; pin it to adb's.
 serial=${ANDROID_SERIAL:-$("$adb" get-serialno)}
+sdk=$("$adb" shell getprop ro.build.version.sdk | tr -d '\r')
 
 secrets=$(mktemp -d)
 trap 'rm -rf "$secrets"' EXIT
@@ -77,6 +78,8 @@ for flow in "$@"; do
     if [ "$flow" = coach-attach ]; then
         # The pickers list what MediaStore knows: push the files, date them now, and index them.
         "$adb" push maestro/fixtures/khepri-attach-notes.txt /sdcard/Download/ > /dev/null &&
+            { [ "$sdk" -ge 33 ] || "$adb" push maestro/fixtures/khepri-attach-photo.jpg /sdcard/Download/ > /dev/null; } &&
+            { [ "$sdk" -ge 33 ] || "$adb" shell touch /sdcard/Download/khepri-attach-photo.jpg; } &&
             "$adb" push maestro/fixtures/khepri-attach-photo.jpg /sdcard/Pictures/ > /dev/null &&
             "$adb" shell "head -c 9000000 /dev/zero > /sdcard/Download/khepri-attach-large.pdf" &&
             "$adb" shell touch /sdcard/Download/khepri-attach-notes.txt /sdcard/Pictures/khepri-attach-photo.jpg &&
@@ -89,7 +92,7 @@ for flow in "$@"; do
     [ "$flow" = export ] && "$adb" shell "rm -f /sdcard/Download/khepri-export*.zip"
     "$adb" logcat -c
     MAESTRO_CLI_NO_ANALYTICS=1 "$maestro" --device "$serial" test \
-        -e APP_ID="$app" -e EMAIL="$email" -e PASSWORD="$(cat "$secrets/$flow")" \
+        -e APP_ID="$app" -e SDK="$sdk" -e EMAIL="$email" -e PASSWORD="$(cat "$secrets/$flow")" \
         --test-output-dir "$out/$variant-$flow" \
         "maestro/flows/$flow.yaml" > "$out/$variant-$flow.log" 2>&1
     code=$?

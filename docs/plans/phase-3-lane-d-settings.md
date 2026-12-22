@@ -346,7 +346,7 @@ As built:
 - [x] `checkApiLevel` in every plain Kotlin module's `check`: the flows on Android 9 found `LocalDate.ofInstant` (Android 14) in `ReviewPrompter`, which ended the app after a coach reply on an older phone. Lint does not read those modules.
 - A saved workout, a logged activity and the first saved workout as a milestone move to Lane B, where those screens are built.
 - The presenter that asks Play stays held (gate 5).
-- [ ] Close D3: flows (`settings` with appearance), docs, Fable's review, PR, report.
+- [x] Close D3 (2026-12-22): the flows on API 37 and, for the first time, all 18 on API 28 (`minified`), docs, Fable's review, PR #11.
 
 ## Risks recorded now
 
