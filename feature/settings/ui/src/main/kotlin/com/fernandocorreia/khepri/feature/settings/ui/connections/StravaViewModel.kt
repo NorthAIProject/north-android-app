@@ -35,6 +35,8 @@ import kotlinx.coroutines.launch
  * Disconnect; or Connect, which opens Strava's sign-in in the browser. The server finishes the sign-in and the browser
  * comes back with its verdict ([StravaEvent.Returned]). The verdict only picks what to say: anyone can open that link,
  * so whether Strava is connected is always read from the server. The page also reloads each time it comes to the front.
+ *
+ * A sign-in address that arrives once the person has left the page is dropped: no browser opens unasked later.
  */
 @HiltViewModel
 class StravaViewModel
@@ -50,9 +52,11 @@ constructor(
     private val card = EditableCard(viewModelScope, { loadStrava() })
     private val page = MutableStateFlow(StravaPageState(confirming = saved[CONFIRMING] ?: false))
     private val opens = Channel<String>(Channel.BUFFERED)
+    private val inFront = MutableStateFlow(false)
 
     val state: StateFlow<StravaUiState> =
-        combine(card.state, page) { status, page -> StravaUiState(status, page, clock.instant()) }
+        // Coming to the front also moves "Last sync" on.
+        combine(card.state, page, inFront) { status, page, _ -> StravaUiState(status, page, clock.instant()) }
             .onStart { card.load() }
             .stateIn(
                 viewModelScope,
@@ -68,29 +72,37 @@ constructor(
             StravaEvent.Connect ->
                 act { status ->
                     beginConnect().map { url ->
-                        opens.trySend(url)
+                        if (inFront.value) {
+                            page.update { it.copy(opening = true) }
+                            opens.trySend(url)
+                        }
                         status
                     }
                 }
+            StravaEvent.NotOpened -> page.update { it.copy(opening = false) }
             is StravaEvent.Returned -> {
-                page.update { it.copy(result = StravaConnectResult.of(event.result)) }
+                page.update { it.copy(result = StravaConnectResult.of(event.result), opening = false) }
                 card.load(announce = true)
             }
             StravaEvent.Sync -> act { status -> syncStrava().thenLoad(status.copy(syncPending = true)) }
             StravaEvent.AskDisconnect -> confirm(true)
             StravaEvent.CancelDisconnect -> confirm(false)
-            StravaEvent.Disconnect -> {
-                confirm(false)
+            StravaEvent.Disconnect ->
                 act { status -> disconnect().thenLoad(status.copy(connected = false, syncPending = false)) }
-            }
             StravaEvent.Refresh -> refresh()
-            StravaEvent.Resumed,
+            StravaEvent.Resumed -> {
+                inFront.value = true
+                page.update { it.copy(opening = false) }
+                card.load()
+            }
+            StravaEvent.Paused -> inFront.value = false
             StravaEvent.Retry -> card.load()
         }
     }
 
-    /** One action at a time; what the last sign-in said goes. */
+    /** One action at a time; what the last sign-in said goes, and so does an open confirmation. */
     private fun act(send: suspend (StravaStatus) -> Outcome<StravaStatus>) {
+        confirm(false)
         page.update { it.copy(result = null) }
         card.save(send)
     }
@@ -121,12 +133,16 @@ constructor(
     }
 }
 
-/** What the page holds beside the status: how the last sign-in ended, the open confirmation, a pull in progress. */
+/**
+ * What the page holds beside the status: how the last sign-in ended, the open confirmation, a pull in progress, and a
+ * sign-in on its way to the screen, when a second tap on Connect would open a second one.
+ */
 @Immutable
 data class StravaPageState(
     val result: StravaConnectResult? = null,
     val confirming: Boolean = false,
     val refreshing: Boolean = false,
+    val opening: Boolean = false,
 )
 
 @Immutable
@@ -138,6 +154,9 @@ data class StravaUiState(
 
 sealed interface StravaEvent {
     data object Connect : StravaEvent
+
+    /** The phone has no browser to show the sign-in. */
+    data object NotOpened : StravaEvent
 
     /** The browser came back from Strava's sign-in with the server's [result], as sent. */
     data class Returned(val result: String?) : StravaEvent
@@ -156,6 +175,9 @@ sealed interface StravaEvent {
 
     /** The page came back to the front. */
     data object Resumed : StravaEvent
+
+    /** The page left the front: another tab, another app, or the sign-in over it. */
+    data object Paused : StravaEvent
 
     data object Retry : StravaEvent
 }

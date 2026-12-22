@@ -187,13 +187,12 @@ appId: ${APP_ID}
     visible: "That took too long. Try connecting again."
     timeout: 15000
 - takeScreenshot: strava-expired
-- pressKey: Back
 - openLink: khepri://fitness/strava?result=connected
 - extendedWaitUntil:
-    visible:
-      id: "strava-connect"
+    notVisible: "That took too long. Try connecting again."
     timeout: 15000
-- assertNotVisible: "That took too long. Try connecting again."
+- assertVisible:
+    id: "strava-connect"
 - pressKey: Back
 # The rating switch is this device's and stays off once turned off.
 - scrollUntilVisible:

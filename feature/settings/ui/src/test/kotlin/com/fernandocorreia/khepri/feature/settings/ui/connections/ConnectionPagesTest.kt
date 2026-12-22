@@ -162,6 +162,12 @@ class ConnectionPagesTest {
         state = strava(none, StravaPageState(result = StravaConnectResult.Expired))
         shots.capture("strava_expired")
         compose.onNodeWithText("That took too long. Try connecting again.").assertIsDisplayed()
+        val refused = AppError.Server(503, "Try later.", null)
+        state = StravaUiState(loaded(none).copy(error = refused), StravaPageState(StravaConnectResult.Expired), now)
+        compose.onNodeWithTag("settings-error").assertIsDisplayed()
+        compose.onNodeWithText("That took too long. Try connecting again.").assertDoesNotExist()
+        state = strava(previewStrava, StravaPageState(result = StravaConnectResult.Expired))
+        compose.onNodeWithTag("settings-error").assertDoesNotExist()
         state = strava(none.copy(unavailable = true))
         compose.onNodeWithTag("strava-unavailable").assertIsDisplayed()
         compose.onNodeWithTag("strava-connect").assertDoesNotExist()
@@ -198,6 +204,20 @@ class ConnectionPagesTest {
             ),
             events,
         )
+    }
+
+    @Test
+    fun `a confirmation brought back waits for a connected status, and Connect waits for its sign-in`() {
+        val asking = StravaPageState(confirming = true)
+        var state by mutableStateOf(StravaUiState(page = asking, now = now))
+        shots.show { StravaContent(state, onEvent = {}, onBack = {}) }
+        compose.onNodeWithTag("strava-disconnect-confirm").assertDoesNotExist()
+        state = strava(previewStrava.copy(connected = false), asking)
+        compose.onNodeWithTag("strava-disconnect-confirm").assertDoesNotExist()
+        state = strava(previewStrava, asking)
+        compose.onNodeWithTag("strava-disconnect-confirm").assertIsDisplayed()
+        state = strava(previewStrava.copy(connected = false), StravaPageState(opening = true))
+        compose.onNodeWithTag("strava-connect").assertIsNotEnabled()
     }
 
     private fun strava(status: StravaStatus, page: StravaPageState = StravaPageState()) =

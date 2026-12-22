@@ -295,6 +295,8 @@ Fable review of Task 9 (fixed): the new-agent and AI key sheets stay on More whe
 
 Built with an Auth Tab (`AuthTabIntent`, stable since `androidx.browser` 1.9.0), not a plain Custom Tab: it is Android's counterpart of `ASWebAuthenticationSession`, closes itself on the `khepri` scheme, and falls back to a Custom Tab by itself. The result therefore arrives in one of two ways, through the launcher or as the deep link (`AppDestination.StravaReturn`, `ScreenAsk.StravaReturned`), and both reach the same event. `rememberSignInTab` is in `:core:ui` for Facebook (Lane C). Web links to `/app/fitness/strava` still open Progress.
 
+Fable review of Task 10 (no blocker; fixed): a sign-in address that arrives once the page is left is dropped; Connect waits while its sign-in opens; a Disconnect confirmation brought back after process death waits for a connected status; the sign-in's message shows only while not connected, and one reason at a time; the launcher reads the address through `DeepLinkParser`; the link back keeps a form or a secret More shows (`staysOnItsTab`) and is dropped for another account; a reload overtaken by a save runs again, and a pull during a save spins until that reload ends (`EditableCard`); coming back to the front moves "Last sync" on. New `StravaPageTest` drives Connect and both ways back through the page. Not done: reloading by itself while a sync runs, and a message on a phone with no browser; iOS has neither.
+
 ### Task 11 (D3): Appearance
 
 - [ ] `AppearanceStore` in `:core:datastore`: per device, kept across sign-out, starting at `System`. The `MainActivity` theme reads it.

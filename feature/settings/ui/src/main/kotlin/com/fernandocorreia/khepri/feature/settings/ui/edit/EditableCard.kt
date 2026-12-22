@@ -3,6 +3,7 @@ package com.fernandocorreia.khepri.feature.settings.ui.edit
 import com.fernandocorreia.khepri.core.common.AccountWrites
 import com.fernandocorreia.khepri.core.model.Outcome
 import java.util.concurrent.atomic.AtomicInteger
+import kotlinx.coroutines.CompletableJob
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -19,7 +20,8 @@ import kotlinx.coroutines.sync.withLock
  * - [load] runs one load at a time, none while a save runs. A reload after a change made elsewhere (`announce`)
  *   replaces one still running, so it never takes an answer from before the change, and says so if it fails; asked for
  *   while a save runs, it runs once the save ends. A load that started before an edit or a save's answer never puts
- *   back what they replaced. Try Again on a card that never loaded shows the spinner again.
+ *   back what they replaced; a reload loads again instead. Try Again on a card that never loaded shows the spinner
+ *   again.
  * - [save] sends the edit (a Save button); text typed while it runs stays on screen, unsent.
  * - [change] edits and sends at once (Units, each diet): the change shows at once, saves run one at a time on the
  *   account's scope with the latest copy, so leaving the page never drops one still waiting, and a refused save puts
@@ -34,38 +36,50 @@ internal class EditableCard<T>(
     private val edits = AtomicInteger()
     private val sending = Mutex()
     private var loading: Job? = null
-    private var reloadAfterSave = false
+    private var held: CompletableJob? = null
 
     val state: StateFlow<Editable<T>> = mutable
 
-    /** The load now running, to wait for; null when a save keeps it from starting. */
-    fun load(announce: Boolean = false): Job? {
-        if (mutable.value.saving || sending.isLocked) {
-            if (announce) reloadAfterSave = true
-            return null
+    private val busy: Boolean
+        get() = mutable.value.saving || sending.isLocked
+
+    /** The load to wait for, running or held back by a save; null when a save keeps a quiet one from starting. */
+    fun load(announce: Boolean = false): Job? =
+        when {
+            !busy -> loading?.takeIf { it.isActive && !announce } ?: startLoad(announce)
+            announce -> hold()
+            else -> null
         }
-        return loading?.takeIf { it.isActive && !announce } ?: startLoad(announce)
-    }
+
+    private fun hold(): Job = held ?: Job().also { held = it }
 
     private fun startLoad(announce: Boolean): Job {
         loading?.cancel()
         mutable.update { if (it.value == null) it.copy(error = null) else it }
-        val started = edits.get()
         return scope
             .launch {
-                val outcome = fetch()
-                mutable.update { card ->
-                    when {
-                        edits.get() != started -> card
-                        outcome !is Outcome.Ok -> card.loaded(outcome, announce)
-                        overlay != null -> card.loaded(outcome).edit(overlay)
-                        card.hasChanges -> card.copy(saved = outcome.value)
-                        else -> card.loaded(outcome)
+                do {
+                    val started = edits.get()
+                    val outcome = fetch()
+                    var overtaken = false
+                    mutable.update { card ->
+                        overtaken = edits.get() != started
+                        if (overtaken) card else card.taking(outcome, announce)
                     }
-                }
+                    val again = overtaken && announce
+                    if (again && busy) hold()
+                } while (again && !busy)
             }
             .also { loading = it }
     }
+
+    private fun Editable<T>.taking(outcome: Outcome<T>, announce: Boolean): Editable<T> =
+        when {
+            outcome !is Outcome.Ok -> loaded(outcome, announce)
+            overlay != null -> loaded(outcome).edit(overlay)
+            hasChanges -> copy(saved = outcome.value)
+            else -> loaded(outcome)
+        }
 
     /** The person's edit, kept until it is saved. */
     fun edit(change: (T) -> T) {
@@ -102,9 +116,10 @@ internal class EditableCard<T>(
 
     /** The reload a save held back; a save queued behind it holds it on. */
     private fun reloadIfAsked() {
-        if (!reloadAfterSave || mutable.value.saving || sending.isLocked) return
-        reloadAfterSave = false
-        load(announce = true)
+        val waiting = held
+        if (waiting == null || busy) return
+        held = null
+        startLoad(announce = true).invokeOnCompletion { waiting.complete() }
     }
 
     private suspend fun sendLatest(send: suspend (T) -> Outcome<T>): Outcome<Unit> = sending.withLock {

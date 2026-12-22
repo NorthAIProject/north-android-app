@@ -7,7 +7,6 @@ import com.fernandocorreia.khepri.core.testing.MainDispatcherExtension
 import com.fernandocorreia.khepri.core.testing.immediateAccountWrites
 import com.fernandocorreia.khepri.feature.settings.domain.model.StravaConnectResult
 import com.fernandocorreia.khepri.feature.settings.domain.model.StravaStatus
-import com.fernandocorreia.khepri.feature.settings.domain.repository.StravaRepository
 import com.fernandocorreia.khepri.feature.settings.domain.usecase.BeginStravaConnect
 import com.fernandocorreia.khepri.feature.settings.domain.usecase.DisconnectStrava
 import com.fernandocorreia.khepri.feature.settings.domain.usecase.LoadStrava
@@ -38,7 +37,8 @@ class StravaViewModelTest {
     private val saved = SavedStateHandle()
     private val opened = mutableListOf<String>()
 
-    private fun strava() =
+    /** On its page, in front, unless [inFront] says it is not. */
+    private fun strava(inFront: Boolean = true) =
         StravaViewModel(
                 LoadStrava(repository),
                 BeginStravaConnect(repository, writes),
@@ -50,6 +50,7 @@ class StravaViewModelTest {
             .also { model ->
                 watching.launch(main.dispatcher) { model.state.collect {} }
                 watching.launch(main.dispatcher) { model.effects.collect { opened += it } }
+                if (inFront) model.onEvent(StravaEvent.Resumed)
             }
 
     @AfterEach fun stop() = watching.cancel()
@@ -59,7 +60,7 @@ class StravaViewModelTest {
         repository.status = NOT_CONNECTED
         val model = strava()
         model.onEvent(StravaEvent.Connect)
-        assertEquals(listOf(SIGN_IN), opened)
+        assertEquals(listOf(STRAVA_SIGN_IN), opened)
         assertFalse(model.state.value.status.saving)
         repository.status = previewStrava
         model.onEvent(StravaEvent.Returned("connected"))
@@ -140,33 +141,46 @@ class StravaViewModelTest {
         assertEquals(previewStrava, model.state.value.status.value)
     }
 
-    /** Writes answer without changing [status]: each test says what the server reads next. [gate] holds loads. */
-    private class FakeStrava : StravaRepository {
-        var status: StravaStatus = previewStrava
-        var failure: Outcome.Err? = null
-        var saveFailure: Outcome.Err? = null
-        var gate: CompletableDeferred<Unit>? = null
-        val sent = mutableListOf<String>()
+    @Test
+    fun `a sign-in address that arrives after the person left opens nothing, then or later`() {
+        repository.status = NOT_CONNECTED
+        val model = strava()
+        repository.connecting = CompletableDeferred()
+        model.onEvent(StravaEvent.Connect)
+        model.onEvent(StravaEvent.Paused)
+        repository.connecting?.complete(Unit)
+        model.onEvent(StravaEvent.Resumed)
+        assertTrue(opened.isEmpty())
+        assertFalse(model.state.value.page.opening)
+    }
 
-        private fun <T> answer(request: String, value: T): Outcome<T> {
-            sent += request
-            return saveFailure ?: Outcome.Ok(value)
-        }
+    @Test
+    fun `Connect waits while its sign-in opens, until the page is back or no browser took it`() {
+        repository.status = NOT_CONNECTED
+        val model = strava()
+        model.onEvent(StravaEvent.Connect)
+        assertTrue(model.state.value.page.opening)
+        model.onEvent(StravaEvent.Paused)
+        assertTrue(model.state.value.page.opening)
+        model.onEvent(StravaEvent.Resumed)
+        assertFalse(model.state.value.page.opening)
+        model.onEvent(StravaEvent.Connect)
+        model.onEvent(StravaEvent.NotOpened)
+        assertFalse(model.state.value.page.opening)
+    }
 
-        override suspend fun strava(): Outcome<StravaStatus> {
-            gate?.await()
-            return failure ?: Outcome.Ok(status)
-        }
-
-        override suspend fun authorizeUrl(): Outcome<String> = answer("connect", SIGN_IN)
-
-        override suspend fun sync(): Outcome<Unit> = answer("sync", Unit)
-
-        override suspend fun disconnect(): Outcome<Unit> = answer("disconnect", Unit)
+    @Test
+    fun `a pull while an action runs spins until the reload after it`() {
+        val model = strava()
+        repository.connecting = CompletableDeferred()
+        model.onEvent(StravaEvent.Connect)
+        model.onEvent(StravaEvent.Refresh)
+        assertTrue(model.state.value.page.refreshing)
+        repository.connecting?.complete(Unit)
+        assertFalse(model.state.value.page.refreshing)
     }
 
     private companion object {
-        const val SIGN_IN = "https://www.strava.com/oauth/authorize?client_id=123&state=abc"
         val NOT_CONNECTED = StravaStatus(configured = true, connected = false, syncPending = false)
     }
 }

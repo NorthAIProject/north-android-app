@@ -120,12 +120,19 @@ internal object NavPlanner {
         return state.with(AppTab.More, if (stack.getOrNull(1) == route) stack else root(AppTab.More) + route)
     }
 
-    /** Strava's page on top of More: the one its sign-in left from, or a new one over Settings. */
+    /**
+     * Strava's page on top of More: the one its sign-in left from, or a new one over Settings. The browser opens this
+     * link by itself, so it never throws away a form or a secret More holds; the ask then waits for the page.
+     */
     private fun overStrava(state: TabStacks): TabStacks {
         val page = Route.SettingsPage(SettingsPageId.Strava)
         val stack = state.stack(AppTab.More)
         val opened =
-            if (page in stack) stack.take(stack.lastIndexOf(page) + 1) else root(AppTab.More) + Route.Settings + page
+            when {
+                (stack.last() as? Sheet)?.staysOnItsTab == true -> stack
+                page in stack -> stack.take(stack.lastIndexOf(page) + 1)
+                else -> root(AppTab.More) + Route.Settings + page
+            }
         return state.with(AppTab.More, opened)
     }
 

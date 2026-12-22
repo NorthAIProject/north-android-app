@@ -8,10 +8,12 @@ import com.fernandocorreia.khepri.feature.settings.domain.model.CalendarConnecti
 import com.fernandocorreia.khepri.feature.settings.domain.model.CalendarLink
 import com.fernandocorreia.khepri.feature.settings.domain.model.CalendarSettings
 import com.fernandocorreia.khepri.feature.settings.domain.model.CreatedAgent
+import com.fernandocorreia.khepri.feature.settings.domain.model.StravaStatus
 import com.fernandocorreia.khepri.feature.settings.domain.model.TelegramCode
 import com.fernandocorreia.khepri.feature.settings.domain.model.TelegramSettings
 import com.fernandocorreia.khepri.feature.settings.domain.repository.AgentsRepository
 import com.fernandocorreia.khepri.feature.settings.domain.repository.CalendarRepository
+import com.fernandocorreia.khepri.feature.settings.domain.repository.StravaRepository
 import com.fernandocorreia.khepri.feature.settings.domain.repository.TelegramRepository
 import kotlinx.coroutines.CompletableDeferred
 
@@ -64,4 +66,38 @@ internal class FakeConnections : AgentsRepository, TelegramRepository, CalendarR
 
     override suspend fun disconnect(): Outcome<Unit> =
         answer("disconnect") { calendar = calendar.copy(connected = null) }
+}
+
+internal const val STRAVA_SIGN_IN = "https://www.strava.com/oauth/authorize?client_id=123&state=abc"
+
+/**
+ * Writes answer without changing [status]: each test says what the server reads next. [gate] holds loads, [connecting]
+ * Connect.
+ */
+internal class FakeStrava : StravaRepository {
+    var status: StravaStatus = previewStrava
+    var failure: Outcome.Err? = null
+    var saveFailure: Outcome.Err? = null
+    var gate: CompletableDeferred<Unit>? = null
+    var connecting: CompletableDeferred<Unit>? = null
+    val sent = mutableListOf<String>()
+
+    private fun <T> answer(request: String, value: T): Outcome<T> {
+        sent += request
+        return saveFailure ?: Outcome.Ok(value)
+    }
+
+    override suspend fun strava(): Outcome<StravaStatus> {
+        gate?.await()
+        return failure ?: Outcome.Ok(status)
+    }
+
+    override suspend fun authorizeUrl(): Outcome<String> {
+        connecting?.await()
+        return answer("connect", STRAVA_SIGN_IN)
+    }
+
+    override suspend fun sync(): Outcome<Unit> = answer("sync", Unit)
+
+    override suspend fun disconnect(): Outcome<Unit> = answer("disconnect", Unit)
 }

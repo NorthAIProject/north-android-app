@@ -204,6 +204,71 @@ class EditableCardTest {
     }
 
     @Test
+    fun `a reload overtaken by a save runs again once the save ends`() {
+        var server = "Ana"
+        var slow: CompletableDeferred<Unit>? = null
+        val card =
+            EditableCard(
+                page,
+                {
+                    val copy = server
+                    slow?.await()
+                    Outcome.Ok(copy)
+                },
+            )
+        card.load()
+        val first = CompletableDeferred<Unit>()
+        slow = first
+        card.load(announce = true)
+        val saving = CompletableDeferred<Unit>()
+        card.save({ saving.await().let { Outcome.Ok("saved") } })
+        server = "changed elsewhere"
+        slow = null
+        first.complete(Unit)
+        assertEquals("Ana", card.state.value.value)
+        saving.complete(Unit)
+        assertEquals("changed elsewhere", card.state.value.value)
+    }
+
+    @Test
+    fun `a reload overtaken by a save that already ended loads again at once`() {
+        var server = "Ana"
+        var slow: CompletableDeferred<Unit>? = null
+        val card =
+            EditableCard(
+                page,
+                {
+                    val copy = server
+                    slow?.await()
+                    Outcome.Ok(copy)
+                },
+            )
+        card.load()
+        val first = CompletableDeferred<Unit>()
+        slow = first
+        card.load(announce = true)
+        card.save({ Outcome.Ok("saved") })
+        server = "changed elsewhere"
+        slow = null
+        first.complete(Unit)
+        assertEquals("changed elsewhere", card.state.value.value)
+    }
+
+    @Test
+    fun `a reload held back by a save is waited for until it has loaded`() {
+        val card = EditableCard(page, { Outcome.Ok("Ana") })
+        card.load()
+        val saving = CompletableDeferred<Unit>()
+        card.save({ saving.await().let { Outcome.Ok("saved") } })
+        assertNull(card.load())
+        val held = card.load(announce = true)
+        assertTrue(held?.isActive == true)
+        saving.complete(Unit)
+        assertTrue(held?.isCompleted == true)
+        assertEquals("Ana", card.state.value.value)
+    }
+
+    @Test
     fun `a save starting again drops the last reason, so the same refusal shows again`() {
         val card = EditableCard(page, { Outcome.Ok("Ana") })
         card.load()

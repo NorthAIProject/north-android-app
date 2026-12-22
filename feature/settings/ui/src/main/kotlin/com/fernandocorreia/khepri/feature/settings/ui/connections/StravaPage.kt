@@ -23,6 +23,8 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
+import com.fernandocorreia.khepri.core.navigation.AppDestination
+import com.fernandocorreia.khepri.core.navigation.DeepLinkParser
 import com.fernandocorreia.khepri.core.navigation.ScreenAsk
 import com.fernandocorreia.khepri.core.navigation.ui.ConsumeAsks
 import com.fernandocorreia.khepri.core.ui.CollectEffects
@@ -50,12 +52,15 @@ internal fun StravaPage(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     // The sign-in answers here from an Auth Tab, and as a link from a browser that only has Custom Tabs.
-    val signIn = rememberSignInTab { viewModel.onEvent(StravaEvent.Returned(it.getQueryParameter("result"))) }
+    val signIn = rememberSignInTab { address ->
+        val back = DeepLinkParser.parse(address.toString()) as? AppDestination.StravaReturn
+        if (back != null) viewModel.onEvent(StravaEvent.Returned(back.result))
+    }
     ConsumeAsks(pick = { it as? ScreenAsk.StravaReturned }) { viewModel.onEvent(StravaEvent.Returned(it.result)) }
-    CollectEffects(viewModel.effects) { signIn(it) }
+    CollectEffects(viewModel.effects) { if (!signIn(it)) viewModel.onEvent(StravaEvent.NotOpened) }
     LifecycleResumeEffect(viewModel) {
         viewModel.onEvent(StravaEvent.Resumed)
-        onPauseOrDispose {}
+        onPauseOrDispose { viewModel.onEvent(StravaEvent.Paused) }
     }
     StravaContent(state, viewModel::onEvent, onBack, modifier)
 }
@@ -93,20 +98,23 @@ internal fun StravaContent(
                     InfoLine(stringResource(R.string.could_not_load), muted = true, tag = "strava-unavailable")
                 }
             status.connected -> Connected(status, state.now, working, onEvent)
-            else ->
+            else -> {
                 GroupedSection(footer = stringResource(R.string.opens_strava_to_sign_in_your_runs_and)) {
                     NavigationRow(
                         stringResource(R.string.connect_strava),
                         onClick = { onEvent(StravaEvent.Connect) },
                         chevron = false,
-                        enabled = !working,
+                        enabled = !working && !state.page.opening,
                         modifier = Modifier.testTag("strava-connect"),
                     )
                 }
+                // One reason at a time: a reload that failed shows its own.
+                if (state.status.error == null) state.page.result?.message()?.let { ErrorRow(it) }
+            }
         }
-        state.page.result?.message()?.let { ErrorRow(it) }
     }
-    if (state.page.confirming) {
+    // A confirmation brought back after process death waits for the status it is about.
+    if (state.page.confirming && state.status.value?.connected == true) {
         DisconnectDialog(
             onConfirm = { onEvent(StravaEvent.Disconnect) },
             onDismiss = { onEvent(StravaEvent.CancelDisconnect) },

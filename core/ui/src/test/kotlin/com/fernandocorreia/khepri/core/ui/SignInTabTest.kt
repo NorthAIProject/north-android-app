@@ -15,6 +15,7 @@ import androidx.core.app.ActivityOptionsCompat
 import androidx.core.net.toUri
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -26,7 +27,7 @@ class SignInTabTest {
 
     private val launched = mutableListOf<Intent>()
     private val returned = mutableListOf<Uri>()
-    private lateinit var open: (String) -> Unit
+    private lateinit var open: (String) -> Boolean
 
     /** Answers every launch with [answer], as the browser would. */
     private fun show(answer: () -> Pair<Int, Intent?>) {
@@ -68,12 +69,12 @@ class SignInTabTest {
     }
 
     @Test
-    fun `a closed tab hands back nothing, and a phone with no browser does nothing`() {
+    fun `a closed tab hands back nothing, and a phone with no browser says it opened nothing`() {
         var browser = true
         show { if (browser) Activity.RESULT_CANCELED to null else throw ActivityNotFoundException() }
-        compose.runOnIdle { open(PAGE) }
+        assertTrue(compose.runOnIdle { open(PAGE) })
         browser = false
-        compose.runOnIdle { open(PAGE) }
+        assertFalse(compose.runOnIdle { open(PAGE) })
         compose.waitForIdle()
         assertEquals(2, launched.size)
         assertTrue(returned.isEmpty())

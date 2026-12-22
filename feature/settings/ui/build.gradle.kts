@@ -12,5 +12,6 @@ dependencies {
 
     testImplementation(project(":core:testing"))
     testImplementation(project(":core:screenshot"))
+    testImplementation(libs.activity.compose)
     testImplementation(libs.kotlinx.coroutines.test)
 }

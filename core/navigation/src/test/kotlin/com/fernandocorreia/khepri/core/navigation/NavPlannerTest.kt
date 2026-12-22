@@ -110,6 +110,15 @@ class NavPlannerTest {
     }
 
     @Test
+    fun `back from Strava's sign-in, a token or a key More still shows is kept and the result waits`() {
+        val token = open(AppDestination.Settings).state.let { it.with(More, it.stack(More) + Sheet.NewAgent("claude")) }
+        val elsewhere = token.copy(selected = Today)
+        val plan = open(AppDestination.StravaReturn("expired"), elsewhere)
+        assertEquals(token, plan.state)
+        assertEquals(listOf(ScreenAsk.StravaReturned("expired")), plan.asks)
+    }
+
+    @Test
     fun `settings opens over what More shows, and keeps settings already open`() {
         val plan = open(AppDestination.Settings)
         assertEquals(More, plan.state.selected)

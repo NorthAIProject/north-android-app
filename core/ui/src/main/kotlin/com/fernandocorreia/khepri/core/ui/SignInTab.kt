@@ -14,10 +14,10 @@ import androidx.core.net.toUri
  *
  * A browser without Auth Tab shows a Custom Tab instead, and then the address arrives as an ordinary link
  * (`DeepLinkParser`), not here: a caller handles both. Closing either tab is an answer, not an error, so [onReturn]
- * hears nothing. With no browser on the phone the tap does nothing, as any other link.
+ * hears nothing. With no browser on the phone the tap does nothing, as any other link, and the opener returns false.
  */
 @Composable
-public fun rememberSignInTab(onReturn: (Uri) -> Unit): (url: String) -> Unit {
+public fun rememberSignInTab(onReturn: (Uri) -> Unit): (url: String) -> Boolean {
     val launcher =
         rememberLauncherForActivityResult(AuthTabIntent.AuthenticateUserResultContract()) { result ->
             if (result.resultCode == AuthTabIntent.RESULT_OK) result.resultUri?.let(onReturn)
@@ -26,8 +26,9 @@ public fun rememberSignInTab(onReturn: (Uri) -> Unit): (url: String) -> Unit {
         { url ->
             try {
                 AuthTabIntent.Builder().build().launch(launcher, url.toUri(), RETURN_SCHEME)
+                true
             } catch (expected: ActivityNotFoundException) {
-                // No browser on the phone.
+                false
             }
         }
     }
