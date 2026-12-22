@@ -75,7 +75,7 @@ class ConvertersTest {
                         .declaredClasses
                         .filter { it.isEnum }
                 }
-        assertEquals(9, enums.size, enums.joinToString { it.simpleName })
+        assertEquals(10, enums.size, enums.joinToString { it.simpleName })
         return enums.flatMap { cls ->
             val converter = queryConverter(cls)
             cls.enumConstants.map { constant ->
