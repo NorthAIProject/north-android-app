@@ -309,6 +309,18 @@ Checked on the emulator (2026-12-22): Connect opens Strava's page in Chrome, ask
   - an account that never chose keeps this phone's choice.
 - [ ] Port `AppearanceSettingTests` (11).
 
+**Design notes (2026-12-22, from reading iOS and this repo; no code yet, not reviewed yet):**
+
+- `Appearance` moves from `:core:designsystem` to `:core:model`, so the settings domain can use it (33 files import it).
+- The logic of iOS `AppModel` (choose, save, sync) becomes one singleton in `:feature:settings:domain`. Its storage port is implemented in `:app` over the `device` DataStore, beside `ReviewFlags`, instead of in `:core:datastore`.
+- `SettingsRepository` gains a read and a save of the appearance. The save reads the profile and sends it back with the appearance, as iOS `saveAppearance`; `saveProfile` keeps leaving it out.
+- An unsent choice is kept with the account that made it, so the next person to sign in never gets it. iOS sends it to whoever signs in next. It is marked before the call and cleared on success, so a sign-out or process death during a save does not lose it.
+- The sync runs once each time the phase becomes signed in or onboarding, on `@AccountScope`. A choice made while the profile loads wins.
+- First frame: hold drawing with a pre-draw listener until the stored choice is read, rather than read the disk on the main thread, which StrictMode kills in debug.
+- The system bars must follow the choice too: `enableEdgeToEdge` is called again with a style for the chosen appearance. Check sheets and dialogs on the emulator, since each has its own window.
+- The row is `MenuRow` (in `NotificationRows.kt`) with an icon, after Language. The error under it needs new copy in `tools/strings-android.json`: iOS's says "this iPhone".
+- Open question: whether `AppCompatDelegate.setDefaultNightMode`, which Task 12's approved `appcompat` brings, should replace the theme parameter. The launch window is dark for everyone today (`Theme.Material.NoActionBar`).
+
 ### Task 12 (D3): Language and export
 
 - [ ] **Language page.**
