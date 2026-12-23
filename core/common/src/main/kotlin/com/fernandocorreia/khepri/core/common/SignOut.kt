@@ -13,3 +13,11 @@ public interface SignOutCleaner {
     /** Local cleanup. Run for both reasons, after the session is gone. */
     public suspend fun afterLogout(reason: SignOutReason)
 }
+
+/**
+ * Signs out from a screen (Settings, or after deleting the account). The work runs on the application scope, so the
+ * screen leaving as the session ends cannot cancel it.
+ */
+public fun interface SignOutAction {
+    public fun signOut()
+}

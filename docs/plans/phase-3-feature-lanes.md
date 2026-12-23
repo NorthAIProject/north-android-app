@@ -77,11 +77,11 @@ Same for every module (also at the bottom of each feature spec):
 1. Training screen: states, plan overview, week section, plan days, problems section, toolbar menu.
 2. Week editor sheet. Plan intake sheet and `createPlan` (300 s, survives backgrounding).
 3. Day view: start time, exercise rows with swipe and menu actions, add exercise picker, prescription sheet; 409 adopts the newer version and shows a notice. Only the followed plan is editable.
-4. Exercise library, exercise sheet (`Exercise(slug)` destination), muscles screen (flat figure until Phase 5), activity history and log-activity sheet.
+4. Exercise library, exercise sheet (`Exercise(slug)` destination), muscles screen (flat figure until Phase 5), activity history and log-activity sheet (a logged activity calls `ReviewPrompter.recordSuccess`).
 5. Cache: current plan, exercise library.
 6. **Workout engine** (`:feature:workout:domain`, pure Kotlin): port `WorkoutSession.swift` as a state machine with injected clock and delay. Port the iOS workout tests first, then implement.
 7. Room: `workout_snapshot` (12-hour expiry) and `set_outbox` (2 s doubling to 60 s, 8 automatic tries, non-retryable refusals wait for foreground or finish).
-8. Workout screen: full-screen entry, exercise art, set entry sheet, rest countdown (+15 s, Skip, heavy haptic), pause/resume, end options, recap with chart.
+8. Workout screen: full-screen entry, exercise art, set entry sheet, rest countdown (+15 s, Skip, heavy haptic), pause/resume, end options, recap with chart. A workout the server recorded calls `ReviewPrompter.recordSuccess` and `recordMilestone(once = "firstWorkout")`.
 9. Restore after process death; resumed-workout full-screen entry at launch.
 10. Foreground service and ongoing notification (per S8). Rest-over alert.
 11. Plan import: source picker (camera, photo, file), parse (300 s multipart), draft review, commit. **Built 2026-12-22**, ahead of the lane (`docs/feature-specs/planimport.md`); its Maestro flow still has to run on a device. `import_partial` belongs to the Hevy lift import and goes with it.
@@ -107,7 +107,7 @@ Same for every module (also at the bottom of each feature spec):
 4. Care, Mind (journal), Knowledge (search, note, file upload, re-read, document view with heading jumps).
 5. More tab with all sections and the crew unread badge slot.
 6. Settings sheet: account, coach (style, tone, AI provider and key sheet, AI data sharing), connections (Strava via Custom Tab returning to `khepri://fitness/strava`, agents with one-time token sheet, Telegram, calendar; the Health row is wired in Phase 4), app (language through the per-app locale API, appearance with pending-upload flag, notification settings, units, diets, export zip to the share sheet, acknowledgements), sign out, delete account.
-7. Review prompt rules (port `ReviewPrompter` and its tests; Play In-App Review call).
+7. Review prompt rules (port `ReviewPrompter` and its tests; Play In-App Review call). **Rules and the Settings switch done 2026-12-20** (D1, PR #7); the Play call waits for the owner's approval of the dependency.
 8. Nudges bell and Daily Post.
 
 ## Lane E: friends, crews

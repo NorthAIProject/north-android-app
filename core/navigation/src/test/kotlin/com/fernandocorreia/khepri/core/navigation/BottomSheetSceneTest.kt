@@ -25,6 +25,7 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -177,6 +178,44 @@ class BottomSheetSceneTest {
                 .onBackPressedDispatcher
                 .onBackPressed()
         }
+        compose.waitForIdle()
+        assertEquals(listOf(Route.TabRoot(AppTab.Today)), state.stack(AppTab.Today))
+        assertSheetGone()
+    }
+
+    private fun pressBackOnSheet() = compose.runOnUiThread {
+        checkNotNull(sheetView?.rootView?.findViewTreeOnBackPressedDispatcherOwner())
+            .onBackPressedDispatcher
+            .onBackPressed()
+    }
+
+    @Test
+    fun `a held sheet stays through a swipe down, a tap outside and Back, and closes by state`() {
+        held = true
+        show(AppDestination.Exercise("push-up"))
+        val shownTop = checkNotNull(sheetTop())
+        val open = listOf(Route.TabRoot(AppTab.Today), sheet)
+        compose.onNodeWithTag("sheet").performTouchInput { swipeDown(startY = top, endY = bottom, durationMillis = 50) }
+        compose.waitForIdle()
+        pressBackOnSheet()
+        compose.waitForIdle()
+        compose.onAllNodes(isDialog()).onFirst().performTouchInput { click(Offset(centerX, 4f)) }
+        compose.waitForIdle()
+        assertEquals(open, state.stack(AppTab.Today))
+        assertEquals(shownTop, sheetTop())
+        compose.runOnUiThread { state.apply(NavCommand.Close(sheet)) }
+        compose.waitForIdle()
+        assertEquals(listOf(Route.TabRoot(AppTab.Today)), state.stack(AppTab.Today))
+        assertSheetGone()
+    }
+
+    @Test
+    fun `a sheet let go of closes with a tap outside again`() {
+        held = true
+        show(AppDestination.Exercise("push-up"))
+        held = false
+        compose.waitForIdle()
+        compose.onAllNodes(isDialog()).onFirst().performTouchInput { click(Offset(centerX, 4f)) }
         compose.waitForIdle()
         assertEquals(listOf(Route.TabRoot(AppTab.Today)), state.stack(AppTab.Today))
         assertSheetGone()

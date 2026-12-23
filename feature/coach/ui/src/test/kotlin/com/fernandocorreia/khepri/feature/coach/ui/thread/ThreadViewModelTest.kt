@@ -251,6 +251,7 @@ internal class ThreadViewModelTest : ThreadViewModelHarness() {
         open()
         send("Hello")
         assertEquals(listOf<ThreadEffect>(ThreadEffect.ReplyDone), effects)
+        assertEquals(1, reviewed.stored.value.successCount, "and counts towards the rating prompt")
 
         coach.reply = listOf(CoachEvent.Approval(planApproval), CoachEvent.Done(null))
         send("Make me a plan")
@@ -278,6 +279,7 @@ internal class ThreadViewModelTest : ThreadViewModelHarness() {
         settle()
         assertEquals(ThreadPhase.Ready, state.phase)
         assertTrue(effects.isEmpty(), "a flash buffered now would show on return")
+        assertEquals(0, reviewed.stored.value.successCount)
     }
 
     @Test
@@ -289,6 +291,7 @@ internal class ThreadViewModelTest : ThreadViewModelHarness() {
         model.onEvent(ThreadEvent.Stop)
         settle()
         assertTrue(effects.isEmpty())
+        assertEquals(0, reviewed.stored.value.successCount)
     }
 
     @Test

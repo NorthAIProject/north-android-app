@@ -1,0 +1,20 @@
+appId: ${APP_ID}
+---
+# Settings → Sign Out, with iOS's confirmation, back to the sign-in screen.
+- openLink: khepri://settings
+- extendedWaitUntil:
+    visible:
+      id: "settings-screen"
+    timeout: 10000
+- scrollUntilVisible:
+    element:
+      id: "sign-out"
+    direction: DOWN
+- tapOn:
+    id: "sign-out"
+- tapOn:
+    id: "sign-out-confirm"
+- extendedWaitUntil:
+    visible:
+      id: "login-email"
+    timeout: 20000

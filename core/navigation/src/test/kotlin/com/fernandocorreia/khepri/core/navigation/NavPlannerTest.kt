@@ -70,6 +70,15 @@ class NavPlannerTest {
     }
 
     @Test
+    fun `a link that leaves a tab keeps a sheet holding a secret there, though it does not survive process death`() {
+        listOf(Sheet.NewAgent("codex"), Sheet.AiKey).forEach { sheet ->
+            val open = TabStacks.Roots.with(More, listOf(root(More), sheet))
+            assertEquals(open.stack(More), open(AppDestination.AskCoach("Hi"), open).state.stack(More))
+            assertFalse(sheet.survivesProcessDeath)
+        }
+    }
+
+    @Test
     fun `close pops only the route it names, once, and only on the selected tab`() {
         val section = open(AppDestination.Section("check-ins")).state
         val sheetOverSection = open(AppDestination.CheckInFlow, section).state
@@ -89,10 +98,37 @@ class NavPlannerTest {
     }
 
     @Test
-    fun `settings is a sheet over More`() {
+    fun `back from Strava's sign-in, its page is on top of More with the result asked of it`() {
+        val page = Route.SettingsPage(SettingsPageId.Strava)
+        val fresh = open(AppDestination.StravaReturn("expired"))
+        assertEquals(More, fresh.state.selected)
+        assertEquals(listOf(root(More), Route.Settings, page), fresh.state.stack(More))
+        assertEquals(listOf(ScreenAsk.StravaReturned("expired")), fresh.asks)
+        assertEquals(fresh.state, open(AppDestination.StravaReturn("connected"), fresh.state).state)
+        val covered = fresh.state.with(More, fresh.state.stack(More) + Sheet.Horizon)
+        assertEquals(fresh.state, open(AppDestination.StravaReturn("connected"), covered).state)
+    }
+
+    @Test
+    fun `back from Strava's sign-in, a token or a key More still shows is kept and the result waits`() {
+        val token = open(AppDestination.Settings).state.let { it.with(More, it.stack(More) + Sheet.NewAgent("claude")) }
+        val elsewhere = token.copy(selected = Today)
+        val plan = open(AppDestination.StravaReturn("expired"), elsewhere)
+        assertEquals(token, plan.state)
+        assertEquals(listOf(ScreenAsk.StravaReturned("expired")), plan.asks)
+    }
+
+    @Test
+    fun `settings opens over what More shows, and keeps settings already open`() {
         val plan = open(AppDestination.Settings)
         assertEquals(More, plan.state.selected)
-        assertEquals(listOf(root(More), Sheet.Settings), plan.state.stack(More))
+        assertEquals(listOf(root(More), Route.Settings), plan.state.stack(More))
+        val inPage = plan.state.with(More, plan.state.stack(More) + Route.SettingsPage(SettingsPageId.Notifications))
+        assertEquals(inPage, open(AppDestination.Settings, inPage).state)
+        val inCrew = open(AppDestination.CrewChannel(crew, null)).state
+        assertEquals(inCrew.stack(More) + Route.Settings, open(AppDestination.Settings, inCrew).state.stack(More))
+        val overSheet = inCrew.with(More, inCrew.stack(More) + Sheet.Horizon)
+        assertEquals(inCrew.stack(More) + Route.Settings, open(AppDestination.Settings, overSheet).state.stack(More))
     }
 
     @Test

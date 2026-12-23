@@ -19,19 +19,7 @@ appId: ${APP_ID}
     id: "ai-consent"
 # Signing in again keeps the answer, and the tour finished on this device stays
 # finished across the sign-out: the tabs come up with nothing over them.
-- openLink: khepri://more
-- extendedWaitUntil:
-    visible:
-      id: "sign-out"
-    timeout: 10000
-- tapOn:
-    id: "sign-out"
-- tapOn:
-    id: "sign-out-confirm"
-- extendedWaitUntil:
-    visible:
-      id: "login-email"
-    timeout: 20000
+- runFlow: ../common/sign-out.yaml
 - runFlow: ../common/sign-in-form.yaml
 - extendedWaitUntil:
     visible:

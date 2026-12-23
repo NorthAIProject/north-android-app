@@ -311,8 +311,8 @@ Clearing:
 
 | Key | Purpose |
 |---|---|
-| `appearance`, `appearance.pendingUpload` | System/Light/Dark; last write wins; an unsent choice is pushed on next sync |
-| app language | Account setting; applied through the per-app locale API |
+| `appearance`, `appearance_unsent_for` | System/Light/Dark; last write wins; an unsent choice is pushed the next time the account that made it signs in, unless another account's choice replaced it |
+| app language | Account setting; kept by Android from API 33 and by AppCompat below it (`AppCompatLanguageSwitch`), not in DataStore. The bundle keeps every language (`enableSplit = false`), or Play would leave out those the phone does not speak |
 | `push.fcmToken` | Last registered token |
 | `health.sync.enabled`, `health.sync.lastReport`, backfill flag | Health sync state |
 | `workoutReminders.enabled`, `workoutReminders.leadMinutes` (default 15) | On-device reminders |
@@ -360,7 +360,7 @@ One generated `OperationIndex` (method, path template, operationId, isPublic, is
 - **401:** signs the user out only if a token was actually sent.
 - **Unreadable token** (Keystore failure): the request is not sent and the user is not signed out (`Locked`).
 - **`Accept-Language`:** the phone's top three languages with falling weights (`pt-PT, en;q=0.9, es;q=0.8`). Only matters before sign-in.
-- **Retry:** GET and HEAD only, once, after 500 ms, when the connection was lost, timed out or offline. Never writes, never event streams.
+- **Retry:** GET and HEAD only, once, after 500 ms, when the connection was lost, timed out or offline. Never writes, event streams or archives (an export counts against its limit when asked for).
 - **Errors,** in this order, as iOS checks them: body `{"error":{"message","fields"?,"code"?}}`. 401 → Unauthorized; 404 → NotFound; 409 with the envelope → Conflict; any other status whose envelope has `fields` → FieldValidation (this includes the 429 quota refusal, which carries `fields`); 403 with `code` → Refused; anything else → Server(status, message, code). A non-2xx JSON body that is not the error envelope (a 409 carrying the newer plan) becomes `Conflict(newerVersionJson = body)`, which the repository decodes as the operation's documented type; that is the Android form of iOS passing it through.
 - **Codes to handle** (sent by the server; not all are declared in the spec): `ai_consent_required` (403, `internal/shared/httpx/httpx.go`), `terms_required` and `suspended` (403, `internal/crews/chat_api.go`), `import_partial` (500 with a code, so `Server.code`), `invalid_reset_token`. Also statuses 402 (quota), 413, 422, 429 (`Retry-After: 60` on sign-in routes, `1` on signed-in routes), 503.
 - **Unknown request fields are rejected by the server.** Only 21 schemas say `additionalProperties: false`, so schema validation alone would miss most. The test serialises a fully populated instance of every request type and fails on any key that is not a declared property of its schema, then also validates against the schema.
@@ -406,7 +406,7 @@ How it is built (proven in `docs/spikes/S9-navigation3.md`):
 | Destination | Lands on |
 |---|---|
 | `Tab(tab)` | That tab |
-| `Settings` | More, Settings sheet |
+| `Settings` | More, Settings pushed over what More shows (`Route.Settings`) |
 | `TrainingDay(day)` | Training, that plan day |
 | `StartWorkout(day)` | Training, that day, workout started |
 | `NextWorkout(start)` | Training, next session resolved once the plan loads |
@@ -610,10 +610,10 @@ Read `WorkoutSession.swift` in full before starting; it is the specification.
 
 ### 10.15 settings (`Settings`, `Account`, `More`, `Review`)
 
-- **More tab:** top section (Plan the Week, Horizon), Growth (Daily Post, Goals, Check-ins, Progress check, Reports, Memories, Knowledge, Awards, Friends, Crews, Inbox), Life (Nutrition, Care, Mind, Decisions), Settings as a sheet.
+- **More tab:** top section (Plan the Week, Horizon), Growth (Daily Post, Goals, Check-ins, Progress check, Reports, Memories, Knowledge, Awards, Friends, Crews, Inbox), Life (Nutrition, Care, Mind, Decisions), Settings. iOS shows Settings as a sheet with its own stack; here its pages are routes pushed on More (`Route.Settings`, `Route.SettingsPage`), because a sheet shows only its top entry and some pages belong to other features (decided in `docs/plans/phase-3-lane-d-settings.md`).
 - **Settings:** Account (name, time zone, "use this phone's"); Coach (coaching style with dictation, tone, AI provider with bring-your-own-key, AI data sharing); Connections (Health Connect: toggle, sync now, allow new data types, stop or stop-and-delete; Strava OAuth connect/sync/disconnect; Agents: create with one-time token sheet, revoke, activity log; Telegram link; Calendar); App (language, appearance, notifications, units, diets, Body & Goal, export as a zip to the share sheet, Show Me Around, review rows, Discord link, acknowledgements); Sign Out with confirmation; Delete Account (type to confirm).
 - **Notifications settings:** missed check-in, goal deadlines, training reminders, coach activity, "let my coach message me first", "lighten a session when recovery is low", daily briefing and hour, weekly report, stats digest, evening reflection and hour, quiet hours, on-device workout reminders and lead time, progress-photo cadence.
-- **Review prompt** (`Review/`): after successes on 3 different days, never in the first 24 hours, at most once per 120 days, switchable in Settings.
+- **Review prompt** (`Review/`): after successes on 3 different days, never in the first 24 hours, at most once per 120 days, switchable in Settings. `ReviewPrompter` is in `:core:common` (`review/`) with its record in the device's own DataStore file (`ReviewFlags`, beside the tour's flag), so it outlives every account as iOS `UserDefaults` does. The Play In-App Review presenter and the "Rate Khepri" link wait for the owner's approval of that dependency.
 - **Pattern:** load, edit, save with a toolbar save action and inline error rows.
 - **API:** settings profile, preferences, notifications, AI, connections, activity, Telegram, diets, calendar; Strava; account export and delete.
 - **Tests to port:** review prompter, appearance, language.
@@ -683,7 +683,7 @@ Read `WorkoutSession.swift` in full before starting; it is the specification.
 |---|---|
 | Photo/camera/file pickers | Photo Picker, `TakePicture`, `OpenDocument` |
 | Share cards via image renderer | Compose to bitmap, shared through FileProvider |
-| Strava, Facebook OAuth sheet | Custom Tabs returning to `khepri://` |
+| Strava, Facebook OAuth sheet | Auth Tab returning to `khepri://` (`rememberSignInTab`), with a Custom Tab where the browser has no Auth Tab |
 | Background time for long calls | Expedited WorkManager or short foreground service |
 | On foreground | Clean up leftover workout notification, refresh crew unread and awards, run health sync, refresh shortcuts |
 

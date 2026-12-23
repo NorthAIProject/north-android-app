@@ -4,6 +4,7 @@ import com.fernandocorreia.khepri.BuildConfig
 import com.fernandocorreia.khepri.background.ServiceGraceStarter
 import com.fernandocorreia.khepri.core.api.ApiJson
 import com.fernandocorreia.khepri.core.common.ApiBaseUrl
+import com.fernandocorreia.khepri.core.common.AppVersion
 import com.fernandocorreia.khepri.core.common.ApplicationScope
 import com.fernandocorreia.khepri.core.common.BackgroundGrace
 import com.fernandocorreia.khepri.core.common.ConsentSignal
@@ -14,8 +15,10 @@ import com.fernandocorreia.khepri.core.common.GraceKeeper
 import com.fernandocorreia.khepri.core.common.GraceStarter
 import com.fernandocorreia.khepri.core.common.SharedFlowConsentSignal
 import com.fernandocorreia.khepri.core.common.SharedFlowDataChangeBus
+import com.fernandocorreia.khepri.core.common.SignOutAction
 import com.fernandocorreia.khepri.core.common.SystemZoneClock
 import com.fernandocorreia.khepri.core.common.WireJson
+import com.fernandocorreia.khepri.session.ExplicitSignOut
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
@@ -42,6 +45,8 @@ internal abstract class CommonBindings {
 
     @Binds abstract fun graceStarter(starter: ServiceGraceStarter): GraceStarter
 
+    @Binds abstract fun signOutAction(action: ExplicitSignOut): SignOutAction
+
     companion object {
         @Provides fun clock(): Clock = SystemZoneClock
 
@@ -53,5 +58,7 @@ internal abstract class CommonBindings {
         @Provides @ApiBaseUrl fun apiBaseUrl(): String = BuildConfig.API_BASE_URL
 
         @Provides @WireJson fun wireJson(): Json = ApiJson.default
+
+        @Provides fun appVersion(): AppVersion = AppVersion(BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE.toLong())
     }
 }

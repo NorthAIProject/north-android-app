@@ -167,6 +167,13 @@ class ConvertTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             build({}, android={"a": {"en": "%1$s A", "es": "a", "pt-PT": "a", "pt-BR": "a"}})
 
+    def test_an_android_string_with_a_string_argument_stays_formatted(self):
+        texts = {"en": "Use (%1$s)", "es": "Usar (%1$s)", "pt-PT": "Usar (%1$s)", "pt-BR": "Usar (%1$s)"}
+        result = build({}, android={"use_x": texts})
+        for locale in ("en", "es", "pt-PT", "pt-BR"):
+            self.assertTrue(result.locales[locale]["use_x"].formatted)
+        self.assertNotIn('formatted="false"', cs.render(result.locales["en"]))
+
     def test_an_english_only_android_string_is_not_translatable(self):
         result = build({}, android={"brand_name": {"en": "Khepri"}})
         self.assertIn('<string name="brand_name" translatable="false">Khepri</string>', cs.render(result.locales["en"]))

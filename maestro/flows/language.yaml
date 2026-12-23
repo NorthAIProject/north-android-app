@@ -1,0 +1,96 @@
+# Settings -> Language on an English phone: Spanish is saved, the app switches at
+# once and stays on the page, still speaks it after a cold start with no network
+# (so the phone kept it, not the account), and English puts the phone's own
+# language back. Below Android 13 the app keeps the language
+# itself, so run this one there too; see ../README.md.
+appId: ${APP_ID}
+onFlowComplete:
+  - setAirplaneMode: disabled
+---
+- runFlow: ../common/sign-in.yaml
+- runFlow: ../common/skip-tour.yaml
+- tapOn:
+    id: "tab-more"
+- scrollUntilVisible:
+    element:
+      id: "more-row-settings"
+    direction: DOWN
+- tapOn:
+    id: "more-row-settings"
+- scrollUntilVisible:
+    element:
+      id: "settings-row-language"
+    direction: DOWN
+- tapOn:
+    id: "settings-row-language"
+- extendedWaitUntil:
+    visible:
+      id: "language-en"
+      checked: true
+    timeout: 15000
+- tapOn:
+    id: "language-es"
+- tapOn:
+    id: "settings-save"
+- extendedWaitUntil:
+    visible: "Idioma"
+    timeout: 15000
+- assertVisible:
+    id: "language-es"
+    checked: true
+- assertNotVisible:
+    id: "settings-save"
+- takeScreenshot: spanish
+- setAirplaneMode: enabled
+- stopApp
+- launchApp:
+    stopApp: false
+- extendedWaitUntil:
+    visible:
+      id: "staleness-line"
+    timeout: 30000
+- assertVisible: "Hoy"
+- assertNotVisible: "Today"
+- takeScreenshot: spanish-restarted-offline
+- setAirplaneMode: disabled
+# The radio takes a few seconds to come back; a pull before that keeps the line.
+- repeat:
+    while:
+      visible:
+        id: "staleness-line"
+    times: 8
+    commands:
+      - swipe:
+          start: 50%, 35%
+          end: 50%, 85%
+          duration: 600
+      - waitForAnimationToEnd:
+          timeout: 5000
+- tapOn:
+    id: "tab-more"
+- scrollUntilVisible:
+    element:
+      id: "more-row-settings"
+    direction: DOWN
+- tapOn:
+    id: "more-row-settings"
+- scrollUntilVisible:
+    element:
+      id: "settings-row-language"
+    direction: DOWN
+- assertVisible: "Idioma"
+- tapOn:
+    id: "settings-row-language"
+- extendedWaitUntil:
+    visible:
+      id: "language-es"
+      checked: true
+    timeout: 15000
+- tapOn:
+    id: "language-en"
+- tapOn:
+    id: "settings-save"
+- extendedWaitUntil:
+    visible: "Language"
+    timeout: 15000
+- takeScreenshot: english

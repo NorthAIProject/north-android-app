@@ -24,8 +24,8 @@ Kotlin + Jetpack Compose port of the iOS app in `../north-ios-app/khepri` (abbre
 - `UiState` lives in a private `MutableStateFlow` (or is combined from the repository's flows). A screen that loads exposes it with `onStart { launchRefresh() }.stateIn(viewModelScope, WhileSubscribed(5_000), initial)`, where `launchRefresh` launches and returns at once (never await in `onStart`: stored content must reach the screen before the network answers); a form with no load (sign-in) exposes it as is.
 - A tab root is drawn by its feature's `EntryInstaller.roots`, never by registering `Route.TabRoot`. A screen takes its `ScreenAsk`s (`ReloadRoot`, payloads) with `ConsumeAsks`.
 - What a feature draws outside its screens goes through `EntryInstaller`: `floats` over a tab root (which leaves `FloatClearance` under its last row), `shell` around the whole signed-in app (one feature at most: the quick coach).
-- A More section root is drawn by its feature's `EntryInstaller.sections`, never by registering `Route.Section`.
-- A `Sheet` route is registered with `screen<Sheet.X>(sheetTitle = ...)` (the pane title TalkBack reads). Its Done calls `Navigator.close(route)`, never `pop()`. A sheet closed by state slides away through `hideFully()` before it leaves composition. Only a sheet holding a form sets `survivesProcessDeath`.
+- A More section root is drawn by its feature's `EntryInstaller.sections`, never by registering `Route.Section`; a Settings page by `EntryInstaller.settingsPages`, never by registering `Route.SettingsPage`.
+- A `Sheet` route is registered with `screen<Sheet.X>(sheetTitle = ...)` (the pane title TalkBack reads). Its Done calls `Navigator.close(route)`, never `pop()`. A sheet closed by state slides away through `hideFully()` before it leaves composition. Only a sheet holding a form sets `survivesProcessDeath`. One holding a secret sets only `staysOnItsTab`: kept when a link opens another tab, never saved.
 - State that must survive process death goes in the screen's `SavedStateHandle`: a tab stack entry's is saved with the back stack; one under `ScopedViewModels` (signed-out, consent, onboarding) is not.
 - A screen marks what a guided tour step lights up with `Modifier.tourAnchor(step)` (`:core:navigation`); only `GuidedTourHost` in `:app` draws the tour.
 - Screens show nothing for `AppError.SignedOut` (a refresh dropped by sign-out).
@@ -48,6 +48,7 @@ Kotlin + Jetpack Compose port of the iOS app in `../north-ios-app/khepri` (abbre
 - A ViewModel test that relies on `stateIn` or `viewModelScope.launch` runs as a plain test, not inside `runTest`: under `runTest` the test Main queues those launches and they never run before the assertions.
 - While the guided tour runs, the tabs are out of the accessibility tree, so Maestro cannot see them either: a flow runs `maestro/common/skip-tour.yaml` before it looks for anything on the tabs. Every flow starts from a cleared app, so the tour is always there the first time.
 - `SnapshotCache.putIf` throws `SQLException` on a full disk: a repository answers `AppError.Storage`.
+- R8: an endpoint interface whose every call is still unreachable (wired ahead of its screen) loses its Retrofit annotations and is treated as never instantiated, so injecting it throws `ClassCastException` in `minified` only. `app/proguard-rules.pro` keeps every `core.api.endpoint` interface; do not drop that rule.
 - Never on disk (design 6.5): blood pressure, sleep stages and blocks (`DayResponseDto.forCache()` strips them), health samples, trends. Map a response before `putIf`, so one this build cannot map is never cached.
 
 ## Code style

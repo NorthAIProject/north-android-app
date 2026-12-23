@@ -9,6 +9,9 @@ public sealed interface AppDestination {
 
     public data object Settings : AppDestination
 
+    /** Strava's page, back from its sign-in in the browser; [result] is the server's verdict, as sent. */
+    public data class StravaReturn(val result: String?) : AppDestination
+
     /** A day of the plan; the plan id in the link is informational. */
     public data class TrainingDay(val day: Int) : AppDestination
 

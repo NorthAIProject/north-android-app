@@ -5,6 +5,9 @@ plugins {
     id("khepri.screenshot")
 }
 
+// The local backend's port on the dev machine; KHEPRI_API_PORT moves it when another program holds 8090.
+val localApiPort = providers.environmentVariable("KHEPRI_API_PORT").map(String::toInt).getOrElse(8090)
+
 android {
     namespace = "com.fernandocorreia.khepri"
     defaultConfig {
@@ -12,11 +15,15 @@ android {
         versionCode = 1
         versionName = "0.1.0"
     }
+    // Without it a library's French decides for a phone set to French, then Spanish, and the app shows English.
+    androidResources { localeFilters += listOf("en", "es", "pt-rPT", "pt-rBR") }
+    // Play would leave out the languages the phone does not speak, and Settings offers all four.
+    bundle { language { enableSplit = false } }
     buildFeatures { buildConfig = true }
     buildTypes {
         debug {
             applicationIdSuffix = ".debug"
-            buildConfigField("String", "API_BASE_URL", "\"http://10.0.2.2:8090\"")
+            buildConfigField("String", "API_BASE_URL", "\"http://10.0.2.2:$localApiPort\"")
         }
         release {
             isMinifyEnabled = true
@@ -31,7 +38,7 @@ android {
             applicationIdSuffix = ".minified"
             signingConfig = signingConfigs.getByName("debug")
             matchingFallbacks += "release"
-            buildConfigField("String", "API_BASE_URL", "\"http://10.0.2.2:8090\"")
+            buildConfigField("String", "API_BASE_URL", "\"http://10.0.2.2:$localApiPort\"")
         }
     }
 }
@@ -105,6 +112,9 @@ dependencies {
     implementation(project(":feature:onboarding:ui"))
     implementation(project(":feature:coach:data"))
     implementation(project(":feature:coach:ui"))
+    implementation(project(":feature:settings:domain"))
+    implementation(project(":feature:settings:data"))
+    implementation(project(":feature:settings:ui"))
     implementation(project(":feature:progress:data"))
     implementation(project(":feature:progress:ui"))
     implementation(project(":feature:planimport:data"))
@@ -115,6 +125,7 @@ dependencies {
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.activity.compose)
+    implementation(libs.androidx.appcompat)
     implementation(libs.compose.ui.tooling.preview)
     testImplementation(project(":core:screenshot"))
     testImplementation(libs.hilt.android.testing)

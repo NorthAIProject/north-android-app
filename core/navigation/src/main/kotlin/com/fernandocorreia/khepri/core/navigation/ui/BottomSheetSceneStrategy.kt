@@ -6,6 +6,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.ModalBottomSheetProperties
 import androidx.compose.material3.SheetState
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -79,13 +80,15 @@ private class BottomSheetScene<T : Any>(
     private var returns by mutableIntStateOf(0)
 
     override val content: @Composable () -> Unit = {
-        val state = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+        val hold = remember { mutableStateOf(false) }
+        // A swipe already under way when the hold begins comes back up.
+        val veto = remember { { value: SheetValue -> value != SheetValue.Hidden || removing || !hold.value } }
+        val state = rememberModalBottomSheetState(skipPartiallyExpanded = true, confirmValueChange = veto)
         sheetState = state
         LaunchedEffect(returns) { if (returns > 0) state.show() }
-        val hold = remember { mutableStateOf(false) }
         val title = BottomSheetSceneStrategy.paneTitle(entry.metadata)?.let { stringResource(it) }
         ModalBottomSheet(
-            onDismissRequest = { if (!removing) onBack() },
+            onDismissRequest = { if (!removing && !hold.value) onBack() },
             modifier =
                 Modifier.semantics {
                     testTagsAsResourceId = true

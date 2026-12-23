@@ -16,7 +16,7 @@ internal val LocalSheetHold: ProvidableCompositionLocal<MutableState<Boolean>?> 
  * still closes it.
  */
 @Composable
-public fun HoldSheet(held: Boolean, onBack: () -> Unit) {
+public fun HoldSheet(held: Boolean, onBack: () -> Unit = {}) {
     val hold = LocalSheetHold.current
     DisposableEffect(hold, held) {
         hold?.value = held

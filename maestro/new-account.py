@@ -129,7 +129,7 @@ def main() -> None:
     parser.add_argument("--history", type=count, default=0, help="N past days of weight, steps, runs and sleep")
     # The backend's Postgres container; KHEPRI_DB_CONTAINER points the seeding at another one.
     parser.add_argument("--db-container", default=os.environ.get("KHEPRI_DB_CONTAINER", "north-client-pinned-postgres-1"))
-    parser.add_argument("--base", default="http://localhost:8090")
+    parser.add_argument("--base", default=f"http://localhost:{os.environ.get('KHEPRI_API_PORT', '8090')}")
     args = parser.parse_args()
 
     if args.consented and args.declined:

@@ -20,7 +20,7 @@ appId: ${APP_ID}
 - tapOn:
     id: "tab-coach"
 - assertVisible:
-    id: "new-conversation"
+    id: "coach-screen"
 - tapOn:
     id: "tab-training"
 - assertVisible:
@@ -31,22 +31,10 @@ appId: ${APP_ID}
     id: "training-stats-screen"
 - tapOn:
     id: "tab-more"
-- assertNotVisible:
-    id: "today-screen"
+- assertVisible:
+    id: "more-screen"
 - tapOn:
     id: "tab-today"
 - assertVisible:
     id: "today-screen"
-- openLink: khepri://more
-- extendedWaitUntil:
-    visible:
-      id: "sign-out"
-    timeout: 10000
-- tapOn:
-    id: "sign-out"
-- tapOn:
-    id: "sign-out-confirm"
-- extendedWaitUntil:
-    visible:
-      id: "login-email"
-    timeout: 20000
+- runFlow: ../common/sign-out.yaml

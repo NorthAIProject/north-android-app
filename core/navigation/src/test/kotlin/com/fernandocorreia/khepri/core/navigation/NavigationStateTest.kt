@@ -163,6 +163,27 @@ class NavigationStateTest {
         assertEquals(listOf(Route.TabRoot(More), Route.Section("care")), state.stack(More))
     }
 
+    @Test
+    fun `Strava's answer is dropped for whoever signs in next, and kept for the account coming back`() = runTest {
+        val saved = savedWithGoal()
+        val next = state()
+        queue.open(AppDestination.StravaReturn("expired"))
+        queue.open(AppDestination.Section("care"))
+        runCurrent()
+        signedIn.account.value = "u2"
+        runCurrent()
+        assertEquals(listOf(Route.TabRoot(More), Route.Section("care")), next.stack(More))
+        assertTrue(next.requests.value.isEmpty())
+        close(next)
+        signedIn.account.value = null
+        val back = state(SavedStateHandle(mapOf("navigation" to saved)))
+        queue.open(AppDestination.StravaReturn("expired"))
+        runCurrent()
+        signedIn.account.value = "u1"
+        runCurrent()
+        assertEquals(ScreenAsk.StravaReturned("expired"), back.requests.value.single().ask)
+    }
+
     /** The bundle as saved before sign-out: a write after `onSaveInstanceState` never reaches it. */
     private fun TestScope.savedWithGoal(): String? {
         val handle = SavedStateHandle()
@@ -213,6 +234,19 @@ class NavigationStateTest {
         val restored = state(SavedStateHandle(mapOf("navigation" to handle.get<String>("navigation"))))
         assertEquals(state.epoch, restored.epoch)
         assertEquals(listOf(Route.TabRoot(Today)), restored.stack(Today))
+    }
+
+    @Test
+    fun `a settings page survives process death with its stack`() = runTest {
+        val handle = SavedStateHandle()
+        val state = state(handle)
+        state.apply(NavCommand.Open(AppDestination.Settings))
+        state.apply(NavCommand.Push(Route.SettingsPage(SettingsPageId.Notifications)))
+        val restored = state(SavedStateHandle(mapOf("navigation" to handle.get<String>("navigation"))))
+        assertEquals(
+            listOf(Route.TabRoot(More), Route.Settings, Route.SettingsPage(SettingsPageId.Notifications)),
+            restored.stack(More),
+        )
     }
 
     @Test

@@ -5,7 +5,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
 import java.math.RoundingMode
 import java.text.NumberFormat
 import java.time.Instant
@@ -64,18 +63,6 @@ private fun LocalDate.inPattern(skeleton: String, locale: Locale): String =
     DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, skeleton), locale).format(this)
 
 /**
- * iOS `formatted(date: .omitted, time: .shortened)`: hours and minutes of [at] in [zone], in the language's own short
- * style ("8:15" in es) and the device's 24 h setting. [zone] is the app clock's, never the device default.
- */
-@Composable
-public fun timeOfDay(at: Instant, zone: ZoneId): String {
-    val locale = appLocale()
-    val skeleton = if (DateFormat.is24HourFormat(LocalContext.current)) "Hm" else "hm"
-    return DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, skeleton), locale)
-        .format(at.atZone(zone))
-}
-
-/**
  * iOS `formatted(date: .abbreviated, time: .omitted)`: "20 Sep 2026" in the language's own order, the day in [zone].
  */
 @Composable
@@ -85,12 +72,5 @@ public fun abbreviatedDate(at: Instant, zone: ZoneId): String {
         remember(locale) { DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "yMMMd"), locale) }
     return format.format(at.atZone(zone))
 }
-
-/**
- * Hours and minutes as a fixed pattern, "HH:mm" or "h:mm a", in [locale]: for a column of times that must line up (the
- * timeline) and for plain JVM code. Anywhere else, [timeOfDay].
- */
-public fun clockTime(locale: Locale, use24Hour: Boolean): DateTimeFormatter =
-    DateTimeFormatter.ofPattern(if (use24Hour) "HH:mm" else "h:mm a", locale)
 
 private const val MINUS_ZERO = -0.0

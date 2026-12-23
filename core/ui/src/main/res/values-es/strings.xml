@@ -168,6 +168,7 @@
     <string name="balance">Equilibrio</string>
     <string name="barbell">Barra</string>
     <string name="base">Base</string>
+    <string name="base_url">URL base</string>
     <string name="base_url_optional">URL base (opcional)</string>
     <string name="be_direct_skip_pep_talks_challenge_me">Sé directo. Sin discursos motivadores. Ponme a prueba.</string>
     <string name="be_warm_and_encouraging_celebrate">Sé cercano y anímame. Celebra los avances.</string>
@@ -193,6 +194,7 @@
     <string name="board">Clasificación</string>
     <string name="body">Cuerpo</string>
     <string name="body_figure">Figura del cuerpo</string>
+    <string name="body_figure_credit">La figura del cuerpo son los músculos del modelo anatómico de Z-Anatomy, a través de hpfrei/body-anatomy-3d-viewer, con licencia CC BY-SA 4.0, dentro de Human Body Base Mesh Male de ferrumiron6, con licencia CC BY 4.0, dibujada como un cuerpo translúcido. La figura tiene licencia CC BY-SA 4.0.</string>
     <string name="body_goal">Cuerpo y objetivo</string>
     <string name="body_weight">Peso corporal</string>
     <string name="body_weight_by_day">Peso corporal por día</string>
@@ -287,6 +289,9 @@
     <string name="chest">Pecho</string>
     <string name="choose">Elegir…</string>
     <string name="choose_a_clip">Elegir un vídeo</string>
+    <string name="choose_a_stats_digest_to_save">Elige un resumen de estadísticas para guardar los cambios.</string>
+    <string name="choose_a_tone_in_coaching_style_first">Elige primero un tono en Estilo del entrenador y vuelve a guardar.</string>
+    <string name="choose_a_tone_to_save">Elige un tono para guardar los cambios.</string>
     <string name="choose_exactly_what_to_share_on_the_next">Elige exactamente qué compartir en la siguiente pantalla; cámbialo cuando quieras en Ajustes.</string>
     <string name="choose_file_or_photo">Elegir archivo o foto</string>
     <string name="choose_weekdays_and_a_custom_carb_share">Elige los días de la semana y un reparto de carbohidratos personalizado; cada día puede tener su propio objetivo y puedes pasarte si lo confirmas.</string>
@@ -408,6 +413,7 @@
     <string name="decisions">Decisiones</string>
     <string name="decisions_did_not_load">No se pudieron cargar las decisiones</string>
     <string name="declined">Rechazado</string>
+    <string name="decrease">Disminuir</string>
     <string name="deep">Profundo</string>
     <string name="delete">Eliminar</string>
     <string name="delete_account">Eliminar cuenta</string>
@@ -733,6 +739,7 @@
     <string name="in_x_weeks_x">En %1$d semanas, %2$s</string>
     <string name="inbox">Bandeja de entrada</string>
     <string name="inbox_x">Bandeja de entrada (%1$d)</string>
+    <string name="increase">Aumentar</string>
     <string name="indoors">En interior</string>
     <string name="ingredient">Ingrediente</string>
     <string name="ingredients">Ingredientes</string>
@@ -1070,6 +1077,7 @@
     <string name="not_added">No añadido</string>
     <string name="not_available_yet_it_will_show_up_here">Aún no está disponible. Aparecerá aquí sin que hagas nada.</string>
     <string name="not_checked_in_yet">Aún sin registro diario</string>
+    <string name="not_chosen">Sin elegir</string>
     <string name="not_done">Sin hacer</string>
     <string name="not_enough_history_yet">Aún no hay suficiente historial</string>
     <string name="not_enough_logged_this_week">no hay suficientes registros esta semana</string>
@@ -1087,7 +1095,7 @@
     <string name="not_today">Hoy no toca</string>
     <string name="not_trained_yet">Aún sin entrenar</string>
     <string name="not_understood_x">No entendido: %1$s</string>
-    <string name="not_updated_showing_x" formatted="false">Sin actualizar, mostrando %1$s</string>
+    <string name="not_updated_showing_x">Sin actualizar, mostrando %1$s</string>
     <string name="not_used">Sin usar</string>
     <string name="not_useful">No sirve</string>
     <string name="not_yet">Todavía no</string>
@@ -1140,14 +1148,14 @@
     <string name="oauth_sign_in_was_cancelled">Se canceló el inicio de sesión con OAuth.</string>
     <string name="obese">Obesidad</string>
     <string name="observation_from_photos_not_a">Observación a partir de fotos, no una medida · %1$s</string>
-    <string name="of_amount_ml" formatted="false">de %1$s ml</string>
+    <string name="of_amount_ml">de %1$s ml</string>
     <string name="of_the_x_replies_you_rated">De las %1$d respuestas que valoraste.</string>
     <string name="of_x_kcal">de %1$d kcal</string>
     <string name="of_x_l">de %1$s L</string>
     <string name="of_x_ml">de %1$d ml</string>
     <string name="off">Desactivado</string>
     <string name="offline">Sin conexión</string>
-    <string name="offline_showing_x" formatted="false">Sin conexión, mostrando %1$s</string>
+    <string name="offline_showing_x">Sin conexión, mostrando %1$s</string>
     <string name="ok">OK</string>
     <string name="okay">Bien</string>
     <string name="omega_3">Ácidos omega-3</string>
@@ -1251,10 +1259,10 @@
     <string name="plan_import_keep">Seguir revisando</string>
     <string name="plan_import_no_camera">No se pudo abrir ninguna app de cámara.</string>
     <string name="plan_import_nutrition_body">Importa un plan de comidas desde un archivo o una foto. Por ahora, consulta tus planes de comidas en la web o en tu iPhone.</string>
-    <string name="plan_import_remove_row" formatted="false">Quitar %1$s</string>
-    <string name="plan_import_saved_meal" formatted="false">El plan de comidas «%1$s» está guardado.</string>
+    <string name="plan_import_remove_row">Quitar %1$s</string>
+    <string name="plan_import_saved_meal">El plan de comidas «%1$s» está guardado.</string>
     <string name="plan_import_saved_unnamed">Tu plan está guardado.</string>
-    <string name="plan_import_saved_workout" formatted="false">El plan de entrenamiento «%1$s» está guardado.</string>
+    <string name="plan_import_saved_workout">El plan de entrenamiento «%1$s» está guardado.</string>
     <string name="plan_import_training_body">Importa un plan de entrenamiento desde un archivo o una foto. Por ahora, consulta tus planes en la web o en tu iPhone.</string>
     <string name="plan_name">Nombre del plan</string>
     <string name="plan_settings">Ajustes del plan</string>
@@ -1299,7 +1307,7 @@
     <string name="queued_to_read_again">En cola para volver a leer</string>
     <string name="quiet_hours">Horas de silencio</string>
     <string name="range">Intervalo</string>
-    <string name="range_x_to_y" formatted="false">Intervalo de %1$s a %2$s</string>
+    <string name="range_x_to_y">Intervalo de %1$s a %2$s</string>
     <string name="rate_khepri_on_the_app_store">Valora Khepri en el App Store</string>
     <string name="re_read_everything">Volver a leer todo</string>
     <string name="react">Reaccionar</string>
@@ -1390,6 +1398,7 @@
     <string name="save_to_knowledge">Guardar en Conocimiento</string>
     <string name="save_to_knowledge_for_your_coach_to_draw">Guárdalo en Conocimiento para que tu entrenador lo use, o en la bandeja de entrada para decidir más tarde.</string>
     <string name="saved_on_this_iphone_but_not_to_your">Guardado en este iPhone, pero no en tu cuenta: %1$s</string>
+    <string name="saved_on_this_phone_but_not_to_your_account">Guardado en este teléfono, pero no en tu cuenta: %1$s</string>
     <string name="saved_to_inbox">Guardado en la bandeja de entrada</string>
     <string name="saved_to_knowledge">Guardado en Conocimiento</string>
     <string name="saved_to_your_activity_your_coach_will">Guardado en tu actividad. Tu entrenador lo verá.</string>
@@ -1473,7 +1482,7 @@
     <string name="show_me_around">Hazme un recorrido</string>
     <string name="show_password">Mostrar contraseña</string>
     <string name="showing_the_most_recent_entries_pick_a">Se muestran las entradas más recientes. Elige un periodo más corto para ver el resto.</string>
-    <string name="showing_x" formatted="false">Mostrando %1$s</string>
+    <string name="showing_x">Mostrando %1$s</string>
     <string name="shown_once_if_you_lose_it_revoke_this">Se muestra una sola vez. Si lo pierdes, revoca esta conexión y crea otra.</string>
     <string name="shows_this_lifts_history_and_forecast">Muestra el historial y la previsión de este ejercicio</string>
     <string name="shows_this_moment_in_the_clip">Muestra este momento del clip</string>
@@ -1533,8 +1542,8 @@
     <string name="stats_rule_new_plan">Plan nuevo</string>
     <string name="stats_rule_switched">Cambiado</string>
     <string name="stats_still_to_come">Pendiente esta semana</string>
-    <string name="stats_week_nothing_planned" formatted="false">%1$s: nada planificado</string>
-    <string name="stats_week_of_x" formatted="false">Semana del %1$s</string>
+    <string name="stats_week_nothing_planned">%1$s: nada planificado</string>
+    <string name="stats_week_of_x">Semana del %1$s</string>
     <string name="stats_week_planned_done">%1$s: planificadas %2$d, hechas %3$d</string>
     <string name="status">Estado</string>
     <string name="steps">pasos</string>
@@ -1553,6 +1562,7 @@
     <string name="stop_syncing_apple_health">¿Dejar de sincronizar Apple Health?</string>
     <string name="strava">Strava</string>
     <string name="strava_did_not_connect_try_again_in_a">Strava no se ha conectado. Inténtalo de nuevo en un momento.</string>
+    <string name="strava_import_footer">Las actividades se importan cada pocas horas. Una carrera que Health Connect también registró se cuenta una vez.</string>
     <string name="strava_is_not_set_up_on_this_server">Strava no está configurado en este servidor.</string>
     <string name="strava_was_not_connected">Strava no se conectó.</string>
     <string name="streak">Racha</string>
@@ -1643,6 +1653,7 @@
     <string name="that_took_too_long_try_connecting_again">Ha tardado demasiado. Intenta conectarte de nuevo.</string>
     <string name="that_was_yesterdays_check_in">Ese era el registro de ayer</string>
     <string name="that_would_go_over_your_target">Eso superaría tu objetivo</string>
+    <string name="the_app_switches_when_you_save">La app cambia al guardar, y también el entrenador, los informes y los recordatorios.</string>
     <string name="the_best_set_of_each_day_estimated_from">La mejor serie de cada día, estimada a partir de su peso y sus repeticiones. Las repeticiones que te quedaban cuentan, hasta 4. Las series de más de 12 repeticiones no dan estimación.</string>
     <string name="the_briefing_reads_your_sleep_heart_rate">El resumen lee tu sueño, tu frecuencia cardíaca y la sesión de hoy, y te sugiere un día más suave cuando lo necesitas.</string>
     <string name="the_clip_did_not_show_the_lift_clearly">El vídeo no mostraba bien el ejercicio; tómalo con cautela.</string>
@@ -1775,6 +1786,7 @@
     <string name="use_khepris_providers">Usar los proveedores de Khepri</string>
     <string name="use_my_own_key">Usar mi propia clave</string>
     <string name="use_this_iphones_x">Usar el de este iPhone (%1$s)</string>
+    <string name="use_this_phones_x">Usar el de este teléfono (%1$s)</string>
     <string name="use_x_built_for_x_days">Usar %1$s — pensado para %2$d días</string>
     <string name="used_for_workout_calories_and_your_macro">Se usa para las calorías de los entrenos y tu objetivo de macros.</string>
     <string name="useful">Útil</string>
@@ -2031,6 +2043,7 @@
     <string name="x_this_week">%1$d esta semana</string>
     <string name="x_this_week_x">%1$d esta semana, %2$s</string>
     <string name="x_times_a_week">%1$d veces a la semana</string>
+    <string name="x_unread">Sin leer: %1$d</string>
     <string name="x_used_x">%1$s · usado %2$s</string>
     <string name="x_warm_up">%1$s · Calentamiento</string>
     <string name="x_weeks_x_days_a_week">%1$d semanas · %2$d días a la semana</string>
@@ -2110,6 +2123,7 @@
     <string name="your_daily_target">Tu objetivo diario</string>
     <string name="your_data_is_used_to_answer_you_and_to">Tus datos se usan para responderte y hacer funcionar estas funciones. Khepri no los vende ni los usa para publicidad.</string>
     <string name="your_day_at_a_glance">Tu día, de un vistazo</string>
+    <string name="your_export_is_saved">Tu exportación está guardada.</string>
     <string name="your_first_one_sets_the_starting_point">El primero marca el punto de partida; cada uno después muestra cómo han cambiado las cosas.</string>
     <string name="your_first_week">Tu primera semana</string>
     <string name="your_first_week_is_done">Tu primera semana ha terminado</string>

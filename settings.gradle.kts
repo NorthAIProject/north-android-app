@@ -41,6 +41,8 @@ include(":feature:onboarding:domain", ":feature:onboarding:data", ":feature:onbo
 
 include(":feature:coach:domain", ":feature:coach:data", ":feature:coach:ui")
 
+include(":feature:settings:domain", ":feature:settings:data", ":feature:settings:ui")
+
 include(":feature:progress:domain", ":feature:progress:data", ":feature:progress:ui")
 
 include(":feature:planimport:domain", ":feature:planimport:data", ":feature:planimport:ui")

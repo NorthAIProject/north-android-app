@@ -17,7 +17,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.fernandocorreia.khepri.core.designsystem.R
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 
-/** The standard text field. A trailing action gets a 48 dp touch target. */
+/**
+ * The standard text field. A trailing action gets a 48 dp touch target. A field that is not [singleLine] grows from
+ * [minLines] to [maxLines], then scrolls. [placeholder] shows while it is empty and focused.
+ */
 @Composable
 public fun KhepriTextField(
     value: String,
@@ -27,16 +30,20 @@ public fun KhepriTextField(
     trailingAction: TrailingAction? = null,
     error: String? = null,
     singleLine: Boolean = true,
+    minLines: Int = 1,
+    maxLines: Int = if (singleLine) 1 else Int.MAX_VALUE,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     keyboardActions: KeyboardActions = KeyboardActions.Default,
     visualTransformation: VisualTransformation = VisualTransformation.None,
     enabled: Boolean = true,
+    placeholder: String? = null,
 ) {
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
         modifier = modifier.fillMaxWidth(),
         label = { Text(label) },
+        placeholder = placeholder?.let { { Text(it) } },
         trailingIcon =
             trailingAction?.let { action ->
                 {
@@ -48,6 +55,8 @@ public fun KhepriTextField(
         isError = error != null,
         supportingText = error?.let { message -> { Text(message) } },
         singleLine = singleLine,
+        minLines = minLines,
+        maxLines = maxLines,
         keyboardOptions = keyboardOptions,
         keyboardActions = keyboardActions,
         visualTransformation = visualTransformation,

@@ -198,7 +198,8 @@ def build(catalogs: list[dict], keymap: dict[str, str], android: dict[str, dict[
         if missing or len({tuple(t) for t in tokens.values()}) > 1:
             raise ValueError(f"tools/strings-android.json {name}: missing {missing} or arguments differ {tokens}")
         for loc in FOLDERS:
-            formatted = has_arguments(texts["en"]) or "%" not in texts["en"]
+            # Android's own copy writes Android specifiers (%1$s), which SPEC (iOS's %@) does not cover.
+            formatted = bool(tokens["en"]) or has_arguments(texts["en"]) or "%" not in texts["en"]
             result.locales[loc][name] = Resource(text=texts[loc], formatted=formatted)
     chosen: dict[str, dict] = {}
     for catalog in catalogs:
