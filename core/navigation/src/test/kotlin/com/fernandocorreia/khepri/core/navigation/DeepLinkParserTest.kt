@@ -18,6 +18,8 @@ import com.fernandocorreia.khepri.core.navigation.AppDestination.Tab
 import com.fernandocorreia.khepri.core.navigation.AppDestination.TrainingDay
 import com.fernandocorreia.khepri.core.navigation.AppDestination.WeeklyReview
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.Arguments
 import org.junit.jupiter.params.provider.MethodSource
@@ -167,5 +169,12 @@ class DeepLinkParserTest {
                 row("", null),
                 row("   ", null),
             )
+    }
+
+    @Test
+    fun `the workout under way has a link of the app's own only`() {
+        assertEquals(AppDestination.Workout, DeepLinkParser.parse("khepri://workout"))
+        assertNull(DeepLinkParser.parse("https://kheprios.com/app/workout"))
+        assertNull(DeepLinkParser.parse("/workout"))
     }
 }

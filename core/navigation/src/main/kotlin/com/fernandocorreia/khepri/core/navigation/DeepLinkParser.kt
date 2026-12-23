@@ -36,6 +36,7 @@ public object DeepLinkParser {
     private const val PROGRESS_CHECK = "progress-check"
     private val moods = 1..5
     private val strava = listOf("fitness", "strava")
+    private val workout = listOf("workout")
 
     public fun parse(link: String): AppDestination? {
         val uri = link.takeIf { it.isNotBlank() }?.let { uriOf(it) ?: uriOf(encodeIllegal(it)) }
@@ -46,6 +47,8 @@ public object DeepLinkParser {
             uri.scheme != SCHEME && parts.firstOrNull() == "progress" -> AppDestination.Section(PROGRESS_CHECK)
             // Only the app's own scheme: that is where the server sends the browser after Strava's sign-in.
             uri.scheme == SCHEME && parts == strava -> AppDestination.StravaReturn(query(uri, "result"))
+            // The ongoing notification's own link; the web has no such page.
+            uri.scheme == SCHEME && parts == workout -> AppDestination.Workout
             parts == listOf("check-ins") && mood != null -> AppDestination.CheckIn(mood)
             else -> PathRules.forPath(parts)
         }

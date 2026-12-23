@@ -36,14 +36,14 @@ import com.fernandocorreia.khepri.core.ui.GroupedSection
 import com.fernandocorreia.khepri.core.ui.MenuRow
 import com.fernandocorreia.khepri.core.ui.NavigationRow
 import com.fernandocorreia.khepri.core.ui.R
+import com.fernandocorreia.khepri.core.ui.SaveButton
 import com.fernandocorreia.khepri.core.ui.Segment
 import com.fernandocorreia.khepri.core.ui.Segments
+import com.fernandocorreia.khepri.core.ui.SheetHeader
 import com.fernandocorreia.khepri.core.ui.StepperRow
 import com.fernandocorreia.khepri.core.ui.description
 import com.fernandocorreia.khepri.feature.training.domain.model.PlanSummary
 import com.fernandocorreia.khepri.feature.training.domain.model.Week
-import com.fernandocorreia.khepri.feature.training.ui.components.SaveButton
-import com.fernandocorreia.khepri.feature.training.ui.components.SheetHeader
 import com.fernandocorreia.khepri.feature.training.ui.components.WeekdayChips
 
 /** Changes which days a week trains, and what each one is. */

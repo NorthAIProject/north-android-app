@@ -3,6 +3,7 @@ package com.fernandocorreia.khepri.feature.settings.data.di
 import com.fernandocorreia.khepri.core.api.endpoint.AccountApi
 import com.fernandocorreia.khepri.core.api.endpoint.FitnessApi
 import com.fernandocorreia.khepri.core.api.endpoint.SettingsApi
+import com.fernandocorreia.khepri.core.common.AccountUnits
 import com.fernandocorreia.khepri.core.network.di.ApiServices
 import com.fernandocorreia.khepri.feature.settings.data.remote.ContentExportDocuments
 import com.fernandocorreia.khepri.feature.settings.data.remote.ExportApi
@@ -13,6 +14,7 @@ import com.fernandocorreia.khepri.feature.settings.data.repository.AiProviderRep
 import com.fernandocorreia.khepri.feature.settings.data.repository.CalendarRepositoryImpl
 import com.fernandocorreia.khepri.feature.settings.data.repository.ExportRepositoryImpl
 import com.fernandocorreia.khepri.feature.settings.data.repository.SettingsRepositoryImpl
+import com.fernandocorreia.khepri.feature.settings.data.repository.StoredUnits
 import com.fernandocorreia.khepri.feature.settings.data.repository.StravaRepositoryImpl
 import com.fernandocorreia.khepri.feature.settings.data.repository.TelegramRepositoryImpl
 import com.fernandocorreia.khepri.feature.settings.domain.repository.AccountSettingsRepository
@@ -33,6 +35,8 @@ import dagger.hilt.components.SingletonComponent
 @InstallIn(SingletonComponent::class)
 internal abstract class SettingsDataModule {
     @Binds internal abstract fun repository(impl: SettingsRepositoryImpl): SettingsRepository
+
+    @Binds internal abstract fun units(impl: StoredUnits): AccountUnits
 
     @Binds internal abstract fun accountSettings(impl: AccountSettingsRepositoryImpl): AccountSettingsRepository
 

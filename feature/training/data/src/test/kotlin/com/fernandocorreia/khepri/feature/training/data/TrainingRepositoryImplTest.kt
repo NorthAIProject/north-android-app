@@ -7,6 +7,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.fernandocorreia.khepri.core.api.ApiJson
 import com.fernandocorreia.khepri.core.api.endpoint.ExercisesApi
 import com.fernandocorreia.khepri.core.api.endpoint.TrainingApi
+import com.fernandocorreia.khepri.core.api.model.DayExerciseDto
 import com.fernandocorreia.khepri.core.api.model.ExerciseListDto
 import com.fernandocorreia.khepri.core.api.model.ExerciseSummaryDto
 import com.fernandocorreia.khepri.core.common.AccountWrites
@@ -23,6 +24,7 @@ import com.fernandocorreia.khepri.feature.training.data.local.StoredTraining
 import com.fernandocorreia.khepri.feature.training.data.repository.ExerciseFinderImpl
 import com.fernandocorreia.khepri.feature.training.data.repository.HeldTraining
 import com.fernandocorreia.khepri.feature.training.data.repository.IntakeRepositoryImpl
+import com.fernandocorreia.khepri.feature.training.data.repository.PlannedWorkoutDays
 import com.fernandocorreia.khepri.feature.training.data.repository.TrainingRemote
 import com.fernandocorreia.khepri.feature.training.data.repository.TrainingRepositoryImpl
 import com.fernandocorreia.khepri.feature.training.data.repository.TrainingShelf
@@ -443,6 +445,31 @@ class TrainingRepositoryImplTest {
             finder.search(" ro ", "lats"),
         )
     }
+
+    @Test
+    fun `a workout has this week's sets, once where the plan states none`() = runTest {
+        val days = PlannedWorkoutDays(repository)
+        val exercises =
+            listOf(exercise("Squat", 4, thisWeek = 2), exercise("Curl", 2, thisWeek = 0), exercise("Prancha", 0))
+        val day = planDto("v1").days.single().copy(exercises = exercises)
+        server.plan(planDto("v1").copy(days = listOf(day)))
+        val answer = (days.day("v1", 0, "Tuesday") as Outcome.Ok).value
+        assertEquals("Tuesday", answer.weekday)
+        assertEquals(listOf("Squat" to 2, "Prancha" to 1), answer.exercises.map { it.name to it.sets })
+    }
+
+    @Test
+    fun `a workout starts from the kept plan with no connection, and from another plan only once read`() = runTest {
+        val days = PlannedWorkoutDays(repository)
+        seed(StoredTraining(planDto("v1"), others = listOf(summaryDto("p2"))))
+        web.close()
+        assertTrue(days.day("v1", 0, "Monday") is Outcome.Ok)
+        assertTrue(days.day("p2", 0, "Monday") is Outcome.Err)
+        assertEquals(Outcome.Err(AppError.NotFound(null)), days.day("v1", 5, "Monday"))
+    }
+
+    private fun exercise(name: String, sets: Int, thisWeek: Int? = null) =
+        DayExerciseDto(name, sets, "8", 60, "", false, emptyList(), emptyList(), thisWeekSets = thisWeek)
 
     private companion object {
         const val START_TIME = "PUT training/plans/v1/days/0/start-time"

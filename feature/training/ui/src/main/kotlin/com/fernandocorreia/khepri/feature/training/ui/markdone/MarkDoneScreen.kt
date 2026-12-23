@@ -26,10 +26,10 @@ import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.navigation.ui.HoldSheet
 import com.fernandocorreia.khepri.core.ui.GroupedSection
 import com.fernandocorreia.khepri.core.ui.R
+import com.fernandocorreia.khepri.core.ui.SaveButton
+import com.fernandocorreia.khepri.core.ui.SheetHeader
 import com.fernandocorreia.khepri.core.ui.StepperRow
 import com.fernandocorreia.khepri.core.ui.description
-import com.fernandocorreia.khepri.feature.training.ui.components.SaveButton
-import com.fernandocorreia.khepri.feature.training.ui.components.SheetHeader
 
 @Composable
 fun MarkDoneScreen(viewModel: MarkDoneViewModel, modifier: Modifier = Modifier) {

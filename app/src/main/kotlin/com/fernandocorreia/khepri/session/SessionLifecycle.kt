@@ -6,6 +6,7 @@ import androidx.lifecycle.ProcessLifecycleOwner
 import com.fernandocorreia.khepri.core.common.ApplicationScope
 import com.fernandocorreia.khepri.core.session.AppPhase
 import com.fernandocorreia.khepri.core.session.SessionManager
+import com.fernandocorreia.khepri.feature.workout.ui.navigation.WorkoutReturn
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -13,17 +14,26 @@ import kotlinx.coroutines.launch
 /**
  * Starts the session at launch, and while it is `Locked` retries each time the app comes forward, the way iOS retries
  * when protected data becomes available. (The app is not direct-boot aware, so it never runs before the first unlock.)
+ *
+ * It also builds [WorkoutReturn], so a workout left under way opens as soon as its account is signed in.
  */
 class SessionLifecycle
 @Inject
-constructor(private val manager: SessionManager, @ApplicationScope private val scope: CoroutineScope) {
+constructor(
+    private val manager: SessionManager,
+    private val workouts: WorkoutReturn,
+    @ApplicationScope private val scope: CoroutineScope,
+) {
     fun install() {
         scope.launch { manager.start() }
         ProcessLifecycleOwner.get()
             .lifecycle
             .addObserver(
                 object : DefaultLifecycleObserver {
-                    override fun onStart(owner: LifecycleOwner) = retryIfLocked()
+                    override fun onStart(owner: LifecycleOwner) {
+                        retryIfLocked()
+                        workouts.onForeground()
+                    }
                 }
             )
     }

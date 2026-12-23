@@ -31,6 +31,9 @@ public object GraceNames {
 
     /** Building a plan from the training intake: up to a minute. */
     public const val PLAN_CREATE: String = "Training plan"
+
+    /** Sending the end of a workout, and the sets still to go. */
+    public const val WORKOUT: String = "Workout"
 }
 
 /** Asks for the service that keeps the process running. The service stops itself once nothing holds a grace. */

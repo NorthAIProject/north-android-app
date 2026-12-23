@@ -47,6 +47,8 @@ include(":feature:progress:domain", ":feature:progress:data", ":feature:progress
 
 include(":feature:training:domain", ":feature:training:data", ":feature:training:ui")
 
+include(":feature:workout:domain", ":feature:workout:data", ":feature:workout:ui")
+
 include(":feature:planimport:domain", ":feature:planimport:data", ":feature:planimport:ui")
 
 include(":detekt-rules")

@@ -1,4 +1,4 @@
-package com.fernandocorreia.khepri.feature.training.ui.components
+package com.fernandocorreia.khepri.core.ui
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -18,15 +18,13 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.fernandocorreia.khepri.core.ui.R
-import com.fernandocorreia.khepri.core.ui.isLargeText
 
 /**
  * Cancel, the title, and what confirms the sheet when it has something to confirm. Large text leaves no room for the
  * title between them, so it goes under.
  */
 @Composable
-internal fun SheetHeader(
+public fun SheetHeader(
     title: String,
     onCancel: () -> Unit,
     modifier: Modifier = Modifier,
@@ -59,7 +57,7 @@ private fun Title(title: String, align: TextAlign, modifier: Modifier = Modifier
 }
 
 @Composable
-internal fun SaveButton(
+public fun SaveButton(
     onSave: () -> Unit,
     enabled: Boolean,
     modifier: Modifier = Modifier,

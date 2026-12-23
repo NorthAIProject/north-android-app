@@ -35,8 +35,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 class FakeNavigator : Navigator {
     val pushed = mutableListOf<Route>()
     val closed = mutableListOf<Route>()
+    val opened = mutableListOf<AppDestination>()
 
-    override fun open(destination: AppDestination) = Unit
+    override fun open(destination: AppDestination) {
+        opened += destination
+    }
 
     override fun open(link: String): Boolean = true
 

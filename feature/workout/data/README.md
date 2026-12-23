@@ -1,5 +1,5 @@
 # :feature:workout:data
 
-DTO mappers, Room entities and DAOs, repository implementations, Hilt module.
+DTO mappers, the workout as stored, the ports of the engine, Hilt module.
 
-Empty until Phase 3. Spec: `docs/feature-specs/workout.md`.
+Spec: `docs/feature-specs/workout.md`.

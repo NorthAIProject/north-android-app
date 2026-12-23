@@ -295,7 +295,7 @@ Durable local state (replaces iOS files and retry queues):
 | Table | Behaviour to match |
 |---|---|
 | `workout_snapshot` | Rewritten on every change; discarded after 12 hours or on a schema change; resumed on relaunch (`K/khepri/Features/Training/Workout/WorkoutSnapshotStore.swift`) |
-| `set_outbox` | Retry 2 s doubling to 60 s, 8 automatic tries, then again on foreground and before finish. Refusals (validation, not found, unauthorized, conflict) are not auto-retried; 408, 429 and 5xx are (`WorkoutSession.swift`, `isWorthRetrying`) |
+| Sets, inside `workout_snapshot` | Written before they are sent. Retry 2 s doubling to 60 s, 8 automatic tries, then again on foreground and before finish. Refusals (validation, not found, unauthorized, conflict) are not auto-retried; 408, 429 and 5xx are (`WorkoutSession.swift`, `isWorthRetrying`) |
 | `crew_pending_message` | Keyed by `clientId` for idempotent retry; listed as pending with retry or discard |
 
 Read cache: one `cached_snapshot` table (account id, resource key, JSON, `fetchedAt`) for Today, the day for today and yesterday, the current training plan, the exercise library, profile/settings/me, the conversation list and the last page of each opened coach thread. Crew channel messages are relational (appended by `seq`).
@@ -305,7 +305,7 @@ Never cached: session token (DataStore only), health samples, Care, Mind, blood 
 Clearing:
 
 - Explicit sign-out: unregister the push device, call logout (with the token), clear every table, clear account-scoped DataStore, cancel tagged WorkManager jobs, clear Coil, remove dynamic shortcuts.
-- 401: the same, but the workout snapshot and outboxes stay with their account id and are dropped if a different account signs in. iOS does this so signing back in resumes the workout.
+- 401: the same, but the workout snapshot and pending messages stay with their account id and are dropped if a different account signs in. iOS does this so signing back in resumes the workout.
 
 ### 6.6 Local preferences (DataStore), ported from iOS UserDefaults
 

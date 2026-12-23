@@ -1914,7 +1914,11 @@
     <string name="working_sets_by_week">Séries de trabalho por semana</string>
     <string name="workout">Treino</string>
     <string name="workout_done">Treino concluído</string>
+    <string name="workout_set_x_of_x">Série %1$d de %2$d</string>
     <string name="workout_time">Horário do treino</string>
+    <string name="workout_up_next_set_x_of_x">A seguir: série %1$d de %2$d</string>
+    <string name="workout_volume_per_exercise">Volume por exercício</string>
+    <string name="workout_weight_too_heavy">Uma série pode pesar no máximo %1$s %2$s.</string>
     <string name="workouts">Treinos</string>
     <string name="workouts_and_activity">Treinos e atividade</string>
     <string name="workouts_arent_shared">Os treinos não são compartilhados.</string>

@@ -20,6 +20,19 @@ Read `WorkoutSession.swift` in full before starting; it is the specification.
 - **Tests to port:** workout session, snapshots, set retries, rest notifications, recap.
 
 
+## Where Android differs
+
+- **The recap chart lies down.** iOS draws two overlaid columns per exercise and cuts the names short. Here each exercise has a horizontal bar with its full name, a tick marks last time, and a legend says so. An exercise with no weight in either session has no bar.
+- **Log Set is at the bottom**, pinned under the form, where the thumb is; iOS has it at the top right.
+- **Reps in reserve are choices side by side** (Skip, 0 to 5+), not a menu.
+- **A weight over 600 kg is refused in the form.** The server takes no more, and iOS lets the set be logged and then lost.
+- **An end the server missed is told later.** iOS drops it: the server's timer stays open and the next workout joins it. Here it is owed until the server answers (decision 12 of `docs/plans/phase-3-lane-b2-workout.md`), and the next workout's timer waits for the one before. A workout done with no connection at all is recorded once there is one, with its real start and length; iOS never records it.
+- **Discarding takes back a set whose answer was lost**, by sending it once more under the same id and deleting what comes back.
+- **Back asks as End does.** On the summary it closes, as Done does.
+- **A foreground service keeps the workout running** with the screen off, and its notification takes the place of the Live Activity. +15s and Skip Rest are in it; iOS has them in the app only.
+- **"Rest over" stays until it is seen**, and only shows with the app in the background and notifications already allowed.
+- **The screen restored after a kill starts nothing.** It shows the workout that was under way, or closes itself.
+
 ## iOS source files
 
 | File | Lines |

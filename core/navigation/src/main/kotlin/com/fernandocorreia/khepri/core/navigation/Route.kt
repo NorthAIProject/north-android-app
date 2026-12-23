@@ -58,8 +58,11 @@ public sealed interface Route : NavKey {
 
     @Serializable public data class CoachThread(val conversationId: String) : FullScreen
 
-    /** The guided workout of one plan day. Finishing it completes [weekday] in the week. */
-    @Serializable public data class Workout(val planId: String, val dayIndex: Int, val weekday: String) : FullScreen
+    /**
+     * The guided workout under way; there is one at most. Restored after process death, so it starts nothing: opening
+     * `AppDestination.PlanWorkout` does, with [ScreenAsk.BeginWorkout].
+     */
+    @Serializable public data object Workout : FullScreen
 }
 
 /** The pages `:feature:settings` draws under [Route.SettingsPage]. */
@@ -130,6 +133,16 @@ public sealed interface Sheet : Route {
     /** The sets, reps and rest of one exercise of a plan day. */
     @Serializable
     public data class Prescription(val planId: String, val day: Int, val index: Int) : Sheet {
+        override val survivesProcessDeath: Boolean
+            get() = true
+    }
+
+    /**
+     * The set in hand of the workout under way, entered before it counts. [logged] sets were logged before it, so the
+     * sheet of a set that is in cannot log it again.
+     */
+    @Serializable
+    public data class SetEntry(val logged: Int) : Sheet {
         override val survivesProcessDeath: Boolean
             get() = true
     }

@@ -21,6 +21,12 @@ public sealed interface AppDestination {
     /** The plan's next session, resolved once the plan loads: a widget or a shortcut that cannot know the day. */
     public data class NextWorkout(val start: Boolean) : AppDestination
 
+    /** The workout of a day of any saved plan, to complete [weekday]. One already under way opens instead. */
+    public data class PlanWorkout(val planId: String, val dayIndex: Int, val weekday: String) : AppDestination
+
+    /** The workout under way. With none, nothing stays open. */
+    public data object Workout : AppDestination
+
     /** One of More's sections by its web name, e.g. `care`, `check-ins`. */
     public data class Section(val id: String) : AppDestination
 

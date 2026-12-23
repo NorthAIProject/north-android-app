@@ -1925,7 +1925,11 @@
     <string name="working_sets_by_week">Working sets by week</string>
     <string name="workout">Workout</string>
     <string name="workout_done">Workout done</string>
+    <string name="workout_set_x_of_x">Set %1$d of %2$d</string>
     <string name="workout_time">Workout time</string>
+    <string name="workout_up_next_set_x_of_x">Up next: set %1$d of %2$d</string>
+    <string name="workout_volume_per_exercise">Volume per exercise</string>
+    <string name="workout_weight_too_heavy">The most a set can weigh is %1$s %2$s.</string>
     <string name="workouts">Workouts</string>
     <string name="workouts_and_activity">Workouts and activity</string>
     <string name="workouts_arent_shared">Workouts aren\'t shared.</string>

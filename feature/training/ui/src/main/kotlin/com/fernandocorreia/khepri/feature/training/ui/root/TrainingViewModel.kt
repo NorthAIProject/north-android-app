@@ -9,6 +9,7 @@ import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.DataScope
 import com.fernandocorreia.khepri.core.model.Outcome
 import com.fernandocorreia.khepri.core.model.PlanKind
+import com.fernandocorreia.khepri.core.navigation.AppDestination
 import com.fernandocorreia.khepri.core.navigation.Navigator
 import com.fernandocorreia.khepri.core.navigation.Route
 import com.fernandocorreia.khepri.core.navigation.Sheet
@@ -123,7 +124,7 @@ constructor(
             val next = shown()?.nextSession() ?: return@launch
             navigator.push(Route.PlanSession(next.planId, next.dayIndex, next.weekday))
             if (start && next.hasExercises) {
-                navigator.push(Route.Workout(next.planId, next.dayIndex, next.weekday))
+                navigator.open(AppDestination.PlanWorkout(next.planId, next.dayIndex, next.weekday))
             }
         }
     }

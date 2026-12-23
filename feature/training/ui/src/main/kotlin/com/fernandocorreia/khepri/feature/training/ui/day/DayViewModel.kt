@@ -6,8 +6,8 @@ import com.fernandocorreia.khepri.core.common.AccountClock
 import com.fernandocorreia.khepri.core.common.ExerciseCatalog
 import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.Outcome
+import com.fernandocorreia.khepri.core.navigation.AppDestination
 import com.fernandocorreia.khepri.core.navigation.Navigator
-import com.fernandocorreia.khepri.core.navigation.Route
 import com.fernandocorreia.khepri.core.navigation.Sheet
 import com.fernandocorreia.khepri.feature.training.domain.model.Plan
 import com.fernandocorreia.khepri.feature.training.domain.model.PlanDay
@@ -109,7 +109,7 @@ constructor(
 
     private fun startWorkout(shown: DayPage.Content) {
         if (shown.day.exercises.isEmpty()) return
-        navigator.push(Route.Workout(shown.planId, target.dayIndex, shown.weekday))
+        navigator.open(AppDestination.PlanWorkout(shown.planId, target.dayIndex, shown.weekday))
     }
 
     private fun startWhenReady() {

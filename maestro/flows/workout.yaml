@@ -1,0 +1,181 @@
+# A workout from start to saved, the port of iOS WorkoutUITests: a warm-up and sets logged,
+# the rest made longer, seen in the notification and skipped, a pause, then the app stopped
+# in the middle of a rest and opened again on the same workout. It ends with no connection,
+# which the summary says, and is saved once the app is back online. Needs a new account that
+# has consented, follows a plan and has its measurements; see ../README.md.
+appId: ${APP_ID}
+onFlowComplete:
+  - setAirplaneMode: disabled
+---
+- runFlow: ../common/sign-in.yaml
+- runFlow: ../common/skip-tour.yaml
+- tapOn:
+    id: "tab-training"
+- extendedWaitUntil:
+    visible:
+      id: "plan-name"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "plan-day-1"
+    centerElement: true
+- tapOn:
+    id: "plan-day-1"
+- extendedWaitUntil:
+    visible:
+      id: "start-workout"
+    timeout: 20000
+- tapOn:
+    id: "start-workout"
+- extendedWaitUntil:
+    visible:
+      id: "workout-exercise"
+    timeout: 20000
+- takeScreenshot: set
+# A warm-up is logged and does not use up a set of the plan.
+- tapOn:
+    id: "set-done"
+- extendedWaitUntil:
+    visible:
+      id: "set-entry-sheet"
+    timeout: 10000
+- assertVisible:
+    id: "log-set"
+    enabled: false
+- tapOn:
+    id: "set-kind-warm-up"
+- tapOn:
+    id: "set-weight"
+- inputText: "20"
+# Done on the keyboard: hideKeyboard is a Back, which can close the sheet.
+- pressKey: Enter
+- takeScreenshot: set-entry
+- tapOn:
+    id: "log-set"
+- extendedWaitUntil:
+    visible:
+      id: "logged-sets"
+    timeout: 10000
+- assertVisible: "Warm-up: 20 kg × 8"
+- assertVisible: "Done · Set 1"
+# A work set, starting from the one before; then the rest.
+- tapOn:
+    id: "set-done"
+- tapOn:
+    id: "set-kind-work"
+- tapOn:
+    id: "weight-more"
+- tapOn:
+    id: "log-set"
+- extendedWaitUntil:
+    visible:
+      id: "rest-countdown"
+    timeout: 10000
+- tapOn:
+    id: "rest-longer"
+- takeScreenshot: rest
+# Outside the app the notification says the same, ends the rest, and opens the workout.
+- pressKey: Home
+- swipe:
+    start: "50%, 0%"
+    end: "50%, 80%"
+- extendedWaitUntil:
+    visible:
+      text: "Skip Rest"
+    timeout: 10000
+- takeScreenshot: notification
+- tapOn:
+    text: "Skip Rest"
+- extendedWaitUntil:
+    visible:
+      text: "Working"
+    timeout: 10000
+- tapOn:
+    text: "Barbell row.*"
+- extendedWaitUntil:
+    visible:
+      text: "Done · Set 2"
+    timeout: 10000
+- tapOn:
+    id: "workout-pause"
+- assertVisible:
+    id: "set-done"
+    enabled: false
+- takeScreenshot: paused
+- tapOn:
+    id: "workout-pause"
+- tapOn:
+    id: "set-done"
+- tapOn:
+    id: "log-set"
+- extendedWaitUntil:
+    visible:
+      id: "rest-countdown"
+    timeout: 10000
+# Stopped in the middle of the rest: the next launch opens the same workout, by itself.
+- stopApp
+- launchApp:
+    stopApp: false
+- extendedWaitUntil:
+    visible:
+      id: "workout-exercise"
+    timeout: 30000
+- assertVisible:
+    id: "logged-sets"
+- takeScreenshot: after-kill
+- tapOn:
+    id: "rest-skip"
+    optional: true
+# The last set and the finish, with no connection.
+- setAirplaneMode: enabled
+- tapOn:
+    id: "set-done"
+- tapOn:
+    id: "log-set"
+- extendedWaitUntil:
+    notVisible:
+      id: "set-entry-sheet"
+    timeout: 10000
+- tapOn:
+    id: "workout-end"
+- tapOn:
+    id: "end-finish"
+- extendedWaitUntil:
+    visible:
+      id: "workout-summary"
+    timeout: 10000
+- extendedWaitUntil:
+    visible:
+      text: "The workout finished here, but the server.*"
+    timeout: 60000
+- takeScreenshot: summary-offline
+# Back online and back in the app, the server gets the set and the end.
+- setAirplaneMode: disabled
+- pressKey: Home
+- launchApp:
+    stopApp: false
+- extendedWaitUntil:
+    visible:
+      text: "Saved to your activity.*"
+    timeout: 60000
+- assertNotVisible:
+    text: ".*could not be saved.*"
+# The server made the recap, and the set it got late is in it.
+- assertVisible: ".*3 of 6 sets.*"
+- takeScreenshot: summary
+- tapOn:
+    id: "summary-done"
+# Under it is Today, where the relaunch started. The day is ticked in the plan.
+- tapOn:
+    id: "tab-training"
+- scrollUntilVisible:
+    element:
+      id: "plan-day-1"
+    centerElement: true
+- tapOn:
+    id: "plan-day-1"
+- extendedWaitUntil:
+    visible:
+      id: "day-completed"
+    timeout: 20000
+- takeScreenshot: day-done

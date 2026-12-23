@@ -141,24 +141,26 @@ Proved 2026-12-23 by `training`, `new-plan` and `plan-import` on `debug` and `mi
 
 ## Workout
 
+Built 2026-12-23. `workout` passes on `debug` and `minified`, Android 17 and 9, and the notification and the rest alert were checked there with the screen off and after a crash (`docs/spikes/S8-workout-service.md`). The haptic waits for a phone that has one.
+
 | ☐ | Behaviour | Ph | How |
 |---|---|---|---|
-| ☐ | Starts instantly without the network | 3 | U |
-| ☐ | Joins the server session when it answers; notice when refused | 3 | U |
-| ☐ | Joins a session already open on the account | 3 | U |
-| ☐ | Set entry: weight, reps, kind, RIR, suggestion, last time | 3 | M |
-| ☐ | Warm-up logged without advancing the plan | 3 | U |
-| ☐ | Rest countdown, +15 s, Skip | 3 | M |
+| ☑ | Starts instantly without the network | 3 | U |
+| ☑ | Joins the server session when it answers; notice when refused | 3 | U |
+| ☑ | Joins a session already open on the account | 3 | U |
+| ☑ | Set entry: weight, reps, kind, RIR, suggestion, last time | 3 | M |
+| ☑ | Warm-up logged without advancing the plan | 3 | U |
+| ☑ | Rest countdown, +15 s, Skip | 3 | M |
 | ☐ | Heavy haptic when rest ends | 3 | D |
-| ☐ | Pause and resume, including mid-rest | 3 | U |
-| ☐ | Finish and Save, Discard, Keep Going | 3 | M |
-| ☐ | Recap with chart; unsaved sets counted | 3 | M |
-| ☐ | Failed sets retry 2 s → 60 s, 8 tries, then on foreground and finish | 3 | U |
-| ☐ | Refused sets are not auto-retried | 3 | U |
-| ☐ | Survives process death mid-rest; rest that ran out is over | 3 | D |
-| ☐ | Snapshot discarded after 12 hours | 3 | U |
-| ☐ | Ongoing notification with set x of y and countdown | 3 | D |
-| ☐ | Rest-over alert when the app is in the background | 3 | D |
+| ☑ | Pause and resume, including mid-rest | 3 | U |
+| ☑ | Finish and Save, Discard, Keep Going | 3 | M |
+| ☑ | Recap with chart; unsaved sets counted | 3 | M |
+| ☑ | Failed sets retry 2 s → 60 s, 8 tries, then on foreground and finish | 3 | U |
+| ☑ | Refused sets are not auto-retried | 3 | U |
+| ☑ | Survives process death mid-rest; rest that ran out is over | 3 | D |
+| ☑ | Snapshot discarded after 12 hours | 3 | U |
+| ☑ | Ongoing notification with set x of y and countdown | 3 | D |
+| ☑ | Rest-over alert when the app is in the background | 3 | D |
 | ☐ | Finished workout written to Health Connect | 4 | D |
 | ☐ | Widgets refresh after finish | 4 | D |
 
