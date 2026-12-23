@@ -4,12 +4,12 @@ import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.Outcome
 import com.fernandocorreia.khepri.core.model.PickedFile
 import com.fernandocorreia.khepri.core.model.PlanKind
+import com.fernandocorreia.khepri.core.model.PlanOverage
 import com.fernandocorreia.khepri.core.network.khepriRetrofit
 import com.fernandocorreia.khepri.core.network.multipart.PickedFileBodies
 import com.fernandocorreia.khepri.feature.planimport.data.repository.PlanImportRepositoryImpl
 import com.fernandocorreia.khepri.feature.planimport.domain.model.MealSave
 import com.fernandocorreia.khepri.feature.planimport.domain.model.PlanDrafts
-import com.fernandocorreia.khepri.feature.planimport.domain.model.PlanOverage
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement

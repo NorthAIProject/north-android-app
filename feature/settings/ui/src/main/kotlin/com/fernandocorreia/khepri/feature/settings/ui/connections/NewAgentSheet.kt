@@ -41,6 +41,7 @@ import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.navigation.Sheet
 import com.fernandocorreia.khepri.core.navigation.ui.HoldSheet
+import com.fernandocorreia.khepri.core.ui.ChoiceRow
 import com.fernandocorreia.khepri.core.ui.GroupedSection
 import com.fernandocorreia.khepri.core.ui.R
 import com.fernandocorreia.khepri.core.ui.copy
@@ -48,7 +49,6 @@ import com.fernandocorreia.khepri.core.ui.description
 import com.fernandocorreia.khepri.feature.settings.domain.model.AgentConnection
 import com.fernandocorreia.khepri.feature.settings.domain.model.AgentKind
 import com.fernandocorreia.khepri.feature.settings.domain.model.CreatedAgent
-import com.fernandocorreia.khepri.feature.settings.ui.edit.ChoiceRow
 import com.fernandocorreia.khepri.feature.settings.ui.edit.InfoLine
 import com.fernandocorreia.khepri.feature.settings.ui.edit.monoStyle
 import java.util.Locale

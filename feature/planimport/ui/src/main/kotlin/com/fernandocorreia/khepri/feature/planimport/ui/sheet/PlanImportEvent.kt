@@ -13,28 +13,31 @@ sealed interface PlanImportEvent {
     data class CameraClosed(val taken: Boolean) : PlanImportEvent
 
     data object CameraMissing : PlanImportEvent
+}
 
-    data class EditWorkout(val edit: WorkoutEdit) : PlanImportEvent
+/** What a person does with the plans under review. */
+sealed interface PlanReviewEvent : PlanImportEvent {
+    data class EditWorkout(val edit: WorkoutEdit) : PlanReviewEvent
 
-    data class EditMeal(val edit: MealEdit) : PlanImportEvent
+    data class EditMeal(val edit: MealEdit) : PlanReviewEvent
 
     /** A number field lost the cursor: what it left blank is worked out again. */
-    data object NumberLeft : PlanImportEvent
+    data object NumberLeft : PlanReviewEvent
 
-    data object Save : PlanImportEvent
+    data object Save : PlanReviewEvent
 
-    data object SaveAnyway : PlanImportEvent
+    data object SaveAnyway : PlanReviewEvent
 
-    data object CloseOverage : PlanImportEvent
+    data object CloseOverage : PlanReviewEvent
 
     /** Cancel, or Skip while another plan waits. */
-    data object Close : PlanImportEvent
+    data object Close : PlanReviewEvent
 
-    data object Back : PlanImportEvent
+    data object Back : PlanReviewEvent
 
-    data object KeepChecking : PlanImportEvent
+    data object KeepChecking : PlanReviewEvent
 
-    data object Discard : PlanImportEvent
+    data object Discard : PlanReviewEvent
 }
 
 sealed interface PlanImportEffect {

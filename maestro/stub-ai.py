@@ -11,6 +11,10 @@ A coach turn (a streamed request that offers tools) is scripted by a word in the
   fail   answers 500 (the backend refuses the turn before streaming: 503 "The coach is busy")
 A training plan (a request for an answer with weeks_total) takes 8 s and is two bodyweight days, Monday and Friday,
 under another name when the goal is "Run faster".
+A meal plan (a request for an answer with days of meals) is chicken, potatoes and olive oil weighed to 94% of the target the
+request names; "impossible" in the notes gets prose instead, three times over, which the backend refuses.
+A sentence to log (a request for an answer with amount_ml) is read clause by clause: "200 g chicken breast" is a food,
+"a cup of rice" one with a guessed weight, and the rest is handed back unread.
 Everything else, coach turns included, gets the same two sentences (the check-in note, titles, briefings).
 """
 
@@ -52,6 +56,71 @@ PLAN = {
         {"weekday": "Friday", "focus": "Whole body", "exercises": [exercise("Push-up", "push-up")]},
     ],
 }
+
+
+def meal_plan(asked: str) -> str:
+    """A plan the backend accepts: it checks every day against the target it wrote in the request."""
+    if "impossible" in asked:
+        return NOTE
+    days, meals = map(int, re.search(r"exactly (\d+) different day\(s\), each with exactly (\d+) meals", asked).groups())
+    target = re.search(r"protein (\d+) g, carbs (\d+) g, fat (\d+) g", asked).groups()
+    protein, carbs, fat = (int(grams) * 0.94 for grams in target)
+    # Per 100 g in the shared catalog: potatoes 2.5 / 21 / 0.1, chicken breast 31 / 0 / 3.5, olive oil 0 / 0 / 101.2.
+    # "Rice" would not do: the backend looks at the first 8 names that hold the word, and Rice comes after them.
+    potatoes = carbs / 0.21
+    chicken = max(protein - potatoes * 0.025, 1) / 0.31
+    oil = max(fat - potatoes * 0.001 - chicken * 0.035, 1) / 1.012
+    portions = [("Chicken breast", chicken), ("Potatoes", potatoes), ("Olive oil", oil)]
+    foods = [{"food": name, "grams": round(grams / meals, 1)} for name, grams in portions]
+    return json.dumps(
+        {
+            "name": "Chicken and potatoes",
+            "rationale": "Three foods you can weigh in a minute.",
+            "days": [
+                {
+                    "label": f"Day {day + 1}",
+                    "meals": [{"name": f"Meal {meal + 1}", "foods": foods, "alternatives": []} for meal in range(meals)],
+                }
+                for day in range(days)
+            ],
+        }
+    )
+
+
+NOTHING_LOGGED = {
+    "source": "", "kind": "food", "confidence": "high", "amount_ml": 0, "minutes": 0, "quality": 0, "date": "",
+    "habit": "", "weight": 0, "weight_unit": "", "mood": 0, "energy": 0, "notes": "", "food": "", "grams": 0,
+}  # fmt: skip
+
+
+def capture(said: str) -> str:
+    items, unparsed = [], []
+    for clause in filter(None, (c.strip() for c in re.split(r",| and ", said))):
+        weighed = re.fullmatch(r"(\d+) ?g (?:of )?(.+)", clause)
+        if weighed:
+            items.append(NOTHING_LOGGED | {"source": clause, "food": weighed[2], "grams": int(weighed[1])})
+        elif clause.startswith("a cup of "):
+            food = clause.removeprefix("a cup of ")
+            items.append(NOTHING_LOGGED | {"source": clause, "food": food, "grams": 158, "confidence": "low"})
+        else:
+            unparsed.append(clause)
+    return json.dumps({"items": items, "unparsed": unparsed})
+
+
+def structured(request: dict) -> str | None:
+    """The answer to a request for JSON, told apart by a field of its schema, or None for any other."""
+    schema = json.dumps(request.get("response_format", {}))
+    asked = next((m["content"] for m in request.get("messages", []) if m.get("role") == "user"), "")
+    asked = asked if isinstance(asked, str) else json.dumps(asked)
+    if "weeks_total" in schema:
+        time.sleep(PLAN_PAUSE_S)
+        running = "Run faster" in json.dumps(request.get("messages", []))
+        return json.dumps(PLAN | ({"name": "Two days, for runners"} if running else {}))
+    if "alternatives" in schema and "rationale" in schema:
+        return meal_plan(asked)
+    if "amount_ml" in schema:
+        return capture(asked)
+    return None
 
 
 def chunk(delta: dict, finish: str | None = None) -> str:
@@ -123,11 +192,7 @@ class Stub(BaseHTTPRequestHandler):
         elif request.get("stream"):
             self.answer("text/event-stream", "".join(text_chunks(NOTE)) + "data: [DONE]\n\n")
         else:
-            says = NOTE
-            if "weeks_total" in json.dumps(request.get("response_format", {})):
-                time.sleep(PLAN_PAUSE_S)
-                running = "Run faster" in json.dumps(request.get("messages", []))
-                says = json.dumps(PLAN | ({"name": "Two days, for runners"} if running else {}))
+            says = structured(request) or NOTE
             choice = {"index": 0, "message": {"role": "assistant", "content": says}, "finish_reason": "stop"}
             self.answer("application/json", json.dumps({"model": "stub", "choices": [choice], "usage": USAGE}))
 

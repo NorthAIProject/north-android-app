@@ -746,6 +746,7 @@
     <string name="increase">Aumentar</string>
     <string name="indoors">Interior</string>
     <string name="ingredient">Ingrediente</string>
+    <string name="ingredient_macros_spoken">%1$d kcal, %2$d g de proteína, %3$d g de gordura, %4$d g de carboidratos por 100 g</string>
     <string name="ingredients">Ingredientes</string>
     <string name="injuries_limits_preferences">Lesões, limites, preferências</string>
     <string name="invalid_apple_authorization_credential">Credencial de autorização da Apple inválida.</string>
@@ -1145,6 +1146,9 @@
     <string name="numbers_you_had_already_entered_were">Os números que você já tinha digitado foram mantidos.</string>
     <string name="nutrients">Nutrientes</string>
     <string name="nutrition">Nutrição</string>
+    <string name="nutrition_day_has_left">Restante neste dia</string>
+    <string name="nutrition_delete_plan_body">Os dias e as refeições também serão excluídos.</string>
+    <string name="nutrition_delete_plan_title">Excluir %1$s?</string>
     <string name="oauth_authorization_url_is_invalid">A URL de autorização OAuth é inválida.</string>
     <string name="oauth_callback_did_not_return_an">O callback OAuth não retornou um código de autorização.</string>
     <string name="oauth_callback_did_not_return_state">O callback OAuth não retornou o estado.</string>
@@ -1262,11 +1266,7 @@
     <string name="plan_import_discard_title">Descartar esta importação?</string>
     <string name="plan_import_keep">Continuar revisando</string>
     <string name="plan_import_no_camera">Não foi possível abrir um app de câmera.</string>
-    <string name="plan_import_nutrition_body">Importe um plano alimentar de um arquivo ou de uma foto. Por enquanto, veja seus planos alimentares no site ou no iPhone.</string>
     <string name="plan_import_remove_row">Remover %1$s</string>
-    <string name="plan_import_saved_meal">O plano alimentar “%1$s” está salvo.</string>
-    <string name="plan_import_saved_unnamed">Seu plano está salvo.</string>
-    <string name="plan_import_saved_workout">O plano de treino “%1$s” está salvo.</string>
     <string name="plan_name">Nome do plano</string>
     <string name="plan_settings">Configurações do plano</string>
     <string name="plan_the_week">Planejar a semana</string>

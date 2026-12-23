@@ -31,7 +31,7 @@ public fun DateRow(label: String, date: LocalDate, onOpen: () -> Unit, tag: Stri
     )
 }
 
-/** The Material calendar on [date], with no day after [latest] to pick; OK sends the picked day. */
+/** The Material calendar on [date], from [earliestYear] to [latest]; OK sends the picked day. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 public fun DateDialog(
@@ -40,6 +40,7 @@ public fun DateDialog(
     onDismiss: () -> Unit,
     onPick: (LocalDate) -> Unit,
     modifier: Modifier = Modifier,
+    earliestYear: Int = EARLIEST_YEAR,
 ) {
     val upToLatest =
         remember(latest) {
@@ -52,7 +53,7 @@ public fun DateDialog(
     val state =
         rememberDatePickerState(
             initialSelectedDateMillis = date.utcMillis(),
-            yearRange = EARLIEST_YEAR..latest.year,
+            yearRange = earliestYear..latest.year,
             selectableDates = upToLatest,
         )
     DatePickerDialog(

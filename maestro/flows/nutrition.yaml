@@ -1,0 +1,461 @@
+# Nutrition from More: a macro goal worked out, a plan built by hand with a meal said
+# in a sentence, a portion that goes over the day refused by an easy plan and allowed by an
+# advanced one, a food and a plan's meal logged, and the port of iOS MealPlanUITests (Build with AI
+# refused, its answers remembered) with the plan it cannot make there: reviewed and saved. Then the
+# sheets left: the plan's settings, a day's own target, a new ingredient; and what was eaten, deleted.
+# Needs a new account that has consented and has its measurements; see ../README.md.
+appId: ${APP_ID}
+---
+- runFlow: ../common/sign-in.yaml
+- runFlow: ../common/skip-tour.yaml
+- tapOn:
+    id: "tab-more"
+- scrollUntilVisible:
+    element:
+      id: "more-row-nutrition"
+    centerElement: true
+- tapOn:
+    id: "more-row-nutrition"
+- extendedWaitUntil:
+    visible:
+      id: "nothing-eaten"
+    timeout: 20000
+# The goal.
+- scrollUntilVisible:
+    element:
+      id: "set-goal"
+- tapOn:
+    id: "set-goal"
+- extendedWaitUntil:
+    visible:
+      id: "body-weight"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "work-out-goal"
+    centerElement: true
+- tapOn:
+    id: "work-out-goal"
+- scrollUntilVisible:
+    element:
+      id: "macro-goal"
+    timeout: 20000
+- takeScreenshot: goal
+- pressKey: Back
+# A plan of one day, so that its meal is offered whatever day it is run on.
+- tapOn:
+    id: "nutrition-plans"
+- tapOn:
+    id: "new-meal-plan"
+- extendedWaitUntil:
+    visible:
+      id: "meal-plan-name"
+    timeout: 20000
+- tapOn:
+    id: "meal-plan-name"
+- inputText: "Training weeks"
+- pressKey: Enter
+- scrollUntilVisible:
+    element:
+      id: "meal-plan-days"
+- tapOn:
+    id: "meal-plan-days"
+    point: "73%,50%"
+    repeat: 6
+    delay: 400
+- tapOn:
+    id: "sheet-save"
+- extendedWaitUntil:
+    visible:
+      text: "Training weeks.*"
+    timeout: 20000
+- extendedWaitUntil:
+    notVisible:
+      id: "new-meal-plan-sheet"
+    timeout: 10000
+- assertVisible:
+    text: ".*1 day.*"
+- tapOn:
+    text: "Training weeks.*"
+- extendedWaitUntil:
+    visible:
+      id: "meal-plan-target"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "add-meal-.*"
+    centerElement: true
+- tapOn:
+    id: "add-meal-.*"
+- tapOn:
+    id: "plan-question-text"
+- inputText: "Lunch"
+- tapOn:
+    id: "plan-question-yes"
+# Its food, in a sentence: two are found, the last words are no food.
+- scrollUntilVisible:
+    element:
+      id: "say-ingredients-.*"
+    centerElement: true
+    timeout: 20000
+- tapOn:
+    id: "say-ingredients-.*"
+- tapOn:
+    id: "speak-meal-text"
+- inputText: "200 g chicken breast, a cup of rice and a good chat"
+- tapOn:
+    id: "speak-meal-find"
+- extendedWaitUntil:
+    visible:
+      id: "spoken-0"
+    timeout: 20000
+- takeScreenshot: spoken
+- tapOn:
+    id: "speak-meal-add"
+- extendedWaitUntil:
+    notVisible:
+      id: "speak-meal-sheet"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      text: "Chicken breast.*200 g.*"
+    timeout: 20000
+# 100 g of oil is more fat than the day has: an easy plan never takes it.
+- scrollUntilVisible:
+    element:
+      id: "add-ingredient-.*"
+    centerElement: true
+- tapOn:
+    id: "add-ingredient-.*"
+- tapOn:
+    id: "portion-search"
+- inputText: "olive oil"
+- pressKey: Enter
+# By its row: the words alone are in the search field too, before anything is found.
+- extendedWaitUntil:
+    visible:
+      id: "pick-.*"
+      containsDescendants:
+        - text: "Olive oil"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    id: "pick-.*"
+    containsDescendants:
+      - text: "Olive oil"
+- extendedWaitUntil:
+    visible:
+      id: "portion-after"
+    timeout: 10000
+- tapOn:
+    id: "portion-it"
+- extendedWaitUntil:
+    visible:
+      id: "meal-plan-overage-ok"
+    timeout: 20000
+- takeScreenshot: over
+- assertNotVisible:
+    id: "meal-plan-save-anyway"
+- tapOn:
+    id: "meal-plan-overage-ok"
+- assertVisible:
+    id: "portion-it"
+- tapOn:
+    id: "sheet-cancel"
+- extendedWaitUntil:
+    notVisible:
+      id: "meal-portion-sheet"
+    timeout: 10000
+# An advanced one asks.
+- scrollUntilVisible:
+    element:
+      id: "meal-plan-switch"
+    direction: UP
+    centerElement: true
+- tapOn:
+    id: "meal-plan-switch"
+- extendedWaitUntil:
+    visible:
+      text: "Switch to Easy.*"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "add-ingredient-.*"
+    centerElement: true
+- tapOn:
+    id: "add-ingredient-.*"
+- tapOn:
+    id: "portion-search"
+- inputText: "olive oil"
+- pressKey: Enter
+# By its row: the words alone are in the search field too, before anything is found.
+- extendedWaitUntil:
+    visible:
+      id: "pick-.*"
+      containsDescendants:
+        - text: "Olive oil"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    id: "pick-.*"
+    containsDescendants:
+      - text: "Olive oil"
+- tapOn:
+    id: "portion-it"
+- extendedWaitUntil:
+    visible:
+      id: "meal-plan-save-anyway"
+    timeout: 20000
+- tapOn:
+    id: "meal-plan-save-anyway"
+- extendedWaitUntil:
+    notVisible:
+      id: "meal-portion-sheet"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      text: "Olive oil.*100 g.*"
+    timeout: 20000
+- takeScreenshot: plan
+- pressKey: Back
+# Eaten today: a food by its weight, then the plan's meal.
+- tapOn:
+    id: "nutrition-today"
+- scrollUntilVisible:
+    element:
+      id: "log-food"
+- tapOn:
+    id: "log-food"
+- tapOn:
+    id: "food-search"
+- inputText: "bananas"
+- pressKey: Enter
+- extendedWaitUntil:
+    visible:
+      id: "pick-.*"
+      containsDescendants:
+        - text: "Bananas.*"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    id: "pick-.*"
+    containsDescendants:
+      - text: "Bananas.*"
+- tapOn:
+    id: "log-it"
+- extendedWaitUntil:
+    notVisible:
+      id: "log-food-sheet"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      text: "Bananas.*"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "log-food"
+- tapOn:
+    id: "log-food"
+- extendedWaitUntil:
+    visible:
+      id: "log-meal-.*"
+    timeout: 20000
+- tapOn:
+    id: "log-meal-.*"
+- extendedWaitUntil:
+    notVisible:
+      id: "log-food-sheet"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      text: "Lunch.*"
+    timeout: 20000
+- takeScreenshot: eaten
+# Build with AI. The stub never makes a plan for these notes.
+- tapOn:
+    id: "nutrition-plans"
+- scrollUntilVisible:
+    element:
+      id: "build-meal-plan"
+- tapOn:
+    id: "build-meal-plan"
+- extendedWaitUntil:
+    visible:
+      id: "meal-build-exclusions"
+    timeout: 20000
+- tapOn:
+    id: "meal-build-exclusions"
+- inputText: "dairy, peanuts"
+# The keyboard covers the notes, and Android 9 still reports them visible: no scrollUntilVisible.
+- swipe:
+    start: "50%,45%"
+    end: "50%,20%"
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    id: "meal-build-notes"
+- inputText: "impossible"
+- scrollUntilVisible:
+    element:
+      id: "meal-build"
+- tapOn:
+    id: "meal-build"
+- extendedWaitUntil:
+    visible:
+      id: "import-problem"
+    timeout: 60000
+- takeScreenshot: refused
+- tapOn:
+    id: "import-close"
+# What was asked for is there the next time.
+- scrollUntilVisible:
+    element:
+      id: "build-meal-plan"
+- tapOn:
+    id: "build-meal-plan"
+- extendedWaitUntil:
+    visible:
+      text: ".*dairy, peanuts.*"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "meal-build-notes"
+- tapOn:
+    id: "meal-build-notes"
+- eraseText: 20
+- scrollUntilVisible:
+    element:
+      id: "meal-build"
+- tapOn:
+    id: "meal-build"
+- extendedWaitUntil:
+    visible:
+      id: "import-plan-name"
+    timeout: 60000
+- takeScreenshot: draft
+- tapOn:
+    id: "import-save"
+- extendedWaitUntil:
+    notVisible:
+      id: "meal-build-sheet"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      text: "Chicken and potatoes.*"
+    timeout: 20000
+- takeScreenshot: saved
+# The plan's settings, and what one of its days asks for instead.
+- tapOn:
+    text: "Training weeks.*"
+- extendedWaitUntil:
+    visible:
+      id: "meal-plan-settings"
+    timeout: 20000
+- tapOn:
+    id: "meal-plan-settings"
+- extendedWaitUntil:
+    visible:
+      id: "settings-carbs-low_carb"
+    timeout: 20000
+- tapOn:
+    id: "settings-carbs-low_carb"
+- tapOn:
+    id: "sheet-save"
+- extendedWaitUntil:
+    notVisible:
+      id: "plan-settings-sheet"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      text: ".*Low carb.*"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "day-.-options"
+    centerElement: true
+- tapOn:
+    id: "day-.-options"
+- tapOn:
+    id: "change-day-target"
+- extendedWaitUntil:
+    visible:
+      id: "day-protein"
+    timeout: 20000
+- tapOn:
+    id: "day-protein"
+- inputText: "150"
+- tapOn:
+    id: "sheet-save"
+- extendedWaitUntil:
+    notVisible:
+      id: "day-target-sheet"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      text: ".*150 g protein.*"
+    timeout: 20000
+- takeScreenshot: day
+- pressKey: Back
+# An ingredient of one's own, made and deleted.
+- tapOn:
+    id: "nutrition-ingredients"
+- tapOn:
+    id: "add-ingredient"
+- extendedWaitUntil:
+    visible:
+      id: "ingredient-name"
+    timeout: 20000
+- tapOn:
+    id: "ingredient-name"
+- inputText: "Aunt's granola"
+- pressKey: Enter
+- tapOn:
+    id: "ingredient-calories"
+- inputText: "450"
+- tapOn:
+    id: "sheet-save"
+- extendedWaitUntil:
+    notVisible:
+      id: "new-ingredient-sheet"
+    timeout: 20000
+- tapOn:
+    id: "ingredient-search"
+- inputText: "granola"
+- pressKey: Enter
+- extendedWaitUntil:
+    visible:
+      text: "Aunt's granola"
+    timeout: 20000
+- takeScreenshot: ingredient
+- tapOn:
+    id: "ingredient-.*-options"
+- tapOn:
+    id: "delete-ingredient"
+- extendedWaitUntil:
+    notVisible:
+      text: "Aunt's granola"
+    timeout: 20000
+# What was eaten can be taken back.
+- tapOn:
+    id: "nutrition-today"
+- extendedWaitUntil:
+    visible:
+      text: "Lunch.*"
+    timeout: 20000
+- tapOn:
+    id: "eaten-.*-options"
+    index: 0
+- tapOn:
+    id: "delete-food"
+- tapOn:
+    id: "eaten-.*-options"
+    index: 0
+- tapOn:
+    id: "delete-food"
+- extendedWaitUntil:
+    visible:
+      id: "nothing-eaten"
+    timeout: 20000

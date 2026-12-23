@@ -1,15 +1,12 @@
 package com.fernandocorreia.khepri.feature.planimport.data.remote
 
 import com.fernandocorreia.khepri.core.api.model.ImportMacrosDto
-import com.fernandocorreia.khepri.core.api.model.MacroOverageDto
-import com.fernandocorreia.khepri.core.api.model.MacrosDto
 import com.fernandocorreia.khepri.core.api.model.MealImportDayDto
 import com.fernandocorreia.khepri.core.api.model.MealImportDraftDto
 import com.fernandocorreia.khepri.core.api.model.MealImportFoodDto
 import com.fernandocorreia.khepri.core.api.model.MealImportMealDto
+import com.fernandocorreia.khepri.core.model.PlanMacros
 import com.fernandocorreia.khepri.feature.planimport.domain.model.MealDraft
-import com.fernandocorreia.khepri.feature.planimport.domain.model.PlanMacros
-import com.fernandocorreia.khepri.feature.planimport.domain.model.PlanOverage
 
 internal fun MealImportDraftDto.toDraft() =
     MealDraft(
@@ -67,14 +64,3 @@ private fun MealImportFoodDto.toFood() =
     )
 
 private fun ImportMacrosDto.toMacros() = PlanMacros(calories, proteinG, carbG, fatG)
-
-internal fun MacroOverageDto.toOverage() =
-    PlanOverage(
-        canConfirm = canConfirm,
-        days =
-            days.map {
-                PlanOverage.Day(it.weekday, it.target.toMacros(), it.consumed.toMacros(), it.over.toMacros())
-            },
-    )
-
-private fun MacrosDto.toMacros() = PlanMacros(calories = calories, proteinG = proteinG, carbG = carbG, fatG = fatG)

@@ -98,6 +98,30 @@
     "pt-PT": "Não atualizado, a mostrar %1$s",
     "pt-BR": "Não atualizado, mostrando %1$s"
   },
+  "ingredient_macros_spoken": {
+    "en": "%1$d kcal, %2$d g protein, %3$d g fat, %4$d g carbs per 100 g",
+    "es": "%1$d kcal, %2$d g de proteína, %3$d g de grasa, %4$d g de carbohidratos por 100 g",
+    "pt-PT": "%1$d kcal, %2$d g de proteína, %3$d g de gordura, %4$d g de hidratos por 100 g",
+    "pt-BR": "%1$d kcal, %2$d g de proteína, %3$d g de gordura, %4$d g de carboidratos por 100 g"
+  },
+  "nutrition_day_has_left": {
+    "en": "This day has left",
+    "es": "Restante este día",
+    "pt-PT": "Restante neste dia",
+    "pt-BR": "Restante neste dia"
+  },
+  "nutrition_delete_plan_body": {
+    "en": "Its days and meals go with it.",
+    "es": "Sus días y comidas también se eliminarán.",
+    "pt-PT": "Os dias e as refeições também serão eliminados.",
+    "pt-BR": "Os dias e as refeições também serão excluídos."
+  },
+  "nutrition_delete_plan_title": {
+    "en": "Delete %1$s?",
+    "es": "¿Eliminar %1$s?",
+    "pt-PT": "Eliminar %1$s?",
+    "pt-BR": "Excluir %1$s?"
+  },
   "of_amount_ml": {
     "en": "of %1$s ml",
     "es": "de %1$s ml",
@@ -458,35 +482,11 @@
     "pt-PT": "Não foi possível abrir uma app de câmara.",
     "pt-BR": "Não foi possível abrir um app de câmera."
   },
-  "plan_import_nutrition_body": {
-    "en": "Import a meal plan from a file or a photo. For now, view your meal plans on the website or on your iPhone.",
-    "es": "Importa un plan de comidas desde un archivo o una foto. Por ahora, consulta tus planes de comidas en la web o en tu iPhone.",
-    "pt-PT": "Importa um plano alimentar de um ficheiro ou de uma fotografia. Por agora, vê os teus planos alimentares no site ou no iPhone.",
-    "pt-BR": "Importe um plano alimentar de um arquivo ou de uma foto. Por enquanto, veja seus planos alimentares no site ou no iPhone."
-  },
   "plan_import_remove_row": {
     "en": "Remove %1$s",
     "es": "Quitar %1$s",
     "pt-PT": "Remover %1$s",
     "pt-BR": "Remover %1$s"
-  },
-  "plan_import_saved_meal": {
-    "en": "Meal plan “%1$s” is saved.",
-    "es": "El plan de comidas «%1$s» está guardado.",
-    "pt-PT": "O plano alimentar “%1$s” está guardado.",
-    "pt-BR": "O plano alimentar “%1$s” está salvo."
-  },
-  "plan_import_saved_unnamed": {
-    "en": "Your plan is saved.",
-    "es": "Tu plan está guardado.",
-    "pt-PT": "O teu plano está guardado.",
-    "pt-BR": "Seu plano está salvo."
-  },
-  "plan_import_saved_workout": {
-    "en": "Workout plan “%1$s” is saved.",
-    "es": "El plan de entrenamiento «%1$s» está guardado.",
-    "pt-PT": "O plano de treino “%1$s” está guardado.",
-    "pt-BR": "O plano de treino “%1$s” está salvo."
   },
   "exercise_options": {
     "en": "Options for %1$s",

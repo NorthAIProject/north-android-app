@@ -24,7 +24,6 @@ import com.fernandocorreia.khepri.core.ui.appLocale
 import com.fernandocorreia.khepri.core.ui.isLargeText
 import com.fernandocorreia.khepri.core.ui.timeOfDay
 import com.fernandocorreia.khepri.feature.training.domain.model.DayStatus
-import com.fernandocorreia.khepri.feature.training.ui.R as TrainingR
 import java.time.LocalTime
 
 /**
@@ -76,7 +75,7 @@ private fun Heading(weekday: String, status: DayStatus?) {
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(
-                        painterResource(TrainingR.drawable.ic_check_circle),
+                        painterResource(R.drawable.ic_check_circle),
                         contentDescription = null,
                         tint = KhepriTheme.colors.mutedForeground,
                         modifier = Modifier.size(14.dp),

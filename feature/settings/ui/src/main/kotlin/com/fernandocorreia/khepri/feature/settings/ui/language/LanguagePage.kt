@@ -10,12 +10,12 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
+import com.fernandocorreia.khepri.core.ui.ChoiceRow
 import com.fernandocorreia.khepri.core.ui.GroupedSection
 import com.fernandocorreia.khepri.core.ui.R
 import com.fernandocorreia.khepri.feature.settings.domain.language.AccountLanguage
 import com.fernandocorreia.khepri.feature.settings.domain.model.Profile
 import com.fernandocorreia.khepri.feature.settings.ui.account.previewProfile
-import com.fernandocorreia.khepri.feature.settings.ui.edit.ChoiceRow
 import com.fernandocorreia.khepri.feature.settings.ui.edit.Editable
 import com.fernandocorreia.khepri.feature.settings.ui.edit.EditablePage
 

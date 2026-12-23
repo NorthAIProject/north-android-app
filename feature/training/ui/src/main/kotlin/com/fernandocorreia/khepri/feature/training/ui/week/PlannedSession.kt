@@ -20,7 +20,6 @@ import com.fernandocorreia.khepri.core.ui.isLargeText
 import com.fernandocorreia.khepri.feature.training.domain.model.PlanSummary
 import com.fernandocorreia.khepri.feature.training.domain.model.SessionChoice
 import com.fernandocorreia.khepri.feature.training.domain.model.WeekSession
-import com.fernandocorreia.khepri.feature.training.ui.R as TrainingR
 import com.fernandocorreia.khepri.feature.training.ui.components.weekdayName
 
 /** A day of the week being made: what it trains, picked from every saved plan or left to the plan's next session. */
@@ -69,7 +68,7 @@ private fun Trained(weekday: String, focus: String, modifier: Modifier = Modifie
             if (isStacked) Focus(focus)
         }
         Icon(
-            painterResource(TrainingR.drawable.ic_check_circle),
+            painterResource(R.drawable.ic_check_circle),
             contentDescription = stringResource(R.string.completed),
             tint = KhepriTheme.colors.signal,
             modifier = Modifier.size(20.dp),

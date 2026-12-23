@@ -32,6 +32,9 @@ public object GraceNames {
     /** Building a plan from the training intake: up to a minute. */
     public const val PLAN_CREATE: String = "Training plan"
 
+    /** Building a meal plan with the coach: up to a minute. */
+    public const val MEAL_PLAN_BUILD: String = "Meal plan"
+
     /** Sending the end of a workout, and the sets still to go. */
     public const val WORKOUT: String = "Workout"
 }

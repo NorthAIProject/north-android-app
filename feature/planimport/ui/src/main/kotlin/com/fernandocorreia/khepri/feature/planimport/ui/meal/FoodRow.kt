@@ -14,21 +14,21 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
+import com.fernandocorreia.khepri.core.ui.Choice
+import com.fernandocorreia.khepri.core.ui.ChoiceField
+import com.fernandocorreia.khepri.core.ui.ChosenText
+import com.fernandocorreia.khepri.core.ui.IconLine
+import com.fernandocorreia.khepri.core.ui.NumberField
 import com.fernandocorreia.khepri.core.ui.R
 import com.fernandocorreia.khepri.core.ui.appLocale
+import com.fernandocorreia.khepri.core.ui.numberText
 import com.fernandocorreia.khepri.feature.planimport.domain.model.IngredientChoice
 import com.fernandocorreia.khepri.feature.planimport.domain.model.MealDraft
 import com.fernandocorreia.khepri.feature.planimport.domain.model.MealEdit
 import com.fernandocorreia.khepri.feature.planimport.domain.model.choice
-import com.fernandocorreia.khepri.feature.planimport.ui.components.Choice
-import com.fernandocorreia.khepri.feature.planimport.ui.components.ChoiceField
-import com.fernandocorreia.khepri.feature.planimport.ui.components.ChosenText
 import com.fernandocorreia.khepri.feature.planimport.ui.components.Detail
 import com.fernandocorreia.khepri.feature.planimport.ui.components.Flags
-import com.fernandocorreia.khepri.feature.planimport.ui.components.IconLine
-import com.fernandocorreia.khepri.feature.planimport.ui.components.NumberField
 import com.fernandocorreia.khepri.feature.planimport.ui.components.RemoveButton
-import com.fernandocorreia.khepri.feature.planimport.ui.components.numberText
 
 /** One imported food: what the file said, the ingredient it maps to, and its weight. */
 @Composable

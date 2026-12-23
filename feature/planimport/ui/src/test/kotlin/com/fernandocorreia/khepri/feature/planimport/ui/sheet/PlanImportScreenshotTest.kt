@@ -8,10 +8,10 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.fernandocorreia.khepri.core.designsystem.theme.Appearance
 import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.PlanKind
+import com.fernandocorreia.khepri.core.model.PlanMacros
+import com.fernandocorreia.khepri.core.model.PlanOverage
 import com.fernandocorreia.khepri.core.screenshot.ScreenshotHarness
 import com.fernandocorreia.khepri.feature.planimport.domain.model.MealDraft
-import com.fernandocorreia.khepri.feature.planimport.domain.model.PlanMacros
-import com.fernandocorreia.khepri.feature.planimport.domain.model.PlanOverage
 import com.fernandocorreia.khepri.feature.planimport.ui.source.PlanSourceSheet
 import org.junit.Rule
 import org.junit.Test

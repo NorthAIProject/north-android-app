@@ -39,11 +39,11 @@ import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.ui.ChoiceMenu
 import com.fernandocorreia.khepri.core.ui.R
+import com.fernandocorreia.khepri.core.ui.SearchField
 import com.fernandocorreia.khepri.core.ui.SectionTopBar
 import com.fernandocorreia.khepri.core.ui.StalenessLine
 import com.fernandocorreia.khepri.feature.training.domain.model.ExerciseListing
 import com.fernandocorreia.khepri.feature.training.ui.components.ExerciseList
-import com.fernandocorreia.khepri.feature.training.ui.components.SearchField
 import com.fernandocorreia.khepri.feature.training.ui.components.muscleName
 
 /** The exercise library, on its own page or in a sheet. */
@@ -94,7 +94,12 @@ private fun SheetTitle(title: String, onDone: () -> Unit) {
 @Composable
 private fun Library(state: LibraryUiState, onEvent: (LibraryEvent) -> Unit, modifier: Modifier = Modifier) {
     Column(modifier.fillMaxSize().imePadding()) {
-        SearchField(state.query, stringResource(R.string.push_up_squat_row), { onEvent(LibraryEvent.Search(it)) })
+        SearchField(
+            state.query,
+            stringResource(R.string.push_up_squat_row),
+            { onEvent(LibraryEvent.Search(it)) },
+            "exercise-search",
+        )
         MuscleFilter(
             state.muscle,
             { onEvent(LibraryEvent.Filter(it)) },

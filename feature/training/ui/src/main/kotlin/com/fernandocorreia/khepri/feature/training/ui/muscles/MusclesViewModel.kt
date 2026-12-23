@@ -8,11 +8,11 @@ import com.fernandocorreia.khepri.core.model.DataScope
 import com.fernandocorreia.khepri.core.navigation.Navigator
 import com.fernandocorreia.khepri.core.navigation.Route
 import com.fernandocorreia.khepri.core.navigation.Sheet
+import com.fernandocorreia.khepri.core.ui.LoadedPage
+import com.fernandocorreia.khepri.core.ui.PageState
 import com.fernandocorreia.khepri.feature.training.domain.model.MuscleHeat
 import com.fernandocorreia.khepri.feature.training.domain.usecase.ObserveMuscles
 import com.fernandocorreia.khepri.feature.training.domain.usecase.RefreshMuscles
-import com.fernandocorreia.khepri.feature.training.ui.components.LoadedPage
-import com.fernandocorreia.khepri.feature.training.ui.components.PageState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Clock
 import javax.inject.Inject

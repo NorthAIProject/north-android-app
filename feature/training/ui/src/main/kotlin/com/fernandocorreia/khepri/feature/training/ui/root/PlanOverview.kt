@@ -134,7 +134,7 @@ private fun Problems(problems: List<String>) {
         problems.forEach { problem ->
             GroupedRow {
                 Icon(
-                    painterResource(TrainingR.drawable.ic_warning),
+                    painterResource(R.drawable.ic_warning),
                     contentDescription = null,
                     tint = KhepriTheme.colors.signal,
                     modifier = Modifier.size(20.dp),

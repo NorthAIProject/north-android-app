@@ -166,7 +166,7 @@ Built 2026-12-23. `workout` passes on `debug` and `minified`, Android 17 and 9, 
 
 ## Plan import
 
-Built 2026-12-22 except the last two rows. `plan-import` passes on `debug` and `minified` (2026-12-23) with a workout plan from a file; the rows wait for the camera, the photo picker and a meal plan on a device. "Build with AI" goes with the Nutrition lane.
+Built 2026-12-22 except the last two rows. `plan-import` passes on `debug` and `minified` (2026-12-23) with a workout plan from a file; the rows wait for the camera, the photo picker and a meal plan on a device. Build with AI is the `nutrition` flow.
 
 | ☐ | Behaviour | Ph | How |
 |---|---|---|---|
@@ -174,18 +174,20 @@ Built 2026-12-22 except the last two rows. `plan-import` passes on `debug` and `
 | ☐ | Draft review and commit | 3 | M |
 | ☐ | Import a meal plan; preview; commit | 3 | M |
 | ☐ | Partial import message (Hevy lift import only, not a plan import) | 3 | M |
-| ☐ | Build a meal plan with AI | 3 | M |
+| ☑ | Build a meal plan with AI | 3 | M |
 
 ## Nutrition
 
+The `nutrition` flow. Say a Meal takes typed text there; speaking it is Phase 4.
+
 | ☐ | Behaviour | Ph | How |
 |---|---|---|---|
-| ☐ | Eaten today against the goal; delete an entry | 3 | M |
-| ☐ | Log food by ingredient and grams; log a plan meal | 3 | M |
-| ☐ | Ingredients list and new ingredient | 3 | M |
-| ☐ | Meal plans and plan detail with all sheets | 3 | M |
+| ☑ | Eaten today against the goal; delete an entry | 3 | M |
+| ☑ | Log food by ingredient and grams; log a plan meal | 3 | M |
+| ☑ | Ingredients list and new ingredient | 3 | M |
+| ☑ | Meal plans and plan detail with all sheets | 3 | M |
 | ☐ | Speak a meal | 4 | D |
-| ☐ | Body & Goal calculator | 3 | M |
+| ☑ | Body & Goal calculator | 3 | M |
 
 ## Check-ins, capture, inbox
 

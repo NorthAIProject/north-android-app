@@ -35,8 +35,8 @@ import com.fernandocorreia.khepri.core.designsystem.component.ProminentButton
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 import com.fernandocorreia.khepri.core.navigation.ui.HoldSheet
 import com.fernandocorreia.khepri.core.ui.CollectEffects
+import com.fernandocorreia.khepri.core.ui.IconLine
 import com.fernandocorreia.khepri.core.ui.R
-import com.fernandocorreia.khepri.feature.planimport.ui.components.IconLine
 import com.fernandocorreia.khepri.feature.planimport.ui.meal.MealReviewActions
 import com.fernandocorreia.khepri.feature.planimport.ui.meal.mealReview
 import com.fernandocorreia.khepri.feature.planimport.ui.source.PlanSourceSheet
@@ -60,7 +60,7 @@ fun PlanImportScreen(viewModel: PlanImportViewModel, modifier: Modifier = Modifi
             is PlanImportEffect.OpenCamera -> launchers.camera(effect.uri)
         }
     }
-    HoldSheet(state.isHeld, onBack = { viewModel.onEvent(PlanImportEvent.Back) })
+    HoldSheet(state.isHeld, onBack = { viewModel.onEvent(PlanReviewEvent.Back) })
     LaunchedEffect(state.busy) { if (state.busy != null) focus.clearFocus() }
     PlanImportContent(state, viewModel::onEvent, onChoose = { picking = true }, modifier)
     if (picking) {
@@ -83,18 +83,32 @@ internal fun PlanImportContent(
     onChoose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val title = if (state.page is ImportPage.Meal) R.string.import_meal_plan else R.string.import_plan
+    PlanReviewContent(state, onEvent, stringResource(title), "plan-import-sheet", modifier) { Start(onChoose) }
+}
+
+/** The plans under review, one at a time; [start] is what the sheet shows before there is any. */
+@Composable
+internal fun PlanReviewContent(
+    state: PlanImportUiState,
+    onEvent: (PlanReviewEvent) -> Unit,
+    title: String,
+    tag: String,
+    modifier: Modifier = Modifier,
+    start: @Composable () -> Unit,
+) {
     Surface(
-        modifier.fillMaxSize().testTag("plan-import-sheet"),
+        modifier.fillMaxSize().testTag(tag),
         color = KhepriTheme.colors.background,
         contentColor = KhepriTheme.colors.foreground,
     ) {
         Box {
             // Under the progress card nothing answers, to touch or to TalkBack.
             Column(if (state.busy != null) Modifier.clearAndSetSemantics {} else Modifier) {
-                ImportTopBar(state, onEvent)
+                ImportTopBar(title, state, onEvent)
                 state.problem?.let { ProblemLine(it) }
                 // A plan of its own list: the next one starts at its top.
-                key(state.page::class) { Page(state, onEvent, onChoose) }
+                key(state.page::class) { Page(state, onEvent, start) }
             }
             state.busy?.let { ProgressCard(it) }
         }
@@ -116,12 +130,12 @@ private fun ProblemLine(problem: ImportProblem) {
 }
 
 @Composable
-private fun Page(state: PlanImportUiState, onEvent: (PlanImportEvent) -> Unit, onChoose: () -> Unit) {
+private fun Page(state: PlanImportUiState, onEvent: (PlanReviewEvent) -> Unit, start: @Composable () -> Unit) {
     val meal =
         remember(onEvent) {
             MealReviewActions(
-                onEdit = { onEvent(PlanImportEvent.EditMeal(it)) },
-                onNumberLeft = { onEvent(PlanImportEvent.NumberLeft) },
+                onEdit = { onEvent(PlanReviewEvent.EditMeal(it)) },
+                onNumberLeft = { onEvent(PlanReviewEvent.NumberLeft) },
             )
         }
     LazyColumn(
@@ -137,8 +151,8 @@ private fun Page(state: PlanImportUiState, onEvent: (PlanImportEvent) -> Unit, o
     ) {
         notes(state.notes)
         when (val page = state.page) {
-            ImportPage.Start -> item { Start(onChoose) }
-            is ImportPage.Workout -> workoutReview(page.draft) { onEvent(PlanImportEvent.EditWorkout(it)) }
+            ImportPage.Start -> item { start() }
+            is ImportPage.Workout -> workoutReview(page.draft) { onEvent(PlanReviewEvent.EditWorkout(it)) }
             is ImportPage.Meal -> mealReview(page.draft, meal)
         }
     }

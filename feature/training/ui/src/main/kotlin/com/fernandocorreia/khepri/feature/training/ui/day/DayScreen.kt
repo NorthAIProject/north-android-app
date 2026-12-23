@@ -125,7 +125,7 @@ private fun InWeekSection(week: InWeek, onEvent: (DayEvent) -> Unit) {
             GroupedSection {
                 GroupedRow(Modifier.testTag("day-completed")) {
                     Icon(
-                        painterResource(TrainingR.drawable.ic_check_circle),
+                        painterResource(R.drawable.ic_check_circle),
                         contentDescription = null,
                         tint = KhepriTheme.colors.signal,
                         modifier = Modifier.size(24.dp),
@@ -139,7 +139,7 @@ private fun InWeekSection(week: InWeek, onEvent: (DayEvent) -> Unit) {
                     stringResource(R.string.mark_as_done),
                     onClick = { onEvent(DayEvent.MarkDone) },
                     modifier = Modifier.testTag("mark-done"),
-                    icon = painterResource(TrainingR.drawable.ic_check_circle),
+                    icon = painterResource(R.drawable.ic_check_circle),
                     chevron = false,
                     tint = KhepriTheme.colors.signal,
                 )

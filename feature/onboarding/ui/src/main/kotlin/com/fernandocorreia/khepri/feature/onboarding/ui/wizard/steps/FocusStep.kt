@@ -28,7 +28,6 @@ import com.fernandocorreia.khepri.core.ui.Haptic
 import com.fernandocorreia.khepri.core.ui.R
 import com.fernandocorreia.khepri.core.ui.perform
 import com.fernandocorreia.khepri.feature.onboarding.domain.model.FocusArea
-import com.fernandocorreia.khepri.feature.onboarding.ui.R as OnboardingR
 import com.fernandocorreia.khepri.feature.onboarding.ui.components.FieldError
 import com.fernandocorreia.khepri.feature.onboarding.ui.components.icon
 import com.fernandocorreia.khepri.feature.onboarding.ui.components.title
@@ -84,9 +83,7 @@ internal fun FocusStep(
                         modifier = Modifier.weight(1f),
                     )
                     Icon(
-                        painterResource(
-                            if (selected) OnboardingR.drawable.ic_check_circle else OnboardingR.drawable.ic_circle
-                        ),
+                        painterResource(if (selected) R.drawable.ic_check_circle else R.drawable.ic_circle),
                         contentDescription = null,
                         tint = if (selected) KhepriTheme.colors.signal else KhepriTheme.colors.mutedForeground,
                     )

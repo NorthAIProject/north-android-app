@@ -9,7 +9,5 @@ Importing a workout or meal plan from a file or photo. Pure Kotlin.
 - `usecase/`: `ReadPlan` (10 MB limit; a camera picture is deleted after), `TakePlanPhoto`, `SaveWorkoutPlan`,
   `PreviewMealPlan` and `SaveMealPlan`. Saves run through `AccountWrites`; `BackgroundGrace` covers a read and a save
   when the app is left.
-- `SavedPlans`: what this session imported, for the confirmation on the two stand-in roots. Memory only, cleared at
-  sign-out. It goes when the Training and Nutrition screens are built.
 
 Spec: `docs/feature-specs/planimport.md`.

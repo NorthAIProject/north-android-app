@@ -38,7 +38,6 @@ import androidx.compose.ui.unit.dp
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 import com.fernandocorreia.khepri.core.ui.R
 import com.fernandocorreia.khepri.feature.onboarding.domain.model.CoachingStyle
-import com.fernandocorreia.khepri.feature.onboarding.ui.R as OnboardingR
 import com.fernandocorreia.khepri.feature.onboarding.ui.components.FieldError
 import com.fernandocorreia.khepri.feature.onboarding.ui.components.detail
 import com.fernandocorreia.khepri.feature.onboarding.ui.components.title
@@ -108,7 +107,7 @@ internal fun StyleStep(
                     }
                     if (selected) {
                         Icon(
-                            painterResource(OnboardingR.drawable.ic_check),
+                            painterResource(R.drawable.ic_check),
                             contentDescription = null,
                             tint = KhepriTheme.colors.signal,
                         )

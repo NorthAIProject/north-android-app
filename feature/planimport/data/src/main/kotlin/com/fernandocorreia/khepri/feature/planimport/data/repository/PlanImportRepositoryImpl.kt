@@ -4,7 +4,6 @@ import com.fernandocorreia.khepri.core.api.ApiJson
 import com.fernandocorreia.khepri.core.api.endpoint.NutritionApi
 import com.fernandocorreia.khepri.core.api.endpoint.TrainingApi
 import com.fernandocorreia.khepri.core.api.model.ImportedPlanDto
-import com.fernandocorreia.khepri.core.api.model.MacroOverageDto
 import com.fernandocorreia.khepri.core.api.model.MealImportCommitDto
 import com.fernandocorreia.khepri.core.api.model.MealImportRefusalDto
 import com.fernandocorreia.khepri.core.model.AppError
@@ -12,12 +11,12 @@ import com.fernandocorreia.khepri.core.model.Outcome
 import com.fernandocorreia.khepri.core.model.PickedFile
 import com.fernandocorreia.khepri.core.model.PlanKind
 import com.fernandocorreia.khepri.core.network.apiCall
+import com.fernandocorreia.khepri.core.network.macroOverage
 import com.fernandocorreia.khepri.core.network.multipart.PickedFileBodies
 import com.fernandocorreia.khepri.core.network.multipart.part
 import com.fernandocorreia.khepri.feature.planimport.data.remote.PlanUploadApi
 import com.fernandocorreia.khepri.feature.planimport.data.remote.toDraft
 import com.fernandocorreia.khepri.feature.planimport.data.remote.toDto
-import com.fernandocorreia.khepri.feature.planimport.data.remote.toOverage
 import com.fernandocorreia.khepri.feature.planimport.domain.model.MealDraft
 import com.fernandocorreia.khepri.feature.planimport.domain.model.MealSave
 import com.fernandocorreia.khepri.feature.planimport.domain.model.PlanDrafts
@@ -71,18 +70,13 @@ constructor(
     }
 
     private fun AppError.asSave(corrected: MealDraft?): Outcome<MealSave> {
-        val over = (this as? AppError.Conflict)?.newerVersionJson?.let(::overage)
+        val over = macroOverage()?.let(MealSave::Over)
         return when {
             over != null -> Outcome.Ok(over)
             corrected != null -> Outcome.Ok(MealSave.Refused(this, corrected))
             else -> Outcome.Err(this)
         }
     }
-
-    private fun overage(body: String): MealSave.Over? = runCatching {
-        MealSave.Over(ApiJson.default.decodeFromString<MacroOverageDto>(body).toOverage())
-    }
-        .getOrNull()
 
     private fun refusedDraft(body: String): MealDraft? = runCatching {
         ApiJson.default.decodeFromString<MealImportRefusalDto>(body).draft.toDraft()

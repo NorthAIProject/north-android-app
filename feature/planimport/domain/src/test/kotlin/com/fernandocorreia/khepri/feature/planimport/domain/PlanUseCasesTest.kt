@@ -5,23 +5,26 @@ import com.fernandocorreia.khepri.core.common.BackgroundGrace
 import com.fernandocorreia.khepri.core.common.PhotoCaptures
 import com.fernandocorreia.khepri.core.common.PickedFiles
 import com.fernandocorreia.khepri.core.common.SharedFlowDataChangeBus
-import com.fernandocorreia.khepri.core.common.SignOutReason
 import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.DataScope
 import com.fernandocorreia.khepri.core.model.Outcome
 import com.fernandocorreia.khepri.core.model.PickedFile
 import com.fernandocorreia.khepri.core.model.PlanKind
+import com.fernandocorreia.khepri.core.model.PlanMacros
+import com.fernandocorreia.khepri.core.model.PlanOverage
 import com.fernandocorreia.khepri.feature.planimport.domain.model.FoundPlan
 import com.fernandocorreia.khepri.feature.planimport.domain.model.MAX_PLAN_BYTES
 import com.fernandocorreia.khepri.feature.planimport.domain.model.MealDraft
+import com.fernandocorreia.khepri.feature.planimport.domain.model.MealIntake
+import com.fernandocorreia.khepri.feature.planimport.domain.model.MealIntakeStart
 import com.fernandocorreia.khepri.feature.planimport.domain.model.MealSave
 import com.fernandocorreia.khepri.feature.planimport.domain.model.PlanDrafts
-import com.fernandocorreia.khepri.feature.planimport.domain.model.PlanMacros
-import com.fernandocorreia.khepri.feature.planimport.domain.model.PlanOverage
 import com.fernandocorreia.khepri.feature.planimport.domain.model.PlanReading
 import com.fernandocorreia.khepri.feature.planimport.domain.model.PlanSource
 import com.fernandocorreia.khepri.feature.planimport.domain.model.WorkoutDraft
+import com.fernandocorreia.khepri.feature.planimport.domain.repository.MealPlanBuilder
 import com.fernandocorreia.khepri.feature.planimport.domain.repository.PlanImportRepository
+import com.fernandocorreia.khepri.feature.planimport.domain.usecase.BuildMealPlan
 import com.fernandocorreia.khepri.feature.planimport.domain.usecase.ReadPlan
 import com.fernandocorreia.khepri.feature.planimport.domain.usecase.SaveMealPlan
 import com.fernandocorreia.khepri.feature.planimport.domain.usecase.SaveWorkoutPlan
@@ -89,7 +92,6 @@ class PlanUseCasesTest {
             override fun heldSince(since: Instant) = false
         }
     private val read = ReadPlan(files, captures, repository, grace)
-    private val saved = SavedPlans()
     private val changes = mutableListOf<DataScope>()
 
     private fun TestScope.bus() =
@@ -155,34 +157,30 @@ class PlanUseCasesTest {
     }
 
     @Test
-    fun `a saved workout is announced and remembered, a refused one is not`() = runTest {
-        val save = SaveWorkoutPlan(repository, AccountWrites(CoroutineScope(coroutineContext)), grace, bus(), saved)
+    fun `a saved workout is announced, a refused one is not`() = runTest {
+        val save = SaveWorkoutPlan(repository, AccountWrites(CoroutineScope(coroutineContext)), grace, bus())
         repository.workoutSave = Outcome.Err(refused)
-        save(workout, PlanKind.Meal)
-        assertTrue(changes.isEmpty() && saved.plans.value.isEmpty())
+        save(workout)
+        assertTrue(changes.isEmpty())
         repository.workoutSave = Outcome.Ok(Unit)
-        save(workout.copy(name = " Strength "), PlanKind.Meal)
+        save(workout)
         testScheduler.runCurrent()
         assertEquals(listOf(DataScope.Training), changes)
-        assertEquals(listOf(SavedPlans.Plan(PlanKind.Workout, "Strength", PlanKind.Meal)), saved.plans.value)
-        saved.afterLogout(SignOutReason.Explicit)
-        assertTrue(saved.plans.value.isEmpty())
     }
 
     @Test
     fun `a meal plan over its target or refused is not announced`() = runTest {
-        val save = SaveMealPlan(repository, AccountWrites(CoroutineScope(coroutineContext)), grace, bus(), saved)
+        val save = SaveMealPlan(repository, AccountWrites(CoroutineScope(coroutineContext)), grace, bus())
         for (answer in listOf(MealSave.Over(PlanOverage(true, emptyList())), MealSave.Refused(refused, meal))) {
             repository.mealSave = Outcome.Ok(answer)
-            assertEquals(Outcome.Ok(answer), save(meal, false, PlanKind.Meal))
+            assertEquals(Outcome.Ok(answer), save(meal, false))
         }
         testScheduler.runCurrent()
-        assertTrue(changes.isEmpty() && saved.plans.value.isEmpty())
+        assertTrue(changes.isEmpty())
         repository.mealSave = Outcome.Ok(MealSave.Saved)
-        save(meal, true, PlanKind.Meal)
+        save(meal, true)
         testScheduler.runCurrent()
         assertEquals(listOf(DataScope.Nutrition), changes)
-        assertEquals("Cut", saved.plans.value.single().name)
     }
 
     @Test
@@ -195,5 +193,25 @@ class PlanUseCasesTest {
                 over = PlanMacros(0.0, 0.4, 13.9, 0.0),
             )
         assertEquals(listOf(PlanOverage.Excess(PlanOverage.Macro.Carbs, 14, 54, 40)), day.excesses)
+    }
+
+    @Test
+    fun `a plan the coach builds keeps the process running, and changes nothing yet`() = runTest {
+        val asked = mutableListOf<MealIntake>()
+        val builder =
+            object : MealPlanBuilder {
+                override suspend fun start() = Outcome.Ok(MealIntakeStart(hasTarget = true, last = null))
+
+                override suspend fun build(intake: MealIntake) = Outcome.Ok(meal).also { asked += intake }
+            }
+        bus()
+        val intake = MealIntake("cutting", 2, 3, "low_carb", emptyList(), "")
+        assertEquals(
+            Outcome.Ok(meal),
+            BuildMealPlan(builder, AccountWrites(CoroutineScope(coroutineContext)), grace)(intake),
+        )
+        assertEquals(listOf(intake), asked)
+        assertEquals(listOf("Meal plan"), graces)
+        assertEquals(emptyList<DataScope>(), changes)
     }
 }

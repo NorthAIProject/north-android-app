@@ -57,6 +57,7 @@ for flow in "$@"; do
     memories) seed=(--consented --memories) ;;
     decisions) seed=(--consented --decision) ;;
     training | workout) seed=(--consented --plan --biometrics) ;;
+    nutrition) seed=(--consented --biometrics) ;;
     onboarding | onboarding-resume) seed=(--not-onboarded --consented) ;;
     *) seed=(--consented) ;;
     esac
@@ -110,7 +111,11 @@ for flow in "$@"; do
         "maestro/flows/$flow.yaml" > "$out/$variant-$flow.log" 2>&1
     code=$?
     "$adb" logcat -d > "$out/$variant-$flow.logcat"
-    bad=$(grep -cE 'StrictMode|FATAL EXCEPTION|ANR in com\.fernandocorreia' "$out/$variant-$flow.logcat")
+    # StrictMode speaks for every process on the device: only the app's own count.
+    pids=$(sed -nE "s/.*Start proc ([0-9]+):$app\/.*/\1/p" "$out/$variant-$flow.logcat" | paste -sd '|' -)
+    bad=$(awk -v pids="^(${pids:-none})\$" '
+        /ANR in com\.fernandocorreia/ || ($3 ~ pids && /StrictMode|FATAL EXCEPTION/) { n++ }
+        END { print n + 0 }' "$out/$variant-$flow.logcat")
     started=$(grep -cE "Start proc [0-9]+:$app/" "$out/$variant-$flow.logcat")
     verdict=pass
     [ "$code" -eq 0 ] || verdict="FAIL (maestro exit $code, see $out/$variant-$flow.log)"

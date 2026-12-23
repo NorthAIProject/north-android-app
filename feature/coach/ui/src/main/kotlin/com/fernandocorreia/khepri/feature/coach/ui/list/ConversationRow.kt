@@ -78,7 +78,7 @@ internal fun ConversationRow(
         ) {
             Icon(
                 painterResource(
-                    if (conversation.kind == ConversationKind.Reflection) CoachR.drawable.ic_sparkles
+                    if (conversation.kind == ConversationKind.Reflection) R.drawable.ic_sparkles
                     else CoachR.drawable.ic_bubble
                 ),
                 contentDescription = null,

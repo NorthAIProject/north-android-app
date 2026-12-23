@@ -123,6 +123,8 @@ dependencies {
     implementation(project(":feature:workout:ui"))
     implementation(project(":feature:planimport:data"))
     implementation(project(":feature:planimport:ui"))
+    implementation(project(":feature:nutrition:data"))
+    implementation(project(":feature:nutrition:ui"))
     implementation(libs.lifecycle.runtime.compose)
     implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
     implementation(libs.lifecycle.process)

@@ -3,8 +3,8 @@ package com.fernandocorreia.khepri.feature.planimport.ui.sheet
 import androidx.compose.runtime.Immutable
 import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.PlanKind
+import com.fernandocorreia.khepri.core.model.PlanOverage
 import com.fernandocorreia.khepri.feature.planimport.domain.model.MealDraft
-import com.fernandocorreia.khepri.feature.planimport.domain.model.PlanOverage
 import com.fernandocorreia.khepri.feature.planimport.domain.model.WorkoutDraft
 
 /** The import sheet: the start, then each plan the file held under review, one at a time. */
@@ -45,6 +45,7 @@ sealed interface ImportPage {
 
 enum class ImportBusy {
     Reading,
+    Building,
     Saving,
 }
 
