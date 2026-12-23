@@ -94,7 +94,7 @@ Proved 2026-12-12 by `onboarding` and `onboarding-resume` on `debug` and `minifi
 | ☐ | Day timeline and trends chart | 2 | S |
 | ☐ | Body card: heat or soreness, tap a muscle, soreness strip | 5 | D |
 | ☐ | Body sheet: weight, height, soreness, target weight, blood pressure | 3 | M |
-| ☐ | Quick Add: capture, water, caffeine, supplements, screen time, trackers | 3 | M |
+| ☑ | Quick Add: capture, water, caffeine, supplements, screen time, trackers | 3 | M |
 | ☑ | Offline: cached Today with "Offline, showing HH:mm" (Android only) | 2 | M |
 
 ## Coach

@@ -43,6 +43,14 @@
 | `K/khepri/Features/Today/TodayScreen.swift` | 134 |
 | `K/khepri/Features/Today/TodayView.swift` | 420 |
 
+## Quick Add: where Android differs from iOS
+
+- **It says what was logged.** A line under each section, "250 ml · Logged" or the reason it was refused, spoken by TalkBack, with a haptic. iOS shows only failures.
+- **One write at a time in a section**, so a double tap logs once. The other sections stay usable, and the sheet waits for a write before it closes.
+- **What was typed goes only once it is saved.** iOS clears it before the answer.
+- **Screen time starts from what the day has**, because saving replaces it. It is typed: iOS reads its own Screen Time, and reading Android's needs a special access (`PACKAGE_USAGE_STATS`) that the owner has not decided on.
+- **What is typed and chosen survives process death.**
+
 ## Done when
 
 - Every screen above exists with loading, content, empty and failed states.

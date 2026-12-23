@@ -493,5 +493,11 @@
     "es": "Opciones de %1$s",
     "pt-PT": "Opções de %1$s",
     "pt-BR": "Opções de %1$s"
+  },
+  "android_keeps_screen_time": {
+    "en": "Android keeps screen time in Settings, under Digital Wellbeing. Enter it here.",
+    "es": "Android guarda el tiempo de pantalla en Ajustes, en Bienestar digital. Introdúcelo aquí.",
+    "pt-PT": "O Android guarda o tempo de ecrã nas Definições, em Bem-estar digital. Introduz aqui.",
+    "pt-BR": "O Android guarda o tempo de tela nas Configurações, em Bem-estar digital. Informe aqui."
   }
 }

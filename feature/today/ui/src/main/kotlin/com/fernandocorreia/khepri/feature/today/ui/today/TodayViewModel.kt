@@ -11,6 +11,7 @@ import com.fernandocorreia.khepri.core.model.DataScope
 import com.fernandocorreia.khepri.core.model.Outcome
 import com.fernandocorreia.khepri.core.navigation.AppDestination
 import com.fernandocorreia.khepri.core.navigation.Navigator
+import com.fernandocorreia.khepri.core.navigation.Sheet
 import com.fernandocorreia.khepri.core.ui.Loadable
 import com.fernandocorreia.khepri.feature.today.domain.model.Day
 import com.fernandocorreia.khepri.feature.today.domain.model.DayTrends
@@ -164,6 +165,7 @@ constructor(
                 sheets.close()
                 navigator.open(AppDestination.CheckInFlow)
             }
+            TodayEvent.OpenQuickAdd -> navigator.push(Sheet.QuickAdd)
             is TodayEvent.OpenCard -> sheets.open(event.kind)
             TodayEvent.CloseCard -> sheets.close()
             is TodayEvent.StartFast ->

@@ -1,6 +1,10 @@
 package com.fernandocorreia.khepri.feature.today.ui.components
 
 import android.text.format.DateFormat
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -20,14 +24,16 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 import com.fernandocorreia.khepri.core.ui.R
+import com.fernandocorreia.khepri.core.ui.ShrinkingText
 import com.fernandocorreia.khepri.core.ui.appLocale
+import com.fernandocorreia.khepri.core.ui.isLargeText
 import com.fernandocorreia.khepri.feature.today.ui.R as TodayR
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
 /**
  * iOS `TodayScreen`'s title and toolbar: "Today", or the stepped-to day ("Wed 25 Nov"), with previous and next, and
- * Today while on another day. Next always steps on, into future days too, as iOS.
+ * Today while on another day; "+" opens Quick Add. Next always steps on, into future days too, as iOS.
  */
 @Composable
 fun DateToolbar(
@@ -36,36 +42,50 @@ fun DateToolbar(
     onPrevious: () -> Unit,
     onNext: () -> Unit,
     onToday: () -> Unit,
+    onAdd: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val locale = appLocale()
     val title =
         if (isToday) stringResource(R.string.today)
         else DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "EEEdMMM"), locale).format(date)
-    Row(modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(
+    // Large text leaves a date no room beside the buttons: it goes over them.
+    FlowRow(
+        modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp),
+        horizontalArrangement = Arrangement.End,
+        itemVerticalAlignment = Alignment.CenterVertically,
+        maxItemsInEachRow = if (isLargeText() && !isToday) 1 else 2,
+    ) {
+        ShrinkingText(
             title,
-            style = MaterialTheme.typography.headlineMedium,
+            MaterialTheme.typography.headlineMedium,
+            Modifier.weight(1f),
             fontWeight = FontWeight.Bold,
-            modifier = Modifier.weight(1f),
-            maxLines = 1,
         )
-        IconButton(onClick = onPrevious, modifier = Modifier.testTag("day-previous")) {
-            Icon(painterResource(TodayR.drawable.ic_chevron_left), stringResource(R.string.previous_day))
-        }
-        if (!isToday) {
-            TextButton(onClick = onToday, modifier = Modifier.testTag("day-today")) {
-                Text(stringResource(R.string.today), color = KhepriTheme.colors.signal)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Step(TodayR.drawable.ic_chevron_left, R.string.previous_day, "day-previous", onPrevious)
+            if (!isToday) {
+                TextButton(onClick = onToday, modifier = Modifier.testTag("day-today")) {
+                    Text(stringResource(R.string.today), color = KhepriTheme.colors.signal)
+                }
             }
+            Step(TodayR.drawable.ic_chevron_right, R.string.next_day, "day-next", onNext)
+            Step(R.drawable.ic_add, R.string.add_to_your_day, "day-add", onAdd)
         }
-        IconButton(onClick = onNext, modifier = Modifier.testTag("day-next")) {
-            Icon(painterResource(TodayR.drawable.ic_chevron_right), stringResource(R.string.next_day))
-        }
+    }
+}
+
+@Composable
+private fun Step(@DrawableRes icon: Int, @StringRes label: Int, tag: String, onClick: () -> Unit) {
+    IconButton(onClick = onClick, modifier = Modifier.testTag(tag)) {
+        Icon(painterResource(icon), stringResource(label))
     }
 }
 
 @Preview
 @Composable
 private fun DateToolbarPreview() {
-    KhepriTheme { DateToolbar(LocalDate.of(2026, 11, 25), isToday = false, onPrevious = {}, onNext = {}, onToday = {}) }
+    KhepriTheme {
+        DateToolbar(LocalDate.of(2026, 11, 25), isToday = false, onPrevious = {}, onNext = {}, onToday = {}, onAdd = {})
+    }
 }

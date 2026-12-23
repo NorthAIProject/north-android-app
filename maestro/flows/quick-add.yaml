@@ -1,0 +1,138 @@
+# Quick Add from Today's "+": water by a preset and by an amount, a coffee, a supplement, screen time, a tracker added
+# and marked done, and a sentence. The sheet stays open throughout; Today shows the water once it is closed.
+# Needs a new account that has consented; see ../README.md.
+appId: ${APP_ID}
+---
+- runFlow: ../common/sign-in.yaml
+- runFlow: ../common/skip-tour.yaml
+- tapOn:
+    id: "day-add"
+- extendedWaitUntil:
+    visible:
+      id: "water-250"
+    timeout: 20000
+- tapOn:
+    id: "water-250"
+- extendedWaitUntil:
+    visible:
+      text: "250 ml · Logged"
+    timeout: 20000
+- tapOn:
+    id: "water-amount"
+- inputText: "400"
+- pressKey: Enter
+- tapOn:
+    id: "water-add"
+- extendedWaitUntil:
+    visible:
+      text: "400 ml · Logged"
+    timeout: 20000
+- takeScreenshot: water
+- scrollUntilVisible:
+    element:
+      id: "caffeine-coffee"
+    centerElement: true
+- tapOn:
+    id: "caffeine-coffee"
+- scrollUntilVisible:
+    element:
+      text: "Coffee · Logged"
+    centerElement: true
+- scrollUntilVisible:
+    element:
+      id: "supplement"
+    centerElement: true
+- tapOn:
+    id: "supplement"
+- tapOn:
+    text: "Magnesium"
+- scrollUntilVisible:
+    element:
+      id: "supplement-log"
+    centerElement: true
+- tapOn:
+    id: "supplement-log"
+- extendedWaitUntil:
+    visible:
+      text: "1 × Magnesium · Logged"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "screen-hours"
+    centerElement: true
+- tapOn:
+    id: "screen-hours"
+    point: "92%,50%"
+- extendedWaitUntil:
+    visible:
+      id: "screen-save"
+    timeout: 5000
+- tapOn:
+    id: "screen-save"
+- extendedWaitUntil:
+    visible:
+      text: "1h 0m · Logged"
+    timeout: 20000
+- takeScreenshot: screen-time
+- scrollUntilVisible:
+    element:
+      id: "tracker-name"
+    centerElement: true
+- tapOn:
+    id: "tracker-name"
+- inputText: "Dentist"
+- pressKey: Enter
+- scrollUntilVisible:
+    element:
+      id: "tracker-add"
+    centerElement: true
+- tapOn:
+    id: "tracker-add"
+- extendedWaitUntil:
+    visible:
+      text: "Dentist · Logged"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "tracker-done-.*"
+    direction: UP
+    centerElement: true
+- tapOn:
+    id: "tracker-done-.*"
+- scrollUntilVisible:
+    element:
+      text: "Done today · Dentist"
+    centerElement: true
+- takeScreenshot: trackers
+- scrollUntilVisible:
+    element:
+      id: "capture-text"
+    direction: UP
+    timeout: 60000
+- tapOn:
+    id: "capture-text"
+- inputText: "200 g chicken breast"
+- tapOn:
+    id: "capture-review"
+- extendedWaitUntil:
+    visible:
+      id: "capture-log"
+    timeout: 20000
+- tapOn:
+    id: "capture-log"
+- extendedWaitUntil:
+    visible:
+      text: "Logged 1"
+    timeout: 20000
+- tapOn:
+    id: "quick-add-done"
+- extendedWaitUntil:
+    notVisible:
+      id: "quick-add-sheet"
+    timeout: 20000
+# 650 ml of water in all.
+- extendedWaitUntil:
+    visible:
+      text: ".*0\\.[67].*"
+    timeout: 20000
+- takeScreenshot: today
