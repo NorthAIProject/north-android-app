@@ -22,6 +22,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fernandocorreia.khepri.core.designsystem.component.Eyebrow
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 import com.fernandocorreia.khepri.core.model.PlanMacros
+import com.fernandocorreia.khepri.core.ui.ActionRow
+import com.fernandocorreia.khepri.core.ui.ErrorLine
 import com.fernandocorreia.khepri.core.ui.GroupedRow
 import com.fernandocorreia.khepri.core.ui.GroupedSection
 import com.fernandocorreia.khepri.core.ui.Loadable
@@ -29,14 +31,12 @@ import com.fernandocorreia.khepri.core.ui.NavigationRow
 import com.fernandocorreia.khepri.core.ui.PageBody
 import com.fernandocorreia.khepri.core.ui.PageState
 import com.fernandocorreia.khepri.core.ui.R
+import com.fernandocorreia.khepri.core.ui.RowAction
 import com.fernandocorreia.khepri.core.ui.wholeNumber
 import com.fernandocorreia.khepri.feature.nutrition.domain.model.EatenFood
 import com.fernandocorreia.khepri.feature.nutrition.domain.model.FoodLog
-import com.fernandocorreia.khepri.feature.nutrition.ui.components.ActionRow
-import com.fernandocorreia.khepri.feature.nutrition.ui.components.ErrorLine
 import com.fernandocorreia.khepri.feature.nutrition.ui.components.LabeledValue
 import com.fernandocorreia.khepri.feature.nutrition.ui.components.MacroGauge
-import com.fernandocorreia.khepri.feature.nutrition.ui.components.RowAction
 import com.fernandocorreia.khepri.feature.nutrition.ui.components.gramsText
 import com.fernandocorreia.khepri.feature.nutrition.ui.components.kcalText
 import java.time.LocalDate

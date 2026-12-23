@@ -1,8 +1,14 @@
 package com.fernandocorreia.khepri.feature.nutrition.ui.log
 
+import androidx.lifecycle.SavedStateHandle
+import com.fernandocorreia.khepri.core.model.CaptureItem
+import com.fernandocorreia.khepri.core.model.CaptureOutcome
 import com.fernandocorreia.khepri.core.model.Outcome
 import com.fernandocorreia.khepri.core.navigation.Route
 import com.fernandocorreia.khepri.core.navigation.Sheet
+import com.fernandocorreia.khepri.core.testing.FakeCapture
+import com.fernandocorreia.khepri.core.testing.FakeReading
+import com.fernandocorreia.khepri.core.ui.capture.CaptureEvent
 import com.fernandocorreia.khepri.core.ui.copy
 import com.fernandocorreia.khepri.feature.nutrition.domain.model.LoggableMeal
 import com.fernandocorreia.khepri.feature.nutrition.domain.model.MealOption
@@ -35,15 +41,21 @@ class LogFoodViewModelTest : ModelTest() {
             val days = listOf(PlanDay("wed", weekday = 3, listOf(lunch)))
             it.every = Outcome.Ok(listOf(MealPlan("p", "Week", "", "mid_carb", PlanMode.Easy, days)))
         }
-    private val model by lazy {
+    private val capture =
+        FakeCapture(FakeReading(listOf(CaptureItem("food", "two eggs"), CaptureItem("food", "toast"))))
+    private val saved = SavedStateHandle()
+    private val model by lazy { build(saved) }
+
+    private fun build(handle: SavedStateHandle) =
         LogFoodViewModel(
             SearchIngredients(ingredients),
             LoadLoggableMeals(plans, clock),
             LogIngredient(food, writes),
             LogPlanMeal(food, writes),
+            capture,
             navigator,
+            handle,
         )
-    }
 
     private val state
         get() = model.state.value
@@ -116,5 +128,60 @@ class LogFoodViewModelTest : ModelTest() {
         send(LogFoodEvent.Retry)
         assertEquals(1, state.offeredMeals.size)
         assertEquals(null, state.error)
+    }
+
+    private fun say(vararg events: CaptureEvent) = events.forEach { send(LogFoodEvent.Capture(it)) }
+
+    @Test
+    fun `a sentence is read, then logged once, and the sheet closes`() {
+        watch(model.state)
+        assertTrue(state.offersCapture)
+        say(CaptureEvent.Text("Two eggs and toast"), CaptureEvent.Review)
+        capture.gate = CompletableDeferred()
+        say(CaptureEvent.Log)
+        assertTrue(state.isLogging)
+        send(LogFoodEvent.LogMeal("lunch"))
+        send(LogFoodEvent.Cancel)
+        assertEquals(emptyList<Route>(), navigator.closed)
+        capture.gate?.complete(Unit)
+        advance()
+        assertEquals(1, capture.commits.size)
+        assertEquals(emptyList<String>(), food.writes)
+        assertEquals(listOf<Route>(Sheet.LogFood), navigator.closed)
+    }
+
+    @Test
+    fun `the sheet stays to say what was not saved`() {
+        capture.committed = Outcome.Ok(CaptureOutcome(written = 1, failed = 1))
+        watch(model.state)
+        say(CaptureEvent.Text("Two eggs and toast"), CaptureEvent.Review, CaptureEvent.Log)
+        assertEquals(CaptureOutcome(written = 1, failed = 1), state.capture.result)
+        assertEquals(emptyList<Route>(), navigator.closed)
+        assertEquals("", build(afterProcessDeath()).sentence())
+    }
+
+    @Test
+    fun `the sentence typed comes back after process death`() {
+        watch(model.state)
+        say(CaptureEvent.Text("Two eggs"))
+        assertEquals("Two eggs", build(afterProcessDeath()).sentence())
+    }
+
+    @Test
+    fun `the sentence gives way to a search or a picked food`() {
+        watch(model.state)
+        send(LogFoodEvent.Search("oa"))
+        assertFalse(state.offersCapture)
+        send(LogFoodEvent.Search(""))
+        assertTrue(state.offersCapture)
+        send(LogFoodEvent.Pick(previewFoods[0]))
+        assertFalse(state.offersCapture)
+    }
+
+    private fun afterProcessDeath() = SavedStateHandle(saved.keys().associateWith { saved.get<Any?>(it) })
+
+    private fun LogFoodViewModel.sentence(): String {
+        watch(state)
+        return state.value.capture.text
     }
 }

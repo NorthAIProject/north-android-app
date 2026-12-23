@@ -19,6 +19,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 import com.fernandocorreia.khepri.core.model.PlanMacros
+import com.fernandocorreia.khepri.core.ui.ErrorLine
 import com.fernandocorreia.khepri.core.ui.GroupedSection
 import com.fernandocorreia.khepri.core.ui.Loadable
 import com.fernandocorreia.khepri.core.ui.NavigationRow
@@ -37,7 +38,6 @@ import com.fernandocorreia.khepri.feature.nutrition.domain.model.PlanDay
 import com.fernandocorreia.khepri.feature.nutrition.domain.model.PlanMeal
 import com.fernandocorreia.khepri.feature.nutrition.domain.model.PlanMode
 import com.fernandocorreia.khepri.feature.nutrition.domain.model.Portion
-import com.fernandocorreia.khepri.feature.nutrition.ui.components.ErrorLine
 
 @Composable
 fun MealPlanScreen(viewModel: MealPlanViewModel, modifier: Modifier = Modifier) {

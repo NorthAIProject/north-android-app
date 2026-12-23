@@ -1,4 +1,4 @@
-package com.fernandocorreia.khepri.feature.nutrition.ui.components
+package com.fernandocorreia.khepri.core.ui
 
 import androidx.annotation.DrawableRes
 import androidx.compose.material3.DropdownMenu
@@ -17,18 +17,18 @@ import androidx.compose.ui.semantics.testTagsAsResourceId
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 
 /** One thing that can be done to a row. A [destructive] one is red. */
-internal data class RowAction(
-    val label: String,
-    @param:DrawableRes val icon: Int?,
-    val tag: String,
-    val destructive: Boolean = false,
-    val onPick: () -> Unit,
+public data class RowAction(
+    public val label: String,
+    @param:DrawableRes public val icon: Int?,
+    public val tag: String,
+    public val destructive: Boolean = false,
+    public val onPick: () -> Unit,
 )
 
 /** [actions] in a menu's own window, whose tags Maestro can read. */
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
-internal fun ActionMenu(
+public fun ActionMenu(
     open: Boolean,
     actions: List<RowAction>,
     onDismiss: () -> Unit,

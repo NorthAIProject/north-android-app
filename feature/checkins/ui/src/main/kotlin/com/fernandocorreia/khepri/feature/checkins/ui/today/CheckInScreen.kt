@@ -43,6 +43,7 @@ import com.fernandocorreia.khepri.core.ui.sectionTopBarColors
 import com.fernandocorreia.khepri.feature.checkins.ui.components.CheckInReplyBubble
 import com.fernandocorreia.khepri.feature.checkins.ui.components.CheckInStreakSection
 import com.fernandocorreia.khepri.feature.checkins.ui.components.CheckInSummary
+import com.fernandocorreia.khepri.feature.checkins.ui.earlier.EarlierCheckIns
 
 /**
  * Today's check-in: the streak, then today's check-in, filed or to fill in. As More › Check-ins
@@ -134,7 +135,7 @@ private fun CheckInColumn(state: CheckInUiState, onEvent: (CheckInEvent) -> Unit
             .padding(top = spacing.sm, bottom = spacing.xxl),
         verticalArrangement = Arrangement.spacedBy(spacing.xl),
     ) {
-        state.loadError?.let {
+        state.error?.let {
             Text(
                 it.description(),
                 style = MaterialTheme.typography.bodyMedium,
@@ -148,7 +149,7 @@ private fun CheckInColumn(state: CheckInUiState, onEvent: (CheckInEvent) -> Unit
         }
         val today = state.today
         if (today == null || state.editing) {
-            CheckInFormSections(state, onEvent)
+            CheckInFormSections(state.form(stringResource(R.string.today)), onEvent)
         } else {
             SurfaceCard(Modifier.testTag("check-in-today"), contentPadding = spacing.lg) {
                 CheckInSummary(today, state.zone)
@@ -160,6 +161,15 @@ private fun CheckInColumn(state: CheckInUiState, onEvent: (CheckInEvent) -> Unit
                     Text(stringResource(R.string.edit_todays_check_in), color = KhepriTheme.colors.signal)
                 }
             }
+        }
+        if (state.earlier.isNotEmpty()) {
+            EarlierCheckIns(
+                state.earlier,
+                state.deleting,
+                state.zone,
+                onEdit = { onEvent(CheckInEvent.EditEarlier(it)) },
+                onDelete = { onEvent(CheckInEvent.DeleteEarlier(it)) },
+            )
         }
     }
 }

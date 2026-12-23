@@ -1,5 +1,6 @@
 package com.fernandocorreia.khepri.feature.checkins.ui
 
+import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.Outcome
 import com.fernandocorreia.khepri.core.navigation.AppDestination
 import com.fernandocorreia.khepri.core.navigation.AppTab
@@ -10,9 +11,9 @@ import com.fernandocorreia.khepri.feature.checkins.domain.model.CheckInForm
 import com.fernandocorreia.khepri.feature.checkins.domain.model.CheckInMoment
 import com.fernandocorreia.khepri.feature.checkins.domain.model.CheckInReply
 import com.fernandocorreia.khepri.feature.checkins.domain.model.CheckInStreak
+import com.fernandocorreia.khepri.feature.checkins.domain.model.CheckIns
 import com.fernandocorreia.khepri.feature.checkins.domain.model.GoalOption
 import com.fernandocorreia.khepri.feature.checkins.domain.model.SavedCheckIn
-import com.fernandocorreia.khepri.feature.checkins.domain.model.TodayCheckIns
 import com.fernandocorreia.khepri.feature.checkins.domain.repository.CheckInRepository
 import java.time.Instant
 import java.time.LocalDate
@@ -24,6 +25,7 @@ import kotlinx.coroutines.CompletableDeferred
  */
 class FakeCheckInRepository : CheckInRepository {
     var todayResult: Outcome<SavedCheckIn?> = Outcome.Ok(null)
+    var earlier: List<SavedCheckIn> = emptyList()
     var streak: CheckInStreak = CheckInStreak.None
     var streakAfterSave: CheckInStreak? = null
     var goalsResult: Outcome<List<GoalOption>> = Outcome.Ok(goals)
@@ -31,16 +33,22 @@ class FakeCheckInRepository : CheckInRepository {
     var replyResult: Outcome<CheckInReply?> = Outcome.Ok(note)
     var loads = 0
     val saves = mutableListOf<CheckInForm>()
+    val updates = mutableListOf<Pair<String, CheckInForm>>()
+    val deletes = mutableListOf<String>()
+
+    /** What an update or a delete is refused with. */
+    var refusal: AppError? = null
     var replies = 0
     var loadGate: CompletableDeferred<Unit>? = null
     var saveGate: CompletableDeferred<Unit>? = null
+    var earlierGate: CompletableDeferred<Unit>? = null
     var replyGate: CompletableDeferred<Unit>? = null
 
-    override suspend fun today(): Outcome<TodayCheckIns> {
+    override suspend fun checkIns(): Outcome<CheckIns> {
         loads++
         loadGate?.await()
         return when (val result = todayResult) {
-            is Outcome.Ok -> Outcome.Ok(TodayCheckIns(result.value, streak))
+            is Outcome.Ok -> Outcome.Ok(CheckIns(result.value, earlier, streak))
             is Outcome.Err -> result
         }
     }
@@ -56,6 +64,22 @@ class FakeCheckInRepository : CheckInRepository {
         }
     }
 
+    override suspend fun update(id: String, form: CheckInForm): Outcome<SavedCheckIn> {
+        updates += id to form
+        earlierGate?.await()
+        return refusal?.let { Outcome.Err(it) } ?: Outcome.Ok(earlier.first { it.id == id }.copy(mood = form.mood))
+    }
+
+    override suspend fun delete(id: String): Outcome<Unit> {
+        deletes += id
+        earlierGate?.await()
+        refusal?.let {
+            return Outcome.Err(it)
+        }
+        earlier = earlier.filter { it.id != id }
+        return Outcome.Ok(Unit)
+    }
+
     override suspend fun reply(): Outcome<CheckInReply?> {
         replies++
         replyGate?.await()
@@ -68,6 +92,7 @@ class FakeCheckInRepository : CheckInRepository {
 class FakeNavigator : Navigator {
     val opened = mutableListOf<AppDestination>()
     val closed = mutableListOf<Route>()
+    val pushed = mutableListOf<Route>()
     var pops = 0
 
     override fun open(destination: AppDestination) {
@@ -76,7 +101,9 @@ class FakeNavigator : Navigator {
 
     override fun open(link: String): Boolean = false
 
-    override fun push(route: Route) = Unit
+    override fun push(route: Route) {
+        pushed += route
+    }
 
     override fun pop() {
         pops++
@@ -113,6 +140,28 @@ val filed =
         source = "ios",
         createdAt = Instant.parse("2026-12-02T07:30:00Z"),
         updatedAt = Instant.parse("2026-12-02T20:15:00Z"),
+    )
+
+/** The two days before, one with every field and one with none. */
+val earlier =
+    listOf(
+        filed.copy(id = "c0", date = TODAY.minusDays(1), source = "android", updatedAt = filed.createdAt),
+        filed.copy(
+            id = "c-1",
+            date = TODAY.minusDays(2),
+            mood = 3,
+            energy = 3,
+            stress = null,
+            sleepQuality = null,
+            wins = "",
+            challenges = "",
+            notes = "",
+            tags = emptyList(),
+            relatedGoalId = null,
+            relatedGoalTitle = null,
+            source = "web",
+            updatedAt = filed.createdAt,
+        ),
     )
 
 val moment = CheckInMoment("streak", "A full week", "Seven days in a row. One rest day earned.")

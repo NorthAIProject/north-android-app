@@ -17,7 +17,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
+import com.fernandocorreia.khepri.core.ui.ActionRow
 import com.fernandocorreia.khepri.core.ui.DialogAnswer
+import com.fernandocorreia.khepri.core.ui.ErrorLine
 import com.fernandocorreia.khepri.core.ui.GroupedSection
 import com.fernandocorreia.khepri.core.ui.Loadable
 import com.fernandocorreia.khepri.core.ui.NavigationRow
@@ -25,13 +27,11 @@ import com.fernandocorreia.khepri.core.ui.PageBody
 import com.fernandocorreia.khepri.core.ui.PageState
 import com.fernandocorreia.khepri.core.ui.QuestionDialog
 import com.fernandocorreia.khepri.core.ui.R
+import com.fernandocorreia.khepri.core.ui.RowAction
 import com.fernandocorreia.khepri.core.ui.carbTypeName
 import com.fernandocorreia.khepri.feature.nutrition.domain.model.CarbTypes
 import com.fernandocorreia.khepri.feature.nutrition.domain.model.MealPlanSummary
 import com.fernandocorreia.khepri.feature.nutrition.domain.model.PlanMode
-import com.fernandocorreia.khepri.feature.nutrition.ui.components.ActionRow
-import com.fernandocorreia.khepri.feature.nutrition.ui.components.ErrorLine
-import com.fernandocorreia.khepri.feature.nutrition.ui.components.RowAction
 import com.fernandocorreia.khepri.feature.nutrition.ui.components.dayCountText
 import com.fernandocorreia.khepri.feature.nutrition.ui.components.title
 import kotlinx.coroutines.cancel

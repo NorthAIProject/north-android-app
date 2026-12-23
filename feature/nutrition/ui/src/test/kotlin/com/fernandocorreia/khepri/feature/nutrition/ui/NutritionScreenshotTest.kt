@@ -11,11 +11,16 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTouchInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
+import com.fernandocorreia.khepri.core.model.CaptureItem
+import com.fernandocorreia.khepri.core.model.CaptureOutcome
 import com.fernandocorreia.khepri.core.model.PlanMacros
 import com.fernandocorreia.khepri.core.navigation.AppTab.Today
+import com.fernandocorreia.khepri.core.testing.FakeReading
 import com.fernandocorreia.khepri.core.ui.Loadable
 import com.fernandocorreia.khepri.core.ui.PageState
 import com.fernandocorreia.khepri.core.ui.Staleness
+import com.fernandocorreia.khepri.core.ui.capture.CaptureStep
+import com.fernandocorreia.khepri.core.ui.capture.CaptureUiState
 import com.fernandocorreia.khepri.core.ui.copy
 import com.fernandocorreia.khepri.feature.nutrition.domain.model.FoodLog
 import com.fernandocorreia.khepri.feature.nutrition.ui.components.IngredientResults
@@ -116,6 +121,35 @@ class NutritionScreenshotTest : NutritionShots() {
         shots.capture("log_food_failed")
         state = LogFoodUiState()
         shots.capture("log_food_loading")
+    }
+
+    @Test
+    fun `a sentence read before it is logged`() {
+        val reading =
+            FakeReading(
+                listOf(
+                    CaptureItem("food", "two eggs"),
+                    CaptureItem("food", "a slice of toast", uncertain = true),
+                    CaptureItem("habit", "meditated", problem = "You are not keeping a habit called \"Meditate\"."),
+                ),
+                listOf("went for a walk"),
+            )
+        val asked = CaptureUiState("Two eggs and a slice of toast", step = CaptureStep.Reading)
+        val read = asked.copy(reading = reading, chosen = setOf(0, 1), step = null)
+        var capture by mutableStateOf(asked)
+        val sheet = LogFoodUiState(IngredientResults(found = previewFoods), emptyList())
+        shots.show { OnBackground { LogFoodContent(sheet.copy(capture = capture), onEvent = {}) } }
+        shots.capture("capture_reading")
+        capture = read
+        everyVariant("capture_read")
+        capture = read.copy(step = CaptureStep.Logging)
+        shots.capture("capture_logging")
+        capture = read.copy(reading = FakeReading(emptyList(), listOf("went for a walk")), chosen = emptySet())
+        shots.capture("capture_not_understood")
+        capture = CaptureUiState(result = CaptureOutcome(written = 2, failed = 1))
+        shots.capture("capture_partly_saved")
+        capture = read.copy(error = offline)
+        shots.capture("capture_failed")
     }
 
     @Test

@@ -31,17 +31,17 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 import com.fernandocorreia.khepri.core.model.PlanMacros
+import com.fernandocorreia.khepri.core.ui.ActionMenu
 import com.fernandocorreia.khepri.core.ui.GroupedRow
 import com.fernandocorreia.khepri.core.ui.GroupedSection
 import com.fernandocorreia.khepri.core.ui.R
+import com.fernandocorreia.khepri.core.ui.RowAction
 import com.fernandocorreia.khepri.core.ui.appLocale
 import com.fernandocorreia.khepri.core.ui.weekdayName
 import com.fernandocorreia.khepri.feature.nutrition.domain.model.DayStatus
 import com.fernandocorreia.khepri.feature.nutrition.domain.model.MealPlan
 import com.fernandocorreia.khepri.feature.nutrition.domain.model.PlanDay
-import com.fernandocorreia.khepri.feature.nutrition.ui.components.ActionMenu
 import com.fernandocorreia.khepri.feature.nutrition.ui.components.MacroGauge
-import com.fernandocorreia.khepri.feature.nutrition.ui.components.RowAction
 import com.fernandocorreia.khepri.feature.nutrition.ui.components.words
 import kotlin.math.roundToInt
 

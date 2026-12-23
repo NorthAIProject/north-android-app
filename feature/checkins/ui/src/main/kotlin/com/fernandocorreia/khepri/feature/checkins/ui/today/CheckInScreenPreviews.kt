@@ -17,7 +17,7 @@ import java.time.LocalDate
 
 private val previewGoals = listOf(GoalOption("g1", "Run a half marathon"))
 
-private val previewToday =
+internal val previewToday =
     SavedCheckIn(
         id = "c1",
         date = LocalDate.of(2026, 12, 2),

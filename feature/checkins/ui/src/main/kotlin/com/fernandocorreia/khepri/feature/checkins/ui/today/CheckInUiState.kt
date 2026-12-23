@@ -15,14 +15,16 @@ import java.time.ZoneId
 import java.time.ZoneOffset
 
 /**
- * More › Check-ins, today's part (iOS `CheckInsScreen`): today's check-in as a summary, or the form when there is none
- * yet or it is being edited. [loadError] is a reload that failed over content, shown above it. [celebration] and
- * [reply] belong to the save that created today's check-in, until Edit. [goalMenuOpen] is the goal picker's menu.
- * [zone] is the app clock's: the summary's times read in it, never the device default.
+ * More › Check-ins (iOS `CheckInsScreen`): today's check-in as a summary, or the form when there is none yet or it is
+ * being edited, over the earlier days. [error] is a reload or a delete that failed over content, shown above it.
+ * [deleting] are the earlier days on their way out. [celebration] and [reply] belong to the save that created today's
+ * check-in, until Edit. [goalMenuOpen] is the goal picker's menu. [zone] is the app clock's: the summary's times read
+ * in it, never the device default.
  */
 data class CheckInUiState(
     val page: Loadable<CheckInPage> = Loadable.Loading,
-    val loadError: AppError? = null,
+    val error: AppError? = null,
+    val deleting: Set<String> = emptySet(),
     val editing: Boolean = false,
     val draft: CheckInDraft = CheckInDraft(),
     val save: ActionState = ActionState.Idle,
@@ -34,6 +36,9 @@ data class CheckInUiState(
     val today: SavedCheckIn?
         get() = (page as? Loadable.Content)?.value?.today
 
+    val earlier: List<SavedCheckIn>
+        get() = (page as? Loadable.Content)?.value?.earlier.orEmpty()
+
     val streak: CheckInStreak
         get() = (page as? Loadable.Content)?.value?.streak ?: CheckInStreak.None
 
@@ -44,20 +49,32 @@ data class CheckInUiState(
     val goalOptions: List<GoalOption>
         get() {
             val goals = (page as? Loadable.Content)?.value?.goals.orEmpty()
-            val linked =
-                today
-                    ?.takeIf { editing }
-                    ?.let { checkIn ->
-                        checkIn.relatedGoalId?.let { id -> GoalOption(id, checkIn.relatedGoalTitle.orEmpty()) }
-                    }
-            return if (linked == null || goals.any { it.id == linked.id }) goals else goals + linked
+            return goals.withGoalOf(today?.takeIf { editing })
         }
+}
+
+/** What today's form draws, under [title]. */
+internal fun CheckInUiState.form(title: String): CheckInFormState =
+    CheckInFormState(title, filed = today != null, draft, goalOptions, goalMenuOpen, save)
+
+/** This screen once the earlier check-in [id] is deleted. */
+internal fun CheckInUiState.without(id: String): CheckInUiState {
+    val content = page as? Loadable.Content ?: return this
+    val left = content.value.copy(earlier = earlier.filter { it.id != id })
+    return copy(page = content.copy(value = left), deleting = deleting - id)
+}
+
+/** These goals, plus the one [checkIn] is about when it is not among them. */
+internal fun List<GoalOption>.withGoalOf(checkIn: SavedCheckIn?): List<GoalOption> {
+    val id = checkIn?.relatedGoalId
+    return if (id == null || any { it.id == id }) this else this + GoalOption(id, checkIn.relatedGoalTitle.orEmpty())
 }
 
 data class CheckInPage(
     val today: SavedCheckIn?,
     val goals: List<GoalOption>,
     val streak: CheckInStreak = CheckInStreak.None,
+    val earlier: List<SavedCheckIn> = emptyList(),
 )
 
 /** The form as typed. Mood and energy start at 3, as iOS; tags are one comma-separated field. */

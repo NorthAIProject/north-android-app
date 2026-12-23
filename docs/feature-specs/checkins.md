@@ -29,6 +29,19 @@
 | `K/khepri/Features/Inbox/InboxScreen.swift` | 136 |
 | `K/khepri/Features/Inbox/InboxService.swift` | 76 |
 
+## Not built
+
+- **Dictation** in the composer, and **Save to Inbox** from another app's share sheet: Phase 4.
+- **The composer in Quick Add** comes with Quick Add.
+
+## Where Android differs
+
+- **Row actions** are a visible menu as well as a swipe, for earlier days and for the Inbox.
+- **An earlier day being edited survives process death**, with what was typed in it.
+- **Log Food stays open when part of a capture was not saved**, so "1 could not be saved" can be read. iOS closes it.
+- **A captured item goes back as the server sent it**, chosen by its row: two identical drinks are two.
+- **A day or an inbox item deleted elsewhere** leaves the list instead of failing at every tap.
+
 ## Done when
 
 - Every screen above exists with loading, content, empty and failed states.

@@ -3,6 +3,7 @@ package com.fernandocorreia.khepri.feature.nutrition.ui.components
 import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.Outcome
 import com.fernandocorreia.khepri.core.ui.copy
+import com.fernandocorreia.khepri.core.ui.shown
 import com.fernandocorreia.khepri.feature.nutrition.domain.model.Ingredient
 import com.fernandocorreia.khepri.feature.nutrition.domain.usecase.SearchIngredients
 import kotlinx.coroutines.CoroutineScope

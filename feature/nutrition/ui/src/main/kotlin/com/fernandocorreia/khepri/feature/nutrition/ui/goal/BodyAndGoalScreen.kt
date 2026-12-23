@@ -19,6 +19,7 @@ import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 import com.fernandocorreia.khepri.core.model.PlanMacros
 import com.fernandocorreia.khepri.core.ui.DateDialog
 import com.fernandocorreia.khepri.core.ui.DateRow
+import com.fernandocorreia.khepri.core.ui.ErrorLine
 import com.fernandocorreia.khepri.core.ui.GroupedRow
 import com.fernandocorreia.khepri.core.ui.GroupedSection
 import com.fernandocorreia.khepri.core.ui.Loadable
@@ -34,7 +35,6 @@ import com.fernandocorreia.khepri.feature.nutrition.domain.model.GoalChoice
 import com.fernandocorreia.khepri.feature.nutrition.domain.model.GoalOptions
 import com.fernandocorreia.khepri.feature.nutrition.domain.model.MacroGoal
 import com.fernandocorreia.khepri.feature.nutrition.domain.model.Measurements
-import com.fernandocorreia.khepri.feature.nutrition.ui.components.ErrorLine
 import com.fernandocorreia.khepri.feature.nutrition.ui.components.LabeledValue
 import com.fernandocorreia.khepri.feature.nutrition.ui.components.gramsText
 import com.fernandocorreia.khepri.feature.nutrition.ui.components.kcalText

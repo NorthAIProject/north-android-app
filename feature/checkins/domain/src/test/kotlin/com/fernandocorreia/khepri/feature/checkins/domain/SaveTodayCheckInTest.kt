@@ -8,11 +8,13 @@ import com.fernandocorreia.khepri.core.testing.FakeDataChangeBus
 import com.fernandocorreia.khepri.core.testing.immediateAccountWrites
 import com.fernandocorreia.khepri.feature.checkins.domain.model.CheckInForm
 import com.fernandocorreia.khepri.feature.checkins.domain.model.CheckInReply
+import com.fernandocorreia.khepri.feature.checkins.domain.model.CheckIns
 import com.fernandocorreia.khepri.feature.checkins.domain.model.GoalOption
 import com.fernandocorreia.khepri.feature.checkins.domain.model.SavedCheckIn
-import com.fernandocorreia.khepri.feature.checkins.domain.model.TodayCheckIns
 import com.fernandocorreia.khepri.feature.checkins.domain.repository.CheckInRepository
+import com.fernandocorreia.khepri.feature.checkins.domain.usecase.DeleteCheckIn
 import com.fernandocorreia.khepri.feature.checkins.domain.usecase.SaveTodayCheckIn
+import com.fernandocorreia.khepri.feature.checkins.domain.usecase.UpdateCheckIn
 import java.time.Instant
 import java.time.LocalDate
 import kotlinx.coroutines.CompletableDeferred
@@ -55,6 +57,23 @@ class SaveTodayCheckInTest {
         SaveTodayCheckIn(repository, bus, immediateAccountWrites())(form)
         assertEquals(emptyList<DataScope>(), bus.emitted)
     }
+
+    @Test
+    fun `an earlier day changed, deleted or found gone reloads the day, a failed write nothing`() = runTest {
+        val update = UpdateCheckIn(repository, bus, immediateAccountWrites())
+        val delete = DeleteCheckIn(repository, bus, immediateAccountWrites())
+        update("c1", form)
+        delete("c1")
+        assertEquals(List(2) { DataScope.Day }, bus.emitted)
+        repository.result = Outcome.Err(AppError.NotFound("No such check-in."))
+        update("c1", form)
+        delete("c1")
+        assertEquals(List(4) { DataScope.Day }, bus.emitted)
+        repository.result = Outcome.Err(AppError.Network(interrupted = false))
+        update("c1", form)
+        delete("c1")
+        assertEquals(List(4) { DataScope.Day }, bus.emitted)
+    }
 }
 
 private val saved =
@@ -81,7 +100,15 @@ private class FakeCheckInRepository : CheckInRepository {
     val saves = mutableListOf<CheckInForm>()
     var gate: CompletableDeferred<Unit>? = null
 
-    override suspend fun today(): Outcome<TodayCheckIns> = error("not used")
+    override suspend fun checkIns(): Outcome<CheckIns> = error("not used")
+
+    override suspend fun update(id: String, form: CheckInForm): Outcome<SavedCheckIn> = saveToday(form)
+
+    override suspend fun delete(id: String): Outcome<Unit> =
+        when (val answer = result) {
+            is Outcome.Ok -> Outcome.Ok(Unit)
+            is Outcome.Err -> answer
+        }
 
     override suspend fun saveToday(form: CheckInForm): Outcome<SavedCheckIn> {
         saves += form

@@ -7,12 +7,15 @@ import com.fernandocorreia.khepri.core.model.Outcome
 import com.fernandocorreia.khepri.core.network.khepriRetrofit
 import com.fernandocorreia.khepri.feature.checkins.data.repository.CheckInRepositoryImpl
 import com.fernandocorreia.khepri.feature.checkins.domain.model.CheckInCelebration
+import com.fernandocorreia.khepri.feature.checkins.domain.model.CheckInDayState.Checked
+import com.fernandocorreia.khepri.feature.checkins.domain.model.CheckInDayState.Rest
+import com.fernandocorreia.khepri.feature.checkins.domain.model.CheckInDayState.Upcoming
 import com.fernandocorreia.khepri.feature.checkins.domain.model.CheckInForm
 import com.fernandocorreia.khepri.feature.checkins.domain.model.CheckInMoment
 import com.fernandocorreia.khepri.feature.checkins.domain.model.CheckInReply
 import com.fernandocorreia.khepri.feature.checkins.domain.model.CheckInStreak
+import com.fernandocorreia.khepri.feature.checkins.domain.model.CheckIns
 import com.fernandocorreia.khepri.feature.checkins.domain.model.GoalOption
-import com.fernandocorreia.khepri.feature.checkins.domain.model.TodayCheckIns
 import java.time.Instant
 import java.time.LocalDate
 import java.util.concurrent.TimeUnit
@@ -127,8 +130,9 @@ class CheckInRepositoryImplTest {
             {"recent":[],"streak":0,"bestStreak":0,"restDaysHeld":0,"restDaysUsed":0,"perfectWeek":false,"week":[]}
             """
         )
-        val loaded = repository.today().value()
-        assertEquals(CheckInStreak(days = 6, best = 23, restsHeld = 0, restsUsed = 1), loaded.streak)
+        val loaded = repository.checkIns().value()
+        val week = listOf(Checked, Rest, Checked, Checked, Upcoming, Upcoming, Upcoming)
+        assertEquals(CheckInStreak(days = 6, best = 23, restsHeld = 0, restsUsed = 1, week), loaded.streak)
         val checkIn = requireNotNull(loaded.today)
         assertEquals(LocalDate.of(2026, 9, 24), checkIn.date)
         assertEquals(listOf(4, 3, 2, 4), listOf(checkIn.mood, checkIn.energy, checkIn.stress, checkIn.sleepQuality))
@@ -141,7 +145,30 @@ class CheckInRepositoryImplTest {
         assertEquals("siri", checkIn.source)
         assertEquals(Instant.parse("2026-09-24T07:30:00Z"), checkIn.createdAt)
         assertNull(checkIn.celebration, "a load never celebrates")
-        assertEquals(Outcome.Ok(TodayCheckIns(null, CheckInStreak.None)), repository.today())
+        assertEquals(Outcome.Ok(CheckIns(null)), repository.checkIns())
+    }
+
+    @Test
+    fun `today is not repeated under Earlier`() = runTest {
+        answer(golden("check-ins"))
+        assertEquals(
+            listOf(LocalDate.of(2026, 9, 23)),
+            repository.checkIns().value().earlier.map { it.date },
+        )
+    }
+
+    @Test
+    fun `an earlier day is changed and deleted under its own id`() = runTest {
+        val day = Json.parseToJsonElement(golden("check-ins")).jsonObject.getValue("today")
+        answer(day.toString())
+        server.enqueue(MockResponse.Builder().code(204).build())
+        assertEquals(LocalDate.of(2026, 9, 24), repository.update("e5", plain).value().date)
+        assertEquals(Outcome.Ok(Unit), repository.delete("e5"))
+        val (update, body) = sent()
+        assertEquals("PUT" to "/api/v1/check-ins/e5", update.method to update.url.encodedPath)
+        assertEquals(JsonPrimitive("android"), body["source"])
+        val delete = requireNotNull(server.takeRequest(1, TimeUnit.SECONDS))
+        assertEquals("DELETE" to "/api/v1/check-ins/e5", delete.method to delete.url.encodedPath)
     }
 
     @Test

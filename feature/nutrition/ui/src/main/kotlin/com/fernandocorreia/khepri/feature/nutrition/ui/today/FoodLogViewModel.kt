@@ -16,12 +16,12 @@ import com.fernandocorreia.khepri.core.navigation.Sheet
 import com.fernandocorreia.khepri.core.ui.LoadedPage
 import com.fernandocorreia.khepri.core.ui.PageState
 import com.fernandocorreia.khepri.core.ui.copy
+import com.fernandocorreia.khepri.core.ui.shown
 import com.fernandocorreia.khepri.feature.nutrition.domain.model.BodyAndGoal
 import com.fernandocorreia.khepri.feature.nutrition.domain.model.FoodLog
 import com.fernandocorreia.khepri.feature.nutrition.domain.usecase.DeleteEatenFood
 import com.fernandocorreia.khepri.feature.nutrition.domain.usecase.ObserveFoodLog
 import com.fernandocorreia.khepri.feature.nutrition.domain.usecase.RefreshFoodLog
-import com.fernandocorreia.khepri.feature.nutrition.ui.components.shown
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Clock
 import java.time.LocalDate

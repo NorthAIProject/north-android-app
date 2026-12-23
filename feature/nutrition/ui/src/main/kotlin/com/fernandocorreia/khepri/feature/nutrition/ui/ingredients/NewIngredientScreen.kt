@@ -24,11 +24,11 @@ import com.fernandocorreia.khepri.core.designsystem.component.Eyebrow
 import com.fernandocorreia.khepri.core.designsystem.component.KhepriTextField
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 import com.fernandocorreia.khepri.core.navigation.ui.HoldSheet
+import com.fernandocorreia.khepri.core.ui.ErrorLine
 import com.fernandocorreia.khepri.core.ui.NumberField
 import com.fernandocorreia.khepri.core.ui.R
 import com.fernandocorreia.khepri.core.ui.SheetHeader
-import com.fernandocorreia.khepri.feature.nutrition.ui.components.ErrorLine
-import com.fernandocorreia.khepri.feature.nutrition.ui.components.SheetSave
+import com.fernandocorreia.khepri.core.ui.SheetSave
 
 @Composable
 fun NewIngredientScreen(viewModel: NewIngredientViewModel, modifier: Modifier = Modifier) {

@@ -15,8 +15,14 @@ A save runs once however often Save is tapped; a failure keeps the form and show
 today's check-in shows `CheckInCelebration` in the streak section (reduce motion respected) and asks for the coach's note once
 (`CheckInReplyBubble`: pending bars, then the note, or nothing after 8 s); the note closes the sheet and opens the Coach
 tab. A nudge's
-mood arrives as `ScreenAsk.CheckInMood`, taken by the section only. The screen reloads on `DataScope.Day` and `Goals`. The week dots and the
-Earlier list come in Phase 3.
+mood arrives as `ScreenAsk.CheckInMood`, taken by the section only. The screen reloads on `DataScope.Day` and `Goals`.
+
+Under the headline are the week's dots (`CheckInWeekDots`), and under today's part the days before it
+(`EarlierCheckIns`), each with a menu and swipes to edit or delete it. An edit is its own sheet, `Sheet.EditCheckIn(id)`
+(`EditCheckInViewModel`, `EditCheckInScreen`), over the same `CheckInFormSections`.
+
+More › Inbox (`InboxScreen`, `InboxViewModel`): the field, and what waits with the coach's suggestion (`InboxRow`),
+filed with a swipe or anywhere from its menu; `GoalQuestion` asks which goal.
 
 Spec: `docs/feature-specs/checkins.md`. iOS: `K/khepri/Features/CheckIns/CheckInsScreen.swift`,
 `CheckInCelebration.swift`, `CheckInPresentation.swift`, `CheckInsService.swift`.

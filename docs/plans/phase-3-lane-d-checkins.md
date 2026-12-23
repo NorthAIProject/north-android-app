@@ -23,7 +23,7 @@ Branch `feat/phase-3-lane-d-checkins`, stacked on `feat/phase-3-lane-d-nutrition
 
 ## Decisions
 
-1. **A captured item goes back as it came.** `CaptureItem` in `:core:model` has what is drawn (`kind`, `source`, `uncertain`, `problem`) and the item as the server wrote it, which the app does not look into. A payload mapped field by field would lose whatever the next contract adds.
+1. **A captured item goes back as it came.** The reading keeps the server's own items inside the gateway's implementation, and the app chooses by row, as iOS does. `CaptureItem` in `:core:model` has only what is drawn. `:core:model` cannot see the generated types, a payload mapped field by field would lose whatever the next contract adds, and JSON posted past `CommitRequestDto` would skip the request checks.
 2. **Log Food stays open when part of a capture was not saved**, with "Logged 2, 1 could not be saved". iOS closes it, and that line is never seen.
 3. **Deleting a day asks nothing**, as iOS: it is a swipe or a menu row, both named Delete. Rows also have a visible menu, as in Nutrition.
 4. **An earlier day's form is its own sheet**, `Sheet.EditCheckIn(id)`, with its own ViewModel over the form today's check-in already draws. What was typed survives process death; it has no day stamp, because it is filed under the day it was opened for.
@@ -66,8 +66,9 @@ Branch `feat/phase-3-lane-d-checkins`, stacked on `feat/phase-3-lane-d-nutrition
 **Files:** `core/model/.../Capture.kt`; `core/common/.../CaptureGateway.kt`; `core/ui/.../capture/{CaptureDraft,CaptureComposer}.kt`; `feature/checkins/data/.../CaptureGatewayImpl.kt`; `feature/nutrition/ui/.../log/{LogFoodViewModel,LogFoodScreen}.kt`.
 
 **Interfaces produced:**
-- `CaptureItem(kind, source, uncertain, problem, raw)`, `CaptureReading(items, unparsed)`, `CaptureOutcome(written, failed)`.
-- `interface CaptureGateway { suspend fun parse(text: String): Outcome<CaptureReading>; suspend fun commit(items: List<CaptureItem>): Outcome<CaptureOutcome> }`.
+- `CaptureItem(kind, source, uncertain, problem)`, `CaptureOutcome(written, failed)`.
+- `interface CaptureReading { val items: List<CaptureItem>; val unparsed: List<String> }`: the implementation also holds the items as the server sent them.
+- `interface CaptureGateway { suspend fun parse(text: String): Outcome<CaptureReading>; suspend fun commit(reading: CaptureReading, rows: List<Int>): Outcome<CaptureOutcome> }`. The implementation commits through `AccountWrites` and emits `Day` and `Nutrition` itself, so a sheet closed during a commit does not cancel it.
 - `class CaptureDraft(gateway, scope, saved, onLogged: (CaptureOutcome) -> Unit)` with `state: StateFlow<CaptureUiState>` and `onEvent(CaptureEvent)`.
 
 - [ ] Failing tests, from iOS `CaptureTests`: `writable items start chosen and problems do not`; `commit sends only chosen writable items`; `an item with a problem is never sent`; `nothing chosen logs nothing`; `review needs text`; `the summary mentions failures`. New: `two identical items are chosen apart`; `log is sent once`; `an item goes back as it came` (data, against the contract's schema).

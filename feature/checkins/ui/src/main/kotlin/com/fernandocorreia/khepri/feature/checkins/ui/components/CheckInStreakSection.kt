@@ -31,7 +31,8 @@ import com.fernandocorreia.khepri.feature.checkins.ui.R as CheckInsR
 
 /**
  * iOS's streak section over today's check-in: the moment a new check-in earned, when there is one, then the flame (lit
- * while a run is on), the headline and the rest days in hand. Draw it only when [CheckInStreak.hasHeadline].
+ * while a run is on), the headline, the rest days in hand and the week's dots. Draw it only when
+ * [CheckInStreak.hasHeadline].
  */
 @Composable
 fun CheckInStreakSection(streak: CheckInStreak, moment: CheckInMoment?, modifier: Modifier = Modifier) {
@@ -75,6 +76,7 @@ private fun StreakLine(streak: CheckInStreak) {
             streak.restsLabel(resources)?.let {
                 Text(it, style = MaterialTheme.typography.bodySmall, color = KhepriTheme.colors.mutedForeground)
             }
+            if (streak.week.size == DAYS_IN_WEEK) CheckInWeekDots(streak.week, streak.perfectWeek)
         }
     }
 }
@@ -102,6 +104,8 @@ internal fun CheckInStreak.restsLabel(resources: Resources): String? =
         1 -> resources.getString(R.string.text_1_rest_day_in_hand)
         else -> resources.getString(R.string.x_rest_days_in_hand, restsHeld)
     }
+
+private const val DAYS_IN_WEEK = 7
 
 @Preview
 @Composable

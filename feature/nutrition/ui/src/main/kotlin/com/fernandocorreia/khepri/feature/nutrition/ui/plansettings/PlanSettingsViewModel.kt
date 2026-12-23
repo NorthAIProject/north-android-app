@@ -8,12 +8,12 @@ import com.fernandocorreia.khepri.core.model.Outcome
 import com.fernandocorreia.khepri.core.navigation.Navigator
 import com.fernandocorreia.khepri.core.navigation.Sheet
 import com.fernandocorreia.khepri.core.ui.copy
+import com.fernandocorreia.khepri.core.ui.shown
 import com.fernandocorreia.khepri.feature.nutrition.domain.model.CarbTypes
 import com.fernandocorreia.khepri.feature.nutrition.domain.model.MealPlan
 import com.fernandocorreia.khepri.feature.nutrition.domain.model.withSettings
 import com.fernandocorreia.khepri.feature.nutrition.domain.usecase.EditMealPlan
 import com.fernandocorreia.khepri.feature.nutrition.domain.usecase.LoadMealPlan
-import com.fernandocorreia.khepri.feature.nutrition.ui.components.shown
 import com.fernandocorreia.khepri.feature.nutrition.ui.plan.PlanEditState
 import com.fernandocorreia.khepri.feature.nutrition.ui.plan.PlanEditing
 import dagger.assisted.Assisted

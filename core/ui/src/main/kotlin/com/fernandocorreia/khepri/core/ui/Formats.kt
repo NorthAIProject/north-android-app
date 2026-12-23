@@ -52,6 +52,10 @@ public fun upToOneDecimal(value: Double, locale: Locale): String {
 /** A calendar day without its year in the language's own order: "28 Oct", "Oct 28". */
 public fun dayAndMonth(date: LocalDate, locale: Locale): String = date.inPattern("dMMM", locale)
 
+/** A calendar day named by its weekday, as a title: "Thursday, 24 Sep". */
+public fun weekdayAndDate(date: LocalDate, locale: Locale): String =
+    date.inPattern("EEEEdMMM", locale).replaceFirstChar { it.titlecase(locale) }
+
 /** A calendar day with its year: "28 Oct 2026". The same as [abbreviatedDate], for a day that has no time. */
 public fun abbreviatedDate(date: LocalDate, locale: Locale): String = date.inPattern("yMMMd", locale)
 

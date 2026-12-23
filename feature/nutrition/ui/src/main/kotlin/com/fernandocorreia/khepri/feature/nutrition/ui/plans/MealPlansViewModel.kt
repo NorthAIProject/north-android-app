@@ -14,11 +14,11 @@ import com.fernandocorreia.khepri.core.navigation.Sheet
 import com.fernandocorreia.khepri.core.ui.LoadedPage
 import com.fernandocorreia.khepri.core.ui.PageState
 import com.fernandocorreia.khepri.core.ui.copy
+import com.fernandocorreia.khepri.core.ui.shown
 import com.fernandocorreia.khepri.feature.nutrition.domain.model.MealPlanSummary
 import com.fernandocorreia.khepri.feature.nutrition.domain.usecase.DeleteMealPlan
 import com.fernandocorreia.khepri.feature.nutrition.domain.usecase.ObserveMealPlans
 import com.fernandocorreia.khepri.feature.nutrition.domain.usecase.RefreshMealPlans
-import com.fernandocorreia.khepri.feature.nutrition.ui.components.shown
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Clock
 import javax.inject.Inject

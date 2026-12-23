@@ -26,6 +26,7 @@ import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 import com.fernandocorreia.khepri.core.model.PlanMacros
 import com.fernandocorreia.khepri.core.navigation.ui.HoldSheet
 import com.fernandocorreia.khepri.core.ui.ChoiceRow
+import com.fernandocorreia.khepri.core.ui.ErrorLine
 import com.fernandocorreia.khepri.core.ui.GroupedRow
 import com.fernandocorreia.khepri.core.ui.GroupedSection
 import com.fernandocorreia.khepri.core.ui.NavigationRow
@@ -33,8 +34,10 @@ import com.fernandocorreia.khepri.core.ui.R
 import com.fernandocorreia.khepri.core.ui.Segment
 import com.fernandocorreia.khepri.core.ui.Segments
 import com.fernandocorreia.khepri.core.ui.SheetHeader
+import com.fernandocorreia.khepri.core.ui.SheetSave
 import com.fernandocorreia.khepri.core.ui.StepperRow
 import com.fernandocorreia.khepri.core.ui.SwitchRow
+import com.fernandocorreia.khepri.core.ui.Waiting
 import com.fernandocorreia.khepri.core.ui.appLocale
 import com.fernandocorreia.khepri.core.ui.carbTypeName
 import com.fernandocorreia.khepri.core.ui.weekdayName
@@ -44,9 +47,6 @@ import com.fernandocorreia.khepri.feature.nutrition.domain.model.MONDAY_FIRST
 import com.fernandocorreia.khepri.feature.nutrition.domain.model.PlanMode
 import com.fernandocorreia.khepri.feature.nutrition.domain.model.PlanOptions
 import com.fernandocorreia.khepri.feature.nutrition.ui.components.CarbShare
-import com.fernandocorreia.khepri.feature.nutrition.ui.components.ErrorLine
-import com.fernandocorreia.khepri.feature.nutrition.ui.components.SheetSave
-import com.fernandocorreia.khepri.feature.nutrition.ui.components.Waiting
 import com.fernandocorreia.khepri.feature.nutrition.ui.components.dayCountText
 import com.fernandocorreia.khepri.feature.nutrition.ui.components.detail
 import com.fernandocorreia.khepri.feature.nutrition.ui.components.line
@@ -89,7 +89,7 @@ internal fun NewMealPlanContent(
                 ErrorLine(error, "new-meal-plan-error", onRetry = retry.takeIf { options == null })
             }
             when {
-                options == null -> if (state.error == null) Waiting()
+                options == null -> if (state.error == null) Waiting("foods-loading")
                 options.target == null -> NoTarget(onEvent)
                 else -> Form(options, state, onEvent)
             }

@@ -8,13 +8,14 @@ import com.fernandocorreia.khepri.core.api.model.GoalListDto
 import com.fernandocorreia.khepri.core.api.model.GoalSummaryDto
 import com.fernandocorreia.khepri.core.api.model.SavedCheckInDto
 import com.fernandocorreia.khepri.feature.checkins.domain.model.CheckInCelebration
+import com.fernandocorreia.khepri.feature.checkins.domain.model.CheckInDayState
 import com.fernandocorreia.khepri.feature.checkins.domain.model.CheckInForm
 import com.fernandocorreia.khepri.feature.checkins.domain.model.CheckInMoment
 import com.fernandocorreia.khepri.feature.checkins.domain.model.CheckInReply
 import com.fernandocorreia.khepri.feature.checkins.domain.model.CheckInStreak
+import com.fernandocorreia.khepri.feature.checkins.domain.model.CheckIns
 import com.fernandocorreia.khepri.feature.checkins.domain.model.GoalOption
 import com.fernandocorreia.khepri.feature.checkins.domain.model.SavedCheckIn
-import com.fernandocorreia.khepri.feature.checkins.domain.model.TodayCheckIns
 import java.time.LocalDate
 
 /**
@@ -57,11 +58,20 @@ internal fun CheckInDto.toSavedCheckIn(): SavedCheckIn =
         updatedAt = updatedAt,
     )
 
-/** As iOS `CheckInStreak(list)`, without the week. */
-internal fun CheckInListDto.toTodayCheckIns(): TodayCheckIns =
-    TodayCheckIns(
+/** As iOS `CheckInStreak(list)` and its Earlier: the recent days without today's. */
+internal fun CheckInListDto.toCheckIns(): CheckIns =
+    CheckIns(
         today = today?.toSavedCheckIn(),
-        streak = CheckInStreak(days = streak, best = bestStreak, restsHeld = restDaysHeld, restsUsed = restDaysUsed),
+        earlier = recent.filter { it.id != today?.id }.map { it.toSavedCheckIn() },
+        streak =
+            CheckInStreak(
+                days = streak,
+                best = bestStreak,
+                restsHeld = restDaysHeld,
+                restsUsed = restDaysUsed,
+                week = week.map { CheckInDayState.of(it.state) },
+                perfectWeek = perfectWeek,
+            ),
     )
 
 /** As iOS `CheckInCelebration(saved:)`: only the save that created the day's check-in celebrates. */

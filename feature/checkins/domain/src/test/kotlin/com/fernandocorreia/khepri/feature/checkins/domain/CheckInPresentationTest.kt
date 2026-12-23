@@ -1,5 +1,6 @@
 package com.fernandocorreia.khepri.feature.checkins.domain
 
+import com.fernandocorreia.khepri.feature.checkins.domain.model.CheckInDayState
 import com.fernandocorreia.khepri.feature.checkins.domain.model.CheckInTags
 import com.fernandocorreia.khepri.feature.checkins.domain.model.SavedCheckIn
 import java.time.Instant
@@ -43,4 +44,11 @@ class CheckInPresentationTest {
             createdAt = created,
             updatedAt = updated,
         )
+
+    @Test
+    fun `a state this build does not know reads as none`() {
+        assertEquals(CheckInDayState.Checked, CheckInDayState.of("checked"))
+        assertEquals(CheckInDayState.Rest, CheckInDayState.of("rest"))
+        assertEquals(CheckInDayState.None, CheckInDayState.of("holiday"))
+    }
 }
