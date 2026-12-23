@@ -20,7 +20,8 @@ internal data class StoredTraining(
     fun toTraining(): Training = Training(plan?.toPlan(), week?.toWeek(), others.map { it.toSummary() })
 
     companion object {
-        val SNAPSHOT: Snapshot<StoredTraining, Training> =
-            Snapshot("training", serializer(), StoredTraining::toTraining)
+        /** Mapped once on the way through, so a row this build cannot show counts as nothing stored. */
+        val SNAPSHOT: Snapshot<StoredTraining, StoredTraining> =
+            Snapshot("training", serializer()) { it.also(StoredTraining::toTraining) }
     }
 }

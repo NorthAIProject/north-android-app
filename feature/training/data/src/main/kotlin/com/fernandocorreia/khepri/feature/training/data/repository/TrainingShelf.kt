@@ -16,9 +16,12 @@ import com.fernandocorreia.khepri.feature.training.domain.model.replacing
 import java.time.Clock
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
@@ -40,27 +43,41 @@ constructor(
 
     fun observe(): Flow<Cached<Training>?> =
         combine(snapshots.observe(StoredTraining.SNAPSHOT), holder.held) { onDisk, held ->
-                val read = held.stored?.let { Cached(it.toTraining(), held.at, onDisk?.refreshError) } ?: onDisk
-                read?.copy(
-                    value =
-                        read.value.copy(
-                            otherDetails = held.otherDetails,
-                            replacedBy = held.replacedBy,
-                            notice = held.notice,
-                            isEditing = held.isEditing,
-                        )
-                )
+                val read = held.stored?.let { Cached(it, held.at, onDisk?.refreshError) } ?: onDisk
+                read?.let {
+                    val training =
+                        it.value
+                            .toTraining()
+                            .copy(
+                                otherDetails = held.otherDetails,
+                                replacedBy = held.replacedBy,
+                                notice = held.notice,
+                                isEditing = held.isEditing,
+                            )
+                    Cached(training, it.fetchedAt, it.refreshError)
+                }
             }
             .distinctUntilChanged()
 
-    /** Reads everything again. An answer that began before a change of the person's is dropped: it is older. */
+    /**
+     * Reads everything again. An answer that began before a change of the person's is dropped: it is older. One that is
+     * kept takes away the failure it found on screen.
+     */
     suspend fun load(account: String): Outcome<Unit> {
         val before = held
-        return when (val answer = remote.everything(before.stored)) {
+        val shown = before.stored ?: snapshots.observe(StoredTraining.SNAPSHOT).first()?.value
+        return when (val answer = remote.everything(shown)) {
             is Outcome.Err -> snapshots.refresh(StoredTraining.SNAPSHOT, fetch = { answer })
             is Outcome.Ok -> {
                 holder.change(account) {
-                    if (it.changes == before.changes) it.copy(stored = answer.value, at = clock.instant()) else it
+                    if (it.changes == before.changes) {
+                        val seen = it.notice is TrainingNotice.Failed && it.notice == before.notice
+                        it.copy(
+                            stored = answer.value,
+                            at = clock.instant(),
+                            notice = it.notice.takeUnless { seen },
+                        )
+                    } else it
                 }
                 persist().also { readOthers(account) }
             }
@@ -79,11 +96,11 @@ constructor(
         }
     }
 
-    /** Shows what an edit of [version] answered, in its place. */
+    /** Shows what an edit of [version] answered, in its place. A plan followed in the meantime stays. */
     suspend fun show(account: String, version: String, edited: Edited) {
         holder.change(account) {
             it.copy(
-                stored = it.stored?.copy(plan = edited.plan),
+                stored = it.stored?.run { if (plan?.id == version) copy(plan = edited.plan) else this },
                 at = clock.instant(),
                 changes = it.changes + 1,
                 replacedBy = it.replacedBy.replacing(version, edited.plan.id),
@@ -103,10 +120,18 @@ constructor(
         load(account)
     }
 
+    /** Shows [week] in the plan's place for it. With no plan read yet everything is, the week with it. */
     suspend fun show(account: String, week: TrainingWeekDto) {
-        holder.change(account) { it.copy(stored = it.stored?.copy(week = week), changes = it.changes + 1) }
-        persist()
-        readOthers(account)
+        val hasPlan =
+            holder.change(account) {
+                it.stored?.let { stored -> it.copy(stored = stored.copy(week = week), changes = it.changes + 1) } ?: it
+            }
+        if (hasPlan) {
+            persist()
+            readOthers(account)
+        } else {
+            load(account)
+        }
     }
 
     /** The week names its sessions' plans by version, so it is read again after an edit. */
@@ -117,8 +142,8 @@ constructor(
     }
 
     /** Reads the other saved plans this week takes a session from. One that fails is read when its day is opened. */
-    private suspend fun readOthers(account: String) {
-        held.stored?.week?.days.orEmpty().map { it.planId }.distinct().forEach { read(account, it) }
+    private suspend fun readOthers(account: String) = coroutineScope {
+        held.stored?.week?.days.orEmpty().map { it.planId }.distinct().forEach { launch { read(account, it) } }
     }
 
     private suspend fun persist(): Outcome<Unit> = disk.withLock {

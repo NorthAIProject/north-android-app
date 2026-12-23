@@ -115,6 +115,7 @@ constructor(
     private fun openNext(start: Boolean) {
         opening?.cancel()
         opening = viewModelScope.launch {
+            busy.value = true
             launchRefresh(rerun = false)
             val round = refreshing
             withTimeoutOrNull(PATIENCE_MS) { round?.join() }
@@ -161,7 +162,7 @@ constructor(
                     failed?.let { staleness(it, cached.fetchedAt, clock) },
                 )
             }
-            error != null -> TrainingUiState(Loadable.Failed(error))
+            error != null && !busy -> TrainingUiState(Loadable.Failed(error))
             else -> TrainingUiState()
         }
 

@@ -292,12 +292,22 @@ Screenshot tests: one `shots.show { <Screen>Content(state, onEvent = {}) }` per 
 
 The nine multipart operations are excluded from the generated client. Declare the operation by hand in the data module (`CoachUploadApi`: `@Multipart @POST` on the spec's path, a `MultipartBody.Part` for the spec's field name) and create it through `ApiServices`: its path is in the operation index, so the bearer token and a long read timeout apply as to a generated call. What the person picked is a `PickedFile` (`:core:model`), read through `PickedFiles` (`:core:common`): it names a document, and turns a photo into a JPEG of at most 2400 px in the cache; `release` it once the upload ends. Build the part with `PickedFileBodies.part(field, file)` (`:core:network`), which streams the content and sends the name and type the server reads it by (the extension first); tests replace `PickedFileBodies` with bytes. A photo from the camera is written to an address from `PhotoCaptures` (`:core:common`), read as any photo, then `discard`ed; its provider is `CapturedPhotoProvider`, so no feature needs `FileProvider`. Hold a `BackgroundGrace` around the call.
 
+### A write on a version that may be stale
+
+For a resource every edit replaces with a new version (a training plan), from `feature/training/data`:
+
+- The edit names the version on screen. The network layer answers a `409` as `AppError.Conflict(message, newerVersionJson)`; the data layer decodes that body and answers it as a result marked superseded (`Edited.kt`), not as a failure. A body it cannot read stays a failure.
+- The newer version is shown at once with a notice that the change may need doing again. It is never sent again by itself.
+- Keep which version gave way to which (`replacedBy`), so a screen opened before an edit still finds its plan.
+- One edit at a time: a second one while the first runs is not sent, and the controls are disabled meanwhile.
+- A load that began before an edit is dropped, and an edit's answer is dropped when another plan was followed in the meantime.
+- What is painted from disk may be old, so the first edit in a process reads the server first.
+
 ### No recipe yet
 
 Phase 2 built none of these. The first feature that needs one writes the recipe here and has it reviewed before a second copies it:
 
 - Relational tables and a write outbox (offline writes): only `snapshots` exists.
-- A `409` on a stale write: the network layer already answers `AppError.Conflict(message, newerVersionJson)`, and no screen handles it yet (it shows as a generic error inline).
 - Paged lists.
 
 ## 11. Porting checklist

@@ -79,6 +79,8 @@ A 409 needed nothing new in `:core:network`: `AppError.Conflict.newerVersionJson
 - [x] Row at font scale 1.5 and over: the facts go under the text. Screenshots per the definition of done.
 - [x] Gate, scan, commit.
 
+Reviewed by Fable (Tasks 1 to 3): a week that fails right after a launch no longer wipes the stored one; an edit that answers late does not undo a plan followed meanwhile; a week saved before anything was read loads the rest; the golden plan, list and week are read through the real client; the recipe for a stale write is in the feature template.
+
 ### Task 4: A day, and its edits
 
 **Files:** `feature/training/ui/.../day/*`, `picker/*`; sheets `Sheet.ExercisePicker(planId, day, index?)`, `Sheet.Prescription(planId, day, index)`, `Sheet.MarkDone(date)`.
@@ -115,5 +117,6 @@ A 409 needed nothing new in `:core:network`: `AppError.Conflict.newerVersionJson
 
 ### Task 8: Close B1
 
+- [ ] The account's time zone. iOS counts a training day in the zone of the account (`AppTimeZone`, from `/me`), and so does the server; here `canMarkDone`, `asDone` and the "still this week" test read the phone's. The session keeps `user.timezone` next to the account, for launches with no connection too, and training reads its days in it.
 - [ ] `maestro/flows/training.yaml`, the port of `TrainingUITests`: start time, a swap, the library; seeded by `run.sh`. On `debug` and `minified`, API 37 and 28.
 - [ ] Parity rows, `docs/feature-specs/training.md` (what differs), Fable's review and its fixes, PR.

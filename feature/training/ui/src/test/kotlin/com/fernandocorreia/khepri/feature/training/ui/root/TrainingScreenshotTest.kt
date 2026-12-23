@@ -90,7 +90,7 @@ class TrainingScreenshotTest {
         compose.onNodeWithTag("training-options").performSemanticsAction(SemanticsActions.OnClick)
         shots.captureScreen("training_menu")
         compose.onNodeWithTag("menu-follow").performClick()
-        compose.onNodeWithTag("follow-plan").performClick()
+        compose.onNodeWithTag("follow-plan-0").performClick()
         assertEquals(listOf<TrainingEvent>(TrainingEvent.Follow("plan-2")), events)
         state = TrainingUiState(Loadable.Content(training.copy(otherPlans = emptyList())))
         compose.onNodeWithTag("training-options").performClick()

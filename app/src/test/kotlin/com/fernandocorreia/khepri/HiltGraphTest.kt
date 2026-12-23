@@ -94,6 +94,7 @@ class HiltGraphTest {
                 "ContentPickedFiles",
                 "ContentPhotoCaptures",
                 "SavedPlans",
+                "HeldTraining",
             )
         assertTrue(kinds.toString(), kinds.containsAll(expected))
     }

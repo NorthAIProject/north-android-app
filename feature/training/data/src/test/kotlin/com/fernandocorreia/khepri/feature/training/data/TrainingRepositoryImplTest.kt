@@ -263,6 +263,41 @@ class TrainingRepositoryImplTest {
     }
 
     @Test
+    fun `a week that fails after a relaunch leaves the stored one, on disk too`() = runTest {
+        seed(StoredTraining(planDto("v1"), week = weekDto(sessionDto("v1"))))
+        server.answer("GET training/week", TrainingServer.error(500, "down"))
+        assertEquals(Outcome.Ok(Unit), repository.refresh())
+        assertEquals(1, shown().week?.sessions?.size)
+        assertEquals(1, snapshots.observe(StoredTraining.SNAPSHOT).first()?.value?.week?.days?.size)
+    }
+
+    @Test
+    fun `an edit that answers after another plan was followed does not bring the old one back`() = runTest {
+        repository.refresh()
+        val gate = server.hold("PUT training/plans/v1/days/0/start-time")
+        startTimeAnswers("v2", "07:00")
+        val edit = async(Dispatchers.Default) { repository.edit("v1", SEVEN) }
+        awaitCall("PUT training/plans/v1/days/0/start-time")
+        server.plans("other")
+        server.plan(planDto("other"))
+        server.answer("POST training/plans/other/activate", TrainingServer.planAnswer(planDto("other")))
+        repository.follow("other")
+        gate.countDown()
+        edit.await()
+        assertEquals("other", shown().plan?.id)
+    }
+
+    @Test
+    fun `a failure goes once training was read again`() = runTest {
+        repository.refresh()
+        startTimeAnswers("v2", "07:00", code = 500)
+        repository.edit("v1", SEVEN)
+        assertTrue(shown().notice is TrainingNotice.Failed)
+        repository.refresh()
+        assertNull(shown().notice)
+    }
+
+    @Test
     fun `an edit of a stored plan asks the server what is newest first`() = runTest {
         seed(StoredTraining(planDto("stored")))
         assertEquals(Outcome.Ok(false), repository.edit("stored", SEVEN))
@@ -348,6 +383,17 @@ class TrainingRepositoryImplTest {
         server.answer("DELETE training/week?week=next", TrainingServer.weekAnswer(weekDto()))
         assertEquals(Outcome.Ok(Unit), weeks.reset(next = true))
         assertEquals("next week is not this one", true, shown().week?.custom)
+    }
+
+    @Test
+    fun `a week saved before the plan was read is shown with it`() = runTest {
+        seed(StoredTraining(planDto("stored")))
+        val week = weekDto(sessionDto("v1"), custom = true)
+        server.answer("PUT training/week", TrainingServer.weekAnswer(week))
+        server.week(week)
+        assertEquals(Outcome.Ok(Unit), weeks.save(WeekRequest.forCount("v1", 1), next = false))
+        assertEquals("v1", shown().plan?.id)
+        assertEquals(true, shown().week?.custom)
     }
 
     @Test

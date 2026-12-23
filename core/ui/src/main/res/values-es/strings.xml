@@ -132,6 +132,8 @@
     <string name="areas_by_week">Áreas por semana</string>
     <string name="arm">Brazo</string>
     <string name="arrives_at">Llega a las</string>
+    <string name="art_pause">pausar</string>
+    <string name="art_play">reproducir</string>
     <string name="ask_about_training_a_goal_or_how_your">Pregunta sobre entrenamiento, un objetivo o cómo fue tu semana. El mismo entrenador responde en la web y en Telegram.</string>
     <string name="ask_about_your_training_meals_or">Pregunta sobre tu entrenamiento, tus comidas o tu recuperación.</string>
     <string name="ask_anything">Pregunta lo que quieras</string>

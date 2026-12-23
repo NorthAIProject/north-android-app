@@ -52,11 +52,12 @@ internal fun TrainingMenu(
             modifier = Modifier.semantics { testTagsAsResourceId = true },
         ) {
             if (open == OpenMenu.Plans) {
-                otherPlans.forEach { plan ->
+                Item(R.string.follow_another_plan, R.drawable.ic_arrow_back, "menu-back") { open = OpenMenu.Options }
+                otherPlans.forEachIndexed { index, plan ->
                     DropdownMenuItem(
                         text = { Text(plan.name) },
                         onClick = { pick(TrainingEvent.Follow(plan.id)) },
-                        modifier = Modifier.testTag("follow-plan"),
+                        modifier = Modifier.testTag("follow-plan-$index"),
                     )
                 }
             } else {

@@ -34,6 +34,7 @@ import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fernandocorreia.khepri.core.designsystem.component.ProminentButton
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
+import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.navigation.AppTab
 import com.fernandocorreia.khepri.core.navigation.ScreenAsk
 import com.fernandocorreia.khepri.core.navigation.tour.TourStep
@@ -194,4 +195,18 @@ private fun TrainingPreview() {
 @Composable
 private fun NoPlanPreview() {
     KhepriTheme { TrainingContent(TrainingUiState(Loadable.Content(Training(plan = null))), onEvent = {}) }
+}
+
+@Preview
+@Composable
+private fun TrainingFailedPreview() {
+    KhepriTheme {
+        TrainingContent(TrainingUiState(Loadable.Failed(AppError.Network(interrupted = false))), onEvent = {})
+    }
+}
+
+@Preview
+@Composable
+private fun TrainingLoadingPreview() {
+    KhepriTheme { TrainingContent(TrainingUiState(), onEvent = {}) }
 }

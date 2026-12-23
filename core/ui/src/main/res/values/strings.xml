@@ -132,6 +132,8 @@
     <string name="areas_by_week">Areas by Week</string>
     <string name="arm">Arm</string>
     <string name="arrives_at">Arrives at</string>
+    <string name="art_pause">pause</string>
+    <string name="art_play">play</string>
     <string name="ask_about_training_a_goal_or_how_your">Ask about training, a goal, or how your week went. The same coach answers on the web and in Telegram.</string>
     <string name="ask_about_your_training_meals_or">Ask about your training, meals or recovery.</string>
     <string name="ask_anything">Ask anything</string>

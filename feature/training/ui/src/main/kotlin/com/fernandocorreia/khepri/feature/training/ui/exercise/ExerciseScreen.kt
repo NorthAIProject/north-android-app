@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fernandocorreia.khepri.core.designsystem.component.Eyebrow
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
+import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.ExerciseArtwork
 import com.fernandocorreia.khepri.core.model.ExerciseDetail
 import com.fernandocorreia.khepri.core.ui.ErrorState
@@ -57,6 +58,7 @@ fun ExerciseScreen(viewModel: ExerciseViewModel, modifier: Modifier = Modifier) 
 @Composable
 internal fun ExerciseContent(state: ExerciseUiState, onEvent: (ExerciseEvent) -> Unit, modifier: Modifier = Modifier) {
     val exercise = state.exercise
+    val name = (exercise as? Loadable.Content)?.value?.name
     Column(modifier.fillMaxSize().testTag("exercise-sheet")) {
         Row(
             Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp),
@@ -64,10 +66,10 @@ internal fun ExerciseContent(state: ExerciseUiState, onEvent: (ExerciseEvent) ->
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                (exercise as? Loadable.Content)?.value?.name.orEmpty(),
+                name.orEmpty(),
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.weight(1f).semantics { heading() },
+                modifier = Modifier.weight(1f).semantics { if (name != null) heading() },
             )
             TextButton(onClick = { onEvent(ExerciseEvent.Done) }, modifier = Modifier.testTag("exercise-done")) {
                 Text(stringResource(R.string.done), fontWeight = FontWeight.SemiBold)
@@ -134,8 +136,7 @@ private fun Movement(name: String, art: ExerciseArtwork, playing: Boolean, onTog
                 .fillMaxWidth()
                 .clip(MaterialTheme.shapes.medium)
                 .clickable(
-                    onClickLabel =
-                        stringResource(if (playing) R.string.double_tap_to_pause else R.string.double_tap_to_play),
+                    onClickLabel = stringResource(if (playing) R.string.art_pause else R.string.art_play),
                     onClick = onToggle,
                 )
                 .semantics { contentDescription = description }
@@ -192,4 +193,18 @@ private fun ExerciseContentPreview() {
             onEvent = {},
         )
     }
+}
+
+@Preview
+@Composable
+private fun ExerciseFailedPreview() {
+    KhepriTheme {
+        ExerciseContent(ExerciseUiState(Loadable.Failed(AppError.Network(interrupted = false))), onEvent = {})
+    }
+}
+
+@Preview
+@Composable
+private fun ExerciseLoadingPreview() {
+    KhepriTheme { ExerciseContent(ExerciseUiState(), onEvent = {}) }
 }
