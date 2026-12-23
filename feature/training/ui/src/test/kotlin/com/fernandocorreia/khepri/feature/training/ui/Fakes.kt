@@ -9,8 +9,10 @@ import com.fernandocorreia.khepri.core.navigation.AppDestination
 import com.fernandocorreia.khepri.core.navigation.AppTab
 import com.fernandocorreia.khepri.core.navigation.Navigator
 import com.fernandocorreia.khepri.core.navigation.Route
+import com.fernandocorreia.khepri.feature.training.domain.model.ExerciseListing
 import com.fernandocorreia.khepri.feature.training.domain.model.PlanEdit
 import com.fernandocorreia.khepri.feature.training.domain.model.Training
+import com.fernandocorreia.khepri.feature.training.domain.repository.ExerciseFinder
 import com.fernandocorreia.khepri.feature.training.domain.repository.TrainingRepository
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -55,6 +57,11 @@ class FakeTrainingRepository : TrainingRepository {
     var gate: CompletableDeferred<Unit>? = null
     var refreshes = 0
     val followed = mutableListOf<String>()
+    val loaded = mutableListOf<String>()
+    var loadResult: Outcome<Unit> = Outcome.Ok(Unit)
+
+    /** Each edit with the version it was made on. */
+    val edits = mutableListOf<Pair<String, PlanEdit>>()
 
     override fun observe() = training
 
@@ -65,15 +72,48 @@ class FakeTrainingRepository : TrainingRepository {
         return refreshResult
     }
 
-    override suspend fun loadPlan(planId: String): Outcome<Unit> = Outcome.Ok(Unit)
+    override suspend fun loadPlan(planId: String): Outcome<Unit> {
+        loaded += planId
+        return loadResult
+    }
 
     override suspend fun follow(planId: String): Outcome<Unit> {
         followed += planId
         return Outcome.Ok(Unit)
     }
 
-    override suspend fun edit(version: String, change: PlanEdit): Outcome<Boolean> = Outcome.Ok(true)
+    override suspend fun edit(version: String, change: PlanEdit): Outcome<Boolean> {
+        edits += version to change
+        return Outcome.Ok(true)
+    }
 }
+
+/** Answers each list with what the test gave it; [gate] holds a search until it completes. */
+class FakeExerciseFinder : ExerciseFinder {
+    val asked = mutableListOf<String>()
+    var fits: Outcome<List<ExerciseListing>> = Outcome.Ok(listOf(listing("push-up", "Push-Up")))
+    var found: Outcome<List<ExerciseListing>> = Outcome.Ok(listOf(listing("row", "Bent-Over Row")))
+    var gate: CompletableDeferred<Unit>? = null
+
+    override suspend fun suggestions(planId: String, day: Int): Outcome<List<ExerciseListing>> {
+        asked += "suggestions $planId $day"
+        return fits
+    }
+
+    override suspend fun replacements(planId: String, day: Int, index: Int): Outcome<List<ExerciseListing>> {
+        asked += "replacements $planId $day $index"
+        return fits
+    }
+
+    override suspend fun search(query: String, muscle: String?): Outcome<List<ExerciseListing>> {
+        asked += "search $query"
+        gate?.await()
+        return found
+    }
+}
+
+fun listing(slug: String, name: String, hasArt: Boolean = false) =
+    ExerciseListing(slug, name, primaryMuscles = listOf("chest"), equipment = "none", hasArt = hasArt)
 
 /** A square with a hole and a triangle: enough to see the even-odd fill and a second pose. */
 val artwork =

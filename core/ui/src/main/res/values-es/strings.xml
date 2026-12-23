@@ -549,6 +549,7 @@
     <string name="executed">Ejecutado</string>
     <string name="exercise">Ejercicio</string>
     <string name="exercise_library">Biblioteca de ejercicios</string>
+    <string name="exercise_options">Opciones de %1$s</string>
     <string name="exercise_unavailable">Ejercicio no disponible</string>
     <string name="exercise_x_of_x">EJERCICIO %1$d DE %2$d</string>
     <string name="exercises">Ejercicios</string>

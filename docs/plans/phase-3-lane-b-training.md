@@ -81,12 +81,12 @@ A 409 needed nothing new in `:core:network`: `AppError.Conflict.newerVersionJson
 
 ### Task 4: A day, and its edits
 
-**Files:** `feature/training/ui/.../day/*`, `picker/*`; sheets `Sheet.ExercisePicker(day, index?)`, `Sheet.Prescription(day, index)`, `Sheet.MarkDone(date)`.
+**Files:** `feature/training/ui/.../day/*`, `picker/*`; sheets `Sheet.ExercisePicker(planId, day, index?)`, `Sheet.Prescription(planId, day, index)`, `Sheet.MarkDone(date)`.
 
-- [ ] Start Workout; Completed or Mark as Done from the week; start time (switch and time picker; a new one starts at the plan's most used time, else 07:00); rows; Add Exercise; the read-only day of another plan with its footer; "This day is no longer in the plan".
-- [ ] Picker: suggestions, then search after 250 ms; a pick closes the sheet and edits. Prescription: 1–12 sets, reps text required, rest 0–600 s by 15. Mark as Done: 5–300 min by 5, starts at 60.
-- [ ] Tests: each edit sends the version on screen; the picker for a swap asks for replacements; search cancels the search before it.
-- [ ] Gate, scan, commit.
+- [x] Start Workout; Completed or Mark as Done from the week; start time (switch and time picker; a new one starts at the plan's most used time, else 07:00); rows; Add Exercise; the read-only day of another plan with its footer; "This day is no longer in the plan".
+- [x] Picker: suggestions, then search after 250 ms; a pick closes the sheet and edits. Prescription: 1–12 sets, reps text required, rest 0–600 s by 15. Mark as Done: 5–300 min by 5, starts at 60.
+- [x] Tests: each edit sends the version on screen; the picker for a swap asks for replacements; search cancels the search before it.
+- [x] Gate, scan, commit.
 
 ### Task 5: The week editor
 

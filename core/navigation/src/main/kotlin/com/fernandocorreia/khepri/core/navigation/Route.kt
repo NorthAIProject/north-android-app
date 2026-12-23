@@ -124,6 +124,23 @@ public sealed interface Sheet : Route {
             get() = true
     }
 
+    /** Chooses an exercise for a plan day: one more, or one in place of the exercise at [index]. */
+    @Serializable public data class ExercisePicker(val planId: String, val day: Int, val index: Int? = null) : Sheet
+
+    /** The sets, reps and rest of one exercise of a plan day. */
+    @Serializable
+    public data class Prescription(val planId: String, val day: Int, val index: Int) : Sheet {
+        override val survivesProcessDeath: Boolean
+            get() = true
+    }
+
+    /** Marks this week's session on [date] (ISO) as trained without a workout. */
+    @Serializable
+    public data class MarkDone(val date: String) : Sheet {
+        override val survivesProcessDeath: Boolean
+            get() = true
+    }
+
     /** Which days this week or the next trains. */
     @Serializable public data object WeekEditor : Sheet
 

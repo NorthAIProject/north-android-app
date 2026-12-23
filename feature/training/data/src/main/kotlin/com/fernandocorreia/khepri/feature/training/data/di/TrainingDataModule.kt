@@ -1,15 +1,18 @@
 package com.fernandocorreia.khepri.feature.training.data.di
 
+import com.fernandocorreia.khepri.core.api.endpoint.ActivityApi
 import com.fernandocorreia.khepri.core.api.endpoint.ExercisesApi
 import com.fernandocorreia.khepri.core.common.ExerciseCatalog
 import com.fernandocorreia.khepri.core.common.SignOutCleaner
 import com.fernandocorreia.khepri.core.network.di.ApiServices
+import com.fernandocorreia.khepri.feature.training.data.repository.ActivityRepositoryImpl
 import com.fernandocorreia.khepri.feature.training.data.repository.ExerciseFinderImpl
 import com.fernandocorreia.khepri.feature.training.data.repository.HeldTraining
 import com.fernandocorreia.khepri.feature.training.data.repository.IntakeRepositoryImpl
 import com.fernandocorreia.khepri.feature.training.data.repository.RemoteExerciseCatalog
 import com.fernandocorreia.khepri.feature.training.data.repository.TrainingRepositoryImpl
 import com.fernandocorreia.khepri.feature.training.data.repository.WeekRepositoryImpl
+import com.fernandocorreia.khepri.feature.training.domain.repository.ActivityRepository
 import com.fernandocorreia.khepri.feature.training.domain.repository.ExerciseFinder
 import com.fernandocorreia.khepri.feature.training.domain.repository.IntakeRepository
 import com.fernandocorreia.khepri.feature.training.domain.repository.TrainingRepository
@@ -34,9 +37,13 @@ internal abstract class TrainingDataModule {
 
     @Binds internal abstract fun finder(impl: ExerciseFinderImpl): ExerciseFinder
 
+    @Binds internal abstract fun activities(impl: ActivityRepositoryImpl): ActivityRepository
+
     @Binds @IntoSet internal abstract fun heldCleaner(impl: HeldTraining): SignOutCleaner
 
     internal companion object {
         @Provides internal fun exercisesApi(services: ApiServices): ExercisesApi = services.create()
+
+        @Provides internal fun activityApi(services: ApiServices): ActivityApi = services.create()
     }
 }

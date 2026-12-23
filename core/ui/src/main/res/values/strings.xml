@@ -554,6 +554,7 @@
     <string name="executed">Executed</string>
     <string name="exercise">Exercise</string>
     <string name="exercise_library">Exercise Library</string>
+    <string name="exercise_options">Options for %1$s</string>
     <string name="exercise_unavailable">Exercise unavailable</string>
     <string name="exercise_x_of_x">EXERCISE %1$d OF %2$d</string>
     <string name="exercises">Exercises</string>

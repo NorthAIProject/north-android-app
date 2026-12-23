@@ -14,3 +14,8 @@ class ObserveTraining @Inject constructor(private val repository: TrainingReposi
 class RefreshTraining @Inject constructor(private val repository: TrainingRepository) {
     suspend operator fun invoke(): Outcome<Unit> = repository.refresh()
 }
+
+/** Reads another saved plan whole, for a session the week takes from it. */
+class LoadPlan @Inject constructor(private val repository: TrainingRepository) {
+    suspend operator fun invoke(planId: String): Outcome<Unit> = repository.loadPlan(planId)
+}

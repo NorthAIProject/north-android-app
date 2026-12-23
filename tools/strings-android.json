@@ -439,5 +439,11 @@
     "es": "El plan de entrenamiento «%1$s» está guardado.",
     "pt-PT": "O plano de treino “%1$s” está guardado.",
     "pt-BR": "O plano de treino “%1$s” está salvo."
+  },
+  "exercise_options": {
+    "en": "Options for %1$s",
+    "es": "Opciones de %1$s",
+    "pt-PT": "Opções de %1$s",
+    "pt-BR": "Opções de %1$s"
   }
 }
