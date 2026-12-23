@@ -65,5 +65,5 @@ Branch `feat/phase-3-lane-d-quick-add`, stacked on `feat/phase-3-lane-d-checkins
 
 ### Task 3: Close the lane
 
-- [ ] `maestro/flows/quick-add.yaml`: water by preset and by amount, coffee, a supplement, screen time, a tracker added and marked done, a sentence logged; Today's water tile shows the total. Both builds, API 37 and 28; then the whole flow suite.
-- [ ] Parity row, `docs/feature-specs/today.md` (what differs), Fable's review and its fixes, PR.
+- [x] `maestro/flows/quick-add.yaml`: water by preset and by amount, coffee, a supplement, screen time, a tracker added and marked done, a sentence logged; Today's water tile shows the total. Both builds, API 37 and 28; then the whole flow suite.
+- [x] Parity row, `docs/feature-specs/today.md` (what differs), Fable's review and its fixes, PR.
