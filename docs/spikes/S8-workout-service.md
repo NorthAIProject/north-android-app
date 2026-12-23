@@ -35,7 +35,7 @@ Foreground service type accepted for a workout with no sensors; Android 16 live 
 
 **A killed process.** The notification of an app with no service stays, and its countdown runs on, because the system draws it. Nothing ends the rest, though, and the time runs past zero. A foreground service's notification goes with the process; a sticky service was started again within 5 to 21 s, and put it back.
 
-**The finished app**, on both versions: the alert came at the end of a 90 s rest in light and in deep idle, and went away on return. After a crash in the middle of a rest the process came back by itself, with the workout and its rest, and on Android 9 the alert was seen to follow (on Android 17 only the rest coming back was checked).
+**The finished app**, on both versions: the alert came at the end of a 90 s rest in light and in deep idle, and went away on return. After a crash in the middle of a rest the process came back by itself, with the workout and its rest, and the alert followed at its end.
 
 **Live update.** Android 17 marks the notification `PROMOTED_ONGOING`. It takes `POST_PROMOTED_NOTIFICATIONS`, the extra `android.requestPromotedOngoing`, a title, a standard style and no colour.
 

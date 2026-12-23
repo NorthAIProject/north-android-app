@@ -84,5 +84,7 @@ Built (2026-12-23): `WorkoutService`, `ServicePresence`, `RestAlarm`, `OngoingWo
 
 ### Task 5: Close B2
 
-- [ ] `maestro/flows/workout.yaml`, the port of `WorkoutUITests`, plus a kill in the middle of a rest and a workout with no connection. `debug` and `minified`, API 37 and 28.
-- [ ] Parity rows, the spec's "Where Android differs", Fable's review and its fixes, PR.
+- [x] `maestro/flows/workout.yaml`, the port of `WorkoutUITests`, plus a kill in the middle of a rest and a workout with no connection. `debug` and `minified`, API 37 and 28.
+- [x] Parity rows, the spec's "Where Android differs", Fable's review and its fixes, PR.
+
+Closed (2026-12-23). The flow passes on `debug` and `minified`, Android 17 and 9, and so does a workout done with no connection at all. Fable's review of Tasks 3 and 4 found six faults, all fixed (decision 12, S8). Two more came from the devices alone: on Android 9 most exercise drawings lost lines, and on Android 17, whose clock is finer than the database's, an end owed was not found again. Left for a phone in the hand: the haptic, and a rest with the screen off.

@@ -41,7 +41,6 @@ class WorkoutSessionTest {
 
     @Test
     fun `finishing the last set stops the server's session`() = gym {
-        val began = now
         val session = begin()
         repeat(session.workout.value.totalSets) {
             later(seconds(10))
@@ -53,11 +52,11 @@ class WorkoutSessionTest {
         assertEquals(3, done.completedSets)
         assertEquals(listOf("start Monday", "stop s1"), timer.calls)
         assertEquals(RecordedSession.Status.Completed, done.recorded?.status)
-        assertEquals(listOf(began to now), finished)
+        assertEquals(listOf(done.startedAt to now), finished)
         assertEquals(listOf(DataScope.Training), bus.emitted)
         assertTrue(presence.ended)
         later(seconds(600))
-        assertEquals(seconds(30), done.movingTime(now))
+        assertEquals(30, done.movingTime(now).seconds)
     }
 
     @Test
@@ -132,7 +131,7 @@ class WorkoutSessionTest {
         assertEquals(1, session.does { completeSet() }.completedSets)
         val again = session.does { unpause() }
         assertEquals(now + seconds(60), again.restEndsAt)
-        assertEquals(seconds(30), again.movingTime(now))
+        assertEquals(30, again.movingTime(now).seconds)
         assertEquals(listOf("start Monday", "pause s1", "resume s1"), timer.calls)
     }
 

@@ -20,7 +20,7 @@ class WorkoutResumeTest {
     @Test
     fun `every change is written down, and the end clears it`() = gym {
         val session = begin()
-        assertEquals(now, store.saved?.startedAt)
+        assertEquals(session.workout.value, store.saved)
         session.does { completeSet(set(20.0, 8, rir = 2)) }
         assertEquals(session.workout.value, store.saved)
         assertEquals(listOf<Int?>(2), store.saved?.logged?.map { it.rir })

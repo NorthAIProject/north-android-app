@@ -11,6 +11,7 @@ import com.fernandocorreia.khepri.feature.workout.domain.model.WorkoutPhase
 import java.time.Clock
 import java.time.Duration
 import java.time.Instant
+import java.time.temporal.ChronoUnit
 import java.util.UUID
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -184,7 +185,10 @@ private constructor(
             previous: WorkoutSession? = null,
         ): WorkoutSession? {
             if (day.exercises.isEmpty()) return null
-            return WorkoutSession(Workout(day, clock.instant()), ports, clock, scope).apply {
+            // The start tells one workout from another, here, in the database and on the server: all three keep
+            // milliseconds.
+            val start = clock.instant().truncatedTo(ChronoUnit.MILLIS)
+            return WorkoutSession(Workout(day, start), ports, clock, scope).apply {
                 ports.presence.show(state.value)
                 scope.launch { record.write() }
                 server.start { previous?.ending?.join() }

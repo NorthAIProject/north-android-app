@@ -30,6 +30,7 @@ import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
 import java.time.ZoneOffset
+import java.time.temporal.ChronoUnit
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
@@ -126,10 +127,13 @@ private class SchedulerClock(private val elapsed: () -> Long) : Clock() {
 
     override fun withZone(zone: ZoneId): Clock = this
 
-    override fun instant(): Instant = Instant.ofEpochSecond(START).plusMillis(elapsed())
+    override fun instant(): Instant = Instant.ofEpochSecond(START, MICROS).plusMillis(elapsed())
 
     private companion object {
         const val START = 1_800_000_000L
+
+        /** A phone's clock is finer than the milliseconds the database and the server's requests keep. */
+        const val MICROS = 456_000L
     }
 }
 
@@ -242,12 +246,15 @@ internal class MemoryEnds : OwedEnds {
 
     override suspend fun add(end: OwedEnd) {
         remove(end)
-        kept += end
+        kept += end.copy(startedAt = end.startedAt.kept(), endedAt = end.endedAt.kept())
     }
 
     override suspend fun remove(end: OwedEnd) {
-        kept.removeAll { it.startedAt == end.startedAt }
+        kept.removeAll { it.startedAt == end.startedAt.kept() }
     }
+
+    /** As a column of the database keeps it. */
+    private fun Instant.kept() = truncatedTo(ChronoUnit.MILLIS)
 }
 
 internal class FakePresence : WorkoutPresence {
