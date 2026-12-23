@@ -14,8 +14,8 @@ import java.time.Duration
 import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.runBlocking
@@ -77,9 +77,11 @@ class FoodRepositoriesTest {
         repository.refresh()
         // A second before the next minute, which is when the date is looked at again.
         kept.clock.forward(Duration.ofMillis(60_000 - 1_000 - kept.clock.millis() % 60_000))
-        val seen = async(Dispatchers.IO) { repository.observe().take(2).toList() }
-        delay(300)
-        kept.clock.forward(Duration.ofDays(1))
+        val seen =
+            async(Dispatchers.IO) {
+                // The clock moves once the log is on screen.
+                repository.observe().onEach { if (it != null) kept.clock.forward(Duration.ofDays(1)) }.take(2).toList()
+            }
         assertEquals(listOf(1, null), withTimeout(10_000) { seen.await() }.map { it?.value?.eaten?.size })
     }
 

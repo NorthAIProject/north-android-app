@@ -6,7 +6,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performTouchInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 import com.fernandocorreia.khepri.core.model.PlanMacros
@@ -60,6 +62,10 @@ class NutritionScreenshotTest : NutritionShots() {
         shots.captureScreen("food_log_menu")
         tap("delete-food")
         assertEquals(listOf<FoodLogEvent>(FoodLogEvent.Delete("oats")), events)
+        // Touch and hold on the row opens the same menu.
+        compose.onNodeWithTag("eaten-lunch", useUnmergedTree = true).performTouchInput { longClick() }
+        tap("delete-food")
+        assertEquals(FoodLogEvent.Delete("lunch"), events.last())
         state =
             FoodLogUiState(
                 PageState(Loadable.Content(previewLog.copy(eaten = previewLog.eaten.take(1))), stale),
