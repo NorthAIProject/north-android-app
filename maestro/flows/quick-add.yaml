@@ -1,5 +1,5 @@
-# Quick Add from Today's "+": water by a preset and by an amount, a coffee, a supplement, screen time, a tracker added
-# and marked done, and a sentence. The sheet stays open throughout; Today shows the water once it is closed.
+# Quick Add from Today's "+": a sentence, water by a preset and by an amount, a coffee, a supplement, screen time, and
+# a tracker added and marked done. The sheet stays open throughout; Today shows the water once it is closed.
 # Needs a new account that has consented; see ../README.md.
 appId: ${APP_ID}
 ---
@@ -10,6 +10,22 @@ appId: ${APP_ID}
 - extendedWaitUntil:
     visible:
       id: "water-250"
+    timeout: 20000
+# First, while the box is in full view: scrolled back to, it can be half under the header, where a tap misses it.
+- tapOn:
+    id: "capture-text"
+- inputText: "200 g chicken breast"
+- tapOn:
+    id: "capture-review"
+- extendedWaitUntil:
+    visible:
+      id: "capture-log"
+    timeout: 20000
+- tapOn:
+    id: "capture-log"
+- extendedWaitUntil:
+    visible:
+      text: "Logged 1"
     timeout: 20000
 - tapOn:
     id: "water-250"
@@ -104,26 +120,6 @@ appId: ${APP_ID}
       text: "Done today · Dentist"
     centerElement: true
 - takeScreenshot: trackers
-- scrollUntilVisible:
-    element:
-      id: "capture-text"
-    direction: UP
-    timeout: 60000
-- tapOn:
-    id: "capture-text"
-- inputText: "200 g chicken breast"
-- tapOn:
-    id: "capture-review"
-- extendedWaitUntil:
-    visible:
-      id: "capture-log"
-    timeout: 20000
-- tapOn:
-    id: "capture-log"
-- extendedWaitUntil:
-    visible:
-      text: "Logged 1"
-    timeout: 20000
 - tapOn:
     id: "quick-add-done"
 - extendedWaitUntil:
