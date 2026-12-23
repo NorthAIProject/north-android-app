@@ -66,3 +66,6 @@ sealed interface WorkoutEvent {
 
     data object SeeProgress : WorkoutEvent
 }
+
+/** What "+15s" adds to a rest, on the screen and in the notification. */
+internal val LONGER_REST_BY: Duration = Duration.ofSeconds(15)

@@ -19,23 +19,41 @@ internal class WorkoutOutside(
 
     fun show(workout: Workout) {
         ports.presence.show(workout)
-        rest?.cancel()
+        val wasResting = rest != null
+        stopWaiting()
         val end = workout.restEnd
-        if (end == null) {
-            ports.alerts.cancel()
-        } else {
-            ports.alerts.schedule(end)
+        if (end != null) {
+            ports.alerts.schedule(end, ::ranOut)
+            // The alarm wakes a sleeping phone; this is for one that refuses the alarm.
             rest = scope.launch {
                 delay(Duration.between(clock.instant(), end.endsAt).toMillis())
-                rest = null
-                onRestOver()
+                ranOut()
             }
+        } else if (wasResting) {
+            ports.alerts.cancel()
         }
     }
 
+    /** The person is looking at the app, so an alert still up has said what it had to. */
+    fun seen(workout: Workout) {
+        if (workout.restEnd == null) ports.alerts.cancel()
+    }
+
     fun end() {
-        rest?.cancel()
+        stopWaiting()
         ports.alerts.cancel()
         ports.presence.end()
+    }
+
+    /** The first to notice ends the rest. Its alert stays: it is what tells the person. */
+    private fun ranOut() {
+        if (rest == null) return
+        rest = null
+        onRestOver()
+    }
+
+    private fun stopWaiting() {
+        rest?.cancel()
+        rest = null
     }
 }

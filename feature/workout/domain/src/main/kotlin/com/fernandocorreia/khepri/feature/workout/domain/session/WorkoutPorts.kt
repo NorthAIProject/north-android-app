@@ -77,9 +77,10 @@ interface WorkoutPresence {
 
 /** Says "rest over" while the app is not in front. One at a time. */
 interface RestAlerts {
-    /** Takes the place of any earlier one. */
-    fun schedule(rest: RestEnd)
+    /** Takes the place of any earlier one, waiting or shown. Calls [onOver] at the end, with the phone asleep too. */
+    fun schedule(rest: RestEnd, onOver: () -> Unit)
 
+    /** Takes it back, waiting or shown. */
     fun cancel()
 }
 

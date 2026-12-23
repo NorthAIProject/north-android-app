@@ -167,6 +167,30 @@ class WorkoutSessionTest {
     }
 
     @Test
+    fun `a rest that ran out leaves its alert up until the person is back`() = gym {
+        val session = begin()
+        session.does { completeSet() }
+        later(seconds(90))
+        assertEquals(WorkoutPhase.Working, session.workout.value.phase)
+        assertTrue(alerts.waiting != null)
+        session.does { onForeground() }
+        assertNull(alerts.waiting)
+    }
+
+    @Test
+    fun `the alarm ends the rest of a phone that slept, once`() = gym {
+        val session = begin()
+        session.does { completeSet() }
+        asleep(seconds(90))
+        assertEquals(WorkoutPhase.Working, session.does { alerts.ring() }.phase)
+        assertTrue(alerts.waiting != null)
+        session.does { completeSet() }
+        val late = alerts.waiting
+        session.does { onForeground() }
+        assertEquals(late, alerts.waiting, "the next rest keeps its own")
+    }
+
+    @Test
     fun `finishing or discarding takes the alert back`() = gym {
         listOf(begin(), begin()).forEachIndexed { index, session ->
             session.does { completeSet() }

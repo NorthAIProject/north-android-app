@@ -7,8 +7,12 @@ import com.fernandocorreia.khepri.core.navigation.Sheet
 import com.fernandocorreia.khepri.core.navigation.ui.EntryInstaller
 import com.fernandocorreia.khepri.core.navigation.ui.screen
 import com.fernandocorreia.khepri.core.ui.R
+import com.fernandocorreia.khepri.feature.workout.domain.session.RestAlerts
+import com.fernandocorreia.khepri.feature.workout.domain.session.WorkoutPresence
 import com.fernandocorreia.khepri.feature.workout.ui.entry.SetEntryScreen
 import com.fernandocorreia.khepri.feature.workout.ui.entry.SetEntryViewModel
+import com.fernandocorreia.khepri.feature.workout.ui.outside.RestAlarm
+import com.fernandocorreia.khepri.feature.workout.ui.outside.ServicePresence
 import com.fernandocorreia.khepri.feature.workout.ui.session.WorkoutScreen
 import dagger.Binds
 import dagger.Module
@@ -31,4 +35,8 @@ class WorkoutEntries @Inject constructor() : EntryInstaller {
 @InstallIn(SingletonComponent::class)
 internal abstract class WorkoutEntriesModule {
     @Binds @IntoSet abstract fun entries(entries: WorkoutEntries): EntryInstaller
+
+    @Binds abstract fun presence(presence: ServicePresence): WorkoutPresence
+
+    @Binds abstract fun alerts(alarm: RestAlarm): RestAlerts
 }

@@ -31,6 +31,7 @@ class WorkoutEndTest {
         assertEquals(RecordedSession.Status.Completed, back.recorded?.status)
         assertNull(back.notice)
         assertEquals(0, back.unsavedSets)
+        assertEquals(listOf<String?>("s1", "s1", "s1"), lifts.sessions, "the late set is part of the session too")
         assertTrue(owed.kept.isEmpty())
         session.does { onForeground() }
         assertEquals(listOf("start Monday", "stop s1", "stop s1"), timer.calls)

@@ -143,7 +143,7 @@ constructor(
                 if (workout.phase == WorkoutPhase.Working && !workout.isPaused) {
                     navigator.push(Sheet.SetEntry(workout.logged.size))
                 }
-            WorkoutEvent.LongerRest -> session.extendRest(LONGER_REST)
+            WorkoutEvent.LongerRest -> session.extendRest(LONGER_REST_BY)
             WorkoutEvent.SkipRest -> session.endRest()
             WorkoutEvent.HowTo -> workout.current?.catalogSlug?.let { navigator.push(Sheet.Exercise(it)) }
             WorkoutEvent.Finish -> session.finish()
@@ -198,7 +198,6 @@ constructor(
 
     private companion object {
         const val STOP_TIMEOUT_MS = 5_000L
-        val LONGER_REST: Duration = Duration.ofSeconds(15)
     }
 }
 

@@ -24,7 +24,7 @@
 5. **The snapshot is one Room row**, `workout_snapshot(account, version, savedAt, json)`, written after every change through one writer that keeps the newest. A new set is written before it is sent: a kill between the two must not leave a set on the server that the phone does not know, which would be done again and could not be discarded. The state of each set (pending, saved with the server's id, failed) is part of it, as on iOS, so there is no `set_outbox` table: what iOS cannot save by the end it counts as unsaved. `docs/design.md` 6.5, ADR 0003 and `phase-3-feature-lanes.md` item 7 name that table and change in the same commit.
 6. **Sign-out.** An explicit one clears the workout. After a 401 the row stays with its account id and is dropped if another account signs in (`docs/design.md` 6.6). `DatabaseCleaner` empties every table for every reason today; it keeps this one for `Unauthorized`. The same account finds its workout at its next sign-in, not only at a launch.
 7. **Rest ends by the clock.** The engine keeps the moment it ends. Its own timer ends it while the app runs; on a return or a restore a rest that has passed is over.
-8. **The ongoing notification and the rest alert** wait for spike S8 (Task 4). Until then both ports do nothing, and the workout is whole without them.
+8. **The ongoing notification and the rest alert** follow spike S8 (`docs/spikes/S8-workout-service.md`): a `health` foreground service, and an exact alarm that needs no permission. The workout is whole without them, when notifications are off or the service may not start.
 9. **Health Connect and widgets** are Phase 4: `finish` calls a port that does nothing yet.
 10. **Starting is asked, never restored.** `Route.Workout` means "the workout under way" and names no day. It is saved with the back stack, so it must not start anything by itself: Start Workout opens `AppDestination.PlanWorkout`, which pushes it with a `ScreenAsk.BeginWorkout` that is taken once (`docs/design.md` section 8). A restored route shows the workout the holder has; with none (it was finished, discarded, or is too old) it closes itself. Otherwise a kill on the summary would start a second workout and a second timer. There is one workout, so there is one screen of it: a tab that has it shows it.
 11. **Back** asks what End asks. It never drops a workout.
@@ -73,10 +73,12 @@
 
 ### Task 4: Outside the app (spike S8)
 
-- [ ] Write `docs/spikes/S8-workout-service.md` from the current Android documentation and a run on API 28 and 37: the foreground service type for a workout with no sensors and what Play asks for it; whether the notification's countdown needs the process; how the rest alert fires in Doze and with which permission; the live update of Android 16.
-- [ ] Ongoing notification: exercise, set x of y, the rest running down or the moving time; opens the workout; a leftover one is removed at launch.
-- [ ] Rest over: "Next set: …", only when notifications are already allowed and the app is not in front; one at a time.
-- [ ] Gate, scan, commit.
+- [x] Write `docs/spikes/S8-workout-service.md` from the current Android documentation and a run on API 28 and 37: the foreground service type for a workout with no sensors and what Play asks for it; whether the notification's countdown needs the process; how the rest alert fires in Doze and with which permission; the live update of Android 16.
+- [x] Ongoing notification: exercise, set x of y, the rest running down or the moving time; opens the workout; a leftover one is removed at launch.
+- [x] Rest over: "Next set: …", only when notifications are already allowed and the app is not in front; one at a time.
+- [x] Gate, scan, commit.
+
+Built (2026-12-23): `WorkoutService`, `ServicePresence`, `RestAlarm`, `OngoingWorkout` and `WorkoutNotifications` in `feature/workout/ui/.../outside`, and the link `khepri://workout`. The device flow found three faults no test had: a first weight typed as 20 became 200, the keyboard closed on the first digit, and a set sent after a failed end had lost its session. Each now has a test or a line in the flow.
 
 ### Task 5: Close B2
 

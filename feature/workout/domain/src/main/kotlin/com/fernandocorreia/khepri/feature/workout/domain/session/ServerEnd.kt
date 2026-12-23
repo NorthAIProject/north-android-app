@@ -18,6 +18,10 @@ internal class ServerEnd(
     /** The end the server has not answered for. */
     private var unanswered: OwedEnd? = null
 
+    /** The session still to be ended, which the workout no longer shows as recorded. Its late sets belong to it. */
+    val openSession: String?
+        get() = unanswered?.sessionId
+
     /** Writes down that the session is to end, if its id is known. */
     suspend fun owe(at: Instant) {
         workout.value.recorded?.let { ends.owe(endOf(it.id, at)) }

@@ -6,6 +6,7 @@ import com.fernandocorreia.khepri.core.common.SignedInState
 import com.fernandocorreia.khepri.core.navigation.Navigator
 import com.fernandocorreia.khepri.core.navigation.Route
 import com.fernandocorreia.khepri.feature.workout.domain.WorkoutHolder
+import com.fernandocorreia.khepri.feature.workout.domain.session.WorkoutPresence
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
@@ -21,11 +22,14 @@ class WorkoutReturn
 constructor(
     private val holder: WorkoutHolder,
     private val navigator: Navigator,
+    presence: WorkoutPresence,
     signedIn: SignedInState,
     @AccountScope private val account: CoroutineScope,
     @ApplicationScope scope: CoroutineScope,
 ) {
     init {
+        // What a killed app left in the shade. A workout still under way puts its own back.
+        presence.end()
         scope.launch { signedIn.account.collect { id -> if (id != null) account.launch { open() } } }
     }
 

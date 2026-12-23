@@ -44,7 +44,7 @@ private constructor(
     internal val record = WorkoutRecord(ports.store, state)
     private val server = ServerSession(ports.timer, ports.ends, scope, state, record)
     private val end = ServerEnd(ports.ends, server, state)
-    private val uploads = SetUploads(ports.lifts, scope, state, record, server::id)
+    private val uploads = SetUploads(ports.lifts, scope, state, record) { server.id() ?: end.openSession }
     private val outside = WorkoutOutside(ports, clock, scope, ::endRest)
 
     /** Telling the server of the end, once the workout is over. */
@@ -104,6 +104,7 @@ private constructor(
                 }
             else -> {
                 change { at(clock.instant()) }
+                outside.seen(state.value)
                 uploads.retryFailed()
             }
         }

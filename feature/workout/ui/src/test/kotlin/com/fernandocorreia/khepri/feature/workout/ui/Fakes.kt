@@ -61,6 +61,7 @@ internal class Gym(test: TestScope, dispatcher: TestDispatcher) {
     val store = MemoryStore()
     val account = MutableStateFlow<String?>("ana")
     val navigator = FakeNavigator()
+    val presence = FakePresence()
     val clock: Clock = SchedulerClock { test.testScheduler.currentTime }
     private val ports =
         WorkoutPorts(
@@ -68,7 +69,7 @@ internal class Gym(test: TestScope, dispatcher: TestDispatcher) {
             lifts,
             SessionEnds(timer, NothingOwed, clock),
             store,
-            Quiet,
+            presence,
             Quiet,
             { _, _ -> },
             NoGrace,
@@ -183,12 +184,21 @@ internal class FakeNavigator : Navigator {
     override fun select(tab: AppTab) = Unit
 }
 
-private object Quiet : WorkoutPresence, RestAlerts {
-    override fun show(workout: Workout) = Unit
+internal class FakePresence : WorkoutPresence {
+    /** What is in the shade; a killed app leaves it there. */
+    var shown: Workout? = null
 
-    override fun end() = Unit
+    override fun show(workout: Workout) {
+        shown = workout
+    }
 
-    override fun schedule(rest: RestEnd) = Unit
+    override fun end() {
+        shown = null
+    }
+}
+
+private object Quiet : RestAlerts {
+    override fun schedule(rest: RestEnd, onOver: () -> Unit) = Unit
 
     override fun cancel() = Unit
 }

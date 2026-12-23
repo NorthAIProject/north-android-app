@@ -81,6 +81,7 @@ internal object NavPlanner {
                     listOf(ScreenAsk.BeginWorkout(planId, dayIndex, weekday)),
                 )
             }
+            AppDestination.Workout -> NavPlan(push(state, state.selected, Route.Workout))
             is AppDestination.Section -> NavPlan(overMore(state, Route.Section(destination.id)))
             is AppDestination.Decision -> NavPlan(more(state, "decisions", Route.Decision(destination.id)))
             is AppDestination.Goal -> NavPlan(more(state, "goals", Route.Goal(destination.id)))

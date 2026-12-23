@@ -10,14 +10,10 @@ import com.fernandocorreia.khepri.feature.workout.data.remote.RemoteLiftSets
 import com.fernandocorreia.khepri.feature.workout.data.remote.RemoteWorkoutRecaps
 import com.fernandocorreia.khepri.feature.workout.data.remote.RemoteWorkoutTimer
 import com.fernandocorreia.khepri.feature.workout.domain.WorkoutHolder
-import com.fernandocorreia.khepri.feature.workout.domain.model.RestEnd
-import com.fernandocorreia.khepri.feature.workout.domain.model.Workout
 import com.fernandocorreia.khepri.feature.workout.domain.repository.WorkoutRecaps
 import com.fernandocorreia.khepri.feature.workout.domain.session.FinishedWorkouts
 import com.fernandocorreia.khepri.feature.workout.domain.session.LiftSets
 import com.fernandocorreia.khepri.feature.workout.domain.session.OwedEnds
-import com.fernandocorreia.khepri.feature.workout.domain.session.RestAlerts
-import com.fernandocorreia.khepri.feature.workout.domain.session.WorkoutPresence
 import com.fernandocorreia.khepri.feature.workout.domain.session.WorkoutStore
 import com.fernandocorreia.khepri.feature.workout.domain.session.WorkoutTimer
 import dagger.Binds
@@ -49,23 +45,5 @@ internal abstract class WorkoutDataModule {
 
         /** Health Connect arrives in Phase 4. */
         @Provides internal fun finished(): FinishedWorkouts = FinishedWorkouts { _, _ -> }
-
-        /** The ongoing notification arrives with Task 4 of the plan. */
-        @Provides
-        internal fun presence(): WorkoutPresence =
-            object : WorkoutPresence {
-                override fun show(workout: Workout) = Unit
-
-                override fun end() = Unit
-            }
-
-        /** The rest alert arrives with Task 4 of the plan. */
-        @Provides
-        internal fun alerts(): RestAlerts =
-            object : RestAlerts {
-                override fun schedule(rest: RestEnd) = Unit
-
-                override fun cancel() = Unit
-            }
     }
 }

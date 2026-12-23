@@ -257,11 +257,15 @@ internal class FakePresence : WorkoutPresence {
 }
 
 internal class FakeAlerts : RestAlerts {
-    /** The alert waiting to go off. */
+    /** The alert waiting to go off, or up. */
     var waiting: RestEnd? = null
 
-    override fun schedule(rest: RestEnd) {
+    /** The alarm going off. */
+    var ring: () -> Unit = {}
+
+    override fun schedule(rest: RestEnd, onOver: () -> Unit) {
         waiting = rest
+        ring = onOver
     }
 
     override fun cancel() {

@@ -2,6 +2,7 @@ package com.fernandocorreia.khepri.feature.workout.ui.entry
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.width
@@ -88,8 +89,18 @@ internal fun WeightRow(state: SetEntryUiState, onEvent: (SetEntryEvent) -> Unit,
 private fun WeightField(state: SetEntryUiState, onType: (String) -> Unit, modifier: Modifier = Modifier) {
     val label = stringResource(if (state.imperial) R.string.weight_in_pounds else R.string.weight_in_kilograms)
     val focus = LocalFocusManager.current
+    // Read here, not after the `?:` below: a composable call that goes away on the first digit makes the field anew.
+    val locale = appLocale()
+    val style =
+        MaterialTheme.typography.displayMedium.copy(
+            color = KhepriTheme.colors.foreground,
+            fontWeight = FontWeight.SemiBold,
+            textAlign = TextAlign.Center,
+        )
+    // No weight yet is an empty field: with a 0 in it, a tap in front of that and "20" make 200.
+    val text = state.typed ?: if (state.stepped > 0) typedWeight(state.stepped, locale) else ""
     BasicTextField(
-        value = state.typed ?: typedWeight(state.stepped, appLocale()),
+        value = text,
         onValueChange = { if (it.length <= MOST_TYPED) onType(it) },
         modifier =
             modifier
@@ -98,16 +109,23 @@ private fun WeightField(state: SetEntryUiState, onType: (String) -> Unit, modifi
                 .semantics { contentDescription = label }
                 .testTag("set-weight"),
         enabled = state.isLoaded,
-        textStyle =
-            MaterialTheme.typography.displayMedium.copy(
-                color = KhepriTheme.colors.foreground,
-                fontWeight = FontWeight.SemiBold,
-                textAlign = TextAlign.Center,
-            ),
+        textStyle = style,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),
         keyboardActions = KeyboardActions(onDone = { focus.clearFocus() }),
         singleLine = true,
         cursorBrush = SolidColor(KhepriTheme.colors.signal),
+        decorationBox = { field ->
+            Box(contentAlignment = Alignment.Center) {
+                if (text.isEmpty()) {
+                    Text(
+                        typedWeight(0.0, locale),
+                        Modifier.clearAndSetSemantics {},
+                        style = style.copy(color = KhepriTheme.colors.mutedForeground),
+                    )
+                }
+                field()
+            }
+        },
     )
 }
 

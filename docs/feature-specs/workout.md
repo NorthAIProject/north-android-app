@@ -29,6 +29,8 @@ Read `WorkoutSession.swift` in full before starting; it is the specification.
 - **An end the server missed is told later.** iOS drops it: the server's timer stays open and the next workout joins it. Here it is owed until the server answers (decision 12 of `docs/plans/phase-3-lane-b2-workout.md`), and the next workout's timer waits for the one before.
 - **Discarding takes back a set whose answer was lost**, by sending it once more under the same id and deleting what comes back.
 - **Back asks as End does.** On the summary it closes, as Done does.
+- **A foreground service keeps the workout running** with the screen off, and its notification takes the place of the Live Activity. +15s and Skip Rest are in it; iOS has them in the app only.
+- **"Rest over" stays until it is seen**, and only shows with the app in the background and notifications already allowed.
 - **The screen restored after a kill starts nothing.** It shows the workout that was under way, or closes itself.
 
 ## iOS source files
