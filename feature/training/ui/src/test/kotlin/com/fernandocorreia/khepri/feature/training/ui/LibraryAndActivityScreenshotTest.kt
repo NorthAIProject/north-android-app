@@ -13,6 +13,7 @@ import com.fernandocorreia.khepri.core.designsystem.theme.Appearance
 import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.screenshot.ScreenshotHarness
 import com.fernandocorreia.khepri.core.ui.Loadable
+import com.fernandocorreia.khepri.core.ui.PageState
 import com.fernandocorreia.khepri.core.ui.Staleness
 import com.fernandocorreia.khepri.feature.training.domain.model.ActivityHistory
 import com.fernandocorreia.khepri.feature.training.domain.model.ActivityKind
@@ -23,7 +24,6 @@ import com.fernandocorreia.khepri.feature.training.ui.activity.HistoryContent
 import com.fernandocorreia.khepri.feature.training.ui.activity.LogActivityContent
 import com.fernandocorreia.khepri.feature.training.ui.activity.LogActivityEvent
 import com.fernandocorreia.khepri.feature.training.ui.activity.LogActivityUiState
-import com.fernandocorreia.khepri.feature.training.ui.components.PageState
 import com.fernandocorreia.khepri.feature.training.ui.library.LibraryContent
 import com.fernandocorreia.khepri.feature.training.ui.library.LibraryEvent
 import com.fernandocorreia.khepri.feature.training.ui.library.LibraryUiState

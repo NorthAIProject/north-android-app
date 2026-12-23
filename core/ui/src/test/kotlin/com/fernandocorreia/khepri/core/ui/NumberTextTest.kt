@@ -1,4 +1,4 @@
-package com.fernandocorreia.khepri.feature.planimport.ui.components
+package com.fernandocorreia.khepri.core.ui
 
 import java.util.Locale
 import org.junit.jupiter.api.Assertions.assertEquals

@@ -1,4 +1,4 @@
-package com.fernandocorreia.khepri.feature.training.ui.components
+package com.fernandocorreia.khepri.core.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -18,15 +18,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
-import com.fernandocorreia.khepri.core.ui.ErrorState
-import com.fernandocorreia.khepri.core.ui.Loadable
-import com.fernandocorreia.khepri.core.ui.SectionTopBar
-import com.fernandocorreia.khepri.core.ui.StalenessLine
 
 /** A pushed page of one loaded thing, pulled to refresh: its [content] is drawn once there is something. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun <T> SectionPage(
+public fun <T> SectionPage(
     title: String,
     page: PageState<T>,
     onBack: () -> Unit,

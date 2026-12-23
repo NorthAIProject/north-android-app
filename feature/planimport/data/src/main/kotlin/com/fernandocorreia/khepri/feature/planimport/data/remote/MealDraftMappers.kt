@@ -7,9 +7,9 @@ import com.fernandocorreia.khepri.core.api.model.MealImportDayDto
 import com.fernandocorreia.khepri.core.api.model.MealImportDraftDto
 import com.fernandocorreia.khepri.core.api.model.MealImportFoodDto
 import com.fernandocorreia.khepri.core.api.model.MealImportMealDto
+import com.fernandocorreia.khepri.core.model.PlanMacros
+import com.fernandocorreia.khepri.core.model.PlanOverage
 import com.fernandocorreia.khepri.feature.planimport.domain.model.MealDraft
-import com.fernandocorreia.khepri.feature.planimport.domain.model.PlanMacros
-import com.fernandocorreia.khepri.feature.planimport.domain.model.PlanOverage
 
 internal fun MealImportDraftDto.toDraft() =
     MealDraft(

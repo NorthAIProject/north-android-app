@@ -3,7 +3,6 @@ package com.fernandocorreia.khepri.feature.training.ui
 import com.fernandocorreia.khepri.core.common.BackgroundGrace
 import com.fernandocorreia.khepri.core.common.Cached
 import com.fernandocorreia.khepri.core.common.ExerciseCatalog
-import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.ExerciseArtwork
 import com.fernandocorreia.khepri.core.model.ExerciseDetail
 import com.fernandocorreia.khepri.core.model.Outcome
@@ -11,6 +10,7 @@ import com.fernandocorreia.khepri.core.navigation.AppDestination
 import com.fernandocorreia.khepri.core.navigation.AppTab
 import com.fernandocorreia.khepri.core.navigation.Navigator
 import com.fernandocorreia.khepri.core.navigation.Route
+import com.fernandocorreia.khepri.core.testing.FakeHeld
 import com.fernandocorreia.khepri.feature.training.domain.model.ActivityHistory
 import com.fernandocorreia.khepri.feature.training.domain.model.ActivityLog
 import com.fernandocorreia.khepri.feature.training.domain.model.ExerciseListing
@@ -186,23 +186,6 @@ class FakeExerciseFinder : ExerciseFinder {
         asked += listOfNotNull("search", query, muscle).joinToString(" ")
         gate?.await()
         return found
-    }
-}
-
-/** What a repository of one loaded thing holds: [answer] is what a refresh leaves in [held] when it is one. */
-class FakeHeld<T : Any> {
-    val held = MutableStateFlow<Cached<T>?>(null)
-    var answer: Outcome<T> = Outcome.Err(AppError.Network(interrupted = false))
-    var gate: CompletableDeferred<Unit>? = null
-    var refreshes = 0
-
-    suspend fun refresh(): Outcome<Unit> {
-        refreshes++
-        gate?.await()
-        return when (val answer = answer) {
-            is Outcome.Ok -> Outcome.Ok(Unit).also { held.value = Cached(answer.value, Instant.EPOCH) }
-            is Outcome.Err -> answer
-        }
     }
 }
 

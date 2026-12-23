@@ -1,5 +1,7 @@
 package com.fernandocorreia.khepri.feature.planimport.domain.model
 
+import com.fernandocorreia.khepri.core.model.PlanMacros
+
 /**
  * A meal plan read from a file, under review. Everything the server sent goes back with it: a null field was absent and
  * stays so, which is not the same as empty. The server recomputes all of it on every preview; [keepingIds] carries the
@@ -112,8 +114,6 @@ data class MealDraft(
         val MONDAY_FIRST = listOf(1, 2, 3, 4, 5, 6, 0)
     }
 }
-
-data class PlanMacros(val calories: Double, val proteinG: Double, val carbG: Double, val fatG: Double)
 
 private fun MealDraft.Meal.keepingIds(old: MealDraft.Meal): MealDraft.Meal =
     copy(

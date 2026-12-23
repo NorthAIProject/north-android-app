@@ -6,6 +6,7 @@ import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.DataScope
 import com.fernandocorreia.khepri.core.model.Outcome
 import com.fernandocorreia.khepri.core.model.PlanKind
+import com.fernandocorreia.khepri.core.model.PlanOverage
 import com.fernandocorreia.khepri.core.navigation.Sheet
 import com.fernandocorreia.khepri.core.testing.FakeDataChangeBus
 import com.fernandocorreia.khepri.core.testing.MainDispatcherExtension
@@ -15,7 +16,6 @@ import com.fernandocorreia.khepri.feature.planimport.domain.model.MealDraft
 import com.fernandocorreia.khepri.feature.planimport.domain.model.MealEdit
 import com.fernandocorreia.khepri.feature.planimport.domain.model.MealSave
 import com.fernandocorreia.khepri.feature.planimport.domain.model.PlanDrafts
-import com.fernandocorreia.khepri.feature.planimport.domain.model.PlanOverage
 import com.fernandocorreia.khepri.feature.planimport.domain.model.PlanSource
 import com.fernandocorreia.khepri.feature.planimport.domain.model.WorkoutDraft
 import com.fernandocorreia.khepri.feature.planimport.domain.model.WorkoutEdit

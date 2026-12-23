@@ -23,11 +23,11 @@ import com.fernandocorreia.khepri.core.designsystem.component.ProminentButton
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 import com.fernandocorreia.khepri.core.model.PlanKind
 import com.fernandocorreia.khepri.core.navigation.ui.FloatClearance
+import com.fernandocorreia.khepri.core.ui.IconLine
 import com.fernandocorreia.khepri.core.ui.R
 import com.fernandocorreia.khepri.core.ui.SectionTopBar
 import com.fernandocorreia.khepri.feature.planimport.domain.SavedPlans
 import com.fernandocorreia.khepri.feature.planimport.ui.R as ImportR
-import com.fernandocorreia.khepri.feature.planimport.ui.components.IconLine
 
 /**
  * Stands in for the Nutrition section until its lane draws it: import a plan, and the word that it was saved. Delete

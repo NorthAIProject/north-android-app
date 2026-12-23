@@ -12,10 +12,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 import com.fernandocorreia.khepri.core.ui.R
+import com.fernandocorreia.khepri.core.ui.SearchField
 import com.fernandocorreia.khepri.core.ui.SheetHeader
 import com.fernandocorreia.khepri.feature.training.domain.model.ExerciseListing
 import com.fernandocorreia.khepri.feature.training.ui.components.ExerciseList
-import com.fernandocorreia.khepri.feature.training.ui.components.SearchField
 
 @Composable
 fun PickerScreen(viewModel: PickerViewModel, modifier: Modifier = Modifier) {
@@ -30,7 +30,12 @@ internal fun PickerContent(state: PickerUiState, onEvent: (PickerEvent) -> Unit,
             stringResource(if (state.isSwap) R.string.swap_exercise else R.string.add_exercise),
             onCancel = { onEvent(PickerEvent.Cancel) },
         )
-        SearchField(state.query, stringResource(R.string.search_the_library), { onEvent(PickerEvent.Search(it)) })
+        SearchField(
+            state.query,
+            stringResource(R.string.search_the_library),
+            { onEvent(PickerEvent.Search(it)) },
+            "exercise-search",
+        )
         ExerciseList(
             state.listed,
             state.art,

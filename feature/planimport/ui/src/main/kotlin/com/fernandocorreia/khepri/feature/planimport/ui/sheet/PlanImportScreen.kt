@@ -35,8 +35,8 @@ import com.fernandocorreia.khepri.core.designsystem.component.ProminentButton
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 import com.fernandocorreia.khepri.core.navigation.ui.HoldSheet
 import com.fernandocorreia.khepri.core.ui.CollectEffects
+import com.fernandocorreia.khepri.core.ui.IconLine
 import com.fernandocorreia.khepri.core.ui.R
-import com.fernandocorreia.khepri.feature.planimport.ui.components.IconLine
 import com.fernandocorreia.khepri.feature.planimport.ui.meal.MealReviewActions
 import com.fernandocorreia.khepri.feature.planimport.ui.meal.mealReview
 import com.fernandocorreia.khepri.feature.planimport.ui.source.PlanSourceSheet

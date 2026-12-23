@@ -1,6 +1,5 @@
 package com.fernandocorreia.khepri.feature.planimport.data.di
 
-import com.fernandocorreia.khepri.core.api.endpoint.NutritionApi
 import com.fernandocorreia.khepri.core.common.SignOutCleaner
 import com.fernandocorreia.khepri.core.network.di.ApiServices
 import com.fernandocorreia.khepri.feature.planimport.data.remote.PlanUploadApi
@@ -23,7 +22,5 @@ internal abstract class PlanImportDataModule {
 
     internal companion object {
         @Provides internal fun uploadApi(services: ApiServices): PlanUploadApi = services.create()
-
-        @Provides internal fun nutritionApi(services: ApiServices): NutritionApi = services.create()
     }
 }

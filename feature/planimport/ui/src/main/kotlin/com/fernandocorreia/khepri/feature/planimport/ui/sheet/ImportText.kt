@@ -6,10 +6,7 @@ import androidx.compose.ui.res.stringResource
 import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.PlanKind
 import com.fernandocorreia.khepri.core.ui.R
-import com.fernandocorreia.khepri.core.ui.appLocale
 import com.fernandocorreia.khepri.core.ui.description
-import com.fernandocorreia.khepri.feature.planimport.domain.model.PlanOverage
-import com.fernandocorreia.khepri.feature.planimport.ui.components.weekdayName
 
 @Composable
 @ReadOnlyComposable
@@ -40,30 +37,3 @@ internal fun ImportProblem.text(): String =
 /** The server's own sentence for a refused file or draft ("This PDF is password-protected."), not the summary. */
 internal fun AppError.importSentence(): String? =
     (this as? AppError.FieldValidation)?.let { it.fields["file"] ?: it.fields["plan"] }
-
-/** "Monday: 16 g over on carbs (94 of 78 g)", a line for each day, and what to do about it. */
-@Composable
-internal fun PlanOverage.explanation(): String {
-    val lines = days.map { day ->
-        val parts =
-            day.excesses.map { excess ->
-                stringResource(
-                    R.string.x_g_over_on_x_x_of_x_g,
-                    excess.over,
-                    stringResource(
-                        when (excess.macro) {
-                            PlanOverage.Macro.Protein -> R.string.protein
-                            PlanOverage.Macro.Carbs -> R.string.carbs
-                            PlanOverage.Macro.Fat -> R.string.fat
-                        }
-                    ),
-                    excess.consumed,
-                    excess.target,
-                )
-            }
-        stringResource(R.string.x_x_7, weekdayName(day.weekday, appLocale()), parts.joinToString(", "))
-    }
-    val advice =
-        stringResource(if (canConfirm) R.string.save_it_anyway else R.string.easy_plans_stay_within_your_target)
-    return (lines + advice).joinToString("\n")
-}

@@ -9,14 +9,15 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.fernandocorreia.khepri.core.designsystem.component.KhepriTextField
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
+import com.fernandocorreia.khepri.core.ui.Choice
+import com.fernandocorreia.khepri.core.ui.ChoiceField
+import com.fernandocorreia.khepri.core.ui.ChosenText
+import com.fernandocorreia.khepri.core.ui.NumberField
 import com.fernandocorreia.khepri.core.ui.R
+import com.fernandocorreia.khepri.core.ui.carbTypeName
 import com.fernandocorreia.khepri.feature.planimport.domain.model.MealDraft
 import com.fernandocorreia.khepri.feature.planimport.domain.model.MealEdit
-import com.fernandocorreia.khepri.feature.planimport.ui.components.Choice
-import com.fernandocorreia.khepri.feature.planimport.ui.components.ChoiceField
-import com.fernandocorreia.khepri.feature.planimport.ui.components.ChosenText
 import com.fernandocorreia.khepri.feature.planimport.ui.components.Detail
-import com.fernandocorreia.khepri.feature.planimport.ui.components.NumberField
 
 /** The imported plan's name, mode and carb type, chosen as for a new plan. */
 @Composable
@@ -83,15 +84,3 @@ private fun CarbTypeField(draft: MealDraft, onEdit: (MealEdit) -> Unit) {
         tag = "import-carb-type",
     )
 }
-
-@Composable
-private fun carbTypeName(type: String): String =
-    stringResource(
-        when (type) {
-            "no_carb" -> R.string.no_carb
-            "low_carb" -> R.string.low_carb
-            "mid_carb" -> R.string.mid_carb
-            "high_carb" -> R.string.high_carb
-            else -> R.string.custom
-        }
-    )

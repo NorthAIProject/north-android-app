@@ -1,11 +1,10 @@
-package com.fernandocorreia.khepri.feature.training.ui.components
+package com.fernandocorreia.khepri.core.ui
 
 import com.fernandocorreia.khepri.core.common.Cached
 import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.Outcome
+import com.fernandocorreia.khepri.core.testing.FakeHeld
 import com.fernandocorreia.khepri.core.testing.MainDispatcherExtension
-import com.fernandocorreia.khepri.core.ui.Loadable
-import com.fernandocorreia.khepri.feature.training.ui.FakeHeld
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneOffset

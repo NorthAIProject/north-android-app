@@ -10,18 +10,18 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.fernandocorreia.khepri.core.designsystem.component.KhepriTextField
+import com.fernandocorreia.khepri.core.ui.Choice
+import com.fernandocorreia.khepri.core.ui.ChoiceField
+import com.fernandocorreia.khepri.core.ui.ChosenText
 import com.fernandocorreia.khepri.core.ui.R
 import com.fernandocorreia.khepri.core.ui.appLocale
+import com.fernandocorreia.khepri.core.ui.weekdayName
 import com.fernandocorreia.khepri.feature.planimport.domain.model.WorkoutDraft
 import com.fernandocorreia.khepri.feature.planimport.domain.model.WorkoutEdit
-import com.fernandocorreia.khepri.feature.planimport.ui.components.Choice
-import com.fernandocorreia.khepri.feature.planimport.ui.components.ChoiceField
-import com.fernandocorreia.khepri.feature.planimport.ui.components.ChosenText
 import com.fernandocorreia.khepri.feature.planimport.ui.components.Detail
 import com.fernandocorreia.khepri.feature.planimport.ui.components.Heading
 import com.fernandocorreia.khepri.feature.planimport.ui.components.NotImported
 import com.fernandocorreia.khepri.feature.planimport.ui.components.RemoveDayButton
-import com.fernandocorreia.khepri.feature.planimport.ui.components.weekdayName
 
 /** iOS `WorkoutImportReview`: the draft as editable rows, blank where the file was silent. */
 internal fun LazyListScope.workoutReview(draft: WorkoutDraft, onEdit: (WorkoutEdit) -> Unit) {

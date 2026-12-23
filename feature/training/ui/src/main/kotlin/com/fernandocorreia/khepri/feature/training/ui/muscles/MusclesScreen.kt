@@ -25,13 +25,13 @@ import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 import com.fernandocorreia.khepri.core.ui.GroupedRow
 import com.fernandocorreia.khepri.core.ui.GroupedSection
 import com.fernandocorreia.khepri.core.ui.Loadable
+import com.fernandocorreia.khepri.core.ui.PageState
 import com.fernandocorreia.khepri.core.ui.R
+import com.fernandocorreia.khepri.core.ui.SectionPage
 import com.fernandocorreia.khepri.core.ui.appLocale
 import com.fernandocorreia.khepri.core.ui.dayAndMonth
 import com.fernandocorreia.khepri.feature.training.domain.model.MuscleHeat
 import com.fernandocorreia.khepri.feature.training.domain.model.TrainedMuscle
-import com.fernandocorreia.khepri.feature.training.ui.components.PageState
-import com.fernandocorreia.khepri.feature.training.ui.components.SectionPage
 import com.fernandocorreia.khepri.feature.training.ui.components.muscleName
 import java.time.LocalDate
 

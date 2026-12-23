@@ -1,11 +1,8 @@
-package com.fernandocorreia.khepri.feature.training.ui.components
+package com.fernandocorreia.khepri.core.ui
 
 import com.fernandocorreia.khepri.core.common.Cached
 import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.Outcome
-import com.fernandocorreia.khepri.core.ui.Loadable
-import com.fernandocorreia.khepri.core.ui.Staleness
-import com.fernandocorreia.khepri.core.ui.staleness
 import java.time.Clock
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -19,13 +16,16 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 /** What a page of one loaded thing shows; [stale] when that is not the server's newest. */
-data class PageState<out T>(val content: Loadable<T> = Loadable.Loading, val stale: Staleness? = null)
+public data class PageState<out T>(
+    public val content: Loadable<T> = Loadable.Loading,
+    public val stale: Staleness? = null,
+)
 
 /**
  * A page of one thing: what is held at once, then the server's. One read runs at a time, and a [reload] during one asks
  * for one more after it.
  */
-internal class LoadedPage<T>(
+public class LoadedPage<T>(
     held: Flow<Cached<T>?>,
     private val read: suspend () -> Outcome<Unit>,
     private val clock: Clock,
@@ -36,18 +36,18 @@ internal class LoadedPage<T>(
     private var reading: Job? = null
     private var again = false
 
-    val state: StateFlow<PageState<T>> =
+    public val state: StateFlow<PageState<T>> =
         combine(held, error, busy, ::render)
             .onStart { launchRead() }
             .stateIn(scope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), PageState())
 
     /** The person asked, so it shows that it is reading. */
-    fun refresh() {
+    public fun refresh() {
         busy.value = true
         launchRead()
     }
 
-    fun reload() {
+    public fun reload() {
         if (reading?.isActive == true) again = true else launchRead()
     }
 

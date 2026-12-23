@@ -10,20 +10,20 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
+import com.fernandocorreia.khepri.core.model.PlanMacros
+import com.fernandocorreia.khepri.core.ui.Choice
+import com.fernandocorreia.khepri.core.ui.ChoiceField
+import com.fernandocorreia.khepri.core.ui.ChosenText
+import com.fernandocorreia.khepri.core.ui.PlanAdvice
 import com.fernandocorreia.khepri.core.ui.R
 import com.fernandocorreia.khepri.core.ui.appLocale
+import com.fernandocorreia.khepri.core.ui.weekdayName
 import com.fernandocorreia.khepri.feature.planimport.domain.model.MealDraft
 import com.fernandocorreia.khepri.feature.planimport.domain.model.MealEdit
-import com.fernandocorreia.khepri.feature.planimport.domain.model.PlanMacros
-import com.fernandocorreia.khepri.feature.planimport.ui.components.Choice
-import com.fernandocorreia.khepri.feature.planimport.ui.components.ChoiceField
-import com.fernandocorreia.khepri.feature.planimport.ui.components.ChosenText
 import com.fernandocorreia.khepri.feature.planimport.ui.components.Detail
 import com.fernandocorreia.khepri.feature.planimport.ui.components.Heading
 import com.fernandocorreia.khepri.feature.planimport.ui.components.NotImported
-import com.fernandocorreia.khepri.feature.planimport.ui.components.PlanAdvice
 import com.fernandocorreia.khepri.feature.planimport.ui.components.RemoveDayButton
-import com.fernandocorreia.khepri.feature.planimport.ui.components.weekdayName
 import kotlin.math.roundToInt
 
 /** iOS `MealImportReview`: the draft's settings, then each day's totals and meals. */
@@ -38,7 +38,7 @@ internal fun LazyListScope.mealReview(draft: MealDraft, actions: MealReviewActio
             }
         }
     }
-    draft.advice?.let { item(key = "advice") { PlanAdvice(it) } }
+    draft.advice?.let { item(key = "advice") { PlanAdvice(it, "import-advice") } }
     if (draft.unparsed.isNotEmpty()) {
         item(key = "unparsed") {
             NotImported(draft.unparsed, stringResource(R.string.these_lines_looked_like_part_of_the_plan_2))

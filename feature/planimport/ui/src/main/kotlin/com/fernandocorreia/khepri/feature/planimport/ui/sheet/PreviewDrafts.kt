@@ -3,8 +3,8 @@
 
 package com.fernandocorreia.khepri.feature.planimport.ui.sheet
 
+import com.fernandocorreia.khepri.core.model.PlanMacros
 import com.fernandocorreia.khepri.feature.planimport.domain.model.MealDraft
-import com.fernandocorreia.khepri.feature.planimport.domain.model.PlanMacros
 import com.fernandocorreia.khepri.feature.planimport.domain.model.WorkoutDraft
 
 /** Drafts for previews and screenshots. */

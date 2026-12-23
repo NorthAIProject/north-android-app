@@ -1,54 +1,26 @@
 package com.fernandocorreia.khepri.feature.planimport.ui.components
 
-import androidx.annotation.DrawableRes
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import com.fernandocorreia.khepri.core.designsystem.component.SurfaceCard
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
+import com.fernandocorreia.khepri.core.ui.IconLine
 import com.fernandocorreia.khepri.core.ui.R
 import com.fernandocorreia.khepri.feature.planimport.ui.R as ImportR
-
-/** A sentence after a small icon that says what it is: a note, a warning, something wrong. */
-@Composable
-internal fun IconLine(
-    text: String,
-    @DrawableRes icon: Int,
-    color: Color,
-    modifier: Modifier = Modifier,
-    style: TextStyle = MaterialTheme.typography.bodySmall,
-) {
-    Row(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
-        Icon(painterResource(icon), contentDescription = null, tint = color, modifier = Modifier.size(18.dp))
-        Text(text, style = style, color = color)
-    }
-}
 
 /** What reading the file noticed about a row. */
 @Composable
@@ -107,30 +79,3 @@ internal fun NotImported(lines: List<String>, what: String) {
         Detail(what)
     }
 }
-
-/** The advice the file carried beside its meals, closed until opened. */
-@Composable
-internal fun PlanAdvice(advice: String) {
-    var open by rememberSaveable { mutableStateOf(false) }
-    SurfaceCard(contentPadding = KhepriTheme.spacing.lg) {
-        Row(
-            Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { open = !open }.testTag("import-advice"),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                stringResource(R.string.from_your_plan),
-                style = MaterialTheme.typography.titleSmall,
-                modifier = Modifier.weight(1f),
-            )
-            Icon(
-                painterResource(ImportR.drawable.ic_expand_more),
-                contentDescription = null,
-                modifier = Modifier.rotate(if (open) HALF_TURN else 0f),
-                tint = KhepriTheme.colors.mutedForeground,
-            )
-        }
-        if (open) SelectionContainer { Text(advice, style = MaterialTheme.typography.bodyMedium) }
-    }
-}
-
-private const val HALF_TURN = 180f
