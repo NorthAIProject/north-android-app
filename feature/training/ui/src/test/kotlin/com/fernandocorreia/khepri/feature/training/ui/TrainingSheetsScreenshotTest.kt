@@ -18,7 +18,10 @@ import com.fernandocorreia.khepri.core.screenshot.ScreenshotHarness
 import com.fernandocorreia.khepri.feature.training.domain.model.PlanSummary
 import com.fernandocorreia.khepri.feature.training.domain.model.PlanSummaryDay
 import com.fernandocorreia.khepri.feature.training.domain.model.SessionChoice
+import com.fernandocorreia.khepri.feature.training.domain.model.TrainingIntake
 import com.fernandocorreia.khepri.feature.training.domain.model.Week
+import com.fernandocorreia.khepri.feature.training.ui.intake.IntakeContent
+import com.fernandocorreia.khepri.feature.training.ui.intake.IntakeUiState
 import com.fernandocorreia.khepri.feature.training.ui.markdone.MarkDoneContent
 import com.fernandocorreia.khepri.feature.training.ui.markdone.MarkDoneUiState
 import com.fernandocorreia.khepri.feature.training.ui.picker.PickerContent
@@ -116,6 +119,29 @@ class TrainingSheetsScreenshotTest {
         state = WeekEditorUiState(asking = false, error = offline)
         shots.capture("week_failed")
         compose.onNodeWithTag("sheet-save").assertIsNotEnabled()
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h1700dp-xhdpi")
+    fun `a new plan`() {
+        val form =
+            TrainingIntake(
+                goal = "Run a 10k without stopping, and feel strong doing it.",
+                experience = "returning",
+                daysPerWeek = 3,
+                sessionMinutes = 45,
+                equipment = setOf("dumbbell", "bench"),
+            )
+        var state by mutableStateOf(IntakeUiState(form))
+        shots.show { OnBackground { IntakeContent(state, onEvent = {}) } }
+        everyVariant("intake")
+        state = IntakeUiState(form.copy(weekdays = setOf("Monday", "Friday")), error = offline)
+        shots.capture("intake_days_failed")
+        compose.onNodeWithTag("intake-days").assertIsNotEnabled()
+        state = IntakeUiState(form.copy(goal = " "))
+        compose.onNodeWithTag("sheet-save").assertIsNotEnabled()
+        state = IntakeUiState(form, creating = true)
+        shots.capture("intake_building")
     }
 
     @Test

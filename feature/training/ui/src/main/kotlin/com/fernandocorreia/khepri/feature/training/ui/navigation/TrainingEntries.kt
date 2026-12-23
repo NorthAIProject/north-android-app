@@ -14,6 +14,7 @@ import com.fernandocorreia.khepri.feature.training.ui.day.DayTarget
 import com.fernandocorreia.khepri.feature.training.ui.day.DayViewModel
 import com.fernandocorreia.khepri.feature.training.ui.exercise.ExerciseScreen
 import com.fernandocorreia.khepri.feature.training.ui.exercise.ExerciseViewModel
+import com.fernandocorreia.khepri.feature.training.ui.intake.IntakeScreen
 import com.fernandocorreia.khepri.feature.training.ui.markdone.MarkDoneScreen
 import com.fernandocorreia.khepri.feature.training.ui.markdone.MarkDoneViewModel
 import com.fernandocorreia.khepri.feature.training.ui.picker.PickerScreen
@@ -46,6 +47,7 @@ class TrainingEntries @Inject constructor() : EntryInstaller {
         screen<Sheet.MarkDone>(sheetTitle = R.string.mark_as_done) { route ->
             MarkDoneScreen(hiltViewModel<MarkDoneViewModel, MarkDoneViewModel.Factory> { it.create(route) })
         }
+        screen<Sheet.NewPlan>(sheetTitle = R.string.new_plan) { IntakeScreen(hiltViewModel()) }
         screen<Sheet.WeekEditor>(sheetTitle = R.string.change_this_week) { WeekEditorScreen(hiltViewModel()) }
         screen<Sheet.Exercise>(sheetTitle = R.string.exercise) { route ->
             ExerciseScreen(hiltViewModel<ExerciseViewModel, ExerciseViewModel.Factory> { it.create(route) })

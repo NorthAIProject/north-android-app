@@ -104,9 +104,11 @@ Where it differs from iOS: Save waits for the answer to the last change, so what
 
 **Files:** `feature/training/ui/.../intake/*`; `Sheet.NewPlan` (`survivesProcessDeath`).
 
-- [ ] The iOS form, prefilled from the latest intake without replacing what was typed meanwhile. Picked weekdays set the count and disable its stepper.
-- [ ] `create` runs in `AccountWrites` under a `BackgroundGrace` named for it, with the sheet held; the plan it answers is shown even if the sheet has gone. A failure keeps the form.
-- [ ] Gate, scan, commit.
+- [x] The iOS form, prefilled from the latest intake without replacing what was typed meanwhile. Picked weekdays set the count and disable its stepper.
+- [x] `create` runs in `AccountWrites` under a `BackgroundGrace` named for it, with the sheet held; the plan it answers is shown even if the sheet has gone. A failure keeps the form.
+- [x] Gate, scan, commit.
+
+The form is kept across process death, answer by answer. A failed plan scrolls to its reason, which iOS leaves under the last question.
 
 ### Task 7: Library, muscles, activity
 

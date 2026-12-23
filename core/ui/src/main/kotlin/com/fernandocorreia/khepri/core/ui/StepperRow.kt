@@ -39,6 +39,7 @@ import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.setProgress
@@ -54,7 +55,8 @@ import kotlinx.coroutines.launch
 /**
  * iOS `Stepper`: [label] with minus and plus, a [step] at a time, which stop at the ends of [range] and repeat while
  * held. TalkBack reads one adjustable element (the label, then swipe up or down, or the Increase and Decrease actions),
- * and says the new label after each step (as its state, so it is not read as a percentage).
+ * and says the new label after each step (as its state, so it is not read as a percentage). Not [enabled], it only
+ * shows its label.
  */
 @Composable
 public fun StepperRow(
@@ -65,15 +67,20 @@ public fun StepperRow(
     tag: String,
     modifier: Modifier = Modifier,
     step: Int = 1,
+    enabled: Boolean = true,
 ) {
-    val less = (value - step).coerceIn(range)
-    val more = (value + step).coerceIn(range)
+    val less = if (enabled) (value - step).coerceIn(range) else value
+    val more = if (enabled) (value + step).coerceIn(range) else value
     val decrease = stringResource(R.string.decrease)
     val increase = stringResource(R.string.increase)
     GroupedRow(
         modifier.heightIn(min = 56.dp).testTag(tag).clearAndSetSemantics {
             stateDescription = label
             liveRegion = LiveRegionMode.Polite
+            if (!enabled) {
+                disabled()
+                return@clearAndSetSemantics
+            }
             progressBarRangeInfo =
                 ProgressBarRangeInfo(
                     value.toFloat(),
@@ -95,7 +102,7 @@ public fun StepperRow(
         Text(
             label,
             style = MaterialTheme.typography.bodyLarge,
-            color = KhepriTheme.colors.foreground,
+            color = if (enabled) KhepriTheme.colors.foreground else KhepriTheme.colors.mutedForeground,
             modifier = Modifier.weight(1f),
         )
         StepButton(R.drawable.ic_remove, less != value, { onChange(less) })

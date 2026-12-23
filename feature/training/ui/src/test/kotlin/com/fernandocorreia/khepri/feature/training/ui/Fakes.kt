@@ -1,5 +1,6 @@
 package com.fernandocorreia.khepri.feature.training.ui
 
+import com.fernandocorreia.khepri.core.common.BackgroundGrace
 import com.fernandocorreia.khepri.core.common.Cached
 import com.fernandocorreia.khepri.core.common.ExerciseCatalog
 import com.fernandocorreia.khepri.core.model.ExerciseArtwork
@@ -12,12 +13,15 @@ import com.fernandocorreia.khepri.core.navigation.Route
 import com.fernandocorreia.khepri.feature.training.domain.model.ExerciseListing
 import com.fernandocorreia.khepri.feature.training.domain.model.PlanEdit
 import com.fernandocorreia.khepri.feature.training.domain.model.Training
+import com.fernandocorreia.khepri.feature.training.domain.model.TrainingIntake
 import com.fernandocorreia.khepri.feature.training.domain.model.Week
 import com.fernandocorreia.khepri.feature.training.domain.model.WeekRequest
 import com.fernandocorreia.khepri.feature.training.domain.model.WeekSuggestion
 import com.fernandocorreia.khepri.feature.training.domain.repository.ExerciseFinder
+import com.fernandocorreia.khepri.feature.training.domain.repository.IntakeRepository
 import com.fernandocorreia.khepri.feature.training.domain.repository.TrainingRepository
 import com.fernandocorreia.khepri.feature.training.domain.repository.WeekRepository
+import java.time.Instant
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableStateFlow
 
@@ -122,6 +126,33 @@ class FakeWeekRepository : WeekRepository {
         resets += next
         return written
     }
+}
+
+/** [gate] holds the last answers back until it completes. */
+class FakeIntakeRepository : IntakeRepository {
+    var last: Outcome<TrainingIntake?> = Outcome.Ok(null)
+    var gate: CompletableDeferred<Unit>? = null
+    var reads = 0
+    var answer: Outcome<Unit> = Outcome.Ok(Unit)
+    val created = mutableListOf<TrainingIntake>()
+
+    override suspend fun latest(): Outcome<TrainingIntake?> {
+        reads++
+        gate?.await()
+        return last
+    }
+
+    override suspend fun create(intake: TrainingIntake): Outcome<Unit> {
+        created += intake
+        return answer
+    }
+}
+
+/** Runs the work in place. */
+object NoGrace : BackgroundGrace {
+    override suspend fun <T> run(name: String, work: suspend () -> T): T = work()
+
+    override fun heldSince(since: Instant) = false
 }
 
 /** Answers each list with what the test gave it; [gate] holds a search until it completes. */

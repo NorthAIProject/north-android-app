@@ -59,8 +59,13 @@ private fun Title(title: String, align: TextAlign, modifier: Modifier = Modifier
 }
 
 @Composable
-internal fun SaveButton(onSave: () -> Unit, enabled: Boolean, modifier: Modifier = Modifier) {
+internal fun SaveButton(
+    onSave: () -> Unit,
+    enabled: Boolean,
+    modifier: Modifier = Modifier,
+    label: String = stringResource(R.string.save),
+) {
     TextButton(onClick = onSave, enabled = enabled, modifier = modifier.testTag("sheet-save")) {
-        Text(stringResource(R.string.save), fontWeight = FontWeight.SemiBold)
+        Text(label, fontWeight = FontWeight.SemiBold)
     }
 }
