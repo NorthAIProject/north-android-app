@@ -181,6 +181,29 @@ class NavPlannerTest {
     }
 
     @Test
+    fun `a workout opens over the tab it was started from and is asked to begin once`() {
+        val onTraining = TabStacks.Roots.copy(selected = Training)
+        val plan = open(AppDestination.PlanWorkout("p1", 2, "Friday"), onTraining)
+        assertEquals(listOf(root(Training), Route.Workout), plan.state.stack(Training))
+        assertEquals(listOf(ScreenAsk.BeginWorkout("p1", 2, "Friday")), plan.asks)
+        val restored = plan(TabStacks.Roots, NavCommand.Push(Route.Workout))
+        assertEquals(listOf(root(Today), Route.Workout), restored.state.stack(Today))
+        assertEquals(emptyList<ScreenAsk>(), restored.asks)
+    }
+
+    @Test
+    fun `there is one workout screen, found where it is with the set being entered`() {
+        val entering = listOf(root(Training), Route.Workout, Sheet.SetEntry(3))
+        val elsewhere = TabStacks(More, TabStacks.Roots.stacks + (Training to entering))
+        listOf(NavCommand.Push(Route.Workout), NavCommand.Open(AppDestination.PlanWorkout("p2", 0, "Monday"))).forEach {
+            val plan = plan(elsewhere, it)
+            assertEquals(Training, plan.state.selected)
+            assertEquals(entering, plan.state.stack(Training))
+            assertEquals(listOf(root(More)), plan.state.stack(More))
+        }
+    }
+
+    @Test
     fun `invites and crew joins open their section and ask it to redeem`() {
         val invite = open(AppDestination.Invite("abc123xyz9"))
         assertEquals(listOf(root(More), Route.Section("friends")), invite.state.stack(More))

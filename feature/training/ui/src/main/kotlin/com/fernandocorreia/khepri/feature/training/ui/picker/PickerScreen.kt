@@ -12,10 +12,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 import com.fernandocorreia.khepri.core.ui.R
+import com.fernandocorreia.khepri.core.ui.SheetHeader
 import com.fernandocorreia.khepri.feature.training.domain.model.ExerciseListing
 import com.fernandocorreia.khepri.feature.training.ui.components.ExerciseList
 import com.fernandocorreia.khepri.feature.training.ui.components.SearchField
-import com.fernandocorreia.khepri.feature.training.ui.components.SheetHeader
 
 @Composable
 fun PickerScreen(viewModel: PickerViewModel, modifier: Modifier = Modifier) {

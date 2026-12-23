@@ -26,7 +26,7 @@
 7. **Rest ends by the clock.** The engine keeps the moment it ends. Its own timer ends it while the app runs; on a return or a restore a rest that has passed is over.
 8. **The ongoing notification and the rest alert** wait for spike S8 (Task 4). Until then both ports do nothing, and the workout is whole without them.
 9. **Health Connect and widgets** are Phase 4: `finish` calls a port that does nothing yet.
-10. **Starting is asked, never restored.** `Route.Workout` is saved with the back stack, so it must not start anything by itself: Start Workout sends a `ScreenAsk` that is taken once (`docs/design.md` section 8). A restored route shows the workout the holder has; with none (it was finished, discarded, or is too old) it closes itself. Otherwise a kill on the summary would start a second workout and a second timer.
+10. **Starting is asked, never restored.** `Route.Workout` means "the workout under way" and names no day. It is saved with the back stack, so it must not start anything by itself: Start Workout opens `AppDestination.PlanWorkout`, which pushes it with a `ScreenAsk.BeginWorkout` that is taken once (`docs/design.md` section 8). A restored route shows the workout the holder has; with none (it was finished, discarded, or is too old) it closes itself. Otherwise a kill on the summary would start a second workout and a second timer. There is one workout, so there is one screen of it: a tab that has it shows it.
 11. **Back** asks what End asks. It never drops a workout.
 
 ## Review focus
@@ -63,12 +63,12 @@
 
 **Files:** `feature/workout/ui/...`; `Route.Workout`; sheet `Sheet.SetEntry`.
 
-- [ ] In progress: notice, "exercise N of M", moving time, the drawing (still while resting), the prescription and cue, How To, Done · Set N or Finish Workout, Rest with +15s and Skip Rest, next, the sets done. A success haptic per set and a heavy one when rest ends.
-- [ ] Set entry: kind, weight by 2.5 kg or 5 lb or typed, Bodyweight, reps 1–100, reps in reserve, "Suggested" and "Last time". The typed weight accepts a comma. The form survives process death.
-- [ ] End: Finish and Save, Discard Workout, Keep Going, with "n of m sets done".
-- [ ] Summary: time, sets, weight lifted, calories; the recap (the server's when it answers, else the phone's) with its chart; unsaved sets; Done and See Progress. A workout the server completed calls `ReviewPrompter.recordSuccess` and `recordMilestone(once = "firstWorkout")`; closing emits `DataScope.Training`. Port `WorkoutRecapTests`.
-- [ ] A workout left by a killed app opens full screen at the next launch, and at the next sign-in of its account. A restored route with no workout and no ask closes itself.
-- [ ] Gate, scan, commit.
+- [x] In progress: notice, "exercise N of M", moving time, the drawing (still while resting), the prescription and cue, How To, Done · Set N or Finish Workout, Rest with +15s and Skip Rest, next, the sets done. A success haptic per set and a heavy one when rest ends.
+- [x] Set entry: kind, weight by 2.5 kg or 5 lb or typed, Bodyweight, reps 1–100, reps in reserve, "Suggested" and "Last time". The typed weight accepts a comma. The form survives process death.
+- [x] End: Finish and Save, Discard Workout, Keep Going, with "n of m sets done".
+- [x] Summary: time, sets, weight lifted, calories; the recap (the server's when it answers, else the phone's) with its chart; unsaved sets; Done and See Progress. A workout the server completed calls `ReviewPrompter.recordSuccess` and `recordMilestone(once = "firstWorkout")`; closing emits `DataScope.Training`. Port `WorkoutRecapTests`.
+- [x] A workout left by a killed app opens full screen at the next launch, and at the next sign-in of its account. A restored route with no workout and no ask closes itself.
+- [x] Gate, scan, commit.
 
 ### Task 4: Outside the app (spike S8)
 

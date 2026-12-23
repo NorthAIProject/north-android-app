@@ -1,0 +1,36 @@
+package com.fernandocorreia.khepri.feature.workout.ui.navigation
+
+import com.fernandocorreia.khepri.core.common.AccountScope
+import com.fernandocorreia.khepri.core.common.ApplicationScope
+import com.fernandocorreia.khepri.core.common.SignedInState
+import com.fernandocorreia.khepri.core.navigation.Navigator
+import com.fernandocorreia.khepri.core.navigation.Route
+import com.fernandocorreia.khepri.feature.workout.domain.WorkoutHolder
+import javax.inject.Inject
+import javax.inject.Singleton
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
+
+/**
+ * Each time someone is signed in, launch included, the workout a killed app left under way opens over whatever shows
+ * (iOS `WorkoutSession.restored`).
+ */
+@Singleton
+class WorkoutReturn
+@Inject
+constructor(
+    private val holder: WorkoutHolder,
+    private val navigator: Navigator,
+    signedIn: SignedInState,
+    @AccountScope private val account: CoroutineScope,
+    @ApplicationScope scope: CoroutineScope,
+) {
+    init {
+        scope.launch { signedIn.account.collect { id -> if (id != null) account.launch { open() } } }
+    }
+
+    private suspend fun open() {
+        holder.restore()
+        if (holder.session.value?.workout?.value?.isOver == false) navigator.push(Route.Workout)
+    }
+}

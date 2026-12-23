@@ -36,4 +36,13 @@ class LiftMathTest {
 
     private fun estimate(kg: Double, reps: Int, rir: Int? = null, kind: SetKind = SetKind.Work) =
         LiftMath.estimatedMax(kg, reps, rir, kind)
+
+    @Test
+    fun `pounds are only for reading, and what is sent is kilograms to a tenth`() {
+        assertEquals(44.0924, LiftMath.shown(20.0, imperial = true), 1e-4)
+        assertEquals(20.0, LiftMath.shown(20.0, imperial = false))
+        assertEquals(22.7, LiftMath.kilograms(50.0, imperial = true))
+        assertEquals(62.5, LiftMath.kilograms(62.5, imperial = false))
+        assertEquals(61.3, LiftMath.kilograms(61.26, imperial = false))
+    }
 }

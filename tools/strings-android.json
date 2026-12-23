@@ -215,6 +215,30 @@
     "pt-PT": "Decisão eliminada",
     "pt-BR": "Decisão excluída"
   },
+  "workout_set_x_of_x": {
+    "en": "Set %1$d of %2$d",
+    "es": "Serie %1$d de %2$d",
+    "pt-PT": "Série %1$d de %2$d",
+    "pt-BR": "Série %1$d de %2$d"
+  },
+  "workout_up_next_set_x_of_x": {
+    "en": "Up next: set %1$d of %2$d",
+    "es": "A continuación: serie %1$d de %2$d",
+    "pt-PT": "A seguir: série %1$d de %2$d",
+    "pt-BR": "A seguir: série %1$d de %2$d"
+  },
+  "workout_volume_per_exercise": {
+    "en": "Volume per exercise",
+    "es": "Volumen por ejercicio",
+    "pt-PT": "Volume por exercício",
+    "pt-BR": "Volume por exercício"
+  },
+  "workout_weight_too_heavy": {
+    "en": "The most a set can weigh is %1$s %2$s.",
+    "es": "Una serie puede pesar como máximo %1$s %2$s.",
+    "pt-PT": "Uma série pode pesar no máximo %1$s %2$s.",
+    "pt-BR": "Uma série pode pesar no máximo %1$s %2$s."
+  },
   "x_unread": {
     "en": "Unread: %1$d",
     "es": "Sin leer: %1$d",

@@ -5,6 +5,7 @@ import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.DataScope
 import com.fernandocorreia.khepri.core.model.Outcome
 import com.fernandocorreia.khepri.core.model.PlanKind
+import com.fernandocorreia.khepri.core.navigation.AppDestination
 import com.fernandocorreia.khepri.core.navigation.Route
 import com.fernandocorreia.khepri.core.navigation.Sheet
 import com.fernandocorreia.khepri.core.testing.FakeDataChangeBus
@@ -153,7 +154,8 @@ class TrainingViewModelTest {
         assertEquals(listOf<Route>(next), navigator.pushed)
         model.onEvent(TrainingEvent.OpenNext(start = true))
         settle()
-        assertEquals(listOf(next, next, Route.Workout("plan-1", 1, "Thursday")), navigator.pushed)
+        assertEquals(listOf<Route>(next, next), navigator.pushed)
+        assertEquals(listOf<AppDestination>(AppDestination.PlanWorkout("plan-1", 1, "Thursday")), navigator.opened)
     }
 
     @Test

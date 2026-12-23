@@ -32,6 +32,9 @@ public sealed interface ScreenAsk {
     /** For Training's root: open the plan's next session once the plan loads, and start it when [start]. */
     public data class NextWorkout(val start: Boolean) : ScreenAsk
 
+    /** For the workout's screen: start this plan day, unless a workout is under way. */
+    public data class BeginWorkout(val planId: String, val dayIndex: Int, val weekday: String) : ScreenAsk
+
     /** For the check-ins section: today's check-in with [mood] chosen. */
     public data class CheckInMood(val mood: Int) : ScreenAsk
 

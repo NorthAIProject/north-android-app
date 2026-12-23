@@ -23,9 +23,9 @@ import com.fernandocorreia.khepri.core.designsystem.component.KhepriTextField
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 import com.fernandocorreia.khepri.core.ui.GroupedSection
 import com.fernandocorreia.khepri.core.ui.R
+import com.fernandocorreia.khepri.core.ui.SaveButton
+import com.fernandocorreia.khepri.core.ui.SheetHeader
 import com.fernandocorreia.khepri.core.ui.StepperRow
-import com.fernandocorreia.khepri.feature.training.ui.components.SaveButton
-import com.fernandocorreia.khepri.feature.training.ui.components.SheetHeader
 
 @Composable
 fun PrescriptionScreen(viewModel: PrescriptionViewModel, modifier: Modifier = Modifier) {

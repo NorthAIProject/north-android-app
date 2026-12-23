@@ -74,6 +74,13 @@ internal object NavPlanner {
                     state.with(AppTab.Training, root(AppTab.Training)),
                     listOf(ScreenAsk.NextWorkout(destination.start)),
                 )
+            is AppDestination.PlanWorkout -> {
+                val (planId, dayIndex, weekday) = destination
+                NavPlan(
+                    push(state, state.selected, Route.Workout),
+                    listOf(ScreenAsk.BeginWorkout(planId, dayIndex, weekday)),
+                )
+            }
             is AppDestination.Section -> NavPlan(overMore(state, Route.Section(destination.id)))
             is AppDestination.Decision -> NavPlan(more(state, "decisions", Route.Decision(destination.id)))
             is AppDestination.Goal -> NavPlan(more(state, "goals", Route.Goal(destination.id)))
@@ -100,9 +107,12 @@ internal object NavPlanner {
 
     /**
      * Pushes [route] on [tab] and selects it. The same route already on top is not pushed twice, and a sheet replaces a
-     * sheet on top: a sheet under a sheet would show as a full page.
+     * sheet on top: a sheet under a sheet would show as a full page. There is one workout, so a tab that has its screen
+     * shows it, with what is over it.
      */
     private fun push(state: TabStacks, tab: AppTab, route: Route): TabStacks {
+        val workout = AppTab.entries.firstOrNull { route == Route.Workout && route in state.stack(it) }
+        if (workout != null) return state.copy(selected = workout)
         val stack = state.stack(tab)
         val base = if (route is Sheet && stack.last() is Sheet) stack.dropLast(1) else stack
         return state.with(tab, if (stack.last() == route) stack else base + route)

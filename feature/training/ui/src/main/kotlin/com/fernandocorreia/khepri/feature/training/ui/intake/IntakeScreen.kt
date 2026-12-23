@@ -42,11 +42,11 @@ import com.fernandocorreia.khepri.core.ui.GroupedRow
 import com.fernandocorreia.khepri.core.ui.GroupedSection
 import com.fernandocorreia.khepri.core.ui.MenuRow
 import com.fernandocorreia.khepri.core.ui.R
+import com.fernandocorreia.khepri.core.ui.SaveButton
+import com.fernandocorreia.khepri.core.ui.SheetHeader
 import com.fernandocorreia.khepri.core.ui.StepperRow
 import com.fernandocorreia.khepri.core.ui.SwitchRow
 import com.fernandocorreia.khepri.core.ui.description
-import com.fernandocorreia.khepri.feature.training.ui.components.SaveButton
-import com.fernandocorreia.khepri.feature.training.ui.components.SheetHeader
 import com.fernandocorreia.khepri.feature.training.ui.components.WeekdayChips
 
 /** The questions a plan is built from. */

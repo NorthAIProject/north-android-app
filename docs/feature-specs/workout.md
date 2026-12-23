@@ -20,6 +20,15 @@ Read `WorkoutSession.swift` in full before starting; it is the specification.
 - **Tests to port:** workout session, snapshots, set retries, rest notifications, recap.
 
 
+## Where Android differs
+
+- **The recap chart lies down.** iOS draws two overlaid columns per exercise and cuts the names short. Here each exercise has a horizontal bar with its full name, a tick marks last time, and a legend says so. An exercise with no weight in either session has no bar.
+- **Log Set is at the bottom**, pinned under the form, where the thumb is; iOS has it at the top right.
+- **Reps in reserve are choices side by side** (Skip, 0 to 5+), not a menu.
+- **A weight over 600 kg is refused in the form.** The server takes no more, and iOS lets the set be logged and then lost.
+- **Back asks as End does.** On the summary it closes, as Done does.
+- **The screen restored after a kill starts nothing.** It shows the workout that was under way, or closes itself.
+
 ## iOS source files
 
 | File | Lines |

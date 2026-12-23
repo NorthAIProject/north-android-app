@@ -37,14 +37,14 @@ import com.fernandocorreia.khepri.core.ui.DateRow
 import com.fernandocorreia.khepri.core.ui.GroupedSection
 import com.fernandocorreia.khepri.core.ui.MenuRow
 import com.fernandocorreia.khepri.core.ui.R
+import com.fernandocorreia.khepri.core.ui.SaveButton
+import com.fernandocorreia.khepri.core.ui.SheetHeader
 import com.fernandocorreia.khepri.core.ui.StepperRow
 import com.fernandocorreia.khepri.core.ui.TimeDialog
 import com.fernandocorreia.khepri.core.ui.TimeRow
 import com.fernandocorreia.khepri.core.ui.catalogWords
 import com.fernandocorreia.khepri.core.ui.description
 import com.fernandocorreia.khepri.feature.training.domain.model.ActivityKind
-import com.fernandocorreia.khepri.feature.training.ui.components.SaveButton
-import com.fernandocorreia.khepri.feature.training.ui.components.SheetHeader
 import java.time.LocalDateTime
 
 @Composable

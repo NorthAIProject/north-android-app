@@ -3,6 +3,7 @@ package com.fernandocorreia.khepri.feature.training.ui.day
 import com.fernandocorreia.khepri.core.common.Cached
 import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.Outcome
+import com.fernandocorreia.khepri.core.navigation.AppDestination
 import com.fernandocorreia.khepri.core.navigation.Route
 import com.fernandocorreia.khepri.core.navigation.Sheet
 import com.fernandocorreia.khepri.core.testing.FakeDataChangeBus
@@ -131,7 +132,7 @@ class DayViewModelTest {
         settle()
         assertTrue(repository.edits.isEmpty())
         model.onEvent(DayEvent.StartWorkout)
-        assertEquals(listOf<Route>(Route.Workout("plan-2", 0, "Saturday")), navigator.pushed)
+        assertEquals(listOf<AppDestination>(AppDestination.PlanWorkout("plan-2", 0, "Saturday")), navigator.opened)
     }
 
     @Test
@@ -214,7 +215,7 @@ class DayViewModelTest {
         assertTrue(navigator.pushed.isEmpty())
         stored()
         settle()
-        assertEquals(listOf<Route>(Route.Workout("plan-1", 1, "Wednesday")), navigator.pushed)
+        assertEquals(listOf<AppDestination>(AppDestination.PlanWorkout("plan-1", 1, "Wednesday")), navigator.opened)
         repository.training.value = null
         open(DayTarget(1))
         model.onEvent(DayEvent.StartWhenReady)
@@ -222,7 +223,7 @@ class DayViewModelTest {
         model.onEvent(DayEvent.Left)
         stored()
         settle()
-        assertEquals(1, navigator.pushed.size)
+        assertEquals(1, navigator.opened.size)
     }
 
     @Test
