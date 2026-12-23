@@ -174,6 +174,41 @@ class InboxViewModelTest {
     }
 
     @Test
+    fun `a goal deleted meanwhile keeps the item and says why, until a pull`() {
+        watch()
+        repository.refusal = AppError.NotFound("That could not be found.")
+        send(InboxEvent.File("ran", InboxFiling.Goal("g1")))
+        assertEquals(listOf("ran", "zone", "link"), listed)
+        assertEquals(repository.refusal, state.error)
+        send(InboxEvent.Refresh)
+        assertNull(state.error)
+    }
+
+    @Test
+    fun `an item filed elsewhere is refused once and leaves the list`() {
+        watch()
+        repository.inbox = repository.inbox.without("ran")
+        repository.refusal = AppError.FieldValidation("Already filed.", mapOf("item" to "Already filed."))
+        send(InboxEvent.File("ran", InboxFiling.Journal))
+        assertEquals(listOf("zone", "link"), listed)
+        assertEquals(repository.refusal, state.error)
+    }
+
+    @Test
+    fun `a list read before the filing does not bring the item back`() {
+        watch()
+        val before = repository.inbox
+        repository.gate = CompletableDeferred()
+        send(InboxEvent.File("ran", InboxFiling.Journal))
+        repository.gate?.complete(Unit)
+        settle()
+        repository.inbox = before
+        send(InboxEvent.Refresh)
+        assertEquals(listOf("zone", "link"), listed)
+        assertEquals(2, state.open)
+    }
+
+    @Test
     fun `dismiss sends no filing, once, and one gone already goes too`() {
         watch()
         repository.gate = CompletableDeferred()
@@ -186,6 +221,7 @@ class InboxViewModelTest {
         repository.refusal = AppError.NotFound("Gone.")
         send(InboxEvent.Dismiss("zone"))
         assertEquals(listOf("link"), listed)
+        assertNull(state.error)
     }
 
     @Test

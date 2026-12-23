@@ -127,7 +127,7 @@ class CheckInRepositoryImplTest {
         answer(golden("check-ins"))
         answer(
             """
-            {"recent":[],"streak":0,"bestStreak":0,"restDaysHeld":0,"restDaysUsed":0,"perfectWeek":false,"week":[]}
+            {"recent":[],"streak":0,"bestStreak":0,"restDaysHeld":0,"restDaysUsed":0,"perfectWeek":true,"week":[]}
             """
         )
         val loaded = repository.checkIns().value()
@@ -145,7 +145,8 @@ class CheckInRepositoryImplTest {
         assertEquals("siri", checkIn.source)
         assertEquals(Instant.parse("2026-09-24T07:30:00Z"), checkIn.createdAt)
         assertNull(checkIn.celebration, "a load never celebrates")
-        assertEquals(Outcome.Ok(CheckIns(null)), repository.checkIns())
+        val none = CheckIns(null, streak = CheckInStreak.None.copy(perfectWeek = true))
+        assertEquals(Outcome.Ok(none), repository.checkIns())
     }
 
     @Test

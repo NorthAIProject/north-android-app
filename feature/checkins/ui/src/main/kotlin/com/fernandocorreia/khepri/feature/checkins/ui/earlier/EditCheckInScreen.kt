@@ -16,6 +16,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
+import com.fernandocorreia.khepri.core.navigation.ui.HoldSheet
 import com.fernandocorreia.khepri.core.ui.ActionState
 import com.fernandocorreia.khepri.core.ui.R
 import com.fernandocorreia.khepri.core.ui.SheetHeader
@@ -29,6 +30,7 @@ import com.fernandocorreia.khepri.feature.checkins.ui.today.CheckInFormState
 @Composable
 fun EditCheckInScreen(viewModel: EditCheckInViewModel, modifier: Modifier = Modifier) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    HoldSheet(state.save == ActionState.Running)
     EditCheckInContent(state, viewModel::onEvent, modifier)
 }
 

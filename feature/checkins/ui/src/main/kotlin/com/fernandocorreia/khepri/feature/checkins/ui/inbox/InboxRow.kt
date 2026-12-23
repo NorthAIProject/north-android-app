@@ -69,7 +69,7 @@ internal fun InboxRow(
         RowAction(stringResource(R.string.file), icon = null, "inbox-file-swipe") { file(it) }
     }
     ActionRow(
-        item.text.lineSequence().first(),
+        item.text.lineSequence().first().take(SPOKEN_NAME),
         actions,
         "inbox-item-${item.id}",
         modifier.busy(!enabled),
@@ -119,6 +119,9 @@ private fun InboxFiling.icon(): Int =
     }
 
 private const val MAX_LINES = 4
+
+/** How much of an item TalkBack says to tell its options from another's. */
+private const val SPOKEN_NAME = 60
 
 @Preview
 @Composable

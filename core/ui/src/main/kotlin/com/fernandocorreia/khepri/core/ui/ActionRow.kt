@@ -33,7 +33,10 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -112,6 +115,10 @@ private fun ActionRowBody(
                 )
             else -> Modifier.semantics(mergeDescendants = true) {}.held(hold.takeIf { enabled })
         }
+    val spoken = Modifier.semantics {
+        // The menu's rows without opening it, as a swipe is no use to TalkBack.
+        if (enabled) customActions = actions.map { it.spoken() } else disabled()
+    }
     Row(
         modifier.fillMaxWidth().background(KhepriTheme.colors.surface).heightIn(min = 48.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -119,6 +126,7 @@ private fun ActionRowBody(
         Row(
             Modifier.weight(1f)
                 .then(touch)
+                .then(spoken)
                 .testTag(tag)
                 .padding(start = 16.dp, top = 12.dp, bottom = 12.dp, end = if (actions.isEmpty()) 16.dp else 4.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -139,6 +147,12 @@ private fun ActionRowBody(
         }
     }
 }
+
+private fun RowAction.spoken() =
+    CustomAccessibilityAction(label) {
+        onPick()
+        true
+    }
 
 /** Touch and hold on a row without a tap. The button beside it is what TalkBack and a keyboard use. */
 @Composable

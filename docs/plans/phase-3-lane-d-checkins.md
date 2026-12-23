@@ -23,7 +23,7 @@ Branch `feat/phase-3-lane-d-checkins`, stacked on `feat/phase-3-lane-d-nutrition
 
 ## Decisions
 
-1. **A captured item goes back as it came.** The reading keeps the server's own items inside the gateway's implementation, and the app chooses by row, as iOS does. `CaptureItem` in `:core:model` has only what is drawn. `:core:model` cannot see the generated types, a payload mapped field by field would lose whatever the next contract adds, and JSON posted past `CommitRequestDto` would skip the request checks.
+1. **A captured item goes back as it came.** The reading keeps the server's own items inside the gateway's implementation, and the app chooses by row, as iOS does. `CaptureItem` in `:core:model` has only what is drawn. `:core:model` cannot see the generated types, a payload mapped field by field is one more thing to keep in step with the contract, and JSON posted past `CommitRequestDto` would skip the request checks.
 2. **Log Food stays open when part of a capture was not saved**, with "Logged 2, 1 could not be saved". iOS closes it, and that line is never seen.
 3. **Deleting a day asks nothing**, as iOS: it is a swipe or a menu row, both named Delete. Rows also have a visible menu, as in Nutrition.
 4. **An earlier day's form is its own sheet**, `Sheet.EditCheckIn(id)`, with its own ViewModel over the form today's check-in already draws. What was typed survives process death; it has no day stamp, because it is filed under the day it was opened for.

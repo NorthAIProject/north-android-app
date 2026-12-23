@@ -82,6 +82,20 @@ class EditCheckInViewModelTest {
     }
 
     @Test
+    fun `a goal the server no longer takes is said on the form, and none is taken`() {
+        repository.earlier = listOf(earlier.first().copy(relatedGoalId = "old", relatedGoalTitle = "Swim a mile"))
+        val refused = AppError.FieldValidation("Check the form", mapOf("related_goal_id" to "Not available."))
+        repository.refusal = refused
+        val model = open()
+        model.form(CheckInEvent.Save)
+        assertEquals(ActionState.Failed(refused), model.state.value.save)
+        repository.refusal = null
+        model.form(CheckInEvent.GoalChanged(null), CheckInEvent.Save)
+        assertEquals(listOf("old", null), repository.updates.map { it.second.relatedGoalId })
+        assertEquals(listOf<Route>(route), navigator.closed)
+    }
+
+    @Test
     fun `what was typed comes back after process death`() {
         open().form(CheckInEvent.NotesChanged("Travel day."), CheckInEvent.GoalChanged(null))
         val again = open(SavedStateHandle(saved.keys().associateWith { saved.get<Any?>(it) }))

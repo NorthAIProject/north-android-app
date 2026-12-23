@@ -67,12 +67,12 @@ class CaptureGatewayImplTest {
         assertEquals(listOf(false, true, false), reading.items.map { it.uncertain })
         assertEquals("You are not keeping a habit called \"Meditate\".", reading.items[2].problem)
         assertEquals(listOf("went for a long walk by the river"), reading.unparsed)
-        gateway.commit(reading, listOf(0, 1))
+        gateway.commit(reading, listOf(1))
         assertEquals("/api/v1/capture/parse", sent().first)
         val (path, body) = sent()
         assertEquals("/api/v1/capture/commit", path)
         val items = Json.parseToJsonElement(golden("parse")).jsonObject.getValue("items").jsonArray
-        assertEquals(plain(JsonArray(items.take(2))), plain(body.getValue("items")))
+        assertEquals(plain(JsonArray(listOf(items[1]))), plain(body.getValue("items")))
     }
 
     @Test

@@ -83,7 +83,10 @@ constructor(
         }
     }
 
-    /** Without its goals the form still saves: it keeps the one the check-in is about. */
+    /**
+     * The goal the check-in is about stays chosen without the goals, or when it is no longer active. The server refuses
+     * an inactive one, so such a day is saved only once another goal, or none, is picked.
+     */
     private suspend fun show(checkIn: SavedCheckIn?) {
         if (checkIn == null) return navigator.close(route)
         val goals = (loadGoals() as? Outcome.Ok)?.value.orEmpty()

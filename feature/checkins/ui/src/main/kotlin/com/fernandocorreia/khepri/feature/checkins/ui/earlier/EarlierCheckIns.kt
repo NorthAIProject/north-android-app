@@ -1,6 +1,7 @@
 package com.fernandocorreia.khepri.feature.checkins.ui.earlier
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -48,15 +49,18 @@ internal fun EarlierCheckIns(
                 ) {
                     onDelete(checkIn.id)
                 }
-            ActionRow(
-                day,
-                listOf(edit, delete),
-                "check-in-${checkIn.date}",
-                Modifier.busy(checkIn.id in deleting),
-                enabled = checkIn.id !in deleting,
-                onSwipeToEnd = edit,
-            ) {
-                CheckInSummary(checkIn, zone, Modifier.weight(1f), title = day)
+            // An open menu or a half-made swipe stays with its day when another one leaves the list.
+            key(checkIn.id) {
+                ActionRow(
+                    day,
+                    listOf(edit, delete),
+                    "check-in-${checkIn.date}",
+                    Modifier.busy(checkIn.id in deleting),
+                    enabled = checkIn.id !in deleting,
+                    onSwipeToEnd = edit,
+                ) {
+                    CheckInSummary(checkIn, zone, Modifier.weight(1f), title = day)
+                }
             }
         }
     }

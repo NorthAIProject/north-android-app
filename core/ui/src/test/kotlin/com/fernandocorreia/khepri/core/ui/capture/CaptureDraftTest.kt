@@ -83,6 +83,8 @@ class CaptureDraftTest {
         review(water, water)
         send(CaptureEvent.Choose(0, on = false))
         assertEquals(setOf(1), state.chosen)
+        send(CaptureEvent.Log)
+        assertEquals(listOf(listOf(water)), gateway.commits)
     }
 
     @Test
@@ -94,6 +96,8 @@ class CaptureDraftTest {
         assertEquals(setOf(0, 1), state.chosen)
         gateway.gate?.complete(Unit)
         scope.runCurrent()
+        // A tap that comes after the answer has nothing left to log.
+        send(CaptureEvent.Log)
         assertEquals(1, gateway.commits.size)
     }
 

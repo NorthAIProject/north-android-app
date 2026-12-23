@@ -43,7 +43,7 @@ import com.fernandocorreia.khepri.feature.nutrition.ui.components.title
 @Composable
 fun LogFoodScreen(viewModel: LogFoodViewModel, modifier: Modifier = Modifier) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    HoldSheet(state.saving)
+    HoldSheet(state.isLogging)
     LogFoodContent(state, viewModel::onEvent, modifier)
 }
 

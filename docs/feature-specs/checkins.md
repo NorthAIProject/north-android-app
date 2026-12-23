@@ -40,7 +40,12 @@
 - **An earlier day being edited survives process death**, with what was typed in it.
 - **Log Food stays open when part of a capture was not saved**, so "1 could not be saved" can be read. iOS closes it.
 - **A captured item goes back as the server sent it**, chosen by its row: two identical drinks are two.
+- **A captured item of a kind this build does not know** is listed as not understood. iOS shows it and sends it back.
 - **A day or an inbox item deleted elsewhere** leaves the list instead of failing at every tap.
+
+## Known limit
+
+- An earlier day about a goal that is no longer active is refused by the server ("That goal is not available.") until the goal is changed. iOS has the same.
 
 ## Done when
 

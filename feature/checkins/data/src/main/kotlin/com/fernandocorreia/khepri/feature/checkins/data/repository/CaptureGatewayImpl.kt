@@ -17,7 +17,7 @@ import com.fernandocorreia.khepri.core.model.Outcome
 import com.fernandocorreia.khepri.core.network.apiCall
 import javax.inject.Inject
 
-/** iOS `CaptureService`. An item goes back to the server as it came, whatever it carries. */
+/** iOS `CaptureService`. An item goes back to the server with every field of the contract it came with. */
 internal class CaptureGatewayImpl
 @Inject
 constructor(private val api: CaptureApi, private val writes: AccountWrites, private val bus: DataChangeBus) :

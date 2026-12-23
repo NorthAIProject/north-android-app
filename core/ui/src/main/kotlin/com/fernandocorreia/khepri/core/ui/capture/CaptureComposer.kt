@@ -130,7 +130,7 @@ private fun ItemRow(
     )
 }
 
-/** What kind of entry was read. A kind added after this build reads as the server names it. */
+/** What kind of entry was read. */
 @Composable
 private fun kindLabel(kind: String): String =
     when (kind) {

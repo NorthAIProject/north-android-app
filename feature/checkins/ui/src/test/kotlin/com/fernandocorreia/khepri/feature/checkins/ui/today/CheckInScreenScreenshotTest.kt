@@ -3,10 +3,12 @@ package com.fernandocorreia.khepri.feature.checkins.ui.today
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
@@ -18,6 +20,7 @@ import com.fernandocorreia.khepri.core.ui.ActionState
 import com.fernandocorreia.khepri.core.ui.Loadable
 import com.fernandocorreia.khepri.feature.checkins.domain.model.CheckInDayState
 import com.fernandocorreia.khepri.feature.checkins.domain.model.CheckInStreak
+import com.fernandocorreia.khepri.feature.checkins.domain.model.SavedCheckIn
 import com.fernandocorreia.khepri.feature.checkins.ui.components.previewWeek
 import com.fernandocorreia.khepri.feature.checkins.ui.created
 import com.fernandocorreia.khepri.feature.checkins.ui.earlier
@@ -183,6 +186,28 @@ class CheckInScreenScreenshotTest {
         shots.language = "pt-PT"
         end()
         shots.capture("check_ins_earlier_2x_pt_pt")
+    }
+
+    @Test
+    fun `an open menu stays with its day when another day leaves the list`() {
+        val events = mutableListOf<CheckInEvent>()
+        shots.show { CheckInContent(screen, onEvent = { events += it }) }
+        val content = summary.page as Loadable.Content
+        fun listed(days: List<SavedCheckIn>) =
+            summary.copy(page = content.copy(value = content.value.copy(earlier = days)))
+        val third = earlier.last().copy(id = "c-2", date = earlier.last().date.minusDays(1))
+        val days = earlier + third
+        screen = listed(days)
+        compose.onNodeWithTag("check-ins-scroll").performScrollToNode(hasTestTag("check-in-${earlier.last().date}"))
+        compose
+            .onNodeWithTag("check-in-${earlier.last().date}-options", useUnmergedTree = true)
+            .performSemanticsAction(SemanticsActions.OnClick)
+        screen = listed(days.drop(1))
+        compose.waitForIdle()
+        compose
+            .onNodeWithTag("check-in-delete-earlier", useUnmergedTree = true)
+            .performSemanticsAction(SemanticsActions.OnClick)
+        assertEquals(CheckInEvent.DeleteEarlier(earlier.last().id), events.last())
     }
 
     @Test

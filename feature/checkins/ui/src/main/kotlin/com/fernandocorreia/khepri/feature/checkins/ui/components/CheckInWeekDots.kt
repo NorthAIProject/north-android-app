@@ -27,12 +27,14 @@ import com.fernandocorreia.khepri.feature.checkins.domain.model.CheckInDayState
 
 /**
  * iOS `CheckInWeekDots`: Monday to Sunday, a dot a day. A rest day is a ring; a [perfect] week so far turns the checked
- * days ember. A past day without a check-in looks like any empty day, never missed. TalkBack hears one count.
+ * days ember. A past day without a check-in looks like any empty day, never missed. TalkBack hears one line.
  */
 @Composable
 internal fun CheckInWeekDots(week: List<CheckInDayState>, perfect: Boolean, modifier: Modifier = Modifier) {
     val checked = week.count { it == CheckInDayState.Checked }
-    val spoken = stringResource(R.string.x_of_7_days_checked_in_this_week, checked)
+    val count = stringResource(R.string.x_of_7_days_checked_in_this_week, checked)
+    val praise = stringResource(R.string.perfect_week_so_far)
+    val spoken = if (perfect) "$count. $praise" else count
     val colors = KhepriTheme.colors
     val lit = if (perfect) colors.ember else colors.signal
     FlowRow(
@@ -47,7 +49,7 @@ internal fun CheckInWeekDots(week: List<CheckInDayState>, perfect: Boolean, modi
         }
         if (perfect) {
             Text(
-                stringResource(R.string.perfect_week_so_far),
+                praise,
                 style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.SemiBold,
                 color = colors.ember,
