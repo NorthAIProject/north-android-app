@@ -8,6 +8,7 @@ import com.fernandocorreia.khepri.core.model.WorkoutExercise
 import com.fernandocorreia.khepri.core.testing.FakeDataChangeBus
 import com.fernandocorreia.khepri.feature.workout.domain.model.LoggedSet
 import com.fernandocorreia.khepri.feature.workout.domain.model.NextSet
+import com.fernandocorreia.khepri.feature.workout.domain.model.OwedEnd
 import com.fernandocorreia.khepri.feature.workout.domain.model.PastSet
 import com.fernandocorreia.khepri.feature.workout.domain.model.RecordedSession
 import com.fernandocorreia.khepri.feature.workout.domain.model.RestEnd
@@ -16,7 +17,9 @@ import com.fernandocorreia.khepri.feature.workout.domain.model.SetKind
 import com.fernandocorreia.khepri.feature.workout.domain.model.SetUpload
 import com.fernandocorreia.khepri.feature.workout.domain.model.Workout
 import com.fernandocorreia.khepri.feature.workout.domain.session.LiftSets
+import com.fernandocorreia.khepri.feature.workout.domain.session.OwedEnds
 import com.fernandocorreia.khepri.feature.workout.domain.session.RestAlerts
+import com.fernandocorreia.khepri.feature.workout.domain.session.SessionEnds
 import com.fernandocorreia.khepri.feature.workout.domain.session.WorkoutPorts
 import com.fernandocorreia.khepri.feature.workout.domain.session.WorkoutPresence
 import com.fernandocorreia.khepri.feature.workout.domain.session.WorkoutSession
@@ -64,21 +67,34 @@ internal class Gym(private val test: TestScope) {
     val timer = FakeTimer()
     val lifts = FakeLifts()
     val store = MemoryStore(lifts)
+    val owed = MemoryEnds()
     val presence = FakePresence()
     val alerts = FakeAlerts()
     val bus = FakeDataChangeBus()
     val finished = mutableListOf<Pair<Instant, Instant>>()
-    val clock: Clock = SchedulerClock { test.testScheduler.currentTime }
+    private var slept = 0L
+    val clock: Clock = SchedulerClock { test.testScheduler.currentTime + slept }
 
     val ports =
-        WorkoutPorts(timer, lifts, store, presence, alerts, { start, end -> finished += start to end }, NoGrace, bus)
+        WorkoutPorts(
+            timer,
+            lifts,
+            SessionEnds(timer, owed, clock),
+            store,
+            presence,
+            alerts,
+            { start, end -> finished += start to end },
+            NoGrace,
+            bus,
+        )
 
     val now: Instant
         get() = clock.instant()
 
     fun begin(day: WorkoutDay = fullBody): WorkoutSession = requireNotNull(beginOrNull(day)).also { test.runCurrent() }
 
-    fun beginOrNull(day: WorkoutDay): WorkoutSession? = WorkoutSession.begin(day, ports, clock, test.backgroundScope)
+    fun beginOrNull(day: WorkoutDay, previous: WorkoutSession? = null): WorkoutSession? =
+        WorkoutSession.begin(day, ports, clock, test.backgroundScope, previous)
 
     fun resume(workout: Workout): WorkoutSession =
         WorkoutSession.resume(workout, ports, clock, test.backgroundScope).also { test.runCurrent() }
@@ -88,6 +104,11 @@ internal class Gym(private val test: TestScope) {
         step()
         test.runCurrent()
         return workout.value
+    }
+
+    /** Time passes and nothing runs, as with the phone asleep. */
+    fun asleep(by: Duration) {
+        slept += by.toMillis()
     }
 
     fun later(by: Duration) {
@@ -120,6 +141,7 @@ internal class FakeTimer : WorkoutTimer {
     var start: Outcome<RecordedSession> = Outcome.Ok(recorded("s1"))
     var open: Outcome<RecordedSession?> = Outcome.Ok(null)
     var stop: Outcome<RecordedSession>? = null
+    var cancel: Outcome<Unit> = Outcome.Ok(Unit)
 
     /** Holds the answer to a start until it completes. */
     var gate: CompletableDeferred<Unit>? = null
@@ -143,7 +165,12 @@ internal class FakeTimer : WorkoutTimer {
 
     override suspend fun cancel(id: String): Outcome<Unit> {
         calls += "cancel $id"
-        return Outcome.Ok(Unit)
+        return cancel
+    }
+
+    override suspend fun log(startedAt: Instant, moving: Duration): Outcome<RecordedSession> {
+        calls += "log ${moving.toMinutes()}"
+        return Outcome.Ok(recorded("late", RecordedSession.Status.Completed))
     }
 
     private fun answer(call: String, id: String, status: RecordedSession.Status): Outcome<RecordedSession> {
@@ -160,6 +187,9 @@ internal class FakeLifts : LiftSets {
     val failures = ArrayDeque<AppError>()
     val sent = mutableListOf<LoggedSet>()
     val sessions = mutableListOf<String?>()
+
+    /** Holds the answers to every send until it completes. */
+    var gate: CompletableDeferred<Unit>? = null
     val deleted = mutableListOf<String>()
 
     override suspend fun last(keys: List<String>) = last
@@ -169,6 +199,7 @@ internal class FakeLifts : LiftSets {
     override suspend fun log(set: LoggedSet, sessionId: String?): Outcome<String> {
         sent += set
         sessions += sessionId
+        gate?.await()
         return failures.removeFirstOrNull()?.let { Outcome.Err(it) } ?: Outcome.Ok("set-${sent.size}")
     }
 
@@ -194,6 +225,21 @@ internal class MemoryStore(private val lifts: FakeLifts) : WorkoutStore {
 
     override suspend fun clear() {
         saved = null
+    }
+}
+
+internal class MemoryEnds : OwedEnds {
+    val kept = mutableListOf<OwedEnd>()
+
+    override suspend fun all() = kept.toList()
+
+    override suspend fun add(end: OwedEnd) {
+        remove(end.sessionId)
+        kept += end
+    }
+
+    override suspend fun remove(sessionId: String) {
+        kept.removeAll { it.sessionId == sessionId }
     }
 }
 

@@ -182,7 +182,9 @@ constructor(
     private suspend fun saved(sessionId: String) {
         reviews.recordSuccess()
         reviews.recordMilestone(once = "firstWorkout")
-        (recaps.recap(sessionId) as? Outcome.Ok)?.let { recap.value = sessionId to it.value }
+        val answer = recaps.recap(sessionId) as? Outcome.Ok
+        // One recorded after the fact does not know its sets; the phone does.
+        if (answer != null && answer.value.exercises.isNotEmpty()) recap.value = sessionId to answer.value
     }
 
     private fun ticking(workout: Workout): Flow<WorkoutTimes> = flow {

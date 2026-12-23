@@ -26,6 +26,8 @@ Read `WorkoutSession.swift` in full before starting; it is the specification.
 - **Log Set is at the bottom**, pinned under the form, where the thumb is; iOS has it at the top right.
 - **Reps in reserve are choices side by side** (Skip, 0 to 5+), not a menu.
 - **A weight over 600 kg is refused in the form.** The server takes no more, and iOS lets the set be logged and then lost.
+- **An end the server missed is told later.** iOS drops it: the server's timer stays open and the next workout joins it. Here it is owed until the server answers (decision 12 of `docs/plans/phase-3-lane-b2-workout.md`), and the next workout's timer waits for the one before.
+- **Discarding takes back a set whose answer was lost**, by sending it once more under the same id and deleting what comes back.
 - **Back asks as End does.** On the summary it closes, as Done does.
 - **The screen restored after a kill starts nothing.** It shows the workout that was under way, or closes itself.
 

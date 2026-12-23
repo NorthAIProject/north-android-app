@@ -29,6 +29,9 @@ internal class SetUploads(
 
     /** Tries so far for each set the server has not taken. */
     private val attempts = mutableMapOf<String, Int>()
+
+    /** Sets the server answered no to, so it cannot have them. */
+    private val refused = mutableSetOf<String>()
     private var retrying: Job? = null
 
     /** A set is written down before it leaves: the server must never have one the phone could lose. */
@@ -52,9 +55,8 @@ internal class SetUploads(
 
     /** Every set the server has not taken, now. */
     fun retryFailed() {
-        retrying?.cancel()
-        retrying = null
-        failed().forEach(::send)
+        stopRetrying()
+        failed.forEach(::send)
     }
 
     /** One last try for the failed ones, and no more by itself. */
@@ -63,14 +65,24 @@ internal class SetUploads(
         settle()
     }
 
-    /** Takes back every set the server has. */
+    /**
+     * Takes back every set the server has. One whose answer was lost may be there too: sent again under the same id, it
+     * comes back with the server's.
+     */
     suspend fun takeBack() {
+        stopRetrying()
+        settle()
+        failed.filter { it.id !in refused }.forEach(::send)
         settle()
         workout.value.logged.mapNotNull { it.upload as? SetUpload.Saved }.forEach { lifts.delete(it.id) }
     }
 
     private suspend fun settle() {
         sending.values.toList().joinAll()
+        stopRetrying()
+    }
+
+    private fun stopRetrying() {
         retrying?.cancel()
         retrying = null
     }
@@ -83,7 +95,12 @@ internal class SetUploads(
             }
             is Outcome.Err -> {
                 mark(set, SetUpload.Failed)
-                if (answer.error.isWorthRetrying()) scheduleRetry() else attempts[set.id] = MOST_TRIES
+                if (answer.error.isWorthRetrying()) {
+                    scheduleRetry()
+                } else {
+                    attempts[set.id] = MOST_TRIES
+                    refused += set.id
+                }
             }
         }
     }
@@ -93,16 +110,17 @@ internal class SetUploads(
     }
 
     private fun scheduleRetry() {
-        val fewest = failed().minOfOrNull(::triesOf) ?: return
+        val fewest = failed.minOfOrNull(::triesOf) ?: return
         if (retrying != null || workout.value.isOver || fewest >= MOST_TRIES) return
         retrying = scope.launch {
             delay(minOf(LONGEST_WAIT_MS, FIRST_WAIT_MS shl (fewest - 1)))
             retrying = null
-            failed().filter { triesOf(it) < MOST_TRIES }.forEach(::send)
+            failed.filter { triesOf(it) < MOST_TRIES }.forEach(::send)
         }
     }
 
-    private fun failed() = workout.value.logged.filter { it.upload == SetUpload.Failed }
+    private val failed: List<LoggedSet>
+        get() = workout.value.logged.filter { it.upload == SetUpload.Failed }
 
     private fun triesOf(set: LoggedSet) = attempts[set.id] ?: 0
 

@@ -4,6 +4,7 @@ import com.fernandocorreia.khepri.core.api.endpoint.HorizonApi
 import com.fernandocorreia.khepri.core.api.endpoint.LiftsApi
 import com.fernandocorreia.khepri.core.common.SignOutCleaner
 import com.fernandocorreia.khepri.core.network.di.ApiServices
+import com.fernandocorreia.khepri.feature.workout.data.local.RoomOwedEnds
 import com.fernandocorreia.khepri.feature.workout.data.local.RoomWorkoutStore
 import com.fernandocorreia.khepri.feature.workout.data.remote.RemoteLiftSets
 import com.fernandocorreia.khepri.feature.workout.data.remote.RemoteWorkoutRecaps
@@ -14,6 +15,7 @@ import com.fernandocorreia.khepri.feature.workout.domain.model.Workout
 import com.fernandocorreia.khepri.feature.workout.domain.repository.WorkoutRecaps
 import com.fernandocorreia.khepri.feature.workout.domain.session.FinishedWorkouts
 import com.fernandocorreia.khepri.feature.workout.domain.session.LiftSets
+import com.fernandocorreia.khepri.feature.workout.domain.session.OwedEnds
 import com.fernandocorreia.khepri.feature.workout.domain.session.RestAlerts
 import com.fernandocorreia.khepri.feature.workout.domain.session.WorkoutPresence
 import com.fernandocorreia.khepri.feature.workout.domain.session.WorkoutStore
@@ -33,6 +35,8 @@ internal abstract class WorkoutDataModule {
     @Binds internal abstract fun lifts(impl: RemoteLiftSets): LiftSets
 
     @Binds internal abstract fun recaps(impl: RemoteWorkoutRecaps): WorkoutRecaps
+
+    @Binds internal abstract fun ends(impl: RoomOwedEnds): OwedEnds
 
     @Binds internal abstract fun store(impl: RoomWorkoutStore): WorkoutStore
 

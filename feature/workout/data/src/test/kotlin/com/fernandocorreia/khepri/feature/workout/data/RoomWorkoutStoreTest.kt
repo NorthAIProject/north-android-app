@@ -13,8 +13,10 @@ import com.fernandocorreia.khepri.core.database.workout.WorkoutSnapshots
 import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.WorkoutDay
 import com.fernandocorreia.khepri.core.model.WorkoutExercise
+import com.fernandocorreia.khepri.feature.workout.data.local.RoomOwedEnds
 import com.fernandocorreia.khepri.feature.workout.data.local.RoomWorkoutStore
 import com.fernandocorreia.khepri.feature.workout.domain.model.LoggedSet
+import com.fernandocorreia.khepri.feature.workout.domain.model.OwedEnd
 import com.fernandocorreia.khepri.feature.workout.domain.model.PastSet
 import com.fernandocorreia.khepri.feature.workout.domain.model.Pause
 import com.fernandocorreia.khepri.feature.workout.domain.model.RecordedSession
@@ -76,9 +78,13 @@ class RoomWorkoutStoreTest {
 
     @After fun close() = database.close()
 
+    private val rows = WorkoutSnapshots(database, Provider { signedIn })
+    private val ends = RoomOwedEnds(rows)
+
     private fun store(at: Instant = start) =
         RoomWorkoutStore(
-            WorkoutSnapshots(database, Provider { signedIn }),
+            rows,
+            ends,
             ApiJson.default,
             Clock.fixed(at, ZoneOffset.UTC),
         )
@@ -109,6 +115,9 @@ class RoomWorkoutStoreTest {
         store().save(workout)
         assertEquals(workout, store(start + Duration.ofHours(11)).load())
         assertNull(store(start + Duration.ofHours(13)).load())
+        val owed = ends.all().single()
+        assertEquals("s1" to true, owed.sessionId to owed.discarded)
+        assertEquals(workout.movingTime(start), owed.moving)
         assertNull(store().load())
     }
 
@@ -155,5 +164,21 @@ class RoomWorkoutStoreTest {
         database.useWriterConnection { it.executeSQL("DROP TABLE workout_snapshot") }
         store().save(workout)
         assertNull(store().load())
+    }
+
+    @Test
+    fun `an end owed is kept for its account until it is told`() = runTest {
+        val began = Instant.parse("2026-12-23T18:00:00.123Z")
+        val end = OwedEnd("s1", began, began.plusSeconds(2_430), Duration.ofSeconds(2_400), discarded = false)
+        ends.add(end.copy(discarded = true))
+        ends.add(end)
+        assertEquals(listOf(end), ends.all())
+        ends.remove("s1")
+        assertEquals(emptyList<OwedEnd>(), ends.all())
+        ends.add(end)
+        account.value = "b"
+        assertEquals(emptyList<OwedEnd>(), ends.all())
+        account.value = "a"
+        assertEquals(emptyList<OwedEnd>(), ends.all())
     }
 }

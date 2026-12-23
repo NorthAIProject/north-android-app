@@ -16,6 +16,7 @@ import kotlinx.coroutines.sync.withLock
 /** The server's timer behind a workout. Nothing waits for it but the calls that need its id. */
 internal class ServerSession(
     private val timer: WorkoutTimer,
+    private val ends: SessionEnds,
     private val scope: CoroutineScope,
     private val workout: MutableStateFlow<Workout>,
     private val record: WorkoutRecord,
@@ -25,12 +26,17 @@ internal class ServerSession(
     /** A pause, a resume and the stop reach the server in the order they were asked for. */
     private val order = Mutex()
 
-    /** Starts the timer, or joins a session already open on the account: started on the web, or by an earlier run. */
-    fun start() {
+    /**
+     * Starts the timer once [before] is done, or joins a session already open on the account: started on the web, or by
+     * an earlier run. One that should be over by now is ended first, and never joined.
+     */
+    fun start(before: suspend () -> Unit) {
         joining = scope.launch {
+            before()
+            ends.settleAll()
             val answer = timer.start(workout.value.day.weekday)
             if (answer is Outcome.Err) {
-                val open = (timer.open() as? Outcome.Ok)?.value?.takeIf { it.isOpen }
+                val open = (timer.open() as? Outcome.Ok)?.value?.takeIf { it.canBeJoined() }
                 val notice =
                     open?.let { WorkoutNotice.Continuing(it.activityName) } ?: WorkoutNotice.NotRecorded(answer.error)
                 workout.update { it.copy(recorded = open, notice = notice) }
@@ -48,7 +54,7 @@ internal class ServerSession(
     fun rejoin() {
         joining = scope.launch {
             when (val answer = timer.open()) {
-                is Outcome.Ok -> answer.value?.takeIf { it.isOpen }?.let(::show) ?: notRecorded(NEVER_REACHED)
+                is Outcome.Ok -> answer.value?.takeIf { it.canBeJoined() }?.let(::show) ?: notRecorded(NEVER_REACHED)
                 is Outcome.Err -> notRecorded(answer.error)
             }
             record.write()
@@ -65,16 +71,10 @@ internal class ServerSession(
 
     fun resume() = send { timer.resume(it) }
 
-    suspend fun stop() = order.withLock {
-        val id = id() ?: return@withLock
-        when (val answer = timer.stop(id)) {
-            is Outcome.Ok -> show(answer.value)
-            is Outcome.Err ->
-                workout.update { it.copy(recorded = null, notice = WorkoutNotice.NotStopped(answer.error)) }
-        }
-    }
+    /** Runs [call] with the session's id once everything asked for before has reached the server; not without one. */
+    suspend fun inOrder(call: suspend (String) -> Unit): Unit = order.withLock { id()?.let { call(it) } }
 
-    suspend fun cancel() = order.withLock { id()?.let { timer.cancel(it) } }
+    private suspend fun RecordedSession.canBeJoined() = isOpen && !ends.owes(id)
 
     private fun send(call: suspend (String) -> Outcome<RecordedSession>) {
         scope.launch {

@@ -22,9 +22,10 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 
 /**
- * A short foreground service that keeps the process running while a coach request or a plan import finishes after the
- * person looks away. It goes foreground first on every start (a started service that stops before that crashes the
- * app), then stops itself once nothing holds a grace, or at its own timeout (about 3 minutes). Started only on API 34+.
+ * A short foreground service that keeps the process running while a coach request, a plan import or the end of a
+ * workout finishes after the person looks away. It goes foreground first on every start (a started service that stops
+ * before that crashes the app), then stops itself once nothing holds a grace, or at its own timeout (about 3 minutes).
+ * Started only on API 34+.
  */
 @AndroidEntryPoint
 class GraceService : Service() {
@@ -117,13 +118,15 @@ class GraceService : Service() {
             R.drawable.ic_tab_coach,
         ),
         PlanRead("plan_import", UiR.string.import_plan, UiR.string.reading_your_plan, R.drawable.ic_tab_training),
-        PlanSave("plan_import", UiR.string.import_plan, UiR.string.saving, R.drawable.ic_tab_training);
+        PlanSave("plan_import", UiR.string.import_plan, UiR.string.saving, R.drawable.ic_tab_training),
+        Workout("workout", UiR.string.workout, UiR.string.saving, R.drawable.ic_tab_training);
 
         companion object {
             fun of(name: String?): Wording =
                 when (name) {
                     GraceNames.PLAN_READ -> PlanRead
                     GraceNames.PLAN_SAVE -> PlanSave
+                    GraceNames.WORKOUT -> Workout
                     else -> Coach
                 }
         }

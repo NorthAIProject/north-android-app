@@ -56,6 +56,22 @@ class WorkoutResumeTest {
     }
 
     @Test
+    fun `once a set is done, last time is not asked for again`() = gym {
+        lifts.last = Outcome.Ok(mapOf(SQUAT to listOf(PastSet(1, 30.0, 8))))
+        val left = halfway().copy(logged = listOf(loggedSquat("a", 1, SetUpload.Saved("kept"))))
+        assertTrue(resume(left).workout.value.lastTime.isEmpty(), "today's sets would be last time's")
+    }
+
+    @Test
+    fun `a rest that ran out with the phone asleep is over when the app is back`() = gym {
+        val session = begin()
+        session.does { completeSet() }
+        asleep(seconds(91))
+        assertTrue(session.workout.value.phase is WorkoutPhase.Resting)
+        assertEquals(WorkoutPhase.Working, session.does { onForeground() }.phase)
+    }
+
+    @Test
     fun `a rest that ran out while the app was gone is over`() = gym {
         val left = halfway(WorkoutPhase.Resting(now + seconds(60)))
         later(seconds(600))
@@ -86,6 +102,7 @@ class WorkoutResumeTest {
         val session = resume(left)
         assertTrue(session.workout.value.isPaused)
         assertEquals(seconds(30), session.workout.value.movingTime(now))
+        assertTrue(session.workout.value.phase is WorkoutPhase.Resting)
         assertNull(alerts.waiting)
         assertEquals(now + seconds(40), session.does { unpause() }.restEndsAt)
         assertEquals(listOf("resume s1"), timer.calls)

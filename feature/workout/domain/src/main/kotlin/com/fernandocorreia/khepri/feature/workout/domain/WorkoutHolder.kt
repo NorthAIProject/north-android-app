@@ -19,6 +19,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -75,10 +76,28 @@ constructor(
         if (state.value?.workout?.value?.isOver == true) state.value = null
     }
 
+    /**
+     * The app is in front: an end the server never took is tried again. A finished workout on screen sees to its own.
+     */
+    fun onForeground() {
+        val isShownFinished = state.value?.workout?.value?.isOver == true
+        if (account() != null && !isShownFinished) scope.launch { ports.get().ends.settleAll() }
+    }
+
+    /** A workout under way goes with the sign-out, so the server's timer must not run on without it. */
+    override suspend fun beforeLogout() {
+        withContext(dispatchers.main) {
+            val running = state.value?.workout?.value?.takeUnless { it.isOver }?.recorded
+            running?.let { ports.get().timer.cancel(it.id) }
+            ports.get().ends.settleAll()
+        }
+    }
+
     override suspend fun afterLogout(reason: SignOutReason) {
         withContext(dispatchers.main) {
             restoredFor = null
-            if (state.value != null) {
+            state.value?.let {
+                it.record.close()
                 state.value = null
                 ports.get().alerts.cancel()
                 ports.get().presence.end()
@@ -86,9 +105,12 @@ constructor(
         }
     }
 
-    private fun begin(account: String, day: WorkoutDay): Outcome<Unit> {
+    private suspend fun begin(account: String, day: WorkoutDay): Outcome<Unit> {
+        val previous = state.value
+        // Its place in the store is the next one's from here on.
+        previous?.record?.write()
         if (account() != account) return SIGNED_OUT
-        val session = WorkoutSession.begin(day, ports.get(), clock, scope)
+        val session = WorkoutSession.begin(day, ports.get(), clock, scope, previous)
         state.value = session
         return if (session == null) Outcome.Err(AppError.NotFound(null)) else Outcome.Ok(Unit)
     }
@@ -101,6 +123,7 @@ constructor(
         if (left != null && state.value == null) {
             state.value = WorkoutSession.resume(left, ports.get(), clock, scope)
         }
+        scope.launch { ports.get().ends.settleAll() }
     }
 
     private fun account() = signedInState.get().account.value

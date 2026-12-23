@@ -16,6 +16,7 @@ import com.fernandocorreia.khepri.feature.workout.domain.model.NextSet
 import com.fernandocorreia.khepri.feature.workout.domain.model.RecapExercise
 import com.fernandocorreia.khepri.feature.workout.domain.model.RecordedSession
 import com.fernandocorreia.khepri.feature.workout.domain.model.SetKind
+import java.time.Duration
 import java.time.Instant
 import kotlinx.coroutines.test.runTest
 import mockwebserver3.MockResponse
@@ -75,6 +76,16 @@ class WorkoutRemoteTest {
         val paths = List(4) { server.takeRequest().let { "${it.method} ${it.url.encodedPath}" } }
         val base = "/api/v1/activity/s1"
         assertEquals(listOf("POST $base/pause", "POST $base/resume", "POST $base/stop", "DELETE $base"), paths)
+    }
+
+    @Test
+    fun `a workout already over is recorded with its own start and length`() = runTest {
+        answer(201, session("completed"))
+        timer.log(Instant.parse("2026-12-23T18:05:00Z"), Duration.ofSeconds(2_459))
+        assertEquals(
+            """{"activityCode":"strength_training","durationMinutes":40,"startedAt":"2026-12-23T18:05:00.000Z"}""",
+            server.takeRequest().body?.utf8(),
+        )
     }
 
     @Test

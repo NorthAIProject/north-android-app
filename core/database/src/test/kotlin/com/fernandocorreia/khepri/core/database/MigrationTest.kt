@@ -6,6 +6,7 @@ import androidx.sqlite.execSQL
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.fernandocorreia.khepri.core.database.snapshot.CachedSnapshot
+import com.fernandocorreia.khepri.core.database.workout.SessionToEnd
 import com.fernandocorreia.khepri.core.database.workout.WorkoutSnapshot
 import java.io.File
 import java.time.Instant
@@ -40,6 +41,9 @@ class MigrationTest {
         val workout = WorkoutSnapshot("a", 1, Instant.EPOCH, "{}")
         database.workouts().put(workout)
         assertEquals(workout, database.workouts().read("a"))
+        val session = SessionToEnd("s1", "a", Instant.EPOCH, Instant.EPOCH, 60, discarded = false)
+        database.sessionsToEnd().put(session)
+        assertEquals(listOf(session), database.sessionsToEnd().read("a"))
         database.close()
     }
 

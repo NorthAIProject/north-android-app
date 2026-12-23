@@ -1,0 +1,42 @@
+package com.fernandocorreia.khepri.feature.workout.data.local
+
+import android.database.SQLException
+import com.fernandocorreia.khepri.core.database.workout.SessionToEnd
+import com.fernandocorreia.khepri.core.database.workout.WorkoutSnapshots
+import com.fernandocorreia.khepri.feature.workout.domain.model.OwedEnd
+import com.fernandocorreia.khepri.feature.workout.domain.session.OwedEnds
+import java.time.Duration
+import javax.inject.Inject
+
+/** With a disk that cannot be written an end is tried once and then forgotten. */
+internal class RoomOwedEnds @Inject constructor(private val rows: WorkoutSnapshots) : OwedEnds {
+    override suspend fun all(): List<OwedEnd> = onDisk { rows.toEnd() }.orEmpty().map { it.toOwed() }
+
+    override suspend fun add(end: OwedEnd) {
+        onDisk {
+            rows.oweEnd { account ->
+                SessionToEnd(
+                    end.sessionId,
+                    account,
+                    end.startedAt,
+                    end.endedAt,
+                    end.moving.seconds,
+                    end.discarded,
+                )
+            }
+        }
+    }
+
+    override suspend fun remove(sessionId: String) {
+        onDisk { rows.ended(sessionId) }
+    }
+}
+
+private fun SessionToEnd.toOwed() = OwedEnd(sessionId, startedAt, endedAt, Duration.ofSeconds(movingSeconds), discarded)
+
+internal suspend fun <T> onDisk(work: suspend () -> T): T? =
+    try {
+        work()
+    } catch (expected: SQLException) {
+        null
+    }

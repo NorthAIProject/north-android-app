@@ -28,6 +28,7 @@
 9. **Health Connect and widgets** are Phase 4: `finish` calls a port that does nothing yet.
 10. **Starting is asked, never restored.** `Route.Workout` means "the workout under way" and names no day. It is saved with the back stack, so it must not start anything by itself: Start Workout opens `AppDestination.PlanWorkout`, which pushes it with a `ScreenAsk.BeginWorkout` that is taken once (`docs/design.md` section 8). A restored route shows the workout the holder has; with none (it was finished, discarded, or is too old) it closes itself. Otherwise a kill on the summary would start a second workout and a second timer. There is one workout, so there is one screen of it: a tab that has it shows it.
 11. **Back** asks what End asks. It never drops a workout.
+12. **An end is owed until the server answers.** The server times one open session per account and never expires it, so one left open would take the next workout for its own and time it from the old start. The end of a workout is therefore written to its own table, `session_to_end`, before the workout's row is cleared, and tried again at launch, on each return to the app and before the next start. A session that is owed an end is never joined. The server times a stop to its own clock, so an end more than ten minutes late cancels the session and records the workout with its real start and length instead. Signing out on purpose cancels the timer first.
 
 ## Review focus
 

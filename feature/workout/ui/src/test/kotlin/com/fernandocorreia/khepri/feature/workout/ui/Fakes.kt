@@ -17,18 +17,22 @@ import com.fernandocorreia.khepri.core.testing.TestDispatcherProvider
 import com.fernandocorreia.khepri.feature.workout.domain.WorkoutHolder
 import com.fernandocorreia.khepri.feature.workout.domain.model.LoggedSet
 import com.fernandocorreia.khepri.feature.workout.domain.model.NextSet
+import com.fernandocorreia.khepri.feature.workout.domain.model.OwedEnd
 import com.fernandocorreia.khepri.feature.workout.domain.model.PastSet
 import com.fernandocorreia.khepri.feature.workout.domain.model.RecordedSession
 import com.fernandocorreia.khepri.feature.workout.domain.model.RecordedSession.Status
 import com.fernandocorreia.khepri.feature.workout.domain.model.RestEnd
 import com.fernandocorreia.khepri.feature.workout.domain.model.Workout
 import com.fernandocorreia.khepri.feature.workout.domain.session.LiftSets
+import com.fernandocorreia.khepri.feature.workout.domain.session.OwedEnds
 import com.fernandocorreia.khepri.feature.workout.domain.session.RestAlerts
+import com.fernandocorreia.khepri.feature.workout.domain.session.SessionEnds
 import com.fernandocorreia.khepri.feature.workout.domain.session.WorkoutPorts
 import com.fernandocorreia.khepri.feature.workout.domain.session.WorkoutPresence
 import com.fernandocorreia.khepri.feature.workout.domain.session.WorkoutStore
 import com.fernandocorreia.khepri.feature.workout.domain.session.WorkoutTimer
 import java.time.Clock
+import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
 import java.time.ZoneOffset
@@ -58,7 +62,18 @@ internal class Gym(test: TestScope, dispatcher: TestDispatcher) {
     val account = MutableStateFlow<String?>("ana")
     val navigator = FakeNavigator()
     val clock: Clock = SchedulerClock { test.testScheduler.currentTime }
-    private val ports = WorkoutPorts(timer, lifts, store, Quiet, Quiet, { _, _ -> }, NoGrace, FakeDataChangeBus())
+    private val ports =
+        WorkoutPorts(
+            timer,
+            lifts,
+            SessionEnds(timer, NothingOwed, clock),
+            store,
+            Quiet,
+            Quiet,
+            { _, _ -> },
+            NoGrace,
+            FakeDataChangeBus(),
+        )
     val holder =
         WorkoutHolder(
             { days },
@@ -99,6 +114,8 @@ internal class FakeTimer : WorkoutTimer {
     override suspend fun stop(id: String) = stop
 
     override suspend fun cancel(id: String): Outcome<Unit> = Outcome.Ok(Unit)
+
+    override suspend fun log(startedAt: Instant, moving: Duration) = stop
 
     private fun session(status: Status) = RecordedSession("s1", "Strength training (general)", status, 212.0)
 }
@@ -174,6 +191,14 @@ private object Quiet : WorkoutPresence, RestAlerts {
     override fun schedule(rest: RestEnd) = Unit
 
     override fun cancel() = Unit
+}
+
+private object NothingOwed : OwedEnds {
+    override suspend fun all() = emptyList<OwedEnd>()
+
+    override suspend fun add(end: OwedEnd) = Unit
+
+    override suspend fun remove(sessionId: String) = Unit
 }
 
 private object NoGrace : BackgroundGrace {

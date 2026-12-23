@@ -11,6 +11,7 @@ import com.fernandocorreia.khepri.core.navigation.Route
 import com.fernandocorreia.khepri.core.navigation.ScreenAsk
 import com.fernandocorreia.khepri.core.navigation.Sheet
 import com.fernandocorreia.khepri.core.testing.FakeReviewStore
+import com.fernandocorreia.khepri.feature.workout.domain.model.RecapExercise
 import com.fernandocorreia.khepri.feature.workout.domain.model.SetEntry
 import com.fernandocorreia.khepri.feature.workout.domain.model.Workout
 import com.fernandocorreia.khepri.feature.workout.domain.model.WorkoutPhase
@@ -190,7 +191,7 @@ class WorkoutViewModelTest {
 
     @Test
     fun `a finished workout the server took is a success once, with the server's recap`() = scope.runTest {
-        val server = WorkoutRecap("40 minutes, 1 set.", emptyList())
+        val server = WorkoutRecap("40 minutes, 1 set.", listOf(RecapExercise("Goblet squat", 1, 160.0)))
         recap = Outcome.Ok(server)
         open(WorkoutEvent.Begin(ask))
         log()

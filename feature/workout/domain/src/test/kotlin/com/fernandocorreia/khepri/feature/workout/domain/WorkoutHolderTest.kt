@@ -7,6 +7,8 @@ import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.Outcome
 import com.fernandocorreia.khepri.core.model.WorkoutDay
 import com.fernandocorreia.khepri.core.testing.TestDispatcherProvider
+import com.fernandocorreia.khepri.feature.workout.domain.model.OwedEnd
+import java.time.Duration
 import javax.inject.Provider
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -114,5 +116,32 @@ class WorkoutHolderTest {
         account.value = "a"
         holder.restore()
         assertEquals(2, holder.session.value?.workout?.value?.setNumber)
+    }
+
+    @Test
+    fun `an end a killed app still owed is told at the next launch`() = runTest {
+        val gym = Gym(this)
+        gym.owed.add(OwedEnd("s0", gym.now, gym.now, Duration.ofMinutes(5), discarded = false))
+        holder(gym).restore()
+        runCurrent()
+        assertEquals(listOf("stop s0"), gym.timer.calls)
+        assertTrue(gym.owed.kept.isEmpty())
+    }
+
+    @Test
+    fun `signing out on purpose stops the server's timer, and what is still running writes nothing`() = runTest {
+        val gym = Gym(this)
+        val holder = holder(gym)
+        holder.start("plan", 0, "Monday")
+        runCurrent()
+        val left = requireNotNull(holder.session.value)
+        holder.beforeLogout()
+        assertEquals("cancel s1", gym.timer.calls.last())
+        account.value = null
+        holder.afterLogout(SignOutReason.Explicit)
+        gym.store.clear()
+        left.completeSet(set(20.0, 8))
+        runCurrent()
+        assertNull(gym.store.saved)
     }
 }

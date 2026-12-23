@@ -29,6 +29,11 @@ constructor(
         scope.launch { signedIn.account.collect { id -> if (id != null) account.launch { open() } } }
     }
 
+    /** The app is in front again. */
+    fun onForeground() {
+        holder.onForeground()
+    }
+
     private suspend fun open() {
         holder.restore()
         if (holder.session.value?.workout?.value?.isOver == false) navigator.push(Route.Workout)

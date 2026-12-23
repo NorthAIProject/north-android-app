@@ -5,10 +5,12 @@ import com.fernandocorreia.khepri.core.common.DataChangeBus
 import com.fernandocorreia.khepri.core.model.Outcome
 import com.fernandocorreia.khepri.feature.workout.domain.model.LoggedSet
 import com.fernandocorreia.khepri.feature.workout.domain.model.NextSet
+import com.fernandocorreia.khepri.feature.workout.domain.model.OwedEnd
 import com.fernandocorreia.khepri.feature.workout.domain.model.PastSet
 import com.fernandocorreia.khepri.feature.workout.domain.model.RecordedSession
 import com.fernandocorreia.khepri.feature.workout.domain.model.RestEnd
 import com.fernandocorreia.khepri.feature.workout.domain.model.Workout
+import java.time.Duration
 import java.time.Instant
 import javax.inject.Inject
 
@@ -27,6 +29,19 @@ interface WorkoutTimer {
     suspend fun stop(id: String): Outcome<RecordedSession>
 
     suspend fun cancel(id: String): Outcome<Unit>
+
+    /** Records a workout that is already over, with no timer. */
+    suspend fun log(startedAt: Instant, moving: Duration): Outcome<RecordedSession>
+}
+
+/** The [OwedEnd]s of the account, written down. */
+interface OwedEnds {
+    suspend fun all(): List<OwedEnd>
+
+    /** Takes the place of an earlier one for the same session. */
+    suspend fun add(end: OwedEnd)
+
+    suspend fun remove(sessionId: String)
 }
 
 /** Sets as they are lifted. */
@@ -79,6 +94,7 @@ class WorkoutPorts
 constructor(
     val timer: WorkoutTimer,
     val lifts: LiftSets,
+    val ends: SessionEnds,
     val store: WorkoutStore,
     val presence: WorkoutPresence,
     val alerts: RestAlerts,
