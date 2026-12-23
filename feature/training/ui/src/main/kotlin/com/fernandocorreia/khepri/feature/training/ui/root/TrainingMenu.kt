@@ -74,7 +74,7 @@ internal fun TrainingMenu(
                         open = OpenMenu.Plans
                     }
                 }
-                Item(R.string.new_plan, TrainingR.drawable.ic_add, "menu-new-plan") { pick(TrainingEvent.NewPlan) }
+                Item(R.string.new_plan, R.drawable.ic_add, "menu-new-plan") { pick(TrainingEvent.NewPlan) }
                 Item(R.string.import_plan, TrainingR.drawable.ic_document, "menu-import") {
                     pick(TrainingEvent.ImportPlan)
                 }

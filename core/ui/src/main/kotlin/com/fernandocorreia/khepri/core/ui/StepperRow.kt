@@ -1,6 +1,5 @@
-package com.fernandocorreia.khepri.feature.settings.ui.notifications
+package com.fernandocorreia.khepri.core.ui
 
-import android.text.format.DateFormat
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -12,24 +11,14 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TimeInput
-import androidx.compose.material3.TimePicker
-import androidx.compose.material3.TimePickerDialog
-import androidx.compose.material3.TimePickerDialogDefaults
-import androidx.compose.material3.TimePickerDisplayMode
-import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -41,7 +30,6 @@ import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -57,100 +45,29 @@ import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
-import com.fernandocorreia.khepri.core.ui.GroupedRow
-import com.fernandocorreia.khepri.core.ui.NavigationRow
-import com.fernandocorreia.khepri.core.ui.R
-import com.fernandocorreia.khepri.core.ui.timeOfDay
-import com.fernandocorreia.khepri.feature.settings.ui.R as SettingsR
-import com.fernandocorreia.khepri.feature.settings.ui.edit.MenuRow
-import java.time.LocalTime
 import kotlin.math.roundToInt
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
-/** A whole local hour, 0 to 23, labelled as the app writes a time ("08:00", "8:00 AM"). iOS `HourPicker`. */
-@Composable
-internal fun HourRow(
-    label: String,
-    hour: Int,
-    open: Boolean,
-    onOpen: () -> Unit,
-    onDismiss: () -> Unit,
-    onPick: (Int) -> Unit,
-    tag: String,
-    modifier: Modifier = Modifier,
-) {
-    val hours = HOURS.map { it to timeOfDay(LocalTime.of(it, 0)) }
-    MenuRow(
-        label = label,
-        value = hours.getOrNull(hour)?.second.orEmpty(),
-        options = hours,
-        chosen = hour,
-        open = open,
-        onOpen = onOpen,
-        onDismiss = onDismiss,
-        onPick = onPick,
-        tag = tag,
-        modifier = modifier,
-    )
-}
-
-/** iOS `DatePicker(.hourAndMinute)`: the [label] and the [time]; a tap opens the Material time picker. */
-@Composable
-internal fun TimeRow(label: String, time: LocalTime, onOpen: () -> Unit, tag: String, modifier: Modifier = Modifier) {
-    NavigationRow(label, onClick = onOpen, value = timeOfDay(time), chevron = false, modifier = modifier.testTag(tag))
-}
-
 /**
- * The Material time picker for [time], in the device's 24 h setting, with the switch to typing it (iOS's compact picker
- * takes typing too, and the dial is the hard path for TalkBack and Switch Access); OK sends the picked time.
- */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-internal fun TimeDialog(title: String, time: LocalTime, onDismiss: () -> Unit, onPick: (LocalTime) -> Unit) {
-    val state =
-        rememberTimePickerState(time.hour, time.minute, is24Hour = DateFormat.is24HourFormat(LocalContext.current))
-    var typing by rememberSaveable { mutableStateOf(false) }
-    TimePickerDialog(
-        onDismissRequest = onDismiss,
-        confirmButton = {
-            TextButton(
-                onClick = { onPick(LocalTime.of(state.hour, state.minute)) },
-                modifier = Modifier.testTag("time-dialog-ok"),
-            ) {
-                Text(stringResource(R.string.ok))
-            }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
-        title = { Text(title, style = MaterialTheme.typography.labelLarge) },
-        modeToggleButton = {
-            TimePickerDialogDefaults.DisplayModeToggle(
-                onDisplayModeChange = { typing = !typing },
-                displayMode = if (typing) TimePickerDisplayMode.Input else TimePickerDisplayMode.Picker,
-                modifier = Modifier.testTag("time-dialog-mode"),
-            )
-        },
-    ) {
-        if (typing) TimeInput(state) else TimePicker(state)
-    }
-}
-
-/**
- * iOS `Stepper`: [label] with minus and plus, which stop at the ends of [range] and repeat while held. TalkBack reads
- * one adjustable element (the label, then swipe up or down, or the Increase and Decrease actions), and says the new
- * label after each step (as its state, so it is not read as a percentage).
+ * iOS `Stepper`: [label] with minus and plus, a [step] at a time, which stop at the ends of [range] and repeat while
+ * held. TalkBack reads one adjustable element (the label, then swipe up or down, or the Increase and Decrease actions),
+ * and says the new label after each step (as its state, so it is not read as a percentage).
  */
 @Composable
-internal fun StepperRow(
+public fun StepperRow(
     label: String,
     value: Int,
     range: IntRange,
     onChange: (Int) -> Unit,
     tag: String,
     modifier: Modifier = Modifier,
+    step: Int = 1,
 ) {
+    val less = (value - step).coerceIn(range)
+    val more = (value + step).coerceIn(range)
     val decrease = stringResource(R.string.decrease)
     val increase = stringResource(R.string.increase)
     GroupedRow(
@@ -161,16 +78,17 @@ internal fun StepperRow(
                 ProgressBarRangeInfo(
                     value.toFloat(),
                     range.first.toFloat()..range.last.toFloat(),
-                    steps = range.last - range.first - 1,
+                    steps = (range.last - range.first) / step - 1,
                 )
             setProgress { target ->
-                onChange(target.roundToInt().coerceIn(range))
+                val steps = ((target - range.first) / step).roundToInt()
+                onChange((range.first + steps * step).coerceIn(range))
                 true
             }
             customActions =
                 listOf(
-                    CustomAccessibilityAction(increase) { (value < range.last).also { if (it) onChange(value + 1) } },
-                    CustomAccessibilityAction(decrease) { (value > range.first).also { if (it) onChange(value - 1) } },
+                    CustomAccessibilityAction(increase) { (more != value).also { if (it) onChange(more) } },
+                    CustomAccessibilityAction(decrease) { (less != value).also { if (it) onChange(less) } },
                 )
         }
     ) {
@@ -180,8 +98,8 @@ internal fun StepperRow(
             color = KhepriTheme.colors.foreground,
             modifier = Modifier.weight(1f),
         )
-        StepButton(SettingsR.drawable.ic_remove, value > range.first, { onChange(value - 1) })
-        StepButton(SettingsR.drawable.ic_add, value < range.last, { onChange(value + 1) })
+        StepButton(R.drawable.ic_remove, less != value, { onChange(less) })
+        StepButton(R.drawable.ic_add, more != value, { onChange(more) })
     }
 }
 
@@ -246,6 +164,5 @@ private fun StepButton(icon: Int, enabled: Boolean, onStep: () -> Unit, modifier
 }
 
 private val ACTIVATING_KEYS = setOf(Key.Enter, Key.NumPadEnter, Key.Spacebar, Key.DirectionCenter)
-private val HOURS = 0..23
 private const val FIRST_REPEAT_MS = 400L
 private const val REPEAT_MS = 90L

@@ -1,4 +1,4 @@
-package com.fernandocorreia.khepri.feature.settings.ui.edit
+package com.fernandocorreia.khepri.core.ui
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,7 +27,6 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.unit.dp
-import com.fernandocorreia.khepri.core.ui.NavigationRow
 
 /**
  * iOS `Picker` in a form (`HourPicker`, the stats digest): the [label] and the chosen [value], read by TalkBack as a
@@ -35,7 +34,7 @@ import com.fernandocorreia.khepri.core.ui.NavigationRow
  * marked. [open] and the choice live in the page's state.
  */
 @Composable
-internal fun <T> MenuRow(
+public fun <T> MenuRow(
     label: String,
     value: String,
     options: List<Pair<T, String>>,
