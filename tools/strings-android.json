@@ -5,6 +5,18 @@
     "pt-PT": "Saúde e condição física: treinos, sono, peso, medidas, nutrição, medicação e os dados que partilhas do Health Connect",
     "pt-BR": "Saúde e condicionamento físico: treinos, sono, peso, medidas, nutrição, medicamentos e os dados que você compartilha do Health Connect"
   },
+  "art_pause": {
+    "en": "pause",
+    "es": "pausar",
+    "pt-PT": "pausar",
+    "pt-BR": "pausar"
+  },
+  "art_play": {
+    "en": "play",
+    "es": "reproducir",
+    "pt-PT": "reproduzir",
+    "pt-BR": "reproduzir"
+  },
   "brand_name": {
     "en": "Khepri"
   },
@@ -37,6 +49,12 @@
     "es": "Tu entrenador está respondiendo",
     "pt-PT": "O teu treinador está a responder",
     "pt-BR": "Seu treinador está respondendo"
+  },
+  "enter_a_number_above_zero": {
+    "en": "Enter a number above zero.",
+    "es": "Escribe un número mayor que cero.",
+    "pt-PT": "Escreve um número maior que zero.",
+    "pt-BR": "Digite um número maior que zero."
   },
   "error_generic_body": {
     "en": "Something went wrong on our side. Try again in a moment.",
@@ -106,6 +124,12 @@
     "es": "Mostrando %1$s",
     "pt-PT": "A mostrar %1$s",
     "pt-BR": "Mostrando %1$s"
+  },
+  "start_time": {
+    "en": "Start time",
+    "es": "Hora de inicio",
+    "pt-PT": "Hora de início",
+    "pt-BR": "Hora de início"
   },
   "wizard_health_title": {
     "en": "Bring in Health Connect",
@@ -440,10 +464,10 @@
     "pt-PT": "O plano de treino “%1$s” está guardado.",
     "pt-BR": "O plano de treino “%1$s” está salvo."
   },
-  "plan_import_training_body": {
-    "en": "Import a workout plan from a file or a photo. For now, view your plans on the website or on your iPhone.",
-    "es": "Importa un plan de entrenamiento desde un archivo o una foto. Por ahora, consulta tus planes en la web o en tu iPhone.",
-    "pt-PT": "Importa um plano de treino de um ficheiro ou de uma fotografia. Por agora, vê os teus planos no site ou no iPhone.",
-    "pt-BR": "Importe um plano de treino de um arquivo ou de uma foto. Por enquanto, veja seus planos no site ou no iPhone."
+  "exercise_options": {
+    "en": "Options for %1$s",
+    "es": "Opciones de %1$s",
+    "pt-PT": "Opções de %1$s",
+    "pt-BR": "Opções de %1$s"
   }
 }

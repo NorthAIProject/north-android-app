@@ -31,6 +31,7 @@ import com.fernandocorreia.khepri.core.navigation.Route
 import com.fernandocorreia.khepri.core.navigation.SettingsPageId
 import com.fernandocorreia.khepri.core.navigation.Sheet
 import com.fernandocorreia.khepri.core.ui.GroupedSection
+import com.fernandocorreia.khepri.core.ui.MenuRow
 import com.fernandocorreia.khepri.core.ui.NavigationRow
 import com.fernandocorreia.khepri.core.ui.R
 import com.fernandocorreia.khepri.core.ui.SectionTopBar
@@ -39,7 +40,6 @@ import com.fernandocorreia.khepri.core.ui.openOrIgnore
 import com.fernandocorreia.khepri.feature.settings.domain.appearance.AppearanceSetting
 import com.fernandocorreia.khepri.feature.settings.ui.R as SettingsR
 import com.fernandocorreia.khepri.feature.settings.ui.edit.ErrorLine
-import com.fernandocorreia.khepri.feature.settings.ui.edit.MenuRow
 import com.fernandocorreia.khepri.feature.settings.ui.edit.settingsText
 
 /**

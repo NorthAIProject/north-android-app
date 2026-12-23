@@ -132,6 +132,8 @@
     <string name="areas_by_week">Áreas por semana</string>
     <string name="arm">Brazo</string>
     <string name="arrives_at">Llega a las</string>
+    <string name="art_pause">pausar</string>
+    <string name="art_play">reproducir</string>
     <string name="ask_about_training_a_goal_or_how_your">Pregunta sobre entrenamiento, un objetivo o cómo fue tu semana. El mismo entrenador responde en la web y en Telegram.</string>
     <string name="ask_about_your_training_meals_or">Pregunta sobre tu entrenamiento, tus comidas o tu recuperación.</string>
     <string name="ask_anything">Pregunta lo que quieras</string>
@@ -515,6 +517,7 @@
     <string name="energy">Energía</string>
     <string name="energy_2">ENERGÍA</string>
     <string name="energy_drink">Bebida energética</string>
+    <string name="enter_a_number_above_zero">Escribe un número mayor que cero.</string>
     <string name="enter_your_email_address_to_receive">Introduce tu correo electrónico para recibir instrucciones para restablecer la contraseña.</string>
     <string name="entries">Entradas</string>
     <string name="equipment">Material</string>
@@ -549,6 +552,7 @@
     <string name="executed">Ejecutado</string>
     <string name="exercise">Ejercicio</string>
     <string name="exercise_library">Biblioteca de ejercicios</string>
+    <string name="exercise_options">Opciones de %1$s</string>
     <string name="exercise_unavailable">Ejercicio no disponible</string>
     <string name="exercise_x_of_x">EJERCICIO %1$d DE %2$d</string>
     <string name="exercises">Ejercicios</string>
@@ -1263,7 +1267,6 @@
     <string name="plan_import_saved_meal">El plan de comidas «%1$s» está guardado.</string>
     <string name="plan_import_saved_unnamed">Tu plan está guardado.</string>
     <string name="plan_import_saved_workout">El plan de entrenamiento «%1$s» está guardado.</string>
-    <string name="plan_import_training_body">Importa un plan de entrenamiento desde un archivo o una foto. Por ahora, consulta tus planes en la web o en tu iPhone.</string>
     <string name="plan_name">Nombre del plan</string>
     <string name="plan_settings">Ajustes del plan</string>
     <string name="plan_the_week">Planificar la semana</string>
@@ -1521,6 +1524,7 @@
     <string name="stairs">Escaleras</string>
     <string name="stand">De pie</string>
     <string name="start_a_conversation">Iniciar una conversación</string>
+    <string name="start_time">Hora de inicio</string>
     <string name="start_todays_workout">Empezar el entreno de hoy</string>
     <string name="start_workout">Empezar entreno</string>
     <string name="started">Empezó</string>

@@ -77,7 +77,7 @@ class PlanImportTabTest {
     private var sheet: PlanImportViewModel? = null
     private var sheetView: View? = null
 
-    private fun show(tab: AppTab = AppTab.Training) {
+    private fun show() {
         val entries =
             PlanImportEntries(
                 sheet = { route ->
@@ -89,8 +89,9 @@ class PlanImportTabTest {
                 },
                 root = { root },
             )
-        compose.runOnIdle { host.select(tab) }
+        compose.runOnIdle { host.select(AppTab.More) }
         ScreenshotHarness(compose).show { TabHost(host, setOf(entries)) }
+        compose.runOnIdle { navigator.open(AppDestination.Section("nutrition")) }
         compose.waitForIdle()
     }
 
@@ -117,10 +118,10 @@ class PlanImportTabTest {
         get() = compose.runOnIdle { host.stack(host.selected).last() }
 
     @Test
-    fun `a workout imported from Training is confirmed there by name`() {
+    fun `a workout imported from Nutrition is confirmed there by name`() {
         repository.parseResult = Outcome.Ok(PlanDrafts(workout = previewWorkout))
         show()
-        compose.onNodeWithTag("training-root").assertIsDisplayed()
+        compose.onNodeWithTag("nutrition-root").assertIsDisplayed()
         openAndPick()
         compose.onNodeWithTag("import-save").assertIsNotEnabled()
         scrollTo("import-weekday-1")
@@ -131,7 +132,7 @@ class PlanImportTabTest {
         compose.onNodeWithTag("import-save").performClick()
         compose.waitForIdle()
         assertEquals(listOf("Monday", "Friday"), repository.workouts.single().days.map { it.weekday })
-        assertEquals(Route.TabRoot(AppTab.Training), top)
+        assertEquals(Route.Section("nutrition"), top)
         compose.onNodeWithText("Workout plan “Autumn block” is saved.").assertIsDisplayed()
     }
 
@@ -140,9 +141,9 @@ class PlanImportTabTest {
         show()
         compose.onNodeWithTag("import-a-plan").performClick()
         compose.waitForIdle()
-        assertEquals("workout", (top as Sheet.PlanImport).expecting.name.lowercase())
+        assertEquals("meal", (top as Sheet.PlanImport).expecting.name.lowercase())
         pressBack()
-        assertEquals(Route.TabRoot(AppTab.Training), top)
+        assertEquals(Route.Section("nutrition"), top)
         openAndPick()
         pressBack()
         compose.onNodeWithTag("import-keep").performClick()
@@ -150,7 +151,7 @@ class PlanImportTabTest {
         pressBack()
         compose.onNodeWithTag("import-discard").performClick()
         compose.waitForIdle()
-        assertEquals(Route.TabRoot(AppTab.Training), top)
+        assertEquals(Route.Section("nutrition"), top)
     }
 
     @Test
@@ -179,9 +180,7 @@ class PlanImportTabTest {
 
     @Test
     fun `Nutrition opens from its link with Back, and expects a meal plan`() {
-        show(AppTab.More)
-        compose.runOnIdle { navigator.open(AppDestination.Section("nutrition")) }
-        compose.waitForIdle()
+        show()
         compose.onNodeWithTag("nutrition-root").assertIsDisplayed()
         compose.onNodeWithTag("import-a-plan").performClick()
         compose.waitForIdle()

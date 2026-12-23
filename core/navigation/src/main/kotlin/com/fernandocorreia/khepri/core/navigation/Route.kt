@@ -24,7 +24,19 @@ public sealed interface Route : NavKey {
      */
     @Serializable public data class CrewSpace(val crewId: String, val channelId: String?, val opening: String) : Route
 
+    /** A day of the followed plan, by its place in it. */
     @Serializable public data class TrainingDay(val day: Int) : Route
+
+    /** A session of the week: a day of any saved plan, trained on [weekday] (the server's English name). */
+    @Serializable public data class PlanSession(val planId: String, val dayIndex: Int, val weekday: String) : Route
+
+    /** The exercise library, opened on one [muscle] of the catalog or on all of them. */
+    @Serializable public data class ExerciseLibrary(val muscle: String? = null) : Route
+
+    /** What the last week of training worked. */
+    @Serializable public data object Muscles : Route
+
+    @Serializable public data object ActivityHistory : Route
 
     /**
      * Settings, pushed on More. iOS presents it as a sheet with its own stack; here its pages are routes, because a
@@ -45,6 +57,9 @@ public sealed interface Route : NavKey {
     @Serializable public data class LiftStats(val key: String, val name: String) : Route
 
     @Serializable public data class CoachThread(val conversationId: String) : FullScreen
+
+    /** The guided workout of one plan day. Finishing it completes [weekday] in the week. */
+    @Serializable public data class Workout(val planId: String, val dayIndex: Int, val weekday: String) : FullScreen
 }
 
 /** The pages `:feature:settings` draws under [Route.SettingsPage]. */
@@ -101,6 +116,40 @@ public sealed interface Sheet : Route {
         override val survivesProcessDeath: Boolean
             get() = true
     }
+
+    /** The questions a new training plan is built from. */
+    @Serializable
+    public data object NewPlan : Sheet {
+        override val survivesProcessDeath: Boolean
+            get() = true
+    }
+
+    /** Chooses an exercise for a plan day: one more, or one in place of the exercise at [index]. */
+    @Serializable public data class ExercisePicker(val planId: String, val day: Int, val index: Int? = null) : Sheet
+
+    /** The sets, reps and rest of one exercise of a plan day. */
+    @Serializable
+    public data class Prescription(val planId: String, val day: Int, val index: Int) : Sheet {
+        override val survivesProcessDeath: Boolean
+            get() = true
+    }
+
+    /** Marks this week's session on [date] (ISO) as trained without a workout. */
+    @Serializable
+    public data class MarkDone(val date: String) : Sheet {
+        override val survivesProcessDeath: Boolean
+            get() = true
+    }
+
+    /** An activity recorded after the fact; the form survives process death. */
+    @Serializable
+    public data object LogActivity : Sheet {
+        override val survivesProcessDeath: Boolean
+            get() = true
+    }
+
+    /** Which days this week or the next trains. */
+    @Serializable public data object WeekEditor : Sheet
 
     @Serializable public data object WeeklyReview : Sheet
 

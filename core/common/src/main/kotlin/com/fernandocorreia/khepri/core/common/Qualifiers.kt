@@ -21,3 +21,9 @@ import javax.inject.Qualifier
  * such as the snapshot cache, encode and decode server shapes with it.
  */
 @Qualifier @Retention(AnnotationRetention.BINARY) public annotation class WireJson
+
+/**
+ * The clock for days the server counts, such as the day of a training session (iOS `AppTimeZone`): in the account's
+ * time zone. Plain `Clock` is in the phone's.
+ */
+@Qualifier @Retention(AnnotationRetention.BINARY) public annotation class AccountClock

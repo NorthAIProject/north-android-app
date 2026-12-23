@@ -2,8 +2,8 @@ package com.fernandocorreia.khepri.feature.coach.ui.list
 
 import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.ui.Loadable
+import com.fernandocorreia.khepri.core.ui.Staleness
 import com.fernandocorreia.khepri.feature.coach.domain.model.ConversationSummary
-import com.fernandocorreia.khepri.feature.coach.ui.components.Staleness
 import java.time.Instant
 
 /**

@@ -2,7 +2,7 @@
 """Creates a throwaway account for the device flows, seeded with what each flow needs.
 
   maestro/new-account.py <email> <password-file> [--checked-in] [--consented] [--past-days N] [--briefing]
-                         [--not-onboarded] [--friend] [--crew] [--plan] [--history N]
+                         [--not-onboarded] [--friend] [--crew] [--plan] [--biometrics] [--history N]
                          [--declined] [--conversation] [--reflection] [--memories] [--decision]
                          [--db-container NAME] [--base URL]
 
@@ -15,7 +15,8 @@ host is refused.
 password, always onboarded) and the two follow each other; both handles are printed.
 --crew starts a crew and implies --friend, who joins it. --plan saves a three-day
 training plan from an import draft (no model), training today and two and four days
-from now. --history N sends N past days of weight and steps through the health sync,
+from now. --biometrics records the measurements an activity's calories need.
+--history N sends N past days of weight and steps through the health sync,
 as the iPhone does, with a run every other day as a synced workout (after the
 biometrics its calories need), and logs each night's sleep with a date through the
 capture commit.
@@ -121,6 +122,7 @@ def main() -> None:
     parser.add_argument("--friend", action="store_true", help="a second account; the two follow each other")
     parser.add_argument("--crew", action="store_true", help="a crew this account owns, joined by the friend")
     parser.add_argument("--plan", action="store_true", help="a three-day training plan with a session today")
+    parser.add_argument("--biometrics", action="store_true", help="weight, height, date of birth and sex")
     parser.add_argument("--declined", action="store_true", help="answer Decline to the AI data sharing question")
     parser.add_argument("--conversation", action="store_true", help="a chat with one exchange (needs --consented)")
     parser.add_argument("--reflection", action="store_true", help="a reflection conversation")
@@ -196,10 +198,11 @@ def main() -> None:
         call("POST", "/crews/join/" + crew["joinUrl"].rstrip("/").rsplit("/", 1)[-1], None, friend)
     if args.plan:
         call("POST", "/training/import", plan(today), token)
-    if args.history:
-        samples, nights = history(today, args.history)
+    if args.biometrics or args.history:
         biometrics = {"weightKg": 72.0, "heightCm": 178, "dateOfBirth": "1990-04-12", "sex": "male"}
         call("PUT", "/calculator/biometrics", biometrics, token)
+    if args.history:
+        samples, nights = history(today, args.history)
         call("POST", "/health/samples", samples, token)
         call("POST", "/capture/commit", nights, token)
     if args.consented:

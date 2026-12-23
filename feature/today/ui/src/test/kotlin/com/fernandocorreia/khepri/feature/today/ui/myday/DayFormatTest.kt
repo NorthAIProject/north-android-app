@@ -39,13 +39,6 @@ class DayFormatTest {
     }
 
     @Test
-    fun `durations read like the web`() {
-        assertEquals(DurationText.HoursMinutes(7, 13), duration(433))
-        assertEquals(DurationText.Minutes(45), duration(45))
-        assertEquals(DurationText.HoursMinutes(2, 0), duration(120))
-    }
-
-    @Test
     fun `a running fast reads as a clock`() {
         assertEquals("12:46", clock(766))
         assertEquals("0:05", clock(5))

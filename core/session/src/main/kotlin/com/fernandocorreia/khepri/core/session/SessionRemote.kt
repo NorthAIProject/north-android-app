@@ -17,8 +17,8 @@ public interface SessionRemote {
     public suspend fun logout(): Outcome<Unit>
 }
 
-/** The answer to `/me`: whether the account finished onboarding, and who it is. */
-public data class AccountCheck(val onboarded: Boolean, val profile: AccountProfile)
+/** The answer to `/me`: whether the account finished onboarding, who it is and which time zone it lives in. */
+public data class AccountCheck(val onboarded: Boolean, val profile: AccountProfile, val timezone: String? = null)
 
 internal class SessionRemoteImpl @Inject constructor(services: ApiServices) : SessionRemote {
     private val me = services.create<MeApi>()
@@ -30,6 +30,7 @@ internal class SessionRemoteImpl @Inject constructor(services: ApiServices) : Se
                 AccountCheck(
                     onboarded = !it.user.needsOnboarding,
                     profile = AccountProfile(it.user.id, it.user.displayName),
+                    timezone = it.user.timezone,
                 )
             }
         ) {

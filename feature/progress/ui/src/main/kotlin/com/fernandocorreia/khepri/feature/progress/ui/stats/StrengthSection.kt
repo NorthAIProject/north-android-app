@@ -26,6 +26,7 @@ import com.fernandocorreia.khepri.core.charts.TrendLineChart
 import com.fernandocorreia.khepri.core.charts.TrendPoint
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 import com.fernandocorreia.khepri.core.ui.R
+import com.fernandocorreia.khepri.core.ui.isLargeText
 import com.fernandocorreia.khepri.feature.progress.domain.model.LiftHistory
 import com.fernandocorreia.khepri.feature.progress.domain.model.LiftPoint
 import com.fernandocorreia.khepri.feature.progress.domain.model.StatsUnits
@@ -38,7 +39,6 @@ import com.fernandocorreia.khepri.feature.progress.ui.components.LiftState
 import com.fernandocorreia.khepri.feature.progress.ui.components.QuietText
 import com.fernandocorreia.khepri.feature.progress.ui.components.StatsSection
 import com.fernandocorreia.khepri.feature.progress.ui.components.drawnPoints
-import com.fernandocorreia.khepri.feature.progress.ui.components.isLargeText
 import com.fernandocorreia.khepri.feature.progress.ui.components.latest
 import java.time.LocalDate
 import java.time.ZoneOffset

@@ -56,12 +56,14 @@ for flow in "$@"; do
     ai-off) seed=(--declined) ;;
     memories) seed=(--consented --memories) ;;
     decisions) seed=(--consented --decision) ;;
+    training) seed=(--consented --plan --biometrics) ;;
     onboarding | onboarding-resume) seed=(--not-onboarded --consented) ;;
     *) seed=(--consented) ;;
     esac
     # Flows that kill the app must see it start again, or they passed on a warm app.
     case $flow in
     check-in-draft | offline-today | onboarding-resume | settings | language) starts=2 ;;
+    training) starts=3 ;;
     *) starts=1 ;;
     esac
     [ -f "maestro/flows/$flow.yaml" ] || {

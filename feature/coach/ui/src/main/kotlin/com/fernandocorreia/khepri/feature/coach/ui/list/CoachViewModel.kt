@@ -7,13 +7,13 @@ import com.fernandocorreia.khepri.core.common.Cached
 import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.Outcome
 import com.fernandocorreia.khepri.core.ui.Loadable
+import com.fernandocorreia.khepri.core.ui.staleness
 import com.fernandocorreia.khepri.feature.coach.domain.model.ConversationKind
 import com.fernandocorreia.khepri.feature.coach.domain.model.ConversationSummary
 import com.fernandocorreia.khepri.feature.coach.domain.usecase.DeleteConversation
 import com.fernandocorreia.khepri.feature.coach.domain.usecase.ObserveConversations
 import com.fernandocorreia.khepri.feature.coach.domain.usecase.RefreshConversations
 import com.fernandocorreia.khepri.feature.coach.domain.usecase.StartConversation
-import com.fernandocorreia.khepri.feature.coach.ui.components.staleness
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Clock
 import javax.inject.Inject

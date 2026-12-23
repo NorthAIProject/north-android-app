@@ -132,6 +132,8 @@
     <string name="areas_by_week">Areas by Week</string>
     <string name="arm">Arm</string>
     <string name="arrives_at">Arrives at</string>
+    <string name="art_pause">pause</string>
+    <string name="art_play">play</string>
     <string name="ask_about_training_a_goal_or_how_your">Ask about training, a goal, or how your week went. The same coach answers on the web and in Telegram.</string>
     <string name="ask_about_your_training_meals_or">Ask about your training, meals or recovery.</string>
     <string name="ask_anything">Ask anything</string>
@@ -520,6 +522,7 @@
     <string name="energy">Energy</string>
     <string name="energy_2">ENERGY</string>
     <string name="energy_drink">Energy drink</string>
+    <string name="enter_a_number_above_zero">Enter a number above zero.</string>
     <string name="enter_your_email_address_to_receive">Enter your email address to receive password reset instructions.</string>
     <string name="entries">Entries</string>
     <string name="equipment">Equipment</string>
@@ -554,6 +557,7 @@
     <string name="executed">Executed</string>
     <string name="exercise">Exercise</string>
     <string name="exercise_library">Exercise Library</string>
+    <string name="exercise_options">Options for %1$s</string>
     <string name="exercise_unavailable">Exercise unavailable</string>
     <string name="exercise_x_of_x">EXERCISE %1$d OF %2$d</string>
     <string name="exercises">Exercises</string>
@@ -1270,7 +1274,6 @@
     <string name="plan_import_saved_meal">Meal plan “%1$s” is saved.</string>
     <string name="plan_import_saved_unnamed">Your plan is saved.</string>
     <string name="plan_import_saved_workout">Workout plan “%1$s” is saved.</string>
-    <string name="plan_import_training_body">Import a workout plan from a file or a photo. For now, view your plans on the website or on your iPhone.</string>
     <string name="plan_name">Plan name</string>
     <string name="plan_settings">Plan Settings</string>
     <string name="plan_the_week">Plan the Week</string>
@@ -1528,6 +1531,7 @@
     <string name="stairs">Stairs</string>
     <string name="stand">Stand</string>
     <string name="start_a_conversation">Start a Conversation</string>
+    <string name="start_time">Start time</string>
     <string name="start_todays_workout">Start Today\'s Workout</string>
     <string name="start_workout">Start Workout</string>
     <string name="started">Started</string>

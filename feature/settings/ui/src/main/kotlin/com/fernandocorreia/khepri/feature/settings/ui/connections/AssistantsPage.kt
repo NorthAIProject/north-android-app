@@ -90,7 +90,7 @@ internal fun AssistantsContent(
             NavigationRow(
                 stringResource(R.string.connect_an_agent),
                 onClick = { onEvent(AssistantsEvent.Connect(AgentKind.ClaudeCode)) },
-                icon = painterResource(SettingsR.drawable.ic_add),
+                icon = painterResource(R.drawable.ic_add),
                 chevron = false,
                 modifier = Modifier.testTag("assistants-connect"),
             )

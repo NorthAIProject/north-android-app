@@ -1,0 +1,14 @@
+package com.fernandocorreia.khepri.core.network.di
+
+import com.fernandocorreia.khepri.core.api.endpoint.TrainingApi
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
+
+/** Interfaces more than one feature calls: each feature providing its own would be a duplicate binding. */
+@Module
+@InstallIn(SingletonComponent::class)
+internal object SharedApiModule {
+    @Provides fun trainingApi(services: ApiServices): TrainingApi = services.create()
+}

@@ -32,6 +32,18 @@ Activity history and the log-activity sheet belong to this module, but their Swi
 | `K/khepri/Features/Training/WeekEditorSheet.swift` | 252 |
 | `K/khepri/Features/Training/WeekSection.swift` | 116 |
 
+## Where Android differs
+
+- **Reminders are Phase 4.** The start time is saved and shown; its footer says nothing about a reminder until they exist. Dictating the goal of a new plan is Phase 4 too, as in the coach.
+- **Exercise rows** have a visible menu (sets and reps, swap, move, remove) as well as the swipes; iOS has a touch-and-hold menu.
+- **A plan with no number of weeks** (an imported one) says only its days a week. iOS says "0 weeks".
+- **Offline** the plan, this week and the unfiltered library open from what is kept, with a line that says they may be old. A kept plan is not edited until the server has answered. The history and the heat of the muscles are never written to disk.
+- **Week editor:** Save waits for the answer to the last change; a week that could not be read cannot be saved; Back to Your Usual Week looks at the week being edited; a held stepper asks once, for the number it stops on.
+- **New plan:** the sheet stays until the plan is made, and a plan that failed scrolls to its reason. If the sheet goes all the same (a link, the app put away), the plan goes on in the account's scope and Training shows it.
+- **Library:** the muscle filter is a chip under the search. **Muscles** shows a bar for the heat until the body map (Phase 5).
+- **Activity:** the kinds stand under their category, and a distance that is not a number says so.
+- **The account's time zone** (`AppTimeZone` on iOS) decides which day a session is on: `@AccountClock`. It is kept with the session, so a launch with no connection has it. A zone changed on the Account page is used from the next `/me`, as on iOS. The activity history and its sheet are in the phone's zone, also as on iOS.
+
 ## Done when
 
 - Every screen above exists with loading, content, empty and failed states.

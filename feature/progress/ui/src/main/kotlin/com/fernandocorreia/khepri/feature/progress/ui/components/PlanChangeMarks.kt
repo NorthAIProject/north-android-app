@@ -1,20 +1,14 @@
 package com.fernandocorreia.khepri.feature.progress.ui.components
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.ReadOnlyComposable
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import com.fernandocorreia.khepri.core.charts.DateRule
 import com.fernandocorreia.khepri.core.ui.R
+import com.fernandocorreia.khepri.core.ui.isLargeText
 import com.fernandocorreia.khepri.feature.progress.domain.model.PlanRevision
 import com.fernandocorreia.khepri.feature.progress.domain.model.RevisionKind
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
-
-/** From this font scale rows stack and a chart's rules lose their words. */
-internal const val LARGE_TEXT_SCALE = 1.5f
-
-@Composable @ReadOnlyComposable internal fun isLargeText(): Boolean = LocalDensity.current.fontScale >= LARGE_TEXT_SCALE
 
 /**
  * Where each change of plan falls on a chart of weeks, counted in weeks from [firstMonday] to the middle of its day.

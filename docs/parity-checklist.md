@@ -104,7 +104,7 @@ Proved 2026-12-12 by `onboarding` and `onboarding-resume` on `debug` and `minifi
 | ☐ | Conversation list, reflection threads, swipe delete, empty state | 3 | M |
 | ☐ | Header ring states | 3 | S |
 | ☑ | Reply streams token by token; stop button | 3 | M |
-| ☐ | Inline exercise cards open the exercise sheet | 3 | M |
+| ☑ | Inline exercise cards open the exercise sheet | 3 | M |
 | ☑ | Tool approval card approve / deny | 3 | M |
 | ☑ | Thumbs up / down | 3 | M |
 | ☑ | Attachments of each allowed type; 8 MB limit | 3 | M |
@@ -116,26 +116,28 @@ Proved 2026-12-12 by `onboarding` and `onboarding-resume` on `debug` and `minifi
 | ☐ | Decisions: list, new, outcome, single-decision link | 3 | M |
 | ☐ | "Ask the coach about this" opens a draft, unsent | 3 | M |
 
-Proved 2026-12-16 by `coach-chat`, `coach-approval`, `coach-attach`, `ai-off`, `quick-coach` and `memories` on `debug` and `minified`. Open: the list's flow covers swipe delete, Undo and the empty state, but a reflection is started only by `CoachViewModelTest`; the exercise card opens a placeholder sheet until Lane B's exercise sheet; a decision link (`khepri://decisions/<id>`) is covered by `DeepLinkParserTest` and `NavPlannerTest` and opens the same screen the `decisions` flow drives, but no flow opens one; a reply that goes on while the app is away passes in `coach-chat` on the emulator and still needs a real device; the header ring and the ended reflection need their side-by-side check with iOS; the orb's voice is Phase 4; "Ask the coach about this" lives on the Daily Post, which is Lane D's. Attachments are Photo Library and Files: Take Photo waits for a `FileProvider` (see `docs/feature-specs/coach.md`).
+Proved 2026-12-16 by `coach-chat`, `coach-approval`, `coach-attach`, `ai-off`, `quick-coach` and `memories` on `debug` and `minified`. Open: the list's flow covers swipe delete, Undo and the empty state, but a reflection is started only by `CoachViewModelTest`; a decision link (`khepri://decisions/<id>`) is covered by `DeepLinkParserTest` and `NavPlannerTest` and opens the same screen the `decisions` flow drives, but no flow opens one; a reply that goes on while the app is away passes in `coach-chat` on the emulator and still needs a real device; the header ring and the ended reflection need their side-by-side check with iOS; the orb's voice is Phase 4; "Ask the coach about this" lives on the Daily Post, which is Lane D's. Attachments are Photo Library and Files: Take Photo waits for a `FileProvider` (see `docs/feature-specs/coach.md`).
 
 ## Training
 
+Proved 2026-12-23 by `training`, `new-plan` and `plan-import` on `debug` and `minified`; the two `U` rows by `DayViewModelTest`, `TrainingRepositoryImplTest` and the screenshots of a day of another plan. Open: `new-plan` puts the app away while a plan is made and finds it on return, on the emulator; the long call still needs a real device. The body map is Phase 5.
+
 | ☐ | Behaviour | Ph | How |
 |---|---|---|---|
-| ☐ | Empty state: Create a Plan, Import a Plan | 3 | M |
-| ☐ | Plan overview: week, header with rationale, days, problems | 3 | M |
-| ☐ | Menu: library, muscles, history, follow another, new, import | 3 | M |
-| ☐ | Week editor: this/next week, weekdays, back to usual | 3 | M |
+| ☑ | Empty state: Create a Plan, Import a Plan | 3 | M |
+| ☑ | Plan overview: week, header with rationale, days, problems | 3 | M |
+| ☑ | Menu: library, muscles, history, follow another, new, import | 3 | M |
+| ☑ | Week editor: this/next week, weekdays, back to usual | 3 | M |
 | ☐ | Plan intake and creation (long call survives backgrounding) | 3 | D |
-| ☐ | Day view: start time | 3 | M |
-| ☐ | Day view: swap, remove, move, sets and reps, add exercise | 3 | M |
-| ☐ | Only the followed plan is editable | 3 | U |
-| ☐ | 409 on edit adopts the newer version with a notice | 3 | U |
-| ☐ | Exercise library search and muscle filter | 3 | M |
-| ☐ | Exercise sheet from anywhere | 3 | M |
+| ☑ | Day view: start time | 3 | M |
+| ☑ | Day view: swap, remove, move, sets and reps, add exercise | 3 | M |
+| ☑ | Only the followed plan is editable | 3 | U |
+| ☑ | 409 on edit adopts the newer version with a notice | 3 | U |
+| ☑ | Exercise library search and muscle filter | 3 | M |
+| ☑ | Exercise sheet from anywhere | 3 | M |
 | ☐ | Muscles this week (body map) | 5 | D |
-| ☐ | Activity history and log an activity | 3 | M |
-| ☐ | Offline: cached plan and library (Android only) | 3 | M |
+| ☑ | Activity history and log an activity | 3 | M |
+| ☑ | Offline: cached plan and library (Android only) | 3 | M |
 
 ## Workout
 
@@ -162,7 +164,7 @@ Proved 2026-12-16 by `coach-chat`, `coach-approval`, `coach-attach`, `ai-off`, `
 
 ## Plan import
 
-Built 2026-12-22 except the last two rows. The other rows are ticked once `plan-import` has run on `debug` and `minified` (it covers a workout plan from a file) and the camera, the photo picker and a meal plan have been checked on a device. "Build with AI" goes with the Nutrition lane.
+Built 2026-12-22 except the last two rows. `plan-import` passes on `debug` and `minified` (2026-12-23) with a workout plan from a file; the rows wait for the camera, the photo picker and a meal plan on a device. "Build with AI" goes with the Nutrition lane.
 
 | ☐ | Behaviour | Ph | How |
 |---|---|---|---|

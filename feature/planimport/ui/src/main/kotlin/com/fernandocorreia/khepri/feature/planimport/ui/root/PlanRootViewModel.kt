@@ -9,12 +9,12 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.StateFlow
 
-/** Behind the two screens that stand in for Training and Nutrition. */
+/** Behind the screen that stands in for Nutrition. */
 @HiltViewModel
 class PlanRootViewModel @Inject constructor(plans: SavedPlans, private val navigator: Navigator) : ViewModel() {
     val saved: StateFlow<List<SavedPlans.Plan>> = plans.plans
 
-    fun import(kind: PlanKind) = navigator.push(Sheet.PlanImport(kind))
+    fun import() = navigator.push(Sheet.PlanImport(PlanKind.Meal))
 
     fun back() = navigator.pop()
 }

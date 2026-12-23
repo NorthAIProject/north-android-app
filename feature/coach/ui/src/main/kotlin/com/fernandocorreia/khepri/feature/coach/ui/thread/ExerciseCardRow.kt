@@ -26,14 +26,14 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
+import com.fernandocorreia.khepri.core.model.ExerciseDetail
+import com.fernandocorreia.khepri.core.ui.ExerciseArt
 import com.fernandocorreia.khepri.core.ui.R
-import com.fernandocorreia.khepri.feature.coach.domain.model.ExerciseSummary
+import com.fernandocorreia.khepri.core.ui.muscleSummary
+import com.fernandocorreia.khepri.core.ui.slugName
 import com.fernandocorreia.khepri.feature.coach.ui.R as CoachR
 
-/**
- * The exercise a reply is about, under it: a figure, its name and the muscles it works; a tap opens the full card. The
- * drawn movement (iOS `ExerciseArtView`) comes with Lane B's renderer; until then the figure is a still icon.
- */
+/** The exercise a reply is about, under it: a figure, its name and the muscles it works; a tap opens the full card. */
 @Composable
 internal fun ExerciseCardRow(slug: String, card: ExerciseCard?, onOpen: () -> Unit, modifier: Modifier = Modifier) {
     val found = (card as? ExerciseCard.Found)?.exercise
@@ -50,12 +50,7 @@ internal fun ExerciseCardRow(slug: String, card: ExerciseCard?, onOpen: () -> Un
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.size(72.dp), contentAlignment = Alignment.Center) {
-            Icon(
-                painterResource(CoachR.drawable.ic_fitness),
-                contentDescription = null,
-                tint = KhepriTheme.colors.signal,
-                modifier = Modifier.size(36.dp),
-            )
+            ExerciseArt(found?.art)
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
@@ -89,25 +84,6 @@ internal fun ExerciseCardRow(slug: String, card: ExerciseCard?, onOpen: () -> Un
     }
 }
 
-/** iOS: the slug with spaces for dashes, each word capitalized. */
-internal fun slugName(slug: String): String = slug.replace('-', ' ').words()
-
-/** iOS `Muscles.summary`: the primary muscles, then "· also" the secondary ones, else "Full body". */
-@Composable
-internal fun muscleSummary(exercise: ExerciseSummary): String {
-    val primary = exercise.primaryMuscles.joinToString(", ") { it.replace('_', ' ').words() }
-    val secondary = exercise.secondaryMuscles.joinToString(", ") { it.replace('_', ' ').words() }
-    return when {
-        primary.isNotEmpty() && secondary.isNotEmpty() -> stringResource(R.string.x_also_x, primary, secondary)
-        primary.isNotEmpty() -> primary
-        secondary.isNotEmpty() -> secondary
-        else -> stringResource(R.string.full_body)
-    }
-}
-
-private fun String.words(): String =
-    split(' ').joinToString(" ") { word -> word.lowercase().replaceFirstChar(Char::titlecaseChar) }
-
 @Preview
 @Composable
 private fun ExerciseCardRowPreview() {
@@ -115,7 +91,7 @@ private fun ExerciseCardRowPreview() {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             ExerciseCardRow(
                 "push-up",
-                ExerciseCard.Found(ExerciseSummary("push-up", "Push-Up", listOf("chest"), listOf("triceps"))),
+                ExerciseCard.Found(ExerciseDetail("push-up", "Push-Up", listOf("chest"), listOf("triceps"))),
                 onOpen = {},
             )
             ExerciseCardRow("goblet-squat", null, onOpen = {})

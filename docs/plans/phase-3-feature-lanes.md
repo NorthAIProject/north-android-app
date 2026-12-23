@@ -86,7 +86,7 @@ Same for every module (also at the bottom of each feature spec):
 10. Foreground service and ongoing notification (per S8). Rest-over alert.
 11. Plan import: source picker (camera, photo, file), parse (300 s multipart), draft review, commit. **Built 2026-12-22**, ahead of the lane (`docs/feature-specs/planimport.md`); its Maestro flow still has to run on a device. `import_partial` belongs to the Hevy lift import and goes with it.
 
-**Taking the Training tab over.** `:feature:planimport:ui` draws it for now: a title, a sentence and "Import a Plan". When item 1 lands, delete `AppTab.Training` from `PlanImportEntries.roots` and supply it from `:feature:training:ui`; open the import with `navigator.push(Sheet.PlanImport(PlanKind.Workout))` from the empty state and the menu, and reload on `DataScope.Training`. Two installers must not supply the same root. Keep `tourAnchor` for the training step on the new screen, and change `training-root` in `maestro/flows/smoke-sign-in.yaml` and `plan-import.yaml`.
+**The Training tab** is drawn by `:feature:training:ui` since Lane B task 3; its empty state and menu open the import with `navigator.push(Sheet.PlanImport(PlanKind.Workout))`.
 
 ## Lane C: progress, reviews
 

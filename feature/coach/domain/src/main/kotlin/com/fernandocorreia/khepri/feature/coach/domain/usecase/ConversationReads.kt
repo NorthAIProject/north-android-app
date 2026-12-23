@@ -1,14 +1,14 @@
 package com.fernandocorreia.khepri.feature.coach.domain.usecase
 
 import com.fernandocorreia.khepri.core.common.Cached
+import com.fernandocorreia.khepri.core.common.ExerciseCatalog
 import com.fernandocorreia.khepri.core.common.PickedFiles
+import com.fernandocorreia.khepri.core.model.ExerciseDetail
 import com.fernandocorreia.khepri.core.model.Outcome
 import com.fernandocorreia.khepri.core.model.PickedFile
 import com.fernandocorreia.khepri.feature.coach.domain.model.ConversationDetail
 import com.fernandocorreia.khepri.feature.coach.domain.model.ConversationSummary
-import com.fernandocorreia.khepri.feature.coach.domain.model.ExerciseSummary
 import com.fernandocorreia.khepri.feature.coach.domain.repository.CoachRepository
-import com.fernandocorreia.khepri.feature.coach.domain.repository.ExerciseCatalog
 import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 
@@ -32,7 +32,7 @@ class LoadConversation @Inject constructor(private val repository: CoachReposito
 
 /** An exercise a reply names, for its card. */
 class LookUpExercise @Inject constructor(private val catalog: ExerciseCatalog) {
-    suspend operator fun invoke(slug: String): Outcome<ExerciseSummary> = catalog.exercise(slug)
+    suspend operator fun invoke(slug: String): Outcome<ExerciseDetail> = catalog.exercise(slug)
 }
 
 /** What the person picked, read off the main thread; null when it cannot be read. */

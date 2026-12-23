@@ -39,8 +39,9 @@ class SessionStoreTest {
     @Test
     fun `onboarded is kept with the session and cleared with it`() = runTest {
         val store = store()
-        store.write(session.copy(onboarded = true))
+        store.write(session.copy(onboarded = true, timezone = "Europe/Lisbon"))
         assertEquals(true, store.read()?.onboarded)
+        assertEquals("Europe/Lisbon", store.read()?.timezone)
         store.clear()
         store.write(session)
         assertEquals(false, store.read()?.onboarded)

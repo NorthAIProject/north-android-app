@@ -3,6 +3,9 @@ package com.fernandocorreia.khepri.di
 import com.fernandocorreia.khepri.BuildConfig
 import com.fernandocorreia.khepri.background.ServiceGraceStarter
 import com.fernandocorreia.khepri.core.api.ApiJson
+import com.fernandocorreia.khepri.core.common.AccountClock
+import com.fernandocorreia.khepri.core.common.AccountZone
+import com.fernandocorreia.khepri.core.common.AccountZoneClock
 import com.fernandocorreia.khepri.core.common.ApiBaseUrl
 import com.fernandocorreia.khepri.core.common.AppVersion
 import com.fernandocorreia.khepri.core.common.ApplicationScope
@@ -25,6 +28,7 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import java.time.Clock
+import javax.inject.Provider
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -49,6 +53,12 @@ internal abstract class CommonBindings {
 
     companion object {
         @Provides fun clock(): Clock = SystemZoneClock
+
+        /** A Provider: what holds the account may itself need a clock. */
+        @Provides
+        @AccountClock
+        fun accountClock(clock: Clock, account: Provider<AccountZone>): Clock =
+            AccountZoneClock(clock) { account.get().zone }
 
         @Provides
         @Singleton
