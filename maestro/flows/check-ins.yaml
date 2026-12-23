@@ -1,0 +1,165 @@
+# Check-ins from More: an earlier day changed, then deleted. The Inbox: something filed where the coach
+# suggested, something saved and filed in the journal, something else dismissed. Then a food described in Log Food, checked and logged.
+# Needs a new account that has consented and checked in on the two days before, with an
+# item in its Inbox; see ../README.md.
+appId: ${APP_ID}
+---
+- runFlow: ../common/sign-in.yaml
+- runFlow: ../common/skip-tour.yaml
+- tapOn:
+    id: "tab-more"
+- scrollUntilVisible:
+    element:
+      id: "more-row-check-ins"
+    centerElement: true
+- tapOn:
+    id: "more-row-check-ins"
+- extendedWaitUntil:
+    visible:
+      id: "check-in-week"
+    timeout: 20000
+- takeScreenshot: week
+# The days before are under today's form.
+- scrollUntilVisible:
+    element:
+      id: "check-in-20.*-options"
+    centerElement: true
+    timeout: 60000
+- tapOn:
+    id: "check-in-20.*-options"
+    index: 0
+- tapOn:
+    id: "check-in-edit-earlier"
+- extendedWaitUntil:
+    visible:
+      id: "check-in-mood-5"
+    timeout: 20000
+- tapOn:
+    id: "check-in-mood-5"
+- scrollUntilVisible:
+    element:
+      id: "check-in-save"
+    timeout: 60000
+- takeScreenshot: edit
+- tapOn:
+    id: "check-in-save"
+- extendedWaitUntil:
+    notVisible:
+      id: "edit-check-in-sheet"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      text: ".*Mood 5 · Energy.*"
+    centerElement: true
+    timeout: 60000
+- takeScreenshot: earlier
+- tapOn:
+    id: "check-in-20.*-options"
+    index: 0
+- tapOn:
+    id: "check-in-delete-earlier"
+- extendedWaitUntil:
+    notVisible:
+      text: ".*Mood 5 · Energy.*"
+    timeout: 20000
+- pressKey: Back
+# The Inbox.
+- scrollUntilVisible:
+    element:
+      id: "more-row-inbox"
+    centerElement: true
+- tapOn:
+    id: "more-row-inbox"
+- extendedWaitUntil:
+    visible:
+      text: "Knowledge: Zone 2"
+    timeout: 20000
+- takeScreenshot: suggested
+# A swipe towards the end files it where the coach would.
+- swipe:
+    from:
+      id: "inbox-item-.*"
+    direction: RIGHT
+- extendedWaitUntil:
+    visible:
+      id: "inbox-empty"
+    timeout: 20000
+- tapOn:
+    id: "inbox-text"
+- inputText: "The knee felt fine"
+- tapOn:
+    id: "inbox-save"
+- extendedWaitUntil:
+    visible:
+      text: "Inbox .1."
+    timeout: 20000
+- tapOn:
+    id: "inbox-text"
+- inputText: "Buy new shoes"
+- tapOn:
+    id: "inbox-save"
+- extendedWaitUntil:
+    visible:
+      text: "Inbox .2."
+    timeout: 20000
+- takeScreenshot: inbox
+- tapOn:
+    id: "inbox-item-.*-options"
+    index: 0
+- tapOn:
+    id: "inbox-file-journal"
+- extendedWaitUntil:
+    visible:
+      text: "Inbox .1."
+    timeout: 20000
+- tapOn:
+    id: "inbox-item-.*-options"
+    index: 0
+- tapOn:
+    id: "inbox-dismiss"
+- extendedWaitUntil:
+    visible:
+      id: "inbox-empty"
+    timeout: 20000
+- pressKey: Back
+# What was eaten, in a sentence: one food is found, the last words are no food.
+- scrollUntilVisible:
+    element:
+      id: "more-row-nutrition"
+    direction: UP
+    centerElement: true
+- tapOn:
+    id: "more-row-nutrition"
+- extendedWaitUntil:
+    visible:
+      id: "nothing-eaten"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "log-food"
+- tapOn:
+    id: "log-food"
+- tapOn:
+    id: "capture-text"
+- inputText: "200 g chicken breast and a good chat"
+- tapOn:
+    id: "capture-review"
+- extendedWaitUntil:
+    visible:
+      id: "capture-item-0"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "capture-log"
+- takeScreenshot: captured
+- tapOn:
+    id: "capture-log"
+- extendedWaitUntil:
+    notVisible:
+      id: "log-food-sheet"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      text: "Chicken breast.*"
+    timeout: 20000
+- takeScreenshot: eaten
