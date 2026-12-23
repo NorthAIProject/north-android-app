@@ -4,9 +4,11 @@ import com.fernandocorreia.khepri.core.common.AccountWrites
 import com.fernandocorreia.khepri.core.common.BackgroundGrace
 import com.fernandocorreia.khepri.core.common.DataChangeBus
 import com.fernandocorreia.khepri.core.common.GraceNames
+import com.fernandocorreia.khepri.core.common.review.ReviewPrompter
 import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.DataScope
 import com.fernandocorreia.khepri.core.model.Outcome
+import com.fernandocorreia.khepri.feature.training.domain.model.ActivityLog
 import com.fernandocorreia.khepri.feature.training.domain.model.PlanEdit
 import com.fernandocorreia.khepri.feature.training.domain.model.TrainingIntake
 import com.fernandocorreia.khepri.feature.training.domain.model.WeekRequest
@@ -110,6 +112,25 @@ constructor(
                     training.refresh()
                     bus.changed(DataScope.Training)
                 }
+            }
+        }
+    }
+}
+
+/** Records an activity after the fact, which also counts towards asking for a review. */
+class LogActivity
+@Inject
+constructor(
+    private val activities: ActivityRepository,
+    private val writes: AccountWrites,
+    private val reviews: ReviewPrompter,
+    private val bus: DataChangeBus,
+) {
+    suspend operator fun invoke(activity: ActivityLog): Outcome<Unit> = writes.run {
+        activities.log(activity).also {
+            if (it is Outcome.Ok) {
+                bus.changed(DataScope.Training)
+                reviews.recordSuccess()
             }
         }
     }

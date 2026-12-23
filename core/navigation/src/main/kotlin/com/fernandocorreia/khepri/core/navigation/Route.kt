@@ -141,6 +141,13 @@ public sealed interface Sheet : Route {
             get() = true
     }
 
+    /** An activity recorded after the fact; the form survives process death. */
+    @Serializable
+    public data object LogActivity : Sheet {
+        override val survivesProcessDeath: Boolean
+            get() = true
+    }
+
     /** Which days this week or the next trains. */
     @Serializable public data object WeekEditor : Sheet
 

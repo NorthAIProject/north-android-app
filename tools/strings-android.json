@@ -50,6 +50,12 @@
     "pt-PT": "O teu treinador está a responder",
     "pt-BR": "Seu treinador está respondendo"
   },
+  "enter_a_number_above_zero": {
+    "en": "Enter a number above zero.",
+    "es": "Escribe un número mayor que cero.",
+    "pt-PT": "Escreve um número maior que zero.",
+    "pt-BR": "Digite um número maior que zero."
+  },
   "error_generic_body": {
     "en": "Something went wrong on our side. Try again in a moment.",
     "es": "Algo ha fallado por nuestra parte. Inténtalo de nuevo en un momento.",
@@ -118,6 +124,12 @@
     "es": "Mostrando %1$s",
     "pt-PT": "A mostrar %1$s",
     "pt-BR": "Mostrando %1$s"
+  },
+  "start_time": {
+    "en": "Start time",
+    "es": "Hora de inicio",
+    "pt-PT": "Hora de início",
+    "pt-BR": "Hora de início"
   },
   "wizard_health_title": {
     "en": "Bring in Health Connect",

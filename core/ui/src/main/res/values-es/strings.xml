@@ -517,6 +517,7 @@
     <string name="energy">Energía</string>
     <string name="energy_2">ENERGÍA</string>
     <string name="energy_drink">Bebida energética</string>
+    <string name="enter_a_number_above_zero">Escribe un número mayor que cero.</string>
     <string name="enter_your_email_address_to_receive">Introduce tu correo electrónico para recibir instrucciones para restablecer la contraseña.</string>
     <string name="entries">Entradas</string>
     <string name="equipment">Material</string>
@@ -1523,6 +1524,7 @@
     <string name="stairs">Escaleras</string>
     <string name="stand">De pie</string>
     <string name="start_a_conversation">Iniciar una conversación</string>
+    <string name="start_time">Hora de inicio</string>
     <string name="start_todays_workout">Empezar el entreno de hoy</string>
     <string name="start_workout">Empezar entreno</string>
     <string name="started">Empezó</string>

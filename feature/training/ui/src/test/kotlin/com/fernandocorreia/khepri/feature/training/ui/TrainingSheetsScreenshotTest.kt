@@ -155,7 +155,7 @@ class TrainingSheetsScreenshotTest {
 }
 
 @Composable
-private fun OnBackground(content: @Composable () -> Unit) {
+internal fun OnBackground(content: @Composable () -> Unit) {
     Surface(
         color = KhepriTheme.colors.card,
         contentColor = KhepriTheme.colors.cardForeground,

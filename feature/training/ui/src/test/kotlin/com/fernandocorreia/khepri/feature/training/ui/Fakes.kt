@@ -3,6 +3,7 @@ package com.fernandocorreia.khepri.feature.training.ui
 import com.fernandocorreia.khepri.core.common.BackgroundGrace
 import com.fernandocorreia.khepri.core.common.Cached
 import com.fernandocorreia.khepri.core.common.ExerciseCatalog
+import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.ExerciseArtwork
 import com.fernandocorreia.khepri.core.model.ExerciseDetail
 import com.fernandocorreia.khepri.core.model.Outcome
@@ -10,15 +11,21 @@ import com.fernandocorreia.khepri.core.navigation.AppDestination
 import com.fernandocorreia.khepri.core.navigation.AppTab
 import com.fernandocorreia.khepri.core.navigation.Navigator
 import com.fernandocorreia.khepri.core.navigation.Route
+import com.fernandocorreia.khepri.feature.training.domain.model.ActivityHistory
+import com.fernandocorreia.khepri.feature.training.domain.model.ActivityLog
 import com.fernandocorreia.khepri.feature.training.domain.model.ExerciseListing
+import com.fernandocorreia.khepri.feature.training.domain.model.MuscleHeat
 import com.fernandocorreia.khepri.feature.training.domain.model.PlanEdit
 import com.fernandocorreia.khepri.feature.training.domain.model.Training
 import com.fernandocorreia.khepri.feature.training.domain.model.TrainingIntake
 import com.fernandocorreia.khepri.feature.training.domain.model.Week
 import com.fernandocorreia.khepri.feature.training.domain.model.WeekRequest
 import com.fernandocorreia.khepri.feature.training.domain.model.WeekSuggestion
+import com.fernandocorreia.khepri.feature.training.domain.repository.ActivityRepository
 import com.fernandocorreia.khepri.feature.training.domain.repository.ExerciseFinder
 import com.fernandocorreia.khepri.feature.training.domain.repository.IntakeRepository
+import com.fernandocorreia.khepri.feature.training.domain.repository.LibraryRepository
+import com.fernandocorreia.khepri.feature.training.domain.repository.MuscleRepository
 import com.fernandocorreia.khepri.feature.training.domain.repository.TrainingRepository
 import com.fernandocorreia.khepri.feature.training.domain.repository.WeekRepository
 import java.time.Instant
@@ -173,9 +180,52 @@ class FakeExerciseFinder : ExerciseFinder {
     }
 
     override suspend fun search(query: String, muscle: String?): Outcome<List<ExerciseListing>> {
-        asked += "search $query"
+        asked += listOfNotNull("search", query, muscle).joinToString(" ")
         gate?.await()
         return found
+    }
+}
+
+/** What a repository of one loaded thing holds: [answer] is what a refresh leaves in [held] when it is one. */
+class FakeHeld<T : Any> {
+    val held = MutableStateFlow<Cached<T>?>(null)
+    var answer: Outcome<T> = Outcome.Err(AppError.Network(interrupted = false))
+    var gate: CompletableDeferred<Unit>? = null
+    var refreshes = 0
+
+    suspend fun refresh(): Outcome<Unit> {
+        refreshes++
+        gate?.await()
+        return when (val answer = answer) {
+            is Outcome.Ok -> Outcome.Ok(Unit).also { held.value = Cached(answer.value, Instant.EPOCH) }
+            is Outcome.Err -> answer
+        }
+    }
+}
+
+class FakeLibraryRepository(val page: FakeHeld<List<ExerciseListing>> = FakeHeld()) : LibraryRepository {
+    override fun observe() = page.held
+
+    override suspend fun refresh() = page.refresh()
+}
+
+class FakeMuscleRepository(val heat: FakeHeld<MuscleHeat> = FakeHeld()) : MuscleRepository {
+    override fun observe() = heat.held
+
+    override suspend fun refresh() = heat.refresh()
+}
+
+class FakeActivityRepository(val history: FakeHeld<ActivityHistory> = FakeHeld()) : ActivityRepository {
+    val logged = mutableListOf<ActivityLog>()
+    var written: Outcome<Unit> = Outcome.Ok(Unit)
+
+    override fun observe() = history.held
+
+    override suspend fun refresh() = history.refresh()
+
+    override suspend fun log(activity: ActivityLog): Outcome<Unit> {
+        logged += activity
+        return written
     }
 }
 

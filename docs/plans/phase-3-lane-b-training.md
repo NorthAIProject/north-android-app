@@ -114,10 +114,12 @@ The form is kept across process death, answer by answer. A failed plan scrolls t
 
 **Files:** `feature/training/ui/.../{library,muscles,activity}/*`; `Sheet.LogActivity`.
 
-- [ ] Library with search and the 15 muscle keys, opened filtered from `Sheet.Muscle` and Muscles; the unfiltered first page is a snapshot.
-- [ ] Muscles: the last 7 days by region, hottest first, each opening the library.
-- [ ] Activity history (recent, empty, Log Activity) and the sheet: kind by category, start not in the future, 1–600 min, optional distance accepting a comma. A logged activity calls `ReviewPrompter.recordSuccess` and emits `DataScope.Training`.
-- [ ] Gate, scan, commit.
+- [x] Library with search and the 15 muscle keys, opened filtered from `Sheet.Muscle` and Muscles; the unfiltered first page is a snapshot.
+- [x] Muscles: the last 7 days by region, hottest first, each opening the library.
+- [x] Activity history (recent, empty, Log Activity) and the sheet: kind by category, start not in the future, 1–600 min, optional distance accepting a comma. A logged activity calls `ReviewPrompter.recordSuccess` and emits `DataScope.Training`.
+- [x] Gate, scan, commit.
+
+Where it differs from iOS: the muscle filter is a chip under the search, which says what is shown; Muscles has a bar for the heat until the figure comes; the kinds of activity stand under their category, and a distance that is not a number says so. The history and the heat are held in memory only.
 
 ### Task 8: Close B1
 

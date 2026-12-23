@@ -2,6 +2,7 @@ package com.fernandocorreia.khepri.feature.training.data.remote
 
 import com.fernandocorreia.khepri.core.api.model.ExerciseArtDto
 import com.fernandocorreia.khepri.core.api.model.ExerciseDetailDto
+import com.fernandocorreia.khepri.core.api.model.ExerciseListDto
 import com.fernandocorreia.khepri.core.api.model.ExerciseSummaryDto
 import com.fernandocorreia.khepri.core.model.ExerciseArtwork
 import com.fernandocorreia.khepri.core.model.ExerciseDetail
@@ -24,3 +25,5 @@ internal fun ExerciseDetailDto.toExercise() =
 private fun ExerciseArtDto.toArtwork() = ExerciseArtwork(size = propertySize, frames = frames, credit = credit)
 
 internal fun ExerciseSummaryDto.toListing() = ExerciseListing(slug, name, primaryMuscles, equipment, hasArt)
+
+internal fun ExerciseListDto.toListings(): List<ExerciseListing> = exercises.map { it.toListing() }

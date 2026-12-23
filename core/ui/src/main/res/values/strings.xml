@@ -522,6 +522,7 @@
     <string name="energy">Energy</string>
     <string name="energy_2">ENERGY</string>
     <string name="energy_drink">Energy drink</string>
+    <string name="enter_a_number_above_zero">Enter a number above zero.</string>
     <string name="enter_your_email_address_to_receive">Enter your email address to receive password reset instructions.</string>
     <string name="entries">Entries</string>
     <string name="equipment">Equipment</string>
@@ -1530,6 +1531,7 @@
     <string name="stairs">Stairs</string>
     <string name="stand">Stand</string>
     <string name="start_a_conversation">Start a Conversation</string>
+    <string name="start_time">Start time</string>
     <string name="start_todays_workout">Start Today\'s Workout</string>
     <string name="start_workout">Start Workout</string>
     <string name="started">Started</string>
