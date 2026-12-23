@@ -1,5 +1,7 @@
 package com.fernandocorreia.khepri.feature.settings.ui
 
+import com.fernandocorreia.khepri.core.common.AccountWrites
+import com.fernandocorreia.khepri.core.common.SignedInState
 import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.Outcome
 import com.fernandocorreia.khepri.core.navigation.AppDestination
@@ -7,6 +9,11 @@ import com.fernandocorreia.khepri.core.navigation.AppTab
 import com.fernandocorreia.khepri.core.navigation.Navigator
 import com.fernandocorreia.khepri.core.navigation.Route
 import com.fernandocorreia.khepri.core.navigation.tour.TourFlagStore
+import com.fernandocorreia.khepri.feature.settings.domain.appearance.AppearanceChoice
+import com.fernandocorreia.khepri.feature.settings.domain.appearance.AppearanceSetting
+import com.fernandocorreia.khepri.feature.settings.domain.appearance.AppearanceStore
+import com.fernandocorreia.khepri.feature.settings.domain.appearance.StoredAppearance
+import com.fernandocorreia.khepri.feature.settings.domain.model.AccountSettings
 import com.fernandocorreia.khepri.feature.settings.domain.model.AiCurrent
 import com.fernandocorreia.khepri.feature.settings.domain.model.AiKey
 import com.fernandocorreia.khepri.feature.settings.domain.model.AiSettings
@@ -16,13 +23,20 @@ import com.fernandocorreia.khepri.feature.settings.domain.model.NotificationSett
 import com.fernandocorreia.khepri.feature.settings.domain.model.Preferences
 import com.fernandocorreia.khepri.feature.settings.domain.model.Profile
 import com.fernandocorreia.khepri.feature.settings.domain.model.UnitsSystem
+import com.fernandocorreia.khepri.feature.settings.domain.repository.AccountSettingsRepository
 import com.fernandocorreia.khepri.feature.settings.domain.repository.AiProviderRepository
+import com.fernandocorreia.khepri.feature.settings.domain.repository.ExportRepository
 import com.fernandocorreia.khepri.feature.settings.domain.repository.SettingsRepository
 import com.fernandocorreia.khepri.feature.settings.domain.repository.UNKNOWN_VALUE
 import com.fernandocorreia.khepri.feature.settings.domain.repository.UnknownField
+import com.fernandocorreia.khepri.feature.settings.domain.usecase.ExportAccount
 import com.fernandocorreia.khepri.feature.settings.ui.ai.previewAi
 import com.fernandocorreia.khepri.feature.settings.ui.notifications.previewNotifications
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
 
 internal val sampleProfile = Profile("ana@example.com", "Ana", "Europe/Lisbon", "en", "", CoachingTone.Direct)
 
@@ -31,7 +45,7 @@ internal val sampleProfile = Profile("ana@example.com", "Ana", "Europe/Lisbon", 
  * [saveFailure] or echoes what it was sent, after [gate] when one is set; [sent] records each save. A read of
  * preferences or diets waits for [loadGate] when one is set; [loads] counts those reads.
  */
-internal class FakeSettingsRepository : SettingsRepository, AiProviderRepository {
+internal class FakeSettingsRepository : SettingsRepository, AccountSettingsRepository, AiProviderRepository {
     var profile: Profile = sampleProfile
     var preferences: Preferences = samplePreferences
     var diets: List<Diet> = sampleDiets
@@ -62,6 +76,11 @@ internal class FakeSettingsRepository : SettingsRepository, AiProviderRepository
         } else {
             answer(profile) { profile.also { this.profile = it } }
         }
+
+    override suspend fun accountSettings(): Outcome<AccountSettings> =
+        failure ?: Outcome.Ok(AccountSettings(profile.locale, appearance = null))
+
+    override suspend fun saveAppearance(setting: AppearanceSetting): Outcome<Unit> = answer(setting) {}
 
     override suspend fun preferences(): Outcome<Preferences> {
         val answer = failure ?: Outcome.Ok(preferences)
@@ -127,6 +146,41 @@ internal class FakeTourFlags : TourFlagStore {
         written += value
     }
 }
+
+/** Ana's choice, saved through [repository], with everything run at once; [initial] is what the phone had. */
+internal fun appearanceChoice(
+    repository: AccountSettingsRepository,
+    initial: StoredAppearance = StoredAppearance(),
+): AppearanceChoice {
+    val store =
+        object : AppearanceStore {
+            override suspend fun read() = initial
+
+            override suspend fun write(stored: StoredAppearance) = Unit
+        }
+    val signedIn =
+        object : SignedInState {
+            override val account = MutableStateFlow<String?>("ana")
+        }
+    val atOnce = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
+    return AppearanceChoice(store, repository, signedIn, AccountWrites(atOnce), atOnce)
+}
+
+/** Answers [outcome] after [gate], when one is set; [destinations] records where each export went. */
+internal class FakeExportRepository : ExportRepository {
+    var outcome: Outcome<Unit> = Outcome.Ok(Unit)
+    var gate: CompletableDeferred<Unit>? = null
+    val destinations = mutableListOf<String>()
+
+    override suspend fun export(destination: String): Outcome<Unit> {
+        destinations += destination
+        gate?.await()
+        return outcome
+    }
+}
+
+internal fun exportAccount(repository: ExportRepository = FakeExportRepository()): ExportAccount =
+    ExportAccount(repository, AccountWrites(CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)))
 
 /** Records each call by name; opens nothing. */
 internal class RecordingNavigator : Navigator {

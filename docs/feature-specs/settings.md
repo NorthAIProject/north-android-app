@@ -70,7 +70,23 @@ Lane D2:
   - A connection the server could not read (`unavailable`) offers no Connect, as the web; iOS ignores the field.
   - After Sync Now or Disconnect the page shows the server's status, or what the action did if that cannot be read. It also reloads when it comes to the front, and by pulling down as on iOS.
   - The footer says Health Connect where iOS says Apple Health.
-- **Not yet:** Appearance, Language, Export (D3); Health Connect (Phase 4); dictation in Coaching Style and the "On this iPhone" workout reminders in Notifications (see the plan's "Not done").
+- **Appearance:**
+  - A choice the account did not take is kept with the account that made it and sent the next time that one signs in, unless someone else's choice replaced it on this phone in between. iOS sends it to whoever signs in next.
+  - It is marked unsent as it is made, not when the save fails, so closing the app or signing out during the save does not lose it.
+  - A sign-in that stops at onboarding does not read the account's choice until the wizard is done; iOS reads it in the wizard too.
+  - The launch screen stays up until the stored choice is read, so the first frame is already right. The launch screen itself is iOS's `LaunchBackground`, light or dark as the phone is, since Android draws it before the app runs.
+  - A profile whose coaching tone this build does not know cannot be sent back whole: the choice stays on the phone and the row asks for a tone first.
+- **Language:**
+  - The app switches as soon as the account holds the new language; iOS switches the next time it is opened. Screens that listen for changes reload then, since the server writes in the account's language; an open conversation stays as it was written.
+  - The account's language wins, as iOS: one picked for Khepri in Android's own settings (Android 13 and up) is replaced at the next launch.
+  - On a phone that already speaks the account's language the app sets none of its own, so an English (UK) or Spanish (Mexico) phone keeps its region's dates and numbers. On any other phone they follow the language picked; iOS keeps the phone's region then too.
+  - A sign-in that stops at onboarding does not read the account's language until the wizard is done, as with the appearance.
+  - Below Android 13 AppCompat stores the language in a small file that it reads, and writes, on the main thread as the activity starts; `MainActivity.attachBaseContext` lets only that past StrictMode.
+- **Export:**
+  - The place is picked first (Android's own file picker, "khepri-export.zip") and the zip is streamed straight there; the row then says it is saved. iOS prepares a temporary file, then offers the share sheet.
+  - It goes on when Settings is left; signing out ends it. An export that does not end well deletes the document it was given, so no empty file or half archive is left (a provider that does not say a new document is empty may keep it); one picked to replace an earlier export leaves that as it was until the new archive arrives.
+  - A dropped connection is not retried: each request counts against the export limit. Leaving Settings and coming back shows the row as new while an export runs, as iOS.
+- **Not yet:** Health Connect (Phase 4); dictation in Coaching Style and the "On this iPhone" workout reminders in Notifications (see the plan's "Not done").
 
 ## Done when
 

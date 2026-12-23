@@ -20,6 +20,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isRoot
@@ -56,17 +57,19 @@ class BottomSheetSceneTest {
 
     private var rootTaps = 0
 
-    private var held by mutableStateOf(false)
-
     /** The sheet's own window, for a Back pressed on it as the system would. */
     private var sheetView: View? = null
+
+    /** What the sheet asks of its scene through `HoldSheet`. */
+    private var held by mutableStateOf(false)
+    private var heldBacks = 0
 
     private val installer =
         object : EntryInstaller {
             override fun EntryProviderScope<Route>.install() {
                 screen<Sheet.Exercise>(sheetTitle = android.R.string.ok) { exercise ->
                     sheetView = LocalView.current
-                    HoldSheet(held)
+                    HoldSheet(held, onBack = { heldBacks++ })
                     Column(Modifier.fillMaxWidth().height(SHEET_HEIGHT.dp).testTag("sheet")) {
                         Text("exercise ${exercise.slug}")
                     }
@@ -216,6 +219,55 @@ class BottomSheetSceneTest {
         compose.waitForIdle()
         assertEquals(listOf(Route.TabRoot(AppTab.Today)), state.stack(AppTab.Today))
         assertSheetGone()
+    }
+
+    @Test
+    fun `a held sheet stays through a swipe and Back, which it hears itself, and closes by its route`() {
+        show(AppDestination.Exercise("push-up"))
+        compose.runOnIdle { held = true }
+        compose.onNodeWithTag("sheet").performTouchInput { swipeDown(startY = top, endY = bottom, durationMillis = 50) }
+        tapScrim()
+        pressBack()
+        assertEquals(listOf(Route.TabRoot(AppTab.Today), sheet), state.stack(AppTab.Today))
+        assertEquals(1, heldBacks)
+        compose.runOnUiThread { state.apply(NavCommand.Close(sheet)) }
+        compose.waitForIdle()
+        assertSheetGone()
+    }
+
+    @Test
+    fun `a sheet let go closes with a tap outside it again`() {
+        show(AppDestination.Exercise("push-up"))
+        compose.runOnIdle { held = true }
+        compose.runOnIdle { held = false }
+        tapScrim()
+        assertSheetGone()
+    }
+
+    private fun tapScrim() {
+        compose.onNode(isRoot() and hasAnyDescendant(hasTestTag("sheet"))).performTouchInput { click(topCenter) }
+        compose.waitForIdle()
+    }
+
+    @Test
+    fun `a sheet let go closes with Back again`() {
+        show(AppDestination.Exercise("push-up"))
+        compose.runOnIdle { held = true }
+        compose.runOnIdle { held = false }
+        pressBack()
+        assertEquals(0, heldBacks)
+        assertEquals(listOf(Route.TabRoot(AppTab.Today)), state.stack(AppTab.Today))
+        assertSheetGone()
+    }
+
+    private fun pressBack() {
+        compose.waitForIdle()
+        compose.runOnUiThread {
+            checkNotNull(sheetView?.rootView?.findViewTreeOnBackPressedDispatcherOwner())
+                .onBackPressedDispatcher
+                .onBackPressed()
+        }
+        compose.waitForIdle()
     }
 
     @Test

@@ -10,6 +10,8 @@ compose-bom = "2026.11.01"
 activity-compose = "1.13.0"
 # Approved by the owner 2026-12-19, for sign-ins that leave the app (Auth Tab, with a Custom Tab as its fallback).
 browser = "1.10.0"
+# Approved by the owner 2026-12-19: the app's own language below API 33.
+appcompat = "1.8.0"
 lifecycle = "2.11.1"
 navigation3 = "1.2.2"
 kotlinx-serialization = "1.13.0"
@@ -68,6 +70,7 @@ compose-ui-tooling-preview = { module = "androidx.compose.ui:ui-tooling-preview"
 compose-ui-test-junit4 = { module = "androidx.compose.ui:ui-test-junit4" }
 compose-ui-test-manifest = { module = "androidx.compose.ui:ui-test-manifest" }
 browser = { module = "androidx.browser:browser", version.ref = "browser" }
+androidx-appcompat = { module = "androidx.appcompat:appcompat", version.ref = "appcompat" }
 activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activity-compose" }
 lifecycle-runtime-compose = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycle" }
 lifecycle-viewmodel-navigation3 = { module = "androidx.lifecycle:lifecycle-viewmodel-navigation3", version.ref = "lifecycle" }

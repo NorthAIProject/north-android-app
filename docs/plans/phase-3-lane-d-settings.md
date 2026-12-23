@@ -4,7 +4,7 @@
 
 **Goal:** The More tab and Settings at iOS parity: every More row; Settings with Account, Coaching Style, Units, Diets, Notifications, AI provider, assistants (MCP agents), Telegram, Calendar, Strava, language, appearance, AI data sharing, Show Me Around, review rows, Discord, acknowledgements, Sign Out and Delete Account.
 
-**Architecture:** `:feature:settings` (domain, data, ui) per `docs/feature-template.md`. The More root is this feature's `EntryInstaller.roots[More]`; its sections stay with their own features (`sections`), and the ones not ported yet land on the existing placeholder. Settings is a stack of pages pushed on More, not a sheet (see Owner gates, decision 1). The per-device appearance and the review prompter live in core, because the shell and other features use them.
+**Architecture:** `:feature:settings` (domain, data, ui) per `docs/feature-template.md`. The More root is this feature's `EntryInstaller.roots[More]`; its sections stay with their own features (`sections`), and the ones not ported yet land on the existing placeholder. Settings is a stack of pages pushed on More, not a sheet (see Owner gates, decision 1). The review prompter lives in core, because other features use it; the per-device appearance lives in this feature's domain, which the shell reads.
 
 **Tech Stack:** Kotlin, Compose, Hilt, Retrofit (generated `SettingsApi`-group operations listed under Facts), DataStore (catalog), Maestro.
 
@@ -103,8 +103,8 @@ class ReviewPrompter(store: ReviewStore, clock: Clock) {
     val shouldPrompt: Boolean; fun didPrompt(); fun skipPrompt()
 }
 
-// D3, :core:datastore + app shell
-class AppearanceStore { val appearance: StateFlow<Appearance>; fun choose(a: Appearance); var pendingUpload: Boolean }
+// D3, :feature:settings:domain; its AppearanceStore port is implemented in :app
+class AppearanceChoice { val stored: StateFlow<StoredAppearance?>; suspend fun choose(setting: AppearanceSetting): Outcome<Unit> }
 ```
 
 ## Global Constraints
@@ -301,34 +301,52 @@ Checked on the emulator (2026-12-22): Connect opens Strava's page in Chrome, ask
 
 ### Task 11 (D3): Appearance
 
-- [ ] `AppearanceStore` in `:core:datastore`: per device, kept across sign-out, starting at `System`. The `MainActivity` theme reads it.
-- [ ] Settings row: a picker with System/Light/Dark that applies at once. The account save runs one at a time, and each sends the choice current when it runs. A failure marks it pending and shows "Saved on this phone, but not to your account: reason" (Android-only copy from iOS's "this iPhone").
-- [ ] Sync after `/me`:
+- [x] `AppearanceStore` (see "As built" for where it lives): per device, kept across sign-out, starting at `System`. The `MainActivity` theme reads it.
+- [x] Settings row: a picker with System/Light/Dark that applies at once. The account save runs one at a time, and each sends the choice current when it runs. A failure marks it pending and shows "Saved on this phone, but not to your account: reason" (Android-only copy from iOS's "this iPhone").
+- [x] Sync after `/me`:
   - a pending choice is sent and wins;
   - otherwise the account's value is adopted, unless the person chose while the profile loaded;
   - an account that never chose keeps this phone's choice.
-- [ ] Port `AppearanceSettingTests` (11).
+- [x] Port `AppearanceSettingTests` (11).
+
+**As built (2026-12-22):**
+
+- `AppearanceChoice` in `:feature:settings:domain` holds iOS `AppModel`'s logic (choose, save, sync). Its port `AppearanceStore` is `AppearanceFlags` in `:app`, over the `device` DataStore beside `ReviewFlags`, not in `:core:datastore`.
+- It syncs whenever `SignedInState.account` becomes known. Onboarding at launch does not sync: nobody can open Settings there, and the account is known once the wizard is done.
+- An unsent choice names its account (`unsentFor`), so the next person to sign in never gets it.
+- `AccountSettingsRepository.accountSettings()` reads the language and the appearance in one call; Task 12's sync uses the same one.
+- The domain's `AppearanceSetting` is mapped once, in `AppWindow.kt`, to the theme's `Appearance`, so `:core:designsystem` still depends on nothing.
+- `AppCompatDelegate.setDefaultNightMode` is not used: the theme parameter applies without recreating the activity.
 
 ### Task 12 (D3): Language and export
 
-- [ ] **Language page.**
+- [x] **Language page.**
   - The four tags, each named in itself.
   - Save sends the profile's `locale` and applies the app language. This uses gate 4's default, `LocaleManager` on API 33+ or this build's own copy below it, and the app switches at once.
   - Android-only footer.
-- [ ] **Language sync after `/me`.** The account's locale is applied if it differs.
-- [ ] **Language tests.** Port `AppLanguageTests`: apply ignores a tag the app does not ship, and every account language has a translation. Add a `locales_config.xml` test that the four tags are listed.
-- [ ] **Export.**
+- [x] **Language sync after `/me`.** The account's locale is applied if it differs.
+- [x] **Language tests.** Port `AppLanguageTests`: apply ignores a tag the app does not ship, and every account language has a translation. Add a `locales_config.xml` test that the four tags are listed.
+- [x] **Export.**
   - "Export My Data", then "Preparing…" while it runs.
-  - The save destination is chosen first (gate 3). The zip is streamed to the chosen file through `exportAccount` (a long call), and an error shows under the row.
+  - The save destination is chosen first (gate 3). The zip is streamed to the chosen file through `exportAccount`, and an error shows under the row.
+
+As built:
+
+- `LanguageSwitch` is the domain's port and `AppCompatLanguageSwitch` in `:app` the only place that touches AppCompat. `MainActivity` is an `AppCompatActivity` with the dark AppCompat theme.
+- `AccountSettingsSync` reads the profile once per sign-in and hands it to `LanguageChoice` and `AppearanceChoice`.
+- What the app shows is asked of the resources (`shown_language`, one per translation), so nothing is set, and the activity not recreated, when it already shows the account's language.
+- From API 33 the language is set through `LocaleManager`, off the main thread: Android writes it to disk before it answers, and AppCompat sets nothing while no activity is alive.
+- `localeFilters` keeps only the app's four languages. With a library's French in the app, a phone set to French, then Spanish, would show English.
+- `ExportApi` is hand-written with `@Streaming`: the generated call would hold the whole archive, photos included, in memory.
+- Robolectric shares one `Resources` between app and activity under AppCompat, so going back to the phone's own language is proved by the `language` flow on an API 28 emulator, not by a unit test.
 
 ### Task 13 (D3): Review successes, then close
 
-- [ ] Once PR #6 is settled:
-  - a coach reply counts as a success;
-  - so does a saved workout (Lane B) and a logged activity, as iOS.
-  - The first saved workout is a milestone (`once`).
-- [ ] The presenter that asks Play stays held (gate 5).
-- [ ] Close D3: flows (`settings` with appearance), docs, Fable's review, PR, report.
+- [x] A coach reply that ends well on screen counts as a success (`ThreadViewModel`), as iOS.
+- [x] `checkApiLevel` in every plain Kotlin module's `check`: the flows on Android 9 found `LocalDate.ofInstant` (Android 14) in `ReviewPrompter`, which ended the app after a coach reply on an older phone. Lint does not read those modules.
+- A saved workout, a logged activity and the first saved workout as a milestone move to Lane B, where those screens are built.
+- The presenter that asks Play stays held (gate 5).
+- [x] Close D3 (2026-12-22): the flows on API 37 and, for the first time, all 18 on API 28 (`minified`), docs, Fable's review, PR #11.
 
 ## Risks recorded now
 

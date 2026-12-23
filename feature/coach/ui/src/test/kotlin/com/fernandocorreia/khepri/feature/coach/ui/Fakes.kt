@@ -5,8 +5,10 @@ import com.fernandocorreia.khepri.core.common.AiSharing
 import com.fernandocorreia.khepri.core.common.BackgroundGrace
 import com.fernandocorreia.khepri.core.common.Cached
 import com.fernandocorreia.khepri.core.common.DataChangeBus
+import com.fernandocorreia.khepri.core.common.PickedFiles
 import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.Outcome
+import com.fernandocorreia.khepri.core.model.PickedFile
 import com.fernandocorreia.khepri.feature.coach.domain.model.Attachment
 import com.fernandocorreia.khepri.feature.coach.domain.model.ChatMessage
 import com.fernandocorreia.khepri.feature.coach.domain.model.CoachEvent
@@ -15,12 +17,10 @@ import com.fernandocorreia.khepri.feature.coach.domain.model.ConversationDetail
 import com.fernandocorreia.khepri.feature.coach.domain.model.ConversationKind
 import com.fernandocorreia.khepri.feature.coach.domain.model.ConversationSummary
 import com.fernandocorreia.khepri.feature.coach.domain.model.ExerciseSummary
-import com.fernandocorreia.khepri.feature.coach.domain.model.PickedFile
 import com.fernandocorreia.khepri.feature.coach.domain.model.Role
 import com.fernandocorreia.khepri.feature.coach.domain.model.ToolApproval
 import com.fernandocorreia.khepri.feature.coach.domain.repository.CoachRepository
 import com.fernandocorreia.khepri.feature.coach.domain.repository.ExerciseCatalog
-import com.fernandocorreia.khepri.feature.coach.domain.repository.PickedFiles
 import com.fernandocorreia.khepri.feature.coach.domain.usecase.DecideApproval
 import com.fernandocorreia.khepri.feature.coach.domain.usecase.LoadConversation
 import com.fernandocorreia.khepri.feature.coach.domain.usecase.LookUpExercise

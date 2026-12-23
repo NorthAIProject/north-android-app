@@ -2,13 +2,13 @@ package com.fernandocorreia.khepri.feature.coach.domain.repository
 
 import com.fernandocorreia.khepri.core.common.Cached
 import com.fernandocorreia.khepri.core.model.Outcome
+import com.fernandocorreia.khepri.core.model.PickedFile
 import com.fernandocorreia.khepri.feature.coach.domain.model.Attachment
 import com.fernandocorreia.khepri.feature.coach.domain.model.ChatMessage
 import com.fernandocorreia.khepri.feature.coach.domain.model.CoachEvent
 import com.fernandocorreia.khepri.feature.coach.domain.model.ConversationDetail
 import com.fernandocorreia.khepri.feature.coach.domain.model.ConversationKind
 import com.fernandocorreia.khepri.feature.coach.domain.model.ConversationSummary
-import com.fernandocorreia.khepri.feature.coach.domain.model.PickedFile
 import kotlinx.coroutines.flow.Flow
 
 /**

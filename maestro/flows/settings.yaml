@@ -1,6 +1,7 @@
 # Settings, as iOS SettingsUITests: from More, Coaching Style saves Socratic and
 # Warm, and both are there when the page is opened again (it loads from the
-# server); the rating switch keeps its choice; then Delete Account takes the
+# server); Dark is drawn at once, and is there again after a restart; the
+# rating switch keeps its choice; then Delete Account takes the
 # email typed back, deletes the account and signs out. Needs a new account,
 # which the flow deletes; see ../README.md.
 appId: ${APP_ID}
@@ -194,6 +195,47 @@ appId: ${APP_ID}
 - assertVisible:
     id: "strava-connect"
 - pressKey: Back
+# Appearance: a new account follows the phone; Dark draws at once and is kept.
+- scrollUntilVisible:
+    element:
+      id: "appearance"
+    direction: DOWN
+- tapOn:
+    id: "appearance"
+- assertVisible:
+    id: "appearance-0"
+    checked: true
+- takeScreenshot: appearance-menu
+- tapOn:
+    id: "appearance-2"
+- extendedWaitUntil:
+    visible: "Dark"
+    timeout: 5000
+- assertNotVisible:
+    id: "appearance-error"
+- takeScreenshot: appearance-dark
+# Still Dark after a restart. The account has it by then too; MainActivityTest covers the phone's own copy.
+- stopApp
+- launchApp:
+    stopApp: false
+- extendedWaitUntil:
+    visible:
+      id: "tab-more"
+    timeout: 20000
+- takeScreenshot: appearance-restarted
+- tapOn:
+    id: "tab-more"
+- scrollUntilVisible:
+    element:
+      id: "more-row-settings"
+    direction: DOWN
+- tapOn:
+    id: "more-row-settings"
+- scrollUntilVisible:
+    element:
+      id: "appearance"
+    direction: DOWN
+- assertVisible: "Dark"
 # The rating switch is this device's and stays off once turned off.
 - scrollUntilVisible:
     element:

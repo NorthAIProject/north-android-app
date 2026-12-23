@@ -5,14 +5,16 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.fernandocorreia.khepri.core.common.review.ReviewPrompter
 import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.Outcome
+import com.fernandocorreia.khepri.core.model.PickedFile
 import com.fernandocorreia.khepri.core.testing.FakeDataChangeBus
+import com.fernandocorreia.khepri.core.testing.FakeReviewStore
 import com.fernandocorreia.khepri.core.testing.MainDispatcherExtension
 import com.fernandocorreia.khepri.core.testing.TestDispatcherProvider
 import com.fernandocorreia.khepri.core.testing.immediateAccountWrites
 import com.fernandocorreia.khepri.feature.coach.domain.model.ApprovalCall
-import com.fernandocorreia.khepri.feature.coach.domain.model.PickedFile
 import com.fernandocorreia.khepri.feature.coach.domain.model.Role
 import com.fernandocorreia.khepri.feature.coach.domain.model.ToolApproval
 import com.fernandocorreia.khepri.feature.coach.domain.repository.CoachRepository
@@ -25,6 +27,7 @@ import com.fernandocorreia.khepri.feature.coach.ui.conversationStores
 import java.time.Instant
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
@@ -45,6 +48,8 @@ internal abstract class ThreadViewModelHarness {
     protected val picked = FakePickedFiles()
     protected val catalog = FakeExerciseCatalog()
     protected val effects = mutableListOf<ThreadEffect>()
+    protected val reviewed = FakeReviewStore()
+    private val reviews = ReviewPrompter(reviewed, clock, CoroutineScope(Dispatchers.Unconfined))
     protected var collector: Job? = null
     protected lateinit var model: ThreadViewModel
 
@@ -79,7 +84,9 @@ internal abstract class ThreadViewModelHarness {
         val writes = immediateAccountWrites()
         val stores = conversationStores(repository, clock, bus, writes, picked, catalog, grace)
         val factory = viewModelFactory {
-            initializer { ThreadViewModel("c1", stores, handle, account, TestDispatcherProvider(main.dispatcher)) }
+            initializer {
+                ThreadViewModel("c1", stores, handle, reviews, account, TestDispatcherProvider(main.dispatcher))
+            }
         }
         model = ViewModelProvider.create(owner, factory)[ThreadViewModel::class]
         collector = watching.launch(main.dispatcher) { model.state.collect {} }

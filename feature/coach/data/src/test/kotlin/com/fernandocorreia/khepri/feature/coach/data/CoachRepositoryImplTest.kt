@@ -22,13 +22,14 @@ import com.fernandocorreia.khepri.core.database.snapshot.AccountSnapshots
 import com.fernandocorreia.khepri.core.database.snapshot.SnapshotCache
 import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.Outcome
+import com.fernandocorreia.khepri.core.model.PickedFile
 import com.fernandocorreia.khepri.core.network.khepriRetrofit
+import com.fernandocorreia.khepri.core.network.multipart.ContentPickedFileBodies
+import com.fernandocorreia.khepri.core.network.multipart.ContentPickedFiles
+import com.fernandocorreia.khepri.core.network.multipart.PickedFileBodies
 import com.fernandocorreia.khepri.core.network.sse.SseClient
-import com.fernandocorreia.khepri.feature.coach.data.remote.AttachmentBodies
 import com.fernandocorreia.khepri.feature.coach.data.remote.CoachStreams
 import com.fernandocorreia.khepri.feature.coach.data.remote.CoachUploadApi
-import com.fernandocorreia.khepri.feature.coach.data.remote.ContentAttachmentBodies
-import com.fernandocorreia.khepri.feature.coach.data.remote.ContentPickedFiles
 import com.fernandocorreia.khepri.feature.coach.data.repository.CoachRepositoryImpl
 import com.fernandocorreia.khepri.feature.coach.data.repository.RemoteExerciseCatalog
 import com.fernandocorreia.khepri.feature.coach.domain.model.Attachment
@@ -36,7 +37,6 @@ import com.fernandocorreia.khepri.feature.coach.domain.model.CoachEvent
 import com.fernandocorreia.khepri.feature.coach.domain.model.CoachStreamException
 import com.fernandocorreia.khepri.feature.coach.domain.model.ConversationKind
 import com.fernandocorreia.khepri.feature.coach.domain.model.ExerciseSummary
-import com.fernandocorreia.khepri.feature.coach.domain.model.PickedFile
 import java.io.File
 import java.time.Clock
 import java.time.Instant
@@ -103,7 +103,7 @@ class CoachRepositoryImplTest {
     private val snapshots by lazy { AccountSnapshots(cache, Provider { signedIn }, accountScope, clock) }
     private lateinit var repository: CoachRepositoryImpl
     private lateinit var exercises: RemoteExerciseCatalog
-    private var bodies = AttachmentBodies { _, type -> "%PDF-1.7".toRequestBody(type) }
+    private var bodies = PickedFileBodies { _, type -> "%PDF-1.7".toRequestBody(type) }
 
     private val graced = mutableListOf<String>()
     private val grace =
@@ -127,7 +127,7 @@ class CoachRepositoryImplTest {
                 retrofit.create(ConversationsApi::class.java),
                 retrofit.create(CoachUploadApi::class.java),
                 CoachStreams(SseClient(client), base),
-                AttachmentBodies { file, type -> bodies.body(file, type) },
+                PickedFileBodies { file, type -> bodies.body(file, type) },
                 snapshots,
                 grace,
             )
@@ -383,7 +383,7 @@ class CoachRepositoryImplTest {
     @Test
     fun `a prepared photo goes up whole as photo jpg`() = runTest {
         val context = ApplicationProvider.getApplicationContext<android.content.Context>()
-        bodies = ContentAttachmentBodies(context.contentResolver)
+        bodies = ContentPickedFileBodies(context.contentResolver)
         val picture = File(context.cacheDir, "IMG_0002.png")
         picture.outputStream().use {
             Bitmap.createBitmap(300, 200, Bitmap.Config.ARGB_8888).compress(Bitmap.CompressFormat.PNG, 100, it)

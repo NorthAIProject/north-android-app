@@ -59,12 +59,17 @@ appId: ${APP_ID}
     timeout: 10000
 - tapOn:
     id: "wizard-continue"
-- extendedWaitUntil:
-    visible:
-      id: "com.android.permissioncontroller:id/permission_allow_button"
-    timeout: 10000
-- tapOn:
-    id: "com.android.permissioncontroller:id/permission_allow_button"
+# Android asks from 13 on; before that the app may notify, and the wizard goes on.
+- runFlow:
+    when:
+      true: ${SDK >= 33}
+    commands:
+      - extendedWaitUntil:
+          visible:
+            id: "com.android.permissioncontroller:id/permission_allow_button"
+          timeout: 10000
+      - tapOn:
+          id: "com.android.permissioncontroller:id/permission_allow_button"
 # Today, with the tour over it: three steps, each on its own tab.
 - extendedWaitUntil:
     visible:

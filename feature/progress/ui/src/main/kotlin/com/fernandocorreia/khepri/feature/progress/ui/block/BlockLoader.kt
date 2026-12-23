@@ -1,0 +1,39 @@
+package com.fernandocorreia.khepri.feature.progress.ui.block
+
+import com.fernandocorreia.khepri.core.model.Outcome
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+/** Loads one [StatsBlock] on the screen's [scope]; held by the screen only, never stored. */
+internal class BlockLoader<T>(private val scope: CoroutineScope, private val fetch: suspend () -> Outcome<T>) {
+    private val mutable = MutableStateFlow(StatsBlock<T>())
+    private var running: Job? = null
+
+    val state: StateFlow<StatsBlock<T>> = mutable.asStateFlow()
+
+    /**
+     * Asks again behind what is shown, a failure included. A load already running is joined, unless [restart]: then its
+     * answer is no longer wanted.
+     */
+    fun load(restart: Boolean = false): Job {
+        running?.let { if (it.isActive && !restart) return it else it.cancel() }
+        return scope
+            .launch {
+                val outcome = fetch()
+                mutable.update { it.after(outcome) }
+            }
+            .also { running = it }
+    }
+
+    /** Asks again from nothing: Try Again, or something else is asked for now. */
+    fun reload(): Job {
+        running?.cancel()
+        mutable.value = StatsBlock()
+        return load(restart = true)
+    }
+}

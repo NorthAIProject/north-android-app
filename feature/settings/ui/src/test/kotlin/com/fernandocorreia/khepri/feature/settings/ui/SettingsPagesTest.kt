@@ -17,6 +17,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 import com.fernandocorreia.khepri.core.model.AppError
+import com.fernandocorreia.khepri.feature.settings.domain.language.AccountLanguage
 import com.fernandocorreia.khepri.feature.settings.domain.model.CoachingTone
 import com.fernandocorreia.khepri.feature.settings.domain.model.UnitsSystem
 import com.fernandocorreia.khepri.feature.settings.domain.repository.UNKNOWN_VALUE
@@ -30,6 +31,8 @@ import com.fernandocorreia.khepri.feature.settings.ui.coaching.CoachingStyleUiSt
 import com.fernandocorreia.khepri.feature.settings.ui.diets.DietsContent
 import com.fernandocorreia.khepri.feature.settings.ui.diets.DietsEvent
 import com.fernandocorreia.khepri.feature.settings.ui.edit.Editable
+import com.fernandocorreia.khepri.feature.settings.ui.language.LanguageContent
+import com.fernandocorreia.khepri.feature.settings.ui.language.LanguageEvent
 import com.fernandocorreia.khepri.feature.settings.ui.units.UnitsContent
 import com.fernandocorreia.khepri.feature.settings.ui.units.UnitsEvent
 import org.junit.Assert.assertEquals
@@ -78,6 +81,17 @@ class SettingsPagesTest {
         compose.onNodeWithTag("settings-save").assertDoesNotExist()
         compose.onNodeWithTag("account-pick-tone").performClick()
         assertEquals(listOf<Any>("coaching"), events)
+    }
+
+    @Test
+    fun `Language names each of the four in itself, marks the account's and sends a pick`() {
+        show { LanguageContent(Editable(sampleProfile, sampleProfile), { events += it }, onBack = {}) }
+        compose.onNodeWithText("English").assertIsSelected()
+        compose.onNodeWithText("Português (Portugal)").assertIsNotSelected()
+        compose.onNodeWithText("Português (Brasil)").assertIsNotSelected()
+        compose.onNodeWithText("Español").assertIsNotSelected().performClick()
+        assertEquals(listOf<Any>(LanguageEvent.Pick(AccountLanguage.Spanish)), events)
+        compose.onNodeWithTag("settings-save").assertDoesNotExist()
     }
 
     @Test

@@ -4,6 +4,7 @@ import com.fernandocorreia.khepri.core.common.Cached
 import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.DataScope
 import com.fernandocorreia.khepri.core.model.Outcome
+import com.fernandocorreia.khepri.core.model.PickedFile
 import com.fernandocorreia.khepri.core.testing.FakeDataChangeBus
 import com.fernandocorreia.khepri.core.testing.immediateAccountWrites
 import com.fernandocorreia.khepri.feature.coach.domain.model.Attachment
@@ -13,7 +14,6 @@ import com.fernandocorreia.khepri.feature.coach.domain.model.CoachStreamExceptio
 import com.fernandocorreia.khepri.feature.coach.domain.model.ConversationDetail
 import com.fernandocorreia.khepri.feature.coach.domain.model.ConversationKind
 import com.fernandocorreia.khepri.feature.coach.domain.model.ConversationSummary
-import com.fernandocorreia.khepri.feature.coach.domain.model.PickedFile
 import com.fernandocorreia.khepri.feature.coach.domain.repository.CoachRepository
 import com.fernandocorreia.khepri.feature.coach.domain.usecase.DecideApproval
 import com.fernandocorreia.khepri.feature.coach.domain.usecase.ResumeReply

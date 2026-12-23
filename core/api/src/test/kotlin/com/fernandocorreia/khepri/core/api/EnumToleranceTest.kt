@@ -12,8 +12,8 @@ class EnumToleranceTest {
     private val enums: List<Class<*>> =
         TestContract.modelClasses.flatMap { listOf(it) + it.declaredClasses }.filter { it.isEnum }
 
-    /** Model enums at the pinned contract (the 9 query and path enums live in the endpoint interfaces). */
-    @Test fun `55 model enums are generated`() = assertEquals(55, enums.size, enums.joinToString { it.name })
+    /** Model enums at the pinned contract (the 10 query and path enums live in the endpoint interfaces). */
+    @Test fun `54 model enums are generated`() = assertEquals(54, enums.size, enums.joinToString { it.name })
 
     @TestFactory
     fun `every model enum has UNKNOWN and decodes an unknown value to it`(): List<DynamicTest> = enums.map { cls ->

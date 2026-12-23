@@ -1,7 +1,13 @@
 package com.fernandocorreia.khepri.feature.settings.ui.settings
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -10,9 +16,11 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
+import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.navigation.Route
 import com.fernandocorreia.khepri.core.navigation.SettingsPageId
 import com.fernandocorreia.khepri.core.navigation.Sheet
+import com.fernandocorreia.khepri.feature.settings.domain.appearance.AppearanceSetting
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -24,6 +32,7 @@ class SettingsScreenTest {
 
     private val events = mutableListOf<SettingsEvent>()
     private val opened = mutableListOf<Route>()
+    private var exports = 0
 
     private fun show(state: SettingsUiState = SettingsUiState(version = "0.1.0 (1)", askToRate = true)) =
         compose.setContent {
@@ -32,10 +41,27 @@ class SettingsScreenTest {
                     state,
                     onEvent = { events += it },
                     onOpen = { opened += it },
+                    onExport = { exports++ },
                     onBack = {},
                 )
             }
         }
+
+    @Test
+    fun `Export My Data asks for a place, waits while it runs, then says it is saved`() {
+        var state by mutableStateOf(SettingsUiState(version = "0.1.0 (1)"))
+        compose.setContent {
+            KhepriTheme {
+                SettingsContent(state, onEvent = {}, onOpen = {}, onExport = { exports++ }, onBack = {})
+            }
+        }
+        compose.onNodeWithText("Export My Data").performScrollTo().performClick()
+        assertEquals(1, exports)
+        state = state.copy(export = ExportState.Running)
+        compose.onNodeWithText("Preparing…").performScrollTo().assertIsNotEnabled()
+        state = state.copy(export = ExportState.Saved)
+        compose.onNodeWithText("Your export is saved.").assertIsDisplayed()
+    }
 
     @Test
     fun `each row opens its page, and the other features' pages by their own routes`() {
@@ -110,6 +136,30 @@ class SettingsScreenTest {
         assertEquals(listOf(SettingsEvent.ShowMeAround), events)
         compose.onNodeWithText("Version 0.1.0 (1)").performScrollTo()
     }
+
+    @Test
+    fun `the appearance row reads its choice, and its menu marks it and picks another`() {
+        show(settings(AppearanceState(AppearanceSetting.Dark, open = true)))
+        compose.onNodeWithTag("appearance").assert(hasText("Appearance")).assert(hasText("Dark"))
+        compose.onNodeWithTag("appearance-2").assertIsSelected()
+        compose.onNodeWithTag("appearance-1").performClick()
+        assertEquals(listOf<SettingsEvent>(SettingsEvent.ChooseAppearance(AppearanceSetting.Light)), events)
+    }
+
+    @Test
+    fun `an appearance the account did not take says so under the row`() {
+        show(
+            settings(
+                AppearanceState(AppearanceSetting.Dark, error = AppError.Conflict("Busy.", newerVersionJson = null))
+            )
+        )
+        compose
+            .onNodeWithTag("appearance-error")
+            .performScrollTo()
+            .assert(hasText("Saved on this phone, but not to your account: Busy."))
+    }
+
+    private fun settings(appearance: AppearanceState) = SettingsUiState(version = "0.1.0 (1)", appearance = appearance)
 
     @Test
     fun `the rating switch is one switch that sends the new choice`() {

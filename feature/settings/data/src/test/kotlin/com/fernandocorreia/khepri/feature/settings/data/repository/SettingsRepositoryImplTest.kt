@@ -5,6 +5,8 @@ import com.fernandocorreia.khepri.core.api.endpoint.SettingsApi
 import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.Outcome
 import com.fernandocorreia.khepri.core.network.khepriRetrofit
+import com.fernandocorreia.khepri.feature.settings.domain.appearance.AppearanceSetting
+import com.fernandocorreia.khepri.feature.settings.domain.model.AccountSettings
 import com.fernandocorreia.khepri.feature.settings.domain.model.AiCurrent
 import com.fernandocorreia.khepri.feature.settings.domain.model.AiKey
 import com.fernandocorreia.khepri.feature.settings.domain.model.AiProvider
@@ -36,6 +38,7 @@ import org.junit.jupiter.api.Test
 class SettingsRepositoryImplTest {
     private val server = MockWebServer()
     private lateinit var repository: SettingsRepositoryImpl
+    private lateinit var account: AccountSettingsRepositoryImpl
     private lateinit var ai: AiProviderRepositoryImpl
 
     @BeforeEach
@@ -45,6 +48,7 @@ class SettingsRepositoryImplTest {
         val retrofit = khepriRetrofit(server.url("/").toString(), client)
         repository =
             SettingsRepositoryImpl(retrofit.create(SettingsApi::class.java), retrofit.create(AccountApi::class.java))
+        account = AccountSettingsRepositoryImpl(retrofit.create(SettingsApi::class.java))
         ai = AiProviderRepositoryImpl(retrofit.create(SettingsApi::class.java))
     }
 
@@ -90,6 +94,39 @@ class SettingsRepositoryImplTest {
         assertEquals(setOf("email", "displayName", "timezone", "locale", "coachingStyle", "coachingTone"), body.keys)
         assertEquals(JsonPrimitive("tough_love"), body["coachingTone"])
         assertEquals(JsonPrimitive("Ana M"), body["displayName"])
+    }
+
+    @Test
+    fun `the account's settings are its language and appearance, null until it chose one`() = runTest {
+        answer(golden("profile-appearance"))
+        assertEquals(Outcome.Ok(AccountSettings("en", AppearanceSetting.Light)), account.accountSettings())
+        answer(golden("profile"))
+        assertEquals(Outcome.Ok(AccountSettings("en", appearance = null)), account.accountSettings())
+    }
+
+    @Test
+    fun `an appearance save sends the server's own profile back with only the appearance changed`() = runTest {
+        answer(golden("profile"))
+        answer(golden("profile-appearance"))
+        assertEquals(Outcome.Ok(Unit), account.saveAppearance(AppearanceSetting.Dark))
+        assertEquals("GET", sent().first.method)
+        val (request, body) = sent()
+        assertEquals("PUT", request.method)
+        val stored = Json.parseToJsonElement(golden("profile")).jsonObject
+        assertEquals(stored + ("appearance" to JsonPrimitive("dark")), body.toMap())
+    }
+
+    @Test
+    fun `an appearance save writes nothing over a profile it cannot read or send back whole`() = runTest {
+        answer("{}", code = 500)
+        assertEquals(
+            AppError.Server::class,
+            (account.saveAppearance(AppearanceSetting.Dark) as Outcome.Err).error::class,
+        )
+        answer(golden("profile").replace("\"direct\"", "\"stoic\""))
+        val refused = (account.saveAppearance(AppearanceSetting.Dark) as Outcome.Err).error
+        assertEquals(UNKNOWN_VALUE, (refused as AppError.FieldValidation).fields["coachingTone"])
+        assertEquals(2, server.requestCount)
     }
 
     @Test

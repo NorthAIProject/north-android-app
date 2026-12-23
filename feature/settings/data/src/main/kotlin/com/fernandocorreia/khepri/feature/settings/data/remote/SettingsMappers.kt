@@ -6,6 +6,8 @@ import com.fernandocorreia.khepri.core.api.model.DietSettingsDto
 import com.fernandocorreia.khepri.core.api.model.NotificationSettingsDto
 import com.fernandocorreia.khepri.core.api.model.PreferencesDto
 import com.fernandocorreia.khepri.core.api.model.ProfileDto
+import com.fernandocorreia.khepri.feature.settings.domain.appearance.AppearanceSetting
+import com.fernandocorreia.khepri.feature.settings.domain.model.AccountSettings
 import com.fernandocorreia.khepri.feature.settings.domain.model.AiCurrent
 import com.fernandocorreia.khepri.feature.settings.domain.model.AiKey
 import com.fernandocorreia.khepri.feature.settings.domain.model.AiProvider
@@ -34,6 +36,9 @@ internal fun ProfileDto.toProfile(): Profile =
                 ProfileDto.CoachingTone.UNKNOWN -> CoachingTone.Unknown
             },
     )
+
+internal fun ProfileDto.toAccountSettings(): AccountSettings =
+    AccountSettings(locale = locale, appearance = appearance?.let(AppearanceSetting::of))
 
 /**
  * The request for a profile save, without the appearance (left out keeps the stored one). Null for a tone this build

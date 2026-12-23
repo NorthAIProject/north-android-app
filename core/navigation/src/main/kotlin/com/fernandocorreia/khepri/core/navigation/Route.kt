@@ -1,6 +1,7 @@
 package com.fernandocorreia.khepri.core.navigation
 
 import androidx.navigation3.runtime.NavKey
+import com.fernandocorreia.khepri.core.model.PlanKind
 import kotlinx.serialization.Serializable
 
 /**
@@ -39,6 +40,9 @@ public sealed interface Route : NavKey {
 
     /** Settings → Body & Goal, drawn by nutrition. */
     @Serializable public data object BodyAndGoal : Route
+
+    /** One lift's history over Training Stats. [name] titles the page before anything loads. */
+    @Serializable public data class LiftStats(val key: String, val name: String) : Route
 
     @Serializable public data class CoachThread(val conversationId: String) : FullScreen
 }
@@ -84,6 +88,16 @@ public sealed interface Sheet : Route {
     /** Today's check-in over the current tab; its half-filled form survives process death. */
     @Serializable
     public data object CheckInFlow : Sheet {
+        override val survivesProcessDeath: Boolean
+            get() = true
+    }
+
+    /**
+     * Import a plan from a file or a photo. [expecting] is only the kind the screen under it is about, tried first. Any
+     * screen opens it with `Navigator.push`. It holds the draft under review, so a link that changes tab leaves it be.
+     */
+    @Serializable
+    public data class PlanImport(val expecting: PlanKind) : Sheet {
         override val survivesProcessDeath: Boolean
             get() = true
     }

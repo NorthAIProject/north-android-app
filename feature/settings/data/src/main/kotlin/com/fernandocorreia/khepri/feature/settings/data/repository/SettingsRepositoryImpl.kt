@@ -57,7 +57,8 @@ constructor(private val api: SettingsApi, private val accountApi: AccountApi) : 
     override suspend fun deleteAccount(confirmEmail: String): Outcome<Unit> = apiCallUnit {
         accountApi.deleteAccount(DeleteAccountRequestDto(confirmEmail = confirmEmail))
     }
-
-    private fun unsendable(field: String): Outcome<Nothing> =
-        Outcome.Err(AppError.FieldValidation(UNKNOWN_VALUE, mapOf(field to UNKNOWN_VALUE)))
 }
+
+/** The refusal of a save that would send a value this build does not know. */
+internal fun unsendable(field: String): Outcome<Nothing> =
+    Outcome.Err(AppError.FieldValidation(UNKNOWN_VALUE, mapOf(field to UNKNOWN_VALUE)))

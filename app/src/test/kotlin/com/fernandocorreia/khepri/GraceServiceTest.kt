@@ -7,6 +7,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.fernandocorreia.khepri.background.GraceService
 import com.fernandocorreia.khepri.background.ServiceGraceStarter
 import com.fernandocorreia.khepri.core.common.GraceKeeper
+import com.fernandocorreia.khepri.core.common.GraceNames
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.HiltTestApplication
@@ -16,6 +17,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
@@ -89,6 +91,18 @@ class GraceServiceTest {
         assertFalse(keeper.heldSince(Instant.now()))
         assertTrue(shadowOf(service).isStoppedBySelf)
         gate.complete(Unit)
+    }
+
+    @Test
+    fun `the notification says what is under way`() {
+        fun title(name: String): String {
+            val intent = GraceService.intent(ApplicationProvider.getApplicationContext(), name)
+            val service = Robolectric.buildService(GraceService::class.java, intent).create().startCommand(0, 1).get()
+            return shadowOf(shadowOf(service).lastForegroundNotification).contentTitle.toString()
+        }
+        assertEquals("Your coach is replying", title("Coach reply"))
+        assertEquals("Reading your plan\u2026", title(GraceNames.PLAN_READ))
+        assertEquals("Saving\u2026", title(GraceNames.PLAN_SAVE))
     }
 
     @Test
