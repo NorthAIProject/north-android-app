@@ -19,7 +19,7 @@ import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 /** One thing that can be done to a row. A [destructive] one is red. */
 internal data class RowAction(
     val label: String,
-    @param:DrawableRes val icon: Int,
+    @param:DrawableRes val icon: Int?,
     val tag: String,
     val destructive: Boolean = false,
     val onPick: () -> Unit,
@@ -47,7 +47,8 @@ internal fun ActionMenu(
                     onDismiss()
                     action.onPick()
                 },
-                leadingIcon = { Icon(painterResource(action.icon), contentDescription = null, tint = color) },
+                leadingIcon =
+                    action.icon?.let { { Icon(painterResource(it), contentDescription = null, tint = color) } },
                 modifier = Modifier.testTag(action.tag),
             )
         }

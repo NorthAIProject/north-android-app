@@ -98,6 +98,24 @@
     "pt-PT": "Não atualizado, a mostrar %1$s",
     "pt-BR": "Não atualizado, mostrando %1$s"
   },
+  "nutrition_day_has_left": {
+    "en": "This day has left",
+    "es": "Restante este día",
+    "pt-PT": "Restante neste dia",
+    "pt-BR": "Restante neste dia"
+  },
+  "nutrition_delete_plan_body": {
+    "en": "Its days and meals go with it.",
+    "es": "Sus días y comidas también se eliminarán.",
+    "pt-PT": "Os dias e as refeições também serão eliminados.",
+    "pt-BR": "Os dias e as refeições também serão excluídos."
+  },
+  "nutrition_delete_plan_title": {
+    "en": "Delete %1$s?",
+    "es": "¿Eliminar %1$s?",
+    "pt-PT": "Eliminar %1$s?",
+    "pt-BR": "Excluir %1$s?"
+  },
   "of_amount_ml": {
     "en": "of %1$s ml",
     "es": "de %1$s ml",

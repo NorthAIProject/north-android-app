@@ -47,11 +47,11 @@ import com.fernandocorreia.khepri.core.designsystem.component.KhepriTextField
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.navigation.ui.HoldSheet
+import com.fernandocorreia.khepri.core.ui.ChoiceRow
 import com.fernandocorreia.khepri.core.ui.GroupedSection
 import com.fernandocorreia.khepri.core.ui.R
 import com.fernandocorreia.khepri.core.ui.description
 import com.fernandocorreia.khepri.feature.settings.domain.model.AiSettings
-import com.fernandocorreia.khepri.feature.settings.ui.edit.ChoiceRow
 
 @Composable
 internal fun AiKeySheet(modifier: Modifier = Modifier, viewModel: AiKeyViewModel = hiltViewModel()) {

@@ -76,7 +76,7 @@ class OngoingWorkout @Inject constructor(@ApplicationContext private val context
 
     private fun longerRest() = action(R.drawable.ic_play, UiR.string.text_15s, WorkoutService.LONGER_REST)
 
-    private fun skipRest() = action(R.drawable.ic_check_circle, UiR.string.skip_rest, WorkoutService.SKIP_REST)
+    private fun skipRest() = action(UiR.drawable.ic_check_circle, UiR.string.skip_rest, WorkoutService.SKIP_REST)
 
     private fun action(@DrawableRes icon: Int, @StringRes label: Int, name: String): Notification.Action {
         val intent = Intent(context, WorkoutService::class.java).setAction(name)

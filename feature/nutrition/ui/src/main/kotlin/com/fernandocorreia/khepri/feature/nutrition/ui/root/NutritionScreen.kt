@@ -26,18 +26,20 @@ import com.fernandocorreia.khepri.core.ui.SectionTopBar
 import com.fernandocorreia.khepri.core.ui.Segment
 import com.fernandocorreia.khepri.core.ui.Segments
 import com.fernandocorreia.khepri.feature.nutrition.ui.ingredients.IngredientsPart
+import com.fernandocorreia.khepri.feature.nutrition.ui.plans.MealPlansPart
 import com.fernandocorreia.khepri.feature.nutrition.ui.today.FoodLogContent
 import com.fernandocorreia.khepri.feature.nutrition.ui.today.FoodLogPart
 import com.fernandocorreia.khepri.feature.nutrition.ui.today.FoodLogUiState
 import com.fernandocorreia.khepri.feature.nutrition.ui.today.previewLog
 
-/** iOS `NutritionScreen`: what was eaten today and the ingredients, one at a time. */
+/** iOS `NutritionScreen`: what was eaten today, the meal plans and the ingredients, one at a time. */
 @Composable
 fun NutritionScreen(viewModel: NutritionViewModel, modifier: Modifier = Modifier) {
     val part by viewModel.part.collectAsStateWithLifecycle()
     NutritionFrame(part, viewModel::onEvent, modifier) {
         when (part) {
             NutritionPart.Today -> FoodLogPart(hiltViewModel())
+            NutritionPart.Plans -> MealPlansPart(hiltViewModel())
             NutritionPart.Ingredients -> IngredientsPart(hiltViewModel())
         }
     }
@@ -66,6 +68,7 @@ internal fun NutritionFrame(
             Segments(
                 listOf(
                     Segment(NutritionPart.Today, stringResource(R.string.today), "nutrition-today"),
+                    Segment(NutritionPart.Plans, stringResource(R.string.plans), "nutrition-plans"),
                     Segment(NutritionPart.Ingredients, stringResource(R.string.ingredients), "nutrition-ingredients"),
                 ),
                 part,

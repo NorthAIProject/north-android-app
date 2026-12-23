@@ -37,7 +37,6 @@ import com.fernandocorreia.khepri.feature.workout.domain.model.LiftMath
 import com.fernandocorreia.khepri.feature.workout.domain.model.Workout
 import com.fernandocorreia.khepri.feature.workout.domain.model.WorkoutPhase
 import com.fernandocorreia.khepri.feature.workout.domain.model.WorkoutRecap
-import com.fernandocorreia.khepri.feature.workout.ui.R as WorkoutR
 import com.fernandocorreia.khepri.feature.workout.ui.session.TABULAR
 import com.fernandocorreia.khepri.feature.workout.ui.session.WorkoutEvent
 import com.fernandocorreia.khepri.feature.workout.ui.session.clock
@@ -82,7 +81,7 @@ private fun Heading() {
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Icon(
-            painterResource(WorkoutR.drawable.ic_check_circle),
+            painterResource(R.drawable.ic_check_circle),
             contentDescription = null,
             tint = KhepriTheme.colors.signal,
             modifier = Modifier.size(64.dp),

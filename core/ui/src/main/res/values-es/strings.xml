@@ -1145,6 +1145,9 @@
     <string name="numbers_you_had_already_entered_were">Se han mantenido los números que ya habías introducido.</string>
     <string name="nutrients">Nutrientes</string>
     <string name="nutrition">Nutrición</string>
+    <string name="nutrition_day_has_left">Restante este día</string>
+    <string name="nutrition_delete_plan_body">Sus días y comidas también se eliminarán.</string>
+    <string name="nutrition_delete_plan_title">¿Eliminar %1$s?</string>
     <string name="oauth_authorization_url_is_invalid">La URL de autorización de OAuth no es válida.</string>
     <string name="oauth_callback_did_not_return_an">La devolución de llamada de OAuth no devolvió un código de autorización.</string>
     <string name="oauth_callback_did_not_return_state">La devolución de llamada de OAuth no devolvió el estado.</string>

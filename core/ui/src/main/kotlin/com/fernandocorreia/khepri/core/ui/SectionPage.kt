@@ -42,7 +42,6 @@ public fun <T> SectionPage(
 }
 
 /** What a [SectionPage] shows under its bar, for a page that is one part of a screen. */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 public fun <T> PageBody(
     page: PageState<T>,
@@ -50,6 +49,34 @@ public fun <T> PageBody(
     tag: String,
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.(T) -> Unit,
+) {
+    PageFrame(page, onRefresh, tag, modifier) { value ->
+        Column(
+            Modifier.fillMaxSize()
+                .testTag("$tag-scroll")
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = KhepriTheme.spacing.lg)
+                .padding(top = KhepriTheme.spacing.sm, bottom = KhepriTheme.spacing.xxl),
+            verticalArrangement = Arrangement.spacedBy(KhepriTheme.spacing.lg),
+        ) {
+            page.stale?.let { StalenessLine(it) }
+            content(value)
+        }
+    }
+}
+
+/**
+ * Waiting, failed, or [content] pulled to refresh. For a page that scrolls by itself: a long one, in a lazy list, which
+ * shows [PageState.stale] too.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+public fun <T> PageFrame(
+    page: PageState<T>,
+    onRefresh: () -> Unit,
+    tag: String,
+    modifier: Modifier = Modifier,
+    content: @Composable (T) -> Unit,
 ) {
     Box(modifier.fillMaxSize()) {
         when (val loaded = page.content) {
@@ -60,19 +87,7 @@ public fun <T> PageBody(
                 )
             is Loadable.Failed -> ErrorState(loaded.error, onRetry = onRefresh)
             is Loadable.Content ->
-                PullToRefreshBox(loaded.refreshing, onRefresh, Modifier.fillMaxSize()) {
-                    Column(
-                        Modifier.fillMaxSize()
-                            .testTag("$tag-scroll")
-                            .verticalScroll(rememberScrollState())
-                            .padding(horizontal = KhepriTheme.spacing.lg)
-                            .padding(top = KhepriTheme.spacing.sm, bottom = KhepriTheme.spacing.xxl),
-                        verticalArrangement = Arrangement.spacedBy(KhepriTheme.spacing.lg),
-                    ) {
-                        page.stale?.let { StalenessLine(it) }
-                        content(loaded.value)
-                    }
-                }
+                PullToRefreshBox(loaded.refreshing, onRefresh, Modifier.fillMaxSize()) { content(loaded.value) }
         }
     }
 }

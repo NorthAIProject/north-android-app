@@ -1,4 +1,4 @@
-package com.fernandocorreia.khepri.feature.settings.ui.edit
+package com.fernandocorreia.khepri.core.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -11,8 +11,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
-import com.fernandocorreia.khepri.core.ui.GroupedRow
-import com.fernandocorreia.khepri.feature.settings.ui.R
 
 /**
  * One choice of several in a grouped section (iOS inline `Picker`, and the coaching presets): the [label], an optional
@@ -20,7 +18,7 @@ import com.fernandocorreia.khepri.feature.settings.ui.R
  * not a button; TalkBack reads it as a radio button.
  */
 @Composable
-internal fun ChoiceRow(
+public fun ChoiceRow(
     label: String,
     selected: Boolean,
     onClick: () -> Unit,

@@ -53,6 +53,9 @@ public sealed interface Route : NavKey {
     /** Settings → Body & Goal, drawn by nutrition. */
     @Serializable public data object BodyAndGoal : Route
 
+    /** One meal plan. [name] titles the page before anything loads. */
+    @Serializable public data class MealPlan(val id: String, val name: String) : Route
+
     /** One lift's history over Training Stats. [name] titles the page before anything loads. */
     @Serializable public data class LiftStats(val key: String, val name: String) : Route
 
@@ -167,6 +170,30 @@ public sealed interface Sheet : Route {
     /** A food of the person's own; the form survives process death. */
     @Serializable
     public data object NewIngredient : Sheet {
+        override val survivesProcessDeath: Boolean
+            get() = true
+    }
+
+    /** A new meal plan, made from the daily target; the form survives process death. */
+    @Serializable
+    public data object NewMealPlan : Sheet {
+        override val survivesProcessDeath: Boolean
+            get() = true
+    }
+
+    /** Adds a food by weight to one option of a plan's meal. */
+    @Serializable public data class MealPortion(val planId: String, val mealId: String) : Sheet
+
+    /** What one day of an advanced plan asks for itself. */
+    @Serializable
+    public data class MealDayTarget(val planId: String, val dayId: String) : Sheet {
+        override val survivesProcessDeath: Boolean
+            get() = true
+    }
+
+    /** A meal plan's name and carbs. */
+    @Serializable
+    public data class MealPlanSettings(val planId: String) : Sheet {
         override val survivesProcessDeath: Boolean
             get() = true
     }

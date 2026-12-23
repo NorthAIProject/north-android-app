@@ -5,18 +5,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsNotEnabled
-import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.performSemanticsAction
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.fernandocorreia.khepri.core.designsystem.theme.Appearance
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
-import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.PlanMacros
 import com.fernandocorreia.khepri.core.navigation.AppTab.Today
-import com.fernandocorreia.khepri.core.screenshot.ScreenshotHarness
 import com.fernandocorreia.khepri.core.ui.Loadable
 import com.fernandocorreia.khepri.core.ui.PageState
 import com.fernandocorreia.khepri.core.ui.Staleness
@@ -42,7 +36,6 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
 import org.junit.Assert.assertEquals
-import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
@@ -51,29 +44,9 @@ import org.robolectric.annotation.GraphicsMode
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "w360dp-h640dp-xhdpi")
-class NutritionScreenshotTest {
-    @get:Rule val compose = createComposeRule()
-
-    private val shots = ScreenshotHarness(compose)
-    private val offline = AppError.Network(interrupted = false)
+class NutritionScreenshotTest : NutritionShots() {
     private val stale =
         Staleness(offline = true, Instant.parse("2026-10-14T07:05:00Z"), LocalDate.of(2026, 10, 14), ZoneOffset.UTC)
-
-    /** Light, dark, then large Portuguese text. */
-    private fun everyVariant(name: String) {
-        shots.capture(name)
-        shots.appearance = Appearance.Dark
-        shots.capture("${name}_dark")
-        shots.appearance = Appearance.Light
-        shots.language = "pt-PT"
-        shots.fontScale = 2f
-        shots.capture("${name}_2x_pt_pt")
-        shots.language = "en"
-        shots.fontScale = 1f
-    }
-
-    private fun tap(tag: String) =
-        compose.onNodeWithTag(tag, useUnmergedTree = true).performSemanticsAction(SemanticsActions.OnClick)
 
     @Test
     fun `today against the goal`() {

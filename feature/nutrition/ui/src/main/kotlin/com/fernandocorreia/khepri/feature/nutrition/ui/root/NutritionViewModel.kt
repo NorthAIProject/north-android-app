@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.StateFlow
 
 enum class NutritionPart {
     Today,
+    Plans,
     Ingredients,
 }
 

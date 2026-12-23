@@ -16,6 +16,11 @@ object CarbTypes {
 
     /** Those with a fixed band. */
     val PRESETS = listOf("no_carb", "low_carb", MID, "high_carb")
+
+    /** The percent of the target's carbs a [CUSTOM] plan can take, a [CUSTOM_STEP] at a time from [CUSTOM_USUAL]. */
+    val CUSTOM_SHARES = 0..100
+    const val CUSTOM_STEP = 5
+    const val CUSTOM_USUAL = 40
 }
 
 /** Weekdays as the server counts them, from Sunday, 0, in the order a week is shown. */

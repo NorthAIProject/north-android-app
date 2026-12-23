@@ -1,6 +1,8 @@
 package com.fernandocorreia.khepri.feature.nutrition.ui
 
 import com.fernandocorreia.khepri.core.model.Outcome
+import com.fernandocorreia.khepri.core.model.PlanMacros
+import com.fernandocorreia.khepri.core.model.PlanOverage
 import com.fernandocorreia.khepri.core.navigation.AppDestination
 import com.fernandocorreia.khepri.core.navigation.AppTab
 import com.fernandocorreia.khepri.core.navigation.Navigator
@@ -9,12 +11,15 @@ import com.fernandocorreia.khepri.core.testing.FakeHeld
 import com.fernandocorreia.khepri.feature.nutrition.domain.model.FoodLog
 import com.fernandocorreia.khepri.feature.nutrition.domain.model.Ingredient
 import com.fernandocorreia.khepri.feature.nutrition.domain.model.MealPlan
+import com.fernandocorreia.khepri.feature.nutrition.domain.model.MealPlanEdit
 import com.fernandocorreia.khepri.feature.nutrition.domain.model.MealPlanSummary
 import com.fernandocorreia.khepri.feature.nutrition.domain.model.NewIngredient
 import com.fernandocorreia.khepri.feature.nutrition.domain.model.NewMealPlan
 import com.fernandocorreia.khepri.feature.nutrition.domain.model.PlanOptions
+import com.fernandocorreia.khepri.feature.nutrition.domain.model.PlanWrite
 import com.fernandocorreia.khepri.feature.nutrition.domain.repository.FoodLogRepository
 import com.fernandocorreia.khepri.feature.nutrition.domain.repository.IngredientRepository
+import com.fernandocorreia.khepri.feature.nutrition.domain.repository.MealPlanRepository
 import com.fernandocorreia.khepri.feature.nutrition.domain.repository.MealPlansRepository
 import com.fernandocorreia.khepri.feature.nutrition.ui.log.previewFoods
 import kotlinx.coroutines.CompletableDeferred
@@ -116,3 +121,36 @@ class FakeMealPlans : MealPlansRepository {
 
     override suspend fun everyPlan() = every
 }
+
+/** One plan. Every edit is kept with whether it was confirmed, and answered by [answers] in turn, then saved. */
+class FakeMealPlan : MealPlanRepository {
+    val plan = FakeHeld<MealPlan>()
+    val edits = mutableListOf<Pair<MealPlanEdit, Boolean>>()
+    val answers = ArrayDeque<Outcome<PlanWrite>>()
+    var gate: CompletableDeferred<Unit>? = null
+
+    override fun observe(planId: String) = plan.held
+
+    override suspend fun refresh(planId: String) = plan.refresh()
+
+    override suspend fun edit(planId: String, change: MealPlanEdit, confirmOverage: Boolean): Outcome<PlanWrite> {
+        edits += change to confirmOverage
+        gate?.await()
+        return answers.removeFirstOrNull() ?: Outcome.Ok(PlanWrite.Saved)
+    }
+}
+
+/** Monday goes over on carbs, which an advanced plan can accept. */
+internal val overage =
+    PlanOverage(
+        canConfirm = true,
+        days =
+            listOf(
+                PlanOverage.Day(
+                    weekday = 1,
+                    target = PlanMacros(2200.0, 130.0, 78.0, 70.0),
+                    consumed = PlanMacros(1900.0, 90.0, 94.0, 50.0),
+                    over = PlanMacros(0.0, 0.0, 16.0, 0.0),
+                )
+            ),
+    )

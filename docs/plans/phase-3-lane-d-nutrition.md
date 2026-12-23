@@ -81,11 +81,11 @@ Branch `feat/phase-3-lane-d-nutrition`, stacked on `feat/phase-3-lane-b2-workout
 
 **Files:** `feature/nutrition/ui/.../{plans,plan,sheets}/*`; `Route.MealPlan(id)`; sheets `NewMealPlan`, `MealPortion(planId, mealId)`, `MealDayTarget(planId, dayId)`, `MealPlanSettings(planId)`.
 
-- [ ] Plans: rows, delete, New Plan, Import Plan, Build with AI. New Plan: target or the way to Body & Goal; Easy with days, Advanced with weekdays and a custom share of 0 to 100% by 5; going back to Easy drops a custom share for mid carb.
-- [ ] A plan: target and settings, the plan's notes, each day with its status, meals, options and portions; optional foods and meals say they are not counted; add and remove days, meals, options, portions; Switch to Easy asks first, because it resets every day.
-- [ ] The overage question, with a line for each day. The refused write is held in the state of the page or sheet that made it, which draws the question over itself; a sheet is held open while it saves.
-- [ ] Portion: the day's remaining, before and after. An alternative has none, and says why. Day target: follow the plan, a carb band, or exact grams up to the target.
-- [ ] Screenshots. Gate, scan, commit.
+- [x] Plans: rows, delete, New Plan, Import Plan (Build with AI comes with Task 6). New Plan: target or the way to Body & Goal; Easy with days, Advanced with weekdays and a custom share of 0 to 100% by 5; going back to Easy drops a custom share for mid carb.
+- [x] A plan: target and settings, the plan's notes, each day with its status, meals, options and portions; optional foods and meals say they are not counted; add and remove days, meals, options, portions; Switch to Easy asks first, because it resets every day.
+- [x] The overage question, with a line for each day. The refused write is held in the state of the page or sheet that made it, which draws the question over itself; a sheet is held open while it saves.
+- [x] Portion: the day's remaining, before and after. An alternative has none, and says why. Day target: follow the plan, a carb band, or exact grams up to the target.
+- [x] Screenshots. Gate, scan, commit.
 
 ### Task 5: Body & Goal
 

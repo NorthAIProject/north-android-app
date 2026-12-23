@@ -16,6 +16,7 @@ import com.fernandocorreia.khepri.feature.nutrition.domain.usecase.LogPlanMeal
 import com.fernandocorreia.khepri.feature.nutrition.domain.usecase.SearchIngredients
 import com.fernandocorreia.khepri.feature.nutrition.ui.components.IngredientResults
 import com.fernandocorreia.khepri.feature.nutrition.ui.components.IngredientSearch
+import com.fernandocorreia.khepri.feature.nutrition.ui.components.PortionGrams
 import com.fernandocorreia.khepri.feature.nutrition.ui.components.shown
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -33,7 +34,7 @@ data class LogFoodUiState(
     /** The meals of the person's plans; null until they were read. */
     val meals: List<LoggableMeal>? = null,
     val picked: Ingredient? = null,
-    val grams: Int = USUAL_GRAMS,
+    val grams: Int = PortionGrams.USUAL,
     val saving: Boolean = false,
     /** Why the meals did not load, or why nothing was logged. */
     val error: AppError? = null,
@@ -51,12 +52,6 @@ data class LogFoodUiState(
     /** What the grams chosen of the picked food come to. */
     val calories: Double
         get() = picked?.per100g?.portion(grams.toDouble())?.calories ?: 0.0
-
-    companion object {
-        const val USUAL_GRAMS = 100
-        val GRAMS = 5..2000
-        const val GRAMS_STEP = 5
-    }
 }
 
 sealed interface LogFoodEvent {
@@ -144,8 +139,7 @@ constructor(
 
     /** One serving, or 100 g of a food without one. */
     private fun Ingredient.usual(): Int =
-        servingGrams.roundToInt().takeIf { it > 0 }?.coerceAtMost(LogFoodUiState.GRAMS.last)
-            ?: LogFoodUiState.USUAL_GRAMS
+        servingGrams.roundToInt().takeIf { it > 0 }?.coerceAtMost(PortionGrams.RANGE.last) ?: PortionGrams.USUAL
 
     private companion object {
         const val STOP_TIMEOUT_MS = 5_000L

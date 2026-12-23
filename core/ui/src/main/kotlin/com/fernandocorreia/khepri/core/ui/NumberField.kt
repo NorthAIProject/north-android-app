@@ -14,7 +14,7 @@ import com.fernandocorreia.khepri.core.designsystem.component.KhepriTextField
 
 /**
  * A number that may be missing. While it has the cursor it shows what was typed ("12." on the way to "12.5"); otherwise
- * [value], which the server may change. [onLeave] is called as the cursor goes.
+ * [value], which the server may change. [onLeave] is called as the cursor goes. [placeholder] says what it may be.
  */
 @Composable
 public fun NumberField(
@@ -23,6 +23,7 @@ public fun NumberField(
     onLeave: () -> Unit,
     label: String,
     modifier: Modifier = Modifier,
+    placeholder: String? = null,
 ) {
     val locale = appLocale()
     var focused by remember { mutableStateOf(false) }
@@ -37,6 +38,7 @@ public fun NumberField(
             }
         },
         label = label,
+        placeholder = placeholder,
         modifier =
             modifier.onFocusChanged {
                 if (it.isFocused == focused) return@onFocusChanged

@@ -276,7 +276,7 @@ internal fun CopyRow(label: Int, copied: Boolean, tag: String, onCopy: () -> Uni
     NavigationRow(
         stringResource(if (copied) R.string.copied else label),
         onClick = onCopy,
-        icon = painterResource(if (copied) SettingsR.drawable.ic_check else SettingsR.drawable.ic_copy),
+        icon = painterResource(if (copied) R.drawable.ic_check else SettingsR.drawable.ic_copy),
         chevron = false,
         modifier = Modifier.semantics { if (copied) liveRegion = LiveRegionMode.Polite }.testTag(tag),
     )
