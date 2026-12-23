@@ -10,7 +10,6 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.fernandocorreia.khepri.core.api.ApiJson
 import com.fernandocorreia.khepri.core.api.endpoint.ConversationsApi
-import com.fernandocorreia.khepri.core.api.endpoint.ExercisesApi
 import com.fernandocorreia.khepri.core.api.model.ConversationDetailDto
 import com.fernandocorreia.khepri.core.api.model.ConversationListDto
 import com.fernandocorreia.khepri.core.common.DispatcherProvider
@@ -31,12 +30,10 @@ import com.fernandocorreia.khepri.core.network.sse.SseClient
 import com.fernandocorreia.khepri.feature.coach.data.remote.CoachStreams
 import com.fernandocorreia.khepri.feature.coach.data.remote.CoachUploadApi
 import com.fernandocorreia.khepri.feature.coach.data.repository.CoachRepositoryImpl
-import com.fernandocorreia.khepri.feature.coach.data.repository.RemoteExerciseCatalog
 import com.fernandocorreia.khepri.feature.coach.domain.model.Attachment
 import com.fernandocorreia.khepri.feature.coach.domain.model.CoachEvent
 import com.fernandocorreia.khepri.feature.coach.domain.model.CoachStreamException
 import com.fernandocorreia.khepri.feature.coach.domain.model.ConversationKind
-import com.fernandocorreia.khepri.feature.coach.domain.model.ExerciseSummary
 import java.io.File
 import java.time.Clock
 import java.time.Instant
@@ -102,7 +99,6 @@ class CoachRepositoryImplTest {
     private val accountScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val snapshots by lazy { AccountSnapshots(cache, Provider { signedIn }, accountScope, clock) }
     private lateinit var repository: CoachRepositoryImpl
-    private lateinit var exercises: RemoteExerciseCatalog
     private var bodies = PickedFileBodies { _, type -> "%PDF-1.7".toRequestBody(type) }
 
     private val graced = mutableListOf<String>()
@@ -121,7 +117,6 @@ class CoachRepositoryImplTest {
         val client = OkHttpClient.Builder().retryOnConnectionFailure(false).build()
         val base = server.url("/").toString()
         val retrofit = khepriRetrofit(base, client)
-        exercises = RemoteExerciseCatalog(retrofit.create(ExercisesApi::class.java))
         repository =
             CoachRepositoryImpl(
                 retrofit.create(ConversationsApi::class.java),
@@ -256,16 +251,6 @@ class CoachRepositoryImplTest {
         assertEquals(setOf("text", "mediaId"), body(request).keys)
         assertEquals("""{"text":"How do I squat?","mediaId":"m5"}""", request.body?.utf8())
         assertEquals(1, server.requestCount)
-    }
-
-    @Test
-    fun `an exercise a reply names is looked up live for its card`() = runTest {
-        answer(golden("exercise"))
-        assertEquals(
-            Outcome.Ok(ExerciseSummary("push-up", "Push-Up", listOf("chest"), listOf("triceps", "shoulders"))),
-            exercises.exercise("push-up"),
-        )
-        assertEquals("/api/v1/exercises/push-up", server.takeRequest().url.encodedPath)
     }
 
     @Test

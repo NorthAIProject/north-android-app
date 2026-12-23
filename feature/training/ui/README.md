@@ -2,4 +2,4 @@
 
 Screens, ViewModels, UiState, navigation entries.
 
-Empty until Phase 3. Spec: `docs/feature-specs/training.md`.
+The exercise catalog and sheet so far; the rest is in `docs/plans/phase-3-lane-b-training.md`. Spec: `docs/feature-specs/training.md`.

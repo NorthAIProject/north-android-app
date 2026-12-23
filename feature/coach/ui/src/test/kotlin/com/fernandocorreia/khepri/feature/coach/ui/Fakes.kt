@@ -5,8 +5,10 @@ import com.fernandocorreia.khepri.core.common.AiSharing
 import com.fernandocorreia.khepri.core.common.BackgroundGrace
 import com.fernandocorreia.khepri.core.common.Cached
 import com.fernandocorreia.khepri.core.common.DataChangeBus
+import com.fernandocorreia.khepri.core.common.ExerciseCatalog
 import com.fernandocorreia.khepri.core.common.PickedFiles
 import com.fernandocorreia.khepri.core.model.AppError
+import com.fernandocorreia.khepri.core.model.ExerciseDetail
 import com.fernandocorreia.khepri.core.model.Outcome
 import com.fernandocorreia.khepri.core.model.PickedFile
 import com.fernandocorreia.khepri.feature.coach.domain.model.Attachment
@@ -16,11 +18,9 @@ import com.fernandocorreia.khepri.feature.coach.domain.model.CoachStreamExceptio
 import com.fernandocorreia.khepri.feature.coach.domain.model.ConversationDetail
 import com.fernandocorreia.khepri.feature.coach.domain.model.ConversationKind
 import com.fernandocorreia.khepri.feature.coach.domain.model.ConversationSummary
-import com.fernandocorreia.khepri.feature.coach.domain.model.ExerciseSummary
 import com.fernandocorreia.khepri.feature.coach.domain.model.Role
 import com.fernandocorreia.khepri.feature.coach.domain.model.ToolApproval
 import com.fernandocorreia.khepri.feature.coach.domain.repository.CoachRepository
-import com.fernandocorreia.khepri.feature.coach.domain.repository.ExerciseCatalog
 import com.fernandocorreia.khepri.feature.coach.domain.usecase.DecideApproval
 import com.fernandocorreia.khepri.feature.coach.domain.usecase.LoadConversation
 import com.fernandocorreia.khepri.feature.coach.domain.usecase.LookUpExercise
@@ -222,9 +222,9 @@ internal class FakePickedFiles : PickedFiles {
 internal class FakeExerciseCatalog : ExerciseCatalog {
     val lookups = mutableListOf<String>()
 
-    override suspend fun exercise(slug: String): Outcome<ExerciseSummary> {
+    override suspend fun exercise(slug: String): Outcome<ExerciseDetail> {
         lookups += slug
-        return Outcome.Ok(ExerciseSummary(slug, "Push-Up", listOf("chest"), listOf("triceps")))
+        return Outcome.Ok(ExerciseDetail(slug, "Push-Up", listOf("chest"), listOf("triceps")))
     }
 }
 

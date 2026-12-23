@@ -1,11 +1,11 @@
 package com.fernandocorreia.khepri.feature.coach.ui.thread
 
 import com.fernandocorreia.khepri.core.model.AppError
+import com.fernandocorreia.khepri.core.model.ExerciseDetail
 import com.fernandocorreia.khepri.feature.coach.domain.model.Attachment
 import com.fernandocorreia.khepri.feature.coach.domain.model.ChatMessage
 import com.fernandocorreia.khepri.feature.coach.domain.model.CoachEvent
 import com.fernandocorreia.khepri.feature.coach.domain.model.ConversationDetail
-import com.fernandocorreia.khepri.feature.coach.domain.model.ExerciseSummary
 import com.fernandocorreia.khepri.feature.coach.domain.model.Role
 import com.fernandocorreia.khepri.feature.coach.domain.model.ToolApproval
 import com.fernandocorreia.khepri.feature.coach.ui.components.Staleness
@@ -41,7 +41,7 @@ data class DisplayMessage(
 
 /** An exercise card's content beyond its slug. */
 sealed interface ExerciseCard {
-    data class Found(val exercise: ExerciseSummary) : ExerciseCard
+    data class Found(val exercise: ExerciseDetail) : ExerciseCard
 
     /** The lookup failed: the card shows the movement's name from its slug. */
     data object Plain : ExerciseCard

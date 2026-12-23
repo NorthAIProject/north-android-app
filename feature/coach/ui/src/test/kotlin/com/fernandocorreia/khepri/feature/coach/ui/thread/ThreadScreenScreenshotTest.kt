@@ -15,10 +15,10 @@ import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.fernandocorreia.khepri.core.designsystem.theme.Appearance
 import com.fernandocorreia.khepri.core.model.AppError
+import com.fernandocorreia.khepri.core.model.ExerciseDetail
 import com.fernandocorreia.khepri.core.screenshot.ScreenshotHarness
 import com.fernandocorreia.khepri.feature.coach.domain.model.ApprovalCall
 import com.fernandocorreia.khepri.feature.coach.domain.model.Attachment
-import com.fernandocorreia.khepri.feature.coach.domain.model.ExerciseSummary
 import com.fernandocorreia.khepri.feature.coach.domain.model.Role
 import com.fernandocorreia.khepri.feature.coach.domain.model.ToolApproval
 import com.fernandocorreia.khepri.feature.coach.ui.components.Staleness
@@ -60,7 +60,7 @@ class ThreadScreenScreenshotTest {
                 mapOf(
                     "push-up" to
                         ExerciseCard.Found(
-                            ExerciseSummary("push-up", "Push-Up", listOf("chest"), listOf("triceps", "shoulders"))
+                            ExerciseDetail("push-up", "Push-Up", listOf("chest"), listOf("triceps", "shoulders"))
                         )
                 ),
         )
