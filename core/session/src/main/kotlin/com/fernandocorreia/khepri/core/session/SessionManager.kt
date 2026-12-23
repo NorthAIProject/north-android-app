@@ -1,5 +1,6 @@
 package com.fernandocorreia.khepri.core.session
 
+import com.fernandocorreia.khepri.core.common.AccountZone
 import com.fernandocorreia.khepri.core.common.ApplicationScope
 import com.fernandocorreia.khepri.core.common.OnboardingGateway
 import com.fernandocorreia.khepri.core.common.SessionGateway
@@ -12,6 +13,8 @@ import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.Outcome
 import com.fernandocorreia.khepri.core.model.Session
 import java.io.IOException
+import java.time.DateTimeException
+import java.time.ZoneId
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.coroutines.cancellation.CancellationException
@@ -45,7 +48,7 @@ constructor(
     private val cleaners: Set<@JvmSuppressWildcards SignOutCleaner>,
     @ApplicationScope private val scope: CoroutineScope,
     private val accountWork: AccountWork,
-) : SessionGateway, SignedInState, OnboardingGateway {
+) : SessionGateway, SignedInState, OnboardingGateway, AccountZone {
     private val lock = Mutex()
     private val current = MutableStateFlow<AppPhase>(AppPhase.Launching)
     private val accountFlow = MutableStateFlow<String?>(null)
@@ -58,6 +61,17 @@ constructor(
 
     public val phase: StateFlow<AppPhase> = current.asStateFlow()
     override val account: StateFlow<String?> = accountFlow.asStateFlow()
+
+    /** One this device does not know counts as none. */
+    override val zone: ZoneId?
+        get() =
+            session?.timezone?.let {
+                try {
+                    ZoneId.of(it)
+                } catch (expected: DateTimeException) {
+                    null
+                }
+            }
 
     init {
         scope.launch(start = CoroutineStart.UNDISPATCHED) {
@@ -153,7 +167,7 @@ constructor(
     private suspend fun settle(answer: Outcome<AccountCheck>) {
         when (answer) {
             is Outcome.Ok -> {
-                remember(onboarded = answer.value.onboarded)
+                remember(onboarded = answer.value.onboarded, timezone = answer.value.timezone)
                 if (answer.value.onboarded) {
                     moveTo(AppPhase.SignedIn)
                 } else {
@@ -171,8 +185,8 @@ constructor(
     }
 
     /** Best effort: if it is not saved, the next launch waits for the server, as it does for a new account. */
-    private suspend fun remember(onboarded: Boolean) {
-        val updated = session?.takeIf { it.onboarded != onboarded }?.copy(onboarded = onboarded) ?: return
+    private suspend fun remember(onboarded: Boolean, timezone: String? = session?.timezone) {
+        val updated = session?.copy(onboarded = onboarded, timezone = timezone)?.takeIf { it != session } ?: return
         session = updated
         bestEffort { store.write(updated) }
     }

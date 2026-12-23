@@ -108,7 +108,9 @@ private fun PlanHeader(plan: Plan) {
             modifier = Modifier.testTag("plan-name").semantics { heading() },
         )
         Text(
-            stringResource(R.string.x_weeks_x_days_a_week, plan.weeksTotal, plan.days.size),
+            // An imported plan has no end.
+            if (plan.weeksTotal > 0) stringResource(R.string.x_weeks_x_days_a_week, plan.weeksTotal, plan.days.size)
+            else stringResource(R.string.x_days_a_week, plan.days.size),
             style = MaterialTheme.typography.bodyMedium,
             color = KhepriTheme.colors.mutedForeground,
             modifier = Modifier.padding(top = KhepriTheme.spacing.sm),

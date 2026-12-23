@@ -48,6 +48,7 @@ internal class FakeStore(private val journal: Journal, var stored: Session? = nu
 internal class FakeRemote(private val journal: Journal, private val store: FakeStore) : SessionRemote {
     var me: Outcome<Boolean> = Outcome.Ok(true)
     var profile = AccountProfile("u1", "Alex")
+    var timezone: String? = null
 
     /** Holds the answer to `me` back until it is completed. */
     var meGate: CompletableDeferred<Unit>? = null
@@ -59,7 +60,7 @@ internal class FakeRemote(private val journal: Journal, private val store: FakeS
         val answer = me
         val sent = profile
         meGate?.await()
-        return answer.map { AccountCheck(onboarded = it, profile = sent) }
+        return answer.map { AccountCheck(onboarded = it, profile = sent, timezone = timezone) }
     }
 
     override suspend fun logout(): Outcome<Unit> {

@@ -2,6 +2,7 @@ package com.fernandocorreia.khepri.feature.training.ui.day
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.fernandocorreia.khepri.core.common.AccountClock
 import com.fernandocorreia.khepri.core.common.ExerciseCatalog
 import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.Outcome
@@ -46,7 +47,7 @@ constructor(
     private val load: LoadPlan,
     private val edit: EditPlan,
     private val navigator: Navigator,
-    private val clock: Clock,
+    @AccountClock private val clock: Clock,
     catalog: ExerciseCatalog,
 ) : ViewModel() {
     private val thumbnails = Thumbnails(catalog, viewModelScope)

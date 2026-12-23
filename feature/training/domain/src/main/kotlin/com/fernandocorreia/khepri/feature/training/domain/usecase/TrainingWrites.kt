@@ -1,5 +1,6 @@
 package com.fernandocorreia.khepri.feature.training.domain.usecase
 
+import com.fernandocorreia.khepri.core.common.AccountClock
 import com.fernandocorreia.khepri.core.common.AccountWrites
 import com.fernandocorreia.khepri.core.common.BackgroundGrace
 import com.fernandocorreia.khepri.core.common.DataChangeBus
@@ -98,7 +99,7 @@ constructor(
     private val activities: ActivityRepository,
     private val training: TrainingRepository,
     private val writes: AccountWrites,
-    private val clock: Clock,
+    @AccountClock private val clock: Clock,
     private val bus: DataChangeBus,
 ) {
     suspend operator fun invoke(date: LocalDate, minutes: Int): Outcome<Unit> = writes.run {

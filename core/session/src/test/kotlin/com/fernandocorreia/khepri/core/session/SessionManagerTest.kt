@@ -5,6 +5,7 @@ import com.fernandocorreia.khepri.core.model.AccountProfile
 import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.Outcome
 import java.time.Instant
+import java.time.ZoneId
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.launch
@@ -91,6 +92,30 @@ class SessionManagerTest {
         runCurrent()
         assertEquals(AppPhase.SignedIn, manager.phase.value)
         assertEquals(listOf("me"), journal.entries)
+    }
+
+    @Test
+    fun `the account's time zone is kept for a launch with no answer, and goes with the session`() = runTest {
+        remote.timezone = "Europe/Lisbon"
+        val first = manager()
+        first.start()
+        assertEquals(ZoneId.of("Europe/Lisbon"), first.zone)
+        remote.me = Outcome.Err(AppError.Network(interrupted = false))
+        val second = manager()
+        second.start()
+        runCurrent()
+        assertEquals(ZoneId.of("Europe/Lisbon"), second.zone)
+        second.signOut(SignOutReason.Explicit)
+        assertNull(second.zone)
+    }
+
+    @Test
+    fun `a time zone this device does not know is none`() = runTest {
+        store.stored = session.copy(onboarded = true, timezone = "Mars/Olympus_Mons")
+        remote.me = Outcome.Err(AppError.Network(interrupted = false))
+        val manager = manager()
+        manager.start()
+        assertNull(manager.zone)
     }
 
     @Test

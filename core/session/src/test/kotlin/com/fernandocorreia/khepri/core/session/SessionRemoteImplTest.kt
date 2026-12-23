@@ -33,7 +33,13 @@ class SessionRemoteImplTest {
     fun `me says who the account is and whether it finished onboarding`() = runTest {
         answer(requireNotNull(javaClass.getResource("/me.golden.json")).readText())
         assertEquals(
-            Outcome.Ok(AccountCheck(onboarded = false, AccountProfile("22222222-2222-2222-2222-222222222222", "Ana"))),
+            Outcome.Ok(
+                AccountCheck(
+                    onboarded = false,
+                    AccountProfile("22222222-2222-2222-2222-222222222222", "Ana"),
+                    timezone = "Europe/Lisbon",
+                )
+            ),
             remote.account(),
         )
     }
@@ -43,6 +49,9 @@ class SessionRemoteImplTest {
         val id = "33333333-3333-3333-3333-333333333333"
         val user = """"id":"$id","email":"a@example.com","displayName":"","timezone":"UTC","needsOnboarding":false"""
         answer("""{"user":{$user}}""")
-        assertEquals(Outcome.Ok(AccountCheck(onboarded = true, AccountProfile(id, ""))), remote.account())
+        assertEquals(
+            Outcome.Ok(AccountCheck(onboarded = true, AccountProfile(id, ""), timezone = "UTC")),
+            remote.account(),
+        )
     }
 }

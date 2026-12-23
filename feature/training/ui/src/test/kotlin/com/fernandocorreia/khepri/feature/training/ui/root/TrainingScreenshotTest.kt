@@ -62,7 +62,9 @@ class TrainingScreenshotTest {
         state = TrainingUiState(Loadable.Content(rest), stale)
         show()
         shots.capture("training_rest_week")
-        state = TrainingUiState(Loadable.Content(training.copy(week = null)))
+        // An imported plan has no number of weeks.
+        state =
+            TrainingUiState(Loadable.Content(training.copy(plan = training.plan?.copy(weeksTotal = 0), week = null)))
         shots.capture("training_no_week")
     }
 

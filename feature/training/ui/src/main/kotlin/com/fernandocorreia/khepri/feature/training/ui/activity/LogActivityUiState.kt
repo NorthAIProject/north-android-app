@@ -6,7 +6,7 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
 
-/** [startedAt] is in the account's zone, and never after [now]. */
+/** [startedAt] is in the phone's zone, as iOS's date picker, and never after [now]. */
 data class LogActivityUiState(
     val startedAt: LocalDateTime,
     val now: LocalDateTime,

@@ -49,7 +49,14 @@ public class DataStoreSessionStore(private val dataStore: DataStore<Preferences>
     }
 
     override suspend fun write(session: Session) {
-        val stored = Stored(session.token, session.userId, session.expiresAt.toEpochMilli(), session.onboarded)
+        val stored =
+            Stored(
+                session.token,
+                session.userId,
+                session.expiresAt.toEpochMilli(),
+                session.onboarded,
+                session.timezone,
+            )
         val sealed = cipher.encrypt(Json.encodeToString(Stored.serializer(), stored).encodeToByteArray())
         dataStore.edit { it[KEY] = sealed }
     }
@@ -61,7 +68,13 @@ public class DataStoreSessionStore(private val dataStore: DataStore<Preferences>
     private fun decode(plain: ByteArray): Session? =
         try {
             val stored = Json.decodeFromString(Stored.serializer(), plain.decodeToString())
-            Session(stored.token, stored.userId, Instant.ofEpochMilli(stored.expiresAtMillis), stored.onboarded)
+            Session(
+                stored.token,
+                stored.userId,
+                Instant.ofEpochMilli(stored.expiresAtMillis),
+                stored.onboarded,
+                stored.timezone,
+            )
         } catch (expected: SerializationException) {
             null
         }
@@ -73,6 +86,7 @@ public class DataStoreSessionStore(private val dataStore: DataStore<Preferences>
         val userId: String,
         val expiresAtMillis: Long,
         val onboarded: Boolean = false,
+        val timezone: String? = null,
     )
 
     private companion object {

@@ -4,6 +4,7 @@ import com.fernandocorreia.khepri.core.api.endpoint.TrainingApi
 import com.fernandocorreia.khepri.core.api.model.PlanDetailDto
 import com.fernandocorreia.khepri.core.api.model.PlanSummaryDto
 import com.fernandocorreia.khepri.core.api.model.TrainingWeekDto
+import com.fernandocorreia.khepri.core.common.AccountClock
 import com.fernandocorreia.khepri.core.model.Outcome
 import com.fernandocorreia.khepri.core.model.map
 import com.fernandocorreia.khepri.core.network.apiCall
@@ -21,7 +22,9 @@ import kotlinx.coroutines.coroutineScope
 import retrofit2.Response
 
 /** The server's plan and week as they are stored; an answer this build cannot map is a failure, not a value. */
-internal class TrainingRemote @Inject constructor(private val api: TrainingApi, private val clock: Clock) {
+internal class TrainingRemote
+@Inject
+constructor(private val api: TrainingApi, @AccountClock private val clock: Clock) {
     /** The followed plan, the others and this week. [shown] is what is on screen now. */
     suspend fun everything(shown: StoredTraining?): Outcome<StoredTraining> =
         when (val answer = apiCall { api.listPlans() }) {

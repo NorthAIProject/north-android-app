@@ -126,3 +126,5 @@ Where it differs from iOS: the muscle filter is a chip under the search, which s
 - [ ] The account's time zone. iOS counts a training day in the zone of the account (`AppTimeZone`, from `/me`), and so does the server; here `canMarkDone`, `asDone` and the "still this week" test read the phone's. The session keeps `user.timezone` next to the account, for launches with no connection too, and training reads its days in it.
 - [ ] `maestro/flows/training.yaml`, the port of `TrainingUITests`: start time, a swap, the library; seeded by `run.sh`. On `debug` and `minified`, API 37 and 28.
 - [ ] Parity rows, `docs/feature-specs/training.md` (what differs), Fable's review and its fixes, PR.
+
+The workout is planned in `phase-3-lane-b2-workout.md`.
