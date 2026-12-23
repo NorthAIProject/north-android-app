@@ -75,10 +75,10 @@ appId: ${APP_ID}
       text: "Knowledge: Zone 2"
     timeout: 20000
 - takeScreenshot: suggested
-# A swipe towards the end files it where the coach would.
+# A swipe towards the end files it where the coach would. The id is the row's own, 36 long, not its options'.
 - swipe:
     from:
-      id: "inbox-item-.*"
+      id: "inbox-item-.{36}"
     direction: RIGHT
 - extendedWaitUntil:
     visible:
