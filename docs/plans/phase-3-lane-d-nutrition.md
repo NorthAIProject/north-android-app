@@ -106,5 +106,5 @@ Branch `feat/phase-3-lane-d-nutrition`, stacked on `feat/phase-3-lane-b2-workout
 ### Task 7: Close the lane
 
 - [x] `maestro/stub-ai.py` answers a meal plan and a spoken meal (it knows neither yet; the shapes come from the backend's prompts at the pin).
-- [ ] (Android 17 passes on both builds; Android 9 still to pass at Build with AI) `maestro/flows/nutrition.yaml`: Body & Goal, a plan, a portion, an overage refused and then allowed, a logged food, the other sheets; the port of `MealPlanUITests` with the stub AI. On `debug` and `minified`, API 37 and 28.
+- [x] `maestro/flows/nutrition.yaml`: Body & Goal, a plan, a portion, an overage refused and then allowed, a logged food, the other sheets; the port of `MealPlanUITests` with the stub AI. On `debug` and `minified`, API 37 and 28.
 - [x] Parity rows, `docs/feature-specs/nutrition.md` (what differs), the lines in the lane plan and the template that call `parseMealFoods` a stream, Fable's review and its fixes, PR.

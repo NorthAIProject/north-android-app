@@ -131,15 +131,19 @@ appId: ${APP_ID}
     id: "portion-search"
 - inputText: "olive oil"
 - pressKey: Enter
+# By its row: the words alone are in the search field too, before anything is found.
 - extendedWaitUntil:
     visible:
-      text: "Olive oil.*"
+      id: "pick-.*"
+      containsDescendants:
+        - text: "Olive oil"
     timeout: 20000
 - waitForAnimationToEnd:
     timeout: 3000
 - tapOn:
     id: "pick-.*"
-    index: 0
+    containsDescendants:
+      - text: "Olive oil"
 - extendedWaitUntil:
     visible:
       id: "portion-after"
@@ -185,15 +189,19 @@ appId: ${APP_ID}
     id: "portion-search"
 - inputText: "olive oil"
 - pressKey: Enter
+# By its row: the words alone are in the search field too, before anything is found.
 - extendedWaitUntil:
     visible:
-      text: "Olive oil.*"
+      id: "pick-.*"
+      containsDescendants:
+        - text: "Olive oil"
     timeout: 20000
 - waitForAnimationToEnd:
     timeout: 3000
 - tapOn:
     id: "pick-.*"
-    index: 0
+    containsDescendants:
+      - text: "Olive oil"
 - tapOn:
     id: "portion-it"
 - extendedWaitUntil:
@@ -226,13 +234,16 @@ appId: ${APP_ID}
 - pressKey: Enter
 - extendedWaitUntil:
     visible:
-      text: "Bananas.*"
+      id: "pick-.*"
+      containsDescendants:
+        - text: "Bananas.*"
     timeout: 20000
 - waitForAnimationToEnd:
     timeout: 3000
 - tapOn:
     id: "pick-.*"
-    index: 0
+    containsDescendants:
+      - text: "Bananas.*"
 - tapOn:
     id: "log-it"
 - extendedWaitUntil:
@@ -278,10 +289,10 @@ appId: ${APP_ID}
 - tapOn:
     id: "meal-build-exclusions"
 - inputText: "dairy, peanuts"
-# The keyboard covers the notes.
-- scrollUntilVisible:
-    element:
-      id: "meal-build-notes"
+# The keyboard covers the notes, and Android 9 still reports them visible: no scrollUntilVisible.
+- swipe:
+    start: "50%,45%"
+    end: "50%,20%"
 - waitForAnimationToEnd:
     timeout: 3000
 - tapOn:
@@ -312,8 +323,6 @@ appId: ${APP_ID}
 - scrollUntilVisible:
     element:
       id: "meal-build-notes"
-- waitForAnimationToEnd:
-    timeout: 3000
 - tapOn:
     id: "meal-build-notes"
 - eraseText: 20
