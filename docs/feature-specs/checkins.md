@@ -32,7 +32,6 @@
 ## Not built
 
 - **Dictation** in the composer, and **Save to Inbox** from another app's share sheet: Phase 4.
-- **The composer in Quick Add** comes with Quick Add.
 
 ## Where Android differs
 

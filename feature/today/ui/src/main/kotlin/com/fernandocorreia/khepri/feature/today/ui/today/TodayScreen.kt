@@ -88,6 +88,7 @@ fun TodayContent(
                 onPrevious = { onEvent(TodayEvent.PreviousDay) },
                 onNext = { onEvent(TodayEvent.NextDay) },
                 onToday = { onEvent(TodayEvent.GoToToday) },
+                onAdd = { onEvent(TodayEvent.OpenQuickAdd) },
             )
             when (val today = state.today) {
                 Loadable.Loading ->

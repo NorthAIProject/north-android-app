@@ -1,8 +1,15 @@
 package com.fernandocorreia.khepri.feature.today.ui.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.navigation3.runtime.EntryProviderScope
 import com.fernandocorreia.khepri.core.navigation.AppTab
+import com.fernandocorreia.khepri.core.navigation.Route
+import com.fernandocorreia.khepri.core.navigation.Sheet
 import com.fernandocorreia.khepri.core.navigation.ui.EntryInstaller
+import com.fernandocorreia.khepri.core.navigation.ui.screen
+import com.fernandocorreia.khepri.core.ui.R
+import com.fernandocorreia.khepri.feature.today.ui.quickadd.QuickAddScreen
 import com.fernandocorreia.khepri.feature.today.ui.today.TodayScreen
 import dagger.Binds
 import dagger.Module
@@ -11,9 +18,13 @@ import dagger.hilt.components.SingletonComponent
 import dagger.multibindings.IntoSet
 import javax.inject.Inject
 
-/** Draws the Today tab's root. */
+/** Draws the Today tab's root and Quick Add over it. */
 class TodayEntries @Inject constructor() : EntryInstaller {
     override val roots: Map<AppTab, @Composable () -> Unit> = mapOf(AppTab.Today to { TodayScreen() })
+
+    override fun EntryProviderScope<Route>.install() {
+        screen<Sheet.QuickAdd>(sheetTitle = R.string.add_to_your_day) { QuickAddScreen(hiltViewModel()) }
+    }
 }
 
 @Module

@@ -171,6 +171,13 @@ public sealed interface Sheet : Route {
             get() = true
     }
 
+    /** Anything of the day in one or two taps; what is typed survives process death. */
+    @Serializable
+    public data object QuickAdd : Sheet {
+        override val survivesProcessDeath: Boolean
+            get() = true
+    }
+
     /** What was eaten today: a sentence, which survives process death, a food by weight, or a meal of a plan. */
     @Serializable
     public data object LogFood : Sheet {

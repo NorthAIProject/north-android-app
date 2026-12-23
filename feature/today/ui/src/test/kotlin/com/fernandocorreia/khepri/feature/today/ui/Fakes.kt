@@ -86,9 +86,14 @@ class FakeTodayRepository : TodayRepository {
 
 class FakeNavigator : Navigator {
     val opened = mutableListOf<Any>()
+    val closed = mutableListOf<Route>()
+
+    /** Opening a destination and closing a sheet, in order. */
+    val steps = mutableListOf<String>()
     var understands = true
 
     override fun open(destination: AppDestination) {
+        steps += "open"
         opened += destination
     }
 
@@ -97,11 +102,16 @@ class FakeNavigator : Navigator {
         return understands
     }
 
-    override fun push(route: Route) = Unit
+    override fun push(route: Route) {
+        opened += route
+    }
 
     override fun pop() = Unit
 
-    override fun close(route: Route) = Unit
+    override fun close(route: Route) {
+        closed += route
+        steps += "close"
+    }
 
     override fun popToRoot() = Unit
 

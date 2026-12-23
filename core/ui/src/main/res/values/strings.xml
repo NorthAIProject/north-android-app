@@ -108,6 +108,7 @@
     <string name="analysing_the_clip">Analysing the clip…</string>
     <string name="analytical">Analytical</string>
     <string name="and_your_energy">And your energy?</string>
+    <string name="android_keeps_screen_time">Android keeps screen time in Settings, under Digital Wellbeing. Enter it here.</string>
     <string name="another_choice_for_this_meal_eaten">Another choice for this meal, eaten instead of the first. Only the first counts in the day.</string>
     <string name="another_day_is_also_on_x_give_each_day">Another day is also on %1$s. Give each day its own.</string>
     <string name="anyone_who_joins_through_it_follows_you">Anyone who joins through it follows you, and you follow them.</string>

@@ -21,6 +21,8 @@ sealed interface TodayEvent {
     /** Opens the check-in, closing a card sheet first so it does not cover it. */
     data object OpenCheckIn : TodayEvent
 
+    data object OpenQuickAdd : TodayEvent
+
     /** Opens [kind]'s sheet. */
     data class OpenCard(val kind: DayCardKind) : TodayEvent
 

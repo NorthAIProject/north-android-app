@@ -69,5 +69,7 @@ class TodayScreenScreenshotTest {
         shots.capture("today_stale_yesterday")
         screen = content.copy(date = TODAY.minusDays(1), isToday = false)
         shots.capture("today_previous_day")
+        shots.fontScale = 2f
+        shots.capture("today_previous_day_2x")
     }
 }
