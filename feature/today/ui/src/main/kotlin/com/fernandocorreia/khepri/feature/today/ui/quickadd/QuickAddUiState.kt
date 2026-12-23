@@ -31,6 +31,11 @@ val DayEntry.section: AddSection
             is DayEntry.TrackerDone -> AddSection.Trackers
         }
 
+enum class AddPicker {
+    Supplement,
+    LastDone,
+}
+
 /** What became of the last thing added in a section. */
 sealed interface AddNote {
     data object Sending : AddNote
@@ -48,7 +53,7 @@ data class QuickAddForm(
     val drink: String = "",
     val supplement: String = SupplementPreset.entries.first().key,
     val count: Int = 1,
-    /** The whole day's minutes; null until changed, when it is what the day has. */
+    /** The whole day's minutes, for [QuickAddUiState.today] only; null until changed, when it is what the day has. */
     val screenTime: Int? = null,
     val tracker: String = "",
     /** Today when none was picked. */
@@ -61,17 +66,34 @@ data class QuickAddForm(
         get() = DayAmounts.typed(caffeine, DayAmounts.CaffeineMg)
 }
 
+fun QuickAddForm.with(edit: QuickAddEvent.Edit): QuickAddForm =
+    when (edit) {
+        is QuickAddEvent.WaterText -> copy(water = edit.text)
+        is QuickAddEvent.CaffeineText -> copy(caffeine = edit.text)
+        is QuickAddEvent.DrinkName -> copy(drink = edit.text)
+        is QuickAddEvent.SupplementPicked -> copy(supplement = edit.key)
+        is QuickAddEvent.SupplementCount -> copy(count = edit.count)
+        is QuickAddEvent.ScreenTimeSet -> copy(screenTime = edit.minutes)
+        is QuickAddEvent.TrackerName -> copy(tracker = edit.text)
+        is QuickAddEvent.LastDonePicked -> copy(lastDone = edit.date)
+    }
+
 data class QuickAddUiState(
     val today: LocalDate,
     val form: QuickAddForm = QuickAddForm(),
     val notes: Map<AddSection, AddNote> = emptyMap(),
     val trackers: List<DayMilestone> = emptyList(),
-    /** Today's screen time so far, in minutes: saving replaces it. */
-    val screenSoFar: Int = 0,
+    /** Today's screen time so far, in minutes: saving replaces it. Null while the day is not known. */
+    val screenSoFar: Int? = null,
+    val picker: AddPicker? = null,
     val capture: CaptureUiState = CaptureUiState(),
 ) {
     val screenTime: Int
-        get() = form.screenTime ?: screenSoFar
+        get() = form.screenTime ?: screenSoFar ?: 0
+
+    /** Not before the day is known or a time is set: saving would put 0 over what the day has. */
+    val canSaveScreenTime: Boolean
+        get() = canAdd(AddSection.ScreenTime) && (form.screenTime ?: screenSoFar) != null
 
     fun canAdd(section: AddSection): Boolean = notes[section] != AddNote.Sending
 
@@ -81,7 +103,27 @@ data class QuickAddUiState(
 }
 
 sealed interface QuickAddEvent {
-    data class Change(val form: QuickAddForm) : QuickAddEvent
+    /** One field changed. The rest of the form stays as it is by then, not as it was when the field was drawn. */
+    sealed interface Edit : QuickAddEvent
+
+    data class WaterText(val text: String) : Edit
+
+    data class CaffeineText(val text: String) : Edit
+
+    data class DrinkName(val text: String) : Edit
+
+    data class SupplementPicked(val key: String) : Edit
+
+    data class SupplementCount(val count: Int) : Edit
+
+    data class ScreenTimeSet(val minutes: Int) : Edit
+
+    data class TrackerName(val text: String) : Edit
+
+    data class LastDonePicked(val date: LocalDate) : Edit
+
+    /** Opens a picker, or closes the one that is open. */
+    data class Show(val picker: AddPicker?) : QuickAddEvent
 
     /** Adds a preset, or marks a tracker done. */
     data class Add(val entry: DayEntry) : QuickAddEvent

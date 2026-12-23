@@ -3,6 +3,7 @@ package com.fernandocorreia.khepri.feature.today.ui.quickadd
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -82,6 +83,22 @@ class QuickAddScreenshotTest {
         shots.fontScale = 2f
         shots.language = "pt-PT"
         captureAll("quick_add_used_2x_pt_pt")
+    }
+
+    @Test
+    fun `odd minutes step to the fives beside them`() {
+        show()
+        fun tap(row: String, action: Int) {
+            val node = compose.onNodeWithTag(row).performScrollTo().fetchSemanticsNode()
+            compose.runOnIdle { node.config[SemanticsActions.CustomActions][action].action() }
+        }
+        tap("screen-minutes", 0)
+        tap("screen-minutes", 1)
+        state = fresh.copy(screenSoFar = 23 * 60 + 57)
+        tap("screen-minutes", 0)
+        tap("screen-minutes", 1)
+        tap("screen-hours", 0)
+        assertEquals(listOf(140, 135, 23 * 60 + 55, 24 * 60).map(QuickAddEvent::ScreenTimeSet), events)
     }
 
     @Test

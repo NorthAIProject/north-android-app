@@ -39,6 +39,8 @@ appId: ${APP_ID}
 - scrollUntilVisible:
     element:
       id: "check-in-save"
+    # Not only its edge: on Android 9 the middle of a button half in view is under the Home button.
+    centerElement: true
     timeout: 60000
 - takeScreenshot: edit
 - tapOn:

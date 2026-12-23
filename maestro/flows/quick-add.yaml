@@ -133,6 +133,7 @@ appId: ${APP_ID}
 # 650 ml of water in all.
 - extendedWaitUntil:
     visible:
-      text: ".*0\\.[67].*"
+      id: "stat-water"
+      text: "(?s).*0\\.[67].*"
     timeout: 20000
 - takeScreenshot: today

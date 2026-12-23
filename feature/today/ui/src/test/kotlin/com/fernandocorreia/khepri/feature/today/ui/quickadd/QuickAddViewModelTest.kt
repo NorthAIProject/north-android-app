@@ -27,6 +27,7 @@ import com.fernandocorreia.khepri.feature.today.ui.NOW
 import com.fernandocorreia.khepri.feature.today.ui.TODAY
 import com.fernandocorreia.khepri.feature.today.ui.ZONE
 import com.fernandocorreia.khepri.feature.today.ui.day
+import java.time.Duration
 import java.time.LocalDate
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -50,6 +51,7 @@ class QuickAddViewModelTest {
     private val bus = FakeDataChangeBus()
     private val capture = FakeCapture()
     private val saved = SavedStateHandle()
+    private val clock = MovableClock(NOW, ZONE)
     private val watching = CoroutineScope(SupervisorJob())
     private val account = CoroutineScope(SupervisorJob())
 
@@ -74,9 +76,10 @@ class QuickAddViewModelTest {
                 log,
                 ObserveDay(repository),
                 RefreshDay(repository),
+                bus,
                 capture,
                 navigator,
-                MovableClock(NOW, ZONE),
+                clock,
                 saved,
             )
         watching.launch(main.dispatcher) { model.state.collect {} }
@@ -97,7 +100,10 @@ class QuickAddViewModelTest {
         }
     }
 
-    private fun change(edit: QuickAddForm.() -> QuickAddForm) = send(QuickAddEvent.Change(state.form.edit()))
+    private fun has(date: LocalDate = TODAY, screenMinutes: Int? = null) {
+        repository.day(date).value =
+            Cached(day(date).copy(vitals = day(date).vitals.copy(screenMinutes = screenMinutes)), NOW)
+    }
 
     private fun hasTrackers(vararg names: String) {
         val trackers = names.map { DayMilestone(it, it, monthsSince = 7, fraction = 1.0, due = true) }
@@ -131,7 +137,7 @@ class QuickAddViewModelTest {
 
     @Test
     fun `a refused amount stays typed, a saved one goes`() {
-        change { copy(water = "400") }
+        send(QuickAddEvent.WaterText("400"))
         val offline = AppError.Network(interrupted = false)
         answer = Outcome.Err(offline)
         send(QuickAddEvent.AddTyped(AddSection.Water))
@@ -145,7 +151,7 @@ class QuickAddViewModelTest {
 
     @Test
     fun `a preset leaves the amount beside it alone, and nothing is logged out of bounds`() {
-        change { copy(water = "5001") }
+        send(QuickAddEvent.WaterText("5001"))
         send(QuickAddEvent.AddTyped(AddSection.Water), QuickAddEvent.Add(DayEntry.Water(330)))
         assertEquals(listOf<DayEntry>(DayEntry.Water(330)), logged)
         assertEquals("5001", state.form.water)
@@ -153,32 +159,81 @@ class QuickAddViewModelTest {
 
     @Test
     fun `another drink takes its amount and a name only if there is one`() {
-        change { copy(caffeine = "180", drink = "  Cold brew ") }
+        send(QuickAddEvent.CaffeineText("180"), QuickAddEvent.DrinkName("  Cold brew "))
         send(QuickAddEvent.AddTyped(AddSection.Caffeine))
         assertEquals("" to "", state.form.caffeine to state.form.drink)
-        change { copy(caffeine = "90", drink = " ") }
+        send(QuickAddEvent.CaffeineText("90"), QuickAddEvent.DrinkName(" "))
         send(QuickAddEvent.AddTyped(AddSection.Caffeine))
         assertEquals(listOf(DayEntry.CaffeineAmount(180, "Cold brew"), DayEntry.CaffeineAmount(90, null)), logged)
     }
 
     @Test
-    fun `screen time starts from what the day has`() {
-        repository.day(TODAY).value = Cached(day().copy(vitals = day().vitals.copy(screenMinutes = 137)), NOW)
+    fun `screen time starts from what the day has, and keeps what was saved until the day has it`() {
+        val save = QuickAddEvent.AddTyped(AddSection.ScreenTime)
+        send(save)
+        assertTrue(logged.isEmpty(), "0 would replace what a day not read yet may have")
+        has(screenMinutes = 137)
+        settle()
         assertEquals(137, state.screenTime)
-        change { copy(screenTime = 150) }
-        send(QuickAddEvent.AddTyped(AddSection.ScreenTime), QuickAddEvent.AddTyped(AddSection.Supplements))
-        assertEquals(listOf(DayEntry.ScreenTime(150), DayEntry.Supplement("omega3", 1)), logged)
+        send(save, QuickAddEvent.ScreenTimeSet(150), save)
+        assertEquals(listOf(137, 150).map(DayEntry::ScreenTime), logged)
+        assertEquals(150, state.screenTime)
+    }
+
+    @Test
+    fun `the sheet reads today for itself, when it opens and after each write`() {
+        state
+        assertEquals(listOf(TODAY), repository.dayRefreshes)
+        send(QuickAddEvent.Add(DayEntry.Water(250)))
+        assertEquals(listOf(TODAY, TODAY), repository.dayRefreshes)
+    }
+
+    @Test
+    fun `past midnight it is the new day's sheet`() {
+        has(screenMinutes = 137)
+        send(QuickAddEvent.WaterText("400"), QuickAddEvent.ScreenTimeSet(150))
+        val tomorrow = TODAY.plusDays(1)
+        clock.now = NOW.plus(Duration.ofDays(1))
+        send(QuickAddEvent.AddTyped(AddSection.ScreenTime))
+        assertTrue(logged.isEmpty())
+        assertEquals(Triple(tomorrow, 0, "400"), Triple(state.today, state.screenTime, state.form.water))
+        assertFalse(state.canSaveScreenTime)
+        assertEquals(tomorrow, repository.dayRefreshes.last())
+        send(QuickAddEvent.TrackerName("Dentist"), QuickAddEvent.AddTyped(AddSection.Trackers))
+        assertEquals(listOf<DayEntry>(DayEntry.NewTracker("Dentist", tomorrow)), logged)
+    }
+
+    @Test
+    fun `a sheet left open turns to the new day by itself`() {
+        state
+        clock.now = NOW.plus(Duration.ofDays(1))
+        main.dispatcher.scheduler.advanceTimeBy(MINUTE_MS + 1)
+        settle()
+        assertEquals(TODAY.plusDays(1), state.today)
+    }
+
+    @Test
+    fun `what is typed while a write runs stays`() {
+        gate = CompletableDeferred()
+        send(QuickAddEvent.WaterText("400"), QuickAddEvent.AddTyped(AddSection.Water))
+        send(QuickAddEvent.WaterText("4001"), QuickAddEvent.Show(AddPicker.LastDone))
+        gate?.complete(Unit)
+        settle()
+        assertEquals("4001", state.form.water)
+        assertEquals(AddPicker.LastDone, state.picker)
+        send(QuickAddEvent.LastDonePicked(TODAY))
+        assertNull(state.picker)
     }
 
     @Test
     fun `a new tracker needs a name, and was last done today unless told`() {
-        change { copy(tracker = "  ") }
+        send(QuickAddEvent.TrackerName("  "))
         send(QuickAddEvent.AddTyped(AddSection.Trackers))
         assertTrue(logged.isEmpty())
-        change { copy(tracker = " Dentist ") }
+        send(QuickAddEvent.TrackerName(" Dentist "))
         send(QuickAddEvent.AddTyped(AddSection.Trackers))
         val may = LocalDate.of(2026, 5, 2)
-        change { copy(tracker = "Haircut", lastDone = may) }
+        send(QuickAddEvent.TrackerName("Haircut"), QuickAddEvent.LastDonePicked(may))
         send(QuickAddEvent.AddTyped(AddSection.Trackers))
         assertEquals(listOf(DayEntry.NewTracker("Dentist", TODAY), DayEntry.NewTracker("Haircut", may)), logged)
         assertNull(state.form.lastDone)
@@ -189,10 +244,10 @@ class QuickAddViewModelTest {
         hasTrackers("Dentist", "Haircut")
         send(QuickAddEvent.Add(DayEntry.TrackerDone("Dentist")))
         assertEquals(AddNote.Logged(DayEntry.TrackerDone("Dentist"), "Dentist"), state.notes[AddSection.Trackers])
-        assertTrue(repository.dayRefreshes.isEmpty())
+        val before = repository.dayRefreshes.size
         answer = Outcome.Err(AppError.NotFound("Gone."))
         send(QuickAddEvent.Add(DayEntry.TrackerDone("Haircut")))
-        assertEquals(listOf(TODAY), repository.dayRefreshes)
+        assertEquals(before + 1, repository.dayRefreshes.size)
     }
 
     @Test
@@ -217,11 +272,23 @@ class QuickAddViewModelTest {
     @Test
     fun `what is typed and chosen comes back after process death, and what was logged does not`() {
         val form = QuickAddForm("400", "90", "Mate", "creatine", 3, 150, "Dentist", LocalDate.of(2026, 5, 2))
-        send(QuickAddEvent.Change(form), QuickAddEvent.Capture(CaptureEvent.Text("slept 7 hours")))
+        send(
+            QuickAddEvent.WaterText("400"),
+            QuickAddEvent.CaffeineText("90"),
+            QuickAddEvent.DrinkName("Mate"),
+            QuickAddEvent.SupplementPicked("creatine"),
+            QuickAddEvent.SupplementCount(3),
+            QuickAddEvent.ScreenTimeSet(150),
+            QuickAddEvent.TrackerName("Dentist"),
+            QuickAddEvent.LastDonePicked(LocalDate.of(2026, 5, 2)),
+            QuickAddEvent.Capture(CaptureEvent.Text("slept 7 hours")),
+        )
         val restored = open().state.value
         assertEquals(form, restored.form)
         assertEquals("slept 7 hours", restored.capture.text)
         assertTrue(restored.notes.isEmpty())
+        clock.now = NOW.plus(Duration.ofDays(1))
+        assertEquals(form.copy(screenTime = null), open().state.value.form)
     }
 
     @Test
@@ -236,5 +303,9 @@ class QuickAddViewModelTest {
         assertEquals("", state.capture.text)
         assertEquals("", open().state.value.capture.text)
         assertTrue(navigator.closed.isEmpty())
+    }
+
+    private companion object {
+        const val MINUTE_MS = 60_000L
     }
 }

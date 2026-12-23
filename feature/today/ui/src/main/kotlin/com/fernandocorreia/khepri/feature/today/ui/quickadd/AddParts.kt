@@ -57,14 +57,12 @@ internal fun AmountField(
     onChange: (String) -> Unit,
     tag: String,
     modifier: Modifier = Modifier,
-    enabled: Boolean = true,
 ) {
     val label = "${stringResource(R.string.other_amount)} ($unit)"
     KhepriTextField(
         value = text,
         onValueChange = onChange,
         label = label,
-        enabled = enabled,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
         modifier = modifier.testTag(tag),
     )
@@ -123,12 +121,15 @@ internal fun FieldAndButton(field: @Composable (Modifier) -> Unit, button: @Comp
     }
 }
 
-/** What became of the last thing added in [section]: on its way, in, or why not. Said by TalkBack as it changes. */
+/**
+ * What became of the last thing added in [section]: on its way, in, or why not. TalkBack says it as it changes: the row
+ * is what it follows, as a live region that only just came is not read.
+ */
 @Composable
 internal fun NoteRow(section: AddSection, note: AddNote?, modifier: Modifier = Modifier) {
     if (note == null) return
     val tag = "note-${section.name.lowercase()}"
-    AddRow(modifier) {
+    AddRow(modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
         when (note) {
             AddNote.Sending ->
                 CircularProgressIndicator(
@@ -141,7 +142,7 @@ internal fun NoteRow(section: AddSection, note: AddNote?, modifier: Modifier = M
                     note.words(),
                     R.drawable.ic_check,
                     KhepriTheme.colors.signal,
-                    Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag(tag),
+                    Modifier.testTag(tag),
                 )
             is AddNote.Refused -> ErrorLine(note.error, "$tag-error")
         }

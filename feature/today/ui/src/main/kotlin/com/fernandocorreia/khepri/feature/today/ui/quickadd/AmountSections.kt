@@ -9,10 +9,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -59,10 +55,9 @@ internal fun WaterSection(state: QuickAddUiState, onEvent: (QuickAddEvent) -> Un
                     AmountField(
                         state.form.water,
                         stringResource(R.string.ml),
-                        { onEvent(QuickAddEvent.Change(state.form.copy(water = it))) },
+                        { onEvent(QuickAddEvent.WaterText(it)) },
                         "water-amount",
                         width,
-                        canAdd,
                     )
                 },
                 button = {
@@ -114,17 +109,15 @@ private fun OtherDrink(form: QuickAddForm, canAdd: Boolean, onEvent: (QuickAddEv
         AmountField(
             form.caffeine,
             stringResource(R.string.mg),
-            { onEvent(QuickAddEvent.Change(form.copy(caffeine = it))) },
+            { onEvent(QuickAddEvent.CaffeineText(it)) },
             "caffeine-amount",
-            enabled = canAdd,
         )
         FieldAndButton(
             field = { width ->
                 KhepriTextField(
                     value = form.drink,
-                    onValueChange = { onEvent(QuickAddEvent.Change(form.copy(drink = it))) },
+                    onValueChange = { onEvent(QuickAddEvent.DrinkName(it)) },
                     label = stringResource(R.string.name_optional),
-                    enabled = canAdd,
                     keyboardOptions =
                         KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
                     modifier = width.testTag("caffeine-name"),
@@ -148,7 +141,6 @@ internal fun SupplementSection(
     onEvent: (QuickAddEvent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var choosing by rememberSaveable { mutableStateOf(false) }
     val form = state.form
     val canAdd = state.canAdd(AddSection.Supplements)
     val names = SupplementPreset.entries.map { it.key to stringResource(it.label) }
@@ -158,20 +150,17 @@ internal fun SupplementSection(
             names.find { it.first == form.supplement }?.second.orEmpty(),
             names,
             form.supplement,
-            choosing,
-            onOpen = { choosing = true },
-            onDismiss = { choosing = false },
-            onPick = {
-                choosing = false
-                onEvent(QuickAddEvent.Change(form.copy(supplement = it)))
-            },
+            state.picker == AddPicker.Supplement,
+            onOpen = { onEvent(QuickAddEvent.Show(AddPicker.Supplement)) },
+            onDismiss = { onEvent(QuickAddEvent.Show(null)) },
+            onPick = { onEvent(QuickAddEvent.SupplementPicked(it)) },
             tag = "supplement",
         )
         StepperRow(
             stringResource(R.string.how_many_x, form.count),
             form.count,
             DayAmounts.Supplements,
-            { onEvent(QuickAddEvent.Change(form.copy(count = it))) },
+            { onEvent(QuickAddEvent.SupplementCount(it)) },
             "supplement-count",
         )
         AddActionRow(
@@ -195,7 +184,7 @@ internal fun ScreenTimeSection(
     fun change(hours: Int, minutes: Int) {
         // A day has 24 hours, and no minutes over.
         val total = (hours * HOUR + minutes).coerceAtMost(DAY_HOURS * HOUR)
-        onEvent(QuickAddEvent.Change(state.form.copy(screenTime = total)))
+        onEvent(QuickAddEvent.ScreenTimeSet(total))
     }
     GroupedSection(
         modifier,
@@ -212,8 +201,8 @@ internal fun ScreenTimeSection(
         StepperRow(
             stringResource(R.string.minutes_x, minutes),
             minutes,
-            0..LAST_MINUTES,
-            { change(hours, it) },
+            0..maxOf(LAST_MINUTES, minutes),
+            { change(hours, onStep(from = minutes, to = it)) },
             "screen-minutes",
             step = MINUTE_STEP,
             enabled = hours < DAY_HOURS,
@@ -221,12 +210,16 @@ internal fun ScreenTimeSection(
         AddActionRow(
             stringResource(R.string.save_screen_time),
             { onEvent(QuickAddEvent.AddTyped(AddSection.ScreenTime)) },
-            state.canAdd(AddSection.ScreenTime),
+            state.canSaveScreenTime,
             "screen-save",
         )
         NoteRow(AddSection.ScreenTime, state.notes[AddSection.ScreenTime])
     }
 }
+
+/** The day may hold any minute, 17 say: a tap goes to the step beside it, 15 or 20. */
+private fun onStep(from: Int, to: Int): Int =
+    if (to > from) to / MINUTE_STEP * MINUTE_STEP else (to + MINUTE_STEP - 1) / MINUTE_STEP * MINUTE_STEP
 
 private const val HOUR = 60
 private const val DAY_HOURS = 24
