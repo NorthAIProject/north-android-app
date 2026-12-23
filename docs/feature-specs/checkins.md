@@ -41,6 +41,7 @@
 - **A captured item goes back as the server sent it**, chosen by its row: two identical drinks are two.
 - **A captured item of a kind this build does not know** is listed as not understood. iOS shows it and sends it back.
 - **A day or an inbox item deleted elsewhere** leaves the list instead of failing at every tap.
+- **The page returns to the top once today's check-in is filed**, so the moment and the streak are in view. Save is at the foot of the form, and iOS has no such scroll.
 
 ## Known limit
 
