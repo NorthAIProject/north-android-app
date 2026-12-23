@@ -2,18 +2,39 @@ package com.fernandocorreia.khepri.feature.training.data.di
 
 import com.fernandocorreia.khepri.core.api.endpoint.ExercisesApi
 import com.fernandocorreia.khepri.core.common.ExerciseCatalog
+import com.fernandocorreia.khepri.core.common.SignOutCleaner
 import com.fernandocorreia.khepri.core.network.di.ApiServices
+import com.fernandocorreia.khepri.feature.training.data.repository.ExerciseFinderImpl
+import com.fernandocorreia.khepri.feature.training.data.repository.HeldTraining
+import com.fernandocorreia.khepri.feature.training.data.repository.IntakeRepositoryImpl
 import com.fernandocorreia.khepri.feature.training.data.repository.RemoteExerciseCatalog
+import com.fernandocorreia.khepri.feature.training.data.repository.TrainingRepositoryImpl
+import com.fernandocorreia.khepri.feature.training.data.repository.WeekRepositoryImpl
+import com.fernandocorreia.khepri.feature.training.domain.repository.ExerciseFinder
+import com.fernandocorreia.khepri.feature.training.domain.repository.IntakeRepository
+import com.fernandocorreia.khepri.feature.training.domain.repository.TrainingRepository
+import com.fernandocorreia.khepri.feature.training.domain.repository.WeekRepository
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import dagger.multibindings.IntoSet
 
 @Module
 @InstallIn(SingletonComponent::class)
-abstract class TrainingDataModule {
+internal abstract class TrainingDataModule {
     @Binds internal abstract fun exercises(impl: RemoteExerciseCatalog): ExerciseCatalog
+
+    @Binds internal abstract fun repository(impl: TrainingRepositoryImpl): TrainingRepository
+
+    @Binds internal abstract fun weeks(impl: WeekRepositoryImpl): WeekRepository
+
+    @Binds internal abstract fun intake(impl: IntakeRepositoryImpl): IntakeRepository
+
+    @Binds internal abstract fun finder(impl: ExerciseFinderImpl): ExerciseFinder
+
+    @Binds @IntoSet internal abstract fun heldCleaner(impl: HeldTraining): SignOutCleaner
 
     internal companion object {
         @Provides internal fun exercisesApi(services: ApiServices): ExercisesApi = services.create()

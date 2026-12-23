@@ -28,6 +28,9 @@ public object GraceNames {
 
     /** Saving a plan read from a file. */
     public const val PLAN_SAVE: String = "Plan save"
+
+    /** Building a plan from the training intake: up to a minute. */
+    public const val PLAN_CREATE: String = "Training plan"
 }
 
 /** Asks for the service that keeps the process running. The service stops itself once nothing holds a grace. */

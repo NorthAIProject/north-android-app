@@ -1,0 +1,128 @@
+package com.fernandocorreia.khepri.feature.training.data.repository
+
+import com.fernandocorreia.khepri.core.api.model.PlanDetailDto
+import com.fernandocorreia.khepri.core.api.model.TrainingWeekDto
+import com.fernandocorreia.khepri.core.common.Cached
+import com.fernandocorreia.khepri.core.database.snapshot.AccountSnapshots
+import com.fernandocorreia.khepri.core.model.AppError
+import com.fernandocorreia.khepri.core.model.Outcome
+import com.fernandocorreia.khepri.core.model.map
+import com.fernandocorreia.khepri.feature.training.data.local.StoredTraining
+import com.fernandocorreia.khepri.feature.training.data.remote.toPlan
+import com.fernandocorreia.khepri.feature.training.domain.model.Training
+import com.fernandocorreia.khepri.feature.training.domain.model.TrainingNotice
+import com.fernandocorreia.khepri.feature.training.domain.model.newest
+import com.fernandocorreia.khepri.feature.training.domain.model.replacing
+import java.time.Clock
+import javax.inject.Inject
+import javax.inject.Singleton
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+
+/** The one plan and week every training screen shows: changed in [HeldTraining] first, then written to disk. */
+@Singleton
+internal class TrainingShelf
+@Inject
+constructor(
+    private val remote: TrainingRemote,
+    private val snapshots: AccountSnapshots,
+    private val holder: HeldTraining,
+    private val clock: Clock,
+) {
+    /** Two writes to disk never cross, so the last one written is the newest. */
+    private val disk = Mutex()
+
+    private val held
+        get() = holder.held.value
+
+    fun observe(): Flow<Cached<Training>?> =
+        combine(snapshots.observe(StoredTraining.SNAPSHOT), holder.held) { onDisk, held ->
+                val read = held.stored?.let { Cached(it.toTraining(), held.at, onDisk?.refreshError) } ?: onDisk
+                read?.copy(
+                    value =
+                        read.value.copy(
+                            otherDetails = held.otherDetails,
+                            replacedBy = held.replacedBy,
+                            notice = held.notice,
+                            isEditing = held.isEditing,
+                        )
+                )
+            }
+            .distinctUntilChanged()
+
+    /** Reads everything again. An answer that began before a change of the person's is dropped: it is older. */
+    suspend fun load(account: String): Outcome<Unit> {
+        val before = held
+        return when (val answer = remote.everything(before.stored)) {
+            is Outcome.Err -> snapshots.refresh(StoredTraining.SNAPSHOT, fetch = { answer })
+            is Outcome.Ok -> {
+                holder.change(account) {
+                    if (it.changes == before.changes) it.copy(stored = answer.value, at = clock.instant()) else it
+                }
+                persist().also { readOthers(account) }
+            }
+        }
+    }
+
+    /** Reads the saved plan [planId], unless it is there already. */
+    suspend fun read(account: String, planId: String): Outcome<Unit> {
+        val newest = held.replacedBy.newest(planId)
+        return if (newest == held.stored?.plan?.id || newest in held.otherDetails) {
+            Outcome.Ok(Unit)
+        } else {
+            remote.plan(newest).map { plan ->
+                holder.change(account) { it.copy(otherDetails = it.otherDetails + (newest to plan.toPlan())) }
+            }
+        }
+    }
+
+    /** Shows what an edit of [version] answered, in its place. */
+    suspend fun show(account: String, version: String, edited: Edited) {
+        holder.change(account) {
+            it.copy(
+                stored = it.stored?.copy(plan = edited.plan),
+                at = clock.instant(),
+                changes = it.changes + 1,
+                replacedBy = it.replacedBy.replacing(version, edited.plan.id),
+                notice = TrainingNotice.ChangedElsewhere.takeIf { edited.superseded },
+            )
+        }
+        persist()
+    }
+
+    /** Shows [plan] as the followed one at once, then reads everything again. */
+    suspend fun follow(account: String, plan: PlanDetailDto) {
+        holder.change(account) {
+            val others = it.stored?.others.orEmpty().filter { other -> other.id != plan.id }
+            Held(StoredTraining(plan, others), clock.instant(), it.changes + 1, isEditing = it.isEditing)
+        }
+        persist()
+        load(account)
+    }
+
+    suspend fun show(account: String, week: TrainingWeekDto) {
+        holder.change(account) { it.copy(stored = it.stored?.copy(week = week), changes = it.changes + 1) }
+        persist()
+        readOthers(account)
+    }
+
+    /** The week names its sessions' plans by version, so it is read again after an edit. */
+    suspend fun rereadWeek(account: String) {
+        val before = held.changes
+        val week = remote.week()
+        if (week is Outcome.Ok && held.changes == before) show(account, week.value)
+    }
+
+    /** Reads the other saved plans this week takes a session from. One that fails is read when its day is opened. */
+    private suspend fun readOthers(account: String) {
+        held.stored?.week?.days.orEmpty().map { it.planId }.distinct().forEach { read(account, it) }
+    }
+
+    private suspend fun persist(): Outcome<Unit> = disk.withLock {
+        held.stored?.let { snapshots.refresh(StoredTraining.SNAPSHOT, fetch = { Outcome.Ok(it) }) }
+            ?: Outcome.Err(AppError.SignedOut)
+    }
+}

@@ -28,7 +28,7 @@ Branch `feat/phase-3-lane-b-training`. Two PRs:
 3. **Edit controls.** iOS uses swipe and touch-and-hold. Here a row has swipe (Swap, Remove) and an overflow button with the same menu, which TalkBack can reach. Remove acts at once, as iOS.
 4. **`Start Workout`** pushes `Route.Workout`, which shows the placeholder until B2.
 5. **Muscles** lists the regions with their heat as a bar. The figure comes with Phase 5.
-6. **Reminders** are Phase 4. The repository exposes the plan and both weeks for them; the start-time footer says nothing about a reminder until they exist.
+6. **Reminders** are Phase 4. The repository exposes the plan and this week, and `nextWeek()` for them; the start-time footer says nothing about a reminder until they exist.
 7. **Dictation** in the intake is Phase 4, as in coach.
 
 ## Review Focus
@@ -57,15 +57,16 @@ Branch `feat/phase-3-lane-b-training`. Two PRs:
 **Files:** `feature/training/domain/.../model/*.kt`, `repository/TrainingRepository.kt`, use cases; `feature/training/data/.../remote/*Mappers.kt`, `repository/TrainingRepositoryImpl.kt`; `core/network/.../ApiCall.kt` (+ test).
 
 **Interfaces produced:**
-- `apiCallOrConflict(map, block): Outcome<Versioned<R>>` in `:core:network`, where `Versioned.Current(value)` is a 2xx and `Versioned.Superseded(value)` a 409 whose body decodes as the same type; a 409 that does not decode is the ordinary error.
-- `Plan`, `PlanDay(weekday, focus, exercises, completedThisWeek, isNext, startTime, lighter)`, `PlanExercise`, `PlanOverviewItem` (a listed plan), `Week(custom, sessions)`, `WeekSession`, `DayStatus`.
-- `TrainingRepository`: `val state: Flow<TrainingState>` with `plan`, `week`, `otherPlans`, `otherDetails`, `notice`; `refresh()`, `loadPlan(id)`, `follow(id)`, `edit(PlanEdit)`, `week(next)`, `suggestWeek`, `saveWeek`, `resetWeek`, `latestIntake`, `create(intake)`, `suggestions`, `replacements`, `search(query, muscle)`.
+- `TrainingRepository`: `observe(): Flow<Cached<Training>?>`, `refresh()`, `loadPlan(id)`, `follow(id)`, `edit(version, PlanEdit): Outcome<Boolean>`. `WeekRepository`: `nextWeek()`, `suggest`, `save`, `reset`. `IntakeRepository`: `latest()`, `create(intake)`. `ExerciseFinder`: `suggestions`, `replacements`, `search(query, muscle)`. The first three share one `TrainingShelf`.
+- `Training(plan, week, otherPlans, otherDetails, replacedBy, notice, isEditing)` with `allPlans`, `detail(planId)`, `isFollowed(planId)`, `scheduled(planId, dayIndex, weekday)`; `Plan`, `PlanDay`, `PlanExercise`, `PlanSummary`, `Week(custom, sessions, next)`, `WeekSession`, `DayStatus`, `WeekRequest`, `TrainingNotice`.
 - `sealed interface PlanEdit`: `StartTime(day, time)`, `Add(day, slug)`, `Swap(day, index, slug)`, `Remove(day, index)`, `Move(day, index, up)`, `Prescribe(day, index, sets, reps, restSeconds)`.
 
-- [ ] Port `TrainingStoreTests`, `TrainingWeekStoreTests` and `DayStatusTests` by name, and `MarkDoneTests` against `WeekSession.canMarkDone(clock)` and `doneRequest(minutes, clock)`; the reminder tests stay for Phase 4.
-- [ ] Add: a week that fails leaves the plan; a second edit while one runs is not sent; an edit that made no new version replaces nothing; sign-out clears what is held; the plan is painted from the snapshot before the server answers; the four prescription cases (`3 × 8-12`, `3 sets`, `8-12 reps`, not set).
-- [ ] Implement. The plan list, followed plan and this week are snapshots (`AccountSnapshots`); a plan is never edited from the snapshot alone (edits wait for a load).
-- [ ] Gate, scan, commit.
+A 409 needed nothing new in `:core:network`: `AppError.Conflict.newerVersionJson` already carries the newest plan. `TrainingApi` is provided once, by `SharedApiModule`, because plan import calls it too.
+
+- [x] Port `TrainingStoreTests`, `TrainingWeekStoreTests` and `DayStatusTests` by name, and `MarkDoneTests` against `WeekSession.canMarkDone(clock)` and `asDone(minutes, clock)`; the reminder tests stay for Phase 4.
+- [x] Add: a week that fails leaves the plan (and the week already shown); a second edit while one runs is not sent; an edit that made no new version replaces nothing; a load that began before an edit does not bring the old version back; sign-out clears what is held; the plan is painted from the snapshot before the server answers. The four prescription cases (`3 × 8-12`, `3 sets`, `8-12 reps`, not set) are text, so they are tested with the row in Task 4.
+- [x] Implement. The plan, the other plans and this week are one snapshot, so what is painted first is never two plans' halves; a plan is never edited from the snapshot alone (edits wait for a load). Next week is read only by its editor: iOS reads it on every load for reminders, which are Phase 4.
+- [x] Gate, scan, commit.
 
 ### Task 3: The Training tab
 
