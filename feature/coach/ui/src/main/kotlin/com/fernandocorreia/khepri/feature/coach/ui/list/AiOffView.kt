@@ -22,7 +22,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 import com.fernandocorreia.khepri.core.ui.R
-import com.fernandocorreia.khepri.feature.coach.ui.R as CoachR
 
 /** Stands in for the Coach tab when AI data sharing is off (iOS `AIOffView`). */
 @Composable
@@ -33,7 +32,7 @@ internal fun AiOffView(onReview: () -> Unit, modifier: Modifier = Modifier) {
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Icon(
-            painterResource(CoachR.drawable.ic_sparkles),
+            painterResource(R.drawable.ic_sparkles),
             contentDescription = null,
             tint = KhepriTheme.colors.mutedForeground,
             modifier = Modifier.size(40.dp),

@@ -53,9 +53,21 @@ class MealPlansViewModelTest : ModelTest() {
 
     @Test
     fun `it opens a plan, and the ways to a new one`() {
-        listOf(MealPlansEvent.Open(previewPlans[1]), MealPlansEvent.NewPlan, MealPlansEvent.ImportPlan)
-            .forEach(model::onEvent)
-        val opened = listOf(Route.MealPlan("race", "Race week"), Sheet.NewMealPlan, Sheet.PlanImport(PlanKind.Meal))
+        val asked =
+            listOf(
+                MealPlansEvent.Open(previewPlans[1]),
+                MealPlansEvent.NewPlan,
+                MealPlansEvent.ImportPlan,
+                MealPlansEvent.BuildPlan,
+            )
+        asked.forEach(model::onEvent)
+        val opened =
+            listOf(
+                Route.MealPlan("race", "Race week"),
+                Sheet.NewMealPlan,
+                Sheet.PlanImport(PlanKind.Meal),
+                Sheet.BuildMealPlan,
+            )
         assertEquals(opened, navigator.pushed)
     }
 }

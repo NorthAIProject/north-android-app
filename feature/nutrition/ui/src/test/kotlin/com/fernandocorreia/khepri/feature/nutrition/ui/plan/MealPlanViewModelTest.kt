@@ -161,6 +161,7 @@ class MealPlanViewModelTest : ModelTest() {
                 MealPlanEvent.Settings,
                 MealPlanEvent.ChangeTarget("mon"),
                 MealPlanEvent.AddIngredient("lunch"),
+                MealPlanEvent.SayIngredients("lunch"),
                 MealPlanEvent.SetGoal,
                 MealPlanEvent.Back,
             )
@@ -170,6 +171,7 @@ class MealPlanViewModelTest : ModelTest() {
                 Sheet.MealPlanSettings("weeks"),
                 Sheet.MealDayTarget("weeks", "mon"),
                 Sheet.MealPortion("weeks", "lunch"),
+                Sheet.SpeakMeal("weeks", "lunch"),
                 Route.BodyAndGoal,
             )
         assertEquals(opened, navigator.pushed)

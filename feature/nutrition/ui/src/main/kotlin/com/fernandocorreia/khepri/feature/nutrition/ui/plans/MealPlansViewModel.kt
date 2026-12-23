@@ -55,6 +55,8 @@ sealed interface MealPlansEvent {
     data object NewPlan : MealPlansEvent
 
     data object ImportPlan : MealPlansEvent
+
+    data object BuildPlan : MealPlansEvent
 }
 
 /** iOS `MealPlansView`: the person's plans, and the ways to a new one. */
@@ -88,6 +90,7 @@ constructor(
             MealPlansEvent.Keep -> mutable.update { it.copy(asking = null) }
             MealPlansEvent.NewPlan -> navigator.push(Sheet.NewMealPlan)
             MealPlansEvent.ImportPlan -> navigator.push(Sheet.PlanImport(PlanKind.Meal))
+            MealPlansEvent.BuildPlan -> navigator.push(Sheet.BuildMealPlan)
         }
     }
 

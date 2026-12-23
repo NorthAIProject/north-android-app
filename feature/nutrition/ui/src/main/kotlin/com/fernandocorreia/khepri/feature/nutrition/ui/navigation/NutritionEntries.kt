@@ -23,6 +23,8 @@ import com.fernandocorreia.khepri.feature.nutrition.ui.portion.PortionScreen
 import com.fernandocorreia.khepri.feature.nutrition.ui.portion.PortionViewModel
 import com.fernandocorreia.khepri.feature.nutrition.ui.root.NutritionScreen
 import com.fernandocorreia.khepri.feature.nutrition.ui.root.NutritionViewModel
+import com.fernandocorreia.khepri.feature.nutrition.ui.speak.SpeakMealScreen
+import com.fernandocorreia.khepri.feature.nutrition.ui.speak.SpeakMealViewModel
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -43,6 +45,9 @@ class NutritionEntries @Inject constructor() : EntryInstaller {
         screen<Sheet.NewMealPlan>(sheetTitle = R.string.new_meal_plan) { NewMealPlanScreen(hiltViewModel()) }
         screen<Sheet.MealPortion>(sheetTitle = R.string.add_ingredient) { route ->
             PortionScreen(hiltViewModel<PortionViewModel, PortionViewModel.Factory> { it.create(route) })
+        }
+        screen<Sheet.SpeakMeal>(sheetTitle = R.string.say_a_meal) { route ->
+            SpeakMealScreen(hiltViewModel<SpeakMealViewModel, SpeakMealViewModel.Factory> { it.create(route) })
         }
         screen<Sheet.MealDayTarget>(sheetTitle = R.string.change_this_days_target) { route ->
             DayTargetScreen(hiltViewModel<DayTargetViewModel, DayTargetViewModel.Factory> { it.create(route) })

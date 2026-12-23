@@ -67,7 +67,7 @@ class PlanImportViewModelTest {
     private fun PlanImportViewModel.pick(kind: PlanSource.Kind = PlanSource.Kind.File) =
         send(PlanImportEvent.Picked(PlanSource("content://plan", kind)))
 
-    private fun PlanImportViewModel.edit(edit: MealEdit) = send(PlanImportEvent.EditMeal(edit))
+    private fun PlanImportViewModel.edit(edit: MealEdit) = send(PlanReviewEvent.EditMeal(edit))
 
     private val PlanImportViewModel.workout: WorkoutDraft
         get() = (state.value.page as ImportPage.Workout).draft
@@ -109,11 +109,11 @@ class PlanImportViewModelTest {
         assertEquals(previewMeal, model.meal)
         assertEquals(listOf(ImportNote.TwoPlans), model.state.value.notes)
         assertFalse(model.state.value.isLast)
-        model.send(PlanImportEvent.Close)
+        model.send(PlanReviewEvent.Close)
         assertEquals(ready, model.workout)
         assertEquals(listOf(ImportNote.OtherKind(PlanKind.Workout)), model.state.value.notes)
         assertTrue(model.state.value.isLast && navigator.closed.isEmpty())
-        model.send(PlanImportEvent.Save)
+        model.send(PlanReviewEvent.Save)
         assertEquals(listOf(Sheet.PlanImport(PlanKind.Meal)), navigator.closed)
         assertEquals(listOf(DataScope.Training), bus.emitted)
         assertTrue(repository.meals.isEmpty())
@@ -124,13 +124,13 @@ class PlanImportViewModelTest {
         repository.parseResult = Outcome.Ok(PlanDrafts(ready, previewMeal))
         val model = model()
         model.pick()
-        model.send(PlanImportEvent.Save)
+        model.send(PlanReviewEvent.Save)
         assertEquals(
             PlanImportUiState(ImportPage.Meal(previewMeal), listOf(ImportNote.OtherKind(PlanKind.Meal))),
             model.state.value,
         )
         assertTrue(navigator.closed.isEmpty())
-        model.send(PlanImportEvent.Save)
+        model.send(PlanReviewEvent.Save)
         assertEquals(1, navigator.closed.size)
         assertEquals(listOf(DataScope.Training, DataScope.Nutrition), bus.emitted)
     }
@@ -151,8 +151,8 @@ class PlanImportViewModelTest {
         assertEquals(ImportBusy.Reading, model.state.value.busy)
         assertTrue(model.state.value.isHeld)
         model.pick()
-        model.send(PlanImportEvent.Back)
-        model.send(PlanImportEvent.Close)
+        model.send(PlanReviewEvent.Back)
+        model.send(PlanReviewEvent.Close)
         assertEquals(1, repository.parsed.size)
         assertTrue(navigator.closed.isEmpty())
         gate.complete(Unit)
@@ -186,16 +186,16 @@ class PlanImportViewModelTest {
     @Test
     fun `Back closes the start but asks before it drops a draft`() {
         val model = model()
-        model.send(PlanImportEvent.Back)
+        model.send(PlanReviewEvent.Back)
         assertEquals(1, navigator.closed.size)
         model.pick()
-        model.send(PlanImportEvent.Back)
+        model.send(PlanReviewEvent.Back)
         assertTrue(model.state.value.confirmsDiscard)
-        model.send(PlanImportEvent.KeepChecking)
+        model.send(PlanReviewEvent.KeepChecking)
         assertFalse(model.state.value.confirmsDiscard)
         assertEquals(1, navigator.closed.size)
-        model.send(PlanImportEvent.Back)
-        model.send(PlanImportEvent.Discard)
+        model.send(PlanReviewEvent.Back)
+        model.send(PlanReviewEvent.Discard)
         assertEquals(2, navigator.closed.size)
     }
 
@@ -204,10 +204,10 @@ class PlanImportViewModelTest {
         val gate = CompletableDeferred<Unit>().also { repository.saveGate = it }
         val model = model()
         model.pick()
-        model.send(PlanImportEvent.Save)
+        model.send(PlanReviewEvent.Save)
         assertTrue(repository.workouts.isEmpty(), "a day has no weekday yet")
-        model.send(PlanImportEvent.EditWorkout(WorkoutEdit.Weekday(previewWorkout.days[1].id, "Friday")))
-        repeat(2) { model.send(PlanImportEvent.Save) }
+        model.send(PlanReviewEvent.EditWorkout(WorkoutEdit.Weekday(previewWorkout.days[1].id, "Friday")))
+        repeat(2) { model.send(PlanReviewEvent.Save) }
         assertEquals(ImportBusy.Saving, model.state.value.busy)
         assertEquals(listOf("Monday", "Friday"), repository.workouts.single().days.map { it.weekday })
         gate.complete(Unit)
@@ -221,7 +221,7 @@ class PlanImportViewModelTest {
         repository.parseResult = Outcome.Ok(PlanDrafts(ready))
         val model = model()
         model.pick()
-        model.send(PlanImportEvent.Save)
+        model.send(PlanReviewEvent.Save)
         model.viewModelScope.cancel()
         gate.complete(Unit)
         settle()
@@ -234,7 +234,7 @@ class PlanImportViewModelTest {
         repository.workoutResult = Outcome.Err(refused)
         val model = model()
         model.pick()
-        model.send(PlanImportEvent.Save)
+        model.send(PlanReviewEvent.Save)
         assertEquals(
             PlanImportUiState(ImportPage.Workout(ready), problem = ImportProblem.Failed(refused)),
             model.state.value,
@@ -270,9 +270,9 @@ class PlanImportViewModelTest {
         model.edit(MealEdit.Grams(previewMeal.food.id, null))
         main.dispatcher.scheduler.advanceTimeBy(5_000)
         assertTrue(repository.previews.isEmpty())
-        model.send(PlanImportEvent.NumberLeft)
+        model.send(PlanReviewEvent.NumberLeft)
         assertEquals(previewMeal.food.grams, model.meal.food.grams, "worked out again from the file's amount")
-        model.send(PlanImportEvent.NumberLeft)
+        model.send(PlanReviewEvent.NumberLeft)
         assertEquals(1, repository.previews.size)
     }
 
@@ -309,16 +309,16 @@ class PlanImportViewModelTest {
         val over = PlanOverage(canConfirm = true, days = emptyList())
         val model = reviewingMeal()
         repository.mealResult = Outcome.Ok(MealSave.Over(over))
-        model.send(PlanImportEvent.Save)
+        model.send(PlanReviewEvent.Save)
         assertEquals(over, model.state.value.overage)
         assertEquals(1, repository.previews.size, "the totals are refreshed under the question")
-        model.send(PlanImportEvent.CloseOverage)
+        model.send(PlanReviewEvent.CloseOverage)
         assertNull(model.state.value.overage)
         assertTrue(navigator.closed.isEmpty())
 
-        model.send(PlanImportEvent.Save)
+        model.send(PlanReviewEvent.Save)
         repository.mealResult = Outcome.Ok(MealSave.Saved)
-        model.send(PlanImportEvent.SaveAnyway)
+        model.send(PlanReviewEvent.SaveAnyway)
         assertEquals(listOf(false, false, true), repository.meals.map { it.second })
         assertNull(model.state.value.overage)
         assertEquals(listOf(DataScope.Nutrition), bus.emitted)
@@ -330,7 +330,7 @@ class PlanImportViewModelTest {
         val model = reviewingMeal()
         val corrected = previewMeal.copy(canConfirm = false, days = previewMeal.days.map { it.copy(id = "server") })
         repository.mealResult = Outcome.Ok(MealSave.Refused(refused, corrected))
-        model.send(PlanImportEvent.Save)
+        model.send(PlanReviewEvent.Save)
         assertFalse(model.meal.canConfirm)
         assertEquals(previewMeal.days.map { it.id }, model.meal.days.map { it.id })
         assertEquals(ImportProblem.Failed(refused), model.state.value.problem)
@@ -341,7 +341,7 @@ class PlanImportViewModelTest {
     fun `why a save failed outlives the refresh after it`() {
         val model = reviewingMeal()
         repository.mealResult = Outcome.Err(refused)
-        model.send(PlanImportEvent.Save)
+        model.send(PlanReviewEvent.Save)
         assertEquals(1, repository.previews.size)
         assertEquals(ImportProblem.Failed(refused), model.state.value.problem)
     }
@@ -349,7 +349,7 @@ class PlanImportViewModelTest {
     @Test
     fun `without a target nothing is saved`() {
         val model = reviewingMeal(previewMeal.copy(hasTarget = false))
-        model.send(PlanImportEvent.Save)
+        model.send(PlanReviewEvent.Save)
         assertTrue(repository.meals.isEmpty())
     }
 
@@ -357,7 +357,7 @@ class PlanImportViewModelTest {
     fun `a sign-out under a save says nothing`() {
         val model = reviewingMeal()
         repository.mealResult = Outcome.Err(AppError.SignedOut)
-        model.send(PlanImportEvent.Save)
+        model.send(PlanReviewEvent.Save)
         assertNull(model.state.value.problem)
         assertTrue(repository.previews.isEmpty())
     }

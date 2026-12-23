@@ -13,16 +13,23 @@ import com.fernandocorreia.khepri.core.navigation.Navigator
 import com.fernandocorreia.khepri.core.navigation.Route
 import com.fernandocorreia.khepri.core.testing.immediateAccountWrites
 import com.fernandocorreia.khepri.feature.planimport.domain.model.MealDraft
+import com.fernandocorreia.khepri.feature.planimport.domain.model.MealIntake
+import com.fernandocorreia.khepri.feature.planimport.domain.model.MealIntakeStart
 import com.fernandocorreia.khepri.feature.planimport.domain.model.MealSave
 import com.fernandocorreia.khepri.feature.planimport.domain.model.PlanDrafts
 import com.fernandocorreia.khepri.feature.planimport.domain.model.WorkoutDraft
+import com.fernandocorreia.khepri.feature.planimport.domain.repository.MealPlanBuilder
 import com.fernandocorreia.khepri.feature.planimport.domain.repository.PlanImportRepository
+import com.fernandocorreia.khepri.feature.planimport.domain.usecase.BuildMealPlan
+import com.fernandocorreia.khepri.feature.planimport.domain.usecase.LoadMealIntake
 import com.fernandocorreia.khepri.feature.planimport.domain.usecase.PreviewMealPlan
 import com.fernandocorreia.khepri.feature.planimport.domain.usecase.ReadPlan
 import com.fernandocorreia.khepri.feature.planimport.domain.usecase.SaveMealPlan
 import com.fernandocorreia.khepri.feature.planimport.domain.usecase.SaveWorkoutPlan
 import com.fernandocorreia.khepri.feature.planimport.domain.usecase.TakePlanPhoto
 import com.fernandocorreia.khepri.feature.planimport.ui.sheet.PlanImportActions
+import com.fernandocorreia.khepri.feature.planimport.ui.sheet.PlanReviewActions
+import com.fernandocorreia.khepri.feature.planimport.ui.sheet.previewMeal
 import com.fernandocorreia.khepri.feature.planimport.ui.sheet.previewWorkout
 import java.time.Instant
 import kotlinx.coroutines.CompletableDeferred
@@ -96,19 +103,40 @@ private object NoGrace : BackgroundGrace {
     override fun heldSince(since: Instant): Boolean = false
 }
 
+/** The coach: opens with [start], answers with [draft], each after [gate] when one is set. */
+class FakeMealPlanBuilder : MealPlanBuilder {
+    var start: Outcome<MealIntakeStart> = Outcome.Ok(MealIntakeStart(hasTarget = true, last = null))
+    var draft: Outcome<MealDraft> = Outcome.Ok(previewMeal)
+    var gate: CompletableDeferred<Unit>? = null
+    val asked = mutableListOf<MealIntake>()
+
+    override suspend fun start(): Outcome<MealIntakeStart> {
+        gate?.await()
+        return start
+    }
+
+    override suspend fun build(intake: MealIntake): Outcome<MealDraft> {
+        asked += intake
+        gate?.await()
+        return draft
+    }
+}
+
 /** The real use cases over the fakes. */
 class PlanImportHarness(bus: DataChangeBus) {
     val repository = FakePlanImportRepository()
     val files = FakePickedFiles()
     val captures = FakePhotoCaptures()
-    val actions =
-        PlanImportActions(
-            ReadPlan(files, captures, repository, NoGrace),
-            TakePlanPhoto(captures),
+    val builder = FakeMealPlanBuilder()
+    val loadIntake = LoadMealIntake(builder)
+    val build = BuildMealPlan(builder, immediateAccountWrites(), NoGrace)
+    val reviewing =
+        PlanReviewActions(
             SaveWorkoutPlan(repository, immediateAccountWrites(), NoGrace, bus),
             PreviewMealPlan(repository),
             SaveMealPlan(repository, immediateAccountWrites(), NoGrace, bus),
         )
+    val actions = PlanImportActions(ReadPlan(files, captures, repository, NoGrace), TakePlanPhoto(captures), reviewing)
 }
 
 class FakeNavigator : Navigator {

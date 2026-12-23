@@ -188,6 +188,9 @@ private fun Additions(
         AddButton(R.string.add_ingredient, "add-ingredient-$mealId", enabled) {
             onEvent(MealPlanEvent.AddIngredient(mealId))
         }
+        AddButton(R.string.say_ingredients, "say-ingredients-$mealId", enabled) {
+            onEvent(MealPlanEvent.SayIngredients(mealId))
+        }
         more()
     }
 }

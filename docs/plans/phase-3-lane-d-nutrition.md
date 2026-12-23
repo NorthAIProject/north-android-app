@@ -99,9 +99,9 @@ Branch `feat/phase-3-lane-d-nutrition`, stacked on `feat/phase-3-lane-b2-workout
 
 **Files:** `feature/nutrition/ui/.../speak/*`, `Sheet.SpeakMeal(planId, mealId)`; `feature/planimport/{domain,data,ui}/.../generate/*`, `Sheet.BuildMealPlan`.
 
-- [ ] Say a Meal: text, Find Ingredients, rows ticked only for a lone match, choosing ticks, 1 to 5,000 g by 5, Not added, Add N in one batch; a refused batch keeps its rows, a failed read keeps the words.
-- [ ] Build with AI: the form opens with the last answers, never replacing what was typed meanwhile; exclusions split on commas, semicolons and lines; `generateMealPlan` runs in `AccountWrites` under a `BackgroundGrace`; its draft opens the meal review; a failure keeps the answers.
-- [ ] Screenshots. Gate, scan, commit.
+- [x] Say a Meal: text, Find Ingredients, rows ticked only for a lone match, choosing ticks, 1 to 5,000 g by 5, Not added, Add N in one batch; a refused batch keeps its rows, a failed read keeps the words.
+- [x] Build with AI: the form opens with the last answers, never replacing what was typed meanwhile; exclusions split on commas, semicolons and lines; `generateMealPlan` runs in `AccountWrites` under a `BackgroundGrace`; its draft opens the meal review; a failure keeps the answers.
+- [x] Screenshots. Gate, scan, commit.
 
 ### Task 7: Close the lane
 

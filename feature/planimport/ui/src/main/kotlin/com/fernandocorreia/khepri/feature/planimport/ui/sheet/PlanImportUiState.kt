@@ -45,6 +45,7 @@ sealed interface ImportPage {
 
 enum class ImportBusy {
     Reading,
+    Building,
     Saving,
 }
 

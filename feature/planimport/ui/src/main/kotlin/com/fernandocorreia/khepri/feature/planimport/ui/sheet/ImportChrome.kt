@@ -39,15 +39,14 @@ import com.fernandocorreia.khepri.core.ui.sectionTopBarColors
 /** Cancel, or Skip while another plan waits; the title; Save once there is a draft. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun ImportTopBar(state: PlanImportUiState, onEvent: (PlanImportEvent) -> Unit) {
-    val title = if (state.page is ImportPage.Meal) R.string.import_meal_plan else R.string.import_plan
+internal fun ImportTopBar(title: String, state: PlanImportUiState, onEvent: (PlanReviewEvent) -> Unit) {
     TopAppBar(
         title = {
-            ShrinkingText(stringResource(title), style = LocalTextStyle.current, fontWeight = null, minShrink = 0.45f)
+            ShrinkingText(title, style = LocalTextStyle.current, fontWeight = null, minShrink = 0.45f)
         },
         navigationIcon = {
             TextButton(
-                onClick = { onEvent(PlanImportEvent.Close) },
+                onClick = { onEvent(PlanReviewEvent.Close) },
                 enabled = state.busy == null,
                 modifier = Modifier.testTag("import-close"),
             ) {
@@ -57,7 +56,7 @@ internal fun ImportTopBar(state: PlanImportUiState, onEvent: (PlanImportEvent) -
         actions = {
             if (state.page != ImportPage.Start) {
                 TextButton(
-                    onClick = { onEvent(PlanImportEvent.Save) },
+                    onClick = { onEvent(PlanReviewEvent.Save) },
                     enabled = state.canSave,
                     modifier = Modifier.testTag("import-save"),
                 ) {
@@ -97,7 +96,7 @@ internal fun BoxScope.ProgressCard(busy: ImportBusy) {
             ) {
                 CircularProgressIndicator(color = KhepriTheme.colors.signal)
                 Text(
-                    stringResource(if (busy == ImportBusy.Reading) R.string.reading_your_plan else R.string.saving),
+                    busy.title(),
                     style = MaterialTheme.typography.titleMedium,
                     textAlign = TextAlign.Center,
                 )
@@ -114,28 +113,38 @@ internal fun BoxScope.ProgressCard(busy: ImportBusy) {
     }
 }
 
+@Composable
+private fun ImportBusy.title(): String =
+    stringResource(
+        when (this) {
+            ImportBusy.Reading -> R.string.reading_your_plan
+            ImportBusy.Building -> R.string.building_your_plan
+            ImportBusy.Saving -> R.string.saving
+        }
+    )
+
 /** What stops to ask: a plan over its target, and Back on a draft. */
 @Composable
-internal fun ImportDialogs(state: PlanImportUiState, onEvent: (PlanImportEvent) -> Unit) {
+internal fun ImportDialogs(state: PlanImportUiState, onEvent: (PlanReviewEvent) -> Unit) {
     val overage = state.overage
     if (overage != null) {
         OverageDialog(
             overage,
             title = stringResource(R.string.over_your_target),
             tag = "import",
-            onSaveAnyway = { onEvent(PlanImportEvent.SaveAnyway) },
-            onDismiss = { onEvent(PlanImportEvent.CloseOverage) },
+            onSaveAnyway = { onEvent(PlanReviewEvent.SaveAnyway) },
+            onDismiss = { onEvent(PlanReviewEvent.CloseOverage) },
         )
     } else if (state.confirmsDiscard) {
         QuestionDialog(
             title = stringResource(R.string.plan_import_discard_title),
             text = stringResource(R.string.plan_import_discard_text),
-            onDismiss = { onEvent(PlanImportEvent.KeepChecking) },
+            onDismiss = { onEvent(PlanReviewEvent.KeepChecking) },
             confirm = {
                 DialogAnswer(
                     stringResource(R.string.discard),
                     "import-discard",
-                    onClick = { onEvent(PlanImportEvent.Discard) },
+                    onClick = { onEvent(PlanReviewEvent.Discard) },
                     destructive = true,
                 )
             },
@@ -143,7 +152,7 @@ internal fun ImportDialogs(state: PlanImportUiState, onEvent: (PlanImportEvent) 
                 DialogAnswer(
                     stringResource(R.string.plan_import_keep),
                     "import-keep",
-                    onClick = { onEvent(PlanImportEvent.KeepChecking) },
+                    onClick = { onEvent(PlanReviewEvent.KeepChecking) },
                 )
             },
         )

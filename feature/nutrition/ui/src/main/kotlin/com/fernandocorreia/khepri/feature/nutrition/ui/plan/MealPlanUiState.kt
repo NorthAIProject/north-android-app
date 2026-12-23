@@ -49,6 +49,8 @@ sealed interface MealPlanEvent {
 
     data class AddIngredient(val mealId: String) : MealPlanEvent
 
+    data class SayIngredients(val mealId: String) : MealPlanEvent
+
     data class RemoveDay(val day: PlanDay) : MealPlanEvent
 
     data class RemoveMeal(val meal: PlanMeal) : MealPlanEvent

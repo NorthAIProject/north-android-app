@@ -70,6 +70,13 @@ internal fun MealPlansContent(
                 chevron = false,
                 modifier = Modifier.testTag("import-meal-plan"),
             )
+            NavigationRow(
+                stringResource(R.string.build_with_ai),
+                onClick = { onEvent(MealPlansEvent.BuildPlan) },
+                icon = painterResource(R.drawable.ic_sparkles),
+                chevron = false,
+                modifier = Modifier.testTag("build-meal-plan"),
+            )
         }
     }
     state.asking?.let { DeleteQuestion(it, onEvent) }

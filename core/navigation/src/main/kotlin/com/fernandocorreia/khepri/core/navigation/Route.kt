@@ -184,6 +184,20 @@ public sealed interface Sheet : Route {
     /** Adds a food by weight to one option of a plan's meal. */
     @Serializable public data class MealPortion(val planId: String, val mealId: String) : Sheet
 
+    /** Adds to one option of a plan's meal what a sentence says; the sentence survives process death. */
+    @Serializable
+    public data class SpeakMeal(val planId: String, val mealId: String) : Sheet {
+        override val survivesProcessDeath: Boolean
+            get() = true
+    }
+
+    /** A meal plan built by the coach, to review and save; the answers survive process death. */
+    @Serializable
+    public data object BuildMealPlan : Sheet {
+        override val survivesProcessDeath: Boolean
+            get() = true
+    }
+
     /** What one day of an advanced plan asks for itself. */
     @Serializable
     public data class MealDayTarget(val planId: String, val dayId: String) : Sheet {

@@ -70,6 +70,7 @@ constructor(
             MealPlanEvent.Settings -> navigator.push(Sheet.MealPlanSettings(route.id))
             is MealPlanEvent.ChangeTarget -> navigator.push(Sheet.MealDayTarget(route.id, event.dayId))
             is MealPlanEvent.AddIngredient -> navigator.push(Sheet.MealPortion(route.id, event.mealId))
+            is MealPlanEvent.SayIngredients -> navigator.push(Sheet.SpeakMeal(route.id, event.mealId))
             MealPlanEvent.SaveAnyway -> editing.saveAnyway()
             MealPlanEvent.LeaveOut -> editing.leaveOut()
             is MealPlanEvent.Ask -> asking.value = event.question

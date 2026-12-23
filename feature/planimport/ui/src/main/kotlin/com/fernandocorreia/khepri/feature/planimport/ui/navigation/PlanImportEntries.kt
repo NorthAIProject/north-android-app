@@ -8,6 +8,7 @@ import com.fernandocorreia.khepri.core.navigation.Sheet
 import com.fernandocorreia.khepri.core.navigation.ui.EntryInstaller
 import com.fernandocorreia.khepri.core.navigation.ui.screen
 import com.fernandocorreia.khepri.core.ui.R
+import com.fernandocorreia.khepri.feature.planimport.ui.generate.MealBuildScreen
 import com.fernandocorreia.khepri.feature.planimport.ui.sheet.PlanImportScreen
 import com.fernandocorreia.khepri.feature.planimport.ui.sheet.PlanImportViewModel
 import dagger.Binds
@@ -17,7 +18,7 @@ import dagger.hilt.components.SingletonComponent
 import dagger.multibindings.IntoSet
 import javax.inject.Inject
 
-/** Draws the import sheet, which any screen opens with `navigator.push(Sheet.PlanImport(kind))`. */
+/** Draws the import sheet, which any screen opens with `navigator.push(Sheet.PlanImport(kind))`, and Build with AI. */
 class PlanImportEntries internal constructor(private val sheet: @Composable (Sheet.PlanImport) -> PlanImportViewModel) :
     EntryInstaller {
     /** Tests pass their own ViewModel. */
@@ -29,6 +30,7 @@ class PlanImportEntries internal constructor(private val sheet: @Composable (She
 
     override fun EntryProviderScope<Route>.install() {
         screen<Sheet.PlanImport>(sheetTitle = R.string.import_plan) { PlanImportScreen(sheet(it)) }
+        screen<Sheet.BuildMealPlan>(sheetTitle = R.string.build_meal_plan) { MealBuildScreen(hiltViewModel()) }
     }
 }
 
