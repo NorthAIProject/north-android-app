@@ -198,10 +198,10 @@ The `nutrition` flow. Say a Meal takes typed text there; speaking it is Phase 4.
 | ☑ | Streak headline, rest days in hand, moment card inside the streak section | 2 | M |
 | ☑ | Half-filled check-in survives process death the same day | 2 | M |
 | ☑ | Mood preset from a link | 2 | U |
-| ☐ | Earlier list: past days with swipe edit and delete; week dots under the streak headline | 3 | M |
+| ☑ | Earlier list: past days with swipe edit and delete; week dots under the streak headline | 3 | M |
 | ☑ | Check-in recorded with source `android` | 2 | U |
-| ☐ | Capture: parse, preview, commit | 3 | M |
-| ☐ | Inbox: add, file as suggested, file elsewhere, dismiss | 3 | M |
+| ☑ | Capture: parse, preview, commit | 3 | M |
+| ☑ | Inbox: add, file as suggested, file elsewhere, dismiss | 3 | M |
 
 ## Progress, fitness, horizon, progress check, goals
 

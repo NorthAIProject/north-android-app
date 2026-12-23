@@ -47,9 +47,9 @@ Branch `feat/phase-3-lane-d-checkins`, stacked on `feat/phase-3-lane-d-nutrition
 
 **Interfaces produced:** `CheckInStreak` gains `week: List<CheckInDayState>` and `perfectWeek: Boolean`; `enum class CheckInDayState { Checked, Rest, Today, Upcoming, None }`.
 
-- [ ] Failing tests: `a state this build does not know reads as none`; `the list carries the whole run` (both from iOS `CheckInRewardTests`).
-- [ ] Map the week; draw seven dots only when there are seven days, a perfect week in ember with "Perfect week so far"; one spoken line, "3 of 7 days checked in this week".
-- [ ] Screenshots: a mixed week, a perfect week, dark, font scale 2.0, pt-PT.
+- [x] Failing tests: `a state this build does not know reads as none`; `the list carries the whole run` (both from iOS `CheckInRewardTests`).
+- [x] Map the week; draw seven dots only when there are seven days, a perfect week in ember with "Perfect week so far"; one spoken line, "3 of 7 days checked in this week".
+- [x] Screenshots: a mixed week, a perfect week, dark, font scale 2.0, pt-PT.
 
 ### Task 2: Earlier days
 
@@ -57,9 +57,9 @@ Branch `feat/phase-3-lane-d-checkins`, stacked on `feat/phase-3-lane-d-nutrition
 
 **Interfaces consumed:** the form sections and `CheckInDraft` of today's check-in. **Produced:** `CheckIns(today, recent, streak)`.
 
-- [ ] Failing tests: `today is not repeated under Earlier`; `an earlier day is saved under its own id and the day reloads`; `an edit of a day that is gone keeps what was typed`; `a delete that fails keeps the day and says why`; `what was typed comes back after process death`.
-- [ ] The section "Earlier": each day's summary titled with its weekday and date, a menu and swipes for Edit and Delete; the edit sheet with Cancel and Save Changes.
-- [ ] Screenshots: the list, the sheet, a failed save; the usual variants.
+- [x] Failing tests: `today is not repeated under Earlier`; `an earlier day is saved under its own id and the day reloads`; `an edit of a day that is gone keeps what was typed`; `a delete that fails keeps the day and says why`; `what was typed comes back after process death`.
+- [x] The section "Earlier": each day's summary titled with its weekday and date, a menu and swipes for Edit and Delete; the edit sheet with Cancel and Save Changes.
+- [x] Screenshots: the list, the sheet, a failed save; the usual variants.
 
 ### Task 3: The capture composer
 
@@ -71,9 +71,9 @@ Branch `feat/phase-3-lane-d-checkins`, stacked on `feat/phase-3-lane-d-nutrition
 - `interface CaptureGateway { suspend fun parse(text: String): Outcome<CaptureReading>; suspend fun commit(reading: CaptureReading, rows: List<Int>): Outcome<CaptureOutcome> }`. The implementation commits through `AccountWrites` and emits `Day` and `Nutrition` itself, so a sheet closed during a commit does not cancel it.
 - `class CaptureDraft(gateway, scope, saved, onLogged: (CaptureOutcome) -> Unit)` with `state: StateFlow<CaptureUiState>` and `onEvent(CaptureEvent)`.
 
-- [ ] Failing tests, from iOS `CaptureTests`: `writable items start chosen and problems do not`; `commit sends only chosen writable items`; `an item with a problem is never sent`; `nothing chosen logs nothing`; `review needs text`; `the summary mentions failures`. New: `two identical items are chosen apart`; `log is sent once`; `an item goes back as it came` (data, against the contract's schema).
-- [ ] "Describe what you ate" in Log Food, shown while nothing is searched for or picked. The sheet closes when all of it was saved.
-- [ ] Screenshots: empty, reading, read with a problem and an unsure item, not understood, partly saved.
+- [x] Failing tests, from iOS `CaptureTests`: `writable items start chosen and problems do not`; `commit sends only chosen writable items`; `an item with a problem is never sent`; `nothing chosen logs nothing`; `review needs text`; `the summary mentions failures`. New: `two identical items are chosen apart`; `log is sent once`; `an item goes back as it came` (data, against the contract's schema).
+- [x] "Describe what you ate" in Log Food, shown while nothing is searched for or picked. The sheet closes when all of it was saved.
+- [x] Screenshots: empty, reading, read with a problem and an unsure item, not understood, partly saved.
 
 ### Task 4: The Inbox
 
@@ -81,12 +81,12 @@ Branch `feat/phase-3-lane-d-checkins`, stacked on `feat/phase-3-lane-d-nutrition
 
 **Interfaces consumed:** `LoadCheckInGoals`, `ActionRow` (Task 2).
 
-- [ ] Failing tests: `an item is added, and what was typed goes only then`; `an item is filed as suggested with its goal and title`; `it is filed elsewhere by hand`; `a refused filing keeps the item`; `dismiss sends no filing`.
-- [ ] The field with "Save to Inbox"; the title with how many wait; each item with its suggestion and why; swipe to file as suggested or to dismiss, and a menu with every place; "Which goal?" lists the active ones.
-- [ ] Screenshots: `inbox`, `inbox_waiting`, `inbox_empty`, `inbox_failed`, `inbox_goals`.
+- [x] Failing tests: `an item is added, and what was typed goes only then`; `an item is filed as suggested with its goal and title`; `it is filed elsewhere by hand`; `a refused filing keeps the item`; `dismiss sends no filing`.
+- [x] The field with "Save to Inbox"; the title with how many wait; each item with its suggestion and why; swipe to file as suggested or to dismiss, and a menu with every place; "Which goal?" lists the active ones.
+- [x] Screenshots: `inbox`, `inbox_waiting`, `inbox_empty`, `inbox_failed`, `inbox_goals`.
 
 ### Task 5: Close the lane
 
-- [ ] `maestro/stub-ai.py` reads a capture (the shape comes from the backend's prompt at the pin).
-- [ ] `maestro/flows/check-ins.yaml`: an earlier day seeded by `new-account.py`, edited, then deleted; a meal described in Log Food and logged; an inbox item added, filed to the journal, another dismissed. Both builds, API 37 and 28; then the whole flow suite.
-- [ ] Parity rows, `docs/feature-specs/checkins.md` (what differs), Fable's review and its fixes, PR.
+- [x] `maestro/stub-ai.py` reads a capture (the shape comes from the backend's prompt at the pin).
+- [x] `maestro/flows/check-ins.yaml`: an earlier day seeded by `new-account.py`, edited, then deleted; a meal described in Log Food and logged; an inbox item added, filed to the journal, another dismissed. Both builds, API 37 and 28; then the whole flow suite.
+- [x] Parity rows, `docs/feature-specs/checkins.md` (what differs), Fable's review and its fixes, PR.

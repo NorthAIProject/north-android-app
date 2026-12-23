@@ -27,7 +27,6 @@
 
 ## Not built
 
-- **Describe What You Ate** in Log Food opens the capture composer, which comes with the capture lane.
 - **Dictation** in Say a Meal is Phase 4, as in the coach. The sheet takes typed text.
 
 ## Where Android differs
