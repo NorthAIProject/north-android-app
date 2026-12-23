@@ -12,8 +12,12 @@ import com.fernandocorreia.khepri.core.navigation.Route
 import com.fernandocorreia.khepri.feature.training.domain.model.ExerciseListing
 import com.fernandocorreia.khepri.feature.training.domain.model.PlanEdit
 import com.fernandocorreia.khepri.feature.training.domain.model.Training
+import com.fernandocorreia.khepri.feature.training.domain.model.Week
+import com.fernandocorreia.khepri.feature.training.domain.model.WeekRequest
+import com.fernandocorreia.khepri.feature.training.domain.model.WeekSuggestion
 import com.fernandocorreia.khepri.feature.training.domain.repository.ExerciseFinder
 import com.fernandocorreia.khepri.feature.training.domain.repository.TrainingRepository
+import com.fernandocorreia.khepri.feature.training.domain.repository.WeekRepository
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableStateFlow
 
@@ -85,6 +89,38 @@ class FakeTrainingRepository : TrainingRepository {
     override suspend fun edit(version: String, change: PlanEdit): Outcome<Boolean> {
         edits += version to change
         return Outcome.Ok(true)
+    }
+}
+
+/** Answers a request with [suggest]; [gates] holds the calls, first in first held, until each completes. */
+class FakeWeekRepository : WeekRepository {
+    var next: Outcome<Week> = Outcome.Ok(Week(custom = false, sessions = emptyList()))
+    var suggest: (WeekRequest) -> Outcome<WeekSuggestion> = { Outcome.Ok(WeekSuggestion(thisWeek, emptyList())) }
+    var written: Outcome<Unit> = Outcome.Ok(Unit)
+    val gates = ArrayDeque<CompletableDeferred<Unit>>()
+
+    /** Each request with whether it was for next week. */
+    val suggested = mutableListOf<Pair<WeekRequest, Boolean>>()
+    val saved = mutableListOf<Pair<WeekRequest, Boolean>>()
+    val resets = mutableListOf<Boolean>()
+
+    override suspend fun nextWeek(): Outcome<Week> = next
+
+    override suspend fun suggest(request: WeekRequest, next: Boolean): Outcome<WeekSuggestion> {
+        suggested += request to next
+        val answer = suggest(request)
+        gates.removeFirstOrNull()?.await()
+        return answer
+    }
+
+    override suspend fun save(request: WeekRequest, next: Boolean): Outcome<Unit> {
+        saved += request to next
+        return written
+    }
+
+    override suspend fun reset(next: Boolean): Outcome<Unit> {
+        resets += next
+        return written
     }
 }
 

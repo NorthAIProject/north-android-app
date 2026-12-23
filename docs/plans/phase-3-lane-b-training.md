@@ -94,9 +94,11 @@ Reviewed by Fable (Tasks 1 to 3): a week that fails right after a launch no long
 
 **Files:** `feature/training/ui/.../week/*`; `Sheet.WeekEditor`.
 
-- [ ] This or next week; day count 0–7; the seven chips (a trained day cannot be dropped); Sessions From when there are several plans, with the matching plans; a session per day; Back to Your Usual Week; Save.
-- [ ] Every change asks for a suggestion; an older answer never replaces a newer one. Weekdays are sent in week order. Tests for `weekRequest(...)` with a count, with days, and with pinned sessions, and for the out-of-order answer.
-- [ ] Gate, scan, commit.
+- [x] This or next week; day count 0–7; the seven chips (a trained day cannot be dropped); Sessions From when there are several plans, with the matching plans; a session per day; Back to Your Usual Week; Save.
+- [x] Every change asks for a suggestion; an older answer never replaces a newer one. Weekdays are sent in week order. Tests for `weekRequest(...)` with a count, with days, and with pinned sessions, and for the out-of-order answer.
+- [x] Gate, scan, commit.
+
+Where it differs from iOS: Save waits for the answer to the last change, so what is saved is what is on screen; a week that could not be read cannot be saved (iOS would save a rest week); Back to Your Usual Week looks at the week being edited, not always this one; a held stepper button asks once, for the number it stops on.
 
 ### Task 6: A new plan
 

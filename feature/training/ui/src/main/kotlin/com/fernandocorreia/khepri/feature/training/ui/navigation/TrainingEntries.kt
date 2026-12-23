@@ -21,6 +21,7 @@ import com.fernandocorreia.khepri.feature.training.ui.picker.PickerViewModel
 import com.fernandocorreia.khepri.feature.training.ui.prescription.PrescriptionScreen
 import com.fernandocorreia.khepri.feature.training.ui.prescription.PrescriptionViewModel
 import com.fernandocorreia.khepri.feature.training.ui.root.TrainingScreen
+import com.fernandocorreia.khepri.feature.training.ui.week.WeekEditorScreen
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -45,6 +46,7 @@ class TrainingEntries @Inject constructor() : EntryInstaller {
         screen<Sheet.MarkDone>(sheetTitle = R.string.mark_as_done) { route ->
             MarkDoneScreen(hiltViewModel<MarkDoneViewModel, MarkDoneViewModel.Factory> { it.create(route) })
         }
+        screen<Sheet.WeekEditor>(sheetTitle = R.string.change_this_week) { WeekEditorScreen(hiltViewModel()) }
         screen<Sheet.Exercise>(sheetTitle = R.string.exercise) { route ->
             ExerciseScreen(hiltViewModel<ExerciseViewModel, ExerciseViewModel.Factory> { it.create(route) })
         }

@@ -5,20 +5,30 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.fernandocorreia.khepri.core.designsystem.theme.Appearance
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.screenshot.ScreenshotHarness
+import com.fernandocorreia.khepri.feature.training.domain.model.PlanSummary
+import com.fernandocorreia.khepri.feature.training.domain.model.PlanSummaryDay
+import com.fernandocorreia.khepri.feature.training.domain.model.SessionChoice
+import com.fernandocorreia.khepri.feature.training.domain.model.Week
 import com.fernandocorreia.khepri.feature.training.ui.markdone.MarkDoneContent
 import com.fernandocorreia.khepri.feature.training.ui.markdone.MarkDoneUiState
 import com.fernandocorreia.khepri.feature.training.ui.picker.PickerContent
 import com.fernandocorreia.khepri.feature.training.ui.picker.PickerUiState
 import com.fernandocorreia.khepri.feature.training.ui.prescription.PrescriptionContent
 import com.fernandocorreia.khepri.feature.training.ui.prescription.PrescriptionUiState
+import com.fernandocorreia.khepri.feature.training.ui.week.WeekEditorContent
+import com.fernandocorreia.khepri.feature.training.ui.week.WeekEditorEvent
+import com.fernandocorreia.khepri.feature.training.ui.week.WeekEditorUiState
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -32,6 +42,7 @@ class TrainingSheetsScreenshotTest {
     @get:Rule val compose = createComposeRule()
 
     private val shots = ScreenshotHarness(compose)
+    private val offline = AppError.Network(interrupted = false)
 
     /** Light, dark, then large Portuguese text. */
     private fun everyVariant(name: String) {
@@ -55,7 +66,7 @@ class TrainingSheetsScreenshotTest {
         everyVariant("picker")
         state = PickerUiState(isSwap = true, query = "zzz", found = emptyList())
         shots.capture("picker_nothing")
-        state = PickerUiState(error = AppError.Network(interrupted = false))
+        state = PickerUiState(error = offline)
         shots.capture("picker_failed")
     }
 
@@ -69,11 +80,50 @@ class TrainingSheetsScreenshotTest {
     }
 
     @Test
+    @Config(qualifiers = "w360dp-h1000dp-xhdpi")
+    fun `the week editor`() {
+        val running = PlanSummary("plan-2", "Running base", listOf(PlanSummaryDay("Monday", "Easy run and core")))
+        val strong =
+            PlanSummary("plan-1", "Strength, 3 days", strength.days.map { PlanSummaryDay(it.weekday, it.focus) })
+        val events = mutableListOf<WeekEditorEvent>()
+        val editor =
+            WeekEditorUiState(
+                plans = listOf(strong, running),
+                sourceId = "plan-1",
+                weekdays = setOf("Monday", "Thursday", "Saturday"),
+                count = 3,
+                pinned = mapOf("Saturday" to SessionChoice("plan-2", 0)),
+                week = thisWeek,
+                matching = listOf(PlanSummary("plan-3", "Swim", running.days)),
+                asking = false,
+            )
+        var state by mutableStateOf(editor)
+        shots.show { OnBackground { WeekEditorContent(state, onEvent = { events += it }) } }
+        everyVariant("week")
+        compose.onNodeWithTag("weekday-monday").assertIsNotEnabled()
+        // Not taps: a ripple would still be fading in the pictures.
+        compose.onNodeWithTag("weekday-sunday").performSemanticsAction(SemanticsActions.OnClick)
+        compose.onNodeWithTag("session-thursday").performSemanticsAction(SemanticsActions.OnClick)
+        shots.captureScreen("week_menu")
+        compose.onNodeWithTag("session-thursday-4").performSemanticsAction(SemanticsActions.OnClick)
+        val wanted =
+            listOf(WeekEditorEvent.Toggle("Sunday"), WeekEditorEvent.Pin("Thursday", SessionChoice("plan-2", 0)))
+        assertEquals(wanted, events)
+        state = editor.copy(weekdays = emptySet(), count = 0, week = Week(custom = true, emptyList()), error = offline)
+        shots.capture("week_rest")
+        state = WeekEditorUiState(next = true)
+        shots.capture("week_loading")
+        state = WeekEditorUiState(asking = false, error = offline)
+        shots.capture("week_failed")
+        compose.onNodeWithTag("sheet-save").assertIsNotEnabled()
+    }
+
+    @Test
     fun `mark as done`() {
         var state by mutableStateOf(MarkDoneUiState())
         shots.show { OnBackground { MarkDoneContent(state, onEvent = {}) } }
         everyVariant("mark_done")
-        state = MarkDoneUiState(45, error = AppError.Network(interrupted = false))
+        state = MarkDoneUiState(45, error = offline)
         shots.capture("mark_done_failed")
     }
 }
