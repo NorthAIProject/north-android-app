@@ -20,12 +20,11 @@ import com.fernandocorreia.khepri.core.designsystem.component.SurfaceCard
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 import com.fernandocorreia.khepri.core.ui.IconLine
 import com.fernandocorreia.khepri.core.ui.R
-import com.fernandocorreia.khepri.feature.planimport.ui.R as ImportR
 
 /** What reading the file noticed about a row. */
 @Composable
 internal fun Flags(flags: List<String>?) {
-    flags?.forEach { IconLine(it, ImportR.drawable.ic_warning, KhepriTheme.colors.ember) }
+    flags?.forEach { IconLine(it, R.drawable.ic_warning, KhepriTheme.colors.ember) }
 }
 
 /** Small print under or beside a row. */
@@ -49,7 +48,7 @@ internal fun Heading(text: String, modifier: Modifier = Modifier) {
 internal fun RemoveButton(name: String, onRemove: () -> Unit, tag: String) {
     IconButton(onClick = onRemove, modifier = Modifier.testTag(tag)) {
         Icon(
-            painterResource(ImportR.drawable.ic_delete),
+            painterResource(R.drawable.ic_delete),
             stringResource(R.string.plan_import_remove_row, name),
             tint = KhepriTheme.colors.mutedForeground,
         )
@@ -61,7 +60,7 @@ internal fun RemoveDayButton(onRemove: () -> Unit, tag: String) {
     TextButton(onClick = onRemove, modifier = Modifier.testTag(tag)) {
         IconLine(
             stringResource(R.string.remove_day),
-            ImportR.drawable.ic_delete,
+            R.drawable.ic_delete,
             KhepriTheme.colors.destructive,
             style = MaterialTheme.typography.labelLarge,
         )

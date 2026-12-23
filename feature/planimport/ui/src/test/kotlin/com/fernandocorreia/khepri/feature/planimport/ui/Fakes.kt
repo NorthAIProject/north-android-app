@@ -12,7 +12,6 @@ import com.fernandocorreia.khepri.core.navigation.AppTab
 import com.fernandocorreia.khepri.core.navigation.Navigator
 import com.fernandocorreia.khepri.core.navigation.Route
 import com.fernandocorreia.khepri.core.testing.immediateAccountWrites
-import com.fernandocorreia.khepri.feature.planimport.domain.SavedPlans
 import com.fernandocorreia.khepri.feature.planimport.domain.model.MealDraft
 import com.fernandocorreia.khepri.feature.planimport.domain.model.MealSave
 import com.fernandocorreia.khepri.feature.planimport.domain.model.PlanDrafts
@@ -102,14 +101,13 @@ class PlanImportHarness(bus: DataChangeBus) {
     val repository = FakePlanImportRepository()
     val files = FakePickedFiles()
     val captures = FakePhotoCaptures()
-    val savedPlans = SavedPlans()
     val actions =
         PlanImportActions(
             ReadPlan(files, captures, repository, NoGrace),
             TakePlanPhoto(captures),
-            SaveWorkoutPlan(repository, immediateAccountWrites(), NoGrace, bus, savedPlans),
+            SaveWorkoutPlan(repository, immediateAccountWrites(), NoGrace, bus),
             PreviewMealPlan(repository),
-            SaveMealPlan(repository, immediateAccountWrites(), NoGrace, bus, savedPlans),
+            SaveMealPlan(repository, immediateAccountWrites(), NoGrace, bus),
         )
 }
 

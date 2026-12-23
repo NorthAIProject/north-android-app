@@ -1262,11 +1262,7 @@
     <string name="plan_import_discard_title">Descartar esta importação?</string>
     <string name="plan_import_keep">Continuar a rever</string>
     <string name="plan_import_no_camera">Não foi possível abrir uma app de câmara.</string>
-    <string name="plan_import_nutrition_body">Importa um plano alimentar de um ficheiro ou de uma fotografia. Por agora, vê os teus planos alimentares no site ou no iPhone.</string>
     <string name="plan_import_remove_row">Remover %1$s</string>
-    <string name="plan_import_saved_meal">O plano alimentar “%1$s” está guardado.</string>
-    <string name="plan_import_saved_unnamed">O teu plano está guardado.</string>
-    <string name="plan_import_saved_workout">O plano de treino “%1$s” está guardado.</string>
     <string name="plan_name">Nome do plano</string>
     <string name="plan_settings">Definições do plano</string>
     <string name="plan_the_week">Planear a semana</string>

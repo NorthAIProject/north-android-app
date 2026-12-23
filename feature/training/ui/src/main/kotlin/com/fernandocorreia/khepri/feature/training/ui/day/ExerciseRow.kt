@@ -104,7 +104,7 @@ private fun Editable(
             Box {
                 IconButton(onClick = { menu = true }, modifier = Modifier.testTag("exercise-options-${edits.index}")) {
                     Icon(
-                        painterResource(TrainingR.drawable.ic_more),
+                        painterResource(R.drawable.ic_more),
                         stringResource(R.string.exercise_options, exercise.name),
                         tint = KhepriTheme.colors.mutedForeground,
                     )
@@ -191,7 +191,7 @@ private fun EditMenu(open: Boolean, edits: RowEdits, onDismiss: () -> Unit, onEv
             }
         }
         val remove = KhepriTheme.colors.destructive
-        Item(R.string.remove, TrainingR.drawable.ic_delete, "exercise-remove", edits.enabled, remove) {
+        Item(R.string.remove, R.drawable.ic_delete, "exercise-remove", edits.enabled, remove) {
             pick(DayEvent.Remove(index))
         }
     }

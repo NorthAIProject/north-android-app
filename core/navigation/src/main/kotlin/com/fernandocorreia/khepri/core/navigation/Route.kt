@@ -161,6 +161,16 @@ public sealed interface Sheet : Route {
             get() = true
     }
 
+    /** A food by weight, or a meal of a plan, eaten today. */
+    @Serializable public data object LogFood : Sheet
+
+    /** A food of the person's own; the form survives process death. */
+    @Serializable
+    public data object NewIngredient : Sheet {
+        override val survivesProcessDeath: Boolean
+            get() = true
+    }
+
     /** Which days this week or the next trains. */
     @Serializable public data object WeekEditor : Sheet
 

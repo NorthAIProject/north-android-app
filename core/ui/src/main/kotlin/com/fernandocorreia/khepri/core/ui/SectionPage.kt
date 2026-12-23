@@ -20,7 +20,6 @@ import androidx.compose.ui.platform.testTag
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 
 /** A pushed page of one loaded thing, pulled to refresh: its [content] is drawn once there is something. */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 public fun <T> SectionPage(
     title: String,
@@ -38,29 +37,42 @@ public fun <T> SectionPage(
         contentColor = KhepriTheme.colors.foreground,
         topBar = { SectionTopBar(title, onBack, actions = actions) },
     ) { padding ->
-        Box(Modifier.padding(padding).fillMaxSize()) {
-            when (val loaded = page.content) {
-                Loadable.Loading ->
-                    CircularProgressIndicator(
-                        Modifier.align(Alignment.Center).testTag("$tag-loading"),
-                        color = KhepriTheme.colors.signal,
-                    )
-                is Loadable.Failed -> ErrorState(loaded.error, onRetry = onRefresh)
-                is Loadable.Content ->
-                    PullToRefreshBox(loaded.refreshing, onRefresh, Modifier.fillMaxSize()) {
-                        Column(
-                            Modifier.fillMaxSize()
-                                .testTag("$tag-scroll")
-                                .verticalScroll(rememberScrollState())
-                                .padding(horizontal = KhepriTheme.spacing.lg)
-                                .padding(top = KhepriTheme.spacing.sm, bottom = KhepriTheme.spacing.xxl),
-                            verticalArrangement = Arrangement.spacedBy(KhepriTheme.spacing.lg),
-                        ) {
-                            page.stale?.let { StalenessLine(it) }
-                            content(loaded.value)
-                        }
+        PageBody(page, onRefresh, tag, Modifier.padding(padding), content)
+    }
+}
+
+/** What a [SectionPage] shows under its bar, for a page that is one part of a screen. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+public fun <T> PageBody(
+    page: PageState<T>,
+    onRefresh: () -> Unit,
+    tag: String,
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.(T) -> Unit,
+) {
+    Box(modifier.fillMaxSize()) {
+        when (val loaded = page.content) {
+            Loadable.Loading ->
+                CircularProgressIndicator(
+                    Modifier.align(Alignment.Center).testTag("$tag-loading"),
+                    color = KhepriTheme.colors.signal,
+                )
+            is Loadable.Failed -> ErrorState(loaded.error, onRetry = onRefresh)
+            is Loadable.Content ->
+                PullToRefreshBox(loaded.refreshing, onRefresh, Modifier.fillMaxSize()) {
+                    Column(
+                        Modifier.fillMaxSize()
+                            .testTag("$tag-scroll")
+                            .verticalScroll(rememberScrollState())
+                            .padding(horizontal = KhepriTheme.spacing.lg)
+                            .padding(top = KhepriTheme.spacing.sm, bottom = KhepriTheme.spacing.xxl),
+                        verticalArrangement = Arrangement.spacedBy(KhepriTheme.spacing.lg),
+                    ) {
+                        page.stale?.let { StalenessLine(it) }
+                        content(loaded.value)
                     }
-            }
+                }
         }
     }
 }

@@ -5,7 +5,6 @@ import com.fernandocorreia.khepri.core.common.BackgroundGrace
 import com.fernandocorreia.khepri.core.common.PhotoCaptures
 import com.fernandocorreia.khepri.core.common.PickedFiles
 import com.fernandocorreia.khepri.core.common.SharedFlowDataChangeBus
-import com.fernandocorreia.khepri.core.common.SignOutReason
 import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.DataScope
 import com.fernandocorreia.khepri.core.model.Outcome
@@ -89,7 +88,6 @@ class PlanUseCasesTest {
             override fun heldSince(since: Instant) = false
         }
     private val read = ReadPlan(files, captures, repository, grace)
-    private val saved = SavedPlans()
     private val changes = mutableListOf<DataScope>()
 
     private fun TestScope.bus() =
@@ -155,34 +153,30 @@ class PlanUseCasesTest {
     }
 
     @Test
-    fun `a saved workout is announced and remembered, a refused one is not`() = runTest {
-        val save = SaveWorkoutPlan(repository, AccountWrites(CoroutineScope(coroutineContext)), grace, bus(), saved)
+    fun `a saved workout is announced, a refused one is not`() = runTest {
+        val save = SaveWorkoutPlan(repository, AccountWrites(CoroutineScope(coroutineContext)), grace, bus())
         repository.workoutSave = Outcome.Err(refused)
-        save(workout, PlanKind.Meal)
-        assertTrue(changes.isEmpty() && saved.plans.value.isEmpty())
+        save(workout)
+        assertTrue(changes.isEmpty())
         repository.workoutSave = Outcome.Ok(Unit)
-        save(workout.copy(name = " Strength "), PlanKind.Meal)
+        save(workout)
         testScheduler.runCurrent()
         assertEquals(listOf(DataScope.Training), changes)
-        assertEquals(listOf(SavedPlans.Plan(PlanKind.Workout, "Strength", PlanKind.Meal)), saved.plans.value)
-        saved.afterLogout(SignOutReason.Explicit)
-        assertTrue(saved.plans.value.isEmpty())
     }
 
     @Test
     fun `a meal plan over its target or refused is not announced`() = runTest {
-        val save = SaveMealPlan(repository, AccountWrites(CoroutineScope(coroutineContext)), grace, bus(), saved)
+        val save = SaveMealPlan(repository, AccountWrites(CoroutineScope(coroutineContext)), grace, bus())
         for (answer in listOf(MealSave.Over(PlanOverage(true, emptyList())), MealSave.Refused(refused, meal))) {
             repository.mealSave = Outcome.Ok(answer)
-            assertEquals(Outcome.Ok(answer), save(meal, false, PlanKind.Meal))
+            assertEquals(Outcome.Ok(answer), save(meal, false))
         }
         testScheduler.runCurrent()
-        assertTrue(changes.isEmpty() && saved.plans.value.isEmpty())
+        assertTrue(changes.isEmpty())
         repository.mealSave = Outcome.Ok(MealSave.Saved)
-        save(meal, true, PlanKind.Meal)
+        save(meal, true)
         testScheduler.runCurrent()
         assertEquals(listOf(DataScope.Nutrition), changes)
-        assertEquals("Cut", saved.plans.value.single().name)
     }
 
     @Test

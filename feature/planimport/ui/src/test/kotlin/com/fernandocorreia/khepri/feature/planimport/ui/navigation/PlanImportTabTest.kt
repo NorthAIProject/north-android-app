@@ -2,14 +2,18 @@ package com.fernandocorreia.khepri.feature.planimport.ui.navigation
 
 import android.view.View
 import androidx.activity.findViewTreeOnBackPressedDispatcherOwner
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
@@ -18,6 +22,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.fernandocorreia.khepri.core.common.SignedInState
 import com.fernandocorreia.khepri.core.model.Outcome
+import com.fernandocorreia.khepri.core.model.PlanKind
 import com.fernandocorreia.khepri.core.navigation.AppDestination
 import com.fernandocorreia.khepri.core.navigation.AppTab
 import com.fernandocorreia.khepri.core.navigation.NavigationRegistry
@@ -26,6 +31,7 @@ import com.fernandocorreia.khepri.core.navigation.PendingLinks
 import com.fernandocorreia.khepri.core.navigation.QueuedNavigator
 import com.fernandocorreia.khepri.core.navigation.Route
 import com.fernandocorreia.khepri.core.navigation.Sheet
+import com.fernandocorreia.khepri.core.navigation.ui.EntryInstaller
 import com.fernandocorreia.khepri.core.navigation.ui.TabHost
 import com.fernandocorreia.khepri.core.screenshot.ScreenshotHarness
 import com.fernandocorreia.khepri.core.testing.FakeDataChangeBus
@@ -33,7 +39,6 @@ import com.fernandocorreia.khepri.feature.planimport.domain.model.MealDraft
 import com.fernandocorreia.khepri.feature.planimport.domain.model.PlanDrafts
 import com.fernandocorreia.khepri.feature.planimport.domain.model.PlanSource
 import com.fernandocorreia.khepri.feature.planimport.ui.PlanImportHarness
-import com.fernandocorreia.khepri.feature.planimport.ui.root.PlanRootViewModel
 import com.fernandocorreia.khepri.feature.planimport.ui.sheet.PlanImportEvent
 import com.fernandocorreia.khepri.feature.planimport.ui.sheet.PlanImportViewModel
 import com.fernandocorreia.khepri.feature.planimport.ui.sheet.previewMeal
@@ -47,7 +52,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 
-/** The two stand-in screens and the sheet over them, through the real `TabHost`, planner and ViewModels. */
+/** A section that opens the import, and the sheet over it, through the real `TabHost`, planner and ViewModels. */
 @RunWith(AndroidJUnit4::class)
 @Config(qualifiers = "w360dp-h800dp-xhdpi")
 class PlanImportTabTest {
@@ -73,24 +78,33 @@ class PlanImportTabTest {
             },
             NavigationRegistry(),
         )
-    private val root by lazy { PlanRootViewModel(harness.savedPlans, navigator) }
+
+    /** Stands for the screens that open the import. */
+    private val section =
+        object : EntryInstaller {
+            override val sections: Map<String, @Composable () -> Unit> =
+                mapOf(
+                    "nutrition" to
+                        {
+                            TextButton(
+                                onClick = { navigator.push(Sheet.PlanImport(PlanKind.Meal)) },
+                                modifier = Modifier.testTag("import-a-plan"),
+                            ) {
+                                Text("Import")
+                            }
+                        }
+                )
+        }
     private var sheet: PlanImportViewModel? = null
     private var sheetView: View? = null
 
     private fun show() {
-        val entries =
-            PlanImportEntries(
-                sheet = { route ->
-                    sheetView = LocalView.current
-                    sheet
-                        ?: PlanImportViewModel(route, harness.actions, navigator, SavedStateHandle()).also {
-                            sheet = it
-                        }
-                },
-                root = { root },
-            )
+        val entries = PlanImportEntries { route ->
+            sheetView = LocalView.current
+            sheet ?: PlanImportViewModel(route, harness.actions, navigator, SavedStateHandle()).also { sheet = it }
+        }
         compose.runOnIdle { host.select(AppTab.More) }
-        ScreenshotHarness(compose).show { TabHost(host, setOf(entries)) }
+        ScreenshotHarness(compose).show { TabHost(host, setOf(section, entries)) }
         compose.runOnIdle { navigator.open(AppDestination.Section("nutrition")) }
         compose.waitForIdle()
     }
@@ -118,10 +132,10 @@ class PlanImportTabTest {
         get() = compose.runOnIdle { host.stack(host.selected).last() }
 
     @Test
-    fun `a workout imported from Nutrition is confirmed there by name`() {
+    fun `a workout imported from Nutrition is saved, and leaves it on screen`() {
         repository.parseResult = Outcome.Ok(PlanDrafts(workout = previewWorkout))
         show()
-        compose.onNodeWithTag("nutrition-root").assertIsDisplayed()
+        compose.onNodeWithTag("import-a-plan").assertIsDisplayed()
         openAndPick()
         compose.onNodeWithTag("import-save").assertIsNotEnabled()
         scrollTo("import-weekday-1")
@@ -133,7 +147,7 @@ class PlanImportTabTest {
         compose.waitForIdle()
         assertEquals(listOf("Monday", "Friday"), repository.workouts.single().days.map { it.weekday })
         assertEquals(Route.Section("nutrition"), top)
-        compose.onNodeWithText("Workout plan “Autumn block” is saved.").assertIsDisplayed()
+        assertEquals("Autumn block", repository.workouts.single().name)
     }
 
     @Test
@@ -176,18 +190,5 @@ class PlanImportTabTest {
         compose.waitForIdle()
         scrollTo("import-grams")
         compose.onNodeWithTag("import-grams").assertTextContains("150")
-    }
-
-    @Test
-    fun `Nutrition opens from its link with Back, and expects a meal plan`() {
-        show()
-        compose.onNodeWithTag("nutrition-root").assertIsDisplayed()
-        compose.onNodeWithTag("import-a-plan").performClick()
-        compose.waitForIdle()
-        assertEquals("meal", (top as Sheet.PlanImport).expecting.name.lowercase())
-        pressBack()
-        compose.onNodeWithTag("section-back").performClick()
-        compose.waitForIdle()
-        assertEquals(Route.TabRoot(AppTab.More), top)
     }
 }

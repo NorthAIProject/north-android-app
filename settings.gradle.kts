@@ -51,7 +51,7 @@ include(":feature:workout:domain", ":feature:workout:data", ":feature:workout:ui
 
 include(":feature:planimport:domain", ":feature:planimport:data", ":feature:planimport:ui")
 
-include(":feature:nutrition:domain", ":feature:nutrition:data")
+include(":feature:nutrition:domain", ":feature:nutrition:data", ":feature:nutrition:ui")
 
 include(":detekt-rules")
 

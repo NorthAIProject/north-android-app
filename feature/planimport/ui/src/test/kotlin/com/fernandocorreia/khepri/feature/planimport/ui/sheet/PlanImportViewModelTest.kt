@@ -10,7 +10,6 @@ import com.fernandocorreia.khepri.core.model.PlanOverage
 import com.fernandocorreia.khepri.core.navigation.Sheet
 import com.fernandocorreia.khepri.core.testing.FakeDataChangeBus
 import com.fernandocorreia.khepri.core.testing.MainDispatcherExtension
-import com.fernandocorreia.khepri.feature.planimport.domain.SavedPlans
 import com.fernandocorreia.khepri.feature.planimport.domain.model.MAX_PLAN_BYTES
 import com.fernandocorreia.khepri.feature.planimport.domain.model.MealDraft
 import com.fernandocorreia.khepri.feature.planimport.domain.model.MealEdit
@@ -117,8 +116,6 @@ class PlanImportViewModelTest {
         model.send(PlanImportEvent.Save)
         assertEquals(listOf(Sheet.PlanImport(PlanKind.Meal)), navigator.closed)
         assertEquals(listOf(DataScope.Training), bus.emitted)
-        val plan = SavedPlans.Plan(PlanKind.Workout, ready.name, from = PlanKind.Meal)
-        assertEquals(listOf(plan), harness.savedPlans.plans.value)
         assertTrue(repository.meals.isEmpty())
     }
 
@@ -136,7 +133,6 @@ class PlanImportViewModelTest {
         model.send(PlanImportEvent.Save)
         assertEquals(1, navigator.closed.size)
         assertEquals(listOf(DataScope.Training, DataScope.Nutrition), bus.emitted)
-        assertEquals(setOf(ready.name, previewMeal.name), harness.savedPlans.plans.value.map { it.name }.toSet())
     }
 
     @Test
@@ -230,7 +226,6 @@ class PlanImportViewModelTest {
         gate.complete(Unit)
         settle()
         assertEquals(listOf(DataScope.Training), bus.emitted)
-        assertEquals(listOf(ready.name), harness.savedPlans.plans.value.map { it.name })
     }
 
     @Test

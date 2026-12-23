@@ -43,7 +43,7 @@ internal fun TrainingMenu(
     }
     Box(modifier) {
         IconButton(onClick = { open = OpenMenu.Options }, modifier = Modifier.testTag("training-options")) {
-            Icon(painterResource(TrainingR.drawable.ic_more), stringResource(R.string.training_options))
+            Icon(painterResource(R.drawable.ic_more), stringResource(R.string.training_options))
         }
         DropdownMenu(
             expanded = open != OpenMenu.None,
@@ -76,7 +76,7 @@ internal fun TrainingMenu(
                     }
                 }
                 Item(R.string.new_plan, R.drawable.ic_add, "menu-new-plan") { pick(TrainingEvent.NewPlan) }
-                Item(R.string.import_plan, TrainingR.drawable.ic_document, "menu-import") {
+                Item(R.string.import_plan, R.drawable.ic_document, "menu-import") {
                     pick(TrainingEvent.ImportPlan)
                 }
             }

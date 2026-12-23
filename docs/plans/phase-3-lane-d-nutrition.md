@@ -46,9 +46,9 @@ Branch `feat/phase-3-lane-d-nutrition`, stacked on `feat/phase-3-lane-b2-workout
 
 **Files:** move from `feature/planimport/{domain,ui}` and `feature/training/ui/.../components` to `core/model` and `core/ui`; `SharedApiModule.kt`; create the three `feature/nutrition` modules; `settings.gradle.kts`, `app/build.gradle.kts`.
 
-- [ ] Move with their tests; plan import and training use the moved ones; no screenshot changes.
-- [ ] `NutritionApi` provided by `SharedApiModule`.
-- [ ] Gate, scan, commit.
+- [x] Move with their tests; plan import and training use the moved ones; no screenshot changes.
+- [x] `NutritionApi` provided by `SharedApiModule`.
+- [x] Gate, scan, commit.
 
 ### Task 2: Domain and data
 
@@ -63,19 +63,19 @@ Branch `feat/phase-3-lane-d-nutrition`, stacked on `feat/phase-3-lane-b2-workout
 - `sealed interface MealPlanEdit`: `Settings`, `ToAdvanced`, `ToEasy`, `AddDay`, `ChangeDay`, `RemoveDay`, `AddMeal`, `RemoveMeal`, `AddOption`, `AddPortions`, `RemovePortion`, `PortionOptional`, `MealOptional`.
 - `CalculatorRepository`: `observe()`, `refresh()`, `saveMeasurements`, `workOut`. `MealReader.read(text): Outcome<ReadMeal>`.
 
-- [ ] Port `MealPlanTests` and `SpeakMealTests` by name (the store's to the domain and data, the sheet's to its ViewModel in Task 6).
-- [ ] Add: each golden response maps through the real client; an edit that answers 404 keeps the plan on screen; a read that began before an edit does not bring the old plan back; sign-out clears what is held; nothing is written to disk; a 409 whose body is not an overage is an ordinary failure.
-- [ ] Gate, scan, commit.
+- [x] Port `MealPlanTests` and `SpeakMealTests` by name (the store's to the domain and data, the sheet's to its ViewModel in Task 6).
+- [x] Add: each golden response maps through the real client; an edit that answers 404 keeps the plan on screen; a read that began before an edit does not bring the old plan back; sign-out clears what is held; nothing is written to disk; a 409 whose body is not an overage is an ordinary failure.
+- [x] Gate, scan, commit.
 
 ### Task 3: The section: Today, Log Food, Ingredients
 
 **Files:** `feature/nutrition/ui/.../{root,today,log,ingredients}/*`, `navigation/NutritionEntries.kt`; `Sheet.LogFood`, `Sheet.NewIngredient`; delete `PlanImportEntries.sections["nutrition"]`, planimport's `root` package and `SavedPlans` (its binding, `HiltGraphTest`'s list, the use cases and their tests); `PlanImportTabTest` draws a section of its own.
 
-- [ ] Segments Today, Plans, Ingredients, kept across process death. Today: calories of the goal with a gauge, three macros, the summary, the recommendation or the way to Body & Goal; Eaten with delete; Log Food; Import Plan.
-- [ ] Log Food: search after 250 ms; From Your Plans only while the search is empty; a picked ingredient has a stepper 5 to 2,000 g by 5, starting at its serving or 100, with its calories; Log It.
-- [ ] Ingredients: search, YOURS, per 100 g, delete for own only, New Ingredient (name and calories required).
-- [ ] Reloads on `DataScope.Nutrition`, on return to the foreground, and when the account's day changes.
-- [ ] Screenshots per the definition of done. Gate, scan, commit.
+- [x] Segments Today, Plans, Ingredients, kept across process death. Today: calories of the goal with a gauge, three macros, the summary, the recommendation or the way to Body & Goal; Eaten with delete; Log Food; Import Plan.
+- [x] Log Food: search after 250 ms; From Your Plans only while the search is empty; a picked ingredient has a stepper 5 to 2,000 g by 5, starting at its serving or 100, with its calories; Log It.
+- [x] Ingredients: search, YOURS, per 100 g, delete for own only, New Ingredient (name and calories required).
+- [x] Reloads on `DataScope.Nutrition`, on return to the foreground, and when the account's day changes.
+- [x] Screenshots per the definition of done. Gate, scan, commit.
 
 ### Task 4: Meal plans
 

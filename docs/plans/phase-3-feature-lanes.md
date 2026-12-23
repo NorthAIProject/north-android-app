@@ -100,7 +100,7 @@ Same for every module (also at the bottom of each feature spec):
 
 ## Lane D: nutrition, check-ins (rest), wellbeing, settings
 
-0. **Taking the Nutrition section over.** `:feature:planimport:ui` draws it for now, reachable only at `khepri://nutrition` until the More tab is built. Delete `"nutrition"` from `PlanImportEntries.sections`, supply it from `:feature:nutrition:ui`, open the import with `navigator.push(Sheet.PlanImport(PlanKind.Meal))` and reload on `DataScope.Nutrition`. "Build with AI" (`K/khepri/Features/PlanImport/MealGenerateForm.swift`) is not built and belongs here. Once Training is taken over too, delete `root/` and `SavedPlans` from planimport.
+0. **Nutrition section taken over** from `:feature:planimport:ui` by `:feature:nutrition:ui`; the plan is `phase-3-lane-d-nutrition.md`. "Build with AI" (`K/khepri/Features/PlanImport/MealGenerateForm.swift`) belongs to it.
 1. Nutrition: food log, log-food sheet, ingredients, meal plans and plan detail with all sheets, Body & Goal calculator. Speak-meal sheet takes typed text until Phase 4.
 2. Check-ins, the rest of iOS `CheckInsScreen` beyond Phase 2's today, streak headline and moment card: the week dots under the streak headline (`CheckInWeekDots`, Monday to Sunday, rest days as rings, a perfect week in ember); the Earlier list of past days, each with edit (swipe, the form in a sheet, Save Changes) and delete (swipe, destructive). Capture composer (parse, preview, commit). Inbox.
 3. Quick Add sheet on Today (capture, water, caffeine, supplements, screen time, trackers).

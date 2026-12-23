@@ -192,12 +192,12 @@ constructor(
             when (val page = now.page) {
                 ImportPage.Start -> Unit
                 is ImportPage.Workout -> {
-                    val outcome = actions.saveWorkout(page.draft, route.expecting)
+                    val outcome = actions.saveWorkout(page.draft)
                     mutable.update { it.copy(busy = null) }
                     if (outcome is Outcome.Err) fail(ImportProblem.Failed(outcome.error)) else next()
                 }
                 is ImportPage.Meal -> {
-                    val outcome = actions.saveMeal(page.draft, confirmOverage, route.expecting)
+                    val outcome = actions.saveMeal(page.draft, confirmOverage)
                     mutable.update { it.copy(busy = null) }
                     mealSaved(outcome)
                 }

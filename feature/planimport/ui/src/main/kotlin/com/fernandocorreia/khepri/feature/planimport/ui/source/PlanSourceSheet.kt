@@ -72,7 +72,7 @@ internal fun PlanSourceChoices(hasCamera: Boolean, onPick: (PlanSource.Kind) -> 
             style = MaterialTheme.typography.bodyMedium,
             color = KhepriTheme.colors.mutedForeground,
         )
-        SourceRow(ImportR.drawable.ic_document, stringResource(R.string.files), "import-files") {
+        SourceRow(R.drawable.ic_document, stringResource(R.string.files), "import-files") {
             onPick(PlanSource.Kind.File)
         }
         SourceRow(ImportR.drawable.ic_photo, stringResource(R.string.photo_library), "import-photos") {
