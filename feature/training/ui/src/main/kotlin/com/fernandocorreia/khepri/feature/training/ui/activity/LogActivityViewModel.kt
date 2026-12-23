@@ -39,7 +39,14 @@ constructor(
     val state: StateFlow<LogActivityUiState> = mutable.asStateFlow()
 
     init {
-        viewModelScope.launch { loadKinds() }
+        // The history under the sheet has them already, or reads them after process death.
+        viewModelScope.launch {
+            observe().collect { cached ->
+                val kinds = cached?.value?.kinds ?: return@collect
+                mutable.update { it.copy(kinds = kinds, error = it.error.takeIf { _ -> it.kinds.isNotEmpty() }) }
+            }
+        }
+        viewModelScope.launch { if (observe().first() == null) readKinds() }
     }
 
     fun onEvent(event: LogActivityEvent) {
@@ -50,6 +57,7 @@ constructor(
             is LogActivityEvent.Time -> start { toLocalDate().atTime(event.time) }
             is LogActivityEvent.Minutes -> edit(MINUTES, event.count) { copy(minutes = event.count) }
             is LogActivityEvent.Distance -> edit(DISTANCE, event.text) { copy(distance = event.text) }
+            LogActivityEvent.Retry -> viewModelScope.launch { readKinds() }
             LogActivityEvent.Save -> if (mutable.value.canSave) save()
             LogActivityEvent.Cancel -> navigator.close(Sheet.LogActivity)
         }
@@ -66,11 +74,10 @@ constructor(
         )
     }
 
-    /** The history under the sheet has them already; after process death they are read again. */
-    private suspend fun loadKinds() {
-        val failed = if (observe().first() == null) refresh() as? Outcome.Err else null
-        val kinds = observe().first()?.value?.kinds.orEmpty()
-        mutable.update { it.copy(kinds = kinds, error = failed?.error) }
+    private suspend fun readKinds() {
+        mutable.update { it.copy(error = null) }
+        val failed = refresh() as? Outcome.Err ?: return
+        mutable.update { if (it.kinds.isEmpty()) it.copy(error = failed.error.shown()) else it }
     }
 
     private fun edit(key: String, value: Any, change: LogActivityUiState.() -> LogActivityUiState) {

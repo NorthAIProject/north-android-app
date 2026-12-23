@@ -64,13 +64,7 @@ constructor(private val api: TrainingApi, @AccountClock private val clock: Clock
     private fun Outcome<TrainingWeekDto>.orKept(shown: StoredTraining?, planId: String): TrainingWeekDto? =
         when (this) {
             is Outcome.Ok -> value
-            is Outcome.Err -> {
-                val today = LocalDate.now(clock)
-                shown
-                    ?.takeIf { it.plan?.id == planId }
-                    ?.week
-                    ?.takeIf { today >= it.weekStart && today < it.weekStart.plusWeeks(1) }
-            }
+            is Outcome.Err -> shown?.takeIf { it.plan?.id == planId }?.on(LocalDate.now(clock))?.week
         }
 
     private suspend fun plan(call: suspend () -> Response<PlanDetailDto>): Outcome<PlanDetailDto> =

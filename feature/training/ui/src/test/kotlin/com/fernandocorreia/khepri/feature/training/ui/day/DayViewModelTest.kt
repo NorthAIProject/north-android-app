@@ -135,6 +135,26 @@ class DayViewModelTest {
     }
 
     @Test
+    fun `a session opened from a version since replaced elsewhere shows the newest, to edit`() {
+        stored()
+        open(DayTarget(Route.PlanSession("plan-0", 1, "Thursday")))
+        assertEquals("plan-1", content.planId)
+        assertTrue(content.isFollowed)
+        assertTrue(repository.loaded.isEmpty())
+        stored(training.copy(week = null))
+        settle()
+        assertEquals("plan-1", content.planId)
+        assertTrue(repository.loaded.isEmpty())
+    }
+
+    @Test
+    fun `a replaced version of a borrowed plan is read as the week names it now`() {
+        stored()
+        open(DayTarget(Route.PlanSession("plan-0", 0, "Saturday")))
+        assertEquals(listOf("plan-2"), repository.loaded)
+    }
+
+    @Test
     fun `another plan that cannot be read fails, and is asked for again`() {
         stored()
         repository.loadResult = offline

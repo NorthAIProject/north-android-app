@@ -106,6 +106,23 @@ class LogActivityViewModelTest {
     }
 
     @Test
+    fun `kinds that could not be read are read again, or come with the history`() {
+        val model = open()
+        assertTrue(model.state.value.canRetry)
+        activities.history.answer = Outcome.Ok(history)
+        model.onEvent(LogActivityEvent.Retry)
+        assertEquals(history.kinds, model.state.value.kinds)
+        assertNull(model.state.value.error)
+        activities.history.held.value = null
+        activities.history.answer = Outcome.Err(AppError.Network(interrupted = false))
+        val other = open()
+        assertTrue(other.state.value.canRetry)
+        activities.history.held.value = Cached(history, Instant.EPOCH)
+        assertEquals(history.kinds, other.state.value.kinds)
+        assertFalse(other.state.value.canRetry)
+    }
+
+    @Test
     fun `a failure keeps the form, which also survives process death`() {
         activities.history.answer = Outcome.Ok(history)
         activities.written = Outcome.Err(AppError.Network(interrupted = false))

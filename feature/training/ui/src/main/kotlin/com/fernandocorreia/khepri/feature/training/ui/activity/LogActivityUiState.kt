@@ -20,6 +20,10 @@ data class LogActivityUiState(
     val isDistanceValid: Boolean
         get() = distance.isBlank() || kilometres(distance) != null
 
+    /** The kinds could not be read, and there is nothing to choose from without them. */
+    val canRetry: Boolean
+        get() = kinds.isEmpty() && error != null
+
     val canSave: Boolean
         get() = code != null && isDistanceValid && !saving
 
@@ -39,6 +43,9 @@ sealed interface LogActivityEvent {
     data class Minutes(val count: Int) : LogActivityEvent
 
     data class Distance(val text: String) : LogActivityEvent
+
+    /** Reads the kinds again. */
+    data object Retry : LogActivityEvent
 
     data object Save : LogActivityEvent
 

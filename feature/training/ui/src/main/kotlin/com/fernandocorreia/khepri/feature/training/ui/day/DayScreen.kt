@@ -160,7 +160,13 @@ private fun StartTime(page: DayPage.Content, enabled: Boolean, onEvent: (DayEven
             modifier = Modifier.testTag("start-time"),
         )
         if (time != null) {
-            TimeRow(stringResource(R.string.starts_at), time, onOpen = { if (enabled) picking = true }, "starts-at")
+            TimeRow(
+                stringResource(R.string.starts_at),
+                time,
+                onOpen = { picking = true },
+                "starts-at",
+                enabled = enabled,
+            )
         }
     }
     if (picking && time != null) {

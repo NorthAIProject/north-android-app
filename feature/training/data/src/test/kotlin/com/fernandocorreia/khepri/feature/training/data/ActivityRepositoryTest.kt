@@ -71,7 +71,11 @@ class ActivityRepositoryTest {
 
     @Test
     fun `what was done is shown until the process ends, and never kept on disk`() = runTest {
-        answer(200, golden("activity-overview"))
+        // A few seconds short of the half hour reads as 30 minutes.
+        answer(
+            200,
+            golden("activity-overview").replace(Regex(""""elapsedSeconds": ?1800"""), """"elapsedSeconds": 1790"""),
+        )
         val repository = activities()
         assertEquals(Outcome.Ok(Unit), repository.refresh())
         val history = requireNotNull(repository.observe().first()).value

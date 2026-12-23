@@ -13,7 +13,13 @@ internal fun ActivityOverviewDto.toHistory(): ActivityHistory =
     ActivityHistory(recent.map { it.toSession() }, kinds.map { ActivityKind(it.code, it.name, it.category) })
 
 private fun ActivitySessionDto.toSession() =
-    ActivitySession(id, activityName, startedAt, elapsedSeconds / SECONDS_PER_MINUTE, caloriesBurned)
+    ActivitySession(
+        id,
+        activityName,
+        startedAt,
+        (elapsedSeconds + SECONDS_PER_MINUTE / 2) / SECONDS_PER_MINUTE,
+        caloriesBurned,
+    )
 
 internal fun BodyMapDto.toHeat(): MuscleHeat =
     MuscleHeat(

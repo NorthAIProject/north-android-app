@@ -150,5 +150,9 @@ class LibraryAndActivityScreenshotTest {
         state = state.copy(code = null, distance = "0", error = offline)
         shots.capture("log_activity_failed")
         compose.onNodeWithTag("sheet-save").assertIsNotEnabled()
+        state = state.copy(kinds = emptyList(), distance = "")
+        shots.capture("log_activity_no_kinds")
+        compose.onNodeWithTag("log-retry").performSemanticsAction(SemanticsActions.OnClick)
+        assertEquals(LogActivityEvent.Retry, events.last())
     }
 }

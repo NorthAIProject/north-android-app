@@ -272,6 +272,24 @@ class TrainingRepositoryImplTest {
     }
 
     @Test
+    fun `a stored week that is over is not this week`() = runTest {
+        val week = weekDto(sessionDto("v1"))
+        seed(StoredTraining(planDto("v1"), week = week.copy(weekStart = week.weekStart.minusWeeks(1))))
+        assertEquals("v1", shown().plan?.id)
+        assertNull(shown().week)
+    }
+
+    @Test
+    fun `an edit is in the stored week too, before the week was read again`() = runTest {
+        server.week(weekDto(sessionDto("v1")))
+        repository.refresh()
+        server.answer("GET training/week", TrainingServer.error(500, "down"))
+        startTimeAnswers("v2", "07:00")
+        repository.edit("v1", SEVEN)
+        assertEquals("v2", snapshots.observe(StoredTraining.SNAPSHOT).first()?.value?.week?.days?.single()?.planId)
+    }
+
+    @Test
     fun `an edit that answers after another plan was followed does not bring the old one back`() = runTest {
         repository.refresh()
         val gate = server.hold("PUT training/plans/v1/days/0/start-time")

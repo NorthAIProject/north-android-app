@@ -44,6 +44,9 @@ constructor(
     val state: StateFlow<WeekEditorUiState> = mutable.asStateFlow()
     private var question: Job? = null
 
+    /** The choices behind the week on screen. A change with no answer goes back to them. */
+    private var answered = WeekEditorUiState()
+
     init {
         load(next = false)
     }
@@ -80,7 +83,7 @@ constructor(
             val training = observe().first()?.value
             mutable.update {
                 when (answer) {
-                    is Outcome.Ok -> it.starting(answer.value, training)
+                    is Outcome.Ok -> it.starting(answer.value, training).also { start -> answered = start }
                     is Outcome.Err -> it.copy(asking = false, error = answer.error)
                 }
             }
@@ -106,7 +109,8 @@ constructor(
                     is Outcome.Ok ->
                         it.showing(answer.value.week)
                             .copy(matching = answer.value.matchingPlans.filter { plan -> plan.id != it.sourceId })
-                    is Outcome.Err -> it.copy(count = it.weekdays.size, asking = false, error = answer.error)
+                            .also { made -> answered = made }
+                    is Outcome.Err -> answered.copy(error = answer.error)
                 }
             }
         }

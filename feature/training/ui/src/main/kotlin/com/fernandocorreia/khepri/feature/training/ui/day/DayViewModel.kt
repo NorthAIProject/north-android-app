@@ -69,7 +69,7 @@ constructor(
     init {
         // A session of a plan that is neither followed nor read yet: the week reads those it can.
         viewModelScope.launch {
-            observe().collect { cached -> if (cached != null && plan(cached.value) == null) launchLoad() }
+            observe().collect { cached -> cached?.value?.let { if (plan(it) == null) launchLoad(it) } }
         }
     }
 
@@ -123,7 +123,7 @@ constructor(
     private fun retry() {
         error.value = null
         launchRefresh()
-        if (target.planId != null) launchLoad()
+        viewModelScope.launch { observe().first()?.value?.let { if (plan(it) == null) launchLoad(it) } }
     }
 
     private fun launchRefresh() {
@@ -133,14 +133,14 @@ constructor(
         }
     }
 
-    private fun launchLoad() {
-        val planId = target.planId ?: return
+    private fun launchLoad(training: Training) {
+        val planId = target.planIn(training) ?: return
         if (loading?.isActive == true || error.value != null) return
         loading = viewModelScope.launch { error.value = (load(planId) as? Outcome.Err)?.error }
     }
 
     private fun plan(training: Training): Plan? =
-        if (target.planId == null) training.plan else training.detail(target.planId)
+        if (target.planId == null) training.plan else target.planIn(training)?.let(training::detail)
 
     private fun page(training: Training?, error: AppError?): DayPage {
         val plan = training?.let(::plan)
@@ -183,3 +183,6 @@ constructor(
         const val STOP_TIMEOUT_MS = 5_000L
     }
 }
+
+/** The version to show and to edit: the one opened may have been replaced since. Null for the followed plan. */
+private fun DayTarget.planIn(training: Training): String? = planId?.let { training.planOf(it, dayIndex, weekday) }

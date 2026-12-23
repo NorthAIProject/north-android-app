@@ -179,17 +179,18 @@ class WeekEditorViewModelTest {
     }
 
     @Test
-    fun `a failed suggestion keeps the week and the days picked, and a failed save keeps the sheet`() {
+    fun `a failed suggestion goes back to what the week on screen was made from, and a failed save keeps the sheet`() {
         weeks.suggest = { offline }
         weeks.written = offline
         val model = open()
+        val before = model.state.value
+        assertEquals(setOf("Saturday"), before.pinned.keys)
         model.send(WeekEditorEvent.Count(6))
         advance(WeekEditorViewModel.HELD_BUTTON_MS)
-        assertEquals(3, model.state.value.count)
-        assertEquals(offline.error, model.state.value.error)
+        assertEquals(before.copy(error = offline.error), model.state.value)
         model.send(WeekEditorEvent.Toggle("Sunday"))
-        assertEquals(thisWeek, model.state.value.week)
-        assertTrue("Sunday" in model.state.value.weekdays)
+        model.send(WeekEditorEvent.Source("plan-2"))
+        assertEquals(before.copy(error = offline.error), model.state.value)
         model.send(WeekEditorEvent.Save)
         assertEquals(offline.error, model.state.value.error)
         assertTrue(model.state.value.canSave)

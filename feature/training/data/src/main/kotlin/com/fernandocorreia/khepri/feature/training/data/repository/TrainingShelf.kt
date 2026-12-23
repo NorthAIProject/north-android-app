@@ -2,6 +2,7 @@ package com.fernandocorreia.khepri.feature.training.data.repository
 
 import com.fernandocorreia.khepri.core.api.model.PlanDetailDto
 import com.fernandocorreia.khepri.core.api.model.TrainingWeekDto
+import com.fernandocorreia.khepri.core.common.AccountClock
 import com.fernandocorreia.khepri.core.common.Cached
 import com.fernandocorreia.khepri.core.database.snapshot.AccountSnapshots
 import com.fernandocorreia.khepri.core.model.AppError
@@ -14,6 +15,7 @@ import com.fernandocorreia.khepri.feature.training.domain.model.TrainingNotice
 import com.fernandocorreia.khepri.feature.training.domain.model.newest
 import com.fernandocorreia.khepri.feature.training.domain.model.replacing
 import java.time.Clock
+import java.time.LocalDate
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.coroutineScope
@@ -33,7 +35,7 @@ constructor(
     private val remote: TrainingRemote,
     private val snapshots: AccountSnapshots,
     private val holder: HeldTraining,
-    private val clock: Clock,
+    @AccountClock private val clock: Clock,
 ) {
     /** Two writes to disk never cross, so the last one written is the newest. */
     private val disk = Mutex()
@@ -47,6 +49,7 @@ constructor(
                 read?.let {
                     val training =
                         it.value
+                            .on(LocalDate.now(clock))
                             .toTraining()
                             .copy(
                                 otherDetails = held.otherDetails,
@@ -100,7 +103,7 @@ constructor(
     suspend fun show(account: String, version: String, edited: Edited) {
         holder.change(account) {
             it.copy(
-                stored = it.stored?.run { if (plan?.id == version) copy(plan = edited.plan) else this },
+                stored = it.stored?.run { if (plan?.id == version) edited(version, edited.plan) else this },
                 at = clock.instant(),
                 changes = it.changes + 1,
                 replacedBy = it.replacedBy.replacing(version, edited.plan.id),

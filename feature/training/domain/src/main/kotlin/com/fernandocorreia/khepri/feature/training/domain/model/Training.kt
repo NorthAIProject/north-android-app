@@ -26,6 +26,19 @@ data class Training(
         return plan?.takeIf { it.id == newest } ?: otherDetails[newest]
     }
 
+    /**
+     * The plan that has a session opened as day [dayIndex] of [planId] on [weekday]. The lists name each plan by its
+     * newest version, so an id in none of them has been replaced where [replacedBy] cannot know: on another device, or
+     * before the app was last closed. The week says which plan that day trains now, else it is the followed one, the
+     * only one that takes edits.
+     */
+    fun planOf(planId: String, dayIndex: Int, weekday: String?): String {
+        val newest = newest(planId)
+        val isCurrent = plan?.id == newest || otherPlans.any { it.id == newest }
+        val session = week?.sessions?.firstOrNull { it.dayIndex == dayIndex && it.weekday == weekday }
+        return if (isCurrent) newest else session?.let { newest(it.planId) } ?: plan?.id ?: newest
+    }
+
     fun isFollowed(planId: String): Boolean = plan?.id == newest(planId)
 
     /** The week's session for a plan day: the one on [weekday] when the day is trained more than once. */

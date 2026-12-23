@@ -24,8 +24,22 @@ import java.time.LocalTime
 
 /** iOS `DatePicker(.hourAndMinute)`: the [label] and the [time]; a tap opens the Material time picker. */
 @Composable
-public fun TimeRow(label: String, time: LocalTime, onOpen: () -> Unit, tag: String, modifier: Modifier = Modifier) {
-    NavigationRow(label, onClick = onOpen, value = timeOfDay(time), chevron = false, modifier = modifier.testTag(tag))
+public fun TimeRow(
+    label: String,
+    time: LocalTime,
+    onOpen: () -> Unit,
+    tag: String,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+) {
+    NavigationRow(
+        label,
+        onClick = onOpen,
+        value = timeOfDay(time),
+        chevron = false,
+        enabled = enabled,
+        modifier = modifier.testTag(tag),
+    )
 }
 
 /**

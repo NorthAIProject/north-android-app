@@ -12,6 +12,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -104,6 +105,11 @@ internal fun LogActivityContent(
                     color = KhepriTheme.colors.destructive,
                     modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag("log-error"),
                 )
+            }
+            if (state.canRetry) {
+                TextButton({ onEvent(LogActivityEvent.Retry) }, Modifier.testTag("log-retry")) {
+                    Text(stringResource(R.string.try_again))
+                }
             }
         }
     }
