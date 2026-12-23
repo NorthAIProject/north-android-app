@@ -57,6 +57,7 @@ for flow in "$@"; do
     memories) seed=(--consented --memories) ;;
     decisions) seed=(--consented --decision) ;;
     training | workout) seed=(--consented --plan --biometrics) ;;
+    nutrition) seed=(--consented --biometrics) ;;
     onboarding | onboarding-resume) seed=(--not-onboarded --consented) ;;
     *) seed=(--consented) ;;
     esac

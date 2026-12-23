@@ -11,11 +11,11 @@ One flow for any plan. A file or photo is sent once (`POST /plans/import/parse?e
 - **Sources:** Files, Photo Library, Take Photo. Photos go up as JPEG, longest side 2400 px, quality 0.85. 10 MB limit.
 - **Workout:** changing an exercise's name clears its `catalogSlug`. Every day needs its own weekday before Save.
 - **Meal:** an edit that moves a total asks for new totals. A plan over its target is saved only once confirmed (`confirmOverage`), and never in easy mode. A 422 carries a corrected draft, which replaces the one on screen.
-- **Entry:** the Training tab and the Nutrition section (`khepri://nutrition`) are stand-in screens of this module until their lanes build them (`feature/planimport/ui/README.md`).
+- **Build with AI:** a form (goal, different days, meals a day, carbs, foods to leave out, anything else) filled with the last answers; `generateMealPlan` (300 s) answers a draft that already fits, which the same review shows and saves. A build that fails keeps the form.
+- **Entry:** the Training tab and the Nutrition section open the import; the plans of Nutrition open Build with AI.
 
 ## Not built
 
-- "Build with AI" (`MealGenerateForm.swift`, `generateMealPlan`): goes with the Nutrition lane.
 - `import_partial`: the server sends it only from the Hevy lift import, not from a plan import. It goes with that import.
 
 ## Where it differs from iOS
@@ -26,7 +26,7 @@ One flow for any plan. A file or photo is sent once (`POST /plans/import/parse?e
 - The 422's corrected draft is used as it is; iOS asks for a preview again.
 - A foreground service keeps the read and the save alive when the app is left, for about three minutes (Android's limit for a short service). A read that takes longer can be cut off; the person picks the file again.
 - A draft is not kept through process death (nor on iOS). A photo being taken is.
-- A saved plan is confirmed by name on the stand-in screen, since no screen shows the plan yet.
+- Build with AI without a macro target links to Body & Goal. iOS says to use the calculator and leaves the person to find it.
 
 ## iOS source files
 
@@ -40,7 +40,7 @@ One flow for any plan. A file or photo is sent once (`POST /plans/import/parse?e
 | `K/khepri/Features/PlanImport/ImportLabeledField.swift` |
 | `K/khepri/Features/PlanImport/ImportProgressOverlay.swift` |
 | `K/khepri/Features/PlanImport/ImportSourcePicker.swift` |
-| `K/khepri/Features/PlanImport/MealGenerateForm.swift` (not built) |
+| `K/khepri/Features/PlanImport/MealGenerateForm.swift` |
 | `K/khepri/Features/PlanImport/MealImportDaySection.swift` |
 | `K/khepri/Features/PlanImport/MealImportDayTotals.swift` |
 | `K/khepri/Features/PlanImport/MealImportFoodRow.swift` |
@@ -67,4 +67,4 @@ Callers: `K/khepri/Features/Training/TrainingScreen.swift`, `K/khepri/Features/N
 
 ## Open
 
-- The Maestro flow `plan-import` is written but has not run on a device, nor have the camera and photo picker.
+- The flows `plan-import` (a workout plan from a file) and `nutrition` (Build with AI) cover the review. The camera, the photo picker and a meal plan from a file have not run on a device.
