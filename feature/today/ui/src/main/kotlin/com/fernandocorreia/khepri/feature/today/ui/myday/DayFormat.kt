@@ -9,19 +9,6 @@ import java.util.Locale
 /** [value] over [goal], held to 0..1; no goal reads empty. */
 internal fun fraction(value: Double, goal: Double): Double = if (goal > 0) (value / goal).coerceIn(0.0, 1.0) else 0.0
 
-/** A duration as iOS writes it: "7h 13m", or "45m" under an hour. */
-internal sealed interface DurationText {
-    data class HoursMinutes(val hours: Int, val minutes: Int) : DurationText
-
-    data class Minutes(val minutes: Int) : DurationText
-}
-
-internal fun duration(minutes: Int): DurationText {
-    val hours = minutes / MINUTES_PER_HOUR
-    val rest = minutes % MINUTES_PER_HOUR
-    return if (hours == 0) DurationText.Minutes(rest) else DurationText.HoursMinutes(hours, rest)
-}
-
 /** A running time as a clock: 766 minutes reads "12:46". Digits are always Latin, as iOS's `%d:%02d`. */
 internal fun clock(minutes: Int): String =
     String.format(Locale.ROOT, "%d:%02d", minutes / MINUTES_PER_HOUR, minutes % MINUTES_PER_HOUR)

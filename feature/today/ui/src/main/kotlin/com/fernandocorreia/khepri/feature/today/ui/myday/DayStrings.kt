@@ -3,24 +3,12 @@ package com.fernandocorreia.khepri.feature.today.ui.myday
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
-import com.fernandocorreia.khepri.core.ui.R
-
-/** "7h 13m" or "45m". */
-@Composable
-@ReadOnlyComposable
-internal fun durationText(minutes: Int): String =
-    when (val text = duration(minutes)) {
-        is DurationText.HoursMinutes -> stringResource(R.string.x_h_x_m, text.hours, text.minutes)
-        is DurationText.Minutes -> stringResource(R.string.x_m, text.minutes)
-    }
 
 /** A big number with a smaller, quiet unit after it: "45 min", "1/2". */
 @Composable
