@@ -11,6 +11,7 @@ import com.fernandocorreia.khepri.core.ui.R
 import com.fernandocorreia.khepri.feature.nutrition.domain.model.NewIngredient
 import com.fernandocorreia.khepri.feature.nutrition.ui.daytarget.DayTargetScreen
 import com.fernandocorreia.khepri.feature.nutrition.ui.daytarget.DayTargetViewModel
+import com.fernandocorreia.khepri.feature.nutrition.ui.goal.BodyAndGoalScreen
 import com.fernandocorreia.khepri.feature.nutrition.ui.ingredients.NewIngredientScreen
 import com.fernandocorreia.khepri.feature.nutrition.ui.log.LogFoodScreen
 import com.fernandocorreia.khepri.feature.nutrition.ui.newplan.NewMealPlanScreen
@@ -29,7 +30,7 @@ import dagger.hilt.components.SingletonComponent
 import dagger.multibindings.IntoSet
 import javax.inject.Inject
 
-/** Draws More's Nutrition section, a meal plan over it, and their sheets. */
+/** Draws More's Nutrition section, a meal plan and Body & Goal over it, and their sheets. */
 class NutritionEntries @Inject constructor() : EntryInstaller {
     override val sections: Map<String, @Composable () -> Unit> =
         mapOf(NutritionViewModel.SECTION to { NutritionScreen(hiltViewModel()) })
@@ -38,6 +39,7 @@ class NutritionEntries @Inject constructor() : EntryInstaller {
         screen<Route.MealPlan> { route ->
             MealPlanScreen(hiltViewModel<MealPlanViewModel, MealPlanViewModel.Factory> { it.create(route) })
         }
+        screen<Route.BodyAndGoal> { BodyAndGoalScreen(hiltViewModel()) }
         screen<Sheet.NewMealPlan>(sheetTitle = R.string.new_meal_plan) { NewMealPlanScreen(hiltViewModel()) }
         screen<Sheet.MealPortion>(sheetTitle = R.string.add_ingredient) { route ->
             PortionScreen(hiltViewModel<PortionViewModel, PortionViewModel.Factory> { it.create(route) })

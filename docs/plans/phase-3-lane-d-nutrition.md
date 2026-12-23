@@ -91,9 +91,9 @@ Branch `feat/phase-3-lane-d-nutrition`, stacked on `feat/phase-3-lane-b2-workout
 
 **Files:** `feature/nutrition/ui/.../goal/*`; `Route.BodyAndGoal`.
 
-- [ ] Measurements in the account's units, born, sex; activity, goal and split from the server's options (one it does not know keeps its own name); Work Out My Goal, then the result and maintenance.
-- [ ] A birth date can be before 2000. An untouched weight or height is sent as it came.
-- [ ] Screenshots. Gate, scan, commit.
+- [x] Measurements in the account's units, born, sex; activity, goal and split from the server's options (one it does not know keeps its own name); Work Out My Goal, then the result and maintenance.
+- [x] A birth date can be before 2000. An untouched weight or height is sent as it came.
+- [x] Screenshots. Gate, scan, commit.
 
 ### Task 6: Say a Meal, and Build with AI
 

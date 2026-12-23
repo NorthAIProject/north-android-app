@@ -7,6 +7,8 @@ More's Nutrition section and its sheets.
 - `plans/`: the meal plans, and `newplan/` the sheet that makes one. `plan/`: one plan, its days, meals and options.
   `portion/`, `daytarget/` and `plansettings/` are the sheets over it. A write the server refuses for going over a day's
   target is held by `PlanEditing` in the page or sheet that made it, which asks and sends the same write again.
+- `goal/`: Body & Goal. `BodyEdits` keeps what was typed over what is saved, so what was left alone is sent as the
+  server has it, not as it reads in pounds.
 - `components/`: `ActionRow` is a row with things to do to it (its button, touch and hold, a swipe for the destructive
   one). `IngredientSearch` searches as the person types, for every list of foods.
 
