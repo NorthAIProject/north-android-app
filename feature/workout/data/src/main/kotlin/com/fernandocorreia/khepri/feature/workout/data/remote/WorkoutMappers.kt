@@ -24,6 +24,7 @@ internal fun ActivitySessionDto.toRecorded(): RecordedSession =
             ActivitySessionDto.Status.UNKNOWN -> RecordedSession.Status.Completed
         },
         caloriesBurned,
+        startedAt,
     )
 
 internal fun LiftLastDto.toPastSets(): Map<String, List<PastSet>> = exercises.associate { exercise ->

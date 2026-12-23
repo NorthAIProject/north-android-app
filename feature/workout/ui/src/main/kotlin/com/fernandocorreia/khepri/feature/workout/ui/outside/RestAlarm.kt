@@ -33,7 +33,6 @@ constructor(@ApplicationContext context: Context, private val notifications: Wor
         val listener = OnAlarmListener {
             waiting = null
             onOver()
-            if (!isInFront()) notifications.showRestOver(rest)
         }
         waiting = listener
         val at = rest.endsAt.toEpochMilli()
@@ -44,10 +43,19 @@ constructor(@ApplicationContext context: Context, private val notifications: Wor
         }
     }
 
+    override fun ring(rest: RestEnd) {
+        stop()
+        if (!isInFront()) notifications.showRestOver(rest)
+    }
+
     override fun cancel() {
+        stop()
+        notifications.clearRestOver()
+    }
+
+    private fun stop() {
         waiting?.let(alarms::cancel)
         waiting = null
-        notifications.clearRestOver()
     }
 
     private fun isInFront() = ProcessLifecycleOwner.get().lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)

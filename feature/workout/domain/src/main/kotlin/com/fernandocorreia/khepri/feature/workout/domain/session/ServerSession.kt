@@ -2,6 +2,7 @@ package com.fernandocorreia.khepri.feature.workout.domain.session
 
 import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.Outcome
+import com.fernandocorreia.khepri.feature.workout.domain.model.CLOCK_SLACK
 import com.fernandocorreia.khepri.feature.workout.domain.model.RecordedSession
 import com.fernandocorreia.khepri.feature.workout.domain.model.Workout
 import com.fernandocorreia.khepri.feature.workout.domain.model.WorkoutNotice
@@ -23,6 +24,10 @@ internal class ServerSession(
 ) {
     private var joining: Job? = null
 
+    /** The server never said whether it has a session for this workout: it may, and then it is still to be ended. */
+    var isUnanswered = true
+        private set
+
     /** A pause, a resume and the stop reach the server in the order they were asked for. */
     private val order = Mutex()
 
@@ -37,8 +42,14 @@ internal class ServerSession(
             val answer = timer.start(workout.value.day.weekday)
             if (answer is Outcome.Err) {
                 val open = (timer.open() as? Outcome.Ok)?.value?.takeIf { it.canBeJoined() }
+                isUnanswered = open == null && answer.error.isWorthRetrying()
                 val notice =
-                    open?.let { WorkoutNotice.Continuing(it.activityName) } ?: WorkoutNotice.NotRecorded(answer.error)
+                    when {
+                        open == null -> WorkoutNotice.NotRecorded(answer.error)
+                        // The start did arrive; only its answer was lost.
+                        open.isFromHere() -> null
+                        else -> WorkoutNotice.Continuing(open.activityName)
+                    }
                 workout.update { it.copy(recorded = open, notice = notice) }
             } else if (answer is Outcome.Ok) {
                 show(answer.value)
@@ -71,10 +82,12 @@ internal class ServerSession(
 
     fun resume() = send { timer.resume(it) }
 
-    /** Runs [call] with the session's id once everything asked for before has reached the server; not without one. */
-    suspend fun inOrder(call: suspend (String) -> Unit): Unit = order.withLock { id()?.let { call(it) } }
+    /** Runs [call] with the session's id, if it has one, once everything asked for before has reached the server. */
+    suspend fun inOrder(call: suspend (String?) -> Unit): Unit = order.withLock { call(id()) }
 
-    private suspend fun RecordedSession.canBeJoined() = isOpen && !ends.owes(id)
+    private suspend fun RecordedSession.canBeJoined() = isOpen && !ends.owes(this)
+
+    private fun RecordedSession.isFromHere() = startedAt?.let { it >= workout.value.startedAt - CLOCK_SLACK } == true
 
     private fun send(call: suspend (String) -> Outcome<RecordedSession>) {
         scope.launch {
@@ -88,7 +101,10 @@ internal class ServerSession(
         }
     }
 
-    private fun show(session: RecordedSession) = workout.update { it.copy(recorded = session) }
+    private fun show(session: RecordedSession) {
+        isUnanswered = false
+        workout.update { it.copy(recorded = session) }
+    }
 
     private fun notRecorded(error: AppError) = workout.update {
         it.copy(notice = it.notice ?: WorkoutNotice.NotRecorded(error))

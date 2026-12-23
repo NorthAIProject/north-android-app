@@ -22,33 +22,40 @@ internal class ServerEnd(
     val openSession: String?
         get() = unanswered?.sessionId
 
-    /** Writes down that the session is to end, if its id is known. */
+    /** Writes down that the workout is to end on the server, unless the server said no to it. */
     suspend fun owe(at: Instant) {
-        workout.value.recorded?.let { ends.owe(endOf(it.id, at)) }
+        val id = workout.value.recorded?.id
+        if (id != null || server.isUnanswered) ends.owe(endOf(id, at))
     }
 
-    suspend fun tell(at: Instant): Unit = server.inOrder { tell(endOf(it, at)) }
+    suspend fun tell(at: Instant): Unit = server.inOrder { id ->
+        val end = endOf(id, at)
+        if (id != null || server.isUnanswered) tell(end) else ends.forget(end)
+    }
 
-    /** Tries once more what the server did not answer for. */
-    suspend fun tellAgain() {
-        unanswered?.let { tell(it) }
+    /** Tries once more what the server did not answer for; answers whether it has now. */
+    suspend fun tellAgain(): Boolean {
+        unanswered?.let { tell(it) } ?: return false
+        return unanswered == null
     }
 
     private suspend fun tell(end: OwedEnd) {
         val answer = ends.end(end)
-        unanswered = end.takeIf { ends.owes(it.sessionId) }
+        unanswered = ends.left(end)
         workout.update {
             when (answer) {
-                is Outcome.Ok -> it.copy(recorded = answer.value, notice = it.notice.unlessNotStopped())
+                is Outcome.Ok -> it.copy(recorded = answer.value, notice = it.notice.unlessUnrecorded())
                 is Outcome.Err -> it.copy(recorded = null, notice = WorkoutNotice.NotStopped(answer.error))
             }
         }
     }
 
-    private fun endOf(id: String, at: Instant) =
+    private fun endOf(id: String?, at: Instant) =
         workout.value.let {
             OwedEnd(id, it.startedAt, at, it.movingTime(at), it.phase == WorkoutPhase.Discarded)
         }
 
-    private fun WorkoutNotice?.unlessNotStopped() = takeUnless { it is WorkoutNotice.NotStopped }
+    private fun WorkoutNotice?.unlessUnrecorded() = takeUnless {
+        it is WorkoutNotice.NotStopped || it is WorkoutNotice.NotRecorded
+    }
 }

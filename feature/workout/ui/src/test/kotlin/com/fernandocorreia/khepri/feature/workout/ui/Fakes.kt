@@ -67,7 +67,7 @@ internal class Gym(test: TestScope, dispatcher: TestDispatcher) {
         WorkoutPorts(
             timer,
             lifts,
-            SessionEnds(timer, NothingOwed, clock),
+            SessionEnds(timer, NothingOwed, FakeDataChangeBus(), clock),
             store,
             presence,
             Quiet,
@@ -107,6 +107,8 @@ internal class FakeTimer : WorkoutTimer {
     override suspend fun start(planWeekday: String): Outcome<RecordedSession> = Outcome.Ok(session(Status.Active))
 
     override suspend fun open(): Outcome<RecordedSession?> = Outcome.Ok(null)
+
+    override suspend fun recent(): Outcome<List<RecordedSession>> = Outcome.Ok(emptyList())
 
     override suspend fun pause(id: String): Outcome<RecordedSession> = Outcome.Ok(session(Status.Paused))
 
@@ -200,6 +202,8 @@ internal class FakePresence : WorkoutPresence {
 private object Quiet : RestAlerts {
     override fun schedule(rest: RestEnd, onOver: () -> Unit) = Unit
 
+    override fun ring(rest: RestEnd) = Unit
+
     override fun cancel() = Unit
 }
 
@@ -208,7 +212,7 @@ private object NothingOwed : OwedEnds {
 
     override suspend fun add(end: OwedEnd) = Unit
 
-    override suspend fun remove(sessionId: String) = Unit
+    override suspend fun remove(end: OwedEnd) = Unit
 }
 
 private object NoGrace : BackgroundGrace {

@@ -133,10 +133,13 @@ class WorkoutResumeTest {
     }
 
     @Test
-    fun `with no session to join the workout goes on, not recorded`() = gym {
-        val done = resume(halfway().copy(recorded = null)).does { finish() }
-        assertEquals(WorkoutNotice.NotRecorded(offline), done.notice)
+    fun `with no session to join the workout goes on untimed, and is recorded when it is over`() = gym {
+        val session = resume(halfway().copy(recorded = null))
+        assertEquals(WorkoutNotice.NotRecorded(offline), session.workout.value.notice)
         assertTrue(timer.calls.isEmpty())
+        val done = session.does { finish() }
+        assertEquals("late", done.recorded?.id)
+        assertNull(done.notice)
     }
 
     /** One set of squats done, thirty seconds in. */

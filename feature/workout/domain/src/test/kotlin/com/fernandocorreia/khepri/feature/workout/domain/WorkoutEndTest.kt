@@ -1,6 +1,7 @@
 package com.fernandocorreia.khepri.feature.workout.domain
 
 import com.fernandocorreia.khepri.core.model.AppError
+import com.fernandocorreia.khepri.core.model.DataScope
 import com.fernandocorreia.khepri.core.model.Outcome
 import com.fernandocorreia.khepri.feature.workout.domain.model.RecordedSession
 import com.fernandocorreia.khepri.feature.workout.domain.model.SetUpload
@@ -114,5 +115,112 @@ class WorkoutEndTest {
         assertEquals(SetUpload.Failed, gone.logged.last().upload)
         later(Duration.ofMinutes(5))
         assertEquals(3, lifts.sent.size)
+    }
+
+    @Test
+    fun `a late end is owed until the workout is recorded in its session's place`() = gym {
+        timer.stop = Outcome.Err(offline)
+        val session = begin()
+        later(Duration.ofMinutes(40))
+        session.does { finish() }
+        later(Duration.ofHours(3))
+        timer.log = Outcome.Err(offline)
+        assertEquals(WorkoutNotice.NotStopped(offline), session.does { onForeground() }.notice)
+        assertTrue(owed.kept.single().cancelled)
+        timer.log = Outcome.Ok(recorded("late", RecordedSession.Status.Completed))
+        assertEquals("late", session.does { onForeground() }.recorded?.id)
+        assertEquals(listOf("start Monday", "stop s1", "cancel s1", "log 40", "log 40"), timer.calls)
+        assertTrue(owed.kept.isEmpty())
+    }
+
+    @Test
+    fun `a workout is not recorded twice when the answer to the first time was lost`() = gym {
+        timer.stop = Outcome.Err(offline)
+        timer.log = Outcome.Err(offline)
+        val session = begin()
+        session.does { finish() }
+        later(Duration.ofHours(3))
+        session.does { onForeground() }
+        val began = session.workout.value.startedAt
+        timer.recent = Outcome.Ok(listOf(recorded("late", RecordedSession.Status.Completed, began)))
+        assertEquals("late", session.does { onForeground() }.recorded?.id)
+        assertEquals(1, timer.calls.count { it.startsWith("log") })
+    }
+
+    @Test
+    fun `a stop that got through without its answer is a workout recorded`() = gym {
+        timer.stop = Outcome.Err(offline)
+        val session = begin()
+        session.does { finish() }
+        timer.stop = Outcome.Err(AppError.Conflict("session is already finished", null))
+        timer.recent = Outcome.Ok(listOf(recorded("s1", RecordedSession.Status.Completed)))
+        val back = session.does { onForeground() }
+        assertEquals("s1", back.recorded?.id)
+        assertNull(back.notice)
+        assertTrue(owed.kept.isEmpty())
+    }
+
+    @Test
+    fun `coming back twice tells the end once`() = gym {
+        timer.stop = Outcome.Err(offline)
+        val session = begin()
+        session.does { finish() }
+        timer.stop = null
+        session.does {
+            onForeground()
+            onForeground()
+        }
+        assertEquals(listOf("start Monday", "stop s1", "stop s1"), timer.calls)
+    }
+
+    @Test
+    fun `a session the server opened without its answer arriving is ended too`() = gym {
+        timer.start = Outcome.Err(offline)
+        timer.open = Outcome.Err(offline)
+        timer.recent = Outcome.Err(offline)
+        val session = begin()
+        val done = session.does { finish() }
+        assertEquals(WorkoutNotice.NotStopped(offline), done.notice)
+        assertNull(owed.kept.single().sessionId)
+        val lost = recorded("lost", startedAt = done.startedAt.plusSeconds(1))
+        timer.recent = Outcome.Ok(listOf(recorded("web", startedAt = done.startedAt.minusSeconds(3_600)), lost))
+        assertEquals(RecordedSession.Status.Completed, session.does { onForeground() }.recorded?.status)
+        assertEquals(listOf("start Monday", "stop lost"), timer.calls)
+        assertTrue(owed.kept.isEmpty())
+    }
+
+    @Test
+    fun `a workout with no connection at all is recorded once there is one`() = gym {
+        timer.start = Outcome.Err(offline)
+        timer.open = Outcome.Err(offline)
+        timer.recent = Outcome.Err(offline)
+        val session = begin()
+        later(Duration.ofMinutes(30))
+        session.does { finish() }
+        timer.recent = Outcome.Ok(emptyList())
+        val back = session.does { onForeground() }
+        assertEquals("late", back.recorded?.id)
+        assertNull(back.notice)
+        assertEquals("log 30", timer.calls.last())
+    }
+
+    @Test
+    fun `one the server refused is not recorded later either`() = gym {
+        val refusal = AppError.FieldValidation("Add your weight.", emptyMap())
+        timer.start = Outcome.Err(refusal)
+        val done = begin().does { finish() }
+        assertEquals(WorkoutNotice.NotRecorded(refusal), done.notice)
+        assertTrue(owed.kept.isEmpty())
+        assertEquals(listOf("start Monday"), timer.calls)
+    }
+
+    @Test
+    fun `an end settled later shows wherever the training is shown`() = gym {
+        timer.stop = Outcome.Err(offline)
+        begin().does { finish() }
+        timer.stop = null
+        val before = bus.emitted.size
+        ports.ends.settleAll()
+        assertEquals(listOf(DataScope.Training), bus.emitted.drop(before))
     }
 }

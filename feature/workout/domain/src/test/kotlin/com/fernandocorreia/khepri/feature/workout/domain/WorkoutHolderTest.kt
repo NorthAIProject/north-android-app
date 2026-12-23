@@ -10,6 +10,7 @@ import com.fernandocorreia.khepri.core.testing.TestDispatcherProvider
 import com.fernandocorreia.khepri.feature.workout.domain.model.OwedEnd
 import java.time.Duration
 import javax.inject.Provider
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -143,5 +144,22 @@ class WorkoutHolderTest {
         left.completeSet(set(20.0, 8))
         runCurrent()
         assertNull(gym.store.saved)
+    }
+
+    @Test
+    fun `the next workout waits for one just closed to be over on the server`() = runTest {
+        val gym = Gym(this)
+        val holder = holder(gym)
+        gym.timer.gate = CompletableDeferred()
+        holder.start("plan", 0, "Monday")
+        runCurrent()
+        requireNotNull(holder.session.value).discard()
+        holder.close()
+        holder.start("plan", 0, "Monday")
+        runCurrent()
+        assertEquals(1, gym.timer.calls.size)
+        gym.timer.gate?.complete(Unit)
+        runCurrent()
+        assertEquals(listOf("cancel s1", "start Monday"), gym.timer.calls.drop(1))
     }
 }

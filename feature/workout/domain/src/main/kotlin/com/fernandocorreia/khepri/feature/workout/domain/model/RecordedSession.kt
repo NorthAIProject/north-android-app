@@ -10,6 +10,8 @@ data class RecordedSession(
     val activityName: String,
     val status: Status,
     val caloriesBurned: Double? = null,
+    /** When the server's timer started; null in one kept from an earlier launch. */
+    val startedAt: Instant? = null,
 ) {
     enum class Status {
         Active,
@@ -23,17 +25,27 @@ data class RecordedSession(
 }
 
 /**
- * A server session whose workout is over on the phone and not yet there. It is kept until the server answers: a session
- * left open would take the next workout for its own and time it from this one's start.
+ * A workout that is over on the phone and not yet on the server. It is kept until the server answers: a session left
+ * open would take the next workout for its own and time it from this one's start. [startedAt] tells one from another.
  */
 data class OwedEnd(
-    val sessionId: String,
+    /** Null when the server never answered the start, so whether it has a session is not known. */
+    val sessionId: String?,
     val startedAt: Instant,
     val endedAt: Instant,
     val moving: Duration,
     /** Thrown away, not finished. */
     val discarded: Boolean,
+    /** Its session is gone already, and the workout is still to be recorded in its place. */
+    val cancelled: Boolean = false,
 )
+
+/** Whether this is the session [end]'s workout started. The server's clock and the phone's need not agree exactly. */
+internal fun RecordedSession.isOf(end: OwedEnd): Boolean =
+    if (end.sessionId != null) id == end.sessionId
+    else startedAt?.let { it >= end.startedAt - CLOCK_SLACK && it <= end.endedAt + CLOCK_SLACK } == true
+
+internal val CLOCK_SLACK: Duration = Duration.ofMinutes(2)
 
 /** Something about the server's side worth saying. The workout goes on whatever it is. */
 sealed interface WorkoutNotice {

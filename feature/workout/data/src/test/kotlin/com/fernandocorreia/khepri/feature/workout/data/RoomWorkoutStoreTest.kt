@@ -170,10 +170,10 @@ class RoomWorkoutStoreTest {
     fun `an end owed is kept for its account until it is told`() = runTest {
         val began = Instant.parse("2026-12-23T18:00:00.123Z")
         val end = OwedEnd("s1", began, began.plusSeconds(2_430), Duration.ofSeconds(2_400), discarded = false)
-        ends.add(end.copy(discarded = true))
+        ends.add(end.copy(sessionId = null, discarded = true, cancelled = true))
         ends.add(end)
         assertEquals(listOf(end), ends.all())
-        ends.remove("s1")
+        ends.remove(end)
         assertEquals(emptyList<OwedEnd>(), ends.all())
         ends.add(end)
         account.value = "b"

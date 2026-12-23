@@ -51,8 +51,11 @@ internal val fullBody =
 internal fun set(weightKg: Double, reps: Int, kind: SetKind = SetKind.Work, rir: Int? = null) =
     SetEntry(weightKg, reps, kind, rir)
 
-internal fun recorded(id: String, status: RecordedSession.Status = RecordedSession.Status.Active) =
-    RecordedSession(id, "Strength training (general)", status)
+internal fun recorded(
+    id: String,
+    status: RecordedSession.Status = RecordedSession.Status.Active,
+    startedAt: Instant? = null,
+) = RecordedSession(id, "Strength training (general)", status, startedAt = startedAt)
 
 internal fun loggedSquat(
     id: String,
@@ -79,7 +82,7 @@ internal class Gym(private val test: TestScope) {
         WorkoutPorts(
             timer,
             lifts,
-            SessionEnds(timer, owed, clock),
+            SessionEnds(timer, owed, bus, clock),
             store,
             presence,
             alerts,
@@ -142,6 +145,8 @@ internal class FakeTimer : WorkoutTimer {
     var open: Outcome<RecordedSession?> = Outcome.Ok(null)
     var stop: Outcome<RecordedSession>? = null
     var cancel: Outcome<Unit> = Outcome.Ok(Unit)
+    var log: Outcome<RecordedSession> = Outcome.Ok(recorded("late", RecordedSession.Status.Completed))
+    var recent: Outcome<List<RecordedSession>> = Outcome.Ok(emptyList())
 
     /** Holds the answer to a start until it completes. */
     var gate: CompletableDeferred<Unit>? = null
@@ -153,6 +158,8 @@ internal class FakeTimer : WorkoutTimer {
     }
 
     override suspend fun open() = open
+
+    override suspend fun recent() = recent
 
     override suspend fun pause(id: String) = answer("pause", id, RecordedSession.Status.Paused)
 
@@ -170,7 +177,7 @@ internal class FakeTimer : WorkoutTimer {
 
     override suspend fun log(startedAt: Instant, moving: Duration): Outcome<RecordedSession> {
         calls += "log ${moving.toMinutes()}"
-        return Outcome.Ok(recorded("late", RecordedSession.Status.Completed))
+        return log
     }
 
     private fun answer(call: String, id: String, status: RecordedSession.Status): Outcome<RecordedSession> {
@@ -234,12 +241,12 @@ internal class MemoryEnds : OwedEnds {
     override suspend fun all() = kept.toList()
 
     override suspend fun add(end: OwedEnd) {
-        remove(end.sessionId)
+        remove(end)
         kept += end
     }
 
-    override suspend fun remove(sessionId: String) {
-        kept.removeAll { it.sessionId == sessionId }
+    override suspend fun remove(end: OwedEnd) {
+        kept.removeAll { it.startedAt == end.startedAt }
     }
 }
 
@@ -261,11 +268,18 @@ internal class FakeAlerts : RestAlerts {
     var waiting: RestEnd? = null
 
     /** The alarm going off. */
-    var ring: () -> Unit = {}
+    var goOff: () -> Unit = {}
+
+    /** Every rest said to be over. */
+    val rung = mutableListOf<RestEnd>()
 
     override fun schedule(rest: RestEnd, onOver: () -> Unit) {
         waiting = rest
-        ring = onOver
+        goOff = onOver
+    }
+
+    override fun ring(rest: RestEnd) {
+        rung += rest
     }
 
     override fun cancel() {

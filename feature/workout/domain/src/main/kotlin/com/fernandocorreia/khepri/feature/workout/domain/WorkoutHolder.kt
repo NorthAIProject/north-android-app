@@ -48,6 +48,9 @@ constructor(
     /** Whose stored workout was looked for already. */
     private var restoredFor: String? = null
 
+    /** The last one let go of. It may still be telling the server that it is over. */
+    private var closed: WorkoutSession? = null
+
     /** Picks up what a killed app left under way. Does nothing after the first time for an account. */
     suspend fun restore() {
         withContext(dispatchers.main) { order.withLock { account()?.let { pickUp(it) } } }
@@ -73,7 +76,9 @@ constructor(
 
     /** Lets go of a workout that is over. */
     fun close() {
-        if (state.value?.workout?.value?.isOver == true) state.value = null
+        if (state.value?.workout?.value?.isOver != true) return
+        closed = state.value
+        state.value = null
     }
 
     /**
@@ -81,7 +86,7 @@ constructor(
      */
     fun onForeground() {
         val isShownFinished = state.value?.workout?.value?.isOver == true
-        if (account() != null && !isShownFinished) scope.launch { ports.get().ends.settleAll() }
+        if (account() != null && !isShownFinished) settleEnds()
     }
 
     /** A workout under way goes with the sign-out, so the server's timer must not run on without it. */
@@ -96,6 +101,7 @@ constructor(
     override suspend fun afterLogout(reason: SignOutReason) {
         withContext(dispatchers.main) {
             restoredFor = null
+            closed = null
             state.value?.let {
                 it.record.close()
                 state.value = null
@@ -106,7 +112,7 @@ constructor(
     }
 
     private suspend fun begin(account: String, day: WorkoutDay): Outcome<Unit> {
-        val previous = state.value
+        val previous = state.value ?: closed
         // Its place in the store is the next one's from here on.
         previous?.record?.write()
         if (account() != account) return SIGNED_OUT
@@ -123,7 +129,14 @@ constructor(
         if (left != null && state.value == null) {
             state.value = WorkoutSession.resume(left, ports.get(), clock, scope)
         }
-        scope.launch { ports.get().ends.settleAll() }
+        settleEnds()
+    }
+
+    private fun settleEnds() {
+        scope.launch {
+            closed?.ending?.join()
+            ports.get().ends.settleAll()
+        }
     }
 
     private fun account() = signedInState.get().account.value

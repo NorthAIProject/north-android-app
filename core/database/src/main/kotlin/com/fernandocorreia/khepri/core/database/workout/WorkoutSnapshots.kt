@@ -3,6 +3,7 @@ package com.fernandocorreia.khepri.core.database.workout
 import androidx.room3.withWriteTransaction
 import com.fernandocorreia.khepri.core.common.SignedInState
 import com.fernandocorreia.khepri.core.database.KhepriDatabase
+import java.time.Instant
 import javax.inject.Inject
 import javax.inject.Provider
 
@@ -50,7 +51,7 @@ constructor(
         database.withWriteTransaction { if (account() == session.accountId) sessions.put(session) }
     }
 
-    public suspend fun ended(sessionId: String): Unit = sessions.delete(sessionId)
+    public suspend fun ended(startedAt: Instant): Unit = sessions.delete(startedAt)
 
     private fun account() = signedInState.get().account.value
 }

@@ -54,7 +54,7 @@ class WorkoutService : Service() {
         }
         if (!presence.isHeld) {
             stopSelf(startId)
-        } else if (watching == null || underWay == null) {
+        } else if (watching?.isActive != true || underWay == null) {
             watching?.cancel()
             watching = scope.launch {
                 // Started again after a kill: the workout is still being read from the store.

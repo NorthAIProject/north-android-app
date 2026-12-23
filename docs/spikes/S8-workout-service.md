@@ -42,7 +42,7 @@ Foreground service type accepted for a workout with no sensors; Android 16 live 
 ## Decision
 
 - `WorkoutService`, type `health`, sticky. It goes foreground first on every start and stops itself once no workout is under way.
-- The rest ends twice over, and only the first counts: by an exact alarm to a listener (the while-idle one from API 37) and by a delay in the process.
+- The rest ends twice over, and only the first counts: by an exact alarm to a listener (the while-idle one from API 37) and by a delay in the process. Either one rings, and stops the other: a delay stands still while the phone sleeps, and would otherwise end the next rest.
 - Where the service may not start, the notification stands alone.
 - Two channels: a silent one for the workout, a loud one for "Rest over". The channel makes the sound, since Android 17 silences sound an app plays from the background.
 - Notification permission is never asked for in the middle of a workout.

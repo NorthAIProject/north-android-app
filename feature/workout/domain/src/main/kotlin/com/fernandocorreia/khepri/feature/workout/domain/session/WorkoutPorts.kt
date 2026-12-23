@@ -22,6 +22,9 @@ interface WorkoutTimer {
     /** The session open on the account, from any device. */
     suspend fun open(): Outcome<RecordedSession?>
 
+    /** The account's last sessions, open or over, newest first. */
+    suspend fun recent(): Outcome<List<RecordedSession>>
+
     suspend fun pause(id: String): Outcome<RecordedSession>
 
     suspend fun resume(id: String): Outcome<RecordedSession>
@@ -38,10 +41,10 @@ interface WorkoutTimer {
 interface OwedEnds {
     suspend fun all(): List<OwedEnd>
 
-    /** Takes the place of an earlier one for the same session. */
+    /** Takes the place of an earlier one for the same workout. */
     suspend fun add(end: OwedEnd)
 
-    suspend fun remove(sessionId: String)
+    suspend fun remove(end: OwedEnd)
 }
 
 /** Sets as they are lifted. */
@@ -77,8 +80,11 @@ interface WorkoutPresence {
 
 /** Says "rest over" while the app is not in front. One at a time. */
 interface RestAlerts {
-    /** Takes the place of any earlier one, waiting or shown. Calls [onOver] at the end, with the phone asleep too. */
+    /** Calls [onOver] at the end of [rest], in a sleeping phone too. Takes the place of any earlier one. */
     fun schedule(rest: RestEnd, onOver: () -> Unit)
+
+    /** Says that [rest] is over. */
+    fun ring(rest: RestEnd)
 
     /** Takes it back, waiting or shown. */
     fun cancel()

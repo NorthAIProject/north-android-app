@@ -16,7 +16,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -68,7 +70,8 @@ internal fun CurrentExercise(
             style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = TABULAR),
             color = KhepriTheme.colors.mutedForeground,
             textAlign = TextAlign.Center,
-            modifier = Modifier.testTag("workout-set"),
+            // Read out when a rest is over or a set is done: with the screen not looked at, nothing else says so.
+            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag("workout-set"),
         )
         exercise.formCues
             ?.takeIf { it.isNotBlank() }

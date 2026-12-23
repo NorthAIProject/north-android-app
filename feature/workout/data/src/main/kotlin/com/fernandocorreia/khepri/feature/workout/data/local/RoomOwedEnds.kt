@@ -16,23 +16,25 @@ internal class RoomOwedEnds @Inject constructor(private val rows: WorkoutSnapsho
         onDisk {
             rows.oweEnd { account ->
                 SessionToEnd(
-                    end.sessionId,
-                    account,
-                    end.startedAt,
-                    end.endedAt,
-                    end.moving.seconds,
-                    end.discarded,
+                    startedAt = end.startedAt,
+                    accountId = account,
+                    sessionId = end.sessionId,
+                    endedAt = end.endedAt,
+                    movingSeconds = end.moving.seconds,
+                    discarded = end.discarded,
+                    cancelled = end.cancelled,
                 )
             }
         }
     }
 
-    override suspend fun remove(sessionId: String) {
-        onDisk { rows.ended(sessionId) }
+    override suspend fun remove(end: OwedEnd) {
+        onDisk { rows.ended(end.startedAt) }
     }
 }
 
-private fun SessionToEnd.toOwed() = OwedEnd(sessionId, startedAt, endedAt, Duration.ofSeconds(movingSeconds), discarded)
+private fun SessionToEnd.toOwed() =
+    OwedEnd(sessionId, startedAt, endedAt, Duration.ofSeconds(movingSeconds), discarded, cancelled)
 
 internal suspend fun <T> onDisk(work: suspend () -> T): T? =
     try {

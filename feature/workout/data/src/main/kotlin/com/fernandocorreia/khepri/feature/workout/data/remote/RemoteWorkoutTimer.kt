@@ -22,6 +22,9 @@ internal class RemoteWorkoutTimer @Inject constructor(private val api: ActivityA
     override suspend fun open(): Outcome<RecordedSession?> =
         apiCall(map = { it.active?.toRecorded() }) { api.getActivity() }
 
+    override suspend fun recent(): Outcome<List<RecordedSession>> =
+        apiCall(map = { it.recent.map { one -> one.toRecorded() } }) { api.getActivity() }
+
     override suspend fun pause(id: String): Outcome<RecordedSession> = session { api.pauseActivity(id) }
 
     override suspend fun resume(id: String): Outcome<RecordedSession> = session { api.resumeActivity(id) }
@@ -31,7 +34,7 @@ internal class RemoteWorkoutTimer @Inject constructor(private val api: ActivityA
     override suspend fun cancel(id: String): Outcome<Unit> = apiCallUnit { api.cancelActivity(id) }
 
     override suspend fun log(startedAt: Instant, moving: Duration): Outcome<RecordedSession> = session {
-        api.logActivity(LogActivityRequestDto(STRENGTH, moving.toMinutes().toInt(), startedAt))
+        api.logActivity(LogActivityRequestDto(STRENGTH, moving.inMinutes(), startedAt))
     }
 
     private suspend fun session(call: suspend () -> Response<ActivitySessionDto>) =
@@ -40,5 +43,8 @@ internal class RemoteWorkoutTimer @Inject constructor(private val api: ActivityA
     private companion object {
         /** What the server times a gym session as. */
         const val STRENGTH = "strength_training"
+
+        /** Whole minutes, and at least the one the server asks for. */
+        fun Duration.inMinutes() = toMinutes().toInt().coerceAtLeast(1)
     }
 }

@@ -96,12 +96,14 @@ private constructor(
     fun onForeground() {
         when (state.value.phase) {
             WorkoutPhase.Discarded -> Unit
-            is WorkoutPhase.Finished ->
-                scope.launch {
-                    ending?.join()
+            is WorkoutPhase.Finished -> {
+                val before = ending
+                ending = scope.launch {
+                    before?.join()
                     uploads.finish()
-                    end.tellAgain()
+                    if (end.tellAgain()) ports.bus.changed(DataScope.Training)
                 }
+            }
             else -> {
                 change { at(clock.instant()) }
                 outside.seen(state.value)

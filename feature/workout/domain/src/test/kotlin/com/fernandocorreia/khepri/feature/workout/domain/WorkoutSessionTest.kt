@@ -181,13 +181,18 @@ class WorkoutSessionTest {
     fun `the alarm ends the rest of a phone that slept, once`() = gym {
         val session = begin()
         session.does { completeSet() }
-        asleep(seconds(90))
-        assertEquals(WorkoutPhase.Working, session.does { alerts.ring() }.phase)
+        later(seconds(10))
+        asleep(seconds(80))
+        assertEquals(WorkoutPhase.Working, session.does { alerts.goOff() }.phase)
         assertTrue(alerts.waiting != null)
         session.does { completeSet() }
         val late = alerts.waiting
         session.does { onForeground() }
         assertEquals(late, alerts.waiting, "the next rest keeps its own")
+        // The first rest's delay stood still while the phone slept, and is due now.
+        later(seconds(85))
+        assertEquals(1, alerts.rung.size)
+        assertTrue(session.workout.value.restEnd != null, "the next rest runs its own time")
     }
 
     @Test
@@ -291,6 +296,7 @@ class WorkoutSessionTest {
     fun `a whole workout with no connection ends, and counts what was not saved`() = gym {
         timer.start = Outcome.Err(offline)
         timer.open = Outcome.Err(offline)
+        timer.recent = Outcome.Err(offline)
         lifts.last = Outcome.Err(offline)
         lifts.next = Outcome.Err(offline)
         repeat(50) { lifts.failures += offline }
@@ -302,7 +308,7 @@ class WorkoutSessionTest {
         val done = session.workout.value
         assertTrue(done.isOver)
         assertEquals(3, done.unsavedSets)
-        assertEquals(WorkoutNotice.NotRecorded(offline), done.notice)
+        assertEquals(WorkoutNotice.NotStopped(offline), done.notice)
         val tries = lifts.sent.size
         later(seconds(3600))
         assertEquals(tries, lifts.sent.size)
