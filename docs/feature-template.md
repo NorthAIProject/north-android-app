@@ -307,7 +307,7 @@ For a resource every edit replaces with a new version (a training plan), from `f
 
 Phase 2 built none of these. The first feature that needs one writes the recipe here and has it reviewed before a second copies it:
 
-- Relational tables and a write outbox (offline writes): only `snapshots` exists.
+- Relational tables and a write outbox (offline writes): only `snapshots` and the one-row `workout_snapshot` exist.
 - Paged lists.
 
 ## 11. Porting checklist

@@ -17,8 +17,8 @@
 
 ## Decisions
 
-1. **The plan day comes through core.** `feature:workout` cannot see `feature:training`, so `:core:common` gets `WorkoutDays` (`suspend fun day(planId, dayIndex): WorkoutDay?`), its models in `:core:model`, bound in `:feature:training:data`. It answers from the plan on screen or the kept one, so a workout starts with no connection. A session borrowed from another plan is not kept: with no connection it says it could not be loaded, with Try Again, and nothing starts. It gives this week's sets; an exercise the plan gives no sets is done once, and one this week drops is left out (iOS `forWorkout`).
-2. **Units come through core** the same way: `AccountUnits` (`suspend fun imperial(): Boolean`), bound in `:feature:settings:data`, from what is kept when offline.
+1. **The plan day comes through core.** `feature:workout` cannot see `feature:training`, so `:core:common` gets `WorkoutDays` (`suspend fun day(planId, dayIndex, weekday): Outcome<WorkoutDay>`), its models in `:core:model`, bound in `:feature:training:data`. It answers from the plan on screen or the kept one, so a workout starts with no connection. A session borrowed from another plan is not kept: with no connection it says it could not be loaded, with Try Again, and nothing starts. It gives this week's sets; an exercise the plan gives no sets is done once, and one this week drops is left out (iOS `forWorkout`).
+2. **Units come through core** the same way: `AccountUnits` (`imperial: Flow<Boolean?>` and `refresh()`), bound in `:feature:settings:data`, from what is kept when offline.
 3. **One workout at a time, owned by the account.** `WorkoutHolder` (`@Singleton`, registers a `SignOutCleaner`) keeps the engine in `@AccountScope`. The screen's ViewModel only reads it, so a rotation or a killed activity changes nothing. Starting while one is under way opens the one under way.
 4. **One thread.** The engine runs on the main dispatcher (injected), as iOS runs on the main actor. Its public functions return at once; slow work is launched inside.
 5. **The snapshot is one Room row**, `workout_snapshot(account, version, savedAt, json)`, written after every change through one writer that keeps the newest. A new set is written before it is sent: a kill between the two must not leave a set on the server that the phone does not know, which would be done again and could not be discarded. The state of each set (pending, saved with the server's id, failed) is part of it, as on iOS, so there is no `set_outbox` table: what iOS cannot save by the end it counts as unsaved. `docs/design.md` 6.5, ADR 0003 and `phase-3-feature-lanes.md` item 7 name that table and change in the same commit.
@@ -47,17 +47,17 @@
 
 **Produces:** `WorkoutSession(day | snapshot, ports, clock, scope)` with `state: StateFlow<WorkoutState>` and `start`, `completeSet(entry)`, `endRest`, `extendRest(seconds)`, `pause`, `resume`, `finish`, `discard`, `retryFailedSets`; `WorkoutState` with the derived values of `WorkoutSession+Derived.swift`; `LiftMath`; `SetKind`; `WorkoutSnapshot`; the ports `WorkoutTimer`, `LiftSets`, `NextSets`, `WorkoutSnapshots`, `WorkoutPresence`, `RestAlerts`, `FinishedWorkouts`.
 
-- [ ] Port by name `WorkoutSessionTests` (12), `SetRetryTests`, `WorkoutSnapshotTests` (all but the file ones), `WorkoutRestNotificationTests`, and the `LiftMath` tests that cover the workout; add the review-focus lines above.
-- [ ] Implement. Backoff 2 s doubling to 60 s, 8 automatic tries; what is worth retrying: no connection, 408, 429, 5xx.
-- [ ] Gate, scan, commit.
+- [x] Port by name `WorkoutSessionTests` (12), `SetRetryTests`, `WorkoutSnapshotTests` (all but the file ones), `WorkoutRestNotificationTests`, and the `LiftMath` tests that cover the workout; add the review-focus lines above.
+- [x] Implement. Backoff 2 s doubling to 60 s, 8 automatic tries; what is worth retrying: no connection, 408, 429, 5xx.
+- [x] Gate, scan, commit.
 
 ### Task 2: Server and snapshot
 
 **Files:** `feature/workout/data/...`; `core/database/.../workout/*` with migration 1 → 2; `WorkoutDays` in training data; `AccountUnits` in settings data; `WorkoutHolder` and its cleaner in the domain.
 
-- [ ] The six timer calls, sets log and delete, last lifts, next sets, recap, each against its golden body or a body built from the spec, and the requests against the schema.
-- [ ] The snapshot round-trips with every set and its server id; one unreadable, of another version or older than 12 hours is deleted; a 401 and then the same account, a 401 and then another, and an explicit sign-out, as in decision 6; a set is in the row before its request leaves. The migration is tested from version 1.
-- [ ] Gate, scan, commit.
+- [x] The six timer calls, sets log and delete, last lifts, next sets, recap, each against its golden body or a body built from the spec, and the requests against the schema.
+- [x] The snapshot round-trips with every set and its server id; one unreadable, of another version or older than 12 hours is deleted; a 401 and then the same account, a 401 and then another, and an explicit sign-out, as in decision 6; a set is in the row before its request leaves. The migration is tested from version 1.
+- [x] Gate, scan, commit.
 
 ### Task 3: The screens
 

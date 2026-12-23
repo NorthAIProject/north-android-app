@@ -124,8 +124,8 @@ Where it differs from iOS: the muscle filter is a chip under the search, which s
 ### Task 8: Close B1
 
 - [x] The account's time zone. iOS counts a training day in the zone of the account (`AppTimeZone`, from `/me`), and so does the server; here `canMarkDone`, `asDone` and the "still this week" test read the phone's. The session keeps `user.timezone` next to the account, for launches with no connection too, and training reads its days in it.
-- [ ] `maestro/flows/training.yaml`, the port of `TrainingUITests`: start time, a swap, the library; seeded by `run.sh`. On `debug` and `minified`, API 37 and 28.
-- [ ] Parity rows, `docs/feature-specs/training.md` (what differs), Fable's review and its fixes, PR.
+- [x] `maestro/flows/training.yaml`, the port of `TrainingUITests`: start time, a swap, the library; seeded by `run.sh`. On `debug` and `minified`, API 37 and 28.
+- [x] Parity rows, `docs/feature-specs/training.md` (what differs), Fable's review and its fixes, PR.
 
 Reviewed by Fable (Tasks 4 to 8): a day opened from the week shows the newest version after the app was killed or the plan was edited elsewhere (it showed the old one, not editable); a suggestion that failed puts every choice back, so Save sends the week on screen; the kinds of activity can be read again; a stored week that is over is not shown as this one; timed minutes round as on iOS.
 

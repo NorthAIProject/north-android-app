@@ -26,7 +26,7 @@ internal abstract class DatabaseModule {
     @Binds @IntoSet internal abstract fun snapshots(snapshots: AccountSnapshots): SignOutCleaner
 
     internal companion object {
-        /** Version 1 has nothing to migrate from; a later version adds migrations and a test for each. */
+        /** Migrations are declared on [KhepriDatabase], each with a test. */
         @Provides
         @Singleton
         internal fun database(@ApplicationContext context: Context, dispatchers: DispatcherProvider): KhepriDatabase =

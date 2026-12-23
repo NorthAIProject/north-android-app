@@ -119,6 +119,7 @@ dependencies {
     implementation(project(":feature:progress:ui"))
     implementation(project(":feature:training:data"))
     implementation(project(":feature:training:ui"))
+    implementation(project(":feature:workout:data"))
     implementation(project(":feature:planimport:data"))
     implementation(project(":feature:planimport:ui"))
     implementation(libs.lifecycle.runtime.compose)
