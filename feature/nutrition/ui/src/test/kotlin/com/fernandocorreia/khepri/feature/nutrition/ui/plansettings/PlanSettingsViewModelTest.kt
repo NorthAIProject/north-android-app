@@ -2,6 +2,7 @@ package com.fernandocorreia.khepri.feature.nutrition.ui.plansettings
 
 import androidx.lifecycle.SavedStateHandle
 import com.fernandocorreia.khepri.core.common.Cached
+import com.fernandocorreia.khepri.core.model.Outcome
 import com.fernandocorreia.khepri.core.navigation.Route
 import com.fernandocorreia.khepri.core.navigation.Sheet
 import com.fernandocorreia.khepri.core.testing.immediateAccountWrites
@@ -9,7 +10,7 @@ import com.fernandocorreia.khepri.core.ui.copy
 import com.fernandocorreia.khepri.feature.nutrition.domain.model.MealPlanEdit
 import com.fernandocorreia.khepri.feature.nutrition.domain.model.PlanMode
 import com.fernandocorreia.khepri.feature.nutrition.domain.usecase.EditMealPlan
-import com.fernandocorreia.khepri.feature.nutrition.domain.usecase.ObserveMealPlan
+import com.fernandocorreia.khepri.feature.nutrition.domain.usecase.LoadMealPlan
 import com.fernandocorreia.khepri.feature.nutrition.ui.FakeMealPlan
 import com.fernandocorreia.khepri.feature.nutrition.ui.ModelTest
 import com.fernandocorreia.khepri.feature.nutrition.ui.plan.previewPlan
@@ -27,7 +28,7 @@ class PlanSettingsViewModelTest : ModelTest() {
     private fun open() =
         PlanSettingsViewModel(
                 route,
-                ObserveMealPlan(plans),
+                LoadMealPlan(plans),
                 EditMealPlan(plans, immediateAccountWrites(), bus),
                 navigator,
                 saved,
@@ -51,6 +52,19 @@ class PlanSettingsViewModelTest : ModelTest() {
         model.send(PlanSettingsEvent.Name(" Race "), PlanSettingsEvent.CustomShare(45), PlanSettingsEvent.Save)
         assertEquals(MealPlanEdit.Settings("Race", "For the race", "custom", PlanMode.Advanced, 45.0), sent)
         assertEquals(listOf<Route>(route), navigator.closed)
+    }
+
+    @Test
+    fun `nothing is changed before the plan is read, and one that cannot be read is asked for again`() {
+        plans.plan.held.value = null
+        plans.plan.answer = Outcome.Err(offline)
+        val model = open()
+        assertEquals(offline, model.state.value.unread)
+        model.send(PlanSettingsEvent.Name("R"))
+        plans.plan.answer = Outcome.Ok(plan)
+        model.send(PlanSettingsEvent.Retry)
+        assertEquals(listOf(plan.name, plan.carbType), listOf(model.state.value.name, model.state.value.carbType))
+        assertEquals(null, model.state.value.unread)
     }
 
     @Test

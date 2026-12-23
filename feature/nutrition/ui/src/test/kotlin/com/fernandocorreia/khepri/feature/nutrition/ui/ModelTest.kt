@@ -7,6 +7,7 @@ import com.fernandocorreia.khepri.core.testing.immediateAccountWrites
 import com.fernandocorreia.khepri.feature.nutrition.domain.usecase.NutritionWrites
 import java.time.Clock
 import java.time.Instant
+import java.time.ZoneId
 import java.time.ZoneOffset
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
@@ -19,6 +20,14 @@ import kotlinx.coroutines.test.runCurrent
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.extension.RegisterExtension
 
+class MovableClock(var now: Instant) : Clock() {
+    override fun getZone(): ZoneId = ZoneOffset.UTC
+
+    override fun withZone(zone: ZoneId): Clock = fixed(now, zone)
+
+    override fun instant(): Instant = now
+}
+
 /**
  * Plain tests on a hand-advanced Main: `stateIn` and `viewModelScope` launches only run when the scheduler runs. The
  * writes run at once, on an account scope no test cancels.
@@ -26,7 +35,7 @@ import org.junit.jupiter.api.extension.RegisterExtension
 abstract class ModelTest {
     @JvmField @RegisterExtension val main = MainDispatcherExtension(StandardTestDispatcher())
 
-    protected val clock: Clock = Clock.fixed(Instant.parse("2026-10-14T12:00:00Z"), ZoneOffset.UTC)
+    protected val clock = MovableClock(Instant.parse("2026-10-14T12:00:00Z"))
     protected val offline = AppError.Network(interrupted = false)
     protected val navigator = FakeNavigator()
     protected val bus = FakeDataChangeBus()

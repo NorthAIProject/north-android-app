@@ -17,6 +17,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -95,6 +97,14 @@ private fun IngredientRow(food: Ingredient, enabled: Boolean, onDelete: () -> Un
             onPick = onDelete,
         )
     val macros = food.per100g
+    val spoken =
+        stringResource(
+            R.string.ingredient_macros_spoken,
+            macros.calories.roundToInt(),
+            macros.proteinG.roundToInt(),
+            macros.fatG.roundToInt(),
+            macros.carbG.roundToInt(),
+        )
     ActionRow(food.name, if (food.own) listOf(delete) else emptyList(), "ingredient-${food.id}", enabled = enabled) {
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(KhepriTheme.spacing.sm)) {
@@ -117,6 +127,7 @@ private fun IngredientRow(food: Ingredient, enabled: Boolean, onDelete: () -> Un
                 ),
                 style = MaterialTheme.typography.bodySmall,
                 color = KhepriTheme.colors.mutedForeground,
+                modifier = Modifier.semantics { contentDescription = spoken },
             )
         }
     }

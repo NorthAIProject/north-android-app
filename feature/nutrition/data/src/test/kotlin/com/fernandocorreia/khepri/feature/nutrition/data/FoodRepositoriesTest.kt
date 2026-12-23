@@ -12,8 +12,14 @@ import com.fernandocorreia.khepri.feature.nutrition.domain.model.Measurements
 import com.fernandocorreia.khepri.feature.nutrition.domain.model.NewIngredient
 import java.time.Duration
 import java.time.LocalDate
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.take
+import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -62,6 +68,19 @@ class FoodRepositoriesTest {
         assertNull(repository.observe().first())
         repository.refresh()
         assertEquals(1, repository.observe().first()?.value?.eaten?.size)
+    }
+
+    @Test
+    fun `yesterday's log goes at midnight from a screen that is open`() = runBlocking {
+        server.answer("GET nutrition/log", golden("nutrition-log"))
+        val repository = log()
+        repository.refresh()
+        // A second before the next minute, which is when the date is looked at again.
+        kept.clock.forward(Duration.ofMillis(60_000 - 1_000 - kept.clock.millis() % 60_000))
+        val seen = async(Dispatchers.IO) { repository.observe().take(2).toList() }
+        delay(300)
+        kept.clock.forward(Duration.ofDays(1))
+        assertEquals(listOf(1, null), withTimeout(10_000) { seen.await() }.map { it?.value?.eaten?.size })
     }
 
     @Test

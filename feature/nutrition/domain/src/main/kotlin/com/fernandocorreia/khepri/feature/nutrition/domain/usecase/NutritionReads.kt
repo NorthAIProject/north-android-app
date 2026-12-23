@@ -2,6 +2,7 @@ package com.fernandocorreia.khepri.feature.nutrition.domain.usecase
 
 import com.fernandocorreia.khepri.core.common.AccountClock
 import com.fernandocorreia.khepri.core.common.Cached
+import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.Outcome
 import com.fernandocorreia.khepri.core.model.map
 import com.fernandocorreia.khepri.feature.nutrition.domain.model.BodyAndGoal
@@ -22,6 +23,7 @@ import java.time.Clock
 import java.time.LocalDate
 import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 
 class ObserveFoodLog @Inject constructor(private val repository: FoodLogRepository) {
     operator fun invoke(): Flow<Cached<FoodLog>?> = repository.observe()
@@ -63,6 +65,21 @@ class LoadPlanOptions @Inject constructor(private val repository: MealPlansRepos
 
 class ObserveMealPlan @Inject constructor(private val repository: MealPlanRepository) {
     operator fun invoke(planId: String): Flow<Cached<MealPlan>?> = repository.observe(planId)
+}
+
+/** The plan held, or read when none is: a sheet can come back after process death before its plan does. */
+class LoadMealPlan @Inject constructor(private val repository: MealPlanRepository) {
+    suspend operator fun invoke(planId: String): Outcome<MealPlan> {
+        held(planId)?.let {
+            return Outcome.Ok(it)
+        }
+        return when (val read = repository.refresh(planId)) {
+            is Outcome.Ok -> held(planId)?.let { Outcome.Ok(it) } ?: Outcome.Err(AppError.SignedOut)
+            is Outcome.Err -> read
+        }
+    }
+
+    private suspend fun held(planId: String) = repository.observe(planId).first()?.value
 }
 
 class RefreshMealPlan @Inject constructor(private val repository: MealPlanRepository) {

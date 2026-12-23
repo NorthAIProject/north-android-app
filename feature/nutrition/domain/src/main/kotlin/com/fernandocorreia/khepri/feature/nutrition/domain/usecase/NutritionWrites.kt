@@ -2,6 +2,7 @@ package com.fernandocorreia.khepri.feature.nutrition.domain.usecase
 
 import com.fernandocorreia.khepri.core.common.AccountWrites
 import com.fernandocorreia.khepri.core.common.DataChangeBus
+import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.DataScope
 import com.fernandocorreia.khepri.core.model.Outcome
 import com.fernandocorreia.khepri.feature.nutrition.domain.model.GoalChoice
@@ -17,12 +18,17 @@ import com.fernandocorreia.khepri.feature.nutrition.domain.repository.MealPlanRe
 import com.fernandocorreia.khepri.feature.nutrition.domain.repository.MealPlansRepository
 import javax.inject.Inject
 
-/** Runs a write to its end and says what it changed, once it did. */
+/**
+ * Runs a write to its end and says what it changed, once it did. One of a thing that is gone says so too: it went
+ * somewhere else, and what is on screen is old.
+ */
 class NutritionWrites @Inject constructor(private val writes: AccountWrites, private val bus: DataChangeBus) {
     internal suspend fun <T> run(vararg changes: DataScope, write: suspend () -> Outcome<T>): Outcome<T> = writes.run {
-        write().also { if (it is Outcome.Ok) changes.forEach(bus::changed) }
+        write().also { if (it is Outcome.Ok || it.isGone()) changes.forEach(bus::changed) }
     }
 }
+
+private fun Outcome<*>.isGone() = this is Outcome.Err && error is AppError.NotFound
 
 /** Today shows what was eaten, so logging food changes the day too. */
 class LogIngredient
@@ -72,7 +78,9 @@ constructor(private val repository: MealPlansRepository, private val writes: Nut
         writes.run(DataScope.Nutrition) { repository.delete(planId) }
 }
 
-/** One change to a plan; [confirmOverage] once the person accepted the days over target. Refused, it says nothing. */
+/**
+ * One change to a plan; [confirmOverage] once the person accepted the days over target. Refused, it changes nothing.
+ */
 class EditMealPlan
 @Inject
 constructor(
@@ -86,7 +94,7 @@ constructor(
         confirmOverage: Boolean = false,
     ): Outcome<PlanWrite> = writes.run {
         repository.edit(planId, change, confirmOverage).also {
-            if (it == Outcome.Ok(PlanWrite.Saved)) bus.changed(DataScope.Nutrition)
+            if (it == Outcome.Ok(PlanWrite.Saved) || it.isGone()) bus.changed(DataScope.Nutrition)
         }
     }
 }

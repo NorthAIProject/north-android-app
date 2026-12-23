@@ -60,6 +60,17 @@ class NutritionWritesTest {
     }
 
     @Test
+    fun `a write to something that is gone has the screens read again`() = runTest {
+        val gone = Outcome.Err(AppError.NotFound("not found"))
+        val plan = FakePlan(ArrayDeque()).also { it.failure = gone }
+        assertEquals(gone, EditMealPlan(plan, writes, bus)("p", MealPlanEdit.RemoveDay("d")))
+        assertEquals(listOf(DataScope.Nutrition), bus.emitted)
+        val log = FakeLog().also { it.answer = gone }
+        LogIngredient(log, NutritionWrites(writes, bus))("oats", 50.0)
+        assertEquals(listOf(DataScope.Nutrition, DataScope.Nutrition, DataScope.Day), bus.emitted)
+    }
+
+    @Test
     fun `today is the account's day, not the phone's`() = runTest {
         val meal = PlanMeal("Breakfast", listOf(MealOption("wed", 1, 300.0, emptyList())))
         val days = listOf(PlanDay("d", weekday = 3, listOf(meal)), PlanDay("e", weekday = 2, listOf(meal)))
@@ -87,6 +98,7 @@ class NutritionWritesTest {
 
     private class FakePlan(private val answers: ArrayDeque<PlanWrite>) : MealPlanRepository {
         val sent = mutableListOf<Pair<MealPlanEdit, Boolean>>()
+        var failure: Outcome.Err? = null
 
         override fun observe(planId: String) = flowOf(null)
 
@@ -94,7 +106,7 @@ class NutritionWritesTest {
 
         override suspend fun edit(planId: String, change: MealPlanEdit, confirmOverage: Boolean): Outcome<PlanWrite> {
             sent += change to confirmOverage
-            return Outcome.Ok(answers.removeFirst())
+            return failure ?: Outcome.Ok(answers.removeFirst())
         }
     }
 

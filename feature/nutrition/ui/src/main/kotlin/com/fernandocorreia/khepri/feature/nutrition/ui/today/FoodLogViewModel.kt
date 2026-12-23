@@ -2,7 +2,9 @@ package com.fernandocorreia.khepri.feature.nutrition.ui.today
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.fernandocorreia.khepri.core.common.AccountClock
 import com.fernandocorreia.khepri.core.common.DataChangeBus
+import com.fernandocorreia.khepri.core.common.dates
 import com.fernandocorreia.khepri.core.common.reloads
 import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.DataScope
@@ -22,11 +24,13 @@ import com.fernandocorreia.khepri.feature.nutrition.domain.usecase.RefreshFoodLo
 import com.fernandocorreia.khepri.feature.nutrition.ui.components.shown
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Clock
+import java.time.LocalDate
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -60,15 +64,23 @@ constructor(
     refresh: RefreshFoodLog,
     private val delete: DeleteEatenFood,
     private val navigator: Navigator,
-    clock: Clock,
+    @AccountClock private val clock: Clock,
     bus: DataChangeBus,
 ) : ViewModel() {
     private val page = LoadedPage(observe(), { refresh() }, clock, viewModelScope)
     private val mutable = MutableStateFlow(FoodLogUiState())
+    private var day: LocalDate? = null
+
+    /** Reads again when the account's day turns over a screen left open. */
+    private val days =
+        clock.dates().onEach {
+            if (day != null && day != it) page.reload()
+            day = it
+        }
 
     // The page keeps its own five seconds after the screen goes; this adds none.
     val state: StateFlow<FoodLogUiState> =
-        combine(page.state, mutable) { page, own -> own.copy(page = page) }
+        combine(page.state, mutable, days) { page, own, _ -> own.copy(page = page) }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), FoodLogUiState())
 
     init {

@@ -139,21 +139,21 @@ constructor(
         viewModelScope.launch {
             val isBodySaved =
                 !shown.body.isChanged ||
-                    write(BodyWrite.Measurements) {
+                    write(BodyWrite.Measurements, asked) {
                         save(edits.measurements(shown.body, current.measurements)).also {
                             if (it is Outcome.Ok) edits.forget()
                         }
                     }
-            if (isBodySaved && asked == BodyWrite.Goal) write(BodyWrite.Goal) { workOut(shown.choice) }
+            if (isBodySaved && asked == BodyWrite.Goal) write(BodyWrite.Goal, asked) { workOut(shown.choice) }
         }
     }
 
-    /** Whether it was written; if not, the page says why under what asked for it. */
-    private suspend fun write(kind: BodyWrite, call: suspend () -> Outcome<Unit>): Boolean {
+    /** Whether it was written; if not, the page says why under what [asked] for it. */
+    private suspend fun write(kind: BodyWrite, asked: BodyWrite, call: suspend () -> Outcome<Unit>): Boolean {
         own.update { it.copy(saving = kind, failed = null) }
         val error = (call() as? Outcome.Err)?.error
         own.update { own ->
-            own.copy(saving = null, failed = error?.shown()?.let { BodyAndGoalUiState.Failed(kind, it) })
+            own.copy(saving = null, failed = error?.shown()?.let { BodyAndGoalUiState.Failed(asked, it) })
         }
         return error == null
     }

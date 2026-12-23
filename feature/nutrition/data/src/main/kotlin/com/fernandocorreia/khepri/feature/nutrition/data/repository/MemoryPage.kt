@@ -10,6 +10,8 @@ import kotlinx.coroutines.flow.Flow
 /**
  * One answer of the server's, kept in memory only: food, plans and measurements are never written to disk. A write
  * [shows][show] the answer it got, and a [read] that began before it asks again instead of bringing the old one back.
+ * [show] keeps for the account signed in when it is called, so a write runs on the account's scope (`AccountWrites`),
+ * which a sign-out cancels.
  */
 internal class MemoryPage<D : Any, T>(private val snapshots: AccountSnapshots, private val snapshot: Snapshot<D, T>) {
     // Not the account's: it only counts writes.

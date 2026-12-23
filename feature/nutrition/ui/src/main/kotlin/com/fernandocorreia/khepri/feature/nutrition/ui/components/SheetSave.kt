@@ -24,8 +24,9 @@ internal fun SheetSave(
     label: String = stringResource(R.string.save),
 ) {
     if (saving) {
+        val spoken = stringResource(R.string.saving)
         CircularProgressIndicator(
-            modifier.padding(12.dp).size(24.dp).semantics { contentDescription = label },
+            modifier.padding(12.dp).size(24.dp).semantics { contentDescription = spoken },
             color = KhepriTheme.colors.signal,
         )
     } else {

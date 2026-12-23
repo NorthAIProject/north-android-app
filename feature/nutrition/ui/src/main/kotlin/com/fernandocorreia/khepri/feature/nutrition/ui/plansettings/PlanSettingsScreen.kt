@@ -31,6 +31,7 @@ import com.fernandocorreia.khepri.feature.nutrition.domain.model.CarbTypes
 import com.fernandocorreia.khepri.feature.nutrition.ui.components.CarbShare
 import com.fernandocorreia.khepri.feature.nutrition.ui.components.ErrorLine
 import com.fernandocorreia.khepri.feature.nutrition.ui.components.SheetSave
+import com.fernandocorreia.khepri.feature.nutrition.ui.components.Unread
 import com.fernandocorreia.khepri.feature.nutrition.ui.plan.OverageQuestion
 
 @Composable
@@ -58,32 +59,10 @@ internal fun PlanSettingsContent(
             verticalArrangement = Arrangement.spacedBy(KhepriTheme.spacing.lg),
         ) {
             state.edit.error?.let { ErrorLine(it, "plan-settings-error") }
-            KhepriTextField(
-                value = state.name,
-                onValueChange = { onEvent(PlanSettingsEvent.Name(it)) },
-                label = stringResource(R.string.name),
-                enabled = !state.edit.saving,
-                keyboardOptions =
-                    KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
-                modifier = Modifier.testTag("plan-settings-name"),
-            )
-            GroupedSection(Modifier.selectableGroup(), header = stringResource(R.string.carbs_2)) {
-                state.carbTypes.forEach { type ->
-                    ChoiceRow(
-                        carbTypeName(type),
-                        selected = state.carbType == type,
-                        onClick = { onEvent(PlanSettingsEvent.Carbs(type)) },
-                        enabled = !state.edit.saving,
-                        modifier = Modifier.testTag("settings-carbs-$type"),
-                    )
-                }
-                if (state.carbType == CarbTypes.CUSTOM) {
-                    CarbShare(
-                        state.customPct,
-                        { onEvent(PlanSettingsEvent.CustomShare(it)) },
-                        enabled = !state.edit.saving,
-                    )
-                }
+            if (state.carbTypes.isEmpty()) {
+                Unread(state.unread, "plan-settings-unread", onRetry = { onEvent(PlanSettingsEvent.Retry) })
+            } else {
+                Form(state, onEvent)
             }
         }
     }
@@ -92,6 +71,39 @@ internal fun PlanSettingsContent(
         onSaveAnyway = { onEvent(PlanSettingsEvent.SaveAnyway) },
         onLeaveOut = { onEvent(PlanSettingsEvent.LeaveOut) },
     )
+}
+
+@Composable
+private fun Form(state: PlanSettingsUiState, onEvent: (PlanSettingsEvent) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(KhepriTheme.spacing.lg)) {
+        KhepriTextField(
+            value = state.name,
+            onValueChange = { onEvent(PlanSettingsEvent.Name(it)) },
+            label = stringResource(R.string.name),
+            enabled = !state.edit.saving,
+            keyboardOptions =
+                KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
+            modifier = Modifier.testTag("plan-settings-name"),
+        )
+        GroupedSection(Modifier.selectableGroup(), header = stringResource(R.string.carbs_2)) {
+            state.carbTypes.forEach { type ->
+                ChoiceRow(
+                    carbTypeName(type),
+                    selected = state.carbType == type,
+                    onClick = { onEvent(PlanSettingsEvent.Carbs(type)) },
+                    enabled = !state.edit.saving,
+                    modifier = Modifier.testTag("settings-carbs-$type"),
+                )
+            }
+            if (state.carbType == CarbTypes.CUSTOM) {
+                CarbShare(
+                    state.customPct,
+                    { onEvent(PlanSettingsEvent.CustomShare(it)) },
+                    enabled = !state.edit.saving,
+                )
+            }
+        }
+    }
 }
 
 @Preview

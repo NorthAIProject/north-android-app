@@ -22,4 +22,5 @@ private fun MacroOverageDto.toOverage() =
             },
     )
 
-private fun MacrosDto.toMacros() = PlanMacros(calories = calories, proteinG = proteinG, carbG = carbG, fatG = fatG)
+public fun MacrosDto.toMacros(): PlanMacros =
+    PlanMacros(calories = calories, proteinG = proteinG, carbG = carbG, fatG = fatG)

@@ -98,6 +98,12 @@
     "pt-PT": "Não atualizado, a mostrar %1$s",
     "pt-BR": "Não atualizado, mostrando %1$s"
   },
+  "ingredient_macros_spoken": {
+    "en": "%1$d kcal, %2$d g protein, %3$d g fat, %4$d g carbs per 100 g",
+    "es": "%1$d kcal, %2$d g de proteína, %3$d g de grasa, %4$d g de carbohidratos por 100 g",
+    "pt-PT": "%1$d kcal, %2$d g de proteína, %3$d g de gordura, %4$d g de hidratos por 100 g",
+    "pt-BR": "%1$d kcal, %2$d g de proteína, %3$d g de gordura, %4$d g de carboidratos por 100 g"
+  },
   "nutrition_day_has_left": {
     "en": "This day has left",
     "es": "Restante este día",

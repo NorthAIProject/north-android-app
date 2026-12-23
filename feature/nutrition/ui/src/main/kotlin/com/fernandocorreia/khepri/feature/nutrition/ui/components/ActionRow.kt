@@ -2,6 +2,7 @@ package com.fernandocorreia.khepri.feature.nutrition.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -26,6 +27,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -97,7 +101,7 @@ private fun ActionRowBody(
                     onLongClick = hold,
                     onClick = onClick,
                 )
-            else -> Modifier.semantics(mergeDescendants = true) {}
+            else -> Modifier.semantics(mergeDescendants = true) {}.held(hold.takeIf { enabled })
         }
     Row(
         modifier.fillMaxWidth().background(KhepriTheme.colors.surface).heightIn(min = 48.dp),
@@ -124,6 +128,21 @@ private fun ActionRowBody(
                 ActionMenu(open, actions, onDismiss = { open = false })
             }
         }
+    }
+}
+
+/** Touch and hold on a row without a tap. The button beside it is what TalkBack and a keyboard use. */
+@Composable
+private fun Modifier.held(onHold: (() -> Unit)?): Modifier {
+    if (onHold == null) return this
+    val haptics = LocalHapticFeedback.current
+    return pointerInput(Unit) {
+        detectTapGestures(
+            onLongPress = {
+                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                onHold()
+            }
+        )
     }
 }
 

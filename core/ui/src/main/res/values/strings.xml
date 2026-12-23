@@ -752,6 +752,7 @@
     <string name="increase">Increase</string>
     <string name="indoors">Indoors</string>
     <string name="ingredient">Ingredient</string>
+    <string name="ingredient_macros_spoken">%1$d kcal, %2$d g protein, %3$d g fat, %4$d g carbs per 100 g</string>
     <string name="ingredients">Ingredients</string>
     <string name="injuries_limits_preferences">Injuries, limits, preferences</string>
     <string name="invalid_apple_authorization_credential">Invalid Apple authorization credential.</string>

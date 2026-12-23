@@ -1,5 +1,6 @@
 package com.fernandocorreia.khepri.feature.nutrition.ui.daytarget
 
+import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.PlanMacros
 import com.fernandocorreia.khepri.feature.nutrition.domain.model.CarbTypes
 import com.fernandocorreia.khepri.feature.nutrition.domain.model.DayTarget
@@ -30,7 +31,7 @@ sealed interface CarbRule {
 }
 
 data class DayTargetUiState(
-    /** From Sunday, 0; null until the plan is read. */
+    /** From Sunday, 0; null until the plan is read, and nothing can be changed before. */
     val weekday: Int? = null,
     /** The daily target, which no day can go above. */
     val limits: PlanMacros? = null,
@@ -38,6 +39,8 @@ data class DayTargetUiState(
     val carbG: Double? = null,
     val proteinG: Double? = null,
     val fatG: Double? = null,
+    /** Why the plan could not be read. */
+    val unread: AppError? = null,
     val edit: PlanEditState = PlanEditState(),
 ) {
     val canSave: Boolean
@@ -65,6 +68,8 @@ sealed interface DayTargetEvent {
     data class Protein(val grams: Double?) : DayTargetEvent
 
     data class Fat(val grams: Double?) : DayTargetEvent
+
+    data object Retry : DayTargetEvent
 
     data object Save : DayTargetEvent
 

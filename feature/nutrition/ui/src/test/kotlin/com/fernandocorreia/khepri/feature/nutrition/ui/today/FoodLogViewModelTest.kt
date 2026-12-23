@@ -13,6 +13,7 @@ import com.fernandocorreia.khepri.feature.nutrition.domain.usecase.ObserveFoodLo
 import com.fernandocorreia.khepri.feature.nutrition.domain.usecase.RefreshFoodLog
 import com.fernandocorreia.khepri.feature.nutrition.ui.FakeFoodLog
 import com.fernandocorreia.khepri.feature.nutrition.ui.ModelTest
+import java.time.Duration
 import kotlinx.coroutines.CompletableDeferred
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
@@ -53,6 +54,16 @@ class FoodLogViewModelTest : ModelTest() {
         assertEquals(1, food.log.refreshes)
         bus.changed(DataScope.Nutrition)
         advance()
+        assertEquals(2, food.log.refreshes)
+    }
+
+    @Test
+    fun `a screen left open over midnight reads the new day`() {
+        watch(model.state)
+        advance(60_000)
+        assertEquals(1, food.log.refreshes)
+        clock.now = clock.now.plus(Duration.ofDays(1))
+        advance(60_000)
         assertEquals(2, food.log.refreshes)
     }
 

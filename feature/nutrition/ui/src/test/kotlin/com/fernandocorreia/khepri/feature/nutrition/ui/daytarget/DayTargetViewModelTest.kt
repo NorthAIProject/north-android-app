@@ -9,7 +9,7 @@ import com.fernandocorreia.khepri.core.testing.immediateAccountWrites
 import com.fernandocorreia.khepri.feature.nutrition.domain.model.DayTarget
 import com.fernandocorreia.khepri.feature.nutrition.domain.model.MealPlanEdit
 import com.fernandocorreia.khepri.feature.nutrition.domain.usecase.EditMealPlan
-import com.fernandocorreia.khepri.feature.nutrition.domain.usecase.ObserveMealPlan
+import com.fernandocorreia.khepri.feature.nutrition.domain.usecase.LoadMealPlan
 import com.fernandocorreia.khepri.feature.nutrition.ui.FakeMealPlan
 import com.fernandocorreia.khepri.feature.nutrition.ui.ModelTest
 import com.fernandocorreia.khepri.feature.nutrition.ui.plan.previewPlan
@@ -25,7 +25,7 @@ class DayTargetViewModelTest : ModelTest() {
     private fun open(route: Sheet.MealDayTarget = this.route) =
         DayTargetViewModel(
                 route,
-                ObserveMealPlan(plans),
+                LoadMealPlan(plans),
                 EditMealPlan(plans, immediateAccountWrites(), bus),
                 navigator,
                 saved,
@@ -65,6 +65,18 @@ class DayTargetViewModelTest : ModelTest() {
         open().send(DayTargetEvent.Rule(CarbRule.Plan), DayTargetEvent.Protein(null), DayTargetEvent.Fat(55.5))
         val restored = open().state.value
         assertEquals(DayTarget(fatG = 55.5), restored.toTarget())
+    }
+
+    @Test
+    fun `nothing is changed before the plan is read, and one that cannot be read is asked for again`() {
+        plans.plan.held.value = null
+        plans.plan.answer = Outcome.Err(offline)
+        val model = open()
+        assertEquals(offline, model.state.value.unread)
+        model.send(DayTargetEvent.Rule(CarbRule.Plan))
+        plans.plan.answer = Outcome.Ok(previewPlan)
+        model.send(DayTargetEvent.Retry)
+        assertEquals(previewPlan.days[0].own, model.state.value.toTarget())
     }
 
     @Test

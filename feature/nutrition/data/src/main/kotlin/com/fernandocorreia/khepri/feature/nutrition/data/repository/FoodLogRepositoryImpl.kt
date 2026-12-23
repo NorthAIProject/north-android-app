@@ -6,6 +6,7 @@ import com.fernandocorreia.khepri.core.api.model.LogMealRequestDto
 import com.fernandocorreia.khepri.core.api.model.PortionRequestDto
 import com.fernandocorreia.khepri.core.common.AccountClock
 import com.fernandocorreia.khepri.core.common.Cached
+import com.fernandocorreia.khepri.core.common.dates
 import com.fernandocorreia.khepri.core.database.snapshot.AccountSnapshots
 import com.fernandocorreia.khepri.core.database.snapshot.Snapshot
 import com.fernandocorreia.khepri.core.model.Outcome
@@ -15,11 +16,10 @@ import com.fernandocorreia.khepri.feature.nutrition.domain.model.FoodLog
 import com.fernandocorreia.khepri.feature.nutrition.domain.repository.FoodLogRepository
 import java.time.Clock
 import java.time.Instant
-import java.time.LocalDate
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.combine
 import retrofit2.Response
 
 @Singleton
@@ -29,8 +29,9 @@ constructor(private val api: NutritionApi, snapshots: AccountSnapshots, @Account
     FoodLogRepository {
     private val page = MemoryPage(snapshots, Snapshot("food_log", FoodLogDto.serializer(), FoodLogDto::toLog))
 
+    /** Only the log of the day it is, so yesterday's is gone at midnight, read again or not. */
     override fun observe(): Flow<Cached<FoodLog>?> =
-        page.observe().map { read -> read?.takeIf { it.fetchedAt.day() == LocalDate.now(clock) } }
+        combine(page.observe(), clock.dates()) { read, today -> read?.takeIf { it.fetchedAt.day() == today } }
 
     override suspend fun refresh(): Outcome<Unit> = page.read { log { api.getFoodLog() } }
 

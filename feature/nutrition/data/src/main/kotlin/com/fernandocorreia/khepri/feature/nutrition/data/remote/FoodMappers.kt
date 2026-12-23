@@ -5,7 +5,7 @@ import com.fernandocorreia.khepri.core.api.model.FoodLogDto
 import com.fernandocorreia.khepri.core.api.model.IngredientListDto
 import com.fernandocorreia.khepri.core.api.model.IngredientRequestDto
 import com.fernandocorreia.khepri.core.api.model.MacrosDto
-import com.fernandocorreia.khepri.core.model.PlanMacros
+import com.fernandocorreia.khepri.core.network.toMacros
 import com.fernandocorreia.khepri.feature.nutrition.domain.model.EatenFood
 import com.fernandocorreia.khepri.feature.nutrition.domain.model.FoodLog
 import com.fernandocorreia.khepri.feature.nutrition.domain.model.Ingredient
@@ -13,8 +13,6 @@ import com.fernandocorreia.khepri.feature.nutrition.domain.model.NewIngredient
 import com.fernandocorreia.khepri.feature.nutrition.domain.model.ReadFood
 import com.fernandocorreia.khepri.feature.nutrition.domain.model.ReadMeal
 import java.time.LocalDate
-
-internal fun MacrosDto.toMacros() = PlanMacros(calories = calories, proteinG = proteinG, carbG = carbG, fatG = fatG)
 
 internal fun FoodLogDto.toLog() =
     FoodLog(

@@ -31,6 +31,7 @@ import com.fernandocorreia.khepri.core.ui.carbTypeName
 import com.fernandocorreia.khepri.core.ui.weekdayName
 import com.fernandocorreia.khepri.feature.nutrition.ui.components.ErrorLine
 import com.fernandocorreia.khepri.feature.nutrition.ui.components.SheetSave
+import com.fernandocorreia.khepri.feature.nutrition.ui.components.Unread
 import com.fernandocorreia.khepri.feature.nutrition.ui.plan.OverageQuestion
 
 @Composable
@@ -58,32 +59,11 @@ internal fun DayTargetContent(
             verticalArrangement = Arrangement.spacedBy(KhepriTheme.spacing.md),
         ) {
             state.edit.error?.let { ErrorLine(it, "day-target-error") }
-            GroupedSection(Modifier.selectableGroup(), header = stringResource(R.string.carbs_2)) {
-                CarbRule.ALL.forEach { rule ->
-                    ChoiceRow(
-                        rule.title(),
-                        selected = state.rule == rule,
-                        onClick = { onEvent(DayTargetEvent.Rule(rule)) },
-                        enabled = !state.edit.saving,
-                        modifier = Modifier.testTag("day-carbs-${rule.key}"),
-                    )
-                }
+            if (state.weekday == null) {
+                Unread(state.unread, "day-target-unread", onRetry = { onEvent(DayTargetEvent.Retry) })
+            } else {
+                Form(state, onEvent)
             }
-            if (state.rule == CarbRule.Exact) {
-                Grams(R.string.carbs_g, state.carbG, state.limits?.carbG, "day-carbs") {
-                    onEvent(DayTargetEvent.Carbs(it))
-                }
-            }
-            Grams(R.string.protein_g, state.proteinG, state.limits?.proteinG, "day-protein") {
-                onEvent(DayTargetEvent.Protein(it))
-            }
-            Grams(R.string.fat_g, state.fatG, state.limits?.fatG, "day-fat") { onEvent(DayTargetEvent.Fat(it)) }
-            Text(
-                stringResource(R.string.leave_blank_to_follow_the_plan_nothing),
-                style = MaterialTheme.typography.bodySmall,
-                color = KhepriTheme.colors.mutedForeground,
-                modifier = Modifier.padding(horizontal = KhepriTheme.spacing.lg),
-            )
         }
     }
     OverageQuestion(
@@ -91,6 +71,38 @@ internal fun DayTargetContent(
         onSaveAnyway = { onEvent(DayTargetEvent.SaveAnyway) },
         onLeaveOut = { onEvent(DayTargetEvent.LeaveOut) },
     )
+}
+
+@Composable
+private fun Form(state: DayTargetUiState, onEvent: (DayTargetEvent) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(KhepriTheme.spacing.md)) {
+        GroupedSection(Modifier.selectableGroup(), header = stringResource(R.string.carbs_2)) {
+            CarbRule.ALL.forEach { rule ->
+                ChoiceRow(
+                    rule.title(),
+                    selected = state.rule == rule,
+                    onClick = { onEvent(DayTargetEvent.Rule(rule)) },
+                    enabled = !state.edit.saving,
+                    modifier = Modifier.testTag("day-carbs-${rule.key}"),
+                )
+            }
+        }
+        if (state.rule == CarbRule.Exact) {
+            Grams(R.string.carbs_g, state.carbG, state.limits?.carbG, "day-carbs") {
+                onEvent(DayTargetEvent.Carbs(it))
+            }
+        }
+        Grams(R.string.protein_g, state.proteinG, state.limits?.proteinG, "day-protein") {
+            onEvent(DayTargetEvent.Protein(it))
+        }
+        Grams(R.string.fat_g, state.fatG, state.limits?.fatG, "day-fat") { onEvent(DayTargetEvent.Fat(it)) }
+        Text(
+            stringResource(R.string.leave_blank_to_follow_the_plan_nothing),
+            style = MaterialTheme.typography.bodySmall,
+            color = KhepriTheme.colors.mutedForeground,
+            modifier = Modifier.padding(horizontal = KhepriTheme.spacing.lg),
+        )
+    }
 }
 
 @Composable

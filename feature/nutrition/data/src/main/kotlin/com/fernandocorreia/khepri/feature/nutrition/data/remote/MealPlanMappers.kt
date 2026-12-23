@@ -8,6 +8,7 @@ import com.fernandocorreia.khepri.core.api.model.MealPlanMealDto
 import com.fernandocorreia.khepri.core.api.model.MealPlanModeDto
 import com.fernandocorreia.khepri.core.api.model.MealPlanOptionsDto
 import com.fernandocorreia.khepri.core.api.model.MealPortionDto
+import com.fernandocorreia.khepri.core.network.toMacros
 import com.fernandocorreia.khepri.feature.nutrition.domain.model.CarbType
 import com.fernandocorreia.khepri.feature.nutrition.domain.model.DayStatus
 import com.fernandocorreia.khepri.feature.nutrition.domain.model.DayTarget

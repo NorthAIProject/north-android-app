@@ -3,14 +3,17 @@ package com.fernandocorreia.khepri.feature.nutrition.ui.daytarget
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.fernandocorreia.khepri.core.model.Outcome
 import com.fernandocorreia.khepri.core.navigation.Navigator
 import com.fernandocorreia.khepri.core.navigation.Sheet
 import com.fernandocorreia.khepri.core.ui.copy
 import com.fernandocorreia.khepri.feature.nutrition.domain.model.DayTarget
+import com.fernandocorreia.khepri.feature.nutrition.domain.model.MealPlan
 import com.fernandocorreia.khepri.feature.nutrition.domain.model.MealPlanEdit
 import com.fernandocorreia.khepri.feature.nutrition.domain.model.PlanDay
 import com.fernandocorreia.khepri.feature.nutrition.domain.usecase.EditMealPlan
-import com.fernandocorreia.khepri.feature.nutrition.domain.usecase.ObserveMealPlan
+import com.fernandocorreia.khepri.feature.nutrition.domain.usecase.LoadMealPlan
+import com.fernandocorreia.khepri.feature.nutrition.ui.components.shown
 import com.fernandocorreia.khepri.feature.nutrition.ui.plan.PlanEditing
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
@@ -20,8 +23,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.filterNotNull
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.launch
@@ -32,7 +33,7 @@ class DayTargetViewModel
 @AssistedInject
 constructor(
     @Assisted private val route: Sheet.MealDayTarget,
-    observe: ObserveMealPlan,
+    private val load: LoadMealPlan,
     edit: EditMealPlan,
     private val navigator: Navigator,
     private val saved: SavedStateHandle,
@@ -44,13 +45,7 @@ constructor(
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), DayTargetUiState())
 
     init {
-        viewModelScope.launch {
-            val plan = observe(route.planId).filterNotNull().first().value
-            when (val day = plan.day(route.dayId)) {
-                null -> navigator.close(route)
-                else -> form.value = filled(day).copy(limits = plan.target)
-            }
-        }
+        launchLoad()
     }
 
     fun onEvent(event: DayTargetEvent) {
@@ -60,6 +55,7 @@ constructor(
             is DayTargetEvent.Carbs -> change { copy(carbG = event.grams) }
             is DayTargetEvent.Protein -> change { copy(proteinG = event.grams) }
             is DayTargetEvent.Fat -> change { copy(fatG = event.grams) }
+            DayTargetEvent.Retry -> launchLoad()
             DayTargetEvent.Save -> if (form.value.weekday != null) save()
             DayTargetEvent.SaveAnyway -> editing.saveAnyway()
             DayTargetEvent.LeaveOut -> editing.leaveOut()
@@ -67,7 +63,25 @@ constructor(
         }
     }
 
+    private fun launchLoad() {
+        form.value = DayTargetUiState()
+        viewModelScope.launch {
+            when (val plan = load(route.planId)) {
+                is Outcome.Ok -> show(plan.value)
+                is Outcome.Err -> form.value = DayTargetUiState(unread = plan.error.shown())
+            }
+        }
+    }
+
+    private fun show(plan: MealPlan) {
+        when (val day = plan.day(route.dayId)) {
+            null -> navigator.close(route)
+            else -> form.value = filled(day).copy(limits = plan.target)
+        }
+    }
+
     private fun change(change: DayTargetUiState.() -> DayTargetUiState) {
+        if (form.value.weekday == null) return
         val changed = form.updateAndGet { it.change() }
         saved[RULE] = changed.rule.key
         saved[CARBS] = changed.carbG

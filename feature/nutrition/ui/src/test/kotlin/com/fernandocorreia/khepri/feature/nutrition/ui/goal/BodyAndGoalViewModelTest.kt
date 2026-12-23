@@ -102,7 +102,8 @@ class BodyAndGoalViewModelTest : ModelTest() {
         body.write = Outcome.Err(offline)
         send(BodyAndGoalEvent.Weight(75.0), BodyAndGoalEvent.WorkOut)
         assertEquals(emptyList<GoalChoice>(), body.choices)
-        assertEquals(BodyAndGoalUiState.Failed(BodyWrite.Measurements, offline), state.failed)
+        // Beside the button that was tapped.
+        assertEquals(BodyAndGoalUiState.Failed(BodyWrite.Goal, offline), state.failed)
         assertEquals(75.0, state.body.weight)
         assertNull(state.saving)
     }

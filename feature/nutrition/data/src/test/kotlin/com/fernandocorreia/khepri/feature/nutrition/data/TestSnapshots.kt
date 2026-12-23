@@ -65,7 +65,7 @@ internal class TestSnapshots : AutoCloseable {
 
 /** Stands still until it is moved [forward]. */
 internal class TestClock : Clock() {
-    private var now = Instant.parse("2026-10-07T09:00:00Z")
+    @Volatile private var now = Instant.parse("2026-10-07T09:00:00Z")
 
     fun forward(by: Duration) {
         now += by

@@ -58,6 +58,10 @@ class MealPlanScreenshotTest : NutritionShots() {
         shots.captureScreen("meal_plans_delete")
         state = MealPlansUiState(PageState(Loadable.Content(emptyList())), error = offline)
         shots.capture("meal_plans_none")
+        state = MealPlansUiState(PageState(Loadable.Failed(offline)))
+        shots.capture("meal_plans_failed")
+        state = MealPlansUiState()
+        shots.capture("meal_plans_loading")
     }
 
     @Test
@@ -85,6 +89,10 @@ class MealPlanScreenshotTest : NutritionShots() {
         shots.capture("meal_plan_no_target")
         compose.onNodeWithTag("meal-plan-settings").assertIsNotEnabled()
         compose.onNodeWithTag("add-ingredient-lunch").assertDoesNotExist()
+        state = MealPlanUiState("Training weeks", PageState(Loadable.Failed(offline)))
+        shots.capture("meal_plan_failed")
+        state = MealPlanUiState()
+        shots.capture("meal_plan_loading")
     }
 
     @Test
@@ -149,5 +157,11 @@ class MealPlanScreenshotTest : NutritionShots() {
         everyVariant("plan_settings")
         sheet = { PlanSettingsContent(settings.copy(edit = PlanEditState(error = offline)), onEvent = {}) }
         shots.capture("plan_settings_failed")
+        sheet = { PlanSettingsContent(PlanSettingsUiState(), onEvent = {}) }
+        shots.capture("plan_settings_loading")
+        sheet = { PlanSettingsContent(PlanSettingsUiState(unread = offline), onEvent = {}) }
+        shots.capture("plan_settings_unread")
+        sheet = { DayTargetContent(DayTargetUiState(unread = offline), onEvent = {}) }
+        shots.capture("day_target_unread")
     }
 }

@@ -40,7 +40,8 @@ constructor(private val remote: MealPlanRemote, private val snapshots: AccountSn
         }
 
     private fun page(planId: String) =
-        pages.getOrPut(planId) {
+        // Not getOrPut, which can make two pages for one plan, each counting its own writes.
+        pages.computeIfAbsent(planId) {
             MemoryPage(
                 snapshots,
                 Snapshot("meal_plan:$planId", MealPlanDetailDto.serializer(), MealPlanDetailDto::toMealPlan),
