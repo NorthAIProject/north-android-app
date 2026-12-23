@@ -24,7 +24,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
 /**
- * Keeps the app running through a workout, screen off included, so a rest ends on time. It goes foreground first on
+ * Keeps the app running through a workout, screen off included, so a rest ends on time. It goes foreground at once on
  * every start (one that stops before that crashes the app) and stops itself once no workout is under way.
  */
 @AndroidEntryPoint
@@ -47,11 +47,13 @@ class WorkoutService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         lastStart = startId
-        presence.isHeld = goForeground()
+        // Before going foreground: Android shows that notification late, so one from before the press would come out on
+        // top of the one the press posts, and stay.
         when (intent?.action) {
             LONGER_REST -> session?.extendRest(LONGER_REST_BY)
             SKIP_REST -> session?.endRest()
         }
+        presence.isHeld = goForeground()
         if (!presence.isHeld) {
             stopSelf(startId)
         } else if (watching?.isActive != true || underWay == null) {

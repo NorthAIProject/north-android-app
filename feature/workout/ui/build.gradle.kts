@@ -16,4 +16,5 @@ dependencies {
     testImplementation(project(":core:testing"))
     testImplementation(project(":core:screenshot"))
     testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.robolectric)
 }

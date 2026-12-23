@@ -101,6 +101,8 @@ for flow in "$@"; do
             continue
         }
     fi
+    # A flow that failed in the notification shade leaves it open, over the next one.
+    "$adb" shell cmd statusbar collapse
     "$adb" logcat -c
     MAESTRO_CLI_NO_ANALYTICS=1 "$maestro" --device "$serial" test \
         -e APP_ID="$app" -e SDK="$sdk" -e EMAIL="$email" -e PASSWORD="$(cat "$secrets/$flow")" \
