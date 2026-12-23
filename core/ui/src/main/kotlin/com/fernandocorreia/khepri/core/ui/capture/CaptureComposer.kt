@@ -9,6 +9,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -39,6 +40,7 @@ public fun CaptureComposer(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
+    val focus = LocalFocusManager.current
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(KhepriTheme.spacing.md)) {
         KhepriTextField(
             value = state.text,
@@ -53,7 +55,11 @@ public fun CaptureComposer(
         )
         ProminentButton(
             stringResource(if (state.reading == null) R.string.review else R.string.read_again),
-            onClick = { onEvent(CaptureEvent.Review) },
+            onClick = {
+                // The keyboard would cover what was read.
+                focus.clearFocus()
+                onEvent(CaptureEvent.Review)
+            },
             loading = state.step == CaptureStep.Reading,
             enabled = enabled && state.canReview,
             modifier = Modifier.testTag("capture-review"),

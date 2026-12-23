@@ -5,6 +5,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performSemanticsAction
@@ -64,6 +66,17 @@ class InboxScreenshotTest {
         shots.capture("inbox_failed")
         state = full.copy(leaving = setOf("ran"), error = offline)
         shots.capture("inbox_refused")
+    }
+
+    @Test
+    fun `saving puts the keyboard away, however fast it is`() {
+        state = full.copy(text = "A link")
+        show()
+        compose.onNodeWithTag("inbox-text").performSemanticsAction(SemanticsActions.RequestFocus)
+        compose.onNodeWithTag("inbox-text").assertIsFocused()
+        compose.onNodeWithTag("inbox-save").performSemanticsAction(SemanticsActions.OnClick)
+        compose.onNodeWithTag("inbox-text").assertIsNotFocused()
+        assertEquals(listOf<InboxEvent>(InboxEvent.Save), events)
     }
 
     @Test

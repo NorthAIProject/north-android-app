@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -81,6 +82,7 @@ fun InboxContent(state: InboxUiState, onEvent: (InboxEvent) -> Unit, modifier: M
 
 @Composable
 private fun AddToInbox(state: InboxUiState, onEvent: (InboxEvent) -> Unit) {
+    val focus = LocalFocusManager.current
     Column(verticalArrangement = Arrangement.spacedBy(KhepriTheme.spacing.md)) {
         KhepriTextField(
             value = state.text,
@@ -94,7 +96,11 @@ private fun AddToInbox(state: InboxUiState, onEvent: (InboxEvent) -> Unit) {
         )
         ProminentButton(
             stringResource(R.string.save_to_inbox),
-            onClick = { onEvent(InboxEvent.Save) },
+            onClick = {
+                // The keyboard goes here: a quick save switches the field off and on again too fast to do it.
+                focus.clearFocus()
+                onEvent(InboxEvent.Save)
+            },
             loading = state.saving,
             enabled = state.canSave,
             modifier = Modifier.testTag("inbox-save"),
