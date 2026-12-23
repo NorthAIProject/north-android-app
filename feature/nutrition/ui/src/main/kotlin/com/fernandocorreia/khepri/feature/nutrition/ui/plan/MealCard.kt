@@ -33,6 +33,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
+import com.fernandocorreia.khepri.core.ui.ActionRow
 import com.fernandocorreia.khepri.core.ui.GroupedRow
 import com.fernandocorreia.khepri.core.ui.GroupedSection
 import com.fernandocorreia.khepri.core.ui.R
@@ -40,7 +41,6 @@ import com.fernandocorreia.khepri.feature.nutrition.domain.model.MealOption
 import com.fernandocorreia.khepri.feature.nutrition.domain.model.MealPlanEdit
 import com.fernandocorreia.khepri.feature.nutrition.domain.model.PlanMeal
 import com.fernandocorreia.khepri.feature.nutrition.domain.model.portion
-import com.fernandocorreia.khepri.feature.nutrition.ui.components.ActionRow
 import com.fernandocorreia.khepri.feature.nutrition.ui.components.LabeledValue
 import com.fernandocorreia.khepri.feature.nutrition.ui.components.detail
 import com.fernandocorreia.khepri.feature.nutrition.ui.components.gramsText

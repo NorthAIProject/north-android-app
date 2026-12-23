@@ -1,4 +1,4 @@
-package com.fernandocorreia.khepri.feature.nutrition.ui.components
+package com.fernandocorreia.khepri.core.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -15,12 +15,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 import com.fernandocorreia.khepri.core.model.AppError
-import com.fernandocorreia.khepri.core.ui.R
-import com.fernandocorreia.khepri.core.ui.description
 
 /** Why the last thing asked for did not happen, over what is still on screen; [onRetry] when it can be asked again. */
 @Composable
-internal fun ErrorLine(error: AppError, tag: String, modifier: Modifier = Modifier, onRetry: (() -> Unit)? = null) {
+public fun ErrorLine(error: AppError, tag: String, modifier: Modifier = Modifier, onRetry: (() -> Unit)? = null) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(KhepriTheme.spacing.xs)) {
         Text(
             error.description(),
@@ -37,7 +35,7 @@ internal fun ErrorLine(error: AppError, tag: String, modifier: Modifier = Modifi
 }
 
 /** What a failure shows: nothing for a call dropped by signing out. */
-internal fun AppError.shown(): AppError? = takeUnless { it is AppError.SignedOut }
+public fun AppError.shown(): AppError? = takeUnless { it is AppError.SignedOut }
 
 @Preview
 @Composable

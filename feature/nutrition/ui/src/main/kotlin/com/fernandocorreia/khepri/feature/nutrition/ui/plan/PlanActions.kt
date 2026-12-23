@@ -5,7 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.res.stringResource
 import com.fernandocorreia.khepri.core.ui.R
-import com.fernandocorreia.khepri.feature.nutrition.ui.components.RowAction
+import com.fernandocorreia.khepri.core.ui.RowAction
 
 /** Offers a meal or a food without counting it, or counts it again. */
 @Composable

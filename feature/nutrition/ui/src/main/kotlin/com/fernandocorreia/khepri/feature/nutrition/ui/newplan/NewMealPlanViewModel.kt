@@ -11,12 +11,12 @@ import com.fernandocorreia.khepri.core.navigation.Navigator
 import com.fernandocorreia.khepri.core.navigation.Route
 import com.fernandocorreia.khepri.core.navigation.Sheet
 import com.fernandocorreia.khepri.core.ui.copy
+import com.fernandocorreia.khepri.core.ui.shown
 import com.fernandocorreia.khepri.feature.nutrition.domain.model.NewMealPlan
 import com.fernandocorreia.khepri.feature.nutrition.domain.model.PlanMode
 import com.fernandocorreia.khepri.feature.nutrition.domain.model.PlanOptions
 import com.fernandocorreia.khepri.feature.nutrition.domain.usecase.CreateMealPlan
 import com.fernandocorreia.khepri.feature.nutrition.domain.usecase.LoadPlanOptions
-import com.fernandocorreia.khepri.feature.nutrition.ui.components.shown
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.Job

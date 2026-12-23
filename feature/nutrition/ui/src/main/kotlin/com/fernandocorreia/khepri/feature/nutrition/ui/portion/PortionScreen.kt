@@ -18,12 +18,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 import com.fernandocorreia.khepri.core.model.PlanMacros
 import com.fernandocorreia.khepri.core.navigation.ui.HoldSheet
+import com.fernandocorreia.khepri.core.ui.ErrorLine
 import com.fernandocorreia.khepri.core.ui.GroupedRow
 import com.fernandocorreia.khepri.core.ui.GroupedSection
 import com.fernandocorreia.khepri.core.ui.R
 import com.fernandocorreia.khepri.core.ui.SearchField
 import com.fernandocorreia.khepri.core.ui.SheetHeader
-import com.fernandocorreia.khepri.feature.nutrition.ui.components.ErrorLine
 import com.fernandocorreia.khepri.feature.nutrition.ui.components.FoodChoices
 import com.fernandocorreia.khepri.feature.nutrition.ui.components.IngredientResults
 import com.fernandocorreia.khepri.feature.nutrition.ui.components.PickedFood

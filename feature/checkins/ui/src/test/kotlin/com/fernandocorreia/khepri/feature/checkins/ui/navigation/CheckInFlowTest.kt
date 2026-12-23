@@ -53,8 +53,9 @@ import com.fernandocorreia.khepri.core.testing.FakeDataChangeBus
 import com.fernandocorreia.khepri.core.testing.immediateAccountWrites
 import com.fernandocorreia.khepri.feature.checkins.domain.model.CheckInStreak
 import com.fernandocorreia.khepri.feature.checkins.domain.usecase.AskForReply
+import com.fernandocorreia.khepri.feature.checkins.domain.usecase.DeleteCheckIn
 import com.fernandocorreia.khepri.feature.checkins.domain.usecase.LoadCheckInGoals
-import com.fernandocorreia.khepri.feature.checkins.domain.usecase.LoadTodayCheckIn
+import com.fernandocorreia.khepri.feature.checkins.domain.usecase.LoadCheckIns
 import com.fernandocorreia.khepri.feature.checkins.domain.usecase.SaveTodayCheckIn
 import com.fernandocorreia.khepri.feature.checkins.ui.FakeCheckInRepository
 import com.fernandocorreia.khepri.feature.checkins.ui.TODAY
@@ -103,10 +104,11 @@ class CheckInFlowTest {
     private val entries = CheckInsEntries {
         viewModel {
             CheckInViewModel(
-                LoadTodayCheckIn(repository),
+                LoadCheckIns(repository),
                 LoadCheckInGoals(repository),
                 SaveTodayCheckIn(repository, bus, immediateAccountWrites()),
                 AskForReply(repository),
+                DeleteCheckIn(repository, bus, immediateAccountWrites()),
                 navigator,
                 bus,
                 clock,

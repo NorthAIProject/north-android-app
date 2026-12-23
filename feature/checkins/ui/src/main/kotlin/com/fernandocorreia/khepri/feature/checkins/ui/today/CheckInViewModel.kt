@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.fernandocorreia.khepri.core.common.DataChangeBus
 import com.fernandocorreia.khepri.core.common.reloads
+import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.DataScope
 import com.fernandocorreia.khepri.core.model.Outcome
 import com.fernandocorreia.khepri.core.navigation.AppDestination
@@ -14,12 +15,14 @@ import com.fernandocorreia.khepri.core.navigation.Sheet
 import com.fernandocorreia.khepri.core.ui.ActionState
 import com.fernandocorreia.khepri.core.ui.Haptic
 import com.fernandocorreia.khepri.core.ui.Loadable
+import com.fernandocorreia.khepri.core.ui.shown
+import com.fernandocorreia.khepri.feature.checkins.domain.model.CheckIns
 import com.fernandocorreia.khepri.feature.checkins.domain.model.GoalOption
 import com.fernandocorreia.khepri.feature.checkins.domain.model.SavedCheckIn
-import com.fernandocorreia.khepri.feature.checkins.domain.model.TodayCheckIns
 import com.fernandocorreia.khepri.feature.checkins.domain.usecase.AskForReply
+import com.fernandocorreia.khepri.feature.checkins.domain.usecase.DeleteCheckIn
 import com.fernandocorreia.khepri.feature.checkins.domain.usecase.LoadCheckInGoals
-import com.fernandocorreia.khepri.feature.checkins.domain.usecase.LoadTodayCheckIn
+import com.fernandocorreia.khepri.feature.checkins.domain.usecase.LoadCheckIns
 import com.fernandocorreia.khepri.feature.checkins.domain.usecase.SaveTodayCheckIn
 import com.fernandocorreia.khepri.feature.checkins.ui.components.SCALE_TOP
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -41,22 +44,22 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
 /**
- * iOS `CheckInsScreen` for today: loads today's check-in, the streak and the active goals on appear, on pull and after
- * a write to the day or to goals; a newer load replaces one still running. A save runs once however often Save is
- * tapped; a failure keeps the form and shows inline; a success reloads, as iOS `didWrite`. The save that creates
- * today's check-in celebrates (success haptic) and asks the coach for a note once, giving up after [REPLY_PATIENCE_MS];
- * no note, a refusal or a failure shows nothing. The form survives process death through [CheckInDraftStore]; a reload,
- * even one past midnight, never touches it. Back after process death with no form kept, it says
- * [CheckInEffect.NothingKept].
+ * iOS `CheckInsScreen`: loads the check-ins, the streak and the active goals on appear, on pull and after a write to
+ * the day or to goals; a newer load replaces one still running. A save runs once however often Save is tapped; a
+ * failure keeps the form and shows inline; a success reloads, as iOS `didWrite`. The save that creates today's check-in
+ * celebrates (success haptic) and asks the coach for a note once, giving up after [REPLY_PATIENCE_MS]; no note, a
+ * refusal or a failure shows nothing. The form survives process death through [CheckInDraftStore]; a reload, even one
+ * past midnight, never touches it. Back after process death with no form kept, it says [CheckInEffect.NothingKept].
  */
 @HiltViewModel
 class CheckInViewModel
 @Inject
 constructor(
-    private val loadToday: LoadTodayCheckIn,
+    private val loadCheckIns: LoadCheckIns,
     private val loadGoals: LoadCheckInGoals,
     private val saveToday: SaveTodayCheckIn,
     private val askForReply: AskForReply,
+    private val deleteCheckIn: DeleteCheckIn,
     private val navigator: Navigator,
     bus: DataChangeBus,
     clock: Clock,
@@ -106,6 +109,8 @@ constructor(
             CheckInEvent.Refresh -> launchRefresh(pull = true)
             is CheckInEvent.PresetMood -> preset(event.mood)
             CheckInEvent.Edit -> edit()
+            is CheckInEvent.EditEarlier -> navigator.push(Sheet.EditCheckIn(event.id))
+            is CheckInEvent.DeleteEarlier -> deleteEarlier(event.id)
             CheckInEvent.Save -> save()
             CheckInEvent.OpenCoach -> {
                 navigator.close(Sheet.CheckInFlow)
@@ -136,7 +141,7 @@ constructor(
         }
         val started = saves
         refreshing = viewModelScope.launch {
-            val today = loadToday()
+            val today = loadCheckIns()
             val goals = if (today is Outcome.Ok) loadGoals() else null
             mutableState.update { state ->
                 if (started != saves) state.copy(page = state.page.settled()) else state.loaded(today, goals)
@@ -164,6 +169,19 @@ constructor(
         }
     }
 
+    /** The day goes at once when it is gone; the reload it announces brings the streak without it. */
+    private fun deleteEarlier(id: String) {
+        if (id in mutableState.value.deleting) return
+        mutableState.update { it.copy(deleting = it.deleting + id, error = null) }
+        viewModelScope.launch {
+            val failure = (deleteCheckIn(id) as? Outcome.Err)?.error?.takeUnless { it is AppError.NotFound }
+            mutableState.update { state ->
+                if (failure == null) state.without(id)
+                else state.copy(deleting = state.deleting - id, error = failure.shown())
+            }
+        }
+    }
+
     private fun save() {
         val current = mutableState.value
         if (current.save == ActionState.Running || !current.showsForm) return
@@ -188,8 +206,8 @@ constructor(
         val celebration = checkIn.celebration
         mutableState.update { state ->
             state.copy(
-                page = Loadable.Content(CheckInPage(checkIn, state.goals(), state.streak)),
-                loadError = null,
+                page = Loadable.Content(CheckInPage(checkIn, state.goals(), state.streak, state.earlier)),
+                error = null,
                 editing = false,
                 draft = CheckInDraft(),
                 save = ActionState.Idle,
@@ -215,17 +233,20 @@ constructor(
      * A load that failed over content keeps the content and shows the error above it; goals that failed keep theirs.
      */
     private fun CheckInUiState.loaded(
-        today: Outcome<TodayCheckIns>,
+        today: Outcome<CheckIns>,
         goals: Outcome<List<GoalOption>>?,
     ): CheckInUiState =
         when (today) {
             is Outcome.Ok -> {
                 val active = (goals as? Outcome.Ok)?.value ?: goals()
                 val loaded = today.value
-                copy(page = Loadable.Content(CheckInPage(loaded.today, active, loaded.streak)), loadError = null)
+                copy(
+                    page = Loadable.Content(CheckInPage(loaded.today, active, loaded.streak, loaded.earlier)),
+                    error = null,
+                )
             }
             is Outcome.Err ->
-                if (page is Loadable.Content) copy(page = page.settled(), loadError = today.error)
+                if (page is Loadable.Content) copy(page = page.settled(), error = today.error)
                 else copy(page = Loadable.Failed(today.error))
         }
 

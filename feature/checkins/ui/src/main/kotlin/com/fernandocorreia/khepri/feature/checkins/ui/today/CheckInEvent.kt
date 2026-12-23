@@ -10,8 +10,10 @@ sealed interface CheckInEvent {
     /** Opens today's check-in in the form, filled; the celebration and note go away. */
     data object Edit : CheckInEvent
 
-    /** Files the form. Ignored while a save runs, so a double tap saves once. */
-    data object Save : CheckInEvent
+    /** Opens an earlier day's check-in in its own sheet. */
+    data class EditEarlier(val id: String) : CheckInEvent
+
+    data class DeleteEarlier(val id: String) : CheckInEvent
 
     /** The coach's note was tapped: closes the sheet, as iOS, and opens Coach. */
     data object OpenCoach : CheckInEvent
@@ -22,11 +24,17 @@ sealed interface CheckInEvent {
     /** The sheet's Done: closes the sheet if it is still up, so a second tap never pops the screen under it. */
     data object Done : CheckInEvent
 
+    /** What the form asks for, today's or an earlier day's. */
+    sealed interface Form : CheckInEvent
+
+    /** Files the form. Ignored while a save runs, so a double tap saves once. */
+    data object Save : Form
+
     /** The goal picker's menu opened or closed. */
-    data class GoalMenu(val open: Boolean) : CheckInEvent
+    data class GoalMenu(val open: Boolean) : Form
 
     /** A change to one field of the form. */
-    sealed interface Field : CheckInEvent
+    sealed interface Field : Form
 
     data class MoodChanged(val value: Int) : Field
 

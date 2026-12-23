@@ -17,13 +17,15 @@ import com.fernandocorreia.khepri.core.ui.Loadable
 import com.fernandocorreia.khepri.feature.checkins.domain.model.CheckInForm
 import com.fernandocorreia.khepri.feature.checkins.domain.model.CheckInStreak
 import com.fernandocorreia.khepri.feature.checkins.domain.usecase.AskForReply
+import com.fernandocorreia.khepri.feature.checkins.domain.usecase.DeleteCheckIn
 import com.fernandocorreia.khepri.feature.checkins.domain.usecase.LoadCheckInGoals
-import com.fernandocorreia.khepri.feature.checkins.domain.usecase.LoadTodayCheckIn
+import com.fernandocorreia.khepri.feature.checkins.domain.usecase.LoadCheckIns
 import com.fernandocorreia.khepri.feature.checkins.domain.usecase.SaveTodayCheckIn
 import com.fernandocorreia.khepri.feature.checkins.ui.FakeCheckInRepository
 import com.fernandocorreia.khepri.feature.checkins.ui.FakeNavigator
 import com.fernandocorreia.khepri.feature.checkins.ui.TODAY
 import com.fernandocorreia.khepri.feature.checkins.ui.created
+import com.fernandocorreia.khepri.feature.checkins.ui.earlier
 import com.fernandocorreia.khepri.feature.checkins.ui.filed
 import com.fernandocorreia.khepri.feature.checkins.ui.goals
 import com.fernandocorreia.khepri.feature.checkins.ui.note
@@ -64,10 +66,11 @@ class CheckInViewModelTest {
 
     private fun build(handle: SavedStateHandle, clock: Clock = noonOn(0)) =
         CheckInViewModel(
-            LoadTodayCheckIn(repository),
+            LoadCheckIns(repository),
             LoadCheckInGoals(repository),
             SaveTodayCheckIn(repository, saveBus, immediateAccountWrites()),
             AskForReply(repository),
+            DeleteCheckIn(repository, saveBus, immediateAccountWrites()),
             navigator,
             bus,
             clock,
@@ -219,7 +222,7 @@ class CheckInViewModelTest {
         send(CheckInEvent.Save)
         assertEquals(ReplyState.None, state.reply)
         assertEquals(ActionState.Idle, state.save)
-        assertNull(state.loadError)
+        assertNull(state.error)
         assertEquals(created.celebration, state.celebration)
     }
 
@@ -282,7 +285,7 @@ class CheckInViewModelTest {
         repository.todayResult = Outcome.Err(error)
         send(CheckInEvent.Refresh)
         assertEquals(Loadable.Content(CheckInPage(filed, goals)), state.page)
-        assertEquals(error, state.loadError)
+        assertEquals(error, state.error)
     }
 
     @Test
@@ -436,5 +439,43 @@ class CheckInViewModelTest {
         watching.launch(main.dispatcher) { model.effects.collect { if (it == CheckInEffect.NothingKept) said++ } }
         settle()
         assertEquals(expected, said)
+    }
+
+    @Test
+    fun `an earlier day opens in its own sheet and goes when it is deleted`() {
+        repository.earlier = earlier
+        watch()
+        assertEquals(earlier, state.earlier)
+        send(CheckInEvent.EditEarlier("c0"))
+        assertEquals(listOf<Route>(Sheet.EditCheckIn("c0")), navigator.pushed)
+        repository.earlierGate = CompletableDeferred()
+        send(CheckInEvent.DeleteEarlier("c0"), CheckInEvent.DeleteEarlier("c0"))
+        assertEquals(setOf("c0"), state.deleting)
+        repository.earlierGate?.complete(Unit)
+        settle()
+        assertEquals(listOf("c0"), repository.deletes)
+        assertEquals(listOf("c-1"), state.earlier.map { it.id })
+        assertEquals(emptySet<String>(), state.deleting)
+        assertEquals(2, repository.loads)
+    }
+
+    @Test
+    fun `a delete that fails keeps the day and says why`() {
+        repository.earlier = earlier
+        repository.refusal = AppError.Network(interrupted = false)
+        watch()
+        send(CheckInEvent.DeleteEarlier("c0"))
+        assertEquals(earlier, state.earlier)
+        assertEquals(repository.refusal, state.error)
+        assertEquals(emptySet<String>(), state.deleting)
+    }
+
+    @Test
+    fun `the earlier days stay on screen as today's is filed`() {
+        repository.earlier = earlier
+        watch()
+        repository.loadGate = CompletableDeferred()
+        send(CheckInEvent.Save)
+        assertEquals(earlier, state.earlier)
     }
 }

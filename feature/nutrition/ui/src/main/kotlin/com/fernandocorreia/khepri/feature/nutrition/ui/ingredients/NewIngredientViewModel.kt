@@ -9,9 +9,9 @@ import com.fernandocorreia.khepri.core.model.PlanMacros
 import com.fernandocorreia.khepri.core.navigation.Navigator
 import com.fernandocorreia.khepri.core.navigation.Sheet
 import com.fernandocorreia.khepri.core.ui.copy
+import com.fernandocorreia.khepri.core.ui.shown
 import com.fernandocorreia.khepri.feature.nutrition.domain.model.NewIngredient
 import com.fernandocorreia.khepri.feature.nutrition.domain.usecase.CreateIngredient
-import com.fernandocorreia.khepri.feature.nutrition.ui.components.shown
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow

@@ -1,5 +1,6 @@
 package com.fernandocorreia.khepri.feature.checkins.ui.today
 
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,7 +20,11 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalView
@@ -35,6 +40,7 @@ import com.fernandocorreia.khepri.core.navigation.ui.ConsumeAsks
 import com.fernandocorreia.khepri.core.ui.CollectEffects
 import com.fernandocorreia.khepri.core.ui.ErrorState
 import com.fernandocorreia.khepri.core.ui.Loadable
+import com.fernandocorreia.khepri.core.ui.LocalReduceMotion
 import com.fernandocorreia.khepri.core.ui.R
 import com.fernandocorreia.khepri.core.ui.SectionTopBar
 import com.fernandocorreia.khepri.core.ui.description
@@ -43,14 +49,14 @@ import com.fernandocorreia.khepri.core.ui.sectionTopBarColors
 import com.fernandocorreia.khepri.feature.checkins.ui.components.CheckInReplyBubble
 import com.fernandocorreia.khepri.feature.checkins.ui.components.CheckInStreakSection
 import com.fernandocorreia.khepri.feature.checkins.ui.components.CheckInSummary
+import com.fernandocorreia.khepri.feature.checkins.ui.earlier.EarlierCheckIns
 
 /**
  * Today's check-in: the streak, then today's check-in, filed or to fill in. As More › Check-ins
  * (`Route.Section("check-ins")`) a nudge's or a link's mood arrives as `ScreenAsk.CheckInMood` and presets the form
  * (the sheet leaves those asks to the section, where `AppDestination.CheckIn` lands); as the sheet
  * (`Sheet.CheckInFlow`) it stays up after a save with the celebration, as iOS, until Done, Back or a swipe, and closes
- * itself when it comes back after process death with no form to show. The week dots and the earlier days come in
- * Phase 3.
+ * itself when it comes back after process death with no form to show.
  */
 @Composable
 fun CheckInScreen(
@@ -125,16 +131,18 @@ fun CheckInContent(
 @Composable
 private fun CheckInColumn(state: CheckInUiState, onEvent: (CheckInEvent) -> Unit) {
     val spacing = KhepriTheme.spacing
+    val scroll = rememberScrollState()
+    ReturnToTopOnceFiled(state.showsForm, scroll)
     Column(
         Modifier.fillMaxSize()
             .imePadding()
             .testTag("check-ins-scroll")
-            .verticalScroll(rememberScrollState())
+            .verticalScroll(scroll)
             .padding(horizontal = spacing.lg)
             .padding(top = spacing.sm, bottom = spacing.xxl),
         verticalArrangement = Arrangement.spacedBy(spacing.xl),
     ) {
-        state.loadError?.let {
+        state.error?.let {
             Text(
                 it.description(),
                 style = MaterialTheme.typography.bodyMedium,
@@ -148,7 +156,7 @@ private fun CheckInColumn(state: CheckInUiState, onEvent: (CheckInEvent) -> Unit
         }
         val today = state.today
         if (today == null || state.editing) {
-            CheckInFormSections(state, onEvent)
+            CheckInFormSections(state.form(stringResource(R.string.today)), onEvent)
         } else {
             SurfaceCard(Modifier.testTag("check-in-today"), contentPadding = spacing.lg) {
                 CheckInSummary(today, state.zone)
@@ -161,6 +169,30 @@ private fun CheckInColumn(state: CheckInUiState, onEvent: (CheckInEvent) -> Unit
                 }
             }
         }
+        if (state.earlier.isNotEmpty()) {
+            EarlierCheckIns(
+                state.earlier,
+                state.deleting,
+                state.zone,
+                onEdit = { onEvent(CheckInEvent.EditEarlier(it)) },
+                onDelete = { onEvent(CheckInEvent.DeleteEarlier(it)) },
+            )
+        }
+    }
+}
+
+/**
+ * Save is at the foot of the form, and what a save earns is at the top of the page. With earlier days under the form
+ * the page stays long enough to keep its place, so once the form gives way to what was filed it goes back up.
+ */
+@Composable
+private fun ReturnToTopOnceFiled(showsForm: Boolean, scroll: ScrollState) {
+    val reduceMotion = LocalReduceMotion.current
+    var hadForm by remember { mutableStateOf(showsForm) }
+    LaunchedEffect(showsForm) {
+        val filed = hadForm && !showsForm
+        hadForm = showsForm
+        if (filed) if (reduceMotion) scroll.scrollTo(0) else scroll.animateScrollTo(0)
     }
 }
 

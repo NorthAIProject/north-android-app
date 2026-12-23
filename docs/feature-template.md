@@ -33,7 +33,7 @@ Packages, under `com.fernandocorreia.khepri.feature.<x>`:
 |---|---|---|---|
 | domain | `.domain.model` | `Today.kt`, `Day.kt`, `DayTrends.kt` | `CheckInForm.kt`, `SavedCheckIn.kt`, `CheckInReply.kt`, `CheckInStreak.kt` |
 | domain | `.domain.repository` | `TodayRepository.kt` | `CheckInRepository.kt` |
-| domain | `.domain.usecase` | `ObserveToday`, `RefreshToday`, `ObserveDay`, `RefreshDay`, `LoadDayTrends`, `StartFast`, `StopFast` | `LoadTodayCheckIn`, `LoadCheckInGoals`, `AskForReply`, `SaveTodayCheckIn` |
+| domain | `.domain.usecase` | `ObserveToday`, `RefreshToday`, `ObserveDay`, `RefreshDay`, `LoadDayTrends`, `StartFast`, `StopFast` | `LoadCheckIns`, `LoadCheckInGoals`, `AskForReply`, `SaveTodayCheckIn`, `UpdateCheckIn`, `DeleteCheckIn` |
 | data | `.data.remote` | `TodayMappers.kt`, `DayMappers.kt`, `TrendMappers.kt` | `CheckInMappers.kt` |
 | data | `.data.local` | `CacheKeys.kt` (its `Snapshot`s) | none (nothing stored) |
 | data | `.data.repository` | `TodayRepositoryImpl.kt` | `CheckInRepositoryImpl.kt` |
@@ -107,7 +107,7 @@ Live calls only, no account state, so no `SignOutCleaner` and no `@Singleton`:
 
 ```kotlin
 internal class CheckInRepositoryImpl @Inject constructor(private val checkInsApi: CheckInsApi, private val goalsApi: GoalsApi) : CheckInRepository {
-    override suspend fun today(): Outcome<TodayCheckIns> = apiCall(map = { it.toTodayCheckIns() }) { checkInsApi.listCheckIns() }
+    override suspend fun checkIns(): Outcome<CheckIns> = apiCall(map = { it.toCheckIns() }) { checkInsApi.listCheckIns() }
 }
 ```
 
@@ -154,7 +154,7 @@ Never stored on disk: blood pressure, sleep stages and blocks (`DayResponseDto.f
 ```kotlin
 @HiltViewModel
 class CheckInViewModel @Inject constructor(
-    private val loadToday: LoadTodayCheckIn, ..., private val navigator: Navigator,
+    private val loadCheckIns: LoadCheckIns, ..., private val navigator: Navigator,
     bus: DataChangeBus, clock: Clock, saved: SavedStateHandle,
 ) : ViewModel() {
     private val mutableState = MutableStateFlow(CheckInUiState())

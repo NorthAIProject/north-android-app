@@ -113,6 +113,13 @@ public sealed interface Sheet : Route {
             get() = true
     }
 
+    /** An earlier day's check-in, changed. */
+    @Serializable
+    public data class EditCheckIn(val id: String) : Sheet {
+        override val survivesProcessDeath: Boolean
+            get() = true
+    }
+
     /**
      * Import a plan from a file or a photo. [expecting] is only the kind the screen under it is about, tried first. Any
      * screen opens it with `Navigator.push`. It holds the draft under review, so a link that changes tab leaves it be.
@@ -164,8 +171,12 @@ public sealed interface Sheet : Route {
             get() = true
     }
 
-    /** A food by weight, or a meal of a plan, eaten today. */
-    @Serializable public data object LogFood : Sheet
+    /** What was eaten today: a sentence, which survives process death, a food by weight, or a meal of a plan. */
+    @Serializable
+    public data object LogFood : Sheet {
+        override val survivesProcessDeath: Boolean
+            get() = true
+    }
 
     /** A food of the person's own; the form survives process death. */
     @Serializable

@@ -28,11 +28,16 @@ import com.fernandocorreia.khepri.feature.checkins.ui.R as CheckInsR
 import java.time.ZoneId
 
 /**
- * iOS `CheckInSummary` for today's check-in: the two numbers, stress and sleep when given, the words, the goal, the
- * tags, and when and where it was filed ("08:15 · iPhone · edited 21:40"), its times in [zone], the app clock's.
+ * iOS `CheckInSummary`: the day's [title], the two numbers, stress and sleep when given, the words, the goal, the tags,
+ * and when and where it was filed ("08:15 · iPhone · edited 21:40"), its times in [zone], the app clock's.
  */
 @Composable
-fun CheckInSummary(checkIn: SavedCheckIn, zone: ZoneId, modifier: Modifier = Modifier) {
+fun CheckInSummary(
+    checkIn: SavedCheckIn,
+    zone: ZoneId,
+    modifier: Modifier = Modifier,
+    title: String = stringResource(R.string.today),
+) {
     val muted = KhepriTheme.colors.mutedForeground
     val body = MaterialTheme.typography.bodyMedium
     Column(modifier, verticalArrangement = Arrangement.spacedBy(KhepriTheme.spacing.xs)) {
@@ -41,7 +46,7 @@ fun CheckInSummary(checkIn: SavedCheckIn, zone: ZoneId, modifier: Modifier = Mod
             itemVerticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                stringResource(R.string.today),
+                title,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.weight(1f),

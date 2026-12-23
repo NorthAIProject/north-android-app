@@ -4,5 +4,11 @@ Models, repository interface, use cases. Pure Kotlin.
 
 `CheckInForm` (what a save sends; `CheckInTags` parses the comma-separated tags as iOS), `SavedCheckIn` with the
 celebration a created check-in brings (`CheckInCelebration`, `CheckInMoment`), `CheckInReply` (the coach's note),
-`GoalOption`, `CheckInStreak` and `TodayCheckIns` (today's check-in with the streak); `CheckInRepository`; `LoadTodayCheckIn`, `LoadCheckInGoals`, `AskForReply`, and `SaveTodayCheckIn`,
-which emits `DataScope.Day` on success. Spec: `docs/feature-specs/checkins.md`.
+`GoalOption`, `CheckInStreak` with its week, and `CheckIns` (today's, the earlier ones and the streak); `CheckInRepository`;
+`LoadCheckIns`, `LoadCheckInGoals`, `AskForReply`, and `SaveTodayCheckIn`, `UpdateCheckIn` and `DeleteCheckIn`, which emit
+`DataScope.Day`.
+
+`Inbox`, `InboxItem` and `InboxFiling` (where an item goes); `InboxRepository`; `LoadInbox`, `AddToInbox`,
+`DismissInboxItem`, and `FileInboxItem`, which emits `DataScope.Goals` when the item became a note on a goal.
+
+Spec: `docs/feature-specs/checkins.md`.

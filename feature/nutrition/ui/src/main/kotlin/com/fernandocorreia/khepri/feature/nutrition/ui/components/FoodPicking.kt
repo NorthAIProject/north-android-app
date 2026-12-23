@@ -18,6 +18,7 @@ import com.fernandocorreia.khepri.core.ui.GroupedRow
 import com.fernandocorreia.khepri.core.ui.GroupedSection
 import com.fernandocorreia.khepri.core.ui.R
 import com.fernandocorreia.khepri.core.ui.StepperRow
+import com.fernandocorreia.khepri.core.ui.Waiting
 import com.fernandocorreia.khepri.feature.nutrition.domain.model.Ingredient
 import kotlin.math.roundToInt
 
@@ -62,7 +63,7 @@ internal fun FoodChoices(
 ) {
     val found = search.found
     when {
-        found == null -> if (search.error == null) Waiting(modifier)
+        found == null -> if (search.error == null) Waiting("foods-loading", modifier)
         found.isEmpty() -> NothingFound(modifier)
         else ->
             GroupedSection(modifier, header = header) {

@@ -15,13 +15,13 @@ import com.fernandocorreia.khepri.core.ui.Loadable
 import com.fernandocorreia.khepri.core.ui.LoadedPage
 import com.fernandocorreia.khepri.core.ui.PageState
 import com.fernandocorreia.khepri.core.ui.copy
+import com.fernandocorreia.khepri.core.ui.shown
 import com.fernandocorreia.khepri.feature.nutrition.domain.model.BodyAndGoal
 import com.fernandocorreia.khepri.feature.nutrition.domain.model.GoalChoice
 import com.fernandocorreia.khepri.feature.nutrition.domain.usecase.ObserveBodyAndGoal
 import com.fernandocorreia.khepri.feature.nutrition.domain.usecase.RefreshBodyAndGoal
 import com.fernandocorreia.khepri.feature.nutrition.domain.usecase.SaveMeasurements
 import com.fernandocorreia.khepri.feature.nutrition.domain.usecase.WorkOutGoal
-import com.fernandocorreia.khepri.feature.nutrition.ui.components.shown
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Clock
 import java.time.LocalDate

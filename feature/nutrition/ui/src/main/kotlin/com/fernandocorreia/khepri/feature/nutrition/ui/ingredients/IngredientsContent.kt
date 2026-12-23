@@ -24,16 +24,16 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fernandocorreia.khepri.core.designsystem.component.Eyebrow
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
+import com.fernandocorreia.khepri.core.ui.ActionRow
+import com.fernandocorreia.khepri.core.ui.ErrorLine
 import com.fernandocorreia.khepri.core.ui.GroupedSection
 import com.fernandocorreia.khepri.core.ui.R
+import com.fernandocorreia.khepri.core.ui.RowAction
 import com.fernandocorreia.khepri.core.ui.SearchField
+import com.fernandocorreia.khepri.core.ui.Waiting
 import com.fernandocorreia.khepri.feature.nutrition.domain.model.Ingredient
-import com.fernandocorreia.khepri.feature.nutrition.ui.components.ActionRow
-import com.fernandocorreia.khepri.feature.nutrition.ui.components.ErrorLine
 import com.fernandocorreia.khepri.feature.nutrition.ui.components.IngredientResults
 import com.fernandocorreia.khepri.feature.nutrition.ui.components.NothingFound
-import com.fernandocorreia.khepri.feature.nutrition.ui.components.RowAction
-import com.fernandocorreia.khepri.feature.nutrition.ui.components.Waiting
 import com.fernandocorreia.khepri.feature.nutrition.ui.log.previewFoods
 import kotlin.math.roundToInt
 
@@ -69,7 +69,7 @@ internal fun IngredientsContent(
                 ErrorLine(it, "ingredients-error", onRetry = { onEvent(IngredientsEvent.Retry) })
             }
             when {
-                found == null -> if (state.search.error == null) Waiting()
+                found == null -> if (state.search.error == null) Waiting("foods-loading")
                 found.isEmpty() -> NothingFound()
                 else ->
                     GroupedSection {

@@ -8,10 +8,10 @@ import com.fernandocorreia.khepri.core.model.PlanOverage
 import com.fernandocorreia.khepri.core.ui.OverageDialog
 import com.fernandocorreia.khepri.core.ui.R
 import com.fernandocorreia.khepri.core.ui.copy
+import com.fernandocorreia.khepri.core.ui.shown
 import com.fernandocorreia.khepri.feature.nutrition.domain.model.MealPlanEdit
 import com.fernandocorreia.khepri.feature.nutrition.domain.model.PlanWrite
 import com.fernandocorreia.khepri.feature.nutrition.domain.usecase.EditMealPlan
-import com.fernandocorreia.khepri.feature.nutrition.ui.components.shown
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

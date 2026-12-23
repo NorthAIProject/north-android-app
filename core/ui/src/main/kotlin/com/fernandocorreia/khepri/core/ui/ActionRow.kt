@@ -1,4 +1,4 @@
-package com.fernandocorreia.khepri.feature.nutrition.ui.components
+package com.fernandocorreia.khepri.core.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -33,31 +33,35 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
-import com.fernandocorreia.khepri.core.ui.R
 import kotlinx.coroutines.launch
 
 /**
- * A row of a [com.fernandocorreia.khepri.core.ui.GroupedSection] with things to do to it: the button at its end, or
- * touch and hold, opens [actions]; a swipe towards the start runs the destructive one. A tap runs [onClick] when there
- * is one. [name] says to TalkBack whose actions they are. Without actions it is a plain row.
+ * A row of a [GroupedSection] with things to do to it: the button at its end, or touch and hold, opens [actions]; a
+ * swipe towards the start runs the destructive one, and a swipe towards the end runs [onSwipeToEnd], one of them, when
+ * there is one. A tap runs [onClick] when there is one. [name] says to TalkBack whose actions they are. Without actions
+ * it is a plain row.
  */
 @Composable
-internal fun ActionRow(
+public fun ActionRow(
     name: String,
     actions: List<RowAction>,
     tag: String,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     onClick: (() -> Unit)? = null,
+    onSwipeToEnd: RowAction? = null,
     content: @Composable RowScope.() -> Unit,
 ) {
     val away = actions.firstOrNull { it.destructive }
-    if (away == null) {
+    if (away == null && onSwipeToEnd == null) {
         ActionRowBody(name, actions, tag, enabled, onClick, modifier, content)
         return
     }
@@ -66,14 +70,22 @@ internal fun ActionRow(
     val swipe = remember { SwipeToDismissBoxState(SwipeToDismissBoxValue.Settled) { width -> width / 2 } }
     SwipeToDismissBox(
         state = swipe,
-        backgroundContent = { SwipeBackground(away.label) },
+        backgroundContent = {
+            if (swipe.dismissDirection == SwipeToDismissBoxValue.StartToEnd) SwipeBackground(onSwipeToEnd)
+            else SwipeBackground(away)
+        },
         modifier = modifier,
-        enableDismissFromStartToEnd = false,
+        enableDismissFromStartToEnd = onSwipeToEnd != null,
+        enableDismissFromEndToStart = away != null,
         gesturesEnabled = enabled,
         onDismiss = { towards ->
             // It settles again: a removal can fail, and the row that takes its place is drawn in this one.
             scope.launch { swipe.reset() }
-            if (towards == SwipeToDismissBoxValue.EndToStart) away.onPick()
+            when (towards) {
+                SwipeToDismissBoxValue.EndToStart -> away?.onPick?.invoke()
+                SwipeToDismissBoxValue.StartToEnd -> onSwipeToEnd?.onPick?.invoke()
+                SwipeToDismissBoxValue.Settled -> Unit
+            }
         },
     ) {
         ActionRowBody(name, actions, tag, enabled, onClick, Modifier, content)
@@ -103,6 +115,10 @@ private fun ActionRowBody(
                 )
             else -> Modifier.semantics(mergeDescendants = true) {}.held(hold.takeIf { enabled })
         }
+    val spoken = Modifier.semantics {
+        // The menu's rows without opening it, as a swipe is no use to TalkBack.
+        if (enabled) customActions = actions.map { it.spoken() } else disabled()
+    }
     Row(
         modifier.fillMaxWidth().background(KhepriTheme.colors.surface).heightIn(min = 48.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -110,6 +126,7 @@ private fun ActionRowBody(
         Row(
             Modifier.weight(1f)
                 .then(touch)
+                .then(spoken)
                 .testTag(tag)
                 .padding(start = 16.dp, top = 12.dp, bottom = 12.dp, end = if (actions.isEmpty()) 16.dp else 4.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -131,6 +148,12 @@ private fun ActionRowBody(
     }
 }
 
+private fun RowAction.spoken() =
+    CustomAccessibilityAction(label) {
+        onPick()
+        true
+    }
+
 /** Touch and hold on a row without a tap. The button beside it is what TalkBack and a keyboard use. */
 @Composable
 private fun Modifier.held(onHold: (() -> Unit)?): Modifier {
@@ -147,12 +170,20 @@ private fun Modifier.held(onHold: (() -> Unit)?): Modifier {
 }
 
 @Composable
-private fun SwipeBackground(label: String) {
+private fun SwipeBackground(action: RowAction?) {
+    if (action == null) return
+    val colors = MaterialTheme.colorScheme
     Row(
-        Modifier.fillMaxSize().background(KhepriTheme.colors.destructive).padding(horizontal = 24.dp),
-        horizontalArrangement = Arrangement.End,
+        Modifier.fillMaxSize()
+            .background(if (action.destructive) KhepriTheme.colors.destructive else colors.primary)
+            .padding(horizontal = 24.dp),
+        horizontalArrangement = if (action.destructive) Arrangement.End else Arrangement.Start,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onError)
+        Text(
+            action.label,
+            style = MaterialTheme.typography.labelLarge,
+            color = if (action.destructive) colors.onError else colors.onPrimary,
+        )
     }
 }

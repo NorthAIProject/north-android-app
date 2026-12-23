@@ -1,4 +1,4 @@
-package com.fernandocorreia.khepri.feature.nutrition.ui.components
+package com.fernandocorreia.khepri.core.ui
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -11,12 +11,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
-import com.fernandocorreia.khepri.core.ui.R
-import com.fernandocorreia.khepri.core.ui.SaveButton
 
 /** What confirms a sheet: [label], or a spinner while it is being saved. */
 @Composable
-internal fun SheetSave(
+public fun SheetSave(
     saving: Boolean,
     enabled: Boolean,
     onSave: () -> Unit,

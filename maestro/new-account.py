@@ -3,7 +3,7 @@
 
   maestro/new-account.py <email> <password-file> [--checked-in] [--consented] [--past-days N] [--briefing]
                          [--not-onboarded] [--friend] [--crew] [--plan] [--biometrics] [--history N]
-                         [--declined] [--conversation] [--reflection] [--memories] [--decision]
+                         [--declined] [--conversation] [--reflection] [--memories] [--decision] [--inbox]
                          [--db-container NAME] [--base URL]
 
 Use a new email on every run: sign-up refuses an address that exists. The password is
@@ -26,7 +26,8 @@ capture commit.
 (needs --consented and maestro/stub-ai.py, which answers with an exercise card).
 --reflection starts a reflection. --memories adds a pinned memory through the API and
 two proposals waiting for a verdict (proposals come only from the coach, so they are
-written to the database). --decision records one decision.
+written to the database). --decision records one decision. --inbox saves something with
+the coach's suggestion for it (a worker makes suggestions, so it is written to the database).
 
 The API files check-ins for today only and the worker writes briefings, so
 --past-days and --briefing write to the local database container directly. With 6
@@ -128,6 +129,7 @@ def main() -> None:
     parser.add_argument("--reflection", action="store_true", help="a reflection conversation")
     parser.add_argument("--memories", action="store_true", help="a pinned memory and two proposals awaiting a verdict")
     parser.add_argument("--decision", action="store_true", help="one recorded decision")
+    parser.add_argument("--inbox", action="store_true", help="an inbox item with the coach's suggestion")
     parser.add_argument("--history", type=count, default=0, help="N past days of weight, steps, runs and sleep")
     # The backend's Postgres container; KHEPRI_DB_CONTAINER points the seeding at another one.
     parser.add_argument("--db-container", default=os.environ.get("KHEPRI_DB_CONTAINER", "north-client-pinned-postgres-1"))
@@ -226,7 +228,7 @@ def main() -> None:
         call("POST", "/decisions", decision, token)
         if not call("GET", "/decisions", None, token)["decisions"]:
             sys.exit("the decision did not read back")
-    if args.past_days or args.briefing or args.memories:
+    if args.past_days or args.briefing or args.memories or args.inbox:
         user = uuid.UUID(call("GET", "/me", None, token)["user"]["id"])
     if args.memories:
         kept = call("POST", "/memories", {"category": "preference", "content": "Prefers to run in the morning."}, token)
@@ -241,7 +243,7 @@ def main() -> None:
         memories = call("GET", "/memories", None, token)
         if len(memories["pending"]) != 2 or not any(m["pinned"] for m in memories["approved"]):
             sys.exit("the memories did not read back")
-    if args.past_days or args.briefing:
+    if args.past_days or args.briefing or args.inbox:
         local_today = "(now() AT TIME ZONE 'Europe/London')::date"
         sql = ""
         if args.past_days:
@@ -253,6 +255,12 @@ def main() -> None:
             sql += (
                 "INSERT INTO reports (user_id, kind, period_start, period_end, title, body, status, generated_at) "
                 f"VALUES ('{user}', 'daily', {local_today}, {local_today}, 'Today', '{BRIEFING}', 'ready', now());"
+            )
+        if args.inbox:
+            suggestion = json.dumps({"destination": "knowledge", "title": "Zone 2", "why": "It is worth keeping."})
+            sql += (
+                "INSERT INTO inbox_items (user_id, source, text, suggestion) "
+                f"VALUES ('{user}', 'app', 'Zone 2 should feel easy enough to talk', '{suggestion}');"
             )
         psql = ["docker", "exec", args.db_container, "psql", "-q", "-v", "ON_ERROR_STOP=1", "-U", "north", "-d", "north"]
         subprocess.run([*psql, "-c", sql], check=True)

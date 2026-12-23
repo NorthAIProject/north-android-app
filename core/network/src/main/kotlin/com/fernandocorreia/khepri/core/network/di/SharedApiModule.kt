@@ -1,5 +1,6 @@
 package com.fernandocorreia.khepri.core.network.di
 
+import com.fernandocorreia.khepri.core.api.endpoint.CaptureApi
 import com.fernandocorreia.khepri.core.api.endpoint.NutritionApi
 import com.fernandocorreia.khepri.core.api.endpoint.TrainingApi
 import dagger.Module
@@ -11,6 +12,8 @@ import dagger.hilt.components.SingletonComponent
 @Module
 @InstallIn(SingletonComponent::class)
 internal object SharedApiModule {
+    @Provides fun captureApi(services: ApiServices): CaptureApi = services.create()
+
     @Provides fun nutritionApi(services: ApiServices): NutritionApi = services.create()
 
     @Provides fun trainingApi(services: ApiServices): TrainingApi = services.create()

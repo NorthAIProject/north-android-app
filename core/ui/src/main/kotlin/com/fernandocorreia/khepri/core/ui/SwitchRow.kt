@@ -17,8 +17,8 @@ import androidx.compose.ui.unit.dp
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 
 /**
- * iOS `Toggle` in a form: an optional [icon] (a `Label`'s), the [label] with an optional [detail] under it, and a
- * switch. The whole row toggles it, unless it is not [enabled].
+ * iOS `Toggle` in a form: an optional [icon] (a `Label`'s), the [label] with an optional [detail] and [note] under it,
+ * and a switch. The whole row toggles it, unless it is not [enabled].
  */
 @Composable
 public fun SwitchRow(
@@ -29,6 +29,7 @@ public fun SwitchRow(
     detail: String? = null,
     enabled: Boolean = true,
     icon: Painter? = null,
+    note: (@Composable () -> Unit)? = null,
 ) {
     GroupedRow(modifier.toggleable(checked, enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange)) {
         if (icon != null) {
@@ -43,6 +44,7 @@ public fun SwitchRow(
             if (!detail.isNullOrEmpty()) {
                 Text(detail, style = MaterialTheme.typography.bodySmall, color = KhepriTheme.colors.mutedForeground)
             }
+            note?.invoke()
         }
         Switch(
             checked = checked,

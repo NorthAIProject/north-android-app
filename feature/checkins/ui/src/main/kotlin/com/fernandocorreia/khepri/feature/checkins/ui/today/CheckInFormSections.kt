@@ -36,6 +36,7 @@ import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.ui.ActionState
 import com.fernandocorreia.khepri.core.ui.R
 import com.fernandocorreia.khepri.core.ui.description
+import com.fernandocorreia.khepri.feature.checkins.domain.model.GoalOption
 import com.fernandocorreia.khepri.feature.checkins.ui.components.GoalLink
 import com.fernandocorreia.khepri.feature.checkins.ui.components.OptionalScale
 import com.fernandocorreia.khepri.feature.checkins.ui.components.ScalePicker
@@ -45,16 +46,26 @@ import kotlinx.coroutines.withTimeoutOrNull
 
 private const val IME_SETTLE_MS = 1_000L
 
+/** What the form draws: the check-in of [title]'s day as typed, new or [filed] before. */
+internal data class CheckInFormState(
+    val title: String,
+    val filed: Boolean,
+    val draft: CheckInDraft,
+    val goals: List<GoalOption>,
+    val goalMenuOpen: Boolean,
+    val save: ActionState,
+)
+
 /**
- * iOS `CheckInForm`, in its order: mood and energy under "Today", the optional stress and sleep quality, the words, the
- * tags and the goal, then Check In (Save Changes for today's existing one) with the save's error under it. Once the
- * keyboard has risen for the tags, the last field, Check In scrolls up above it too.
+ * iOS `CheckInForm`, in its order: mood and energy under the day, the optional stress and sleep quality, the words, the
+ * tags and the goal, then Check In (Save Changes for a filed one) with the save's error under it. Once the keyboard has
+ * risen for the tags, the last field, Check In scrolls up above it too.
  */
 @OptIn(ExperimentalFoundationApi::class, ExperimentalLayoutApi::class)
 @Composable
 internal fun CheckInFormSections(
-    state: CheckInUiState,
-    onEvent: (CheckInEvent) -> Unit,
+    state: CheckInFormState,
+    onEvent: (CheckInEvent.Form) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val save = remember { BringIntoViewRequester() }
@@ -79,11 +90,11 @@ internal fun CheckInFormSections(
 }
 
 @Composable
-private fun Sections(state: CheckInUiState, onEvent: (CheckInEvent) -> Unit, onTagsFocus: () -> Unit) {
+private fun Sections(state: CheckInFormState, onEvent: (CheckInEvent.Form) -> Unit, onTagsFocus: () -> Unit) {
     val draft = state.draft
     Column(verticalArrangement = Arrangement.spacedBy(KhepriTheme.spacing.xl)) {
         FormSection(
-            header = stringResource(R.string.today),
+            header = state.title,
             footer = stringResource(R.string.text_1_is_rough_5_is_great),
         ) {
             ScalePicker(
@@ -115,9 +126,9 @@ private fun Sections(state: CheckInUiState, onEvent: (CheckInEvent) -> Unit, onT
         }
         FormSection {
             WordsFields(draft, onEvent, onTagsFocus)
-            if (state.goalOptions.isNotEmpty()) {
+            if (state.goals.isNotEmpty()) {
                 GoalLink(
-                    state.goalOptions,
+                    state.goals,
                     draft.goalId,
                     expanded = state.goalMenuOpen,
                     onExpandedChange = { onEvent(CheckInEvent.GoalMenu(it)) },
@@ -129,10 +140,10 @@ private fun Sections(state: CheckInUiState, onEvent: (CheckInEvent) -> Unit, onT
 }
 
 @Composable
-private fun SaveButton(state: CheckInUiState, onEvent: (CheckInEvent) -> Unit, modifier: Modifier = Modifier) {
+private fun SaveButton(state: CheckInFormState, onEvent: (CheckInEvent.Form) -> Unit, modifier: Modifier = Modifier) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(KhepriTheme.spacing.sm)) {
         ProminentButton(
-            text = stringResource(if (state.today == null) R.string.check_in_2 else R.string.save_changes),
+            text = stringResource(if (state.filed) R.string.save_changes else R.string.check_in_2),
             onClick = { onEvent(CheckInEvent.Save) },
             loading = state.save == ActionState.Running,
             modifier = Modifier.testTag("check-in-save"),
@@ -142,7 +153,7 @@ private fun SaveButton(state: CheckInUiState, onEvent: (CheckInEvent) -> Unit, m
 }
 
 @Composable
-private fun WordsFields(draft: CheckInDraft, onEvent: (CheckInEvent) -> Unit, onTagsFocus: () -> Unit) {
+private fun WordsFields(draft: CheckInDraft, onEvent: (CheckInEvent.Form) -> Unit, onTagsFocus: () -> Unit) {
     val sentences = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences)
     Column(verticalArrangement = Arrangement.spacedBy(KhepriTheme.spacing.md)) {
         KhepriTextField(

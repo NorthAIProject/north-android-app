@@ -8,6 +8,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.assertIsNotSelected
@@ -52,6 +53,9 @@ class CheckInFormTest {
 
     private fun described(text: String) =
         SemanticsMatcher.expectValue(SemanticsProperties.ContentDescription, listOf(text))
+
+    /** Enough earlier days that the page still scrolls once the form is gone. */
+    private val manyEarlier = List(size = 14) { filed.copy(id = "earlier-$it") }
 
     private val form =
         CheckInUiState(page = Loadable.Content(CheckInPage(null, goals)), draft = CheckInDraft(mood = 4, stress = 2))
@@ -150,5 +154,24 @@ class CheckInFormTest {
         compose.onNodeWithTag("check-in-reply").performClick()
         compose.onNodeWithTag("check-in-edit").performClick()
         assertEquals(listOf(CheckInEvent.OpenCoach, CheckInEvent.Edit), sent)
+    }
+
+    @Test
+    fun `saving from the bottom of the form brings what it earned into view, over the earlier days`() {
+        val before = CheckInPage(null, goals, CheckInStreak(days = 6, best = 6), earlier = manyEarlier)
+        var state by mutableStateOf(CheckInUiState(page = Loadable.Content(before)))
+        shots.show { CheckInContent(state, onEvent = { sent += it }) }
+        compose.onNodeWithTag("check-ins-scroll").performScrollToNode(hasTestTag("check-in-save"))
+        state =
+            state.copy(
+                page = Loadable.Content(before.copy(today = filed, streak = CheckInStreak(days = 7, best = 7))),
+                celebration = created.celebration,
+                reply = ReplyState.Pending,
+            )
+        compose.waitForIdle()
+        compose.onNodeWithTag("check-in-celebration").assertIsDisplayed()
+        val top = compose.onNodeWithTag("check-in-streak").getUnclippedBoundsInRoot().top
+        val page = compose.onNodeWithTag("check-ins-scroll").getUnclippedBoundsInRoot().top
+        assertTrue("$top under $page", top >= page)
     }
 }

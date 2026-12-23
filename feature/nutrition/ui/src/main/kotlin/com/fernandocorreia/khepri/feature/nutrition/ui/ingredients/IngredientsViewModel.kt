@@ -8,11 +8,11 @@ import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.DataScope
 import com.fernandocorreia.khepri.core.model.Outcome
 import com.fernandocorreia.khepri.core.ui.copy
+import com.fernandocorreia.khepri.core.ui.shown
 import com.fernandocorreia.khepri.feature.nutrition.domain.usecase.DeleteIngredient
 import com.fernandocorreia.khepri.feature.nutrition.domain.usecase.SearchIngredients
 import com.fernandocorreia.khepri.feature.nutrition.ui.components.IngredientResults
 import com.fernandocorreia.khepri.feature.nutrition.ui.components.IngredientSearch
-import com.fernandocorreia.khepri.feature.nutrition.ui.components.shown
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow

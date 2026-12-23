@@ -1,7 +1,6 @@
 package com.fernandocorreia.khepri.feature.nutrition.data.di
 
 import com.fernandocorreia.khepri.core.api.endpoint.CalculatorApi
-import com.fernandocorreia.khepri.core.api.endpoint.CaptureApi
 import com.fernandocorreia.khepri.core.network.di.ApiServices
 import com.fernandocorreia.khepri.feature.nutrition.data.repository.BodyAndGoalRepositoryImpl
 import com.fernandocorreia.khepri.feature.nutrition.data.repository.FoodLogRepositoryImpl
@@ -37,7 +36,5 @@ internal abstract class NutritionDataModule {
 
     internal companion object {
         @Provides internal fun calculatorApi(services: ApiServices): CalculatorApi = services.create()
-
-        @Provides internal fun captureApi(services: ApiServices): CaptureApi = services.create()
     }
 }
