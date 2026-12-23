@@ -1,0 +1,281 @@
+# The followed plan, the port of iOS TrainingUITests: next week is changed and put back,
+# a day gets a start time, new reps and other exercises, the library is searched and
+# filtered, and an activity is recorded after the fact. Then the app opens with no
+# connection on the kept plan and library. Needs a new account that has consented,
+# follows a plan and has its measurements; see ../README.md.
+appId: ${APP_ID}
+onFlowComplete:
+  - setAirplaneMode: disabled
+---
+- runFlow: ../common/sign-in.yaml
+- runFlow: ../common/skip-tour.yaml
+- tapOn:
+    id: "tab-training"
+- extendedWaitUntil:
+    visible:
+      id: "plan-name"
+    timeout: 20000
+- assertVisible:
+    text: ".*Three-day strength.*"
+- takeScreenshot: plan
+# Next week gets other days, then goes back to the usual ones.
+- tapOn:
+    id: "change-week"
+- tapOn:
+    id: "week-next"
+- extendedWaitUntil:
+    visible:
+      id: "weekday-monday"
+    timeout: 20000
+- assertNotVisible:
+    id: "usual-week"
+- tapOn:
+    id: "weekday-monday"
+- extendedWaitUntil:
+    visible:
+      id: "sheet-save"
+      enabled: true
+    timeout: 20000
+- takeScreenshot: week
+- tapOn:
+    id: "sheet-save"
+- extendedWaitUntil:
+    notVisible:
+      id: "week-editor"
+    timeout: 20000
+- tapOn:
+    id: "change-week"
+- tapOn:
+    id: "week-next"
+- scrollUntilVisible:
+    element:
+      id: "usual-week"
+    timeout: 20000
+- tapOn:
+    id: "usual-week"
+- extendedWaitUntil:
+    notVisible:
+      id: "week-editor"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "plan-day-1"
+    centerElement: true
+- tapOn:
+    id: "plan-day-1"
+- extendedWaitUntil:
+    visible:
+      id: "start-time"
+    timeout: 10000
+- assertNotVisible:
+    id: "starts-at"
+- tapOn:
+    id: "start-time"
+- extendedWaitUntil:
+    visible:
+      id: "starts-at"
+    timeout: 20000
+- takeScreenshot: day
+- tapOn:
+    id: "exercise-options-1"
+- tapOn:
+    id: "exercise-prescribe"
+- extendedWaitUntil:
+    visible:
+      id: "prescription-reps"
+    timeout: 10000
+- tapOn:
+    id: "prescription-reps"
+- eraseText
+- inputText: "AMRAP"
+- hideKeyboard
+- tapOn:
+    id: "sheet-save"
+- extendedWaitUntil:
+    visible:
+      text: ".*AMRAP.*"
+    timeout: 20000
+- extendedWaitUntil:
+    notVisible:
+      id: "day-saving"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "exercise-options-0"
+    centerElement: true
+- assertVisible:
+    text: "Barbell row.*"
+- tapOn:
+    id: "exercise-options-0"
+- tapOn:
+    id: "exercise-swap"
+- extendedWaitUntil:
+    visible:
+      id: "pick-.*"
+    timeout: 20000
+- takeScreenshot: swap
+- tapOn:
+    id: "pick-.*"
+    index: 0
+- extendedWaitUntil:
+    notVisible:
+      id: "exercise-picker"
+    timeout: 10000
+- extendedWaitUntil:
+    notVisible:
+      id: "day-saving"
+    timeout: 20000
+- extendedWaitUntil:
+    notVisible:
+      text: "Barbell row.*"
+    timeout: 10000
+- assertVisible:
+    text: "Pull-up.*"
+# Moved under the other one, then taken out, then another one added.
+- tapOn:
+    id: "exercise-options-0"
+- tapOn:
+    id: "exercise-down"
+- extendedWaitUntil:
+    visible:
+      text: "Pull-up.*"
+      childOf:
+        id: "exercise-0"
+    timeout: 20000
+- tapOn:
+    id: "exercise-options-1"
+- tapOn:
+    id: "exercise-remove"
+- extendedWaitUntil:
+    notVisible:
+      id: "exercise-1"
+    timeout: 20000
+- tapOn:
+    id: "add-exercise"
+- extendedWaitUntil:
+    visible:
+      id: "pick-.*"
+    timeout: 20000
+- tapOn:
+    id: "pick-.*"
+    index: 0
+- extendedWaitUntil:
+    visible:
+      id: "exercise-1"
+    timeout: 20000
+- takeScreenshot: swapped
+- tapOn:
+    id: "section-back"
+# The library: opened, searched, then one muscle, and an exercise from it.
+- tapOn:
+    id: "training-options"
+- tapOn:
+    id: "menu-library"
+- extendedWaitUntil:
+    visible:
+      id: "pick-.*"
+    timeout: 20000
+- tapOn:
+    id: "exercise-search"
+- inputText: "push"
+- extendedWaitUntil:
+    visible:
+      id: "pick-.*push.*"
+    timeout: 20000
+- takeScreenshot: library
+- eraseText
+- hideKeyboard
+- tapOn:
+    id: "library-muscle"
+- tapOn:
+    id: "library-muscle-1"
+- extendedWaitUntil:
+    visible:
+      text: "Chest.*"
+    timeout: 10000
+- tapOn:
+    id: "pick-.*"
+    index: 0
+- extendedWaitUntil:
+    visible:
+      id: "exercise-art"
+    timeout: 20000
+- tapOn:
+    id: "exercise-done"
+- tapOn:
+    id: "section-back"
+# What was done: nothing yet, then a run recorded after the fact.
+- tapOn:
+    id: "training-options"
+- tapOn:
+    id: "menu-history"
+- extendedWaitUntil:
+    visible:
+      id: "log-first-activity"
+    timeout: 20000
+- tapOn:
+    id: "log-first-activity"
+- assertVisible:
+    id: "sheet-save"
+    enabled: false
+- tapOn:
+    id: "log-kind"
+- tapOn:
+    id: "log-kind-0"
+- tapOn:
+    id: "log-distance"
+- inputText: "5,2"
+- hideKeyboard
+- takeScreenshot: log
+- tapOn:
+    id: "sheet-save"
+- extendedWaitUntil:
+    notVisible:
+      id: "log-activity-sheet"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "session-.*"
+    timeout: 20000
+- takeScreenshot: history
+- tapOn:
+    id: "section-back"
+- tapOn:
+    id: "training-options"
+- tapOn:
+    id: "menu-muscles"
+- extendedWaitUntil:
+    visible:
+      id: "muscle-.*"
+    timeout: 20000
+- takeScreenshot: muscles
+# The system kills the app in the background; the launch is cold and offline, on Muscles.
+# The tab, tapped again, goes back to the plan.
+- pressKey: Home
+- setAirplaneMode: enabled
+- killApp
+- launchApp:
+    stopApp: false
+- extendedWaitUntil:
+    visible:
+      id: "tab-training"
+    timeout: 30000
+- tapOn:
+    id: "tab-training"
+- extendedWaitUntil:
+    visible:
+      id: "plan-name"
+    timeout: 20000
+- tapOn:
+    id: "training-options"
+- tapOn:
+    id: "menu-library"
+- extendedWaitUntil:
+    visible:
+      id: "pick-.*"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      text: "Offline, showing.*"
+    timeout: 40000
+- takeScreenshot: library-offline

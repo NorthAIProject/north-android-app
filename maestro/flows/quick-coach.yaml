@@ -44,18 +44,20 @@ appId: ${APP_ID}
       id: "exercise-goblet-squat"
     timeout: 30000
 - takeScreenshot: reply
-# The card opens over the overlay (Lane B's sheet; a placeholder sheet until then); Back closes it, not the overlay.
+# The card opens the exercise over the overlay; Back closes it, not the overlay.
 - hideKeyboard:
     optional: true
 - tapOn:
     id: "exercise-goblet-squat"
 - extendedWaitUntil:
-    visible: "This screen arrives in a later phase."
+    visible:
+      id: "exercise-art"
     timeout: 15000
 - takeScreenshot: card
 - back
 - extendedWaitUntil:
-    notVisible: "This screen arrives in a later phase."
+    notVisible:
+      id: "exercise-art"
     timeout: 5000
 - assertVisible:
     id: "quick-coach"

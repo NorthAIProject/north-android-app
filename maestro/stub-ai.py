@@ -9,6 +9,8 @@ A coach turn (a streamed request that offers tools) is scripted by a word in the
   squat  looks up goblet-squat with get_exercise (read-only, so the reply carries an exercise card), then answers
   slow   sends a first sentence, waits 20 s, then the rest (Stop, backgrounding)
   fail   answers 500 (the backend refuses the turn before streaming: 503 "The coach is busy")
+A training plan (a request for an answer with weeks_total) takes 8 s and is two bodyweight days, Monday and Friday,
+under another name when the goal is "Run faster".
 Everything else, coach turns included, gets the same two sentences (the check-in note, titles, briefings).
 """
 
@@ -22,6 +24,34 @@ NOTE = "A week in a row, and your energy is holding. Keep today's run easy."
 DECLINED = "The user declined this."
 USAGE = {"prompt_tokens": 1, "completion_tokens": 1, "total_tokens": 2}
 SLOW_PAUSE_S = 20
+PLAN_PAUSE_S = 8
+
+
+def exercise(name: str, slug: str) -> dict:
+    return {
+        "name": name,
+        "sets": 3,
+        "reps": "8-12",
+        "rest_seconds": 60,
+        "equipment": "none",
+        "form_cues": "Slow on the way down.",
+        "substitute": "",
+        "catalog_slug": slug,
+        "primary_muscles": ["chest"],
+        "secondary_muscles": [],
+        "stabilizer_muscles": [],
+    }
+
+
+PLAN = {
+    "name": "Two days, no equipment",
+    "rationale": "Two full days leave room to recover.",
+    "weeks_total": 4,
+    "days": [
+        {"weekday": "Monday", "focus": "Upper body", "exercises": [exercise("Push-up", "push-up")]},
+        {"weekday": "Friday", "focus": "Whole body", "exercises": [exercise("Push-up", "push-up")]},
+    ],
+}
 
 
 def chunk(delta: dict, finish: str | None = None) -> str:
@@ -93,7 +123,12 @@ class Stub(BaseHTTPRequestHandler):
         elif request.get("stream"):
             self.answer("text/event-stream", "".join(text_chunks(NOTE)) + "data: [DONE]\n\n")
         else:
-            choice = {"index": 0, "message": {"role": "assistant", "content": NOTE}, "finish_reason": "stop"}
+            says = NOTE
+            if "weeks_total" in json.dumps(request.get("response_format", {})):
+                time.sleep(PLAN_PAUSE_S)
+                running = "Run faster" in json.dumps(request.get("messages", []))
+                says = json.dumps(PLAN | ({"name": "Two days, for runners"} if running else {}))
+            choice = {"index": 0, "message": {"role": "assistant", "content": says}, "finish_reason": "stop"}
             self.answer("application/json", json.dumps({"model": "stub", "choices": [choice], "usage": USAGE}))
 
     def stream_slowly(self) -> None:

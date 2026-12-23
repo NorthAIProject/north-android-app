@@ -1,0 +1,86 @@
+# A plan built from the intake form: the days picked set how many there are, the app is
+# put away while the plan is made (maestro/stub-ai.py takes 8 s), and Training shows it
+# on return. A second plan starts from the first one's answers, and Follow Another Plan
+# goes back to the first. Needs a new account that has consented; see ../README.md.
+appId: ${APP_ID}
+---
+- runFlow: ../common/sign-in.yaml
+- runFlow: ../common/skip-tour.yaml
+- tapOn:
+    id: "tab-training"
+- extendedWaitUntil:
+    visible:
+      id: "create-a-plan"
+    timeout: 20000
+- tapOn:
+    id: "create-a-plan"
+- extendedWaitUntil:
+    visible:
+      id: "intake-goal"
+    timeout: 10000
+- assertVisible:
+    id: "sheet-save"
+    enabled: false
+- tapOn:
+    id: "intake-goal"
+- inputText: "Feel strong"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: "weekday-friday"
+    centerElement: true
+- tapOn:
+    id: "weekday-monday"
+- tapOn:
+    id: "weekday-friday"
+- takeScreenshot: intake
+- tapOn:
+    id: "sheet-save"
+- extendedWaitUntil:
+    visible:
+      id: "intake-building"
+    timeout: 5000
+- pressKey: Home
+- waitForAnimationToEnd:
+    timeout: 12000
+- launchApp:
+    stopApp: false
+- extendedWaitUntil:
+    visible:
+      id: "plan-name"
+    timeout: 30000
+- assertVisible:
+    text: ".*Two days, no equipment.*"
+- assertNotVisible:
+    id: "intake-sheet"
+- takeScreenshot: new-plan
+- tapOn:
+    id: "training-options"
+- tapOn:
+    id: "menu-new-plan"
+- extendedWaitUntil:
+    visible:
+      text: "Feel strong"
+    timeout: 20000
+- tapOn:
+    id: "intake-goal"
+- eraseText
+- inputText: "Run faster"
+- hideKeyboard
+- tapOn:
+    id: "sheet-save"
+- extendedWaitUntil:
+    visible:
+      text: ".*Two days, for runners.*"
+    timeout: 30000
+- tapOn:
+    id: "training-options"
+- tapOn:
+    id: "menu-follow"
+- tapOn:
+    id: "follow-plan-0"
+- extendedWaitUntil:
+    visible:
+      text: ".*Two days, no equipment.*"
+    timeout: 20000
+- takeScreenshot: followed

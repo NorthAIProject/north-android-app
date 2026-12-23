@@ -65,14 +65,15 @@ appId: ${APP_ID}
 - assertVisible:
     id: "rate-helpful"
     checked: true
-# The exercise card opens its sheet (Lane B's; a placeholder sheet until then) and Back returns.
+# The exercise card opens the exercise, drawn, and Back returns.
 - hideKeyboard:
     optional: true
 - tapOn:
     id: "exercise-goblet-squat"
 - extendedWaitUntil:
-    visible: "This screen arrives in a later phase."
-    timeout: 10000
+    visible:
+      id: "exercise-art"
+    timeout: 20000
 - back
 - extendedWaitUntil:
     visible:
