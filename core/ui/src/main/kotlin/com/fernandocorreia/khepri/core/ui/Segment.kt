@@ -1,4 +1,4 @@
-package com.fernandocorreia.khepri.feature.progress.ui.components
+package com.fernandocorreia.khepri.core.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -12,8 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -22,48 +20,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
-import com.fernandocorreia.khepri.feature.progress.ui.R
-
-/** One way to step: null [onStep] when there is nowhere to go. */
-internal data class StepTo(val description: String, val onStep: (() -> Unit)?)
-
-/** What is shown between a step back and a step on. TalkBack reads [label] again when it changes. */
-@Composable
-internal fun Stepper(label: String, back: StepTo, on: StepTo, tag: String, modifier: Modifier = Modifier) {
-    Row(modifier.fillMaxWidth().testTag(tag), verticalAlignment = Alignment.CenterVertically) {
-        StepButton(back, R.drawable.ic_chevron_left, "$tag-previous")
-        Text(
-            label,
-            style = MaterialTheme.typography.titleMedium,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
-        )
-        StepButton(on, R.drawable.ic_chevron_right, "$tag-next")
-    }
-}
-
-@Composable
-private fun StepButton(step: StepTo, icon: Int, tag: String) {
-    IconButton(onClick = { step.onStep?.invoke() }, enabled = step.onStep != null, modifier = Modifier.testTag(tag)) {
-        Icon(painterResource(icon), step.description)
-    }
-}
 
 /** One of a [Segments]' choices. */
-internal data class Segment<T>(val value: T, val label: String, val tag: String)
+public data class Segment<T>(val value: T, val label: String, val tag: String)
 
 /** One choice of a few, side by side, or one under another at large text. */
 @Composable
-internal fun <T> Segments(
+public fun <T> Segments(
     segments: List<Segment<T>>,
     selected: T,
     onSelect: (T) -> Unit,

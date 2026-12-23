@@ -11,7 +11,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -20,6 +19,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.fernandocorreia.khepri.core.ui.R
+import com.fernandocorreia.khepri.core.ui.isLargeText
 
 /**
  * Cancel, the title, and what confirms the sheet when it has something to confirm. Large text leaves no room for the
@@ -33,7 +33,7 @@ internal fun SheetHeader(
     canCancel: Boolean = true,
     confirm: (@Composable () -> Unit)? = null,
 ) {
-    val isUnder = LocalDensity.current.fontScale >= LARGE_TEXT
+    val isUnder = isLargeText()
     Column(modifier.fillMaxWidth().padding(horizontal = 8.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             TextButton(onClick = onCancel, enabled = canCancel, modifier = Modifier.testTag("sheet-cancel")) {
@@ -64,5 +64,3 @@ internal fun SaveButton(onSave: () -> Unit, enabled: Boolean, modifier: Modifier
         Text(stringResource(R.string.save), fontWeight = FontWeight.SemiBold)
     }
 }
-
-private const val LARGE_TEXT = 1.5f

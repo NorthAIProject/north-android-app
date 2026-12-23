@@ -105,8 +105,9 @@ public fun GroupedRow(
 
 /**
  * iOS `NavigationLink` with a `Label` (and `LabeledContent`): an [icon], the [label] with an optional [detail] line
- * under it, a [value] at the end, an unread [badge] when above zero, and a chevron. [tint] colours the label (a
- * destructive or plain button row leaves out the chevron with [chevron] false); a row not [enabled] is muted.
+ * under it, a [value] at the end (under the label at large text), an unread [badge] when above zero, and a chevron.
+ * [tint] colours the label (a destructive or plain button row leaves out the chevron with [chevron] false); a row not
+ * [enabled] is muted.
  */
 @Composable
 public fun NavigationRow(
@@ -122,6 +123,7 @@ public fun NavigationRow(
     enabled: Boolean = true,
 ) {
     val unread = if (badge > 0) stringResource(R.string.x_unread, badge) else null
+    val isStacked = isLargeText()
     GroupedRow(
         modifier.semantics { if (unread != null) stateDescription = unread },
         onClick = onClick,
@@ -139,16 +141,9 @@ public fun NavigationRow(
             if (detail != null) {
                 Text(detail, style = MaterialTheme.typography.bodySmall, color = KhepriTheme.colors.mutedForeground)
             }
+            if (value != null && isStacked) RowValue(value)
         }
-        if (value != null) {
-            Text(
-                value,
-                style = MaterialTheme.typography.bodyLarge,
-                color = KhepriTheme.colors.mutedForeground,
-                textAlign = TextAlign.End,
-                modifier = Modifier.weight(1f),
-            )
-        }
+        if (value != null && !isStacked) RowValue(value, Modifier.weight(1f), TextAlign.End)
         // Read through the row's state description instead.
         if (badge > 0) Badge(Modifier.clearAndSetSemantics {}) { Text(badge.toString()) }
         if (chevron) {
@@ -160,6 +155,17 @@ public fun NavigationRow(
             )
         }
     }
+}
+
+@Composable
+private fun RowValue(value: String, modifier: Modifier = Modifier, align: TextAlign = TextAlign.Start) {
+    Text(
+        value,
+        style = MaterialTheme.typography.bodyLarge,
+        color = KhepriTheme.colors.mutedForeground,
+        textAlign = align,
+        modifier = modifier,
+    )
 }
 
 private val MIN_ROW_HEIGHT = 48.dp

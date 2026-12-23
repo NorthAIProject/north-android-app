@@ -11,7 +11,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -22,6 +21,7 @@ import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 import com.fernandocorreia.khepri.core.ui.GroupedRow
 import com.fernandocorreia.khepri.core.ui.R
 import com.fernandocorreia.khepri.core.ui.appLocale
+import com.fernandocorreia.khepri.core.ui.isLargeText
 import com.fernandocorreia.khepri.core.ui.timeOfDay
 import com.fernandocorreia.khepri.feature.training.domain.model.DayStatus
 import com.fernandocorreia.khepri.feature.training.ui.R as TrainingR
@@ -42,7 +42,7 @@ internal fun SessionRow(
     modifier: Modifier = Modifier,
 ) {
     GroupedRow(modifier, onClick = onClick) {
-        val stacked = LocalDensity.current.fontScale >= LARGE_TEXT
+        val stacked = isLargeText()
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Heading(weekday, status)
             Text(detail, style = MaterialTheme.typography.bodyMedium, color = KhepriTheme.colors.mutedForeground)
@@ -100,5 +100,3 @@ private fun Facts(startTime: LocalTime?, exerciseCount: Int, alignment: Alignmen
         )
     }
 }
-
-private const val LARGE_TEXT = 1.5f

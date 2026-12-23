@@ -13,11 +13,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 import com.fernandocorreia.khepri.core.ui.R
 import com.fernandocorreia.khepri.core.ui.SectionTopBar
+import com.fernandocorreia.khepri.core.ui.Segment
+import com.fernandocorreia.khepri.core.ui.Segments
 import com.fernandocorreia.khepri.feature.progress.domain.model.StatsRange
 import com.fernandocorreia.khepri.feature.progress.ui.components.BlockContent
 import com.fernandocorreia.khepri.feature.progress.ui.components.MissingData
-import com.fernandocorreia.khepri.feature.progress.ui.components.Segment
-import com.fernandocorreia.khepri.feature.progress.ui.components.Segments
 import com.fernandocorreia.khepri.feature.progress.ui.components.StatsPage
 import com.fernandocorreia.khepri.feature.progress.ui.components.StatsSection
 
