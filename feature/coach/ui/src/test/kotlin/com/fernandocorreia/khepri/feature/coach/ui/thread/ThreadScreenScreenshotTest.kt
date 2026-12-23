@@ -17,11 +17,11 @@ import com.fernandocorreia.khepri.core.designsystem.theme.Appearance
 import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.ExerciseDetail
 import com.fernandocorreia.khepri.core.screenshot.ScreenshotHarness
+import com.fernandocorreia.khepri.core.ui.Staleness
 import com.fernandocorreia.khepri.feature.coach.domain.model.ApprovalCall
 import com.fernandocorreia.khepri.feature.coach.domain.model.Attachment
 import com.fernandocorreia.khepri.feature.coach.domain.model.Role
 import com.fernandocorreia.khepri.feature.coach.domain.model.ToolApproval
-import com.fernandocorreia.khepri.feature.coach.ui.components.Staleness
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule

@@ -1,6 +1,6 @@
 # A workout plan imported from the Training tab: a CSV from Files is read (the
 # backend needs no model for a sheet), "Day 1" is given its weekday, the plan is
-# renamed and saved, and Training confirms it by name. run.sh pushes the file in
+# renamed and saved, and Training shows it. run.sh pushes the file in
 # maestro/fixtures/ first. Needs a new account that has consented; see ../README.md.
 appId: ${APP_ID}
 ---
@@ -42,7 +42,7 @@ appId: ${APP_ID}
     id: "import-save"
 - extendedWaitUntil:
     visible:
-      id: "plan-saved"
+      id: "plan-name"
     timeout: 20000
 - assertVisible:
     text: ".*Autumn block.*"

@@ -3,8 +3,6 @@ package com.fernandocorreia.khepri.feature.planimport.ui.navigation
 import androidx.compose.runtime.Composable
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation3.runtime.EntryProviderScope
-import com.fernandocorreia.khepri.core.model.PlanKind
-import com.fernandocorreia.khepri.core.navigation.AppTab
 import com.fernandocorreia.khepri.core.navigation.Route
 import com.fernandocorreia.khepri.core.navigation.Sheet
 import com.fernandocorreia.khepri.core.navigation.ui.EntryInstaller
@@ -22,9 +20,9 @@ import dagger.multibindings.IntoSet
 import javax.inject.Inject
 
 /**
- * Draws the import sheet, which any screen opens with `navigator.push(Sheet.PlanImport(kind))`. Until their lanes are
- * built it also draws the Training tab's root and the Nutrition section: those lanes delete [roots], [sections] and the
- * `root` package here and register their own. Tests pass their own ViewModels.
+ * Draws the import sheet, which any screen opens with `navigator.push(Sheet.PlanImport(kind))`. Until its lane is built
+ * it also draws the Nutrition section: that lane deletes [sections] and the `root` package here and registers its own.
+ * Tests pass their own ViewModels.
  */
 class PlanImportEntries
 internal constructor(
@@ -44,11 +42,7 @@ internal constructor(
         screen<Sheet.PlanImport>(sheetTitle = R.string.import_plan) { PlanImportScreen(sheet(it)) }
     }
 
-    override val roots: Map<AppTab, @Composable () -> Unit> =
-        mapOf(AppTab.Training to { PlanRootScreen(PlanKind.Workout, root()) })
-
-    override val sections: Map<String, @Composable () -> Unit> =
-        mapOf(NUTRITION to { PlanRootScreen(PlanKind.Meal, root()) })
+    override val sections: Map<String, @Composable () -> Unit> = mapOf(NUTRITION to { PlanRootScreen(root()) })
 
     private companion object {
         const val NUTRITION = "nutrition"

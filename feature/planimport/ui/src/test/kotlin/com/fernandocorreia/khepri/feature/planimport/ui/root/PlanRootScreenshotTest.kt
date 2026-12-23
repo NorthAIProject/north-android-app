@@ -22,29 +22,24 @@ class PlanRootScreenshotTest {
     @get:Rule val compose = createComposeRule()
 
     private val shots = ScreenshotHarness(compose)
-    private var kind by mutableStateOf(PlanKind.Workout)
     private var saved by mutableStateOf(emptyList<SavedPlans.Plan>())
 
     @Test
-    fun `training and nutrition, before and after a save`() {
-        shots.show { PlanRootContent(kind, saved, onImport = {}, onBack = {}) }
-        shots.capture("plan_root_training")
+    fun `nutrition, before and after a save`() {
+        shots.show { PlanRootContent(saved, onImport = {}, onBack = {}) }
+        shots.capture("plan_root_nutrition")
         saved =
             listOf(
+                SavedPlans.Plan(PlanKind.Meal, "", PlanKind.Meal),
                 SavedPlans.Plan(PlanKind.Meal, "Autumn cut", PlanKind.Workout),
-                SavedPlans.Plan(PlanKind.Workout, "Strength, 2 days", PlanKind.Workout),
+                SavedPlans.Plan(PlanKind.Workout, "Strength, 2 days", PlanKind.Meal),
             )
-        shots.capture("plan_root_training_saved")
+        shots.capture("plan_root_nutrition_saved")
         shots.appearance = Appearance.Dark
-        shots.capture("plan_root_training_saved_dark")
+        shots.capture("plan_root_nutrition_saved_dark")
         shots.appearance = Appearance.Light
         shots.fontScale = 2f
         shots.language = "pt-PT"
-        shots.capture("plan_root_training_saved_2x_pt_pt")
-        shots.fontScale = 1f
-        shots.language = "en"
-        kind = PlanKind.Meal
-        saved = listOf(SavedPlans.Plan(PlanKind.Meal, "", PlanKind.Meal))
-        shots.capture("plan_root_nutrition_saved")
+        shots.capture("plan_root_nutrition_saved_2x_pt_pt")
     }
 }

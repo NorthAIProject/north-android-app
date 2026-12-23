@@ -1,5 +1,6 @@
 package com.fernandocorreia.khepri.feature.training.ui
 
+import com.fernandocorreia.khepri.core.common.Cached
 import com.fernandocorreia.khepri.core.common.ExerciseCatalog
 import com.fernandocorreia.khepri.core.model.ExerciseArtwork
 import com.fernandocorreia.khepri.core.model.ExerciseDetail
@@ -8,6 +9,11 @@ import com.fernandocorreia.khepri.core.navigation.AppDestination
 import com.fernandocorreia.khepri.core.navigation.AppTab
 import com.fernandocorreia.khepri.core.navigation.Navigator
 import com.fernandocorreia.khepri.core.navigation.Route
+import com.fernandocorreia.khepri.feature.training.domain.model.PlanEdit
+import com.fernandocorreia.khepri.feature.training.domain.model.Training
+import com.fernandocorreia.khepri.feature.training.domain.repository.TrainingRepository
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.flow.MutableStateFlow
 
 class FakeNavigator : Navigator {
     val pushed = mutableListOf<Route>()
@@ -39,6 +45,34 @@ class FakeExerciseCatalog(var answer: Outcome<ExerciseDetail> = Outcome.Ok(pushU
         asked += slug
         return answer
     }
+}
+
+/** [refreshed] is what a refresh leaves in [training]; [gate] holds each refresh until it completes. */
+class FakeTrainingRepository : TrainingRepository {
+    val training = MutableStateFlow<Cached<Training>?>(null)
+    var refreshed: Cached<Training>? = null
+    var refreshResult: Outcome<Unit> = Outcome.Ok(Unit)
+    var gate: CompletableDeferred<Unit>? = null
+    var refreshes = 0
+    val followed = mutableListOf<String>()
+
+    override fun observe() = training
+
+    override suspend fun refresh(): Outcome<Unit> {
+        refreshes++
+        gate?.await()
+        refreshed?.let { training.value = it }
+        return refreshResult
+    }
+
+    override suspend fun loadPlan(planId: String): Outcome<Unit> = Outcome.Ok(Unit)
+
+    override suspend fun follow(planId: String): Outcome<Unit> {
+        followed += planId
+        return Outcome.Ok(Unit)
+    }
+
+    override suspend fun edit(version: String, change: PlanEdit): Outcome<Boolean> = Outcome.Ok(true)
 }
 
 /** A square with a hole and a triangle: enough to see the even-odd fill and a second pose. */

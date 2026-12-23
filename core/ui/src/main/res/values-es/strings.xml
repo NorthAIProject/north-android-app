@@ -1263,7 +1263,6 @@
     <string name="plan_import_saved_meal">El plan de comidas «%1$s» está guardado.</string>
     <string name="plan_import_saved_unnamed">Tu plan está guardado.</string>
     <string name="plan_import_saved_workout">El plan de entrenamiento «%1$s» está guardado.</string>
-    <string name="plan_import_training_body">Importa un plan de entrenamiento desde un archivo o una foto. Por ahora, consulta tus planes en la web o en tu iPhone.</string>
     <string name="plan_name">Nombre del plan</string>
     <string name="plan_settings">Ajustes del plan</string>
     <string name="plan_the_week">Planificar la semana</string>

@@ -1270,7 +1270,6 @@
     <string name="plan_import_saved_meal">Meal plan “%1$s” is saved.</string>
     <string name="plan_import_saved_unnamed">Your plan is saved.</string>
     <string name="plan_import_saved_workout">Workout plan “%1$s” is saved.</string>
-    <string name="plan_import_training_body">Import a workout plan from a file or a photo. For now, view your plans on the website or on your iPhone.</string>
     <string name="plan_name">Plan name</string>
     <string name="plan_settings">Plan Settings</string>
     <string name="plan_the_week">Plan the Week</string>

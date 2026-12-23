@@ -439,11 +439,5 @@
     "es": "El plan de entrenamiento «%1$s» está guardado.",
     "pt-PT": "O plano de treino “%1$s” está guardado.",
     "pt-BR": "O plano de treino “%1$s” está salvo."
-  },
-  "plan_import_training_body": {
-    "en": "Import a workout plan from a file or a photo. For now, view your plans on the website or on your iPhone.",
-    "es": "Importa un plan de entrenamiento desde un archivo o una foto. Por ahora, consulta tus planes en la web o en tu iPhone.",
-    "pt-PT": "Importa um plano de treino de um ficheiro ou de uma fotografia. Por agora, vê os teus planos no site ou no iPhone.",
-    "pt-BR": "Importe um plano de treino de um arquivo ou de uma foto. Por enquanto, veja seus planos no site ou no iPhone."
   }
 }

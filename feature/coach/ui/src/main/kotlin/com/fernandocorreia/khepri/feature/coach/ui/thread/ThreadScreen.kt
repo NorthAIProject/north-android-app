@@ -52,10 +52,10 @@ import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.ui.CollectEffects
 import com.fernandocorreia.khepri.core.ui.ErrorState
 import com.fernandocorreia.khepri.core.ui.R
+import com.fernandocorreia.khepri.core.ui.StalenessLine
 import com.fernandocorreia.khepri.feature.coach.domain.model.Role
 import com.fernandocorreia.khepri.feature.coach.ui.R as CoachR
 import com.fernandocorreia.khepri.feature.coach.ui.components.CoachUnavailableDialog
-import com.fernandocorreia.khepri.feature.coach.ui.components.StalenessLine
 import com.fernandocorreia.khepri.feature.coach.ui.header.CoachActivity
 import com.fernandocorreia.khepri.feature.coach.ui.header.CoachHeader
 import com.fernandocorreia.khepri.feature.coach.ui.header.HeaderLeading

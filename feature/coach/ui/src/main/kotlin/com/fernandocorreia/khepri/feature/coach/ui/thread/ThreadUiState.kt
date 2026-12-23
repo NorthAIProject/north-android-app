@@ -2,14 +2,14 @@ package com.fernandocorreia.khepri.feature.coach.ui.thread
 
 import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.ExerciseDetail
+import com.fernandocorreia.khepri.core.ui.Staleness
+import com.fernandocorreia.khepri.core.ui.staleness
 import com.fernandocorreia.khepri.feature.coach.domain.model.Attachment
 import com.fernandocorreia.khepri.feature.coach.domain.model.ChatMessage
 import com.fernandocorreia.khepri.feature.coach.domain.model.CoachEvent
 import com.fernandocorreia.khepri.feature.coach.domain.model.ConversationDetail
 import com.fernandocorreia.khepri.feature.coach.domain.model.Role
 import com.fernandocorreia.khepri.feature.coach.domain.model.ToolApproval
-import com.fernandocorreia.khepri.feature.coach.ui.components.Staleness
-import com.fernandocorreia.khepri.feature.coach.ui.components.staleness
 import java.time.Clock
 import java.time.Instant
 

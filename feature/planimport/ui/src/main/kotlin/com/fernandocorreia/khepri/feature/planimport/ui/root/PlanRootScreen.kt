@@ -6,12 +6,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -25,35 +22,23 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fernandocorreia.khepri.core.designsystem.component.ProminentButton
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 import com.fernandocorreia.khepri.core.model.PlanKind
-import com.fernandocorreia.khepri.core.navigation.AppTab
-import com.fernandocorreia.khepri.core.navigation.ScreenAsk
-import com.fernandocorreia.khepri.core.navigation.tour.TourStep
-import com.fernandocorreia.khepri.core.navigation.tour.tourAnchor
-import com.fernandocorreia.khepri.core.navigation.ui.ConsumeAsks
 import com.fernandocorreia.khepri.core.navigation.ui.FloatClearance
 import com.fernandocorreia.khepri.core.ui.R
 import com.fernandocorreia.khepri.core.ui.SectionTopBar
-import com.fernandocorreia.khepri.core.ui.ShrinkingText
-import com.fernandocorreia.khepri.core.ui.sectionTopBarColors
 import com.fernandocorreia.khepri.feature.planimport.domain.SavedPlans
 import com.fernandocorreia.khepri.feature.planimport.ui.R as ImportR
 import com.fernandocorreia.khepri.feature.planimport.ui.components.IconLine
 
 /**
- * Stands in for the Training tab's root and the Nutrition section until their lanes draw them: import a plan, and the
- * word that it was saved. Delete this package and its lines in `PlanImportEntries` then.
+ * Stands in for the Nutrition section until its lane draws it: import a plan, and the word that it was saved. Delete
+ * this package and its line in `PlanImportEntries` then.
  */
 @Composable
-internal fun PlanRootScreen(kind: PlanKind, viewModel: PlanRootViewModel, modifier: Modifier = Modifier) {
+internal fun PlanRootScreen(viewModel: PlanRootViewModel, modifier: Modifier = Modifier) {
     val saved by viewModel.saved.collectAsStateWithLifecycle()
-    if (kind == PlanKind.Workout) {
-        // Nothing to reload or scroll; taken so it does not wait for the real root.
-        ConsumeAsks(pick = { (it as? ScreenAsk.ReloadRoot)?.takeIf { ask -> ask.tab == AppTab.Training } }) {}
-    }
     PlanRootContent(
-        kind = kind,
-        saved = saved.filter { it.kind == kind || it.from == kind },
-        onImport = { viewModel.import(kind) },
+        saved = saved.filter { it.kind == PlanKind.Meal || it.from == PlanKind.Meal },
+        onImport = viewModel::import,
         onBack = viewModel::back,
         modifier = modifier,
     )
@@ -61,21 +46,16 @@ internal fun PlanRootScreen(kind: PlanKind, viewModel: PlanRootViewModel, modifi
 
 @Composable
 internal fun PlanRootContent(
-    kind: PlanKind,
     saved: List<SavedPlans.Plan>,
     onImport: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val training = kind == PlanKind.Workout
     Scaffold(
-        modifier = modifier.testTag(if (training) "training-root" else "nutrition-root"),
+        modifier = modifier.testTag("nutrition-root"),
         containerColor = KhepriTheme.colors.background,
         contentColor = KhepriTheme.colors.foreground,
-        topBar = {
-            if (training) TabBarTitle(stringResource(R.string.training))
-            else SectionTopBar(stringResource(R.string.nutrition), onBack)
-        },
+        topBar = { SectionTopBar(stringResource(R.string.nutrition), onBack) },
     ) { padding ->
         Column(
             Modifier.padding(padding)
@@ -86,30 +66,18 @@ internal fun PlanRootContent(
             verticalArrangement = Arrangement.spacedBy(KhepriTheme.spacing.lg),
         ) {
             Text(
-                stringResource(
-                    if (training) R.string.plan_import_training_body else R.string.plan_import_nutrition_body
-                ),
+                stringResource(R.string.plan_import_nutrition_body),
                 style = MaterialTheme.typography.bodyLarge,
                 color = KhepriTheme.colors.mutedForeground,
             )
             ProminentButton(
                 stringResource(R.string.import_a_plan),
                 onClick = onImport,
-                modifier =
-                    (if (training) Modifier.tourAnchor(TourStep.Training) else Modifier).testTag("import-a-plan"),
+                modifier = Modifier.testTag("import-a-plan"),
             )
             saved.forEach { SavedLine(it) }
         }
     }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun TabBarTitle(title: String) {
-    TopAppBar(
-        title = { ShrinkingText(title, style = LocalTextStyle.current, fontWeight = null) },
-        colors = sectionTopBarColors(),
-    )
 }
 
 @Composable
@@ -132,8 +100,7 @@ private fun SavedLine(plan: SavedPlans.Plan) {
 private fun PlanRootPreview() {
     KhepriTheme {
         PlanRootContent(
-            PlanKind.Workout,
-            listOf(SavedPlans.Plan(PlanKind.Workout, "Strength", PlanKind.Workout)),
+            listOf(SavedPlans.Plan(PlanKind.Meal, "Autumn cut", PlanKind.Meal)),
             onImport = {},
             onBack = {},
         )

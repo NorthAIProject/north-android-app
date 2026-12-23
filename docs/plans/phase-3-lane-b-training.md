@@ -72,12 +72,12 @@ A 409 needed nothing new in `:core:network`: `AppError.Conflict.newerVersionJson
 
 **Files:** `feature/training/ui/.../root/*`, `navigation/TrainingEntries.kt`; delete `AppTab.Training` from `PlanImportEntries.roots`; `maestro/flows/{smoke-sign-in,plan-import}.yaml`.
 
-- [ ] States: loading, failed, empty (Create a Plan, Import a Plan), content (notice, This Week, plan header, days, Worth a look), pull to refresh, `tourAnchor(TourStep.Training)`. Reloads on `DataScope.Training` and on return to the foreground.
-- [ ] Menu: Exercise Library, Muscles This Week, Activity History, Follow Another Plan (only with other plans), New Plan, Import Plan.
-- [ ] Take `ScreenAsk.NextWorkout(start)`: the week's next session, else the plan's next day; with `start`, also `ScreenAsk.StartWorkout`. It waits until the plan is there.
-- [ ] New routes: `Route.PlanSession(planId, dayIndex, weekday)`, `Route.ExerciseLibrary(muscle)`, `Route.Muscles`, `Route.ActivityHistory`, `Route.Workout`, and the sheets the later tasks name. All restore after process death.
-- [ ] Row at font scale 1.5 and over: the facts go under the text. Screenshots per the definition of done.
-- [ ] Gate, scan, commit.
+- [x] States: loading, failed, empty (Create a Plan, Import a Plan), content (notice, This Week, plan header, days, Worth a look), pull to refresh, `tourAnchor(TourStep.Training)`. Reloads on `DataScope.Training` and on return to the foreground.
+- [x] Menu: Exercise Library, Muscles This Week, Activity History, Follow Another Plan (only with other plans), New Plan, Import Plan.
+- [x] Take `ScreenAsk.NextWorkout(start)`: the week's next session, else the plan's next day; with `start` and something to train, `Route.Workout` over it (`ScreenAsk.StartWorkout` stays for a day opened by its number). It waits up to 3 s for the newest plan, then uses the stored one; leaving the tab gives up.
+- [x] New routes: `Route.PlanSession(planId, dayIndex, weekday)`, `Route.ExerciseLibrary(muscle)`, `Route.Muscles`, `Route.ActivityHistory`, `Route.Workout`, and the sheets the later tasks name. All restore after process death.
+- [x] Row at font scale 1.5 and over: the facts go under the text. Screenshots per the definition of done.
+- [x] Gate, scan, commit.
 
 ### Task 4: A day, and its edits
 
