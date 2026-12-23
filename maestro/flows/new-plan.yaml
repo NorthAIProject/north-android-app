@@ -41,8 +41,12 @@ appId: ${APP_ID}
       id: "intake-building"
     timeout: 5000
 - pressKey: Home
-- waitForAnimationToEnd:
+# Nothing has this id: the plan is made, and more, while the app is away.
+- extendedWaitUntil:
+    visible:
+      id: "never"
     timeout: 12000
+    optional: true
 - launchApp:
     stopApp: false
 - extendedWaitUntil:

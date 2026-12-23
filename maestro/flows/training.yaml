@@ -166,6 +166,40 @@ onFlowComplete:
 - takeScreenshot: swapped
 - tapOn:
     id: "section-back"
+# The same day from the week, edited, then killed in the background: it comes back as edited, still to edit.
+- scrollUntilVisible:
+    element:
+      id: "week-session-1"
+    direction: UP
+- tapOn:
+    id: "week-session-1"
+- extendedWaitUntil:
+    visible:
+      id: "starts-at"
+    timeout: 20000
+- tapOn:
+    id: "start-time"
+- extendedWaitUntil:
+    notVisible:
+      id: "starts-at"
+    timeout: 20000
+- extendedWaitUntil:
+    notVisible:
+      id: "day-saving"
+    timeout: 20000
+- pressKey: Home
+- killApp
+- launchApp:
+    stopApp: false
+- extendedWaitUntil:
+    visible:
+      id: "start-time"
+    timeout: 30000
+- assertNotVisible:
+    id: "starts-at"
+- takeScreenshot: day-after-kill
+- tapOn:
+    id: "section-back"
 # The library: opened, searched, then one muscle, and an exercise from it.
 - tapOn:
     id: "training-options"
