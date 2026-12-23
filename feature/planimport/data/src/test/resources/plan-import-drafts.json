@@ -1,0 +1,95 @@
+{
+  "unread": "The meal plan on page 3 could not be read.",
+  "workout": {
+    "name": "Plano de força",
+    "days": [
+      {
+        "label": "Treino A",
+        "weekday": "Monday",
+        "exercises": [
+          {
+            "name": "Supino",
+            "reps": "8-10",
+            "load": "60 kg",
+            "notes": "Descer devagar",
+            "sets": 4,
+            "restSeconds": 90,
+            "flags": ["Read as Barbell Bench Press"],
+            "catalogSlug": "barbell-bench-press-medium-grip"
+          },
+          { "name": "Prancha", "reps": "", "load": "", "notes": "" }
+        ]
+      }
+    ],
+    "unparsed": ["Aquecer 10 min"]
+  },
+  "meal": {
+    "name": "Plano",
+    "planType": "mid_carb",
+    "mode": "advanced",
+    "hasTarget": true,
+    "canConfirm": false,
+    "everyDay": true,
+    "notes": "Beber 2 L de água.",
+    "customCarbPct": 35.5,
+    "unparsed": ["Suplementos"],
+    "days": [
+      {
+        "label": "Every day",
+        "weekday": 1,
+        "totals": { "calories": 1500.5, "proteinG": 130.2, "carbG": 120.4, "fatG": 50.1 },
+        "target": { "calories": 1600.5, "proteinG": 140.5, "carbG": 130.5, "fatG": 55.5 },
+        "remaining": { "calories": 100.5, "proteinG": 10.3, "carbG": 10.1, "fatG": 5.4 },
+        "over": [],
+        "meals": [
+          {
+            "name": "Almoço",
+            "optionLabel": "Opção 1",
+            "foods": [
+              {
+                "food": "Chicken breast",
+                "unit": "g",
+                "matchedName": "Chicken breast, grilled",
+                "saveAsMine": false,
+                "quantity": 150.5,
+                "grams": 150.5,
+                "sourceText": "150 g frango grelhado",
+                "ingredientId": "i1",
+                "candidates": [{ "id": "i1", "name": "Chicken breast, grilled" }],
+                "macros": { "calories": 240.5, "proteinG": 45.5, "carbG": 0.5, "fatG": 5.5 },
+                "statedProteinG": 46.5,
+                "statedCarbG": 0.5,
+                "statedFatG": 5.5,
+                "flags": ["Matched by name"],
+                "checks": []
+              }
+            ],
+            "alternatives": [
+              {
+                "label": "Opção 2",
+                "foods": [
+                  {
+                    "food": "Cod",
+                    "unit": "",
+                    "matchedName": "",
+                    "saveAsMine": false,
+                    "grams": 250.5,
+                    "sourceText": "peixe branco à vontade",
+                    "estimated": true,
+                    "optional": true,
+                    "checks": ["Choose an ingredient"]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Snack",
+            "optional": true,
+            "foods": [{ "food": "Apple", "unit": "un", "matchedName": "", "saveAsMine": true, "quantity": 1.5 }]
+          }
+        ]
+      }
+    ]
+  }
+}

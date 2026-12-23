@@ -28,12 +28,23 @@ appId: ${APP_ID}
     id: "attach"
 - tapOn:
     id: "attach-photos"
-- tapOn:
-    text: "Photo taken on.*"
-    index: 0
-- tapOn:
-    text: "Done"
-    optional: true
+- runFlow:
+    when:
+      true: ${SDK >= 33}
+    commands:
+      - tapOn:
+          text: "Photo taken on.*"
+          index: 0
+      - tapOn:
+          text: "Done"
+          optional: true
+# An older Android may have no photo picker; the file picker opens on Downloads instead.
+- runFlow:
+    when:
+      true: ${SDK < 33}
+    commands:
+      - tapOn:
+          text: "khepri-attach-photo.jpg"
 - extendedWaitUntil:
     visible:
       text: "Photo, photo.jpg"

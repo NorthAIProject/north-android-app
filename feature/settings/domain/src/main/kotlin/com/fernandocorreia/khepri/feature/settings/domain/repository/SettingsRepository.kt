@@ -44,4 +44,5 @@ object UnknownField {
     const val COACHING_TONE: String = "coachingTone"
     const val UNITS_SYSTEM: String = "unitsSystem"
     const val STATS_DIGEST_CADENCE: String = "statsDigestCadence"
+    const val AGENT_KIND: String = "kind"
 }

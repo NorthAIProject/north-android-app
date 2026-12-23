@@ -22,16 +22,16 @@ internal object NavPlanner {
         leaveSheets(state.selected, plain(state, command, newOpening))
 
     /**
-     * A tab that is left loses its sheet, except one holding a form ([Sheet.survivesProcessDeath]): it stays on its tab
-     * and is back, form and all, when the tab shows again. iOS presents its sheets over the whole tab view, so a link
-     * that changes tab there leaves the check-in showing over the new tab; here each tab draws only its own stack, so
-     * the check-in waits on its tab instead of being thrown away with what was typed.
+     * A tab that is left loses its sheet, except one holding a form or a secret ([Sheet.staysOnItsTab]): it stays on
+     * its tab and is back, form and all, when the tab shows again. iOS presents its sheets over the whole tab view, so
+     * a link that changes tab there leaves the check-in showing over the new tab; here each tab draws only its own
+     * stack, so the check-in waits on its tab instead of being thrown away with what was typed.
      */
     private fun leaveSheets(from: AppTab, plan: NavPlan): NavPlan {
         val next = plan.state
         val stack = next.stack(from)
         if (next.selected == from || stack.last() !is Sheet) return plan
-        val kept = stack.dropLastWhile { it is Sheet && !it.survivesProcessDeath }
+        val kept = stack.dropLastWhile { it is Sheet && !it.staysOnItsTab }
         return plan.copy(state = next.with(from, kept, select = false))
     }
 
@@ -64,6 +64,8 @@ internal object NavPlanner {
                     if (Route.Settings in stack) stack else stack.dropLastWhile { it is Sheet } + Route.Settings
                 NavPlan(state.with(AppTab.More, opened))
             }
+            is AppDestination.StravaReturn ->
+                NavPlan(overStrava(state), listOf(ScreenAsk.StravaReturned(destination.result)))
             is AppDestination.TrainingDay -> NavPlan(trainingDay(state, destination.day))
             is AppDestination.StartWorkout ->
                 NavPlan(trainingDay(state, destination.day), listOf(ScreenAsk.StartWorkout))
@@ -118,8 +120,24 @@ internal object NavPlanner {
         return state.with(AppTab.More, if (stack.getOrNull(1) == route) stack else root(AppTab.More) + route)
     }
 
+    /**
+     * Strava's page on top of More: the one its sign-in left from, or a new one over Settings. The browser opens this
+     * link by itself, so it never throws away a form or a secret More holds; the ask then waits for the page.
+     */
+    private fun overStrava(state: TabStacks): TabStacks {
+        val page = Route.SettingsPage(SettingsPageId.Strava)
+        val stack = state.stack(AppTab.More)
+        val opened =
+            when {
+                (stack.last() as? Sheet)?.staysOnItsTab == true -> stack
+                page in stack -> stack.take(stack.lastIndexOf(page) + 1)
+                else -> root(AppTab.More) + Route.Settings + page
+            }
+        return state.with(AppTab.More, opened)
+    }
+
     private fun more(state: TabStacks, section: String, route: Route): TabStacks =
-        state.with(AppTab.More, sectionStack(section) + route)
+        state.with(AppTab.More, root(AppTab.More) + Route.Section(section) + route)
 
     /**
      * iOS `CrewLinkLanding`: a link for the crew whose space is on top of More moves that space to the channel; any
@@ -135,6 +153,4 @@ internal object NavPlanner {
     }
 
     private fun root(tab: AppTab): List<Route> = listOf(Route.TabRoot(tab))
-
-    private fun sectionStack(id: String): List<Route> = root(AppTab.More) + Route.Section(id)
 }

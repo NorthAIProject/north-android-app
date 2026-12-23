@@ -5,6 +5,11 @@ import com.fernandocorreia.khepri.core.api.endpoint.SettingsApi
 import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.Outcome
 import com.fernandocorreia.khepri.core.network.khepriRetrofit
+import com.fernandocorreia.khepri.feature.settings.domain.appearance.AppearanceSetting
+import com.fernandocorreia.khepri.feature.settings.domain.model.AccountSettings
+import com.fernandocorreia.khepri.feature.settings.domain.model.AiCurrent
+import com.fernandocorreia.khepri.feature.settings.domain.model.AiKey
+import com.fernandocorreia.khepri.feature.settings.domain.model.AiProvider
 import com.fernandocorreia.khepri.feature.settings.domain.model.CoachingTone
 import com.fernandocorreia.khepri.feature.settings.domain.model.Diet
 import com.fernandocorreia.khepri.feature.settings.domain.model.Preferences
@@ -25,6 +30,7 @@ import mockwebserver3.RecordedRequest
 import okhttp3.OkHttpClient
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -32,6 +38,8 @@ import org.junit.jupiter.api.Test
 class SettingsRepositoryImplTest {
     private val server = MockWebServer()
     private lateinit var repository: SettingsRepositoryImpl
+    private lateinit var account: AccountSettingsRepositoryImpl
+    private lateinit var ai: AiProviderRepositoryImpl
 
     @BeforeEach
     fun start() {
@@ -40,6 +48,8 @@ class SettingsRepositoryImplTest {
         val retrofit = khepriRetrofit(server.url("/").toString(), client)
         repository =
             SettingsRepositoryImpl(retrofit.create(SettingsApi::class.java), retrofit.create(AccountApi::class.java))
+        account = AccountSettingsRepositoryImpl(retrofit.create(SettingsApi::class.java))
+        ai = AiProviderRepositoryImpl(retrofit.create(SettingsApi::class.java))
     }
 
     @AfterEach fun stop() = server.close()
@@ -84,6 +94,39 @@ class SettingsRepositoryImplTest {
         assertEquals(setOf("email", "displayName", "timezone", "locale", "coachingStyle", "coachingTone"), body.keys)
         assertEquals(JsonPrimitive("tough_love"), body["coachingTone"])
         assertEquals(JsonPrimitive("Ana M"), body["displayName"])
+    }
+
+    @Test
+    fun `the account's settings are its language and appearance, null until it chose one`() = runTest {
+        answer(golden("profile-appearance"))
+        assertEquals(Outcome.Ok(AccountSettings("en", AppearanceSetting.Light)), account.accountSettings())
+        answer(golden("profile"))
+        assertEquals(Outcome.Ok(AccountSettings("en", appearance = null)), account.accountSettings())
+    }
+
+    @Test
+    fun `an appearance save sends the server's own profile back with only the appearance changed`() = runTest {
+        answer(golden("profile"))
+        answer(golden("profile-appearance"))
+        assertEquals(Outcome.Ok(Unit), account.saveAppearance(AppearanceSetting.Dark))
+        assertEquals("GET", sent().first.method)
+        val (request, body) = sent()
+        assertEquals("PUT", request.method)
+        val stored = Json.parseToJsonElement(golden("profile")).jsonObject
+        assertEquals(stored + ("appearance" to JsonPrimitive("dark")), body.toMap())
+    }
+
+    @Test
+    fun `an appearance save writes nothing over a profile it cannot read or send back whole`() = runTest {
+        answer("{}", code = 500)
+        assertEquals(
+            AppError.Server::class,
+            (account.saveAppearance(AppearanceSetting.Dark) as Outcome.Err).error::class,
+        )
+        answer(golden("profile").replace("\"direct\"", "\"stoic\""))
+        val refused = (account.saveAppearance(AppearanceSetting.Dark) as Outcome.Err).error
+        assertEquals(UNKNOWN_VALUE, (refused as AppError.FieldValidation).fields["coachingTone"])
+        assertEquals(2, server.requestCount)
     }
 
     @Test
@@ -201,5 +244,47 @@ class SettingsRepositoryImplTest {
             repository.saveProfile(ana),
         )
         assertEquals(1, server.requestCount)
+    }
+
+    @Test
+    fun `AI settings read the providers and the key in use, never the key itself`() = runTest {
+        answer(golden("ai-settings"))
+        val settings = (ai.aiSettings() as Outcome.Ok).value
+        assertEquals("/api/v1/settings/ai", sent().first.url.encodedPath)
+        assertEquals(
+            AiProvider(
+                name = "openrouter",
+                label = "OpenRouter",
+                baseUrl = "https://openrouter.ai/api/v1",
+                defaultModel = "openai/gpt-4o-mini",
+                keyHint = "sk-or-…",
+                note = "Hundreds of models behind one key.",
+            ),
+            settings.providers[0],
+        )
+        assertEquals(AiProvider(name = "hermes", label = "Hermes", requiresBaseUrl = true), settings.providers[1])
+        assertEquals(AiCurrent("openrouter", "…9f2c", "openai/gpt-4o-mini", supportsTools = true), settings.current)
+        assertEquals("OpenRouter", settings.label("openrouter"))
+    }
+
+    @Test
+    fun `saving a key sends blank model and base URL absent`() = runTest {
+        answer(golden("ai-settings"))
+        ai.saveAiKey(AiKey("openrouter", "key-under-test", "", ""))
+        val (request, body) = sent()
+        assertEquals("PUT", request.method)
+        assertEquals(setOf("provider", "apiKey"), body.keys)
+        assertEquals(JsonPrimitive("key-under-test"), body["apiKey"])
+        answer(golden("ai-settings"))
+        ai.saveAiKey(AiKey("hermes", "key-under-test", "my-model", "https://gateway.example.com/v1"))
+        assertEquals(setOf("provider", "apiKey", "model", "baseUrl"), sent().second.keys)
+    }
+
+    @Test
+    fun `going back to Khepri's providers takes a 204, and a key never prints`() = runTest {
+        server.enqueue(MockResponse.Builder().code(204).build())
+        assertEquals(Outcome.Ok(Unit), ai.removeAiKey())
+        assertEquals("DELETE", sent().first.method)
+        assertFalse(AiKey("openrouter", "key-under-test", "", "").toString().contains("key-under-test"))
     }
 }

@@ -2,4 +2,13 @@
 <!-- Merges into the app: every API call goes through this module's clients. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET" />
+
+    <application>
+        <!-- Where the camera app writes a photo taken for an upload. Reached only through an intent's grant. -->
+        <provider
+            android:name=".multipart.CapturedPhotoProvider"
+            android:authorities="${applicationId}.captures"
+            android:exported="false"
+            android:grantUriPermissions="true" />
+    </application>
 </manifest>

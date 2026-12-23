@@ -24,7 +24,17 @@ put back. `NotificationsPage` saves from the top bar: switches, hour and stats-d
 quiet hours through Material's time dialog (`ClockTime` turns "22:00" into a time and back), photo steppers; a reload
 keeps unsaved edits, and a digest cadence this build does not know keeps Save off. `DeleteAccountSheet`
 (`Sheet.DeleteAccount`) takes the account's email typed as the confirmation, ignoring case and surrounding spaces, and
-signs out once the server deletes it. `AcknowledgementsPage` credits the body figure. AI Data Sharing is drawn by
+signs out once the server deletes it. `AcknowledgementsPage` credits the body figure. `AiProviderPage`
+shows the key in use (provider, key hint, model, coach tools Supported, Not supported or Checking, the last problem)
+with Change Key and Use Khepri's Providers, Khepri's providers with Use My Own Key, or that the server cannot store
+keys. `AiKeySheet` (`Sheet.AiKey`) picks a provider, takes the key masked, an optional model and, for a provider that
+needs its own gateway, its base URL; the key lives only in its ViewModel, never in `SavedStateHandle`, so the sheet is
+not restored after process death. `AssistantsPage` lists the agents connected over MCP (revoke from each row's menu),
+opens `NewAgentSheet` (`Sheet.NewAgent(kind)`: a name and a kind, then the token, held open until it is copied) and
+`AgentActivityPage`, and shows the connector URL and the message for an assistant that takes a key (copy, share).
+`TelegramPage` links Telegram with a one-time code and reloads when it comes back to the front; `CalendarPage` connects
+an MCP calendar with an optional token. `StravaPage` signs in through `rememberSignInTab` (`:core:ui`) and hears how it
+ended from there or from `ScreenAsk.StravaReturned`, the `khepri://fitness/strava` link. AI Data Sharing is drawn by
 `:feature:auth:ui`. Spec:
 `docs/feature-specs/settings.md`. iOS: `K/khepri/Features/Settings/MoreScreen.swift`,
 `SettingsScreen.swift`.

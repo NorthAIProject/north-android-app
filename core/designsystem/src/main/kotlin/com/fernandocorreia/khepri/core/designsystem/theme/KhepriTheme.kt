@@ -24,12 +24,7 @@ private val darkScheme = KhepriColors.Dark.scheme(dark = true)
  */
 @Composable
 public fun KhepriTheme(appearance: Appearance = Appearance.System, content: @Composable () -> Unit) {
-    val dark =
-        when (appearance) {
-            Appearance.System -> isSystemInDarkTheme()
-            Appearance.Light -> false
-            Appearance.Dark -> true
-        }
+    val dark = appearance.isDark()
     val colors = if (dark) KhepriColors.Dark else KhepriColors.Light
     val radii = Radii()
     CompositionLocalProvider(LocalColors provides colors, LocalRadii provides radii) {
@@ -42,6 +37,16 @@ public fun KhepriTheme(appearance: Appearance = Appearance.System, content: @Com
         }
     }
 }
+
+/** Whether this draws dark now; [Appearance.System] follows the phone. */
+@Composable
+@ReadOnlyComposable
+public fun Appearance.isDark(): Boolean =
+    when (this) {
+        Appearance.System -> isSystemInDarkTheme()
+        Appearance.Light -> false
+        Appearance.Dark -> true
+    }
 
 /** Tokens Material 3 has no slot for. */
 public object KhepriTheme {

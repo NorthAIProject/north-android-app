@@ -1,0 +1,50 @@
+package com.fernandocorreia.khepri.core.network.multipart
+
+import android.annotation.SuppressLint
+import android.content.Context
+import android.net.Uri
+import com.fernandocorreia.khepri.core.common.DispatcherProvider
+import com.fernandocorreia.khepri.core.common.PhotoCaptures
+import com.fernandocorreia.khepri.core.common.SignOutCleaner
+import com.fernandocorreia.khepri.core.common.SignOutReason
+import java.io.File
+import java.io.IOException
+import java.time.Clock
+import java.util.UUID
+import kotlinx.coroutines.withContext
+
+/**
+ * Captures behind [CapturedPhotoProvider]. A capture is discarded once read; one left over an hour by a process that
+ * died goes with the next, and sign-out empties the folder.
+ */
+internal class ContentPhotoCaptures(
+    private val context: Context,
+    private val dispatchers: DispatcherProvider,
+    private val clock: Clock,
+) : PhotoCaptures, SignOutCleaner {
+    private val folder by lazy { CapturedPhotoProvider.folder(context) }
+
+    override suspend fun create(): String? =
+        withContext(dispatchers.io) {
+            try {
+                folder.mkdirs()
+                val stale = clock.millis() - ContentPickedFiles.LEFTOVER_MS
+                folder.listFiles()?.filter { it.lastModified() < stale }?.forEach { it.delete() }
+                val name = "capture-${UUID.randomUUID()}.jpg"
+                File(folder, name).createNewFile()
+                "content://${CapturedPhotoProvider.authority(context)}/$name"
+            } catch (expected: IOException) {
+                null
+            }
+        }
+
+    override suspend fun discard(uri: String) {
+        @SuppressLint("UseKtx") // core-ktx is not in the catalog; a new dependency needs the owner.
+        val name = Uri.parse(uri).lastPathSegment?.takeIf { CapturedPhotoProvider.NAME.matches(it) } ?: return
+        withContext(dispatchers.io) { File(folder, name).delete() }
+    }
+
+    override suspend fun afterLogout(reason: SignOutReason) {
+        withContext(dispatchers.io) { folder.deleteRecursively() }
+    }
+}

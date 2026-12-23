@@ -1,5 +1,9 @@
 # :feature:progress:data
 
-DTO mappers, Room entities and DAOs, repository implementations, Hilt module.
+DTO mappers, repository implementations, Hilt module. Nothing is cached.
 
-Empty until Phase 3. Spec: `docs/feature-specs/progress.md`.
+`TrainingStatsRepositoryImpl` reads `GET /training-stats/strength`, `/strength/{liftKey}/rep-records`, `/body`,
+`/balance` (8 weeks), `/plan` (12 weeks) and `/changes` through the generated `TrainingStatsApi`. It holds no state and
+this module does not depend on `:core:database`: trends are never on disk (design 6.5), so every open asks the server.
+A 404 is `AppError.NotFound` like any other error. The mappers in `remote/` are tested against every
+`trainingstats_*` golden; a month that is not `YYYY-MM` is `InvalidResponse`.

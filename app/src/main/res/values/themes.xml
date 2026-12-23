@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- What Android draws while the app starts; KhepriTheme draws everything after. -->
+    <style name="Theme.Khepri" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowBackground">@color/launch_background</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">@bool/launch_is_light</item>
+        <item name="android:navigationBarColor">@color/launch_background</item>
+        <item name="android:windowLightNavigationBar">@bool/launch_is_light</item>
+    </style>
+</resources>

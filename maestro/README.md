@@ -1,7 +1,7 @@
 # UI flows
 
 [Maestro](https://maestro.mobile.dev) flows run against an emulator and a local backend.
-They are not part of `./gradlew check`. Run every flow on both `debug` and `minified` before a phase closes.
+They are not part of `./gradlew check`. Run every flow on both `debug` and `minified` before a phase closes, and on `minified` on an API 28 emulator too, the oldest Android the app supports.
 
 | Flow | Proves | Account |
 |---|---|---|
@@ -16,15 +16,18 @@ They are not part of `./gradlew check`. Run every flow on both `debug` and `mini
 | `decisions` | Decisions from `khepri://decisions`: a decision opens on its own screen, its outcome and Yes are saved and the list and calibration line show them, a new one comes from the sheet, a swipe deletes one and Undo brings it back | New, `--consented --decision` |
 | `coach-approval` | A coach write: `water` asks, Allow logs it and "Logged 250 ml of water." follows; asked again, Not Now and "Okay, I won't log it." | New, `--consented` |
 | `coach-attach` | Attachments through the system pickers: a photo from Photo Library and a text file from Files are uploaded and sent; a 9 MB file is refused ("That file is larger than 8 MB.") before anything is sent. `run.sh` pushes `maestro/fixtures/` and the large file first | New, `--consented`, local storage |
+| `plan-import` | A workout plan imported from Training: a CSV picked in Files (the backend reads a sheet without the model), a day given its weekday, a changed name, Save, and the confirmation by name. `run.sh` pushes the CSV first. Written 2026-12-22, not yet run on a device | New, `--consented` |
 | `ai-off` | AI sharing declined: Coach shows AI is off with its review, Today has no orb | New, `--declined` |
 | `offline-today` | A failed save stays in the form; a cold offline launch opens on the stored Today; a pull back online clears the line | New, `--consented` |
-| `settings` | From More: Coaching Style saves Socratic and Warm and both are there when it is opened again; the rating switch keeps its choice; Delete Account is off until the email is typed, then deletes the account and lands on sign-in | New, `--consented` (deleted by the flow) |
+| `settings` | From More: Coaching Style saves Socratic and Warm and both are there when it is opened again; Dark is there after a restart; the rating switch keeps its choice; Delete Account is off until the email is typed, then deletes the account and lands on sign-in | New, `--consented` (deleted by the flow) |
+| `language` | Settings, Language, on an English phone: Spanish is saved and the app switches on the spot, still speaks it after a cold start with no network, and English puts the phone's own back. Run it below Android 13 too, where AppCompat keeps the language instead of Android | New, `--consented` |
+| `export` | Settings, Export My Data: the system file picker closed once without a place, an export with no network that leaves no file, the zip saved to Downloads, then one with no network over the same file, which stays whole (`run.sh` pulls and tests it) | New, `--consented` |
 
 Steps several flows share are in `common/`. Every flow starts from a cleared app, so the guided tour comes up over the tabs the first time they show; `common/skip-tour.yaml` skips it, and a flow runs it before it looks for anything on the tabs (the tour hides them from the accessibility tree). A flow that kills the app skips the tour first, so the finished flag is on disk.
 
 ## Run them
 
-`maestro/run.sh <debug|minified> <flow>...` does steps 2 and 4 for each flow once the backend runs and the build is installed: it seeds a new account with the right options, runs the flow, and fails it on a StrictMode line, a crash or an ANR, or, for `check-in-draft`, `offline-today` and `onboarding-resume`, when the app did not start a second time (the flow passed on a warm app). It refuses any build but the two local ones. `ADB`, `MAESTRO` and `MAESTRO_OUT` override the tools and the output folder (`build/maestro`).
+`maestro/run.sh <debug|minified> <flow>...` does steps 2 and 4 for each flow once the backend runs and the build is installed: it seeds a new account with the right options, runs the flow, and fails it on a StrictMode line, a crash or an ANR, or, for the flows that restart it (`check-in-draft`, `offline-today`, `onboarding-resume`, `settings`, `language`), when the app did not start a second time (the flow passed on a warm app). It refuses any build but the two local ones. `ADB`, `MAESTRO` and `MAESTRO_OUT` override the tools and the output folder (`build/maestro`).
 
 By hand:
 
@@ -52,6 +55,7 @@ By hand:
      - `fail`: the provider answers 500 and the backend refuses the turn before streaming: `503` "The coach is busy right now. Try again in a moment." A stream the provider cuts short is not an error to the backend: it stores what arrived and sends `done`, so no script produces an `error` event (unit tests cover it).
    - `coach-attach` uploads, so the backend needs somewhere to store them. Without storage an upload is a 500. A local SeaweedFS does it: `docker run -d --name <name> -p 127.0.0.1:9100:8333 chrislusf/seaweedfs server -s3 -dir=/data`, then `curl -X PUT http://127.0.0.1:9100/north-media` to create the bucket, and start the backend with `STORAGE_ENDPOINT=http://127.0.0.1:9100 STORAGE_BUCKET=north-media STORAGE_REGION=us-east-1 STORAGE_USE_PATH_STYLE=true` and any `STORAGE_ACCESS_KEY` / `STORAGE_SECRET_KEY` (this SeaweedFS has no identities configured, so it checks none).
    - In development the backend refuses to start without `POSTHOG_API_KEY`. Give it a dummy key and point `POSTHOG_HOST` at a closed local port, so no events leave the machine.
+   - `settings` expects Strava to be set up: start the backend with any `STRAVA_CLIENT_ID` and `STRAVA_CLIENT_SECRET`. The flow never opens strava.com.
 
 2. Create a throwaway account for each run. A check-in and a consent answer cannot be taken back, so a used account fails the flow. The script generates the password into the file, never prints it, and refuses a host that is not local:
 
@@ -61,7 +65,9 @@ By hand:
 
    `--help` lists the other seeds (past check-ins, a briefing, an account mid-onboarding, a friend, a crew, a training plan, weeks of history). The inventory of what each lane needs, and how each seed is created and read back, is in `docs/plans/phase-3-feature-lanes.md`. A new seed is added only after it has been read back through the API on the local backend. Use a new email for every account. The backend allows 10 sign-ups, sign-ins and password resets a minute from one address, and `--friend` spends two of them.
 
-3. Install a build that points at `10.0.2.2:8090`: `debug` (`com.fernandocorreia.khepri.debug`) or `minified` (`com.fernandocorreia.khepri.minified`, release code under R8). These builds declare `ACCESS_LOCAL_NETWORK`: from API 37 an app cannot reach a private address without it, and the connection times out silently. The flows grant it at launch; by hand, run `adb shell pm grant <app id> android.permission.ACCESS_LOCAL_NETWORK`.
+3. When another program holds port 8090, export `KHEPRI_API_PORT` (and start the backend with the same `PORT`) before building and before `run.sh`: the local builds and `new-account.py` both read it.
+
+   Install a build that points at `10.0.2.2:8090`: `debug` (`com.fernandocorreia.khepri.debug`) or `minified` (`com.fernandocorreia.khepri.minified`, release code under R8). These builds declare `ACCESS_LOCAL_NETWORK`: from API 37 an app cannot reach a private address without it, and the connection times out silently. The flows grant it at launch; by hand, run `adb shell pm grant <app id> android.permission.ACCESS_LOCAL_NETWORK`.
 
    Install only that one build. With two apps claiming `khepri://`, the link step stops at Android's "Open with" chooser.
 
@@ -70,7 +76,7 @@ By hand:
    ```sh
    adb logcat -c
    MAESTRO_CLI_NO_ANALYTICS=1 maestro test \
-     -e APP_ID=com.fernandocorreia.khepri.minified \
+     -e APP_ID=com.fernandocorreia.khepri.minified -e SDK=<API level> \
      -e EMAIL=<throwaway-email> -e PASSWORD="$(cat <password-file>)" \
      --test-output-dir <folder for screenshots> \
      maestro/flows/daily-loop.yaml
@@ -83,6 +89,7 @@ Never commit credentials, and never point a flow at production.
 
 - `offline-today` turns airplane mode on and off again, even when it fails. If Maestro itself was killed, run `adb shell cmd connectivity airplane-mode disable`.
 - On a busy machine the emulator starves: a `start timeout` in logcat means Android gave up on the process before any app code ran. Check `uptime` and run again.
+- `settings` on `debug` below Android 10 stops at the copied token: that emulator writes the host's clipboard to disk inside the call, which StrictMode ends the app for. Run it on `minified` there.
 - "System UI isn't responding" after a cold boot is the emulator, not the app: `adb shell settings put global hide_error_dialogs 1`, wait a minute, run again.
 - A StrictMode `LeakedClosableViolation` whose trace holds only `SurfaceControl.finalize` is the platform's, not the app's: seen once on API 37 at a load average of 70. Run again; one that names app code is a bug.
 - A tile or card is one node for TalkBack, with its text in child nodes: match `text` with `childOf: { id: … }`. A scale's number reports `checked`, not `selected`.

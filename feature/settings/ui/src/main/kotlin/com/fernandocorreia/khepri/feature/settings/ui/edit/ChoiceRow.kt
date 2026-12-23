@@ -26,8 +26,9 @@ internal fun ChoiceRow(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     detail: String? = null,
+    enabled: Boolean = true,
 ) {
-    GroupedRow(modifier, onClick = onClick, selected = selected) {
+    GroupedRow(modifier, onClick = onClick, enabled = enabled, selected = selected) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(label, style = MaterialTheme.typography.bodyLarge, color = KhepriTheme.colors.foreground)
             if (detail != null) {

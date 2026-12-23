@@ -1,0 +1,20 @@
+# Export My Data, saved under the name Android's file picker offers. Starts on
+# Settings, or on a picker whose Save did not take the last tap.
+appId: ${APP_ID}
+---
+- runFlow:
+    when:
+      visible:
+        id: "export"
+    commands:
+      - tapOn:
+          id: "export"
+- extendedWaitUntil:
+    visible: "khepri-export.zip"
+    timeout: 15000
+# A tap while the picker still slides in is lost.
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn:
+    id: "android:id/button1"
+    retryTapIfNoChange: true

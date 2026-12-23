@@ -28,6 +28,7 @@ import androidx.navigation3.runtime.EntryProviderScope
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.fernandocorreia.khepri.core.common.DispatcherProvider
 import com.fernandocorreia.khepri.core.common.SignedInState
+import com.fernandocorreia.khepri.core.common.review.ReviewPrompter
 import com.fernandocorreia.khepri.core.navigation.AppDestination
 import com.fernandocorreia.khepri.core.navigation.AppTab
 import com.fernandocorreia.khepri.core.navigation.NavigationRegistry
@@ -41,6 +42,7 @@ import com.fernandocorreia.khepri.core.navigation.ui.EntryInstaller
 import com.fernandocorreia.khepri.core.navigation.ui.TabHost
 import com.fernandocorreia.khepri.core.navigation.ui.screen
 import com.fernandocorreia.khepri.core.testing.FakeDataChangeBus
+import com.fernandocorreia.khepri.core.testing.FakeReviewStore
 import com.fernandocorreia.khepri.core.testing.immediateAccountWrites
 import com.fernandocorreia.khepri.core.ui.LocalReduceMotion
 import com.fernandocorreia.khepri.feature.coach.domain.model.CoachEvent
@@ -130,13 +132,17 @@ class QuickCoachTest {
             }
         }
 
+    private val reviews = ReviewPrompter(FakeReviewStore(), clock, CoroutineScope(Dispatchers.Unconfined))
+
     private fun show() {
         val entries =
             CoachEntries(
                 navigator,
                 list = { error("the list is CoachTabTest's") },
                 model = { id ->
-                    threads.getOrPut(id) { ThreadViewModel(id, stores, SavedStateHandle(), account, dispatchers) }
+                    threads.getOrPut(id) {
+                        ThreadViewModel(id, stores, SavedStateHandle(), reviews, account, dispatchers)
+                    }
                 },
                 quick = { quick },
             )

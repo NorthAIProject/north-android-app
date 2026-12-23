@@ -4,7 +4,7 @@
 
 **Goal:** The More tab and Settings at iOS parity: every More row; Settings with Account, Coaching Style, Units, Diets, Notifications, AI provider, assistants (MCP agents), Telegram, Calendar, Strava, language, appearance, AI data sharing, Show Me Around, review rows, Discord, acknowledgements, Sign Out and Delete Account.
 
-**Architecture:** `:feature:settings` (domain, data, ui) per `docs/feature-template.md`. The More root is this feature's `EntryInstaller.roots[More]`; its sections stay with their own features (`sections`), and the ones not ported yet land on the existing placeholder. Settings is a stack of pages pushed on More, not a sheet (see Owner gates, decision 1). The per-device appearance and the review prompter live in core, because the shell and other features use them.
+**Architecture:** `:feature:settings` (domain, data, ui) per `docs/feature-template.md`. The More root is this feature's `EntryInstaller.roots[More]`; its sections stay with their own features (`sections`), and the ones not ported yet land on the existing placeholder. Settings is a stack of pages pushed on More, not a sheet (see Owner gates, decision 1). The review prompter lives in core, because other features use it; the per-device appearance lives in this feature's domain, which the shell reads.
 
 **Tech Stack:** Kotlin, Compose, Hilt, Retrofit (generated `SettingsApi`-group operations listed under Facts), DataStore (catalog), Maestro.
 
@@ -103,8 +103,8 @@ class ReviewPrompter(store: ReviewStore, clock: Clock) {
     val shouldPrompt: Boolean; fun didPrompt(); fun skipPrompt()
 }
 
-// D3, :core:datastore + app shell
-class AppearanceStore { val appearance: StateFlow<Appearance>; fun choose(a: Appearance); var pendingUpload: Boolean }
+// D3, :feature:settings:domain; its AppearanceStore port is implemented in :app
+class AppearanceChoice { val stored: StateFlow<StoredAppearance?>; suspend fun choose(setting: AppearanceSetting): Outcome<Unit> }
 ```
 
 ## Global Constraints
@@ -257,66 +257,96 @@ Done 2026-12-20, with these choices: the store is `ReviewFlags` in `:app` on the
 
 ### Task 8 (D2): AI provider
 
-- [ ] Read `ConnectionSettings.swift` 1–151 again.
-- [ ] Port `AIProviderSettings` and `AIKeySheet`:
+- [x] Read `ConnectionSettings.swift` 1–151 again.
+- [x] Port `AIProviderSettings` and `AIKeySheet`:
   - States: off, current, none.
   - Coach tools: Supported, Not supported (orange), or Checking.
   - Last problem; Change Key; "Use Khepri's Providers" (destructive).
   - In the sheet: provider picker, a password field for the key, optional model and base URL (blank is sent absent), and Save, disabled until a provider and key are given.
-- [ ] Tests:
+- [x] Tests:
   - the key never reaches `SavedStateHandle` or a log;
   - a refusal keeps the sheet.
 
+Done 2026-12-20 on `feat/phase-3-lane-d2-connections`, with these choices: the calls live in their own `AiProviderRepository` (the settings repository was at detekt's function limit, and the rest of D2 adds more). The base URL field shows only for a provider that requires one (recorded in the spec's "Where Android differs"). The local backend runs without `ENCRYPTION_KEY`, so the `settings` flow checks only the "off" page on the device; the key sheet, Save and removal are covered by unit and screenshot tests against stubs. Fable reviewed Task 8 (2026-12-20); fixed: a refusal's reason shows under the field the server names, with focus there; the sheet holds still while saving (a new `HoldSheet` in `:core:navigation`, which Task 9's token sheet also uses) and ignores the provider rows then; another provider starts without the model in use; a key of spaces keeps Save off; the key field tells autofill it holds nothing to fill or save; the page's reload after a save replaces a load still running and says so if it fails; the spinners are labelled. Not changed, recorded in the spec: the page loads again after a save rather than taking its answer, and the generated request type would print the key in a `toString` that nothing calls. Still to check on a device with Google Password Manager on: no offer to save the key.
+
 ### Task 9 (D2): Assistants, Telegram, Calendar
 
-- [ ] **Assistants.** Port `AgentConnections` with `AssistantExamples`, `ConnectAssistantSections` (copy URL, copy message, share message with `ACTION_SEND` text, never a key), `NewConnectionSheet` and `TokenSheet` (cannot be dismissed until Copy Token; not kept across process death), plus revoke and `ActivityList`.
+- [x] **Assistants.** Port `AgentConnections` with `AssistantExamples`, `ConnectAssistantSections` (copy URL, copy message, share message with `ACTION_SEND` text, never a key), `NewConnectionSheet` and `TokenSheet` (cannot be dismissed until Copy Token; not kept across process death), plus revoke and `ActivityList`.
   - Port `AssistantSetupTests` (5). The message is always the template at this pin.
   - The guide link is `https://kheprios.com/connect?from=app`.
   - Relative times use the app clock and the app's language.
-- [ ] **Telegram.**
+- [x] **Telegram.**
   - States: not set up, linked (status, bot, last message), not linked.
   - Link: issue the code, then open the deep link when there is one; otherwise show "Send /start CODE".
   - Reload when the app comes back to the front, as iOS's `scenePhase`.
-- [ ] **Calendar.** Not available, connected (server, status, last problem, Disconnect), or connect (URL and an optional token; Connect, disabled while working).
-- [ ] Extend the `settings` flow with the agent token step: Connect an Agent → Create → Copy Token → Done.
+- [x] **Calendar.** Not available, connected (server, status, last problem, Disconnect), or connect (URL and an optional token; Connect, disabled while working).
+- [x] Extend the `settings` flow with the agent token step: Connect an Agent → Create → Copy Token → Done.
+
+Done 2026-12-20 on `feat/phase-3-lane-d2-connections`. Agents, Telegram and Calendar each have their own repository (`AgentsRepository` with activity, `TelegramRepository`, `CalendarRepository`), mapped in `ConnectionMappers.kt`; only connecting and revoking an agent emit `DataScope.Profile` (the Assistants page reloads on it), since no other screen shows Telegram or the calendar. Connect an Agent and its token are one sheet (`Sheet.NewAgent(kind)`) whose ViewModel holds the token in memory only; `HoldSheet` keeps it open until Copy Token. The clipboard and share helpers are new in `:core:ui` (`Clipboard.copy(text, sensitive)`, `Context.shareText`). Differences from iOS are in the spec. The `settings` flow now connects an agent, checks Back does not close the token, copies it, reopens the sheet on an empty form, revokes the agent, opens Activity, and checks Telegram is off and the calendar form is on. Known flake, unchanged: in a whole-project `check` under parallel load, a first capture in `feature:settings:ui` (`notifications_loading`, `delete_account`) can come out blank; the module's own verification passes alone, and CI is green.
+
+Fable review of Task 9 (fixed): the new-agent and AI key sheets stay on More when a link opens another tab (`Sheet.staysOnItsTab`); the token and the setup snippet are no longer selectable, since the selection toolbar copies without the sensitive mark, and that mark is now set on every Android version; a reload asked for during a save runs when the save ends (`EditableCard`); Copied shows only once the clipboard has the text; Telegram and Calendar rows are disabled while a write runs (`NavigationRow(enabled)`); TalkBack hears the form turn into the token, "Copied", and which agent a More button belongs to. Left as it is: connecting or revoking an agent emits `DataScope.Profile`, which also reloads the Settings account row (one extra GET).
 
 ### Task 10 (D2): Strava
 
-- [ ] Read `FitnessSettings.swift` 1–143 and `StravaConnectResult`.
-- [ ] Status, Sync Now, and Disconnect with its confirmation ("Activities already imported stay in your history.").
-- [ ] Connect: fetch `authorizeUrl` and open it in the browser (gate 2). The return on `khepri://fitness/strava?...` is parsed by a port of `StravaConnectResult` into its message, then the page reloads. Port its tests if iOS has them.
-- [ ] Close D2 as Task 7 closes D1: flows, docs, Fable's review, PR, report.
+- [x] Read `FitnessSettings.swift` 1–143 and `StravaConnectResult`.
+- [x] Status, Sync Now, and Disconnect with its confirmation ("Activities already imported stay in your history.").
+- [x] Connect: fetch `authorizeUrl` and open it in the browser (gate 2). The return on `khepri://fitness/strava?...` is parsed by a port of `StravaConnectResult` into its message, then the page reloads. Port its tests if iOS has them.
+- [x] Close D2 as Task 7 closes D1: flows, docs, Fable's review, PR, report.
+
+Built with an Auth Tab (`AuthTabIntent`, stable since `androidx.browser` 1.9.0), not a plain Custom Tab: it is Android's counterpart of `ASWebAuthenticationSession`, closes itself on the `khepri` scheme, and falls back to a Custom Tab by itself. The result therefore arrives in one of two ways, through the launcher or as the deep link (`AppDestination.StravaReturn`, `ScreenAsk.StravaReturned`), and both reach the same event. `rememberSignInTab` is in `:core:ui` for Facebook (Lane C). Web links to `/app/fitness/strava` still open Progress.
+
+Fable review of Task 10 (no blocker; fixed): a sign-in address that arrives once the page is left is dropped; Connect waits while its sign-in opens; a Disconnect confirmation brought back after process death waits for a connected status; the sign-in's message shows only while not connected, and one reason at a time; the launcher reads the address through `DeepLinkParser`; the link back keeps a form or a secret More shows (`staysOnItsTab`) and is dropped for another account; a reload overtaken by a save runs again, and a pull during a save spins until that reload ends (`EditableCard`); coming back to the front moves "Last sync" on. New `StravaPageTest` drives Connect and both ways back through the page. Not done: reloading by itself while a sync runs, and a message on a phone with no browser; iOS has neither.
+
+Checked on the emulator (2026-12-22): Connect opens Strava's page in Chrome, asked for by name, over the app; Back returns to the page; Recents keeps the sign-in and the app's icon closes it (recorded in the spec). Still to check by hand: a real Strava sign-in from start to finish, and Connect on a phone with the Strava app.
 
 ### Task 11 (D3): Appearance
 
-- [ ] `AppearanceStore` in `:core:datastore`: per device, kept across sign-out, starting at `System`. The `MainActivity` theme reads it.
-- [ ] Settings row: a picker with System/Light/Dark that applies at once. The account save runs one at a time, and each sends the choice current when it runs. A failure marks it pending and shows "Saved on this phone, but not to your account: reason" (Android-only copy from iOS's "this iPhone").
-- [ ] Sync after `/me`:
+- [x] `AppearanceStore` (see "As built" for where it lives): per device, kept across sign-out, starting at `System`. The `MainActivity` theme reads it.
+- [x] Settings row: a picker with System/Light/Dark that applies at once. The account save runs one at a time, and each sends the choice current when it runs. A failure marks it pending and shows "Saved on this phone, but not to your account: reason" (Android-only copy from iOS's "this iPhone").
+- [x] Sync after `/me`:
   - a pending choice is sent and wins;
   - otherwise the account's value is adopted, unless the person chose while the profile loaded;
   - an account that never chose keeps this phone's choice.
-- [ ] Port `AppearanceSettingTests` (11).
+- [x] Port `AppearanceSettingTests` (11).
+
+**As built (2026-12-22):**
+
+- `AppearanceChoice` in `:feature:settings:domain` holds iOS `AppModel`'s logic (choose, save, sync). Its port `AppearanceStore` is `AppearanceFlags` in `:app`, over the `device` DataStore beside `ReviewFlags`, not in `:core:datastore`.
+- It syncs whenever `SignedInState.account` becomes known. Onboarding at launch does not sync: nobody can open Settings there, and the account is known once the wizard is done.
+- An unsent choice names its account (`unsentFor`), so the next person to sign in never gets it.
+- `AccountSettingsRepository.accountSettings()` reads the language and the appearance in one call; Task 12's sync uses the same one.
+- The domain's `AppearanceSetting` is mapped once, in `AppWindow.kt`, to the theme's `Appearance`, so `:core:designsystem` still depends on nothing.
+- `AppCompatDelegate.setDefaultNightMode` is not used: the theme parameter applies without recreating the activity.
 
 ### Task 12 (D3): Language and export
 
-- [ ] **Language page.**
+- [x] **Language page.**
   - The four tags, each named in itself.
   - Save sends the profile's `locale` and applies the app language. This uses gate 4's default, `LocaleManager` on API 33+ or this build's own copy below it, and the app switches at once.
   - Android-only footer.
-- [ ] **Language sync after `/me`.** The account's locale is applied if it differs.
-- [ ] **Language tests.** Port `AppLanguageTests`: apply ignores a tag the app does not ship, and every account language has a translation. Add a `locales_config.xml` test that the four tags are listed.
-- [ ] **Export.**
+- [x] **Language sync after `/me`.** The account's locale is applied if it differs.
+- [x] **Language tests.** Port `AppLanguageTests`: apply ignores a tag the app does not ship, and every account language has a translation. Add a `locales_config.xml` test that the four tags are listed.
+- [x] **Export.**
   - "Export My Data", then "Preparing…" while it runs.
-  - The save destination is chosen first (gate 3). The zip is streamed to the chosen file through `exportAccount` (a long call), and an error shows under the row.
+  - The save destination is chosen first (gate 3). The zip is streamed to the chosen file through `exportAccount`, and an error shows under the row.
+
+As built:
+
+- `LanguageSwitch` is the domain's port and `AppCompatLanguageSwitch` in `:app` the only place that touches AppCompat. `MainActivity` is an `AppCompatActivity` with the dark AppCompat theme.
+- `AccountSettingsSync` reads the profile once per sign-in and hands it to `LanguageChoice` and `AppearanceChoice`.
+- What the app shows is asked of the resources (`shown_language`, one per translation), so nothing is set, and the activity not recreated, when it already shows the account's language.
+- From API 33 the language is set through `LocaleManager`, off the main thread: Android writes it to disk before it answers, and AppCompat sets nothing while no activity is alive.
+- `localeFilters` keeps only the app's four languages. With a library's French in the app, a phone set to French, then Spanish, would show English.
+- `ExportApi` is hand-written with `@Streaming`: the generated call would hold the whole archive, photos included, in memory.
+- Robolectric shares one `Resources` between app and activity under AppCompat, so going back to the phone's own language is proved by the `language` flow on an API 28 emulator, not by a unit test.
 
 ### Task 13 (D3): Review successes, then close
 
-- [ ] Once PR #6 is settled:
-  - a coach reply counts as a success;
-  - so does a saved workout (Lane B) and a logged activity, as iOS.
-  - The first saved workout is a milestone (`once`).
-- [ ] The presenter that asks Play stays held (gate 5).
-- [ ] Close D3: flows (`settings` with appearance), docs, Fable's review, PR, report.
+- [x] A coach reply that ends well on screen counts as a success (`ThreadViewModel`), as iOS.
+- [x] `checkApiLevel` in every plain Kotlin module's `check`: the flows on Android 9 found `LocalDate.ofInstant` (Android 14) in `ReviewPrompter`, which ended the app after a coach reply on an older phone. Lint does not read those modules.
+- A saved workout, a logged activity and the first saved workout as a milestone move to Lane B, where those screens are built.
+- The presenter that asks Play stays held (gate 5).
+- [x] Close D3 (2026-12-22): the flows on API 37 and, for the first time, all 18 on API 28 (`minified`), docs, Fable's review, PR #11.
 
 ## Risks recorded now
 

@@ -6,6 +6,7 @@ plugins {
 }
 
 dependencies {
+    api(project(":core:model"))
     implementation(project(":core:common"))
     api(libs.navigation3.runtime)
     implementation(libs.navigation3.ui)

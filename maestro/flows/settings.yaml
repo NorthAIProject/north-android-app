@@ -1,6 +1,7 @@
 # Settings, as iOS SettingsUITests: from More, Coaching Style saves Socratic and
 # Warm, and both are there when the page is opened again (it loads from the
-# server); the rating switch keeps its choice; then Delete Account takes the
+# server); Dark is drawn at once, and is there again after a restart; the
+# rating switch keeps its choice; then Delete Account takes the
 # email typed back, deletes the account and signs out. Needs a new account,
 # which the flow deletes; see ../README.md.
 appId: ${APP_ID}
@@ -58,6 +59,183 @@ appId: ${APP_ID}
 - assertNotVisible:
     id: "settings-save"
 - pressKey: Back
+# AI Provider loads the server's answer; the local backend holds no encryption key, so it is off.
+- tapOn:
+    id: "settings-row-ai-provider"
+- extendedWaitUntil:
+    visible:
+      id: "ai-off"
+    timeout: 15000
+- pressKey: Back
+# AI Assistants: connect an agent. Its token holds the sheet (Back does nothing) until it is copied.
+- scrollUntilVisible:
+    element:
+      id: "settings-row-assistants"
+    direction: DOWN
+- tapOn:
+    id: "settings-row-assistants"
+- extendedWaitUntil:
+    visible:
+      id: "assistants-empty"
+    timeout: 15000
+- scrollUntilVisible:
+    element:
+      id: "assistants-connect"
+    direction: DOWN
+- tapOn:
+    id: "assistants-connect"
+- tapOn:
+    id: "new-agent-name"
+- inputText: "Flow laptop"
+- hideKeyboard
+- tapOn:
+    id: "new-agent-create"
+- extendedWaitUntil:
+    visible:
+      id: "new-agent-token"
+    timeout: 15000
+- pressKey: Back
+- assertVisible:
+    id: "new-agent-token"
+- takeScreenshot: agent-token
+- tapOn:
+    id: "new-agent-copy-token"
+- assertVisible:
+    text: "Copied"
+    childOf:
+      id: "new-agent-copy-token"
+- tapOn:
+    id: "new-agent-done"
+- extendedWaitUntil:
+    visible:
+      id: "assistants-agent-menu-.*"
+    timeout: 15000
+# Opened again, the sheet starts on an empty form, not the last token.
+- scrollUntilVisible:
+    element:
+      id: "assistants-connect"
+    direction: DOWN
+- tapOn:
+    id: "assistants-connect"
+- assertVisible:
+    id: "new-agent-name"
+- assertNotVisible:
+    id: "new-agent-token"
+- tapOn:
+    id: "new-agent-cancel"
+- scrollUntilVisible:
+    element:
+      id: "assistants-agent-menu-.*"
+    direction: UP
+- tapOn:
+    id: "assistants-agent-menu-.*"
+# The menu is its own window, which does not carry test tags as ids.
+- tapOn:
+    text: "Revoke"
+- extendedWaitUntil:
+    visible:
+      id: "assistants-empty"
+    timeout: 15000
+- scrollUntilVisible:
+    element:
+      id: "assistants-activity"
+    direction: DOWN
+- tapOn:
+    id: "assistants-activity"
+- extendedWaitUntil:
+    visible:
+      id: "activity-page"
+    timeout: 15000
+- pressKey: Back
+- pressKey: Back
+# Telegram is off on a server without a bot; the local backend has none.
+- scrollUntilVisible:
+    element:
+      id: "settings-row-telegram"
+    direction: DOWN
+- tapOn:
+    id: "settings-row-telegram"
+- extendedWaitUntil:
+    visible:
+      id: "telegram-off"
+    timeout: 15000
+- pressKey: Back
+# Calendar is on: the form to connect one.
+- tapOn:
+    id: "settings-row-calendar"
+- extendedWaitUntil:
+    visible:
+      id: "calendar-endpoint"
+    timeout: 15000
+- assertVisible:
+    id: "calendar-connect"
+    enabled: false
+- pressKey: Back
+# Strava is set up and not connected. The link its sign-in ends on says what happened, on Strava's page, and claims
+# nothing: "connected" from anywhere but the server leaves Connect there. The sign-in itself is strava.com's.
+- scrollUntilVisible:
+    element:
+      id: "settings-row-strava"
+    direction: UP
+- tapOn:
+    id: "settings-row-strava"
+- extendedWaitUntil:
+    visible:
+      id: "strava-connect"
+    timeout: 15000
+- openLink: khepri://fitness/strava?result=expired
+- extendedWaitUntil:
+    visible: "That took too long. Try connecting again."
+    timeout: 15000
+- takeScreenshot: strava-expired
+- openLink: khepri://fitness/strava?result=connected
+- extendedWaitUntil:
+    notVisible: "That took too long. Try connecting again."
+    timeout: 15000
+- assertVisible:
+    id: "strava-connect"
+- pressKey: Back
+# Appearance: a new account follows the phone; Dark draws at once and is kept.
+- scrollUntilVisible:
+    element:
+      id: "appearance"
+    direction: DOWN
+- tapOn:
+    id: "appearance"
+- assertVisible:
+    id: "appearance-0"
+    checked: true
+- takeScreenshot: appearance-menu
+- tapOn:
+    id: "appearance-2"
+- extendedWaitUntil:
+    visible: "Dark"
+    timeout: 5000
+- assertNotVisible:
+    id: "appearance-error"
+- takeScreenshot: appearance-dark
+# Still Dark after a restart. The account has it by then too; MainActivityTest covers the phone's own copy.
+- stopApp
+- launchApp:
+    stopApp: false
+- extendedWaitUntil:
+    visible:
+      id: "tab-more"
+    timeout: 20000
+- takeScreenshot: appearance-restarted
+- tapOn:
+    id: "tab-more"
+- scrollUntilVisible:
+    element:
+      id: "more-row-settings"
+    direction: DOWN
+- tapOn:
+    id: "more-row-settings"
+- scrollUntilVisible:
+    element:
+      id: "appearance"
+    direction: DOWN
+- assertVisible: "Dark"
 # The rating switch is this device's and stays off once turned off.
 - scrollUntilVisible:
     element:

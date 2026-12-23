@@ -3,7 +3,7 @@
 #
 #   maestro/run.sh <debug|minified> <flow>...        e.g. maestro/run.sh minified daily-loop my-day
 #
-# Only the two local builds are accepted. Both point at 10.0.2.2:8090; a flow signs in, files check-ins
+# Only the two local builds are accepted. Both point at 10.0.2.2:8090 (or KHEPRI_API_PORT); a flow signs in, files check-ins
 # and answers the AI question, so it must never run against the release build, which talks to production.
 # Prints one line per flow and exits non-zero if any flow failed, logged a StrictMode violation, a crash
 # or an ANR, or (for the flows that kill the app) did not start a second process.
@@ -40,6 +40,7 @@ other=com.fernandocorreia.khepri.$([ "$variant" = debug ] && echo minified || ec
 }
 # Maestro picks its own device and prefers a booted iOS simulator, where it hangs; pin it to adb's.
 serial=${ANDROID_SERIAL:-$("$adb" get-serialno)}
+sdk=$("$adb" shell getprop ro.build.version.sdk | tr -d '\r')
 
 secrets=$(mktemp -d)
 trap 'rm -rf "$secrets"' EXIT
@@ -60,7 +61,7 @@ for flow in "$@"; do
     esac
     # Flows that kill the app must see it start again, or they passed on a warm app.
     case $flow in
-    check-in-draft | offline-today | onboarding-resume) starts=2 ;;
+    check-in-draft | offline-today | onboarding-resume | settings | language) starts=2 ;;
     *) starts=1 ;;
     esac
     [ -f "maestro/flows/$flow.yaml" ] || {
@@ -77,6 +78,8 @@ for flow in "$@"; do
     if [ "$flow" = coach-attach ]; then
         # The pickers list what MediaStore knows: push the files, date them now, and index them.
         "$adb" push maestro/fixtures/khepri-attach-notes.txt /sdcard/Download/ > /dev/null &&
+            { [ "$sdk" -ge 33 ] || "$adb" push maestro/fixtures/khepri-attach-photo.jpg /sdcard/Download/ > /dev/null; } &&
+            { [ "$sdk" -ge 33 ] || "$adb" shell touch /sdcard/Download/khepri-attach-photo.jpg; } &&
             "$adb" push maestro/fixtures/khepri-attach-photo.jpg /sdcard/Pictures/ > /dev/null &&
             "$adb" shell "head -c 9000000 /dev/zero > /sdcard/Download/khepri-attach-large.pdf" &&
             "$adb" shell touch /sdcard/Download/khepri-attach-notes.txt /sdcard/Pictures/khepri-attach-photo.jpg &&
@@ -86,9 +89,19 @@ for flow in "$@"; do
             continue
         }
     fi
+    [ "$flow" = export ] && "$adb" shell "rm -f /sdcard/Download/khepri-export*.zip"
+    if [ "$flow" = plan-import ]; then
+        "$adb" push maestro/fixtures/khepri-import-plan.csv /sdcard/Download/ > /dev/null &&
+            "$adb" shell touch /sdcard/Download/khepri-import-plan.csv &&
+            "$adb" shell content call --uri content://media --method scan_volume --arg external_primary > /dev/null || {
+            echo "$flow ($variant): pushing the file failed"
+            failed=1
+            continue
+        }
+    fi
     "$adb" logcat -c
     MAESTRO_CLI_NO_ANALYTICS=1 "$maestro" --device "$serial" test \
-        -e APP_ID="$app" -e EMAIL="$email" -e PASSWORD="$(cat "$secrets/$flow")" \
+        -e APP_ID="$app" -e SDK="$sdk" -e EMAIL="$email" -e PASSWORD="$(cat "$secrets/$flow")" \
         --test-output-dir "$out/$variant-$flow" \
         "maestro/flows/$flow.yaml" > "$out/$variant-$flow.log" 2>&1
     code=$?
@@ -99,6 +112,11 @@ for flow in "$@"; do
     [ "$code" -eq 0 ] || verdict="FAIL (maestro exit $code, see $out/$variant-$flow.log)"
     [ "$bad" -eq 0 ] || verdict="FAIL ($bad StrictMode, crash or ANR lines)"
     [ "$started" -ge "$starts" ] || verdict="FAIL (the app started $started times, expected $starts or more)"
+    if [ "$flow" = export ]; then
+        "$adb" pull /sdcard/Download/khepri-export.zip "$out/$variant-export.zip" > /dev/null 2>&1
+        python3 -m zipfile -t "$out/$variant-export.zip" > /dev/null 2>&1 ||
+            verdict="FAIL (no whole zip in the device's Downloads)"
+    fi
     echo "$flow ($variant): $verdict"
     [ "$verdict" = pass ] || failed=1
 done

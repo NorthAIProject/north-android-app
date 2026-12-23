@@ -22,6 +22,7 @@ import com.fernandocorreia.khepri.feature.settings.ui.coaching.CoachingStyleUiSt
 import com.fernandocorreia.khepri.feature.settings.ui.diets.DietsContent
 import com.fernandocorreia.khepri.feature.settings.ui.diets.previewDiets
 import com.fernandocorreia.khepri.feature.settings.ui.edit.Editable
+import com.fernandocorreia.khepri.feature.settings.ui.language.LanguageContent
 import com.fernandocorreia.khepri.feature.settings.ui.units.UnitsContent
 import org.junit.Rule
 import org.junit.Test
@@ -94,6 +95,13 @@ class SettingsPagesScreenshotTest {
         shots.show { CoachingStyleContent(CoachingStyleUiState(Editable(profile, profile)), {}, onBack = {}) }
         compose.onNodeWithText("Choose a tone to save your changes.").performScrollTo()
         shots.capture("coaching_style_needs_tone")
+    }
+
+    @Test
+    fun `language with an unsaved pick`() {
+        val picked = sampleProfile.copy(locale = "pt-PT")
+        shots.show { LanguageContent(Editable(picked, sampleProfile), {}, onBack = {}) }
+        variants("language")
     }
 
     @Test

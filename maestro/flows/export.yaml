@@ -1,0 +1,84 @@
+# Settings -> Export My Data: Android's file picker offers khepri-export.zip, the
+# zip goes straight to Downloads, and the row says it is saved. A picker closed
+# without a place exports nothing. An export with no network leaves no empty file,
+# and one meant to replace the first leaves that as it was: run.sh then checks the
+# file on the device.
+appId: ${APP_ID}
+onFlowComplete:
+  - setAirplaneMode: disabled
+---
+- runFlow: ../common/sign-in.yaml
+- runFlow: ../common/skip-tour.yaml
+- tapOn:
+    id: "tab-more"
+- scrollUntilVisible:
+    element:
+      id: "more-row-settings"
+    direction: DOWN
+- tapOn:
+    id: "more-row-settings"
+- scrollUntilVisible:
+    element:
+      id: "export"
+    direction: DOWN
+    centerElement: true
+- tapOn:
+    id: "export"
+- extendedWaitUntil:
+    visible: "khepri-export.zip"
+    timeout: 15000
+- takeScreenshot: picker
+- pressKey: Back
+- extendedWaitUntil:
+    visible:
+      id: "export"
+    timeout: 10000
+- assertNotVisible: "Your export is saved."
+- setAirplaneMode: enabled
+- runFlow: ../common/pick-export.yaml
+- extendedWaitUntil:
+    visible:
+      id: "export-error"
+    timeout: 40000
+- setAirplaneMode: disabled
+# The radio takes a few seconds to come back; an export before that fails again.
+- repeat:
+    while:
+      notVisible: "Your export is saved."
+    times: 6
+    commands:
+      - runFlow: ../common/pick-export.yaml
+      - extendedWaitUntil:
+          notVisible: "Preparing…"
+          timeout: 30000
+      - waitForAnimationToEnd:
+          timeout: 5000
+- assertVisible: "Your export is saved."
+- assertNotVisible:
+    id: "export-error"
+- takeScreenshot: saved
+# The same file again, picked in the list, with no network.
+- setAirplaneMode: enabled
+- tapOn:
+    id: "export"
+- extendedWaitUntil:
+    visible: "khepri-export.zip"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn:
+    text: "khepri-export.zip"
+    index: 0
+- tapOn:
+    id: "android:id/button1"
+- extendedWaitUntil:
+    visible: "(?i).*(overwrite|replace).*"
+    timeout: 10000
+- takeScreenshot: overwrite
+- tapOn:
+    id: "android:id/button1"
+- extendedWaitUntil:
+    visible:
+      id: "export-error"
+    timeout: 40000
+- takeScreenshot: refused

@@ -25,6 +25,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.fernandocorreia.khepri.core.common.Cached
 import com.fernandocorreia.khepri.core.common.DispatcherProvider
 import com.fernandocorreia.khepri.core.common.SignedInState
+import com.fernandocorreia.khepri.core.common.review.ReviewPrompter
 import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.Outcome
 import com.fernandocorreia.khepri.core.navigation.AppDestination
@@ -40,6 +41,7 @@ import com.fernandocorreia.khepri.core.navigation.tour.TourStep
 import com.fernandocorreia.khepri.core.navigation.ui.TabHost
 import com.fernandocorreia.khepri.core.screenshot.ScreenshotHarness
 import com.fernandocorreia.khepri.core.testing.FakeDataChangeBus
+import com.fernandocorreia.khepri.core.testing.FakeReviewStore
 import com.fernandocorreia.khepri.core.testing.immediateAccountWrites
 import com.fernandocorreia.khepri.feature.coach.domain.usecase.DeleteConversation
 import com.fernandocorreia.khepri.feature.coach.domain.usecase.ObserveConversations
@@ -128,6 +130,7 @@ class CoachTabTest {
                 id,
                 conversationStores(coach, clock, bus, writes, picked),
                 SavedStateHandle(),
+                ReviewPrompter(FakeReviewStore(), clock, CoroutineScope(Dispatchers.Unconfined)),
                 CoroutineScope(SupervisorJob()),
                 object : DispatcherProvider {
                     override val main = Dispatchers.Main.immediate

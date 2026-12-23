@@ -5,11 +5,14 @@ import com.fernandocorreia.khepri.core.model.DataScope
 import com.fernandocorreia.khepri.core.model.Outcome
 import com.fernandocorreia.khepri.core.testing.FakeDataChangeBus
 import com.fernandocorreia.khepri.core.testing.immediateAccountWrites
+import com.fernandocorreia.khepri.feature.settings.domain.model.AiKey
 import com.fernandocorreia.khepri.feature.settings.domain.model.NotificationSettings
 import com.fernandocorreia.khepri.feature.settings.domain.model.Preferences
 import com.fernandocorreia.khepri.feature.settings.domain.model.StatsDigestCadence
 import com.fernandocorreia.khepri.feature.settings.domain.model.UnitsSystem
 import com.fernandocorreia.khepri.feature.settings.domain.usecase.DeleteAccount
+import com.fernandocorreia.khepri.feature.settings.domain.usecase.RemoveAiKey
+import com.fernandocorreia.khepri.feature.settings.domain.usecase.SaveAiKey
 import com.fernandocorreia.khepri.feature.settings.domain.usecase.SaveDiets
 import com.fernandocorreia.khepri.feature.settings.domain.usecase.SaveNotificationSettings
 import com.fernandocorreia.khepri.feature.settings.domain.usecase.SavePreferences
@@ -61,6 +64,16 @@ class SettingsWritesTest {
         SaveNotificationSettings(repository, writes)(sampleNotifications)
         assertEquals(listOf("saveNotifications"), repository.calls)
         assertEquals(emptyList<DataScope>(), bus.emitted)
+    }
+
+    @Test
+    fun `a saved or removed AI key reloads the profile, and a refused one reloads nothing`() = runTest {
+        SaveAiKey(repository, bus, writes)(AiKey("openrouter", "key-under-test", "", ""))
+        RemoveAiKey(repository, bus, writes)()
+        repository.failure = Outcome.Err(AppError.Network(interrupted = false))
+        SaveAiKey(repository, bus, writes)(AiKey("openrouter", "key-under-test", "", ""))
+        assertEquals(listOf(DataScope.Profile, DataScope.Profile), bus.emitted)
+        assertEquals(listOf("saveAiKey", "removeAiKey", "saveAiKey"), repository.calls)
     }
 }
 

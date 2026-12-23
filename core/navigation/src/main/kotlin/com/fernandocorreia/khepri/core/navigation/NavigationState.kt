@@ -86,12 +86,16 @@ internal constructor(
             var first = true
             var last: String? = null
             combine(signedInState.account, queue.pending, ::Pair).collect { (account, pending) ->
+                val newcomer = account != owner
                 if (first || account != last) {
                     if (account != null) arrived(account) else if (last != null) reset()
                     first = false
                     last = account
                 }
-                if (account != null && pending.isNotEmpty()) queue.takeAll().forEach(::apply)
+                if (account != null && pending.isNotEmpty()) {
+                    // Strava's answer is about the account that opened its sign-in, not whoever signs in next.
+                    queue.takeAll().filterNot { newcomer && it.isStravaReturn() }.forEach(::apply)
+                }
             }
         }
     }
@@ -198,6 +202,9 @@ internal constructor(
         SavedStacks.write(handle, SavedStacks.Snapshot(state, owner, epoch))
     }
 }
+
+private fun NavCommand.isStravaReturn(): Boolean =
+    (this as? NavCommand.Open)?.destination is AppDestination.StravaReturn
 
 private fun List<Route>.keys(): Set<String> = map { it.contentKey() }.toSet()
 

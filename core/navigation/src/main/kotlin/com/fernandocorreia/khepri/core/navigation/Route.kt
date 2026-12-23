@@ -1,6 +1,7 @@
 package com.fernandocorreia.khepri.core.navigation
 
 import androidx.navigation3.runtime.NavKey
+import com.fernandocorreia.khepri.core.model.PlanKind
 import kotlinx.serialization.Serializable
 
 /**
@@ -40,6 +41,9 @@ public sealed interface Route : NavKey {
     /** Settings → Body & Goal, drawn by nutrition. */
     @Serializable public data object BodyAndGoal : Route
 
+    /** One lift's history over Training Stats. [name] titles the page before anything loads. */
+    @Serializable public data class LiftStats(val key: String, val name: String) : Route
+
     @Serializable public data class CoachThread(val conversationId: String) : FullScreen
 }
 
@@ -68,16 +72,32 @@ public enum class SettingsPageId {
 @Serializable
 public sealed interface Sheet : Route {
     /**
-     * Kept with its stack across process death, as Android restores a dialog with what was typed in it, and kept on its
-     * tab when a link selects another. Only a sheet holding a form says so; iOS restores no sheet, and the others may
-     * act on opening.
+     * Kept with its stack across process death, as Android restores a dialog with what was typed in it. Only a sheet
+     * holding a form says so; iOS restores no sheet, and the others may act on opening.
      */
     public val survivesProcessDeath: Boolean
         get() = false
 
+    /**
+     * Kept on its tab when a link selects another. A sheet holding a form is; so is one holding a secret, which is
+     * never saved and so does not survive process death.
+     */
+    public val staysOnItsTab: Boolean
+        get() = survivesProcessDeath
+
     /** Today's check-in over the current tab; its half-filled form survives process death. */
     @Serializable
     public data object CheckInFlow : Sheet {
+        override val survivesProcessDeath: Boolean
+            get() = true
+    }
+
+    /**
+     * Import a plan from a file or a photo. [expecting] is only the kind the screen under it is about, tried first. Any
+     * screen opens it with `Navigator.push`. It holds the draft under review, so a link that changes tab leaves it be.
+     */
+    @Serializable
+    public data class PlanImport(val expecting: PlanKind) : Sheet {
         override val survivesProcessDeath: Boolean
             get() = true
     }
@@ -96,6 +116,23 @@ public sealed interface Sheet : Route {
     @Serializable
     public data object DeleteAccount : Sheet {
         override val survivesProcessDeath: Boolean
+            get() = true
+    }
+
+    /** Settings' "Your Key": not restored after process death, since the key it holds is never saved. */
+    @Serializable
+    public data object AiKey : Sheet {
+        override val staysOnItsTab: Boolean
+            get() = true
+    }
+
+    /**
+     * Settings' Connect an Agent, opened on the agent [kind] its button chose (the server's wire name), then the token,
+     * shown once. Not restored after process death: the token is never saved.
+     */
+    @Serializable
+    public data class NewAgent(val kind: String) : Sheet {
+        override val staysOnItsTab: Boolean
             get() = true
     }
 }

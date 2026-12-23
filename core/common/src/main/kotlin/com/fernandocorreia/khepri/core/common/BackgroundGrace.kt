@@ -21,6 +21,15 @@ public interface BackgroundGrace {
     public fun heldSince(since: Instant): Boolean
 }
 
+/** The names of the graces a notification words its own way; any other reads as the coach's. */
+public object GraceNames {
+    /** Reading a plan out of a file: up to five minutes, of which a short service covers about three. */
+    public const val PLAN_READ: String = "Plan import"
+
+    /** Saving a plan read from a file. */
+    public const val PLAN_SAVE: String = "Plan save"
+}
+
 /** Asks for the service that keeps the process running. The service stops itself once nothing holds a grace. */
 public fun interface GraceStarter {
     /** False when the device has no short services or Android refuses the start (the app is not in front). */

@@ -1,0 +1,51 @@
+# A workout plan imported from the Training tab: a CSV from Files is read (the
+# backend needs no model for a sheet), "Day 1" is given its weekday, the plan is
+# renamed and saved, and Training confirms it by name. run.sh pushes the file in
+# maestro/fixtures/ first. Needs a new account that has consented; see ../README.md.
+appId: ${APP_ID}
+---
+- runFlow: ../common/sign-in.yaml
+- runFlow: ../common/skip-tour.yaml
+- tapOn:
+    id: "tab-training"
+- tapOn:
+    id: "import-a-plan"
+- tapOn:
+    id: "import-choose"
+- tapOn:
+    id: "import-files"
+- tapOn:
+    text: "khepri-import-plan.csv"
+- extendedWaitUntil:
+    visible:
+      id: "import-plan-name"
+    timeout: 30000
+# "Day 1" names no weekday, so the plan cannot be saved yet.
+- assertVisible:
+    id: "import-save"
+    enabled: false
+- tapOn:
+    id: "import-plan-name"
+- eraseText: 60
+- inputText: "Autumn block"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: "import-weekday-0"
+    centerElement: true
+- tapOn:
+    id: "import-weekday-0"
+- tapOn:
+    text: "Monday"
+- takeScreenshot: review
+- tapOn:
+    id: "import-save"
+- extendedWaitUntil:
+    visible:
+      id: "plan-saved"
+    timeout: 20000
+- assertVisible:
+    text: ".*Autumn block.*"
+- assertNotVisible:
+    id: "plan-import-sheet"
+- takeScreenshot: saved
