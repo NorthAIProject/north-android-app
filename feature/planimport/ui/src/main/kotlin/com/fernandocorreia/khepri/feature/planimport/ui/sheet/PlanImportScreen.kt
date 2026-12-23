@@ -36,7 +36,6 @@ import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 import com.fernandocorreia.khepri.core.navigation.ui.HoldSheet
 import com.fernandocorreia.khepri.core.ui.CollectEffects
 import com.fernandocorreia.khepri.core.ui.R
-import com.fernandocorreia.khepri.feature.planimport.ui.R as ImportR
 import com.fernandocorreia.khepri.feature.planimport.ui.components.IconLine
 import com.fernandocorreia.khepri.feature.planimport.ui.meal.MealReviewActions
 import com.fernandocorreia.khepri.feature.planimport.ui.meal.mealReview
@@ -149,7 +148,7 @@ private fun LazyListScope.notes(notes: List<ImportNote>) {
     items(notes) {
         IconLine(
             it.text(),
-            ImportR.drawable.ic_info,
+            R.drawable.ic_info,
             KhepriTheme.colors.foreground,
             style = MaterialTheme.typography.bodyMedium,
         )

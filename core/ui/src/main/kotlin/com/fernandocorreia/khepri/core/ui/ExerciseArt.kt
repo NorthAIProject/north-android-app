@@ -19,11 +19,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathFillType
+import androidx.compose.ui.graphics.asComposePath
 import androidx.compose.ui.graphics.drawscope.scale
-import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.core.graphics.PathParser
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 import com.fernandocorreia.khepri.core.model.ExerciseArtwork
 import kotlinx.coroutines.delay
@@ -70,8 +71,10 @@ internal fun ExerciseArtwork.poses(): List<Path> =
         frames
             .mapNotNull { data ->
                 try {
-                    PathParser().parsePathString(data).toPath().apply { fillType = PathFillType.EvenOdd }
-                } catch (expected: IllegalArgumentException) {
+                    // Not Compose's parser: on Android 9 it counts a relative move after a "z" from the last point
+                    // drawn, not from the shape's start, and most drawings come out with lines missing.
+                    PathParser.createPathFromPathData(data).asComposePath().apply { fillType = PathFillType.EvenOdd }
+                } catch (expected: RuntimeException) {
                     null
                 }
             }

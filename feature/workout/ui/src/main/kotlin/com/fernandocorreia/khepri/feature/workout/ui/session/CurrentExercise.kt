@@ -28,7 +28,6 @@ import com.fernandocorreia.khepri.core.ui.ExerciseArt
 import com.fernandocorreia.khepri.core.ui.R
 import com.fernandocorreia.khepri.core.ui.isLargeText
 import com.fernandocorreia.khepri.feature.workout.domain.model.Workout
-import com.fernandocorreia.khepri.feature.workout.ui.R as WorkoutR
 
 /** The exercise in hand: its drawing, the prescription and a cue. Still while resting: motion is for the set. */
 @Composable
@@ -57,7 +56,7 @@ internal fun CurrentExercise(
             if (exercise.catalogSlug != null) {
                 IconButton(onHowTo, Modifier.testTag("workout-how-to")) {
                     Icon(
-                        painterResource(WorkoutR.drawable.ic_info),
+                        painterResource(R.drawable.ic_info),
                         stringResource(R.string.how_to),
                         tint = KhepriTheme.colors.signal,
                     )
