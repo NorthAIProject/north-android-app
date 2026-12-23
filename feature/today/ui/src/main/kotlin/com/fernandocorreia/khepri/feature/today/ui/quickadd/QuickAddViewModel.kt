@@ -78,6 +78,7 @@ constructor(
             .distinctUntilChanged()
             .onEach { viewModelScope.launch { refreshDay(it) } }
             .flatMapLatest(observeDay::invoke)
+            .onEach(::show)
 
     private val minutes: Flow<Unit> = flow {
         while (true) {
@@ -88,14 +89,7 @@ constructor(
     }
 
     val state: StateFlow<QuickAddUiState> =
-        combine(mutable, sentence.state, day, minutes) { own, capture, day, _ ->
-                val known = day?.value?.takeIf { it.date == own.today }
-                own.copy(
-                    capture = capture,
-                    trackers = day?.value?.milestones.orEmpty(),
-                    screenSoFar = known?.let { it.vitals.screenMinutes ?: 0 },
-                )
-            }
+        combine(mutable, sentence.state, day, minutes) { own, capture, _, _ -> own.copy(capture = capture) }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), mutable.value)
 
     init {
@@ -122,11 +116,21 @@ constructor(
         }
     }
 
+    private fun show(day: Cached<Day>?) {
+        mutable.update { own ->
+            val known = day?.value?.takeIf { it.date == own.today }
+            own.copy(
+                trackers = day?.value?.milestones ?: own.trackers,
+                screenSoFar = known?.let { it.vitals.screenMinutes ?: 0 },
+            )
+        }
+    }
+
     /** Moves the sheet to the day it is by now. True when that is another one. */
     private fun follow(): Boolean {
         val today = LocalDate.now(clock)
         if (today == mutable.value.today) return false
-        mutable.update { it.copy(today = today) }
+        mutable.update { it.copy(today = today, screenSoFar = null) }
         change { copy(screenTime = null) }
         return true
     }
@@ -155,7 +159,10 @@ constructor(
                     }
                 }
             AddSection.Supplements -> add(DayEntry.Supplement(form.supplement, form.count))
-            AddSection.ScreenTime -> if (state.value.canSaveScreenTime) add(DayEntry.ScreenTime(state.value.screenTime))
+            AddSection.ScreenTime -> {
+                val shown = mutable.value
+                if (shown.canSaveScreenTime) add(DayEntry.ScreenTime(shown.screenTime))
+            }
             AddSection.Trackers ->
                 form.tracker
                     .trim()
@@ -173,7 +180,7 @@ constructor(
         val section = entry.section
         if (!mutable.value.canAdd(section)) return
         val label =
-            (entry as? DayEntry.TrackerDone)?.let { done -> state.value.trackers.find { it.id == done.id }?.name }
+            (entry as? DayEntry.TrackerDone)?.let { done -> mutable.value.trackers.find { it.id == done.id }?.name }
         mutable.update { it.copy(notes = it.notes + (section to AddNote.Sending)) }
         viewModelScope.launch {
             when (val outcome = log(entry)) {

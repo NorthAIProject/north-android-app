@@ -77,11 +77,14 @@ appId: ${APP_ID}
       text: "Knowledge: Zone 2"
     timeout: 20000
 - takeScreenshot: suggested
-# A swipe towards the end files it where the coach would. The id is the row's own, 36 long, not its options'.
+# A swipe past half the row files it where the coach would. One from the row's middle covers less than half and counts
+# on its speed, which a slow emulator does not give: start at the left edge.
+- waitForAnimationToEnd:
+    timeout: 3000
 - swipe:
-    from:
-      id: "inbox-item-.{36}"
-    direction: RIGHT
+    start: "10%, 36%"
+    end: "95%, 36%"
+    duration: 600
 - extendedWaitUntil:
     visible:
       id: "inbox-empty"
