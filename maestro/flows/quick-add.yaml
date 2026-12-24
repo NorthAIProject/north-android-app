@@ -1,5 +1,6 @@
 # Quick Add from Today's "+": a sentence, water by a preset and by an amount, a coffee, a supplement, screen time, and
-# a tracker added and marked done. The sheet stays open throughout; Today shows the water once it is closed.
+# a tracker added and marked done. The sheet stays open throughout; Today shows the water once it is closed. Opened
+# again, its Sleep link leads to Care.
 # Needs a new account that has consented; see ../README.md.
 appId: ${APP_ID}
 ---
@@ -134,3 +135,16 @@ appId: ${APP_ID}
         id: "stat-water"
     timeout: 20000
 - takeScreenshot: today
+- tapOn:
+    id: "day-add"
+- scrollUntilVisible:
+    element:
+      id: "open-sleep"
+    centerElement: true
+- tapOn:
+    id: "open-sleep"
+- extendedWaitUntil:
+    visible:
+      id: "care-water-250"
+    timeout: 20000
+- takeScreenshot: care

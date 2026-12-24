@@ -128,9 +128,10 @@ for flow in "$@"; do
         END { print n + 0 }' "$out/$variant-$flow.logcat")
     started=$(grep -cE "Start proc [0-9]+:$app/" "$out/$variant-$flow.logcat")
     verdict=pass
+    # The last one wins: a flow that stops early also starts the app too few times, which is not the reason it failed.
+    [ "$started" -ge "$starts" ] || verdict="FAIL (the app started $started times, expected $starts or more)"
     [ "$code" -eq 0 ] || verdict="FAIL (maestro exit $code, see $out/$variant-$flow.log)"
     [ "$bad" -eq 0 ] || verdict="FAIL ($bad StrictMode, crash or ANR lines)"
-    [ "$started" -ge "$starts" ] || verdict="FAIL (the app started $started times, expected $starts or more)"
     if [ "$flow" = export ]; then
         "$adb" pull /sdcard/Download/khepri-export.zip "$out/$variant-export.zip" > /dev/null 2>&1
         python3 -m zipfile -t "$out/$variant-export.zip" > /dev/null 2>&1 ||

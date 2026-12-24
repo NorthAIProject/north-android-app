@@ -110,5 +110,5 @@ Branch `feat/phase-3-lane-d-wellbeing`, from `main`.
 
 - [x] The local backend runs the server's worker (`cmd/worker`), which reads documents: without it a note is "being read" for ever. `maestro/README.md` says so.
 - [x] By hand on the emulator: a `.md` file and a PDF picked, uploaded and read.
-- [ ] `maestro/flows/care.yaml` (water by button and by amount, undo, a night, a habit added and done, a reminder), `journal.yaml`, `knowledge.yaml` (a note written, found, opened, a heading jumped to). Both builds, API 37 and 28; then the whole flow suite.
-- [ ] Parity rows, `docs/feature-specs/wellbeing.md` (what differs), `docs/feature-specs/today.md` (Quick Add's Sleep link now opens Care), Fable's review and its fixes, PR.
+- [x] `maestro/flows/care.yaml` (water by button and by amount, undo, a night, a habit added and done, a reminder), `journal.yaml`, `knowledge.yaml` (a note written, found, opened, a heading jumped to). Both builds, API 37 and 28; then the whole flow suite.
+- [x] Parity rows, `docs/feature-specs/wellbeing.md` (what differs), `docs/feature-specs/today.md` (Quick Add's Sleep link now opens Care), Fable's review and its fixes, PR.

@@ -167,12 +167,17 @@ onFlowComplete:
 - tapOn:
     id: "section-back"
 # The same day from the week, edited, then killed in the background: it comes back as edited, still to edit.
+# By name: where it stands in the week depends on the day the flow runs.
 - scrollUntilVisible:
     element:
-      id: "week-session-1"
+      text: ".*Pull.*"
+      childOf:
+        id: "training-week"
     direction: UP
 - tapOn:
-    id: "week-session-1"
+    text: ".*Pull.*"
+    childOf:
+      id: "training-week"
 - extendedWaitUntil:
     visible:
       id: "starts-at"
