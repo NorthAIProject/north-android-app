@@ -75,6 +75,6 @@ Branch `feat/phase-3-lane-d-nudges`, from `main`.
 
 ### Task 4: Close it
 
-- [ ] `maestro/new-account.py` seeds three nudges, today's post and yesterday's (`--nudges`, `--daily-post`); `maestro/run.sh` passes them.
-- [ ] `maestro/flows/nudges.yaml` (count, one marked read, one dismissed, one opened to its screen) and `daily-post.yaml` (kudos given and taken back, a question to the coach with the draft typed in). Both builds, API 37 and 28; then the whole suite on 37.
-- [ ] `docs/feature-specs/today.md` (where Android differs), the two parity rows, Fable's review and its fixes, PR.
+- [x] `maestro/new-account.py` seeds three nudges, today's post and yesterday's (`--nudges`, `--daily-post`); `maestro/run.sh` passes them.
+- [x] `maestro/flows/nudges.yaml` (count, one marked read, one dismissed, one opened to its screen) and `daily-post.yaml` (kudos given and taken back, a question to the coach with the draft typed in). Both builds, API 37 and 28; then the whole suite on 37.
+- [x] `docs/feature-specs/today.md` (where Android differs), the two parity rows, Fable's review and its fixes, PR.
