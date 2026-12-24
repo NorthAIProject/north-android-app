@@ -143,7 +143,7 @@ constructor(
     init {
         if (selected == today()) selected = null
         viewModelScope.launch {
-            bus.reloads(*DataScope.entries.toTypedArray()).collect {
+            bus.reloads(*SHOWN.toTypedArray()).collect {
                 rounds.asked()
                 launchRefresh(rerun = true)
             }
@@ -296,6 +296,8 @@ constructor(
 
     internal companion object {
         const val PATIENCE_MS = 2_000L
+        /** The day draws from everything but the library. */
+        val SHOWN = DataScope.entries - DataScope.Knowledge
         const val STOP_TIMEOUT_MS = 5_000L
         const val CHECK_IN = "check_in"
         const val SELECTED_DAY = "selected-day"

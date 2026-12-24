@@ -18,6 +18,7 @@ private fun Weeks(appearance: Appearance) {
             samplePlanRules(),
         )
         LoadBars(sampleLoadWeeks(), "Working sets by week", sampleValueLabel, previewChart)
+        DayBars(sampleDays(), "Water by day", previewChart)
     }
 }
 

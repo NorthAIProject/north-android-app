@@ -234,9 +234,9 @@ The `nutrition` flow. Say a Meal takes typed text there; speaking it is Phase 4.
 
 | ☐ | Behaviour | Ph | How |
 |---|---|---|---|
-| ☐ | Care: water with undo, sleep, habits, reminders, week chart | 3 | M |
-| ☐ | Journal with mood trend | 3 | M |
-| ☐ | Knowledge: search, note, file, re-read, document view | 3 | M |
+| ☑ | Care: water with undo, sleep, habits, reminders, week chart | 3 | M |
+| ☑ | Journal with mood trend | 3 | M |
+| ☑ | Knowledge: search, note, file, re-read, document view | 3 | M |
 
 ## Friends, profiles, awards
 

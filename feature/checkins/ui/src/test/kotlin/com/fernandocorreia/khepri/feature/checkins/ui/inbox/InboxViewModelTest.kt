@@ -147,7 +147,7 @@ class InboxViewModelTest {
         )
         assertEquals(listOf("link"), listed)
         assertEquals(1, state.open)
-        assertEquals(listOf(DataScope.Goals), bus.emitted)
+        assertEquals(listOf(DataScope.Goals, DataScope.Knowledge), bus.emitted)
     }
 
     @Test

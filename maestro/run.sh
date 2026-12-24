@@ -103,6 +103,15 @@ for flow in "$@"; do
             continue
         }
     fi
+    if [ "$flow" = knowledge ]; then
+        "$adb" push maestro/fixtures/khepri-knee-plan.md /sdcard/Download/ > /dev/null &&
+            "$adb" shell touch /sdcard/Download/khepri-knee-plan.md &&
+            "$adb" shell content call --uri content://media --method scan_volume --arg external_primary > /dev/null || {
+            echo "$flow ($variant): pushing the file failed"
+            failed=1
+            continue
+        }
+    fi
     # A flow that failed in the notification shade leaves it open, over the next one.
     "$adb" shell cmd statusbar collapse
     "$adb" logcat -c
@@ -119,9 +128,10 @@ for flow in "$@"; do
         END { print n + 0 }' "$out/$variant-$flow.logcat")
     started=$(grep -cE "Start proc [0-9]+:$app/" "$out/$variant-$flow.logcat")
     verdict=pass
+    # The last one wins: a flow that stops early also starts the app too few times, which is not the reason it failed.
+    [ "$started" -ge "$starts" ] || verdict="FAIL (the app started $started times, expected $starts or more)"
     [ "$code" -eq 0 ] || verdict="FAIL (maestro exit $code, see $out/$variant-$flow.log)"
     [ "$bad" -eq 0 ] || verdict="FAIL ($bad StrictMode, crash or ANR lines)"
-    [ "$started" -ge "$starts" ] || verdict="FAIL (the app started $started times, expected $starts or more)"
     if [ "$flow" = export ]; then
         "$adb" pull /sdcard/Download/khepri-export.zip "$out/$variant-export.zip" > /dev/null 2>&1
         python3 -m zipfile -t "$out/$variant-export.zip" > /dev/null 2>&1 ||

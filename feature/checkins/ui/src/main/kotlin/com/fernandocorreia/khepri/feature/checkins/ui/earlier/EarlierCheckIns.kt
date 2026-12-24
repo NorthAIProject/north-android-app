@@ -12,10 +12,10 @@ import com.fernandocorreia.khepri.core.ui.GroupedSection
 import com.fernandocorreia.khepri.core.ui.R
 import com.fernandocorreia.khepri.core.ui.RowAction
 import com.fernandocorreia.khepri.core.ui.appLocale
+import com.fernandocorreia.khepri.core.ui.busy
 import com.fernandocorreia.khepri.core.ui.weekdayAndDate
 import com.fernandocorreia.khepri.feature.checkins.domain.model.SavedCheckIn
 import com.fernandocorreia.khepri.feature.checkins.ui.components.CheckInSummary
-import com.fernandocorreia.khepri.feature.checkins.ui.components.busy
 import com.fernandocorreia.khepri.feature.checkins.ui.today.previewToday
 import java.time.ZoneId
 import java.time.ZoneOffset

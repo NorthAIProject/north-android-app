@@ -17,7 +17,7 @@ class AddToInbox @Inject constructor(private val repository: InboxRepository, pr
     suspend operator fun invoke(text: String): Outcome<Unit> = writes.run { repository.add(text.trim()) }
 }
 
-/** Files an item where the person chose. A note on a goal changes the goals. */
+/** Files an item where the person chose, which changes what is shown there. */
 class FileInboxItem
 @Inject
 constructor(
@@ -27,10 +27,17 @@ constructor(
 ) {
     suspend operator fun invoke(id: String, filing: InboxFiling): Outcome<Unit> = writes.run {
         repository.file(id, filing).also {
-            if (it is Outcome.Ok && filing is InboxFiling.Goal) bus.changed(DataScope.Goals)
+            if (it is Outcome.Ok) bus.changed(filing.scope())
         }
     }
 }
+
+private fun InboxFiling.scope(): DataScope =
+    when (this) {
+        is InboxFiling.Goal -> DataScope.Goals
+        is InboxFiling.Knowledge -> DataScope.Knowledge
+        InboxFiling.Journal -> DataScope.Journal
+    }
 
 class DismissInboxItem @Inject constructor(private val repository: InboxRepository, private val writes: AccountWrites) {
     suspend operator fun invoke(id: String): Outcome<Unit> = writes.run { repository.dismiss(id) }

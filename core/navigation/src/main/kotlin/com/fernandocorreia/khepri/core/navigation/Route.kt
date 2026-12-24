@@ -56,6 +56,9 @@ public sealed interface Route : NavKey {
     /** One meal plan. [name] titles the page before anything loads. */
     @Serializable public data class MealPlan(val id: String, val name: String) : Route
 
+    /** One document of the library the coach searches. [title] titles the page before anything loads. */
+    @Serializable public data class KnowledgeDocument(val id: String, val title: String) : Route
+
     /** One lift's history over Training Stats. [name] titles the page before anything loads. */
     @Serializable public data class LiftStats(val key: String, val name: String) : Route
 
@@ -188,6 +191,52 @@ public sealed interface Sheet : Route {
     /** A food of the person's own; the form survives process death. */
     @Serializable
     public data object NewIngredient : Sheet {
+        override val survivesProcessDeath: Boolean
+            get() = true
+    }
+
+    /**
+     * Last night's sleep, as it was logged ([minutes] and the rest) or a new one. The server replaces the whole night,
+     * so the sheet sends back what its form does not show. [readOn] is the day here, as ISO writes it, when the night
+     * was read: past it, that was another night.
+     */
+    @Serializable
+    public data class LogSleep(
+        val minutes: Int? = null,
+        val quality: Int? = null,
+        val bedtime: String? = null,
+        val wakeTime: String? = null,
+        val notes: String? = null,
+        val readOn: String? = null,
+    ) : Sheet {
+        override val survivesProcessDeath: Boolean
+            get() = true
+    }
+
+    /** A habit to keep on some days of the week; the form survives process death. */
+    @Serializable
+    public data object NewHabit : Sheet {
+        override val survivesProcessDeath: Boolean
+            get() = true
+    }
+
+    /** A nudge at a time of day; the form survives process death. */
+    @Serializable
+    public data object NewReminder : Sheet {
+        override val survivesProcessDeath: Boolean
+            get() = true
+    }
+
+    /** A journal entry; what is being written survives process death. */
+    @Serializable
+    public data object WriteJournal : Sheet {
+        override val survivesProcessDeath: Boolean
+            get() = true
+    }
+
+    /** A note for the library the coach searches; what is being written survives process death. */
+    @Serializable
+    public data object WriteNote : Sheet {
         override val survivesProcessDeath: Boolean
             get() = true
     }

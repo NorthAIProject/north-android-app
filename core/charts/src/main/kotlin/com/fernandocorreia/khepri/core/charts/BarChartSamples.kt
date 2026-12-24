@@ -58,3 +58,11 @@ private const val SECOND_CHANGE = 4.3f
 internal fun samplePush(): PairedBar = PairedBar("Push", value = 24.0, valueText = "24 sets")
 
 internal fun samplePull(): PairedBar = PairedBar("Pull", value = 19.0, valueText = "19 sets")
+
+/** A week of water: two days with none, one far over the others. */
+internal fun sampleDays(): List<DayBar> {
+    val water = doubleArrayOf(2100.0, 0.0, 1750.0, 3200.0, 0.0, 900.0, 1250.0)
+    return listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun").zip(water.toList()) { day, ml ->
+        DayBar(day, ml, sampleValueLabel(ml))
+    }
+}

@@ -10,3 +10,6 @@ import androidx.compose.runtime.Immutable
  * of the running week and of weeks before the first set.
  */
 @Immutable public data class WeekLoad(val label: String, val value: Double, val usual: Double? = null)
+
+/** One day's bar: its [label] under it, and the caller's [valueText] over it. */
+@Immutable public data class DayBar(val label: String, val value: Double, val valueText: String)

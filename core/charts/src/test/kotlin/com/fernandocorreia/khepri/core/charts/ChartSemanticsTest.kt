@@ -31,6 +31,7 @@ class ChartSemanticsTest {
                     MarkedLineChart(sampleLift(), "Estimated max by day", sampleDateLabel, sampleValueLabel, chart)
                     WeekColumns(samplePlanWeeks(), "Planned and done sessions by week", chart)
                     LoadBars(sampleLoadWeeks(), "Working sets by week", sampleValueLabel, chart)
+                    DayBars(sampleDays(), "Water by day", chart)
                     PairedBars(
                         PairedBar("Push", 24.0, "24 sets"),
                         PairedBar("Pull", 19.0, "19 sets"),
@@ -40,7 +41,13 @@ class ChartSemanticsTest {
             }
         }
 
-        listOf("Estimated max by day", "Planned and done sessions by week", "Working sets by week", "Push 24, pull 19")
+        listOf(
+                "Water by day",
+                "Estimated max by day",
+                "Planned and done sessions by week",
+                "Working sets by week",
+                "Push 24, pull 19",
+            )
             .forEach { compose.onNodeWithContentDescription(it).assertExists() }
         compose.onAllNodesWithText("Push").assertCountEquals(0)
     }
@@ -65,9 +72,10 @@ class ChartSemanticsTest {
             }
         }
 
-        listOf("Estimated max by day", "Planned and done sessions by week", "Working sets by week").forEach {
-            compose.onNodeWithContentDescription(it).assertDoesNotExist()
-        }
+        listOf("Water by day", "Estimated max by day", "Planned and done sessions by week", "Working sets by week")
+            .forEach {
+                compose.onNodeWithContentDescription(it).assertDoesNotExist()
+            }
     }
 
     @Test

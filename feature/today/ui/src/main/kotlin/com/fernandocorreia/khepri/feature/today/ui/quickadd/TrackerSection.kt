@@ -16,6 +16,8 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.tooling.preview.Preview
 import com.fernandocorreia.khepri.core.designsystem.component.KhepriTextField
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
+import com.fernandocorreia.khepri.core.ui.AddButton
+import com.fernandocorreia.khepri.core.ui.ControlRow
 import com.fernandocorreia.khepri.core.ui.DateDialog
 import com.fernandocorreia.khepri.core.ui.DateRow
 import com.fernandocorreia.khepri.core.ui.GroupedSection
@@ -34,7 +36,7 @@ internal fun TrackerSection(state: QuickAddUiState, onEvent: (QuickAddEvent) -> 
         state.trackers.forEach { tracker ->
             Tracker(tracker, canAdd, onDone = { onEvent(QuickAddEvent.Add(DayEntry.TrackerDone(tracker.id))) })
         }
-        AddRow {
+        ControlRow {
             KhepriTextField(
                 value = form.tracker,
                 onValueChange = { onEvent(QuickAddEvent.TrackerName(it)) },
@@ -71,7 +73,7 @@ internal fun TrackerSection(state: QuickAddUiState, onEvent: (QuickAddEvent) -> 
 @Composable
 private fun Tracker(tracker: DayMilestone, canAdd: Boolean, onDone: () -> Unit) {
     val action = stringResource(R.string.done_today)
-    AddRow {
+    ControlRow {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 tracker.name,

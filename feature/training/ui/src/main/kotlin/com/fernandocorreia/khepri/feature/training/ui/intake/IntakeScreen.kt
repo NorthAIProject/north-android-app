@@ -47,7 +47,7 @@ import com.fernandocorreia.khepri.core.ui.SheetHeader
 import com.fernandocorreia.khepri.core.ui.StepperRow
 import com.fernandocorreia.khepri.core.ui.SwitchRow
 import com.fernandocorreia.khepri.core.ui.description
-import com.fernandocorreia.khepri.feature.training.ui.components.WeekdayChips
+import com.fernandocorreia.khepri.feature.training.ui.components.TrainingDayChips
 
 /** The questions a plan is built from. */
 @Composable
@@ -91,7 +91,7 @@ internal fun IntakeContent(state: IntakeUiState, onEvent: (IntakeEvent) -> Unit,
                     header = stringResource(R.string.which_days),
                     footer = stringResource(R.string.optional_the_days_you_pick_set_how_many),
                 ) {
-                    GroupedRow { WeekdayChips(state.form.weekdays, { onEvent(IntakeEvent.Weekday(it)) }) }
+                    GroupedRow { TrainingDayChips(state.form.weekdays, { onEvent(IntakeEvent.Weekday(it)) }) }
                 }
                 GroupedSection(
                     header = stringResource(R.string.equipment),

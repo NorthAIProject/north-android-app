@@ -1,0 +1,160 @@
+# Care from More: water by a button and by an amount, one of the two undone, last night logged and then changed, a
+# habit added and marked done, a reminder added and switched off.
+# Needs a new account that has consented; see ../README.md.
+appId: ${APP_ID}
+---
+- runFlow: ../common/sign-in.yaml
+- runFlow: ../common/skip-tour.yaml
+- tapOn:
+    id: "tab-more"
+- scrollUntilVisible:
+    element:
+      id: "more-row-care"
+    centerElement: true
+    timeout: 60000
+- tapOn:
+    id: "more-row-care"
+- extendedWaitUntil:
+    visible:
+      id: "care-water-total"
+    timeout: 20000
+- tapOn:
+    id: "care-water-250"
+- extendedWaitUntil:
+    visible:
+      text: "250 ml.*"
+    timeout: 20000
+- tapOn:
+    id: "care-amount"
+- inputText: "330"
+- pressKey: Enter
+- tapOn:
+    id: "care-amount-add"
+- extendedWaitUntil:
+    visible:
+      text: "330 ml.*"
+    timeout: 20000
+- takeScreenshot: water
+# The newest is on top: undo it, and the other stays.
+- tapOn:
+    id: "care-drink-.*-options"
+- tapOn:
+    id: "care-undo-drink"
+- extendedWaitUntil:
+    notVisible:
+      text: "330 ml.*"
+    timeout: 20000
+- assertVisible:
+    text: "250 ml.*"
+- scrollUntilVisible:
+    element:
+      id: "care-log-night"
+    centerElement: true
+    timeout: 60000
+- tapOn:
+    id: "care-log-night"
+- extendedWaitUntil:
+    visible:
+      id: "sleep-sheet"
+    timeout: 20000
+- takeScreenshot: night
+- tapOn:
+    id: "sheet-save"
+- extendedWaitUntil:
+    notVisible:
+      id: "sleep-sheet"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "care-slept"
+    centerElement: true
+    timeout: 60000
+- scrollUntilVisible:
+    element:
+      id: "care-log-night"
+    centerElement: true
+    timeout: 60000
+- tapOn:
+    id: "care-log-night"
+- extendedWaitUntil:
+    visible:
+      id: "sleep-sheet"
+    timeout: 20000
+- tapOn:
+    id: "sleep-quality-4"
+- tapOn:
+    id: "sheet-save"
+- extendedWaitUntil:
+    notVisible:
+      id: "sleep-sheet"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "care-quality"
+    centerElement: true
+    timeout: 60000
+- scrollUntilVisible:
+    element:
+      id: "care-add-habit"
+    centerElement: true
+    timeout: 60000
+- tapOn:
+    id: "care-add-habit"
+- extendedWaitUntil:
+    visible:
+      id: "habit-name"
+    timeout: 20000
+- tapOn:
+    id: "habit-name"
+- inputText: "Stretch"
+- tapOn:
+    id: "sheet-save"
+- extendedWaitUntil:
+    notVisible:
+      id: "habit-sheet"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      text: "Stretch.*"
+    centerElement: true
+    timeout: 60000
+- tapOn:
+    id: "care-habit-.*[0-9a-f]"
+- extendedWaitUntil:
+    visible:
+      text: "1-day streak.*|.*1-day streak"
+    timeout: 20000
+- takeScreenshot: habit
+- scrollUntilVisible:
+    element:
+      id: "care-add-reminder"
+    centerElement: true
+    timeout: 60000
+- tapOn:
+    id: "care-add-reminder"
+- extendedWaitUntil:
+    visible:
+      id: "reminder-label"
+    timeout: 20000
+- tapOn:
+    id: "reminder-label"
+- inputText: "Protein"
+- tapOn:
+    id: "sheet-save"
+- extendedWaitUntil:
+    notVisible:
+      id: "reminder-sheet"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      text: "Protein.*"
+    centerElement: true
+    timeout: 60000
+- tapOn:
+    id: "care-reminder-.*[0-9a-f]"
+- extendedWaitUntil:
+    visible:
+      id: "care-reminder-.*[0-9a-f]"
+      checked: false
+    timeout: 20000
+- takeScreenshot: reminder

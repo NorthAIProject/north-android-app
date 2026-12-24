@@ -17,6 +17,10 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.tooling.preview.Preview
 import com.fernandocorreia.khepri.core.designsystem.component.KhepriTextField
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
+import com.fernandocorreia.khepri.core.ui.AddButton
+import com.fernandocorreia.khepri.core.ui.AmountField
+import com.fernandocorreia.khepri.core.ui.ControlRow
+import com.fernandocorreia.khepri.core.ui.FieldAndButton
 import com.fernandocorreia.khepri.core.ui.GroupedRow
 import com.fernandocorreia.khepri.core.ui.GroupedSection
 import com.fernandocorreia.khepri.core.ui.MenuRow
@@ -31,7 +35,7 @@ import java.time.LocalDate
 internal fun WaterSection(state: QuickAddUiState, onEvent: (QuickAddEvent) -> Unit, modifier: Modifier = Modifier) {
     val canAdd = state.canAdd(AddSection.Water)
     GroupedSection(modifier, header = stringResource(R.string.water)) {
-        AddRow {
+        ControlRow {
             // Side by side, as iOS; large text wraps them.
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(KhepriTheme.spacing.sm),
@@ -49,7 +53,7 @@ internal fun WaterSection(state: QuickAddUiState, onEvent: (QuickAddEvent) -> Un
                 }
             }
         }
-        AddRow {
+        ControlRow {
             FieldAndButton(
                 field = { width ->
                     AmountField(
@@ -97,7 +101,7 @@ internal fun CaffeineSection(state: QuickAddUiState, onEvent: (QuickAddEvent) ->
                 )
             }
         }
-        AddRow { OtherDrink(state.form, canAdd, onEvent) }
+        ControlRow { OtherDrink(state.form, canAdd, onEvent) }
         NoteRow(AddSection.Caffeine, state.notes[AddSection.Caffeine])
     }
 }
