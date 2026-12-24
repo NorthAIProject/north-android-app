@@ -117,10 +117,12 @@ appId: ${APP_ID}
     visible:
       text: "Stairs.*"
     timeout: 20000
-- swipe:
-    from:
-      text: "Stairs.*"
-    direction: LEFT
+# The newest document is on top, the note under it.
+- tapOn:
+    id: "document-.*-options"
+    index: 1
+- tapOn:
+    id: "delete-document"
 - extendedWaitUntil:
     notVisible:
       text: "Stairs.*"

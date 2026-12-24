@@ -35,17 +35,17 @@ appId: ${APP_ID}
       text: "330 ml.*"
     timeout: 20000
 - takeScreenshot: water
-# Undo the first of the two; the other stays.
+# The newest is on top: undo it, and the other stays.
 - tapOn:
     id: "care-drink-.*-options"
 - tapOn:
     id: "care-undo-drink"
 - extendedWaitUntil:
     notVisible:
-      text: "250 ml.*"
+      text: "330 ml.*"
     timeout: 20000
 - assertVisible:
-    text: "330 ml.*"
+    text: "250 ml.*"
 - scrollUntilVisible:
     element:
       id: "care-log-night"

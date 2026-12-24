@@ -10,7 +10,7 @@
 - **Toolbar:** previous/next day and Today, nudges bell (sheet; each nudge routes through the navigator), "+" Quick Add.
 - **Loading:** cards appear together, after at most 2 seconds of waiting.
 - **My Day** (`Day/DayViews.swift`, `DayStore`) is embedded in Today, not a screen: vitals strip; eight cards (fast, food, water, activity, sleep, workouts, nutrients, streak), each opening a detail sheet; body card (3D figure, training heat or soreness, tap a muscle → Muscle destination, soreness strip, link to Horizon); body sheet (weight, height, soreness, target weight, blood pressure); day timeline; trends (charts).
-- **Quick Add** (`Day/DaySheets.swift`): "Log anything" (capture), water presets, caffeine presets or custom mg, supplements, screen time, "months since" trackers, links out.
+- **Quick Add** (`Day/DaySheets.swift`): "Log anything" (capture), water presets, caffeine presets or custom mg, supplements, screen time, "months since" trackers, links out (Sleep opens Care, in `:feature:wellbeing`).
 - **Coach orb** bottom-trailing: tap opens Coach; hold dictates into the quick coach overlay (in the coach module).
 - **Daily post:** one AI-written post a day, kudos, "Ask the coach about this" (AskCoach).
 - **API:** `getToday`, lighter day get/choose, first-week get/done/finish, outreach today/answer, `getNews`, `getDay`, `getDayTrends`, `getBodyMap`, `getBodyCurrent`, soreness get/history/set/clear, `logCaffeine`, fasting start/stop, `logSupplement`, `setScreenTime`, trackers create/done, `recordBloodPressure`, `setTargetWeight`, `logWater`, nudges list/open/read/dismiss, daily posts + kudos.
