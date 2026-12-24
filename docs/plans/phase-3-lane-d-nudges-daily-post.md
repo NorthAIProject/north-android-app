@@ -66,12 +66,12 @@ Branch `feat/phase-3-lane-d-nudges`, from `main`.
 
 ### Task 3: The Daily Post
 
-**Files:** ui `dailypost/{DailyPostUiState,DailyPostViewModel,DailyPostScreen,PostCard}.kt`; `EntryInstaller.sections["daily"]`; the placeholder goes.
+**Files:** ui `dailypost/{DailyPostViewModel,DailyPostScreen,PostCard}.kt`; `EntryInstaller.sections["daily"]`; the placeholder goes.
 
-- [ ] Failing tests: `kudos flip at once and go back if refused`; `two quick taps end on the last wish`; `a refused kudos keeps the newer count`; `a failed refresh keeps the posts`; `asking the coach carries the draft`.
-- [ ] Today's post with its day, "AI-written", body and the two buttons; "No post yet today"; the earlier ones, with kudos only; the footer.
-- [ ] Screenshots: with today, without, only earlier, failed, loading; dark, font scale 2.0, pt-PT.
-- [ ] Gate for the module; commit.
+- [x] Failing tests: `kudos flip at once and go back if refused`; `two quick taps end on the last wish`; `a refused kudos keeps the newer count`; `a failed refresh keeps the posts`; `asking the coach carries the draft`.
+- [x] Today's post with its day, "AI-written", body and the two buttons; "No post yet today"; the earlier ones, with kudos only; the footer.
+- [x] Screenshots: with today, without, only earlier, failed, loading; dark, font scale 2.0, pt-PT.
+- [x] Gate for the module; commit.
 
 ### Task 4: Close it
 
