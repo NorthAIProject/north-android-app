@@ -132,4 +132,6 @@ class StatsChartsScreenshotTest {
         }
         shots.capture("load_bars_edges")
     }
+
+    @Test fun `a week by day`() = captureAll("day_bars") { DayBars(sampleDays(), "Water by day", weekChart) }
 }

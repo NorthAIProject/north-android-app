@@ -15,10 +15,10 @@ import com.fernandocorreia.khepri.core.ui.ActionRow
 import com.fernandocorreia.khepri.core.ui.IconLine
 import com.fernandocorreia.khepri.core.ui.R
 import com.fernandocorreia.khepri.core.ui.RowAction
+import com.fernandocorreia.khepri.core.ui.busy
 import com.fernandocorreia.khepri.feature.checkins.domain.model.InboxFiling
 import com.fernandocorreia.khepri.feature.checkins.domain.model.InboxItem
 import com.fernandocorreia.khepri.feature.checkins.ui.R as CheckInsR
-import com.fernandocorreia.khepri.feature.checkins.ui.components.busy
 
 /**
  * An item with where the coach would file it and why. A swipe towards the end files it there and one towards the start

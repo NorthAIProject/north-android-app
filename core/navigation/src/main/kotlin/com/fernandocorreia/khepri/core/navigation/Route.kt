@@ -192,6 +192,36 @@ public sealed interface Sheet : Route {
             get() = true
     }
 
+    /**
+     * Last night's sleep, as it was logged ([minutes] and the rest) or a new one. The server replaces the whole night,
+     * so the sheet sends back what its form does not show.
+     */
+    @Serializable
+    public data class LogSleep(
+        val minutes: Int? = null,
+        val quality: Int? = null,
+        val bedtime: String? = null,
+        val wakeTime: String? = null,
+        val notes: String? = null,
+    ) : Sheet {
+        override val survivesProcessDeath: Boolean
+            get() = true
+    }
+
+    /** A habit to keep on some days of the week; the form survives process death. */
+    @Serializable
+    public data object NewHabit : Sheet {
+        override val survivesProcessDeath: Boolean
+            get() = true
+    }
+
+    /** A nudge at a time of day; the form survives process death. */
+    @Serializable
+    public data object NewReminder : Sheet {
+        override val survivesProcessDeath: Boolean
+            get() = true
+    }
+
     /** A new meal plan, made from the daily target; the form survives process death. */
     @Serializable
     public data object NewMealPlan : Sheet {

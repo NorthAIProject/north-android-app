@@ -46,8 +46,8 @@ import kotlinx.coroutines.launch
 /**
  * A row of a [GroupedSection] with things to do to it: the button at its end, or touch and hold, opens [actions]; a
  * swipe towards the start runs the destructive one, and a swipe towards the end runs [onSwipeToEnd], one of them, when
- * there is one. A tap runs [onClick] when there is one. [name] says to TalkBack whose actions they are. Without actions
- * it is a plain row.
+ * there is one. A tap runs [onClick] when there is one, as a [role]. [name] says to TalkBack whose actions they are.
+ * Without actions it is a plain row.
  */
 @Composable
 public fun ActionRow(
@@ -58,11 +58,12 @@ public fun ActionRow(
     enabled: Boolean = true,
     onClick: (() -> Unit)? = null,
     onSwipeToEnd: RowAction? = null,
+    role: Role = Role.Button,
     content: @Composable RowScope.() -> Unit,
 ) {
     val away = actions.firstOrNull { it.destructive }
     if (away == null && onSwipeToEnd == null) {
-        ActionRowBody(name, actions, tag, enabled, onClick, modifier, content)
+        ActionRowBody(name, actions, tag, enabled, onClick, role, modifier, content)
         return
     }
     val scope = rememberCoroutineScope()
@@ -88,7 +89,7 @@ public fun ActionRow(
             }
         },
     ) {
-        ActionRowBody(name, actions, tag, enabled, onClick, Modifier, content)
+        ActionRowBody(name, actions, tag, enabled, onClick, role, Modifier, content)
     }
 }
 
@@ -99,6 +100,7 @@ private fun ActionRowBody(
     tag: String,
     enabled: Boolean,
     onClick: (() -> Unit)?,
+    role: Role,
     modifier: Modifier = Modifier,
     content: @Composable RowScope.() -> Unit,
 ) {
@@ -109,7 +111,7 @@ private fun ActionRowBody(
             onClick != null ->
                 Modifier.combinedClickable(
                     enabled = enabled,
-                    role = Role.Button,
+                    role = role,
                     onLongClick = hold,
                     onClick = onClick,
                 )

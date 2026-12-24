@@ -66,17 +66,17 @@ Branch `feat/phase-3-lane-d-wellbeing`, from `main`.
 
 **Interfaces consumed:** `ObserveCare`-style reads through `LoadedPage` and `ChangeCare`. **Produced:** section `care`.
 
-- [ ] Failing tests: `a double tap logs one drink`; `changes go one after another, and the last answer is what shows`; `a read that began before a write does not replace its answer`; `a refused change keeps the page and says why`; `a drink undone elsewhere has the page read again`; `a write elsewhere to the day reloads Care`.
-- [ ] Water: the total of the target, the bar (full at the target, never past it), +250 and +500, another amount, the day's drinks. Last night: slept, quality, in bed, Log Last Night or Change. Habits with their streak, Due today or Not today. Reminders with their time, "due now" in ember, and a switch. This Week only when either week has something.
-- [ ] Screenshots: a full day, an empty one, failed, one refused; dark, font scale 2.0, pt-PT.
+- [x] Failing tests: `a double tap logs one drink`; `changes go one after another, and the last answer is what shows`; `a read that began before a write does not replace its answer`; `a refused change keeps the page and says why`; `a drink undone elsewhere has the page read again`; `a write elsewhere to the day reloads Care`.
+- [x] Water: the total of the target, the bar (full at the target, never past it), +250 and +500, another amount, the day's drinks. Last night: slept, quality, in bed, Log Last Night or Change. Habits with their streak, Due today or Not today. Reminders with their time, "due now" in ember, and a switch. This Week only when either week has something.
+- [x] Screenshots: a full day, an empty one, failed, one refused; dark, font scale 2.0, pt-PT.
 
 ### Task 3: Care's sheets
 
 **Files:** ui `care/sheets/{SleepSheet,HabitSheet,ReminderSheet}.kt` with a ViewModel each; `core/navigation` `Sheet.LogSleep`, `Sheet.NewHabit`, `Sheet.NewReminder`. `WeekdayChips` moves from `:feature:training:ui` to `:core:ui` in a commit of its own. Training's test tags and goldens stay the same: its Roborazzi check runs right after the move, and its device flow with Task 7.
 
-- [ ] Failing tests: `changing a night sends back what the form does not show`; `a night off the grid keeps its length`; `a new night starts at 7 h 30 and quality 3`; `a refused habit stays typed`; `a habit needs a name and a day`; `a reminder needs a name and a day, and starts at 19:00`; `what was typed comes back after process death`.
-- [ ] The three forms, their save off until they can be saved, the time picker following the device's 24 h setting.
-- [ ] Screenshots: each form; font scale 2.0, pt-PT.
+- [x] Failing tests: `changing a night sends back what the form does not show`; `a night off the grid keeps its length`; `a new night starts at 7 h 30 and quality 3`; `a refused habit stays typed`; `a habit needs a name and a day`; `a reminder needs a name and a day, and starts at 19:00`; `what was typed comes back after process death`.
+- [x] The three forms, their save off until they can be saved, the time picker following the device's 24 h setting.
+- [x] Screenshots: each form; font scale 2.0, pt-PT.
 
 ### Task 4: The journal
 

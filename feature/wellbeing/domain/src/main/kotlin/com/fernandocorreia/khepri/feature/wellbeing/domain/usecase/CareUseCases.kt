@@ -8,12 +8,18 @@ import com.fernandocorreia.khepri.feature.wellbeing.domain.model.Care
 import com.fernandocorreia.khepri.feature.wellbeing.domain.model.CareChange
 import com.fernandocorreia.khepri.feature.wellbeing.domain.repository.CareRepository
 import javax.inject.Inject
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 class LoadCare @Inject constructor(private val repository: CareRepository) {
     suspend operator fun invoke(): Outcome<Care> = repository.care()
 }
 
-/** Changes the Care page; on success every screen showing the day reloads, also when a sheet it came from is gone. */
+/**
+ * Changes the Care page; on success every screen showing the day reloads, also when a sheet it came from is gone. Each
+ * answer is the whole page, so changes go one after another, and what waits its turn is still made when the screen has
+ * gone.
+ */
 class ChangeCare
 @Inject
 constructor(
@@ -21,7 +27,9 @@ constructor(
     private val bus: DataChangeBus,
     private val writes: AccountWrites,
 ) {
+    private val turn = Mutex()
+
     suspend operator fun invoke(change: CareChange): Outcome<Care> = writes.run {
-        repository.change(change).also { if (it is Outcome.Ok) bus.changed(DataScope.Day) }
+        turn.withLock { repository.change(change).also { if (it is Outcome.Ok) bus.changed(DataScope.Day) } }
     }
 }
