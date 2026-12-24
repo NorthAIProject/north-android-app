@@ -19,7 +19,6 @@ import com.fernandocorreia.khepri.feature.wellbeing.domain.usecase.ChangeCare
 import com.fernandocorreia.khepri.feature.wellbeing.domain.usecase.LoadCare
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Clock
-import java.time.LocalDate
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -135,6 +134,6 @@ private fun CareChange.isRemoval() =
 
 private fun Cached<Care>?.toSheet(clock: Clock): Sheet.LogSleep {
     val night = this?.value?.lastNight ?: return Sheet.LogSleep()
-    val readOn = LocalDate.ofInstant(fetchedAt, clock.zone).toString()
+    val readOn = fetchedAt.atZone(clock.zone).toLocalDate().toString()
     return Sheet.LogSleep(night.minutes, night.quality, night.bedtime, night.wakeTime, night.notes, readOn)
 }

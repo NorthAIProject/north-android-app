@@ -68,9 +68,9 @@ constructor(
 
 /** The server goes by the ending of the name alone, and some apps that share files give a name without one. */
 private fun PickedFile.withEnding(): PickedFile {
-    if (name.substringAfterLast('.', "").lowercase() in READABLE) return this
-    val ending = ENDINGS[mimeType] ?: return this
-    return copy(name = "$name.$ending")
+    val known = name.substringAfterLast('.', "").lowercase() in READABLE
+    val ending = ENDINGS[mimeType]
+    return if (known || ending == null) this else copy(name = "$name.$ending")
 }
 
 private val READABLE = setOf("md", "markdown", "mdown", "txt", "text", "log", "csv", "pdf")
