@@ -26,7 +26,8 @@ import kotlin.math.ceil
 /**
  * A bar a day, oldest first, each with its own number over it instead of an axis. A day with nothing has no bar and no
  * number. Where the labels do not fit side by side, every second or third day keeps its own, counted back from the
- * last. No days draws nothing. Accessibility services read [description] and nothing else.
+ * last; the tallest bar keeps its number always. No days draws nothing. Accessibility services read [description] and
+ * nothing else.
  */
 @Composable
 public fun DayBars(
@@ -52,12 +53,16 @@ public fun DayBars(
         val bars = bars(days, slot, over, bottom)
         drawLine(floor, Offset(0f, bottom), Offset(size.width, bottom), FLOOR.toPx())
         bars.forEach { drawRoundRect(color, it.topLeft, it.size, CornerRadius(CORNER.toPx())) }
-        bars.indices
-            .filter { (days.lastIndex - it) % every == 0 }
-            .forEach { index ->
-                val center = bars[index].center.x
-                drawCentered(words[index].label, center, top = bottom + LABEL_GAP.toPx())
-                if (days[index].value > 0) drawOver(bars, words[index].value, center, over)
+        val named = bars.indices.filter { (days.lastIndex - it) % every == 0 }
+        named.forEach { drawCentered(words[it].label, bars[it].center.x, top = bottom + LABEL_GAP.toPx()) }
+        val most = days.indices.maxWith(compareBy({ days[it].value }, { it in named }))
+        val mostSpan = spanOf(words[most].value, bars[most].center.x)
+        val numbered = named.filter { it == most || !spanOf(words[it].value, bars[it].center.x).meets(mostSpan) }
+        (numbered + most)
+            .distinct()
+            .filter { days[it].value > 0 }
+            .forEach {
+                drawOver(bars, words[it].value, bars[it].center.x, over)
             }
     }
 }
@@ -72,6 +77,13 @@ private fun DrawScope.bars(days: List<DayBar>, slot: Float, over: Float, bottom:
         Rect(center - width / 2, bottom - height, center + width / 2, bottom)
     }
 }
+
+/** Where [text] stands from side to side when it is drawn about [center]. */
+private fun DrawScope.spanOf(text: TextLayoutResult, center: Float): ClosedFloatingPointRange<Float> =
+    leftOf(text, center).let { it..it + text.size.width }
+
+private fun ClosedFloatingPointRange<Float>.meets(other: ClosedFloatingPointRange<Float>): Boolean =
+    start < other.endInclusive && other.start < endInclusive
 
 /** A number over its bar, and clear of any taller one beside it that it reaches over. */
 private fun DrawScope.drawOver(bars: List<Rect>, text: TextLayoutResult, center: Float, over: Float) {

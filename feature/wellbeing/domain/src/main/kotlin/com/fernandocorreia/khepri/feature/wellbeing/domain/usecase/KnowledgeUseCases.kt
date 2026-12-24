@@ -53,7 +53,7 @@ constructor(
         return if (file.size > MAX_DOCUMENT_BYTES) {
             files.release(file)
             FileAdded.TooLarge
-        } else FileAdded.Answered(send(file))
+        } else FileAdded.Answered(send(file.withEnding()))
     }
 
     /** The file is let go inside the write, which outlives a screen left while it is being sent. */
@@ -65,6 +65,25 @@ constructor(
         }
     }
 }
+
+/** The server goes by the ending of the name alone, and some apps that share files give a name without one. */
+private fun PickedFile.withEnding(): PickedFile {
+    if (name.substringAfterLast('.', "").lowercase() in READABLE) return this
+    val ending = ENDINGS[mimeType] ?: return this
+    return copy(name = "$name.$ending")
+}
+
+private val READABLE = setOf("md", "markdown", "mdown", "txt", "text", "log", "csv", "pdf")
+
+private val ENDINGS =
+    mapOf(
+        "application/pdf" to "pdf",
+        "text/markdown" to "md",
+        "text/x-markdown" to "md",
+        "text/csv" to "csv",
+        "text/comma-separated-values" to "csv",
+        "text/plain" to "txt",
+    )
 
 /** What became of a picked file. [Unreadable] and [TooLarge] were never sent. */
 sealed interface FileAdded {

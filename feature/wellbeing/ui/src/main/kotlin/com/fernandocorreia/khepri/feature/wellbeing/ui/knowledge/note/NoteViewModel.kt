@@ -38,7 +38,10 @@ sealed interface NoteEvent {
     data object Cancel : NoteEvent
 }
 
-/** iOS `NoteSheet`. What was written comes back after process death. */
+/**
+ * iOS `NoteSheet`. What was written comes back after process death, unless it is longer than the system can keep: what
+ * all the screens save goes to it in one piece of 1 MB at most, and more than that ends the app.
+ */
 @HiltViewModel
 class NoteViewModel
 @Inject
@@ -55,7 +58,7 @@ constructor(private val add: AddNote, private val navigator: Navigator, private 
                 mutable.update { it.copy(title = event.text) }
             }
             is NoteEvent.Text -> {
-                saved[TEXT] = event.text
+                saved[TEXT] = event.text.takeIf { it.length <= MOST_KEPT }
                 mutable.update { it.copy(text = event.text) }
             }
             NoteEvent.Save -> if (mutable.value.save.canSave) save(mutable.value)
@@ -76,5 +79,6 @@ constructor(private val add: AddNote, private val navigator: Navigator, private 
     private companion object {
         const val TITLE = "note-title"
         const val TEXT = "note-text"
+        const val MOST_KEPT = 100_000
     }
 }

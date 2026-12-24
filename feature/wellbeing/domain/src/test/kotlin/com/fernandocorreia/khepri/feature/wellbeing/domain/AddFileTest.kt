@@ -83,6 +83,22 @@ class AddFileTest {
         assertEquals(listOf(DataScope.Knowledge, DataScope.Knowledge), bus.emitted)
     }
 
+    @Test
+    fun `a name without an ending the server knows gets one from the file's type`() = runTest {
+        listOf(
+                "Knee plan" to "application/pdf",
+                "Notes v1.2" to "text/plain",
+                "Plan.MD" to "text/plain",
+                "Page.html" to "text/html",
+                "Plan" to "application/octet-stream",
+            )
+            .forEach { (name, type) -> adding(PickedFile("content://files/1", name, type, 1))("content://files/1") }
+        assertEquals(
+            listOf("Knee plan.pdf", "Notes v1.2.txt", "Plan.MD", "Page.html", "Plan"),
+            sent.map { it.name },
+        )
+    }
+
     @OptIn(ExperimentalCoroutinesApi::class)
     @Test
     fun `a file still being sent when the screen goes is let go only after`() = runTest {

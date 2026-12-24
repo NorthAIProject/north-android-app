@@ -51,6 +51,9 @@ sealed interface KnowledgeEvent {
 
     data class Open(val id: String, val title: String) : KnowledgeEvent
 
+    /** The page is in front, for the first time or again. */
+    data object Shown : KnowledgeEvent
+
     data object WriteNote : KnowledgeEvent
 
     data class Picked(val uri: String) : KnowledgeEvent

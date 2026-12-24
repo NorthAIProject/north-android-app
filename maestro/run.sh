@@ -103,6 +103,15 @@ for flow in "$@"; do
             continue
         }
     fi
+    if [ "$flow" = knowledge ]; then
+        "$adb" push maestro/fixtures/khepri-knee-plan.md /sdcard/Download/ > /dev/null &&
+            "$adb" shell touch /sdcard/Download/khepri-knee-plan.md &&
+            "$adb" shell content call --uri content://media --method scan_volume --arg external_primary > /dev/null || {
+            echo "$flow ($variant): pushing the file failed"
+            failed=1
+            continue
+        }
+    fi
     # A flow that failed in the notification shade leaves it open, over the next one.
     "$adb" shell cmd statusbar collapse
     "$adb" logcat -c

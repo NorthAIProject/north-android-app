@@ -10,7 +10,6 @@ import com.fernandocorreia.khepri.core.navigation.Navigator
 import com.fernandocorreia.khepri.core.navigation.Route
 import com.fernandocorreia.khepri.core.ui.LoadedPage
 import com.fernandocorreia.khepri.core.ui.PageState
-import com.fernandocorreia.khepri.core.ui.markdown.MarkdownBlock
 import com.fernandocorreia.khepri.core.ui.markdown.MarkdownHeading
 import com.fernandocorreia.khepri.core.ui.markdown.outline
 import com.fernandocorreia.khepri.core.ui.shown
@@ -44,9 +43,9 @@ data class DocumentUiState(
 )
 
 /** A document and its text, ready to draw. */
-data class ReadableDocument(val document: LibraryDocument, val blocks: List<MarkdownBlock>) {
+data class ReadableDocument(val document: LibraryDocument, val pieces: List<TextPiece>) {
     /** Empty for one heading: there is nowhere to jump to. */
-    val contents: List<MarkdownHeading> = blocks.outline().takeIf { it.size > 1 }.orEmpty()
+    val contents: List<MarkdownHeading> = pieces.map { it.block }.outline().takeIf { it.size > 1 }.orEmpty()
 }
 
 sealed interface DocumentEvent {
@@ -72,9 +71,10 @@ constructor(
     private val held = MutableStateFlow<Cached<ReadableDocument>?>(null)
     private val page = LoadedPage(held, ::read, clock, viewModelScope)
     private val own = MutableStateFlow(DocumentUiState(route.title))
+    private val pulls = MutableStateFlow(0)
     private val beingRead =
         combine(held, own) { held, own -> if (held.isAwaited(own.queued)) setOf(route.id) else emptySet() }
-            .whileBeingRead(again = page::reload, gaveUp = { own.update { it.copy(queued = false) } })
+            .whileBeingRead(pulls, again = page::reload, gaveUp = { own.update { it.copy(queued = false) } })
     val state: StateFlow<DocumentUiState> =
         combine(own, page.state, beingRead) { own, page, _ -> own.copy(page = page, now = clock.instant()) }
             .stateIn(
@@ -86,7 +86,10 @@ constructor(
     fun onEvent(event: DocumentEvent) {
         when (event) {
             DocumentEvent.ReadAgain -> askAgain()
-            DocumentEvent.Refresh -> page.refresh()
+            DocumentEvent.Refresh -> {
+                pulls.value++
+                page.refresh()
+            }
             DocumentEvent.Back -> navigator.pop()
         }
     }
@@ -94,8 +97,11 @@ constructor(
     private suspend fun read(): Outcome<Unit> =
         when (val answer = load(route.id)) {
             is Outcome.Ok -> {
-                val blocks = withContext(dispatchers.default) { answer.value.blocks() }
-                held.value = Cached(ReadableDocument(answer.value.document, blocks), clock.instant())
+                val document = answer.value.document
+                val readable = withContext(dispatchers.default) { ReadableDocument(document, answer.value.pieces()) }
+                // The server has got to it, whether or not it could read it this time.
+                if (document.readAt != held.value?.value?.document?.readAt) own.update { it.copy(queued = false) }
+                held.value = Cached(readable, clock.instant())
                 Outcome.Ok(Unit)
             }
             is Outcome.Err -> answer

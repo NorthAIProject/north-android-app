@@ -19,6 +19,7 @@ import com.fernandocorreia.khepri.feature.wellbeing.domain.usecase.ChangeCare
 import com.fernandocorreia.khepri.feature.wellbeing.domain.usecase.LoadCare
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Clock
+import java.time.LocalDate
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -62,7 +63,7 @@ constructor(
             is CareEvent.Amount -> type(event.text)
             CareEvent.DrinkAmount -> own.value.amountMl?.let { drink(it, typed = own.value.amount) }
             is CareEvent.UndoDrink -> change(CareChange.UndoDrink(event.id), event.id, CarePart.Water)
-            CareEvent.LogNight -> navigator.push(held.value?.value.toSheet())
+            CareEvent.LogNight -> navigator.push(held.value.toSheet(clock))
             is CareEvent.MarkHabit -> change(CareChange.MarkHabit(event.id, event.done), event.id, CarePart.Habits)
             is CareEvent.DeleteHabit -> change(CareChange.DeleteHabit(event.id), event.id, CarePart.Habits)
             CareEvent.AddHabit -> navigator.push(Sheet.NewHabit)
@@ -132,7 +133,8 @@ constructor(
 private fun CareChange.isRemoval() =
     this is CareChange.UndoDrink || this is CareChange.DeleteHabit || this is CareChange.DeleteReminder
 
-private fun Care?.toSheet(): Sheet.LogSleep {
-    val night = this?.lastNight ?: return Sheet.LogSleep()
-    return Sheet.LogSleep(night.minutes, night.quality, night.bedtime, night.wakeTime, night.notes)
+private fun Cached<Care>?.toSheet(clock: Clock): Sheet.LogSleep {
+    val night = this?.value?.lastNight ?: return Sheet.LogSleep()
+    val readOn = LocalDate.ofInstant(fetchedAt, clock.zone).toString()
+    return Sheet.LogSleep(night.minutes, night.quality, night.bedtime, night.wakeTime, night.notes, readOn)
 }

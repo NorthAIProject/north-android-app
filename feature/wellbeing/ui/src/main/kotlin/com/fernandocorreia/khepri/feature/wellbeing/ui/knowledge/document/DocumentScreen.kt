@@ -1,6 +1,7 @@
 package com.fernandocorreia.khepri.feature.wellbeing.ui.knowledge.document
 
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -16,6 +17,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -33,7 +35,9 @@ import com.fernandocorreia.khepri.core.ui.PageState
 import com.fernandocorreia.khepri.core.ui.R
 import com.fernandocorreia.khepri.core.ui.SectionTopBar
 import com.fernandocorreia.khepri.core.ui.StalenessLine
+import com.fernandocorreia.khepri.core.ui.markdown.MarkdownBlock
 import com.fernandocorreia.khepri.core.ui.markdown.MarkdownBlockText
+import com.fernandocorreia.khepri.core.ui.markdown.MarkdownCodePart
 import com.fernandocorreia.khepri.feature.wellbeing.domain.model.DocumentStatus
 import com.fernandocorreia.khepri.feature.wellbeing.domain.model.DocumentText
 import com.fernandocorreia.khepri.feature.wellbeing.ui.R as WellbeingR
@@ -75,14 +79,14 @@ internal enum class Lead {
     NoText,
 }
 
-/** The text's first block comes after these, so a heading's row is its place among the blocks and their number. */
+/** The text's first piece comes after these, so a heading's row is its place among the pieces and their number. */
 internal fun DocumentUiState.leads(readable: ReadableDocument): List<Lead> = buildList {
     if (page.stale != null) add(Lead.Stale)
     add(Lead.Header)
     if (readable.document.status == DocumentStatus.Failed) add(Lead.ReadAgain)
     if (error != null) add(Lead.Error)
     if (readable.contents.isNotEmpty()) add(Lead.Contents)
-    if (readable.blocks.isEmpty()) add(Lead.NoText)
+    if (readable.pieces.isEmpty()) add(Lead.NoText)
 }
 
 @Composable
@@ -91,9 +95,11 @@ private fun Readable(readable: ReadableDocument, state: DocumentUiState, onEvent
     val scope = rememberCoroutineScope()
     val still = LocalReduceMotion.current
     val leads = state.leads(readable)
-    val jump = { block: Int ->
+    // Parts of one code block have the same longest line, and scroll sideways as one.
+    val sideways = remember(readable) { mutableMapOf<String, ScrollState>() }
+    val jump = { piece: Int ->
         scope.launch {
-            val row = leads.size + block
+            val row = leads.size + piece
             if (still) rows.scrollToItem(row) else rows.animateScrollToItem(row)
         }
         Unit
@@ -102,24 +108,37 @@ private fun Readable(readable: ReadableDocument, state: DocumentUiState, onEvent
         Modifier.fillMaxSize().testTag("document-text"),
         state = rows,
         contentPadding = PaddingValues(KhepriTheme.spacing.xl),
-        verticalArrangement = Arrangement.spacedBy(KhepriTheme.spacing.md),
     ) {
         leads.forEach { lead ->
             item(key = lead) {
-                when (lead) {
-                    Lead.Stale -> state.page.stale?.let { StalenessLine(it) }
-                    Lead.Header -> DocumentHeader(readable.document, state.now)
-                    Lead.ReadAgain -> ReadAgain(state.queued) { onEvent(DocumentEvent.ReadAgain) }
-                    Lead.Error -> state.error?.let { ErrorLine(it, "document-error") }
-                    Lead.Contents -> DocumentContents(readable.contents, onSelect = { jump(it.index) })
-                    Lead.NoText -> NoText(readable.document.status)
+                Box(Modifier.padding(bottom = if (lead == leads.last()) 0.dp else KhepriTheme.spacing.md)) {
+                    when (lead) {
+                        Lead.Stale -> state.page.stale?.let { StalenessLine(it) }
+                        Lead.Header -> DocumentHeader(readable.document, state.now)
+                        Lead.ReadAgain -> ReadAgain(state.queued) { onEvent(DocumentEvent.ReadAgain) }
+                        Lead.Error -> state.error?.let { ErrorLine(it, "document-error") }
+                        Lead.Contents -> DocumentContents(readable.contents, onSelect = { jump(it.index) })
+                        Lead.NoText -> NoText(readable.document.status)
+                    }
                 }
             }
         }
-        itemsIndexed(readable.blocks) { index, block ->
-            SelectionContainer(Modifier.testTag("block-$index")) { MarkdownBlockText(block) }
+        itemsIndexed(readable.pieces) { index, piece ->
+            val gap = if (piece.continues) 0.dp else KhepriTheme.spacing.md
+            SelectionContainer(Modifier.padding(top = gap).testTag("block-$index")) {
+                Piece(piece) { widest -> sideways.getOrPut(widest) { ScrollState(0) } }
+            }
         }
     }
+}
+
+@Composable
+private fun Piece(piece: TextPiece, scroll: (widest: String) -> ScrollState) {
+    val block = piece.block
+    val widest = piece.widest
+    if (block is MarkdownBlock.Code && widest != null) {
+        MarkdownCodePart(block.text, scroll(widest), widest, first = !piece.continues, last = !piece.goesOn)
+    } else MarkdownBlockText(block)
 }
 
 @Composable
@@ -185,7 +204,7 @@ internal val previewReadable =
             Add the stairs.
             """
                 .trimIndent()
-        ReadableDocument(document, DocumentText(document, text).blocks())
+        ReadableDocument(document, DocumentText(document, text).pieces())
     }
 
 internal val previewPage = PageState(Loadable.Content(previewReadable))

@@ -1,0 +1,55 @@
+# Mind from More: an entry written with how you feel, shown in the journal under its own words.
+# Needs a new account that has consented; see ../README.md.
+appId: ${APP_ID}
+---
+- runFlow: ../common/sign-in.yaml
+- runFlow: ../common/skip-tour.yaml
+- tapOn:
+    id: "tab-more"
+- scrollUntilVisible:
+    element:
+      id: "more-row-mind"
+    centerElement: true
+    timeout: 60000
+- tapOn:
+    id: "more-row-mind"
+- extendedWaitUntil:
+    visible:
+      id: "journal-empty"
+    timeout: 20000
+- tapOn:
+    id: "journal-write"
+- extendedWaitUntil:
+    visible:
+      id: "entry-content"
+    timeout: 20000
+- tapOn:
+    id: "entry-content"
+- inputText: "The long run felt good"
+- takeScreenshot: writing
+# The keyboard may stand over the switch.
+- hideKeyboard
+- tapOn:
+    id: "entry-with-mood"
+- scrollUntilVisible:
+    element:
+      id: "entry-mood-4"
+    centerElement: true
+    timeout: 60000
+- tapOn:
+    id: "entry-mood-4"
+- tapOn:
+    id: "sheet-save"
+- extendedWaitUntil:
+    notVisible:
+      id: "entry-sheet"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      text: "The long run felt good.*"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      text: ".*Mood 4.*"
+    timeout: 20000
+- takeScreenshot: journal

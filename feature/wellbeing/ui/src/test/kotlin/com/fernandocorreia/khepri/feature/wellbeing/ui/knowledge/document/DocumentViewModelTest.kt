@@ -57,9 +57,29 @@ class DocumentViewModelTest : ModelTest() {
 
         repository.document = DocumentText(record, "Read at last.")
         advance(PERIOD)
-        assertEquals(listOf(Paragraph("Read at last.")), model.readable.blocks)
+        assertEquals(listOf(Paragraph("Read at last.")), model.readable.pieces.map { it.block })
         advance(TEN_MINUTES)
         assertEquals(2, repository.reads)
+    }
+
+    @Test
+    fun `one that fails again says so as soon as the server has tried`() {
+        repository.document = DocumentText(record.copy(status = DocumentStatus.Failed), "")
+        val model = shown()
+        model.onEvent(DocumentEvent.ReadAgain)
+        advance()
+        val tried = record.copy(status = DocumentStatus.Failed, readAt = clock.instant())
+        repository.document = DocumentText(tried, "")
+        advance(PERIOD)
+        assertFalse(model.state.value.queued)
+        advance(TEN_MINUTES)
+        assertEquals(2, repository.reads)
+    }
+
+    @Test
+    fun `one that is gone says so`() {
+        repository.unread = AppError.NotFound(null)
+        assertEquals(Loadable.Failed(AppError.NotFound(null)), shown().state.value.page.content)
     }
 
     @Test
@@ -81,7 +101,7 @@ class DocumentViewModelTest : ModelTest() {
     @Test
     fun `a heading's row counts what stands over the text`() {
         val text = DocumentText(record, "# Plan\n\nIntro\n\n## Weeks")
-        val readable = ReadableDocument(record, text.blocks())
+        val readable = ReadableDocument(record, text.pieces())
         val page = PageState(Loadable.Content(readable))
         val plain = DocumentUiState("Plan", page)
         assertEquals(listOf(Lead.Header, Lead.Contents), plain.leads(readable))
@@ -98,28 +118,46 @@ class DocumentViewModelTest : ModelTest() {
 
     @Test
     fun `one heading has no contents`() {
-        val blocks = DocumentText(record, "# Plan\n\nIntro").blocks()
-        assertEquals(Heading(1, "Plan"), blocks.first())
+        val blocks = DocumentText(record, "# Plan\n\nIntro").pieces()
+        assertEquals(Heading(1, "Plan"), blocks.first().block)
         assertTrue(ReadableDocument(record, blocks).contents.isEmpty())
     }
 
     @Test
     fun `a text without a blank line is cut into pieces that lose nothing`() {
         val words = List(3_000) { "word$it" }.joinToString(" ")
-        val pieces = DocumentText(record, words).blocks().map { (it as Paragraph).text }
+        val pieces = DocumentText(record, words).pieces().map { (it.block as Paragraph).text }
         assertTrue(pieces.size > 1 && pieces.all { it.length <= LONGEST })
         assertEquals(words, pieces.joinToString(" "))
 
         val unbroken = "x".repeat(LONGEST * 2 + 1)
-        val cut = DocumentText(record, unbroken).blocks().map { (it as Paragraph).text }
+        val cut = DocumentText(record, unbroken).pieces().map { (it.block as Paragraph).text }
         assertEquals(listOf(LONGEST, LONGEST, 1), cut.map { it.length })
+    }
+
+    @Test
+    fun `a long paragraph is cut after a sentence, and its pieces know they belong together`() {
+        val sentence = "The left knee is warm by the fifth flight of stairs. "
+        val pieces = DocumentText(record, sentence.repeat(60).trim()).pieces()
+        assertEquals(listOf(false, true), pieces.map { it.continues })
+        assertEquals(listOf(true, false), pieces.map { it.goesOn })
+        assertTrue(pieces.all { (it.block as Paragraph).text.run { startsWith("The left") && endsWith("stairs.") } })
+    }
+
+    @Test
+    fun `the parts of a long CSV scroll as far as its longest row`() {
+        val rows = List(300) { "2026-10-14,$it,80.5" } + "2026-10-14,longest of all,80.5"
+        val pieces = DocumentText(record.copy(kind = DocumentKind.Csv), rows.joinToString("\n")).pieces()
+        assertTrue(pieces.size > 1)
+        assertEquals(setOf(rows.last()), pieces.map { it.widest }.toSet())
+        assertEquals(rows, pieces.flatMap { (it.block as Code).text.lines() })
     }
 
     @Test
     fun `a CSV keeps its rows`() {
         val csv = record.copy(kind = DocumentKind.Csv)
-        assertEquals(listOf(Code("day,kg\n# 1,80")), DocumentText(csv, "day,kg\n# 1,80\n").blocks())
-        assertEquals(emptyList<Any>(), DocumentText(csv, " \n").blocks())
+        assertEquals(listOf(TextPiece(Code("day,kg\n# 1,80"))), DocumentText(csv, "day,kg\n# 1,80\n").pieces())
+        assertEquals(emptyList<Any>(), DocumentText(csv, " \n").pieces())
     }
 
     private companion object {

@@ -63,11 +63,14 @@ constructor(
     /** Grows with each removal: a read that began before one still has the document. */
     private var removals = 0
     private var searching: Job? = null
+    /** A document was opened from here: it may be found gone, or be read, while the page is behind it. */
+    private var opened = false
+    private val pulls = MutableStateFlow(0)
     private val page = LoadedPage(held, ::read, clock, viewModelScope)
     private val own = MutableStateFlow(KnowledgeUiState(search = LibrarySearch(saved[QUERY] ?: "")))
     private val beingRead =
         combine(held, own) { held, own -> held?.value.pending() + if (own.queued) setOf(EVERYTHING) else emptySet() }
-            .whileBeingRead(again = page::reload, gaveUp = { own.update { it.copy(queued = false) } })
+            .whileBeingRead(pulls, again = page::reload, gaveUp = { own.update { it.copy(queued = false) } })
     val state: StateFlow<KnowledgeUiState> =
         combine(own, page.state, beingRead) { own, page, _ -> own.copy(page = page, now = clock.instant()) }
             .stateIn(
@@ -79,10 +82,7 @@ constructor(
     init {
         find()
         viewModelScope.launch {
-            bus.reloads(DataScope.Knowledge).collect {
-                page.reload()
-                find()
-            }
+            bus.reloads(DataScope.Knowledge).collect { reload() }
         }
     }
 
@@ -90,17 +90,28 @@ constructor(
         when (event) {
             is KnowledgeEvent.Search -> search(event.query)
             KnowledgeEvent.SearchAgain -> find()
-            is KnowledgeEvent.Open -> navigator.push(Route.KnowledgeDocument(event.id, event.title))
+            is KnowledgeEvent.Open -> {
+                opened = true
+                navigator.push(Route.KnowledgeDocument(event.id, event.title))
+            }
+            KnowledgeEvent.Shown -> if (opened) reload()
             KnowledgeEvent.WriteNote -> navigator.push(Sheet.WriteNote)
             is KnowledgeEvent.Picked -> add(event.uri)
             KnowledgeEvent.ReadAllAgain -> readAllAgain()
             is KnowledgeEvent.Delete -> delete(event.id)
             KnowledgeEvent.Refresh -> {
                 own.update { it.copy(problem = null) }
+                pulls.value++
                 page.refresh()
             }
             KnowledgeEvent.Back -> navigator.pop()
         }
+    }
+
+    private fun reload() {
+        opened = false
+        page.reload()
+        find()
     }
 
     private suspend fun read(): Outcome<Unit> {

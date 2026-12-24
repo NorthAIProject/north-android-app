@@ -23,7 +23,7 @@ class CareSheetsViewModelTest : ModelTest() {
     private val saved = SavedStateHandle()
     private val change = ChangeCare(repository, bus, immediateAccountWrites())
 
-    private fun sleep(route: Sheet.LogSleep) = SleepViewModel(route, change, navigator, saved)
+    private fun sleep(route: Sheet.LogSleep) = SleepViewModel(route, change, navigator, clock, saved)
 
     private fun habit() = HabitViewModel(change, navigator, saved)
 
@@ -31,7 +31,7 @@ class CareSheetsViewModelTest : ModelTest() {
 
     @Test
     fun `changing a night sends back what the form does not show`() {
-        val route = Sheet.LogSleep(450, quality = null, "23:10", "06:45", "Hot")
+        val route = Sheet.LogSleep(450, quality = null, "23:10", "06:45", "Hot", readOn = "2026-10-14")
         val model = sleep(route)
         model.onEvent(SleepEvent.Quality(5))
         model.onEvent(SleepEvent.Save)
@@ -44,9 +44,23 @@ class CareSheetsViewModelTest : ModelTest() {
     }
 
     @Test
+    fun `a sheet of an earlier day is about a new night`() {
+        val route = Sheet.LogSleep(450, quality = 2, "23:10", "06:45", "Hot", readOn = "2026-10-13")
+        saved["sleep-total"] = 300
+        val model = sleep(route)
+        assertEquals(SleepUiState(), model.state.value)
+        model.onEvent(SleepEvent.Save)
+        advance()
+        assertEquals(
+            listOf<CareChange>(CareChange.LogNight(Night(SleepUiState.NEW_NIGHT, quality = 3))),
+            repository.changes,
+        )
+    }
+
+    @Test
     fun `a night off the grid keeps its length`() {
         listOf(452, 18 * 60, 24 * 60).forEach { minutes ->
-            val model = SleepViewModel(Sheet.LogSleep(minutes), change, navigator, SavedStateHandle())
+            val model = SleepViewModel(Sheet.LogSleep(minutes), change, navigator, clock, SavedStateHandle())
             assertEquals(null, model.state.value.quality)
             model.onEvent(SleepEvent.Save)
             advance()
@@ -75,7 +89,7 @@ class CareSheetsViewModelTest : ModelTest() {
         model.onEvent(SleepEvent.Save)
         advance()
         assertEquals(emptyList<CareChange>(), repository.changes)
-        SleepViewModel(Sheet.LogSleep(), change, navigator, SavedStateHandle()).onEvent(SleepEvent.Save)
+        SleepViewModel(Sheet.LogSleep(), change, navigator, clock, SavedStateHandle()).onEvent(SleepEvent.Save)
         advance()
         assertEquals(listOf<CareChange>(CareChange.LogNight(Night(450, quality = 3))), repository.changes)
     }

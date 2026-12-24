@@ -93,6 +93,8 @@ class FakeKnowledge : KnowledgeRepository {
     var refusal: AppError? = null
     /** Holds a read of the library once the server has answered it. */
     var readGate: CompletableDeferred<Unit>? = null
+    /** Why a document cannot be opened. */
+    var unread: AppError? = null
     /** Holds an upload before it is answered. */
     var uploadGate: CompletableDeferred<Unit>? = null
     /** Holds the answer to one search. */
@@ -116,7 +118,7 @@ class FakeKnowledge : KnowledgeRepository {
 
     override suspend fun document(id: String): Outcome<DocumentText> {
         reads++
-        return Outcome.Ok(document)
+        return unread?.let { Outcome.Err(it) } ?: Outcome.Ok(document)
     }
 
     override suspend fun addNote(title: String, body: String) = answer("note $title: $body")

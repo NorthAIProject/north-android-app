@@ -45,4 +45,17 @@ class NoteViewModelTest : ModelTest() {
         model().onEvent(NoteEvent.Text("On stairs."))
         assertEquals(NoteUiState("Knee", "On stairs."), model().state.value)
     }
+
+    @Test
+    fun `a text too long to be kept is still sent`() {
+        val model = model()
+        val long = "a".repeat(100_001)
+        model.onEvent(NoteEvent.Title("Knee"))
+        model.onEvent(NoteEvent.Text("On stairs."))
+        model.onEvent(NoteEvent.Text(long))
+        assertEquals("", model().state.value.text)
+        model.onEvent(NoteEvent.Save)
+        advance()
+        assertEquals(listOf("note Knee: $long"), repository.asked)
+    }
 }

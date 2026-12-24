@@ -17,8 +17,8 @@ class LoadCare @Inject constructor(private val repository: CareRepository) {
 
 /**
  * Changes the Care page; on success every screen showing the day reloads, also when a sheet it came from is gone. Each
- * answer is the whole page, so changes go one after another, and what waits its turn is still made when the screen has
- * gone.
+ * answer is the whole page, so the changes of one screen go one after another, and what waits its turn is still made
+ * when the screen has gone. A sheet's change can cross one of the page under it: the reload is what sets that right.
  */
 class ChangeCare
 @Inject

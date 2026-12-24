@@ -197,7 +197,8 @@ public sealed interface Sheet : Route {
 
     /**
      * Last night's sleep, as it was logged ([minutes] and the rest) or a new one. The server replaces the whole night,
-     * so the sheet sends back what its form does not show.
+     * so the sheet sends back what its form does not show. [readOn] is the day here, as ISO writes it, when the night
+     * was read: past it, that was another night.
      */
     @Serializable
     public data class LogSleep(
@@ -206,6 +207,7 @@ public sealed interface Sheet : Route {
         val bedtime: String? = null,
         val wakeTime: String? = null,
         val notes: String? = null,
+        val readOn: String? = null,
     ) : Sheet {
         override val survivesProcessDeath: Boolean
             get() = true

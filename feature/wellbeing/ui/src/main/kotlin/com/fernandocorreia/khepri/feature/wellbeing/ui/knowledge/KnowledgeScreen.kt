@@ -22,6 +22,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -60,6 +61,7 @@ private val DOCUMENT_TYPES = arrayOf("application/pdf", "text/*", "application/o
 @Composable
 fun KnowledgeScreen(viewModel: KnowledgeViewModel, modifier: Modifier = Modifier) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    LaunchedEffect(viewModel) { viewModel.onEvent(KnowledgeEvent.Shown) }
     val files =
         rememberLauncherForActivityResult(OpenDocument()) { uri ->
             uri?.let { viewModel.onEvent(KnowledgeEvent.Picked(it.toString())) }

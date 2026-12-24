@@ -96,6 +96,8 @@ class CareViewModelTest : ModelTest() {
         repository.readGate = null
         send(CareEvent.Drink(250))
         assertEquals(1500, shown.water.totalMl)
+        // Held back, so that only the older read has landed.
+        repository.readGate = CompletableDeferred()
         read.complete(Unit)
         advance()
         assertEquals(1500, shown.water.totalMl)
@@ -165,7 +167,7 @@ class CareViewModelTest : ModelTest() {
         send(CareEvent.Refresh)
         send(CareEvent.LogNight)
         assertEquals(
-            listOf<Route>(Sheet.LogSleep(452, quality = 4, "23:10", "06:45", "Hot"), Sheet.LogSleep()),
+            listOf<Route>(Sheet.LogSleep(452, quality = 4, "23:10", "06:45", "Hot", "2026-10-14"), Sheet.LogSleep()),
             navigator.pushed,
         )
     }

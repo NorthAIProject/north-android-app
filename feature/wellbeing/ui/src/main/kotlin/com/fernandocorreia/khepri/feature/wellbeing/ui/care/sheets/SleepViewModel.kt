@@ -16,6 +16,8 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.time.Clock
+import java.time.LocalDate
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -80,7 +82,8 @@ sealed interface SleepEvent {
 
 /**
  * iOS `SleepSheet`, which starts from the night that was logged. The server replaces the whole night, so the bed time,
- * wake time and notes that the form does not show go back as they came.
+ * wake time and notes that the form does not show go back as they came. A sheet left open past midnight, or brought
+ * back the next day, is about a new night: nothing of the old one goes with it.
  */
 @HiltViewModel(assistedFactory = SleepViewModel.Factory::class)
 class SleepViewModel
@@ -89,13 +92,16 @@ constructor(
     @Assisted private val route: Sheet.LogSleep,
     private val changeCare: ChangeCare,
     private val navigator: Navigator,
+    private val clock: Clock,
     private val saved: SavedStateHandle,
 ) : ViewModel() {
     private val mutable =
         MutableStateFlow(
-            SleepUiState.of(route).let {
-                it.copy(total = saved[TOTAL] ?: it.total, quality = saved[QUALITY] ?: it.quality)
-            }
+            if (isPast()) SleepUiState()
+            else
+                SleepUiState.of(route).let {
+                    it.copy(total = saved[TOTAL] ?: it.total, quality = saved[QUALITY] ?: it.quality)
+                }
         )
     val state: StateFlow<SleepUiState> = mutable.asStateFlow()
 
@@ -116,8 +122,12 @@ constructor(
         saved[QUALITY] = mutable.value.quality
     }
 
+    private fun isPast(): Boolean = route.readOn != null && route.readOn != LocalDate.now(clock).toString()
+
     private fun save(form: SleepUiState) {
-        val night = Night(form.total, form.quality, route.bedtime, route.wakeTime, route.notes)
+        val night =
+            if (isPast()) Night(form.total, form.quality)
+            else Night(form.total, form.quality, route.bedtime, route.wakeTime, route.notes)
         mutable.update { it.copy(saving = true, error = null) }
         viewModelScope.launch {
             when (val answer = changeCare(CareChange.LogNight(night))) {

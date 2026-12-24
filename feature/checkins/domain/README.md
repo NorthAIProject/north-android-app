@@ -9,6 +9,6 @@ celebration a created check-in brings (`CheckInCelebration`, `CheckInMoment`), `
 `DataScope.Day`.
 
 `Inbox`, `InboxItem` and `InboxFiling` (where an item goes); `InboxRepository`; `LoadInbox`, `AddToInbox`,
-`DismissInboxItem`, and `FileInboxItem`, which emits `DataScope.Goals` when the item became a note on a goal.
+`DismissInboxItem`, and `FileInboxItem`, which emits `DataScope.Goals`, `Knowledge` or `Journal`, by where the item went.
 
 Spec: `docs/feature-specs/checkins.md`.

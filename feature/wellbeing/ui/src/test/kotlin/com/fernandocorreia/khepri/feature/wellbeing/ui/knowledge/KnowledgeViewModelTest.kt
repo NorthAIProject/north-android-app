@@ -139,6 +139,32 @@ class KnowledgeViewModelTest : ModelTest() {
     }
 
     @Test
+    fun `a pull follows a document again after it was given up on`() {
+        repository.library = previewLibrary
+        val model = shown()
+        advance(TEN_MINUTES)
+        assertEquals(1 + TRIES, repository.reads)
+        model.onEvent(KnowledgeEvent.Refresh)
+        advance()
+        advance(TEN_MINUTES)
+        assertEquals(2 * (1 + TRIES), repository.reads)
+    }
+
+    @Test
+    fun `a document found gone when it was opened has left the list on the way back`() {
+        val model = shown()
+        model.onEvent(KnowledgeEvent.Shown)
+        advance()
+        assertEquals(1, repository.reads)
+        model.onEvent(KnowledgeEvent.Open("plan", "Knee plan"))
+        repository.library = allRead.without("plan")
+        model.onEvent(KnowledgeEvent.Shown)
+        advance()
+        assertFalse("plan" in model.ids)
+        assertEquals(2, repository.reads)
+    }
+
+    @Test
     fun `nothing is read again once the screen is gone`() {
         repository.library = previewLibrary
         val screen = watch(model().state)

@@ -7,12 +7,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeLeft
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.fernandocorreia.khepri.core.designsystem.theme.Appearance
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 import com.fernandocorreia.khepri.core.ui.Loadable
 import com.fernandocorreia.khepri.core.ui.PageState
+import com.fernandocorreia.khepri.feature.wellbeing.domain.model.DocumentKind
 import com.fernandocorreia.khepri.feature.wellbeing.domain.model.DocumentStatus
+import com.fernandocorreia.khepri.feature.wellbeing.domain.model.DocumentText
 import com.fernandocorreia.khepri.feature.wellbeing.domain.model.Library
 import com.fernandocorreia.khepri.feature.wellbeing.domain.model.LibraryCounts
 import com.fernandocorreia.khepri.feature.wellbeing.ui.WellbeingShots
@@ -20,6 +24,7 @@ import com.fernandocorreia.khepri.feature.wellbeing.ui.knowledge.document.Docume
 import com.fernandocorreia.khepri.feature.wellbeing.ui.knowledge.document.DocumentEvent
 import com.fernandocorreia.khepri.feature.wellbeing.ui.knowledge.document.DocumentUiState
 import com.fernandocorreia.khepri.feature.wellbeing.ui.knowledge.document.ReadableDocument
+import com.fernandocorreia.khepri.feature.wellbeing.ui.knowledge.document.pieces
 import com.fernandocorreia.khepri.feature.wellbeing.ui.knowledge.document.previewPage
 import com.fernandocorreia.khepri.feature.wellbeing.ui.knowledge.document.previewReadable
 import com.fernandocorreia.khepri.feature.wellbeing.ui.knowledge.note.NoteContent
@@ -113,6 +118,21 @@ class KnowledgeScreenshotTest : WellbeingShots() {
     fun `a document in large Portuguese text`() {
         showDocument()
         large("document_2x_pt_pt")
+    }
+
+    /** Its rows are in two parts, which look and scroll as one. */
+    @Test
+    @Config(qualifiers = "w360dp-h1300dp-xhdpi")
+    fun `a long table`() {
+        val rows = List(48) { "2026-10-14,squat,3x${it + 1},40.0 kg,rest 2:00,left knee fine" + ",slow".repeat(it % 3) }
+        val csv = previewReadable.document.copy(kind = DocumentKind.Csv)
+        val table = ReadableDocument(csv, DocumentText(csv, rows.joinToString("\n")).pieces())
+        assertEquals(2, table.pieces.size)
+        document = document.copy(page = PageState(Loadable.Content(table)))
+        showDocument()
+        compose.onNodeWithTag("block-1").performTouchInput { swipeLeft() }
+        compose.waitForIdle()
+        shots.capture("document_long_table")
     }
 
     @Test

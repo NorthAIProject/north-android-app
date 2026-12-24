@@ -1,0 +1,128 @@
+# Knowledge from More: a note written, read by the server and opened; a Markdown file from Files, sent and read, a
+# heading of its contents jumped to; then a word of it searched, and the note deleted. run.sh pushes the file in
+# maestro/fixtures/ first. The backend's worker has to run: it is what reads a document.
+# Needs a new account that has consented; see ../README.md.
+appId: ${APP_ID}
+---
+- runFlow: ../common/sign-in.yaml
+- runFlow: ../common/skip-tour.yaml
+- tapOn:
+    id: "tab-more"
+- scrollUntilVisible:
+    element:
+      id: "more-row-knowledge"
+    centerElement: true
+    timeout: 60000
+- tapOn:
+    id: "more-row-knowledge"
+- extendedWaitUntil:
+    visible:
+      id: "knowledge-empty"
+    timeout: 20000
+- takeScreenshot: empty
+- tapOn:
+    id: "empty-write-note"
+- extendedWaitUntil:
+    visible:
+      id: "note-title"
+    timeout: 20000
+- tapOn:
+    id: "note-title"
+- inputText: "Stairs"
+- tapOn:
+    id: "note-text"
+- inputText: "The left knee hurts on stairs."
+- tapOn:
+    id: "sheet-save"
+- extendedWaitUntil:
+    notVisible:
+      id: "note-sheet"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      text: "Stairs.*"
+    timeout: 20000
+# Nothing is pulled: the page reads the library again until the server has read the note.
+- extendedWaitUntil:
+    visible:
+      text: ".*Note · .*"
+    timeout: 40000
+- tapOn:
+    id: "knowledge-add"
+- tapOn:
+    id: "menu-add-file"
+- tapOn:
+    text: "khepri-knee-plan.md"
+- extendedWaitUntil:
+    visible:
+      text: "Knee plan.*"
+    timeout: 30000
+- extendedWaitUntil:
+    visible:
+      text: ".*Markdown · .*"
+    timeout: 40000
+- takeScreenshot: library
+- tapOn:
+    text: "Knee plan.*"
+- extendedWaitUntil:
+    visible:
+      id: "document-contents"
+    timeout: 20000
+- takeScreenshot: document
+- scrollUntilVisible:
+    element:
+      text: "Weeks 5 and 6"
+    centerElement: true
+    timeout: 60000
+- tapOn:
+    text: "Weeks 5 and 6"
+- extendedWaitUntil:
+    visible:
+      text: "Add the stairs back.*"
+    timeout: 20000
+- extendedWaitUntil:
+    notVisible:
+      id: "document-contents"
+    timeout: 20000
+- takeScreenshot: jumped
+- pressKey: Back
+- extendedWaitUntil:
+    visible:
+      id: "knowledge-search"
+    timeout: 20000
+- tapOn:
+    id: "knowledge-search"
+- inputText: "hamstring"
+- extendedWaitUntil:
+    visible:
+      id: "hit-0"
+    timeout: 20000
+- takeScreenshot: matches
+- tapOn:
+    id: "hit-0"
+- extendedWaitUntil:
+    visible:
+      id: "document-text"
+    timeout: 20000
+- pressKey: Back
+- extendedWaitUntil:
+    visible:
+      id: "knowledge-search"
+    timeout: 20000
+- tapOn:
+    id: "knowledge-search"
+- eraseText
+- hideKeyboard
+- extendedWaitUntil:
+    visible:
+      text: "Stairs.*"
+    timeout: 20000
+- swipe:
+    from:
+      text: "Stairs.*"
+    direction: LEFT
+- extendedWaitUntil:
+    notVisible:
+      text: "Stairs.*"
+    timeout: 20000
+- takeScreenshot: deleted
