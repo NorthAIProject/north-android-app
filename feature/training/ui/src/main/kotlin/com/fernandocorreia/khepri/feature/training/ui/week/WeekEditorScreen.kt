@@ -44,7 +44,7 @@ import com.fernandocorreia.khepri.core.ui.StepperRow
 import com.fernandocorreia.khepri.core.ui.description
 import com.fernandocorreia.khepri.feature.training.domain.model.PlanSummary
 import com.fernandocorreia.khepri.feature.training.domain.model.Week
-import com.fernandocorreia.khepri.feature.training.ui.components.WeekdayChips
+import com.fernandocorreia.khepri.feature.training.ui.components.TrainingDayChips
 
 /** Changes which days a week trains, and what each one is. */
 @Composable
@@ -128,7 +128,7 @@ private fun Editor(
                 tag = "week-count",
             )
             GroupedRow {
-                WeekdayChips(state.weekdays, { onEvent(WeekEditorEvent.Toggle(it)) }, locked = state.trained)
+                TrainingDayChips(state.weekdays, { onEvent(WeekEditorEvent.Toggle(it)) }, locked = state.trained)
             }
         }
         if (state.plans.size > 1) {

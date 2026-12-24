@@ -1,4 +1,4 @@
-package com.fernandocorreia.khepri.feature.training.ui.components
+package com.fernandocorreia.khepri.core.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -22,21 +22,24 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
-import com.fernandocorreia.khepri.core.ui.appLocale
-import com.fernandocorreia.khepri.feature.training.domain.model.WEEKDAYS
+import java.time.DayOfWeek
+import java.time.format.TextStyle
+import java.util.Locale
 
-/** The seven days as toggles, in week order. One of [locked] stays as it is: it has been trained. */
+/** The seven days as toggles, in [order]. One of [locked] stays as it is. */
 @Composable
-internal fun WeekdayChips(
-    selected: Set<String>,
-    onToggle: (String) -> Unit,
+public fun WeekdayChips(
+    selected: Set<DayOfWeek>,
+    onToggle: (DayOfWeek) -> Unit,
     modifier: Modifier = Modifier,
-    locked: Set<String> = emptySet(),
+    locked: Set<DayOfWeek> = emptySet(),
+    order: List<DayOfWeek> = DayOfWeek.entries,
 ) {
     Row(modifier.fillMaxWidth().testTag("weekday-chips")) {
-        WEEKDAYS.forEach { weekday ->
+        order.forEach { weekday ->
             Chip(weekday, weekday in selected, weekday !in locked, { onToggle(weekday) }, Modifier.weight(1f))
         }
     }
@@ -44,7 +47,7 @@ internal fun WeekdayChips(
 
 @Composable
 private fun Chip(
-    weekday: String,
+    weekday: DayOfWeek,
     isOn: Boolean,
     enabled: Boolean,
     onToggle: () -> Unit,
@@ -52,7 +55,7 @@ private fun Chip(
 ) {
     val colors = KhepriTheme.colors
     val locale = appLocale()
-    val name = weekdayName(weekday, locale)
+    val name = weekday.getDisplayName(TextStyle.FULL_STANDALONE, locale).replaceFirstChar { it.titlecase(locale) }
     // A letter needs no more room than this, and seven of them have to fit side by side.
     val textScale = LocalDensity.current.fontScale.coerceAtMost(MAX_SCALE) / LocalDensity.current.fontScale
     Box(
@@ -61,7 +64,7 @@ private fun Chip(
             .clip(CircleShape)
             .toggleable(isOn, enabled = enabled, role = Role.Checkbox, onValueChange = { onToggle() })
             .semantics { contentDescription = name }
-            .testTag("weekday-${weekday.lowercase()}"),
+            .testTag("weekday-${weekday.name.lowercase()}"),
         contentAlignment = Alignment.Center,
     ) {
         Box(
@@ -80,4 +83,14 @@ private fun Chip(
     }
 }
 
+/** The letter a calendar heads the day with: "S" for Segunda-feira. */
+internal fun weekdayInitial(weekday: DayOfWeek, locale: Locale): String =
+    weekday.getDisplayName(TextStyle.NARROW_STANDALONE, locale).uppercase(locale)
+
 private const val MAX_SCALE = 1.5f
+
+@Preview
+@Composable
+private fun WeekdayChipsPreview() {
+    KhepriTheme { WeekdayChips(setOf(DayOfWeek.MONDAY, DayOfWeek.FRIDAY), onToggle = {}) }
+}

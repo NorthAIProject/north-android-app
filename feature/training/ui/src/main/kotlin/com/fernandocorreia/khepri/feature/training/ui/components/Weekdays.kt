@@ -11,9 +11,6 @@ internal fun weekdayName(weekday: String, locale: Locale): String =
     dayOf(weekday)?.getDisplayName(TextStyle.FULL_STANDALONE, locale)?.replaceFirstChar { it.titlecase(locale) }
         ?: weekday
 
-/** The letter a calendar heads the day with: "S" for Segunda-feira. */
-internal fun weekdayInitial(weekday: String, locale: Locale): String =
-    (dayOf(weekday)?.getDisplayName(TextStyle.NARROW_STANDALONE, locale) ?: weekday.take(1)).uppercase(locale)
-
-private fun dayOf(weekday: String): DayOfWeek? =
+/** The weekday the server names in English, or null for one it does not know. */
+internal fun dayOf(weekday: String): DayOfWeek? =
     DayOfWeek.entries.firstOrNull { it.name.equals(weekday.trim(), ignoreCase = true) }
