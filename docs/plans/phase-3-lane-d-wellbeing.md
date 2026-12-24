@@ -57,8 +57,8 @@ Branch `feat/phase-3-lane-d-wellbeing`, from `main`.
 - `interface JournalRepository { suspend fun journal(): Outcome<Journal>; suspend fun write(content: String, mood: Int?): Outcome<Unit> }`
 - `interface KnowledgeRepository { library(); search(query); document(id); addNote(title, body); upload(file: PickedFile); delete(id); readAgain(id); readAllAgain() }`, each an `Outcome`
 
-- [ ] Failing tests: `each change sends what the contract asks` (one request per `CareChange`, times as `HH:mm`); `a night without a quality or times sends none`; `a status this build does not know reads as ready`; `a file goes up under its own name` (all against the contract's goldens and a stub server).
-- [ ] Repositories, mappers and use cases; the write use cases through `AccountWrites`, Care's emitting `DataScope.Day`.
+- [x] Failing tests: `each change sends what the contract asks` (one request per `CareChange`, times as `HH:mm`); `a night without a quality or times sends none`; `a status this build does not know reads as ready`; `a file goes up under its own name` (all against the contract's goldens and a stub server).
+- [x] Repositories, mappers and use cases; the write use cases through `AccountWrites`, Care's emitting `DataScope.Day`.
 
 ### Task 2: Care's page
 
