@@ -257,7 +257,7 @@ Two kinds:
 ## 8. Strings
 
 - Copy comes from the iOS catalogs: `python3 tools/convert_strings.py` writes `core/ui/src/main/res/values*/strings.xml` (never edit those) and names keys through `tools/strings-keys.json`. Use the iOS key's resource (`R.string.check_ins`, `R.string.level_x`) from `com.fernandocorreia.khepri.core.ui.R`.
-- Android-only copy goes in `tools/strings-android.json` with en, es, pt-PT and pt-BR (`offline_showing_x`, `of_amount_ml`, `range_x_to_y`, `check_in_scale_value`), then rerun the converter. It reads the iOS working copy unless it is given a path, and an older checkout silently drops every newer string: look at the diff of `values/strings.xml`, and if a line went away, give it the four catalogs of the iOS commit the last run used. `checkTranslations` fails a missing locale. No em dashes; no hard-coded UI text (`NoHardcodedUiText`).
+- Android-only copy goes in `tools/strings-android.json` with en, es, pt-PT and pt-BR (`offline_showing_x`, `of_amount_ml`, `range_x_to_y`, `check_in_scale_value`), then rerun the converter. It reads the iOS working copy unless it is given a path, and an older checkout silently drops every newer string: look at the diff of `values/strings.xml`, and if a line went away, give it a folder with the four catalogs (`CATALOGS` in the script) of the right iOS commit, taken with `git show <commit>:<path>`. That is `f6d0a21` as of 2026-12-24; in general, the one for which `--check` answers 0 before anything is changed. `checkTranslations` fails a missing locale. No em dashes; no hard-coded UI text (`NoHardcodedUiText`).
 
 ## 9. Tests
 
