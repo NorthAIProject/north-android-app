@@ -59,10 +59,10 @@ Branch `feat/phase-3-lane-d-nudges`, from `main`.
 
 **Files:** ui `nudges/{NudgesUiState,NudgesViewModel,NudgesScreen,BellViewModel}.kt`, `components/DateToolbar.kt`, `navigation/TodayEntries.kt`; `core/navigation` `Sheet.Nudges`.
 
-- [ ] Failing tests: `the count is read again when the sheet closes`; `a failed count keeps the last one`; `opening goes where the server says and closes the sheet`; `a link nobody knows stays on the list`; `a double tap opens once`; `a nudge that is gone leaves the list`; `a refused dismiss keeps the row and says why`; `signed out shows nothing`.
-- [ ] The bell between the day arrows and "+" (`day-nudges`), with a dot when something is unread, read as "Notifications, 3 unread". The list: dot, title, body, how long ago in the app's language; "Nothing needs you right now."
-- [ ] Screenshots: list, empty, failed, loading; dark, font scale 2.0, pt-PT; the toolbar again.
-- [ ] Gate for the module; commit.
+- [x] Failing tests: `the count is read again when the sheet closes, and a failed one keeps the last`; `opening goes where the server says and closes the sheet`; `a link nobody knows stays on the list`; `a double tap opens once`; `a nudge that is gone leaves the list`; `a refused dismiss keeps the row and says why`; `signed out shows nothing`.
+- [x] The bell between the day arrows and "+" (`day-nudges`), all of which stay put when the day changes: Today, the way back, moves under the title, with a dot when something is unread, read as "Notifications, 3 unread". The list: dot, title, body, how long ago in the app's language; "Nothing needs you right now."
+- [x] Screenshots: list, empty, failed, loading; dark, font scale 2.0, pt-PT; the toolbar again.
+- [x] Gate for the module; commit.
 
 ### Task 3: The Daily Post
 

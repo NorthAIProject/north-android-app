@@ -181,6 +181,9 @@ public sealed interface Sheet : Route {
             get() = true
     }
 
+    /** The coach's notes that something needs the person, from the bell on Today. */
+    @Serializable public data object Nudges : Sheet
+
     /** What was eaten today: a sentence, which survives process death, a food by weight, or a meal of a plan. */
     @Serializable
     public data object LogFood : Sheet {

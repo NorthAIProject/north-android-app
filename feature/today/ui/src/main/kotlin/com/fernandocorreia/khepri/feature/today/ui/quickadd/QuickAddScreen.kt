@@ -4,19 +4,15 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
@@ -24,7 +20,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fernandocorreia.khepri.core.designsystem.component.Eyebrow
@@ -40,6 +35,7 @@ import com.fernandocorreia.khepri.core.ui.R
 import com.fernandocorreia.khepri.core.ui.capture.CaptureComposer
 import com.fernandocorreia.khepri.core.ui.perform
 import com.fernandocorreia.khepri.feature.today.ui.R as TodayR
+import com.fernandocorreia.khepri.feature.today.ui.components.DoneHeader
 import java.time.LocalDate
 
 @Composable
@@ -54,7 +50,12 @@ fun QuickAddScreen(viewModel: QuickAddViewModel, modifier: Modifier = Modifier) 
 @Composable
 internal fun QuickAddContent(state: QuickAddUiState, onEvent: (QuickAddEvent) -> Unit, modifier: Modifier = Modifier) {
     Column(modifier.fillMaxSize().imePadding().testTag("quick-add-sheet")) {
-        Header(canClose = !state.isAdding, onDone = { onEvent(QuickAddEvent.Done) })
+        DoneHeader(
+            stringResource(R.string.add_to_your_day),
+            onDone = { onEvent(QuickAddEvent.Done) },
+            tag = "quick-add-done",
+            enabled = !state.isAdding,
+        )
         Column(
             Modifier.fillMaxSize()
                 .testTag("quick-add-scroll")
@@ -69,24 +70,6 @@ internal fun QuickAddContent(state: QuickAddUiState, onEvent: (QuickAddEvent) ->
             ScreenTimeSection(state, onEvent)
             TrackerSection(state, onEvent)
             Links(enabled = !state.isAdding, onOpen = { onEvent(QuickAddEvent.Open(it)) })
-        }
-    }
-}
-
-@Composable
-private fun Header(canClose: Boolean, onDone: () -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().padding(start = KhepriTheme.spacing.lg, end = KhepriTheme.spacing.sm),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            stringResource(R.string.add_to_your_day),
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.weight(1f).semantics { heading() },
-        )
-        TextButton(onClick = onDone, enabled = canClose, modifier = Modifier.testTag("quick-add-done")) {
-            Text(stringResource(R.string.done), fontWeight = FontWeight.SemiBold)
         }
     }
 }

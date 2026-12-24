@@ -42,6 +42,7 @@ import com.fernandocorreia.khepri.feature.today.ui.components.StalenessLine
 import com.fernandocorreia.khepri.feature.today.ui.components.StatGrid
 import com.fernandocorreia.khepri.feature.today.ui.components.TodayHeader
 import com.fernandocorreia.khepri.feature.today.ui.myday.MyDaySection
+import com.fernandocorreia.khepri.feature.today.ui.nudges.NudgesBell
 import java.time.LocalDate
 import kotlinx.coroutines.launch
 
@@ -50,7 +51,11 @@ import kotlinx.coroutines.launch
  * foreground, when the tab is picked again and after any write, as iOS.
  */
 @Composable
-fun TodayScreen(modifier: Modifier = Modifier, viewModel: TodayViewModel = hiltViewModel()) {
+fun TodayScreen(
+    modifier: Modifier = Modifier,
+    viewModel: TodayViewModel = hiltViewModel(),
+    bell: @Composable () -> Unit = { NudgesBell() },
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val scroll = rememberScrollState()
     val scope = rememberCoroutineScope()
@@ -65,7 +70,7 @@ fun TodayScreen(modifier: Modifier = Modifier, viewModel: TodayViewModel = hiltV
         viewModel.onEvent(TodayEvent.Reload)
         onStopOrDispose {}
     }
-    TodayContent(state, viewModel::onEvent, modifier, scroll)
+    TodayContent(state, viewModel::onEvent, modifier, scroll, bell)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -75,6 +80,7 @@ fun TodayContent(
     onEvent: (TodayEvent) -> Unit,
     modifier: Modifier = Modifier,
     scroll: ScrollState = rememberScrollState(),
+    bell: @Composable () -> Unit = {},
 ) {
     Surface(
         modifier.fillMaxSize().testTag("today-screen"),
@@ -89,6 +95,7 @@ fun TodayContent(
                 onNext = { onEvent(TodayEvent.NextDay) },
                 onToday = { onEvent(TodayEvent.GoToToday) },
                 onAdd = { onEvent(TodayEvent.OpenQuickAdd) },
+                bell = bell,
             )
             when (val today = state.today) {
                 Loadable.Loading ->

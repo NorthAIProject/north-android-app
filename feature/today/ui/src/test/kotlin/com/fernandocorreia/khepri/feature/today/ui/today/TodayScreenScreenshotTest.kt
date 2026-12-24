@@ -14,6 +14,7 @@ import com.fernandocorreia.khepri.feature.today.ui.TODAY
 import com.fernandocorreia.khepri.feature.today.ui.ZONE
 import com.fernandocorreia.khepri.feature.today.ui.day
 import com.fernandocorreia.khepri.feature.today.ui.emptyToday
+import com.fernandocorreia.khepri.feature.today.ui.nudges.BellButton
 import com.fernandocorreia.khepri.feature.today.ui.today
 import java.time.Duration
 import java.util.TimeZone
@@ -40,7 +41,9 @@ class TodayScreenScreenshotTest {
 
     @After fun restoreZone() = TimeZone.setDefault(zone)
 
-    private fun show() = shots.show { TodayContent(screen, onEvent = {}) }
+    private fun show() = shots.show {
+        TodayContent(screen, onEvent = {}, bell = { BellButton(unread = 1, onOpen = {}) })
+    }
 
     @Test
     fun `content in both appearances, large text and Portuguese`() {
