@@ -82,9 +82,9 @@ Branch `feat/phase-3-lane-d-wellbeing`, from `main`.
 
 **Files:** ui `journal/{JournalUiState,JournalViewModel,JournalScreen,WriteEntryViewModel,WriteEntryScreen}.kt`; `core/navigation` `Sheet.WriteJournal`.
 
-- [ ] Failing tests: `the averages show only with check-ins behind them`; `an entry goes without a mood unless one is added`; `a refused entry stays typed`; `a saved entry is on the page behind the sheet`.
-- [ ] Mood and energy to one decimal, "Average of your last 5 check-ins, out of 5."; the entries with date, time and mood; Write in the top bar.
-- [ ] Screenshots: entries, empty, failed, the form; dark, font scale 2.0, pt-PT.
+- [x] Failing tests: `the averages show only with check-ins behind them`; `an entry goes without a mood unless one is added`; `a refused entry stays typed`; `a saved entry is on the page behind the sheet`.
+- [x] Mood and energy to one decimal, "Average of your last 5 check-ins, out of 5."; the entries with date, time and mood; Write in the top bar.
+- [x] Screenshots: entries, empty, failed, the form; dark, font scale 2.0, pt-PT.
 
 ### Task 5: Markdown blocks
 
@@ -92,19 +92,19 @@ Branch `feat/phase-3-lane-d-wellbeing`, from `main`.
 
 **Interfaces produced:** `sealed interface MarkdownBlock`; `fun parseMarkdown(text: String): List<MarkdownBlock>`; `fun List<MarkdownBlock>.outline(): List<MarkdownHeading>`; `@Composable fun MarkdownBlockText(block, modifier)`.
 
-- [ ] Port `MarkdownBlockTests` (seven tests) first, then the parser. `MarkdownDocument` and its four tests wait for Reports, which is the first to need them.
-- [ ] Draw each block as iOS: a heading read as one, a bullet, a number in its capsule, code scrolling sideways, a quote with its bar, a rule.
-- [ ] Screenshots: every block; dark, font scale 2.0.
+- [x] Port `MarkdownBlockTests` (seven tests) first, then the parser. `MarkdownDocument` and its four tests wait for Reports, which is the first to need them.
+- [x] Draw each block as iOS: a heading read as one, a bullet, a number in its capsule, code scrolling sideways, a quote with its bar, a rule.
+- [x] Screenshots: every block; dark, font scale 2.0.
 
 ### Task 6: Knowledge
 
 **Files:** ui `knowledge/{KnowledgeUiState,KnowledgeViewModel,KnowledgeScreen,DocumentRow,SearchResults}.kt`, `knowledge/note/{NoteViewModel,NoteScreen}.kt`, `knowledge/document/{DocumentViewModel,DocumentScreen}.kt`; `core/navigation` `Sheet.WriteNote`, `Route.KnowledgeDocument`.
 
-- [ ] Failing tests: `an answer to an older search is dropped`; `a document that is gone leaves the list`; `the library is read again while a document is being read, only in front, and not for ever`; `a file over 8 MB is refused before it is sent`; `an upload is sent once`; `a failed document offers Read Again, once`; `the counts leave out the zeros after the first`.
-- [ ] The library with its counts, the menu (Write a Note, Add a File, Re-read Everything), the empty state with both ways to start, search with the matched words marked, the upload in progress.
-- [ ] The file picker offers what a `.md` file is reported as on Android (often `application/octet-stream`); a file the server cannot read is refused by the server, with its reason.
-- [ ] The document: kind, size, when it was read; its contents when it has more than one heading, each jumping to its place; the text, selectable, in a lazy list, since a document can be long.
-- [ ] Screenshots: a library, empty, searching, no matches, a document, one failed, one still being read; dark, font scale 2.0, pt-PT.
+- [x] Failing tests: `an answer to an older search is dropped`; `a document that is gone leaves the list`; `the library is read again while a document is being read, only in front, and not for ever`; `a file over 8 MB is refused before it is sent`; `an upload is sent once`; `a failed document offers Read Again, once`; `the counts leave out the zeros after the first`.
+- [x] The library with its counts, the menu (Write a Note, Add a File, Re-read Everything), the empty state with both ways to start, search with the matched words marked, the upload in progress.
+- [x] The file picker offers what a `.md` file is reported as on Android (often `application/octet-stream`); a file the server cannot read is refused by the server, with its reason.
+- [x] The document: kind, size, when it was read; its contents when it has more than one heading, each jumping to its place; the text, selectable, in a lazy list, since a document can be long.
+- [x] Screenshots: a library, empty, searching, no matches, a document, one failed, one still being read; dark, font scale 2.0, pt-PT.
 
 ### Task 7: Close the lane
 

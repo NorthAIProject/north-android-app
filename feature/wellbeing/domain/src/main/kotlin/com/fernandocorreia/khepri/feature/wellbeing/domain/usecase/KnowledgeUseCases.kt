@@ -1,14 +1,19 @@
 package com.fernandocorreia.khepri.feature.wellbeing.domain.usecase
 
 import com.fernandocorreia.khepri.core.common.AccountWrites
+import com.fernandocorreia.khepri.core.common.DataChangeBus
 import com.fernandocorreia.khepri.core.common.PickedFiles
+import com.fernandocorreia.khepri.core.model.DataScope
 import com.fernandocorreia.khepri.core.model.Outcome
+import com.fernandocorreia.khepri.core.model.PickedFile
 import com.fernandocorreia.khepri.feature.wellbeing.domain.model.DocumentText
 import com.fernandocorreia.khepri.feature.wellbeing.domain.model.Library
 import com.fernandocorreia.khepri.feature.wellbeing.domain.model.MAX_DOCUMENT_BYTES
 import com.fernandocorreia.khepri.feature.wellbeing.domain.model.SearchHit
 import com.fernandocorreia.khepri.feature.wellbeing.domain.repository.KnowledgeRepository
 import javax.inject.Inject
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 
 class LoadLibrary @Inject constructor(private val repository: KnowledgeRepository) {
     suspend operator fun invoke(): Outcome<Library> = repository.library()
@@ -22,7 +27,14 @@ class LoadDocument @Inject constructor(private val repository: KnowledgeReposito
     suspend operator fun invoke(id: String): Outcome<DocumentText> = repository.document(id)
 }
 
-class AddNote @Inject constructor(private val repository: KnowledgeRepository, private val writes: AccountWrites) {
+/** Runs a write on the library and, on success, has every screen showing it reload. */
+class LibraryWrites @Inject constructor(private val bus: DataChangeBus, private val writes: AccountWrites) {
+    internal suspend fun run(write: suspend () -> Outcome<Unit>): Outcome<Unit> = writes.run {
+        write().also { if (it is Outcome.Ok) bus.changed(DataScope.Knowledge) }
+    }
+}
+
+class AddNote @Inject constructor(private val repository: KnowledgeRepository, private val writes: LibraryWrites) {
     suspend operator fun invoke(title: String, body: String): Outcome<Unit> = writes.run {
         repository.addNote(title.trim(), body.trim())
     }
@@ -34,14 +46,22 @@ class AddFile
 constructor(
     private val files: PickedFiles,
     private val repository: KnowledgeRepository,
-    private val writes: AccountWrites,
+    private val writes: LibraryWrites,
 ) {
     suspend operator fun invoke(uri: String): FileAdded {
-        val file = files.read(uri, photo = false)
-        return when {
-            file == null -> FileAdded.Unreadable
-            file.size > MAX_DOCUMENT_BYTES -> FileAdded.TooLarge
-            else -> FileAdded.Answered(writes.run { repository.upload(file) })
+        val file = files.read(uri, photo = false) ?: return FileAdded.Unreadable
+        return if (file.size > MAX_DOCUMENT_BYTES) {
+            files.release(file)
+            FileAdded.TooLarge
+        } else FileAdded.Answered(send(file))
+    }
+
+    /** The file is let go inside the write, which outlives a screen left while it is being sent. */
+    private suspend fun send(file: PickedFile): Outcome<Unit> = writes.run {
+        try {
+            repository.upload(file)
+        } finally {
+            withContext(NonCancellable) { files.release(file) }
         }
     }
 }
@@ -57,18 +77,18 @@ sealed interface FileAdded {
 
 class DeleteDocument
 @Inject
-constructor(private val repository: KnowledgeRepository, private val writes: AccountWrites) {
+constructor(private val repository: KnowledgeRepository, private val writes: LibraryWrites) {
     suspend operator fun invoke(id: String): Outcome<Unit> = writes.run { repository.delete(id) }
 }
 
 class ReadDocumentAgain
 @Inject
-constructor(private val repository: KnowledgeRepository, private val writes: AccountWrites) {
+constructor(private val repository: KnowledgeRepository, private val writes: LibraryWrites) {
     suspend operator fun invoke(id: String): Outcome<Unit> = writes.run { repository.readAgain(id) }
 }
 
 class ReadLibraryAgain
 @Inject
-constructor(private val repository: KnowledgeRepository, private val writes: AccountWrites) {
+constructor(private val repository: KnowledgeRepository, private val writes: LibraryWrites) {
     suspend operator fun invoke(): Outcome<Unit> = writes.run { repository.readAllAgain() }
 }

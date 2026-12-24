@@ -72,8 +72,12 @@ public fun ActionRow(
     SwipeToDismissBox(
         state = swipe,
         backgroundContent = {
-            if (swipe.dismissDirection == SwipeToDismissBoxValue.StartToEnd) SwipeBackground(onSwipeToEnd)
-            else SwipeBackground(away)
+            // Nothing at rest: its colour would show through the rounded corners of a card.
+            when (swipe.dismissDirection) {
+                SwipeToDismissBoxValue.StartToEnd -> SwipeBackground(onSwipeToEnd)
+                SwipeToDismissBoxValue.EndToStart -> SwipeBackground(away)
+                SwipeToDismissBoxValue.Settled -> Unit
+            }
         },
         modifier = modifier,
         enableDismissFromStartToEnd = onSwipeToEnd != null,

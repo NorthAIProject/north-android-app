@@ -9,4 +9,6 @@ public enum class DataScope {
     Goals,
     Profile,
     Decisions,
+    Journal,
+    Knowledge,
 }

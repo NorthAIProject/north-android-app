@@ -1,4 +1,4 @@
-package com.fernandocorreia.khepri.feature.wellbeing.ui.care.sheets
+package com.fernandocorreia.khepri.feature.wellbeing.ui.form
 
 import com.fernandocorreia.khepri.core.model.AppError
 

@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -30,6 +29,7 @@ import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.ExerciseArtwork
 import com.fernandocorreia.khepri.core.ui.R
 import com.fernandocorreia.khepri.core.ui.description
+import com.fernandocorreia.khepri.core.ui.groupedShape
 import com.fernandocorreia.khepri.feature.training.domain.model.ExerciseListing
 
 /**
@@ -94,18 +94,10 @@ private fun Listed(
                 art[exercise.slug],
                 onWantArt = onWantArt,
                 onClick = { onPick(exercise.slug) },
-                modifier = Modifier.clip(cardShape(index, listed.lastIndex)).testTag("pick-${exercise.slug}"),
+                modifier = Modifier.clip(groupedShape(index, listed.lastIndex)).testTag("pick-${exercise.slug}"),
             )
         }
     }
-}
-
-/** Lazy rows drawn as one card: rounded where the card begins and ends. */
-@Composable
-private fun cardShape(index: Int, last: Int): RoundedCornerShape {
-    val top = if (index == 0) KhepriTheme.radii.medium else 0.dp
-    val bottom = if (index == last) KhepriTheme.radii.medium else 0.dp
-    return RoundedCornerShape(topStart = top, topEnd = top, bottomStart = bottom, bottomEnd = bottom)
 }
 
 @Composable

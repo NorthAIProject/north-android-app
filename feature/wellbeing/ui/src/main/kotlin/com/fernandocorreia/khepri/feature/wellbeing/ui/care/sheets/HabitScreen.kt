@@ -18,6 +18,7 @@ import com.fernandocorreia.khepri.core.ui.GroupedSection
 import com.fernandocorreia.khepri.core.ui.MenuRow
 import com.fernandocorreia.khepri.core.ui.R
 import com.fernandocorreia.khepri.feature.wellbeing.domain.model.HabitArea
+import com.fernandocorreia.khepri.feature.wellbeing.ui.form.FormSheet
 
 @Composable
 fun HabitScreen(viewModel: HabitViewModel, modifier: Modifier = Modifier) {

@@ -56,6 +56,9 @@ public sealed interface Route : NavKey {
     /** One meal plan. [name] titles the page before anything loads. */
     @Serializable public data class MealPlan(val id: String, val name: String) : Route
 
+    /** One document of the library the coach searches. [title] titles the page before anything loads. */
+    @Serializable public data class KnowledgeDocument(val id: String, val title: String) : Route
+
     /** One lift's history over Training Stats. [name] titles the page before anything loads. */
     @Serializable public data class LiftStats(val key: String, val name: String) : Route
 
@@ -218,6 +221,20 @@ public sealed interface Sheet : Route {
     /** A nudge at a time of day; the form survives process death. */
     @Serializable
     public data object NewReminder : Sheet {
+        override val survivesProcessDeath: Boolean
+            get() = true
+    }
+
+    /** A journal entry; what is being written survives process death. */
+    @Serializable
+    public data object WriteJournal : Sheet {
+        override val survivesProcessDeath: Boolean
+            get() = true
+    }
+
+    /** A note for the library the coach searches; what is being written survives process death. */
+    @Serializable
+    public data object WriteNote : Sheet {
         override val survivesProcessDeath: Boolean
             get() = true
     }

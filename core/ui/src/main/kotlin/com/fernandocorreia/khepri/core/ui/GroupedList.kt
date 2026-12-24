@@ -22,6 +22,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -68,6 +69,14 @@ public fun GroupedSection(
             )
         }
     }
+}
+
+/** The shape of the row at [index] of lazy rows drawn as one card: rounded where the card begins and ends at [last]. */
+@Composable
+public fun groupedShape(index: Int, last: Int): Shape {
+    val top = if (index == 0) KhepriTheme.radii.medium else 0.dp
+    val bottom = if (index == last) KhepriTheme.radii.medium else 0.dp
+    return RoundedCornerShape(topStart = top, topEnd = top, bottomStart = bottom, bottomEnd = bottom)
 }
 
 /**
