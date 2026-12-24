@@ -1,9 +1,9 @@
 package com.fernandocorreia.khepri.feature.today.data.repository
 
 import com.fernandocorreia.khepri.core.api.endpoint.NudgesApi
-import com.fernandocorreia.khepri.core.api.model.BellNudgeDto
 import com.fernandocorreia.khepri.core.model.Outcome
 import com.fernandocorreia.khepri.core.network.apiCall
+import com.fernandocorreia.khepri.feature.today.data.remote.toNudge
 import com.fernandocorreia.khepri.feature.today.domain.model.Nudge
 import com.fernandocorreia.khepri.feature.today.domain.model.Nudges
 import com.fernandocorreia.khepri.feature.today.domain.repository.NudgeRepository
@@ -19,6 +19,4 @@ internal class NudgeRepositoryImpl @Inject constructor(private val api: NudgesAp
     override suspend fun read(id: String): Outcome<Unit> = apiCall(map = {}) { api.readNudge(id) }
 
     override suspend fun dismiss(id: String): Outcome<Unit> = apiCall(map = {}) { api.dismissNudge(id) }
-
-    private fun BellNudgeDto.toNudge() = Nudge(id, title, body, href, unread, createdAt)
 }

@@ -16,10 +16,8 @@ appId: ${APP_ID}
       text: ".*Your week is ready.*"
     timeout: 20000
 - takeScreenshot: nudges
-# Newest first: the check-in, the goal, the report.
 - tapOn:
-    id: "nudge-.*-options"
-    index: 2
+    text: "Options for Your week is ready"
 - tapOn:
     id: "nudge-read"
 - extendedWaitUntil:
@@ -27,8 +25,7 @@ appId: ${APP_ID}
       id: "nudge-read"
     timeout: 20000
 - tapOn:
-    id: "nudge-.*-options"
-    index: 1
+    text: "Options for Your 10k is two weeks away"
 - tapOn:
     id: "nudge-dismiss"
 - extendedWaitUntil:

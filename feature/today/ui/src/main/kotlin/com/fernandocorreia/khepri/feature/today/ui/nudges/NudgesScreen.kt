@@ -21,6 +21,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -113,7 +115,13 @@ private fun NudgeRow(nudge: Nudge, now: Instant, enabled: Boolean, onEvent: (Nud
 @Composable
 private fun RowScope.Note(nudge: Nudge, now: Instant) {
     val dot = if (nudge.unread) KhepriTheme.colors.signal else Color.Transparent
-    Box(Modifier.align(Alignment.Top).padding(top = 8.dp).size(8.dp).background(dot, CircleShape))
+    val unread = stringResource(R.string.unread)
+    Box(
+        Modifier.align(Alignment.Top).padding(top = 8.dp).size(8.dp).background(dot, CircleShape).semantics {
+            // The row takes it up, so TalkBack says what the dot shows.
+            if (nudge.unread) stateDescription = unread
+        }
+    )
     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(KhepriTheme.spacing.xs)) {
         Text(nudge.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
         Text(nudge.body, style = MaterialTheme.typography.bodyMedium, color = KhepriTheme.colors.mutedForeground)

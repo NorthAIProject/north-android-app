@@ -1,4 +1,4 @@
-# More's Daily Post: kudos given to today's post and taken back, and the coach asked about it, which opens the composer
+# More's Daily Post: kudos given to today's post and taken back, each read again from the server by a new screen, and the coach asked about it, which opens the composer
 # with the post already named. Nothing is sent.
 # Needs a new account that has consented, with a post for today; see ../README.md.
 appId: ${APP_ID}
@@ -27,13 +27,17 @@ appId: ${APP_ID}
     visible:
       text: "Take back kudos"
     timeout: 20000
-# Read again from the server: they were kept.
-- swipe:
-    start: 50%, 30%
-    end: 50%, 85%
+# Opened again, the page has only what the server kept.
+- back
 - extendedWaitUntil:
     visible:
-      text: "Take back kudos"
+      id: "more-row-daily"
+    timeout: 20000
+- tapOn:
+    id: "more-row-daily"
+- extendedWaitUntil:
+    visible:
+      id: "daily-post-ask-coach"
     timeout: 20000
 - tapOn:
     text: "Take back kudos"
@@ -41,6 +45,19 @@ appId: ${APP_ID}
     notVisible:
       text: "Take back kudos"
     timeout: 20000
+- back
+- extendedWaitUntil:
+    visible:
+      id: "more-row-daily"
+    timeout: 20000
+- tapOn:
+    id: "more-row-daily"
+- extendedWaitUntil:
+    visible:
+      id: "daily-post-ask-coach"
+    timeout: 20000
+- assertNotVisible:
+    text: "Take back kudos"
 - tapOn:
     id: "daily-post-ask-coach"
 - extendedWaitUntil:

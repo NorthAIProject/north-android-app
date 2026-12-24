@@ -23,11 +23,11 @@ Branch `feat/phase-3-lane-d-nudges`, from `main`.
 
 ## Decisions
 
-1. **The bell's count** is read when Today opens, when the app comes back to the front, and when the sheet closes, as iOS. A failed read keeps the last count.
+1. **The bell's count** is read when Today opens, when the app comes back to the front, when the sheet closes, as iOS, and when the server takes a change (`DataScope.Nudges`), which can be after the sheet has closed. A failed read keeps the last count.
 2. **Rows have a visible menu as well as a swipe**, as everywhere on Android: Mark Read (unread ones only) and Dismiss.
 3. **A nudge that is gone** (404: dismissed on the web) leaves the list. iOS shows the error and keeps the row.
 4. **One change at a time on a nudge**, so a double tap opens it once.
-5. **Kudos flip at once and go back if refused**, as iOS. While one is being sent, a second tap is remembered and the last wish is what the server ends with; on iOS two quick taps can land in either order.
+5. **Kudos flip at once and go back if refused**, as iOS. While one is being sent, a second tap is remembered and the last wish is what the server ends with; on iOS two quick taps can land in either order. It ends there even if the screen is left.
 6. **The post's day is a `LocalDate`**, so no time zone can move it.
 7. **The error on the Daily Post has Try Again.** iOS has only the pull.
 
@@ -57,10 +57,10 @@ Branch `feat/phase-3-lane-d-nudges`, from `main`.
 
 ### Task 2: The bell
 
-**Files:** ui `nudges/{NudgesUiState,NudgesViewModel,NudgesScreen,BellViewModel}.kt`, `components/DateToolbar.kt`, `navigation/TodayEntries.kt`; `core/navigation` `Sheet.Nudges`.
+**Files:** ui `nudges/{NudgesViewModel,NudgesScreen,NudgesBell,BellViewModel}.kt`, `components/DateToolbar.kt`, `navigation/TodayEntries.kt`; `core/navigation` `Sheet.Nudges`.
 
-- [x] Failing tests: `the count is read again when the sheet closes, and a failed one keeps the last`; `opening goes where the server says and closes the sheet`; `a link nobody knows stays on the list`; `a double tap opens once`; `a nudge that is gone leaves the list`; `a refused dismiss keeps the row and says why`; `signed out shows nothing`.
-- [x] The bell between the day arrows and "+" (`day-nudges`), all of which stay put when the day changes: Today, the way back, moves under the title, with a dot when something is unread, read as "Notifications, 3 unread". The list: dot, title, body, how long ago in the app's language; "Nothing needs you right now."
+- [x] Failing tests: `the count is read again when the sheet closes, and a failed one keeps the last`; `opening goes where the server says and closes the sheet`; `a link nobody knows stays on the list`; `a double tap opens once`; `a nudge that is gone leaves the list`; `a refused change keeps the row and says why`; `signed out shows nothing`.
+- [x] The bell between the day arrows and "+" (`day-nudges`), all of which stay put when the day changes: the title becomes the way back, over the date, with a dot when something is unread, read as "Notifications, 3 unread". The list: dot, title, body, how long ago in the app's language; "Nothing needs you right now."
 - [x] Screenshots: list, empty, failed, loading; dark, font scale 2.0, pt-PT; the toolbar again.
 - [x] Gate for the module; commit.
 
@@ -75,6 +75,6 @@ Branch `feat/phase-3-lane-d-nudges`, from `main`.
 
 ### Task 4: Close it
 
-- [ ] `maestro/new-account.py` seeds two nudges and a post (`--nudges`, `--daily-post`); `maestro/run.sh` passes them.
+- [ ] `maestro/new-account.py` seeds three nudges, today's post and yesterday's (`--nudges`, `--daily-post`); `maestro/run.sh` passes them.
 - [ ] `maestro/flows/nudges.yaml` (count, one marked read, one dismissed, one opened to its screen) and `daily-post.yaml` (kudos given and taken back, a question to the coach with the draft typed in). Both builds, API 37 and 28; then the whole suite on 37.
 - [ ] `docs/feature-specs/today.md` (where Android differs), the two parity rows, Fable's review and its fixes, PR.

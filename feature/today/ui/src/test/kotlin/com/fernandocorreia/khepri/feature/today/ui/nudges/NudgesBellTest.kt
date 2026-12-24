@@ -12,6 +12,7 @@ import androidx.navigation3.runtime.EntryProviderScope
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.fernandocorreia.khepri.core.common.SignedInState
 import com.fernandocorreia.khepri.core.model.AppError
+import com.fernandocorreia.khepri.core.model.DataScope
 import com.fernandocorreia.khepri.core.navigation.AppDestination
 import com.fernandocorreia.khepri.core.navigation.AppTab
 import com.fernandocorreia.khepri.core.navigation.NavigationRegistry
@@ -24,6 +25,7 @@ import com.fernandocorreia.khepri.core.navigation.ui.EntryInstaller
 import com.fernandocorreia.khepri.core.navigation.ui.TabHost
 import com.fernandocorreia.khepri.core.navigation.ui.screen
 import com.fernandocorreia.khepri.core.screenshot.ScreenshotHarness
+import com.fernandocorreia.khepri.core.testing.FakeDataChangeBus
 import com.fernandocorreia.khepri.feature.today.domain.usecase.LoadNudges
 import com.fernandocorreia.khepri.feature.today.ui.components.DoneHeader
 import kotlinx.coroutines.CoroutineScope
@@ -42,6 +44,7 @@ class NudgesBellTest {
     @get:Rule val compose = createComposeRule()
 
     private val server = FakeNudges()
+    private val bus = FakeDataChangeBus()
     private val navigator =
         QueuedNavigator(
             object : PendingLinks {
@@ -60,7 +63,7 @@ class NudgesBellTest {
             },
             NavigationRegistry(),
         )
-    private val model = BellViewModel(LoadNudges(server), navigator)
+    private val model = BellViewModel(LoadNudges(server), navigator, bus)
     private val installers =
         setOf(
             object : EntryInstaller {
@@ -98,5 +101,14 @@ class NudgesBellTest {
         server.refusedList = null
         compose.runOnIdle { model.read() }
         says("Notifications, 4 unread")
+    }
+
+    @Test
+    fun `a change the server takes after the sheet has closed is counted`() {
+        ScreenshotHarness(compose).show { TabHost(host, installers) }
+        says("Notifications, 1 unread")
+        server.list = server.list.copy(unread = 0)
+        compose.runOnIdle { bus.changed(DataScope.Nudges) }
+        says("Notifications")
     }
 }

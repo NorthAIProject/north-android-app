@@ -41,7 +41,7 @@ import com.fernandocorreia.khepri.core.ui.Haptic
 import com.fernandocorreia.khepri.core.ui.R
 import com.fernandocorreia.khepri.core.ui.appLocale
 import com.fernandocorreia.khepri.core.ui.perform
-import com.fernandocorreia.khepri.core.ui.weekdayAndDate
+import com.fernandocorreia.khepri.core.ui.shortWeekdayAndDate
 import com.fernandocorreia.khepri.feature.today.domain.model.DailyPost
 import com.fernandocorreia.khepri.feature.today.ui.R as TodayR
 
@@ -63,7 +63,7 @@ internal fun PostCard(
                 verticalArrangement = Arrangement.spacedBy(KhepriTheme.spacing.xs),
                 itemVerticalAlignment = Alignment.CenterVertically,
             ) {
-                Eyebrow(weekdayAndDate(post.date, appLocale()))
+                Eyebrow(shortWeekdayAndDate(post.date, appLocale()))
                 if (post.aiGenerated) AiBadge()
             }
             Text(
@@ -114,7 +114,7 @@ private fun AiBadge() {
 private fun KudosButton(post: DailyPost, onClick: () -> Unit) {
     val view = LocalView.current
     val action = stringResource(if (post.kudoed) R.string.take_back_kudos else R.string.give_kudos)
-    val count = stringResource(R.string.x_kudos, post.kudos)
+    val count = stringResource(R.string.kudos_count, post.kudos)
     val tint = if (post.kudoed) KhepriTheme.colors.signal else KhepriTheme.colors.mutedForeground
     OutlinedButton(
         onClick = {

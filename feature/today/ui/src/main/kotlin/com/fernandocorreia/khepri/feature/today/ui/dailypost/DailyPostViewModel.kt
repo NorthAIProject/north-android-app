@@ -76,7 +76,7 @@ constructor(
         }
     }
 
-    /** One request at a time for a post, until the server has the last thing wished for. A refusal takes it back. */
+    /** Shown at once. While a post's kudos are being sent, a tap only changes what they end on. A refusal goes back. */
     private fun wish(id: String, given: Boolean) {
         val isSending = id in wishes.value
         wishes.update { it + (id to given) }
@@ -84,25 +84,19 @@ constructor(
         if (isSending) return
         viewModelScope.launch {
             do {
-                val sent = wishes.value.getValue(id)
-                val error = send(id, sent)
-                if (error != null) refused.value = error.shown()?.let { id to it }
-            } while (error == null && wishes.value[id] != sent)
+                val answer = setKudos(id) { wishes.value.getValue(id) }
+                answer.kept?.let { keep(id, it) }
+                refused.value = answer.error?.shown()?.let { id to it }
+                // A tap can land after the last answer and before this screen hears of it.
+            } while (answer.error == null && wishes.value[id] != answer.kept)
             wishes.update { it - id }
         }
     }
 
-    private suspend fun send(id: String, given: Boolean): AppError? =
-        when (val answer = setKudos(id, given)) {
-            is Outcome.Ok -> {
-                changes++
-                held.update { own ->
-                    own?.copy(value = own.value.map { if (it.id == id) it.withKudos(given) else it })
-                }
-                null
-            }
-            is Outcome.Err -> answer.error
-        }
+    private fun keep(id: String, given: Boolean) {
+        changes++
+        held.update { own -> own?.copy(value = own.value.map { if (it.id == id) it.withKudos(given) else it }) }
+    }
 
     private suspend fun read(): Outcome<Unit> {
         while (true) {

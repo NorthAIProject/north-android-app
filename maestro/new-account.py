@@ -279,12 +279,14 @@ def main() -> None:
                 f"VALUES ('{user}', 'app', 'Zone 2 should feel easy enough to talk', '{suggestion}');"
             )
         if args.nudges:
-            # Onboarding makes the coach write first, and that raises one a moment later. Without a model it never comes.
-            for _ in range(20):
+            # Onboarding makes the coach write first, and that raises one a moment later (needs maestro/stub-ai.py).
+            for _ in range(120):
                 own = call("GET", "/nudges", None, token)["nudges"]
                 if own:
                     break
                 time.sleep(0.25)
+            if not own:
+                sys.exit("no first message from the coach: is maestro/stub-ai.py running and the backend pointed at it?")
             for nudge in own:
                 call("POST", f"/nudges/{nudge['id']}/dismiss", None, token)
             rows = ", ".join(

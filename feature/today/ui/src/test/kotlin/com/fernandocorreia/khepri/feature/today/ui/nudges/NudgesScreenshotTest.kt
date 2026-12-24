@@ -5,6 +5,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.hasStateDescription
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
@@ -66,6 +68,13 @@ class NudgesScreenshotTest {
         shots.capture("nudges_failed")
         state = some.copy(changing = setOf("n2"), error = offline)
         shots.capture("nudges_refused")
+    }
+
+    @Test
+    fun `an unread row says so`() {
+        show()
+        compose.onNodeWithTag("nudge-n1").assert(hasStateDescription("Unread"))
+        compose.onNodeWithTag("nudge-n2").assert(hasStateDescription("Unread").not())
     }
 
     @Test

@@ -2,9 +2,11 @@ package com.fernandocorreia.khepri.feature.today.ui.nudges
 
 import com.fernandocorreia.khepri.core.common.AccountWrites
 import com.fernandocorreia.khepri.core.model.AppError
+import com.fernandocorreia.khepri.core.model.DataScope
 import com.fernandocorreia.khepri.core.navigation.AppDestination
 import com.fernandocorreia.khepri.core.navigation.Route
 import com.fernandocorreia.khepri.core.navigation.Sheet
+import com.fernandocorreia.khepri.core.testing.FakeDataChangeBus
 import com.fernandocorreia.khepri.core.testing.MainDispatcherExtension
 import com.fernandocorreia.khepri.core.ui.Loadable
 import com.fernandocorreia.khepri.feature.today.domain.model.Nudge
@@ -35,15 +37,16 @@ class NudgesViewModelTest {
 
     private val server = FakeNudges()
     private val navigator = FakeNavigator()
+    private val bus = FakeDataChangeBus()
     private val scope = CoroutineScope(SupervisorJob())
     private val model by lazy {
         val writes = AccountWrites(CoroutineScope(scope.coroutineContext + main.dispatcher))
         val actions =
             NudgeActions(
                 LoadNudges(server),
-                OpenNudge(server, writes),
-                MarkNudgeRead(server, writes),
-                DismissNudge(server, writes),
+                OpenNudge(server, bus, writes),
+                MarkNudgeRead(server, bus, writes),
+                DismissNudge(server, bus, writes),
             )
         NudgesViewModel(actions, navigator, MovableClock(NOW, ZONE)).also {
             scope.launch(main.dispatcher) { it.state.collect {} }
@@ -91,6 +94,26 @@ class NudgesViewModelTest {
         settle()
         assertEquals(listOf("open n1"), server.asked)
         assertEquals(1, navigator.opened.size)
+    }
+
+    @Test
+    fun `a row opens while another is being dismissed`() {
+        server.gate = CompletableDeferred()
+        send(NudgesEvent.Dismiss("n2"), NudgesEvent.Open("n1"))
+        assertEquals(setOf("n1", "n2"), state.changing)
+        server.gate?.complete(Unit)
+        settle()
+        assertEquals(listOf<Any>(AppDestination.Section("check-ins")), navigator.opened)
+    }
+
+    @Test
+    fun `the bell hears of each change the server took, and of no other`() {
+        send(NudgesEvent.MarkRead("n1"), NudgesEvent.Dismiss("n2"))
+        send(NudgesEvent.Open("n1"))
+        assertEquals(List(3) { DataScope.Nudges }, bus.emitted)
+        server.refusal = AppError.Network(interrupted = false)
+        send(NudgesEvent.Dismiss("n1"))
+        assertEquals(3, bus.emitted.size)
     }
 
     @Test

@@ -1,6 +1,5 @@
 package com.fernandocorreia.khepri.feature.today.ui.components
 
-import android.text.format.DateFormat
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
@@ -26,15 +25,15 @@ import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 import com.fernandocorreia.khepri.core.ui.R
 import com.fernandocorreia.khepri.core.ui.ShrinkingText
 import com.fernandocorreia.khepri.core.ui.appLocale
-import com.fernandocorreia.khepri.core.ui.isLargeText
+import com.fernandocorreia.khepri.core.ui.shortWeekdayAndDate
 import com.fernandocorreia.khepri.feature.today.ui.R as TodayR
 import java.time.LocalDate
-import java.time.format.DateTimeFormatter
 
 /**
  * iOS `TodayScreen`'s title and toolbar: "Today", or the stepped-to day ("Wed 25 Nov"), with previous and next, the
- * [bell], and "+" for Quick Add. Next always steps on, into future days too, as iOS. On another day the way back to
- * today is under the title: beside the arrows it would push them along, and a second tap on one would land on it.
+ * [bell], and "+" for Quick Add. Next always steps on, into future days too, as iOS. On another day the title becomes
+ * the way back and the day has the line under it: beside the arrows Today would push them along, and a second quick tap
+ * on one would land on it.
  */
 @Composable
 fun DateToolbar(
@@ -47,21 +46,16 @@ fun DateToolbar(
     modifier: Modifier = Modifier,
     bell: @Composable () -> Unit = {},
 ) {
-    val locale = appLocale()
-    val title =
-        if (isToday) stringResource(R.string.today)
-        else DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "EEEdMMM"), locale).format(date)
-    // Large text leaves a date no room beside the buttons: it takes the line under them, and Today its place.
-    val isUnder = isLargeText() && !isToday
+    val title = if (isToday) stringResource(R.string.today) else shortWeekdayAndDate(date, appLocale())
     Column(modifier.fillMaxWidth()) {
         Row(Modifier.padding(end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.weight(1f)) { if (isUnder) BackToToday(onToday) else Title(title) }
+            Box(Modifier.weight(1f)) { if (isToday) Title(title) else BackToToday(onToday) }
             Step(TodayR.drawable.ic_chevron_left, R.string.previous_day, "day-previous", onPrevious)
             Step(TodayR.drawable.ic_chevron_right, R.string.next_day, "day-next", onNext)
             bell()
             Step(R.drawable.ic_add, R.string.add_to_your_day, "day-add", onAdd)
         }
-        if (isUnder) Title(title) else if (!isToday) BackToToday(onToday)
+        if (!isToday) Title(title)
     }
 }
 

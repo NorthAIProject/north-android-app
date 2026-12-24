@@ -13,6 +13,9 @@ class FakeDailyPosts(var list: DailyPosts = previewPosts) : DailyPostRepository 
     var refusal: AppError? = null
     var refusedList: AppError? = null
 
+    /** When set, this many kudos are taken and the next is refused for want of a connection. */
+    var refuseAfter: Int? = null
+
     /** When set, kudos wait for it. */
     var gate: CompletableDeferred<Unit>? = null
 
@@ -29,9 +32,9 @@ class FakeDailyPosts(var list: DailyPosts = previewPosts) : DailyPostRepository 
     override suspend fun kudos(id: String, given: Boolean): Outcome<Unit> {
         asked += id to given
         gate?.await()
-        refusal?.let {
-            return Outcome.Err(it)
-        }
+        val error = refusal ?: AppError.Network(interrupted = false).takeIf { refuseAfter == 0 }
+        refuseAfter = refuseAfter?.minus(1)
+        if (error != null) return Outcome.Err(error)
         list =
             DailyPosts(
                 list.today?.let { if (it.id == id) it.withKudos(given) else it },

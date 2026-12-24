@@ -21,6 +21,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Clock
 import java.time.Instant
 import javax.inject.Inject
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -63,6 +64,7 @@ constructor(private val nudges: NudgeActions, private val navigator: Navigator, 
     private val held = MutableStateFlow<Cached<Nudges>?>(null)
     /** Grows with each change: a read that began before one still has the nudge as it was. */
     private var changes = 0
+    private var opening: Job? = null
     private val page = LoadedPage(held, ::read, clock, viewModelScope)
     private val own = MutableStateFlow(NudgesUiState(clock.instant()))
     val state: StateFlow<NudgesUiState> =
@@ -82,23 +84,24 @@ constructor(private val nudges: NudgeActions, private val navigator: Navigator, 
     /** Goes where the server says. A link this build cannot place leaves the list open, with the nudge read. */
     private fun open(id: String) {
         // Two opened at once would leave the person where the slower answer leads.
-        if (own.value.changing.isNotEmpty()) return
-        change(id, { nudges.open(it) }) { opened ->
-            val destination = DeepLinkParser.parse(opened.href)
-            if (destination == null) {
-                keep(id, Nudge::asRead)
-            } else {
-                navigator.close(Sheet.Nudges)
-                navigator.open(destination)
+        if (opening?.isActive == true) return
+        opening =
+            change(id, { nudges.open(it) }) { opened ->
+                val destination = DeepLinkParser.parse(opened.href)
+                if (destination == null) {
+                    keep(id, Nudge::asRead)
+                } else {
+                    navigator.close(Sheet.Nudges)
+                    navigator.open(destination)
+                }
             }
-        }
     }
 
     /** One change at a time on a nudge. One that is gone, dismissed elsewhere, leaves the list. */
-    private fun <T> change(id: String, ask: suspend (String) -> Outcome<T>, done: (T) -> Unit) {
-        if (id in own.value.changing) return
+    private fun <T> change(id: String, ask: suspend (String) -> Outcome<T>, done: (T) -> Unit): Job? {
+        if (id in own.value.changing) return null
         own.update { it.copy(changing = it.changing + id, error = null) }
-        viewModelScope.launch {
+        return viewModelScope.launch {
             val answer = ask(id)
             val error = (answer as? Outcome.Err)?.error
             when {

@@ -1,5 +1,6 @@
 package com.fernandocorreia.khepri.feature.today.ui.dailypost
 
+import androidx.lifecycle.viewModelScope
 import com.fernandocorreia.khepri.core.common.AccountWrites
 import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.navigation.AppDestination
@@ -102,6 +103,33 @@ class DailyPostViewModelTest {
         assertEquals(listOf("p2" to true, "p2" to false), server.asked)
         assertEquals(previewPosts, shown)
         assertEquals(previewPosts, server.list)
+    }
+
+    @Test
+    fun `leaving after two quick taps still ends on the last wish`() {
+        server.gate = CompletableDeferred()
+        model
+        tapKudos()
+        tapKudos()
+        model.viewModelScope.cancel()
+        server.gate?.complete(Unit)
+        settle()
+        assertEquals(listOf("p2" to true, "p2" to false), server.asked)
+        assertEquals(previewPosts, server.list)
+    }
+
+    @Test
+    fun `a second kudos refused leaves the first`() {
+        server.gate = CompletableDeferred()
+        model
+        tapKudos()
+        tapKudos()
+        server.refuseAfter = 1
+        server.gate?.complete(Unit)
+        settle()
+        assertTrue(earlier.kudoed)
+        assertEquals("p2" to offline, state.refused)
+        assertEquals(server.list, shown)
     }
 
     @Test

@@ -55,11 +55,13 @@
 
 ## The bell and the Daily Post: where Android differs from iOS
 
-- **The toolbar's buttons stay put when the day changes.** "Today", the way back, is under the title. On iOS it joins the arrows; here that put it where the back arrow had been, so a second quick tap undid the first. From font scale 1.5 the two swap places, and the date has a line of its own.
+- **The toolbar's buttons stay put when the day changes.** On another day the title "Today" becomes the way back, and the date has the line under it, where it is never cut. On iOS "Today" joins the arrows; here that put it where the back arrow had been, so a second quick tap undid the first.
+- **The bell counts again when the server takes a change**, which can be after the sheet has closed.
+- **An unread notification says so to TalkBack.** On iOS only the dot does.
 - **A notification's row has a visible menu** (Mark Read, Dismiss) as well as the swipes.
 - **One change at a time**, so a double tap opens a notification once. One that is gone (dismissed on the web) leaves the list; iOS shows an error and keeps the row.
 - **A link this build cannot place leaves the sheet open**, with the notification read.
-- **Kudos end on the last tap.** Quick taps send one request at a time; on iOS two can land in either order. A refusal takes back only this person's kudos, so a count read meanwhile stays.
+- **Kudos end on the last tap**, even if the screen is left. Quick taps send one request at a time; on iOS two can land in either order. A refusal takes back only this person's kudos, so a count read meanwhile stays.
 - **Kudos are a thumbs-up:** Material has no clapping hands.
 - **A Daily Post that fails to load has Try Again.** iOS has only the pull.
 

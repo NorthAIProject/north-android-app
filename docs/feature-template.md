@@ -47,6 +47,7 @@ Packages, under `com.fernandocorreia.khepri.feature.<x>`:
 
 - Name by role, not type: `AccountSnapshots`, `CacheKeys`, `DaySheets`, `RefreshRounds`, not a Manager or Helper suffix.
 - Use cases are verb phrases: `Observe*` returns a `Flow`, `Refresh*` returns `Outcome<Unit>` and only writes the cache, `Load*` returns `Outcome<T>` live, and a write is named for what it does (`StartFast`, `SaveTodayCheckIn`).
+- A small screen keeps its `UiState` and `Event` at the top of its ViewModel's file (`nudges/`, `dailypost/`); a larger one gives each its own.
 - Screen types: `<Screen>Screen` (stateful, takes the ViewModel), `<Screen>Content` (stateless, takes state and `onEvent`), `<Screen>ViewModel`, `<Screen>UiState`, `<Screen>Event`, `<Screen>Effect`.
 - Repository implementations are `internal`; Hilt modules are `internal abstract class <X>DataModule` / `<X>EntriesModule`.
 - Test tags are kebab-case and match iOS accessibility identifiers where iOS has one: `today-screen`, `day-card-<kind>`, `fast-start-<hours>`, `check-in-save`, `check-in-sheet`.
@@ -256,7 +257,7 @@ Two kinds:
 ## 8. Strings
 
 - Copy comes from the iOS catalogs: `python3 tools/convert_strings.py` writes `core/ui/src/main/res/values*/strings.xml` (never edit those) and names keys through `tools/strings-keys.json`. Use the iOS key's resource (`R.string.check_ins`, `R.string.level_x`) from `com.fernandocorreia.khepri.core.ui.R`.
-- Android-only copy goes in `tools/strings-android.json` with en, es, pt-PT and pt-BR (`offline_showing_x`, `of_amount_ml`, `range_x_to_y`, `check_in_scale_value`), then rerun the converter. `checkTranslations` fails a missing locale. No em dashes; no hard-coded UI text (`NoHardcodedUiText`).
+- Android-only copy goes in `tools/strings-android.json` with en, es, pt-PT and pt-BR (`offline_showing_x`, `of_amount_ml`, `range_x_to_y`, `check_in_scale_value`), then rerun the converter. It reads the iOS working copy unless it is given a path, and an older checkout silently drops every newer string: look at the diff of `values/strings.xml`, and if a line went away, give it the four catalogs of the iOS commit the last run used. `checkTranslations` fails a missing locale. No em dashes; no hard-coded UI text (`NoHardcodedUiText`).
 
 ## 9. Tests
 
