@@ -1,0 +1,50 @@
+# More's Daily Post: kudos given to today's post and taken back, and the coach asked about it, which opens the composer
+# with the post already named. Nothing is sent.
+# Needs a new account that has consented, with a post for today; see ../README.md.
+appId: ${APP_ID}
+---
+- runFlow: ../common/sign-in.yaml
+- runFlow: ../common/skip-tour.yaml
+- tapOn:
+    id: "tab-more"
+- scrollUntilVisible:
+    element:
+      id: "more-row-daily"
+    centerElement: true
+    timeout: 60000
+- tapOn:
+    id: "more-row-daily"
+- extendedWaitUntil:
+    visible:
+      id: "daily-post-ask-coach"
+    timeout: 20000
+- takeScreenshot: daily-post
+# Today's is the first on the page.
+- tapOn:
+    text: "Give kudos"
+    index: 0
+- extendedWaitUntil:
+    visible:
+      text: "Take back kudos"
+    timeout: 20000
+# Read again from the server: they were kept.
+- swipe:
+    start: 50%, 30%
+    end: 50%, 85%
+- extendedWaitUntil:
+    visible:
+      text: "Take back kudos"
+    timeout: 20000
+- tapOn:
+    text: "Take back kudos"
+- extendedWaitUntil:
+    notVisible:
+      text: "Take back kudos"
+    timeout: 20000
+- tapOn:
+    id: "daily-post-ask-coach"
+- extendedWaitUntil:
+    visible:
+      text: "About today's post, .*"
+    timeout: 20000
+- takeScreenshot: asked

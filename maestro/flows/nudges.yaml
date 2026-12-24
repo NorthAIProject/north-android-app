@@ -1,0 +1,60 @@
+# The bell on Today: three unread. One is marked read and one dismissed from the row's menu, and the bell counts again
+# when the sheet closes; the last one is opened, which leads to its own screen and leaves nothing unread.
+# Needs a new account that has consented, with nudges; see ../README.md.
+appId: ${APP_ID}
+---
+- runFlow: ../common/sign-in.yaml
+- runFlow: ../common/skip-tour.yaml
+- extendedWaitUntil:
+    visible:
+      text: "Notifications, 3 unread"
+    timeout: 20000
+- tapOn:
+    id: "day-nudges"
+- extendedWaitUntil:
+    visible:
+      text: ".*Your week is ready.*"
+    timeout: 20000
+- takeScreenshot: nudges
+# Newest first: the check-in, the goal, the report.
+- tapOn:
+    id: "nudge-.*-options"
+    index: 2
+- tapOn:
+    id: "nudge-read"
+- extendedWaitUntil:
+    notVisible:
+      id: "nudge-read"
+    timeout: 20000
+- tapOn:
+    id: "nudge-.*-options"
+    index: 1
+- tapOn:
+    id: "nudge-dismiss"
+- extendedWaitUntil:
+    notVisible:
+      text: ".*Your 10k is two weeks away.*"
+    timeout: 20000
+- assertVisible:
+    text: ".*Your week is ready.*"
+- tapOn:
+    id: "nudges-done"
+- extendedWaitUntil:
+    visible:
+      text: "Notifications, 1 unread"
+    timeout: 20000
+- tapOn:
+    id: "day-nudges"
+- tapOn:
+    text: ".*No check-in for three days.*"
+- extendedWaitUntil:
+    visible:
+      id: "check-ins.*"
+    timeout: 20000
+- takeScreenshot: opened
+- tapOn:
+    id: "tab-today"
+- extendedWaitUntil:
+    visible:
+      text: "Notifications"
+    timeout: 20000
