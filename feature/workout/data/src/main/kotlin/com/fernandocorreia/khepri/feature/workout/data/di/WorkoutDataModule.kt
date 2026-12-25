@@ -1,6 +1,5 @@
 package com.fernandocorreia.khepri.feature.workout.data.di
 
-import com.fernandocorreia.khepri.core.api.endpoint.HorizonApi
 import com.fernandocorreia.khepri.core.api.endpoint.LiftsApi
 import com.fernandocorreia.khepri.core.common.SignOutCleaner
 import com.fernandocorreia.khepri.core.network.di.ApiServices
@@ -39,8 +38,6 @@ internal abstract class WorkoutDataModule {
     @Binds @IntoSet internal abstract fun cleaner(impl: WorkoutHolder): SignOutCleaner
 
     internal companion object {
-        @Provides internal fun horizonApi(services: ApiServices): HorizonApi = services.create()
-
         @Provides internal fun liftsApi(services: ApiServices): LiftsApi = services.create()
 
         /** Health Connect arrives in Phase 4. */
