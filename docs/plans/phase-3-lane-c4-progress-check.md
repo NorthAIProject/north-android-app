@@ -39,7 +39,10 @@ picks, an estimate read from the photos, and the first check compared with the l
   behind the phone's, and it refuses a later date: a date nobody changed is left out, which the server reads as its own
   today.
 - The provider is named before a photo is sent. With no provider there is no estimate and no comparison.
-- A form with a photo or a number leaves the way the goal form does.
+- A swipe or a tap outside does not close a form with a photo or a number (iOS `interactiveDismissDisabled`); Back leaves
+  it, as Cancel does.
+- The days are the account's (`@AccountClock`), as the server counts them.
+- The pose "Back" has a word of its own (`pose_back`): the iOS catalogue shares one with the button that goes back.
 
 ## Tasks
 
@@ -47,9 +50,9 @@ picks, an estimate read from the photos, and the first check compared with the l
   changes against the check before, newest photo per pose; repository, mappers, upload API. Ports every test of
   `ProgressCheckTests` and reads the server's goldens.
 - [x] **2. Shared pieces.** `PhotoBytes`, the `@FormPhotos` files, the launchers in `:core:ui`.
-- [ ] **3. The section.** Due line, New check, comparison, reminder, the checks with delete (swipe and TalkBack action)
+- [x] **3. The section.** Due line, New check, comparison, reminder, the checks with delete (swipe and TalkBack action)
   and its confirmation, empty, loading, failed; previews and screenshots.
-- [ ] **4. The form.** Poses with Last and Now, camera, picker, remove, estimate and its note, date, numbers, save;
+- [x] **4. The form.** Poses with Last and Now, camera, picker, remove, estimate and its note, date, numbers, save;
   previews and screenshots.
 - [ ] **5. A `progress-check` flow**: numbers and a photo saved together (the numbers must be there afterwards), an
   estimate, a cadence, a comparison, a delete. The backend offers estimates only with an Anthropic client, so the local one

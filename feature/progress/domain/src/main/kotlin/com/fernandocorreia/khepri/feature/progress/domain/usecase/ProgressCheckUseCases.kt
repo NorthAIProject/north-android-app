@@ -25,7 +25,10 @@ class LoadPhotoReader @Inject constructor(private val repository: ProgressCheckR
     suspend operator fun invoke(): Outcome<PhotoReader?> = repository.reader()
 }
 
-/** Saves a check with its photos. A weight given for today becomes the current one, which other screens show. */
+/**
+ * Saves a check with its photos, whose files are let go once it is in. A weight given for today becomes the current
+ * one, which other screens show.
+ */
 class SaveProgressCheck
 @Inject
 constructor(
@@ -33,11 +36,17 @@ constructor(
     private val bus: DataChangeBus,
     private val writes: AccountWrites,
     private val grace: BackgroundGrace,
+    private val files: CheckPhotoFiles,
 ) {
     suspend operator fun invoke(draft: CheckDraft, photos: Map<Pose, PickedFile>): Outcome<Unit> = writes.run {
         grace
             .run(GraceNames.PROGRESS_CHECK) { repository.save(draft, photos) }
-            .also { if (it is Outcome.Ok) bus.changed(DataScope.Profile) }
+            .also {
+                if (it is Outcome.Ok) {
+                    files.letGo(photos.values)
+                    bus.changed(DataScope.Profile)
+                }
+            }
     }
 }
 

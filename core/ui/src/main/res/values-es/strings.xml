@@ -1292,6 +1292,7 @@
     <string name="please_enter_a_valid_email_address">Introduce un correo electrónico válido.</string>
     <string name="please_enter_a_valid_email_and_display">Primero introduce un correo electrónico y un nombre visible válidos.</string>
     <string name="poor">Bajo</string>
+    <string name="pose_back">Espalda</string>
     <string name="post_to_friends">Publicar para amigos</string>
     <string name="posted_but_only_you_can_see_it">Publicado, pero solo tú puedes verlo.</string>
     <string name="posted_to_your_friends_feed">Publicado en el feed de tus amigos.</string>
