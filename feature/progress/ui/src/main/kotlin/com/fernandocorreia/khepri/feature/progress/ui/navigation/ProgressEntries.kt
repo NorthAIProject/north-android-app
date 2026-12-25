@@ -9,11 +9,6 @@ import com.fernandocorreia.khepri.core.navigation.Sheet
 import com.fernandocorreia.khepri.core.navigation.ui.EntryInstaller
 import com.fernandocorreia.khepri.core.navigation.ui.screen
 import com.fernandocorreia.khepri.core.ui.R
-import com.fernandocorreia.khepri.feature.progress.domain.model.ActivityYear
-import com.fernandocorreia.khepri.feature.progress.domain.model.Consistency
-import com.fernandocorreia.khepri.feature.progress.domain.model.Goal
-import com.fernandocorreia.khepri.feature.progress.domain.model.GoalNote
-import com.fernandocorreia.khepri.feature.progress.domain.model.LiftedExercise
 import com.fernandocorreia.khepri.feature.progress.ui.activity.ActivityYearScreen
 import com.fernandocorreia.khepri.feature.progress.ui.activity.ActivityYearViewModel
 import com.fernandocorreia.khepri.feature.progress.ui.area.AreaScreen

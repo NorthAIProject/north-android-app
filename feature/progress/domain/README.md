@@ -10,8 +10,8 @@ timeline; `AreaPageRepository` the page of each `InsightsArea` (one sealed `Area
 activity's year. A range is the server's own key (`week`, `month`...). A value the server sends as zero for "none" is
 null here, except an estimated one-rep max, which stays zero and is drawn as a dash.
 
-`GoalRepository` holds the goals. `SaveGoal`, `ChangeGoal` and `DeleteGoal` emit `DataScope.Goals`; `ChangeGoal` reads the
-goal again after a change, since most changes answer with less than the whole of it.
+`GoalRepository` holds the goals. `SaveGoal`, `ChangeGoal` and `DeleteGoal` emit `DataScope.Goals`,
+and the page reads the goal again: most changes answer with less than the whole of it.
 
 `TrainingStatsRepository` has one call per block (`strength`, `repRecords`, `body`, `balance`, `plan`, `changes`), each
 its own `Outcome`, so blocks load and fail on their own; rep records are asked for a lift at a time. One use case per

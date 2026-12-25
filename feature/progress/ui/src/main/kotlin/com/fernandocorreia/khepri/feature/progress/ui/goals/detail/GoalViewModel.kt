@@ -38,7 +38,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
- * iOS `GoalDetailView`. A change answers with the goal read after it, so what shows is always the server's. The
+ * iOS `GoalDetailView`. What is changed waits until the goal is read again, so what shows is always the server's. The
  * milestone being typed survives process death.
  */
 @HiltViewModel(assistedFactory = GoalViewModel.Factory::class)
@@ -56,8 +56,11 @@ constructor(
 ) : ViewModel() {
     private val held = MutableStateFlow<Cached<GoalDetail>?>(null)
 
-    /** Grows with each change's answer: a read that began before one is out of date. */
-    private var answers = 0
+    /** Grows with each change made: a read that began before one is out of date, and another follows it. */
+    private var changes = 0
+
+    /** What was changed since the last read, still pending. */
+    private val unread = mutableSetOf<String>()
 
     /** The goal is being deleted: a read that no longer finds it has nothing to say. */
     private var isLeaving = false
@@ -110,14 +113,23 @@ constructor(
         }
 
     private suspend fun read(): Outcome<Unit> {
-        val before = answers
+        val before = changes
         val answer = load(route.id)
-        if (answer is Outcome.Ok && before == answers) show(answer.value)
-        return if (answer is Outcome.Err && !isLeaving) answer else Outcome.Ok(Unit)
+        if (before != changes) return Outcome.Ok(Unit)
+        own.update { it.copy(pending = it.pending - unread) }
+        unread.clear()
+        return when (answer) {
+            is Outcome.Ok -> {
+                held.value = Cached(answer.value, clock.instant())
+                Outcome.Ok(Unit)
+            }
+            is Outcome.Err -> if (isLeaving) Outcome.Ok(Unit) else answer.also { forgetIfGone(it.error) }
+        }
     }
 
-    private fun show(goal: GoalDetail) {
-        held.value = Cached(goal, clock.instant())
+    /** A goal deleted elsewhere is not kept on screen: nothing done to it would work. */
+    private fun forgetIfGone(error: AppError) {
+        if (error is AppError.NotFound) held.value = null
     }
 
     private fun type(text: String) {
@@ -138,7 +150,10 @@ constructor(
         }
     }
 
-    /** Makes [change] unless the same [key] is still being changed. A refusal keeps the page, and has it read again. */
+    /**
+     * Makes [change] unless the same [key] is still being changed; the key stays pending until the goal is read again.
+     * A refusal keeps the page, and has it read again too.
+     */
     private fun change(
         change: GoalChange,
         key: String,
@@ -149,18 +164,18 @@ constructor(
         own.update { it.copy(pending = it.pending + key, refusal = null) }
         viewModelScope.launch {
             val answer = changeGoal(route.id, change)
-            if (answer is Outcome.Ok) {
-                answer.value?.let {
-                    answers++
-                    show(it)
-                }
-                onDone()
-            }
             val error = (answer as? Outcome.Err)?.error
-            if (error != null && error !is AppError.Network) page.reload()
+            if (error == null) {
+                changes++
+                unread += key
+                onDone()
+                page.reload()
+                return@launch
+            }
+            if (error !is AppError.Network) page.reload()
             // What is gone already is what a removal asked for.
             val isGone = change is GoalChange.DeleteMilestone && error is AppError.NotFound
-            val refusal = error?.shown()?.takeUnless { isGone }?.let { GoalRefusal(part, it) }
+            val refusal = error.shown()?.takeUnless { isGone }?.let { GoalRefusal(part, it) }
             own.update { it.copy(pending = it.pending - key, refusal = refusal) }
         }
     }

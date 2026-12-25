@@ -97,23 +97,16 @@ private fun GoalRow(goal: Goal, onClick: () -> Unit) {
                 val status = goal.status.takeIf { it != GoalStatus.Active }?.label
                 if (status != null) Eyebrow(stringResource(status))
             }
-            if (goal.milestonesTotal > 0) Milestones(goal)
+            if (goal.milestonesTotal > 0) MeterBar(goal.milestonesDone.toDouble() / goal.milestonesTotal)
+            val spoken = goal.spokenCaption()
             Text(
                 goal.caption(),
+                Modifier.semantics { contentDescription = spoken },
                 style = MaterialTheme.typography.bodySmall,
                 color = KhepriTheme.colors.mutedForeground,
             )
         }
     }
-}
-
-@Composable
-private fun Milestones(goal: Goal) {
-    val spoken = stringResource(R.string.x_of_x_milestones_done, goal.milestonesDone, goal.milestonesTotal)
-    MeterBar(
-        goal.milestonesDone.toDouble() / goal.milestonesTotal,
-        Modifier.semantics { contentDescription = spoken },
-    )
 }
 
 @Preview

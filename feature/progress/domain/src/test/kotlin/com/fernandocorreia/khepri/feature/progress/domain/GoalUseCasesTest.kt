@@ -14,10 +14,16 @@ import com.fernandocorreia.khepri.feature.progress.domain.repository.GoalReposit
 import com.fernandocorreia.khepri.feature.progress.domain.usecase.ChangeGoal
 import com.fernandocorreia.khepri.feature.progress.domain.usecase.DeleteGoal
 import com.fernandocorreia.khepri.feature.progress.domain.usecase.SaveGoal
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class GoalUseCasesTest {
     private val detail =
         GoalDetail(
@@ -29,21 +35,23 @@ class GoalUseCasesTest {
         )
     private val offline = AppError.Network(interrupted = false)
 
-    private inner class Repository(
-        private val write: Outcome<Unit> = Outcome.Ok(Unit),
-        private val read: Outcome<GoalDetail> = Outcome.Ok(detail),
-    ) : GoalRepository {
+    private inner class Repository(private val write: Outcome<Unit> = Outcome.Ok(Unit)) : GoalRepository {
         val asked = mutableListOf<String>()
+        var gate: CompletableDeferred<Unit>? = null
 
         override suspend fun goals() = Outcome.Ok(listOf(detail.goal))
 
-        override suspend fun goal(id: String) = read.also { asked += "read $id" }
+        override suspend fun goal(id: String) = Outcome.Ok(detail)
 
         override suspend fun create(draft: GoalDraft) = write.also { asked += "create $draft" }
 
         override suspend fun update(id: String, draft: GoalDraft) = write.also { asked += "update $id $draft" }
 
-        override suspend fun change(id: String, change: GoalChange) = write.also { asked += "change $id $change" }
+        override suspend fun change(id: String, change: GoalChange): Outcome<Unit> {
+            asked += "change $id $change"
+            gate?.await()
+            return write
+        }
 
         override suspend fun delete(id: String) = write.also { asked += "delete $id" }
     }
@@ -65,19 +73,18 @@ class GoalUseCasesTest {
     }
 
     @Test
-    fun `a change answers with the goal read after it`() = runTest {
-        val repository = Repository()
-        val change = GoalChange.MarkMilestone("m1", done = true)
-        assertEquals(Outcome.Ok(detail), ChangeGoal(repository, bus, writes)("g1", change))
-        assertEquals(listOf("change g1 $change", "read g1"), repository.asked)
-        assertEquals(listOf(DataScope.Goals), bus.emitted)
-    }
-
-    @Test
-    fun `a change that cannot be read back is still made and told`() = runTest {
-        val changeGoal = ChangeGoal(Repository(read = Outcome.Err(offline)), bus, writes)
-        assertEquals(Outcome.Ok(null), changeGoal("g1", GoalChange.AddMilestone("Run 10 km")))
-        assertEquals(listOf(DataScope.Goals), bus.emitted)
+    fun `changes go one after another, each told once it is made`() = runTest {
+        val repository = Repository().apply { gate = CompletableDeferred() }
+        val changeGoal = ChangeGoal(repository, bus, writes)
+        val changes = listOf(GoalChange.MarkMilestone("m1", done = true), GoalChange.MarkMilestone("m1", done = false))
+        val answers = changes.map { async { changeGoal("g1", it) } }
+        runCurrent()
+        assertEquals(listOf("change g1 ${changes.first()}"), repository.asked)
+        assertEquals(emptyList<DataScope>(), bus.emitted)
+        repository.gate?.complete(Unit)
+        assertEquals(List(2) { Outcome.Ok(Unit) }, answers.awaitAll())
+        assertEquals(changes.map { "change g1 $it" }, repository.asked)
+        assertEquals(List(2) { DataScope.Goals }, bus.emitted)
     }
 
     @Test

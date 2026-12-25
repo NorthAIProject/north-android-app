@@ -152,6 +152,7 @@ private fun AboutSection(detail: GoalDetail, state: GoalUiState, onEvent: (GoalE
             onDismiss = { onEvent(GoalEvent.Show(null)) },
             onPick = { onEvent(GoalEvent.PickStatus(it)) },
             tag = "goal-status",
+            enabled = GoalUiState.GOAL !in state.pending,
         )
         RefusalRow(state, GoalPart.Goal)
     }

@@ -41,10 +41,7 @@ constructor(
     }
 }
 
-/**
- * Changes a goal and reads it again, so what shows is the server's. The answer is null when the change is made but the
- * goal could not be read back. The changes of one screen go one after another.
- */
+/** Changes a goal; whoever shows it reads it again. The changes of one screen go one after another. */
 class ChangeGoal
 @Inject
 constructor(
@@ -54,17 +51,8 @@ constructor(
 ) {
     private val turn = Mutex()
 
-    suspend operator fun invoke(id: String, change: GoalChange): Outcome<GoalDetail?> = writes.run {
-        turn.withLock {
-            when (val made = repository.change(id, change)) {
-                is Outcome.Err -> made
-                is Outcome.Ok -> {
-                    val now = (repository.goal(id) as? Outcome.Ok)?.value
-                    bus.changed(DataScope.Goals)
-                    Outcome.Ok(now)
-                }
-            }
-        }
+    suspend operator fun invoke(id: String, change: GoalChange): Outcome<Unit> = writes.run {
+        turn.withLock { repository.change(id, change).also { if (it is Outcome.Ok) bus.changed(DataScope.Goals) } }
     }
 }
 

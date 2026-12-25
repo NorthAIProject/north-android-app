@@ -18,6 +18,7 @@ import com.fernandocorreia.khepri.feature.progress.ui.goals.detail.GoalEvent
 import com.fernandocorreia.khepri.feature.progress.ui.goals.detail.GoalOverlay
 import com.fernandocorreia.khepri.feature.progress.ui.goals.detail.GoalPart
 import com.fernandocorreia.khepri.feature.progress.ui.goals.detail.GoalRefusal
+import com.fernandocorreia.khepri.feature.progress.ui.goals.detail.GoalUiState
 import com.fernandocorreia.khepri.feature.progress.ui.goals.detail.GoalViewModel
 import com.fernandocorreia.khepri.feature.progress.ui.goals.detail.previewGoal
 import kotlinx.coroutines.CompletableDeferred
@@ -103,16 +104,33 @@ class GoalViewModelTest : GoalModelTest() {
     @Test
     fun `a read that began before a status change does not undo it`() {
         watch(model.state)
-        val slow = CompletableDeferred<Unit>()
-        repository.readGate = slow
+        val before = CompletableDeferred<Unit>()
+        val after = CompletableDeferred<Unit>()
+        repository.readGate = before
         send(GoalEvent.Refresh)
-        repository.readGate = null
+        repository.readGate = after
         send(GoalEvent.Show(GoalOverlay.Status), GoalEvent.PickStatus(GoalStatus.Paused))
-        assertEquals(GoalStatus.Paused, shown.goal.status)
-        slow.complete(Unit)
+        assertNull(state.overlay)
+        before.complete(Unit)
+        settle()
+        assertEquals(setOf(GoalUiState.GOAL), state.pending)
+        after.complete(Unit)
         settle()
         assertEquals(GoalStatus.Paused, shown.goal.status)
-        assertNull(state.overlay)
+        assertEquals(emptySet<String>(), state.pending)
+    }
+
+    @Test
+    fun `two milestones marked at once both wait until a read has them`() {
+        watch(model.state)
+        val gate = CompletableDeferred<Unit>()
+        repository.readGate = gate
+        send(GoalEvent.Mark("sixteen", done = true), GoalEvent.Mark("ten", done = false))
+        assertEquals(setOf("sixteen", "ten"), state.pending)
+        gate.complete(Unit)
+        settle()
+        assertEquals(listOf(false, true), shown.milestones.map { it.done })
+        assertEquals(emptySet<String>(), state.pending)
     }
 
     @Test
@@ -130,6 +148,7 @@ class GoalViewModelTest : GoalModelTest() {
         assertEquals("", state.milestone)
         assertNull(state.refusal)
         assertEquals(previewGoal, shown)
+        assertEquals(emptySet<String>(), state.pending)
     }
 
     @Test
@@ -165,9 +184,10 @@ class GoalViewModelTest : GoalModelTest() {
     }
 
     @Test
-    fun `a goal deleted elsewhere says that it did not load`() {
-        repository.unread = AppError.NotFound(null)
+    fun `a goal deleted elsewhere is not kept on its open page`() {
         watch(model.state)
+        repository.unread = AppError.NotFound(null)
+        send(GoalEvent.Refresh)
         assertEquals(Loadable.Failed(AppError.NotFound(null)), state.page.content)
     }
 

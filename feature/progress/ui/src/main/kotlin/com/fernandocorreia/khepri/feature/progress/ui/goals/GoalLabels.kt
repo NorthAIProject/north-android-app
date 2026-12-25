@@ -35,11 +35,16 @@ internal fun categoryName(category: String): String =
     }
 
 /** "Fitness · 1/2 milestones · by 6 Dec 2026", with what there is. */
+@Composable internal fun Goal.caption(): String = caption(R.string.x_x_milestones)
+
+/** The [caption] as TalkBack reads it: "1 of 2 milestones done". */
+@Composable internal fun Goal.spokenCaption(): String = caption(R.string.x_of_x_milestones_done)
+
 @Composable
-internal fun Goal.caption(): String =
+private fun Goal.caption(@StringRes milestones: Int): String =
     listOfNotNull(
             categoryName(category),
-            if (milestonesTotal > 0) stringResource(R.string.x_x_milestones, milestonesDone, milestonesTotal) else null,
+            if (milestonesTotal > 0) stringResource(milestones, milestonesDone, milestonesTotal) else null,
             due?.let { stringResource(R.string.by_day, abbreviatedDate(it, appLocale())) },
         )
         .joinToString(" · ")

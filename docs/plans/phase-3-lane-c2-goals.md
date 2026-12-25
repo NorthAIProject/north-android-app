@@ -18,7 +18,7 @@
 - The area menu offers the server's six life domains, known to the app as `HabitArea` already is, plus the goal's own when it is another. So a goal opened by a link can be edited without the list. Names are translated; an unknown one shows as the server wrote it, capitalised.
 - The first deadline offered is today in UTC, not in the phone's zone: the server compares the day's UTC midnight with 24 hours ago.
 - A goal whose deadline has passed opens in the form with that date. Saving it sends it, and the server's reason ("That date has already passed.") shows in the form until the date is moved or switched off, as on iOS.
-- The goal page counts the answers of its own writes, as `CareViewModel` does: a read that began before one is dropped. Once a delete is sent, a reload never replaces the page with a failure.
+- What the goal page changes stays pending until a read that began after it; one that began before is dropped. Once a delete is sent, a reload never replaces the page with a failure.
 
 ## Differences from iOS, on purpose
 

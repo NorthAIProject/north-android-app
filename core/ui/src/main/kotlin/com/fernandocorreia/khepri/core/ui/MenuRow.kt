@@ -15,7 +15,8 @@ import androidx.compose.ui.semantics.semantics
 /**
  * iOS `Picker` in a form (`HourPicker`, the stats digest): the [label] and the chosen [value], read by TalkBack as a
  * drop-down list; a tap opens a menu of [options] (grouped by [groupOf]) anchored at the value's end, scrolled to the
- * chosen one, which is marked. [open] and the choice live in the page's state.
+ * chosen one, which is marked. A row not [enabled] is muted and opens nothing. [open] and the choice live in the page's
+ * state.
  */
 @Composable
 public fun <T> MenuRow(
@@ -30,6 +31,7 @@ public fun <T> MenuRow(
     tag: String,
     modifier: Modifier = Modifier,
     icon: Painter? = null,
+    enabled: Boolean = true,
     groupOf: (T) -> String? = { null },
 ) {
     Box(modifier) {
@@ -39,6 +41,7 @@ public fun <T> MenuRow(
             value = value,
             icon = icon,
             chevron = false,
+            enabled = enabled,
             modifier = Modifier.semantics { role = Role.DropdownList }.testTag(tag),
         )
         Box(Modifier.align(Alignment.TopEnd)) {

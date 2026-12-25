@@ -94,6 +94,10 @@ class GoalFormsTest : GoalModelTest() {
     fun `an area this build does not know is kept and can be left`() {
         val model = form(Sheet.GoalForm("lisbon", "Garden", category = "garden"))
         assertEquals(GOAL_CATEGORIES + "garden", model.state.value.categories)
+        repository.refusal = offline
+        model.onEvent(GoalFormEvent.Save)
+        settle()
+        assertEquals("lisbon" to GoalDraft("Garden", category = "garden"), repository.sent.single())
         model.onEvent(GoalFormEvent.Area("health"))
         assertEquals(GOAL_CATEGORIES, model.state.value.categories)
     }
