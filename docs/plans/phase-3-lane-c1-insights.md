@@ -101,5 +101,5 @@ Branch `feat/phase-3-lane-c1-insights`, from `main`. Lane C is five pull request
 
 ### Task 6: Close it
 
-- [ ] `maestro/flows/insights.yaml` on `--history 14 --past-days 6 --checked-in --plan --biometrics`: root shows a score and a health row; the window changes; Steps opens with a chart; Body, Sleep, Cardio and one activity, Consistency, Areas and Training Stats open and go back. Both builds, API 37 and 28; then the whole suite on 37.
-- [ ] `docs/feature-specs/progress.md` (where Android differs), module READMEs, the parity rows, Fable's review and its fixes, PR.
+- [x] `maestro/flows/insights.yaml` on `--history 14 --past-days 6 --checked-in --plan --biometrics`: root shows a score and a health row; the window changes; Steps opens with a chart; Body, Sleep, Cardio and one activity, Consistency, Areas and Training Stats open and go back. Both builds, API 37 and 28; then the whole suite on 37.
+- [x] `docs/feature-specs/progress.md` (where Android differs), module READMEs, the parity rows, Fable's review and its fixes, PR.

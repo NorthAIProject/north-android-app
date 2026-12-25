@@ -1,0 +1,151 @@
+# Goals, from the More section link: the goal onboarding made is deleted, which
+# leaves the empty page; a new one is made there, given a milestone that is
+# ticked off and renamed, a note with how far along it is, and a status, which
+# moves it to Closed. Needs a new account that has finished onboarding; see
+# ../README.md.
+appId: ${APP_ID}
+---
+- runFlow: ../common/sign-in.yaml
+- runFlow: ../common/skip-tour.yaml
+- openLink: khepri://goals
+- extendedWaitUntil:
+    visible: "Run a 10k"
+    timeout: 15000
+- tapOn: "Run a 10k"
+- extendedWaitUntil:
+    visible:
+      id: "goal-options"
+    timeout: 10000
+- tapOn:
+    id: "goal-options"
+- tapOn:
+    id: "goal-delete"
+- extendedWaitUntil:
+    visible: "Delete this goal?"
+    timeout: 5000
+- tapOn:
+    id: "goal-delete-confirm"
+- extendedWaitUntil:
+    visible: "No goals yet"
+    timeout: 10000
+- takeScreenshot: empty
+- tapOn:
+    id: "goals-add"
+- extendedWaitUntil:
+    visible:
+      id: "goal-title"
+    timeout: 10000
+- tapOn:
+    id: "goal-title"
+- inputText: "Run a half marathon"
+- hideKeyboard
+- tapOn:
+    id: "goal-area"
+- tapOn: "Fitness"
+- scrollUntilVisible:
+    element:
+      id: "goal-deadline-on"
+    centerElement: true
+- tapOn:
+    id: "goal-deadline-on"
+- extendedWaitUntil:
+    visible:
+      id: "goal-deadline"
+    timeout: 5000
+- takeScreenshot: form
+- tapOn:
+    id: "sheet-save"
+- extendedWaitUntil:
+    visible: "Fitness · by .*"
+    timeout: 10000
+- assertNotVisible:
+    id: "goal-title"
+- takeScreenshot: list
+- tapOn: "Run a half marathon"
+- extendedWaitUntil:
+    visible:
+      id: "goal-new-milestone"
+    timeout: 10000
+# A milestone, ticked off (the list says 1/1 at the end), then renamed from its menu.
+- tapOn:
+    id: "goal-new-milestone"
+- inputText: "Run 10 km"
+- tapOn:
+    id: "goal-add-milestone"
+- extendedWaitUntil:
+    visible:
+      id: "milestone-.*"
+    timeout: 10000
+- hideKeyboard
+- tapOn: "Run 10 km"
+- extendedWaitUntil:
+    visible:
+      id: "milestone-.*-options"
+      enabled: true
+    timeout: 10000
+- tapOn:
+    id: "milestone-.*-options"
+- tapOn:
+    id: "milestone-edit"
+- extendedWaitUntil:
+    visible:
+      id: "milestone-title"
+    timeout: 10000
+- tapOn:
+    id: "milestone-title"
+- eraseText: 20
+- inputText: "Run 12 km"
+- tapOn:
+    id: "sheet-save"
+- extendedWaitUntil:
+    visible: "Run 12 km"
+    timeout: 10000
+- assertNotVisible:
+    id: "milestone-title"
+# A note, with how far along.
+- scrollUntilVisible:
+    element:
+      id: "goal-add-note"
+    centerElement: true
+- tapOn:
+    id: "goal-add-note"
+- extendedWaitUntil:
+    visible:
+      id: "goal-note"
+    timeout: 10000
+- tapOn:
+    id: "goal-note"
+- inputText: "Ran 12 km, felt easy."
+- hideKeyboard
+- tapOn:
+    id: "goal-note-says-progress"
+- extendedWaitUntil:
+    visible:
+      id: "goal-note-progress"
+    timeout: 5000
+- takeScreenshot: note
+- tapOn:
+    id: "sheet-save"
+- extendedWaitUntil:
+    visible: "Ran 12 km, felt easy."
+    timeout: 10000
+- assertVisible: ".*50%.*"
+- takeScreenshot: goal
+# The status shows on the page, and the goal moves to Closed.
+- scrollUntilVisible:
+    element:
+      id: "goal-status"
+    direction: UP
+- tapOn:
+    id: "goal-status"
+- tapOn: "Achieved"
+- extendedWaitUntil:
+    visible: ".*Achieved.*"
+    timeout: 10000
+- tapOn:
+    id: "section-back"
+- extendedWaitUntil:
+    visible: "(?i)closed"
+    timeout: 10000
+- assertVisible: "Fitness · 1/1 milestones · by .*"
+- takeScreenshot: closed

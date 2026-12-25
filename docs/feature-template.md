@@ -102,6 +102,8 @@ internal abstract class CheckInsDataModule {
 }
 ```
 
+An interface another feature provides already (`grep -rn '<X>Api = services' feature`) moves to `SharedApiModule` in `:core:network`: two providers are a duplicate binding, and only building `:app` shows it.
+
 ### The uncached repository (check-ins, trends)
 
 Live calls only, no account state, so no `SignOutCleaner` and no `@Singleton`:

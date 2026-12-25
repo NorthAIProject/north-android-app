@@ -2,6 +2,7 @@ package com.fernandocorreia.khepri.core.network.di
 
 import com.fernandocorreia.khepri.core.api.endpoint.CaptureApi
 import com.fernandocorreia.khepri.core.api.endpoint.CareApi
+import com.fernandocorreia.khepri.core.api.endpoint.GoalsApi
 import com.fernandocorreia.khepri.core.api.endpoint.NutritionApi
 import com.fernandocorreia.khepri.core.api.endpoint.TrainingApi
 import dagger.Module
@@ -16,6 +17,8 @@ internal object SharedApiModule {
     @Provides fun captureApi(services: ApiServices): CaptureApi = services.create()
 
     @Provides fun careApi(services: ApiServices): CareApi = services.create()
+
+    @Provides fun goalsApi(services: ApiServices): GoalsApi = services.create()
 
     @Provides fun nutritionApi(services: ApiServices): NutritionApi = services.create()
 
