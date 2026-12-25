@@ -51,7 +51,7 @@ internal fun PlanWeek(plan: PlanProgress) {
             )
         }
         if (isLargeText()) {
-            plan.days.forEach { day -> GroupedRow(said(day.spoken())) { DayLine(day) } }
+            plan.days.forEach { day -> GroupedRow(Modifier.said(day.spoken())) { DayLine(day) } }
         } else {
             GroupedRow {
                 plan.days.forEach { day -> DayCell(day, Modifier.weight(1f)) }
@@ -68,7 +68,7 @@ private fun DayCell(day: PlannedDay, modifier: Modifier = Modifier) {
         modifier
             .background(today, RoundedCornerShape(KhepriTheme.radii.small))
             .padding(vertical = 6.dp)
-            .then(said(day.spoken())),
+            .said(day.spoken()),
         verticalArrangement = Arrangement.spacedBy(KhepriTheme.spacing.xs),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -113,6 +113,6 @@ private fun DayMark(day: PlannedDay) {
 private fun PlannedDay.spoken(): String =
     stringResource(if (isDone) R.string.x_x_completed else R.string.x_x_not_done, weekday, focus)
 
-private fun said(spoken: String): Modifier = Modifier.clearAndSetSemantics { contentDescription = spoken }
+private fun Modifier.said(spoken: String): Modifier = clearAndSetSemantics { contentDescription = spoken }
 
 private const val DAY_LETTERS = 3

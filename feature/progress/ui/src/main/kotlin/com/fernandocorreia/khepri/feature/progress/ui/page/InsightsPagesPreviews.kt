@@ -55,7 +55,7 @@ private val previewConsistency =
     Consistency(
         days =
             List(82) {
-                ActiveDay(LocalDate.EPOCH.plusDays(it.toLong()), trained = it % 3 == 0, checkedIn = it % 2 == 0)
+                ActiveDay(LocalDate.ofEpochDay(0).plusDays(it.toLong()), trained = it % 3 == 0, checkedIn = it % 2 == 0)
             },
         currentStreak = 4,
         longestStreak = 14,

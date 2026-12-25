@@ -1,0 +1,235 @@
+# The Progress tab: the summary with its scores and health rows, the window changed from
+# the menu and kept by the pages opened from it, a metric, the areas that hold data, an
+# activity's year, and the pages under More. Needs a new account with weeks of weight,
+# steps, runs and sleep, past check-ins, a plan and its measurements; see ../README.md.
+appId: ${APP_ID}
+---
+- runFlow: ../common/sign-in.yaml
+- runFlow: ../common/skip-tour.yaml
+- tapOn:
+    id: "tab-progress"
+- extendedWaitUntil:
+    visible:
+      id: "insights-by-week"
+    timeout: 20000
+- takeScreenshot: insights
+# A longer window, from the menu.
+- tapOn:
+    id: "insights-range"
+- tapOn: "Last 30 days"
+- extendedWaitUntil:
+    visible: "Last 30 days"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "insights-health-steps"
+    timeout: 30000
+    centerElement: true
+- takeScreenshot: health
+- tapOn:
+    id: "insights-health-steps"
+- extendedWaitUntil:
+    visible:
+      id: "metric-screen"
+    timeout: 20000
+- assertVisible: "Steps"
+- takeScreenshot: steps
+- tapOn:
+    id: "section-back"
+- extendedWaitUntil:
+    visible:
+      id: "insights-screen"
+    timeout: 20000
+# Body follows the window, with the weight trend under it.
+- scrollUntilVisible:
+    element:
+      id: "insights-area-body"
+    direction: UP
+    timeout: 30000
+    centerElement: true
+- tapOn:
+    id: "insights-area-body"
+- extendedWaitUntil:
+    visible:
+      id: "area-screen"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "area-weight"
+    timeout: 30000
+    centerElement: true
+- takeScreenshot: body
+- tapOn:
+    id: "section-back"
+- extendedWaitUntil:
+    visible:
+      id: "insights-screen"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "insights-area-training"
+    timeout: 30000
+    centerElement: true
+- tapOn:
+    id: "insights-area-training"
+- extendedWaitUntil:
+    visible:
+      id: "area-screen"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "area-lifting"
+    timeout: 30000
+    centerElement: true
+- takeScreenshot: training
+- tapOn:
+    id: "section-back"
+- extendedWaitUntil:
+    visible:
+      id: "insights-screen"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "insights-consistency"
+    timeout: 30000
+    centerElement: true
+- tapOn:
+    id: "insights-consistency"
+- extendedWaitUntil:
+    visible:
+      id: "consistency-screen"
+    timeout: 20000
+- takeScreenshot: consistency
+- tapOn:
+    id: "section-back"
+- extendedWaitUntil:
+    visible:
+      id: "insights-screen"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "insights-sleep"
+    timeout: 30000
+    centerElement: true
+- tapOn:
+    id: "insights-sleep"
+- extendedWaitUntil:
+    visible:
+      id: "area-nights"
+    timeout: 20000
+- takeScreenshot: sleep
+- tapOn:
+    id: "section-back"
+- extendedWaitUntil:
+    visible:
+      id: "insights-screen"
+    timeout: 20000
+# An activity of Cardio opens its last twelve months.
+- scrollUntilVisible:
+    element:
+      id: "insights-cardio"
+    timeout: 30000
+    centerElement: true
+- tapOn:
+    id: "insights-cardio"
+- extendedWaitUntil:
+    visible:
+      id: "area-screen"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "area-kind-Running"
+    timeout: 30000
+    centerElement: true
+- takeScreenshot: cardio
+- tapOn:
+    id: "area-kind-Running"
+- extendedWaitUntil:
+    visible:
+      id: "activity-screen"
+    timeout: 20000
+- takeScreenshot: running
+- tapOn:
+    id: "section-back"
+- extendedWaitUntil:
+    visible:
+      id: "area-screen"
+    timeout: 20000
+- tapOn:
+    id: "section-back"
+- extendedWaitUntil:
+    visible:
+      id: "insights-screen"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "insights-patterns"
+    timeout: 30000
+    centerElement: true
+- tapOn:
+    id: "insights-patterns"
+- extendedWaitUntil:
+    visible:
+      id: "area-screen"
+    timeout: 20000
+- takeScreenshot: patterns
+- tapOn:
+    id: "section-back"
+- extendedWaitUntil:
+    visible:
+      id: "insights-screen"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "insights-timeline"
+    timeout: 30000
+    centerElement: true
+- tapOn:
+    id: "insights-timeline"
+- extendedWaitUntil:
+    visible:
+      id: "timeline-kind"
+    timeout: 20000
+- takeScreenshot: timeline
+- tapOn:
+    id: "section-back"
+- extendedWaitUntil:
+    visible:
+      id: "insights-screen"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "insights-training-stats"
+    timeout: 30000
+    centerElement: true
+- tapOn:
+    id: "insights-training-stats"
+- extendedWaitUntil:
+    visible:
+      id: "training-stats-screen"
+    timeout: 20000
+- tapOn:
+    id: "section-back"
+- extendedWaitUntil:
+    visible:
+      id: "insights-screen"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "insights-by-week"
+    direction: UP
+    timeout: 30000
+    centerElement: true
+- tapOn:
+    id: "insights-by-week"
+- extendedWaitUntil:
+    visible:
+      id: "areas-screen"
+    timeout: 20000
+- takeScreenshot: areas
+- tapOn:
+    id: "section-back"
+- extendedWaitUntil:
+    visible:
+      id: "insights-screen"
+    timeout: 20000

@@ -1,10 +1,10 @@
 # Phase 3, Lane C1: Insights Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** Insights as the Progress tab's root, with its range picker and every page behind it, at iOS parity.
 
-**Architecture:** Everything lives in `:feature:progress`. Three live repositories (`Insights`, `InsightsPages`, `Stats`) over the generated clients, one ViewModel for the root, one for the eleven area pages, and small ones for the metric, areas, consistency, activity and exercise pages. Each block of a page loads, fails and retries on its own through the existing `BlockLoader`. Training Stats stops being the root and becomes a page.
+**Architecture:** Everything lives in `:feature:progress`. Live repositories (`Insights`, `AreaPage`) over the generated clients, one ViewModel for the root, one for the ten area pages, and small ones for the metric, areas, consistency, timeline, activity and exercise pages. Each block of a page loads, fails and retries on its own through the existing `BlockLoader`. Training Stats stops being the root and becomes a page.
 
 **Tech Stack:** Kotlin, Compose, Hilt, Retrofit (generated interfaces), Canvas and Vico in `:core:charts`, Maestro. No new dependency.
 
@@ -54,50 +54,50 @@ Branch `feat/phase-3-lane-c1-insights`, from `main`. Lane C is five pull request
 - `DonutChart(slices: List<DonutSlice>, description, modifier)`; `DonutSlice(value: Double, color: Color)`
 - `Sparkline(values: List<Double?>, modifier, color, scale = null, dots = false)`, decorative, no semantics
 
-- [ ] Failing tests: `a missing value breaks the line`; `at most five labels, the first always there`; `a reversed scale puts the smallest value on top`; `bars start at zero`; `the band never goes under zero`; `no values draws nothing`; semantics read the description.
-- [ ] Implement on Canvas with `ValueScale`. Legend for more than one series. RTL mirrored.
-- [ ] Screenshots: light, dark, font scale 2.0. Commit.
+- [x] Failing tests: `a missing value breaks the line`; `at most five labels, the first always there`; `a reversed scale puts the smallest value on top`; `bars start at zero`; `the band never goes under zero`; `no values draws nothing`; semantics read the description.
+- [x] Implement on Canvas with `ValueScale`. Legend for more than one series. RTL mirrored.
+- [x] Screenshots: light, dark, font scale 2.0. Commit.
 
 ### Task 2: Data and the root screen
 
-**Files:** domain `model/{Insights,InsightsPages,DailyStats,Lifting}.kt`, `repository/{InsightsRepository,InsightsPagesRepository,StatsRepository}.kt`, `usecase/`; data `remote/{InsightsMappers,InsightsPageMappers,DailyStatsMappers,LiftingMappers}.kt`, `repository/`, `di/`; ui `insights/{InsightsViewModel,InsightsUiState,InsightsScreen,SummarySections,ScoreRow}.kt`, `components/HealthIcon.kt`, `navigation/ProgressEntries.kt`; `core/navigation` routes.
+**Files:** domain `model/{Insights,InsightsPages,DailyStats,Lifting}.kt`, `repository/{InsightsRepository,AreaPageRepository}.kt`, `usecase/`; data `remote/{InsightsMappers,InsightsPageMappers,DailyStatsMappers,LiftingMappers}.kt`, `repository/`, `di/`; ui `insights/{InsightsViewModel,InsightsUiState,InsightsScreen,SummarySections,ScoreRow}.kt`, `components/HealthIcon.kt`, `navigation/ProgressEntries.kt`; `core/navigation` routes.
 
 **Interfaces produced:**
-- `Route.InsightsPage(area: InsightsArea, range: String)`, `Route.InsightMetric(key, range)`, `Route.InsightsAreas`, `Route.Consistency`, `Route.TrainingStats`, `Route.CardioKind(name)`, `Route.LiftedExercise(key, range)`
-- `enum class InsightsArea { Body, Mind, Progress, Training, Nutrition, Sleep, Cardio, Patterns, Timeline, Coach, Spend }` in `:core:navigation`
+- `Route.InsightsPage(area: InsightsArea, range: String)`, `Route.InsightMetric(key, range)`, `Route.InsightsAreas`, `Route.Consistency`, `Route.TrainingStats`, `Route.InsightsTimeline(range)`, `Route.ActivityYear(name)`, `Route.LiftedExercise(key, name, range)`
+- `enum class InsightsArea { Body, Mind, Progress, Training, Nutrition, Sleep, Cardio, Patterns, Coach, Spend }` in `:core:model`; the timeline has a filter of its own, so it is a page and not an area
 - one suspend function per operation, returning `Outcome<Model>`
 
-- [ ] Port the four iOS `InsightsStoreTests` first: `the health list is the server's`; `a health failure leaves the rest of the screen`; `no fresh readings means no recovery section`; `an unknown key still gets an icon`.
-- [ ] Mapper tests against every `insights-*`, `stats_*` and `lift_stats` golden; each repository call asserts its path and `range`.
-- [ ] ViewModel tests: `it opens on the last seven days`; `a late answer for an old window is dropped`; `a failed refresh keeps the summary`; `the window survives process death`; `signed out shows nothing`; `a metric from a later server still gets a row`.
-- [ ] The screen in iOS's order: on track, Recovery Today, Areas, Worth Watching, Health, Highlights, More. The range menu in the top bar.
-- [ ] Training Stats gets a back button and loses the two body sections; `ProgressTabTest` updated.
-- [ ] Screenshots: content, empty, failed, loading; dark, font scale 2.0, pt-PT. Commit.
+- [x] Port the four iOS `InsightsStoreTests` first: `the health list is the server's`; `a health failure leaves the rest of the screen`; `no fresh readings means no recovery section`; `an unknown key still gets an icon`.
+- [x] Mapper tests against every `insights-*`, `stats_*` and `lift_stats` golden; each repository call asserts its path and `range`.
+- [x] ViewModel tests: `it opens on the last seven days`; `a late answer for an old window is dropped`; `a failed refresh keeps the summary`; `the window survives process death`; `signed out shows nothing`; `a metric from a later server still gets a row`.
+- [x] The screen in iOS's order: on track, Recovery Today, Areas, Worth Watching, Health, Highlights, More. The range menu in the top bar.
+- [x] Training Stats gets a back button and loses the two body sections; `ProgressTabTest` updated.
+- [x] Screenshots: content, empty, failed, loading; dark, font scale 2.0, pt-PT. Commit.
 
 ### Task 3: Metric, Areas by Week, Consistency, Timeline
 
 **Files:** ui `metric/`, `areas/`, `consistency/`, `timeline/`.
 
-- [ ] Port iOS `ConsistencyPageTests`: `day counts read naturally`; `the week line names the usual once there is one`.
-- [ ] Failing tests: `a week with nothing logged is a gap`; `the grid keeps a partial week at full height`; `a filter asks again and keeps the window`; `a health metric with no data points to Settings`.
-- [ ] Metric: headline, trend word, chart with the usual band, Against Your Usual, comparison, highlights. Areas: focus, a row each with eight weeks. Consistency: this week, twelve-week grid with its key, the streaks. Timeline: filter menu, entries, the overflow line.
-- [ ] Screenshots per page: content, empty, failed; dark, font scale 2.0, pt-PT. Commit.
+- [x] Port iOS `ConsistencyPageTests`: `day counts read naturally`; `the week line names the usual once there is one`.
+- [x] Failing tests: `a week with nothing logged is a gap`; `the grid keeps a partial week at full height`; `a filter asks again and keeps the window`; `a health metric with no data points to Settings`.
+- [x] Metric: headline, trend word, chart with the usual band, Against Your Usual, comparison, highlights. Areas: focus, a row each with eight weeks. Consistency: this week, twelve-week grid with its key, the streaks. Timeline: filter menu, entries, the overflow line.
+- [x] Screenshots per page: content, empty, failed; dark, font scale 2.0, pt-PT. Commit.
 
 ### Task 4: The area pages
 
-**Files:** ui `area/{AreaPageScreen,AreaPageViewModel}.kt` and a file per page: Body, Mind, Goals, Training, Nutrition, Coach, Spend.
+**Files:** ui `area/{AreaScreen,AreaViewModel}.kt` and a file per page: Body, Mind, Goals, Training, Nutrition, Coach, Spend.
 
-- [ ] Failing tests: `each area asks its own endpoint with the window`; `a failed trend leaves the page`; an `empty` test per page.
-- [ ] Each page as iOS draws it. Body holds the weight trend and measurements; Training the plan's week, the last workout and the lifting sections; Nutrition the eating sections.
-- [ ] Screenshots per page: content and empty; dark, font scale 2.0, pt-PT for the busiest two. Commit.
+- [x] Failing tests: `each area asks its own endpoint with the window`; `a failed trend leaves the page`; an `empty` test per page.
+- [x] Each page as iOS draws it. Body holds the weight trend and measurements; Training the plan's week, the last workout and the lifting sections; Nutrition the eating sections.
+- [x] Screenshots per page: content and empty; dark, font scale 2.0, pt-PT for the busiest two. Commit.
 
 ### Task 5: Sleep, Cardio, Patterns, activity and exercise pages
 
-**Files:** ui `stats/daily/`: Sleep, Cardio, CardioKind, Patterns; `lifting/`.
+**Files:** ui `area/`: Sleep, Cardio, Patterns, the lifting and eating sections; `activity/`; `lifted/`.
 
-- [ ] Failing tests: `pace and speed read as the activity measures them`; `half a second rounds before the minute`; `an estimate of zero is a dash`; `the habit line drops the hour it does not have`; `a pattern in minutes reads as hours`; an `empty` test per page.
-- [ ] Each page as iOS draws it. An activity row opens its year; an exercise row opens its estimated max by day.
-- [ ] Screenshots as Task 4. Commit.
+- [x] Failing tests: `pace and speed read as the activity measures them`; `half a second rounds before the minute`; `an estimate of zero is a dash`; `the habit line drops the hour it does not have`; `a pattern in minutes reads as hours`; an `empty` test per page.
+- [x] Each page as iOS draws it. An activity row opens its year; an exercise row opens its estimated max by day.
+- [x] Screenshots as Task 4. Commit.
 
 ### Task 6: Close it
 

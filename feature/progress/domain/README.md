@@ -2,8 +2,13 @@
 
 Models, repository interfaces, use cases. Pure Kotlin.
 
-Training stats so far; the rest of Progress comes with Phase 3 (spec: `docs/feature-specs/progress.md`). Semantics:
-`DOMAIN.md` ("Training stats") in `north-client`.
+Insights and training stats so far; Goals, Horizon and progress checks come later in Phase 3 (spec:
+`docs/feature-specs/progress.md`). Semantics: `DOMAIN.md` ("Training stats") in `north-client`.
+
+`InsightsRepository` holds the tab's summary, health, recovery, one metric, the areas by week, consistency and the
+timeline; `AreaPageRepository` the page of each `InsightsArea` (one sealed `AreaPage`), eating, lifting and an
+activity's year. A range is the server's own key (`week`, `month`...). A value the server sends as zero for "none" is
+null here, except an estimated one-rep max, which stays zero and is drawn as a dash.
 
 `TrainingStatsRepository` has one call per block (`strength`, `repRecords`, `body`, `balance`, `plan`, `changes`), each
 its own `Outcome`, so blocks load and fail on their own; rep records are asked for a lift at a time. One use case per

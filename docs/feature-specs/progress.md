@@ -6,8 +6,8 @@
 ## What to build
 
 
-- **Insights (Progress tab):** range picker, awards card, "N of M on track", recovery today, areas (By Week → Areas; each score → domain view for body, mind, progress, training, nutrition, sleep, cardio, patterns, timeline, coach, spend), Worth Watching and health metrics → metric detail, highlights, links to Horizon, the 12-week consistency grid and the stats pages (sleep, cardio, cardio by kind, eating, patterns). Lifting sections with exercise detail.
-- **Training Stats (built, the Progress tab's root for now):** what changed by month, planned and done sessions, strength per lift, sets against the plan, balance, sets per week, then the weight trend and measurements. A lift opens `Route.LiftStats`: Month, 3 Months or Year, records and plan changes marked, and rep records asked for when opened. iOS reaches it from Insights and keeps the last two blocks on its Body page; when Insights is ported it becomes the tab's root, Training Stats a page of it, and the lift page gains its link to Horizon.
+- **Insights (built, the Progress tab's root):** range picker, awards card (waits for the friends lane, which draws the coins), "N of M on track", recovery today, areas (By Week → Areas; each score → domain view for body, mind, progress, training, nutrition, sleep, cardio, patterns, timeline, coach, spend), Worth Watching and health metrics → metric detail, highlights, links to Horizon (waits for Horizon), the 12-week consistency grid and the stats pages (sleep, cardio, cardio by kind, eating, patterns). Lifting sections with exercise detail.
+- **Training Stats (built, a page of Insights):** what changed by month, planned and done sessions, strength per lift, sets against the plan, balance, sets per week. A lift opens `Route.LiftStats`: Month, 3 Months or Year, records and plan changes marked, and rep records asked for when opened. The weight trend and measurements of the same API are on the Body page, as on iOS. The lift page gains its link to Horizon with it.
 - **Fitness:** week, workouts, weight, steps and VO2 max trends read directly from Health Connect on the phone.
 - **Horizon (sheet):** body figure with a slider from today to 12 weeks out; each forecast as a range bar; lift detail (fan chart, track record); share card image at 4:5.
 - **Progress check:** front/side/back photos and measurements, camera, estimates (300 s), reminder cadence, first-vs-latest comparison (300 s), delete.
@@ -16,6 +16,14 @@
 - 14 screens use charts; build them on `:core:charts`.
 - **Tests to port:** Horizon, progress check.
 
+
+## Where Insights differs from iOS
+
+- A page that failed offers Try Again; iOS shows only the words.
+- The kinds in the Timeline's menu have no icons.
+- A donut's names are marked with their colours in the rows under it; iOS writes them twice.
+- Numbers, times and the habit's weekday follow the app's language; iOS writes some with a point whatever the language.
+- Sentences that name Apple Health name Health Connect. "Connect it in Settings → Connections" is true once Phase 4 adds that row.
 
 ## iOS source files
 
