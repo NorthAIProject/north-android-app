@@ -8,10 +8,15 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 
-/** The contract's `trainingstats_*` golden responses. */
+/** The contract's golden responses: the `trainingstats_*` ones by short name, any other through [file]. */
 internal object Goldens {
-    fun text(name: String): String =
-        requireNotNull(javaClass.getResource("/trainingstats_$name.golden.json")) { name }.readText()
+    fun text(name: String): String = file("trainingstats_$name")
+
+    fun file(name: String): String = requireNotNull(javaClass.getResource("/$name.golden.json")) { name }.readText()
+
+    /** The golden [name] with [change] made to it, as the server would have sent it. */
+    fun file(name: String, change: (JsonObject) -> JsonObject): String =
+        change(ApiJson.default.parseToJsonElement(file(name)).jsonObject).toString()
 
     fun json(name: String): JsonObject = ApiJson.default.parseToJsonElement(text(name)).jsonObject
 
