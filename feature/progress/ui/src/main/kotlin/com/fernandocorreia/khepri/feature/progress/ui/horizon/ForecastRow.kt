@@ -4,7 +4,6 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -19,6 +18,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -29,6 +29,7 @@ import com.fernandocorreia.khepri.core.ui.copy
 import com.fernandocorreia.khepri.core.ui.oneDecimal
 import com.fernandocorreia.khepri.feature.progress.domain.model.Forecast
 import com.fernandocorreia.khepri.feature.progress.domain.model.ForecastOf
+import com.fernandocorreia.khepri.feature.progress.domain.model.ForecastPoint
 import com.fernandocorreia.khepri.feature.progress.domain.model.RangeBar
 import com.fernandocorreia.khepri.feature.progress.ui.components.LinkRow
 import com.fernandocorreia.khepri.feature.progress.ui.components.QuietText
@@ -43,7 +44,7 @@ internal fun ForecastRow(
     modifier: Modifier = Modifier,
 ) {
     val lift = forecast.of as? ForecastOf.Lift
-    val hint = stringResource(R.string.shows_this_lifts_history_and_forecast)
+    val hint = stringResource(R.string.show_this_lifts_history_and_forecast)
     LinkRow(
         onClick = lift?.let { { onEvent(HorizonEvent.OpenLift(it)) } },
         modifier =
@@ -60,14 +61,13 @@ internal fun ForecastRow(
     }
 }
 
+/** The range has a line of its own: it grows with the day, and beside the name it would move the rows under it. */
 @Composable
 private fun Heading(forecast: Forecast, offsetDays: Int) {
-    FlowRow(
-        Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        itemVerticalAlignment = Alignment.CenterVertically,
-    ) {
-        Row(Modifier, Arrangement.spacedBy(KhepriTheme.spacing.sm), Alignment.CenterVertically) {
+    val spacing = Arrangement.spacedBy(KhepriTheme.spacing.sm)
+    val point = forecast.point(offsetDays).takeIf { forecast.isReady }
+    Column(verticalArrangement = spacing) {
+        Row(Modifier, spacing, Alignment.CenterVertically) {
             Text(
                 forecast.of.name(),
                 Modifier.weight(1f, fill = false),
@@ -76,13 +76,29 @@ private fun Heading(forecast: Forecast, offsetDays: Int) {
             )
             forecast.note?.let { QuietText(it) }
         }
-        rangeText(forecast, offsetDays)?.let { range ->
-            Row(Modifier, Arrangement.spacedBy(KhepriTheme.spacing.sm), Alignment.CenterVertically) {
+        if (point != null) {
+            Row(Modifier, spacing, Alignment.CenterVertically) {
                 if (forecast.of is ForecastOf.Lift) QuietText(stringResource(R.string.est_1rm_2))
-                Text(range, style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = TABULAR))
+                if (offsetDays == 0) Number("${oneDecimal(point.mid)} ${forecast.unit}")
+                else ExpectedRange(point, forecast.unit)
             }
         }
     }
+}
+
+/** "139.4–142.2 kg"; one number when both ends read the same, as the first days' can. */
+@Composable
+private fun ExpectedRange(point: ForecastPoint, unit: String) {
+    val low = oneDecimal(point.low)
+    val high = oneDecimal(point.high)
+    val spoken = stringResource(R.string.x_to_x_x, low, high, unit)
+    if (low == high) Number("$low $unit")
+    else Number("$low–$high $unit", Modifier.semantics { contentDescription = spoken })
+}
+
+@Composable
+private fun Number(text: String, modifier: Modifier = Modifier) {
+    Text(text, modifier, style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = TABULAR))
 }
 
 @Composable
@@ -124,14 +140,6 @@ private fun Track(bar: RangeBar, isToday: Boolean, modifier: Modifier = Modifier
             drawRect(colors.card, Offset(size.width * mid - notch / 2, top), Size(notch, thick))
         }
     }
-}
-
-@Composable
-private fun rangeText(forecast: Forecast, offsetDays: Int): String? {
-    val point = forecast.point(offsetDays)
-    if (!forecast.isReady || point == null) return null
-    val number = if (offsetDays == 0) oneDecimal(point.mid) else "${oneDecimal(point.low)}–${oneDecimal(point.high)}"
-    return "$number ${forecast.unit}"
 }
 
 @Composable

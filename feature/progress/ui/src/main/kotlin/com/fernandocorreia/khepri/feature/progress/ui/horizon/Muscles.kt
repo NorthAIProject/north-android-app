@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
@@ -28,9 +29,10 @@ import kotlin.math.roundToInt
 @Composable
 internal fun Muscles(horizon: Horizon, day: HorizonDay, modifier: Modifier = Modifier) {
     val columns = if (LocalDensity.current.fontScale >= LARGE_TEXT) 1 else 2
+    val muscles = remember(horizon) { horizon.muscles }
     StatsSection(title = null, modifier = modifier.testTag("horizon-muscles")) {
         QuietText(note(horizon, day))
-        horizon.muscles.chunked(columns).forEach { row ->
+        muscles.chunked(columns).forEach { row ->
             Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(KhepriTheme.spacing.lg)) {
                 row.forEach { Muscle(it, day.fatigue[it] ?: 0.0, Modifier.weight(1f)) }
                 if (row.size < columns) Spacer(Modifier.weight(1f))

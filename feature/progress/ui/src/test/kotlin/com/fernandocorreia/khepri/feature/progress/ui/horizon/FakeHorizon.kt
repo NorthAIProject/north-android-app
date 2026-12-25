@@ -11,6 +11,7 @@ import kotlinx.coroutines.CompletableDeferred
 class FakeHorizon : HorizonRepository {
     var refusal: Outcome.Err? = null
     var liftResult: Outcome<LiftForecast> = Outcome.Ok(previewLift.lift)
+    var days = previewHorizon.days
     val asked = mutableListOf<WhatIf>()
     val lifts = mutableListOf<String>()
     val gates = mutableMapOf<WhatIf, CompletableDeferred<Unit>>()
@@ -18,7 +19,7 @@ class FakeHorizon : HorizonRepository {
     override suspend fun horizon(whatIf: WhatIf): Outcome<Horizon> {
         asked += whatIf
         gates[whatIf]?.await()
-        return refusal ?: Outcome.Ok(previewHorizon.copy(whatIf = whatIf))
+        return refusal ?: Outcome.Ok(previewHorizon.copy(whatIf = whatIf, days = days))
     }
 
     override suspend fun lift(key: String): Outcome<LiftForecast> {

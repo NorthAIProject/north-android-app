@@ -24,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -35,6 +36,7 @@ import com.fernandocorreia.khepri.core.ui.ErrorState
 import com.fernandocorreia.khepri.core.ui.GroupedSection
 import com.fernandocorreia.khepri.core.ui.Loadable
 import com.fernandocorreia.khepri.core.ui.R
+import com.fernandocorreia.khepri.core.ui.copy
 import com.fernandocorreia.khepri.feature.progress.domain.model.Horizon
 import com.fernandocorreia.khepri.feature.progress.ui.components.BodyText
 import com.fernandocorreia.khepri.feature.progress.ui.components.MeterBar
@@ -44,7 +46,8 @@ import com.fernandocorreia.khepri.feature.progress.ui.components.StatsSection
 /**
  * iOS `HorizonScreen`: where training is heading. The day looked at on top, then how tired each muscle would be and
  * every forecast as a range on that day; the slider moves them all, and nothing about the future is one number. iOS
- * shows the muscles on the body figure, which comes with it.
+ * shows the muscles on the body figure, which comes with it. The loading bar has its room always, so nothing moves when
+ * a what-if is asked.
  */
 @Composable
 fun HorizonScreen(viewModel: HorizonViewModel, modifier: Modifier = Modifier) {
@@ -57,7 +60,6 @@ internal fun HorizonContent(state: HorizonUiState, onEvent: (HorizonEvent) -> Un
     val spacing = KhepriTheme.spacing
     Column(modifier.fillMaxSize().testTag("horizon-sheet")) {
         DoneHeader(stringResource(R.string.horizon), { onEvent(HorizonEvent.Done) }, "horizon-done")
-        // Its room is always there, so nothing moves when a what-if is asked.
         Box(Modifier.fillMaxWidth().height(LOADING_HEIGHT)) {
             if (state.loading && state.horizon.value != null) {
                 LinearProgressIndicator(
@@ -97,13 +99,13 @@ internal fun HorizonContent(state: HorizonUiState, onEvent: (HorizonEvent) -> Un
     }
 }
 
+/** The server's summary is of the plain forecast, so a what-if goes without. */
 @Composable
 private fun Ahead(horizon: Horizon, state: HorizonUiState, onEvent: (HorizonEvent) -> Unit) {
     state.day?.let { day ->
         DaySlider(horizon.days, day, onLookAt = { onEvent(HorizonEvent.LookAt(it)) })
         Muscles(horizon, day)
     }
-    // What the server says of the plain forecast does not hold under a what-if.
     if (horizon.whatIf.isPlain && horizon.summary.isNotEmpty()) Summary(horizon.summary)
     GroupedSection(Modifier.testTag("horizon-forecasts")) {
         horizon.forecasts.forEach { ForecastRow(it, state.day?.offsetDays ?: 0, onEvent) }
@@ -135,7 +137,7 @@ private fun LighterWeek(reasons: List<String>) {
         CardTitle(stringResource(R.string.a_lighter_week_is_worth_considering))
         reasons.forEach { reason ->
             Row(Modifier.semantics(mergeDescendants = true) {}) {
-                BodyText(BULLET, Modifier.width(BULLET_WIDTH), quiet = true)
+                BodyText(BULLET, Modifier.width(BULLET_WIDTH).clearAndSetSemantics {}, quiet = true)
                 BodyText(reason, quiet = true)
             }
         }

@@ -31,7 +31,7 @@ iOS: `HorizonScreen.swift`, `HorizonStore.swift`, `HorizonModel.swift`, `Horizon
 - The slider has a step per frame. TalkBack reads the day, not a percentage. Each step ticks (`SegmentTick`).
 - A range bar is drawn in `components/`; TalkBack reads the row as one sentence, with the range.
 - The fan chart is a new `FanChart` in `:core:charts`: a dated line up to today, a band after it, today marked. Its
-  description names the last value and the furthest range.
+  description gives the range every four weeks; the summary over it names the last value and the furthest range.
 - The share card is the last task. It needs a `FileProvider`, which the owner has not approved yet; without it C3 ships
   without Share and the row stays open in the parity checklist.
 
@@ -42,4 +42,4 @@ iOS: `HorizonScreen.swift`, `HorizonStore.swift`, `HorizonModel.swift`, `Horizon
 - [x] **2. The sheet.** ViewModel, slider, muscles, range rows, what-ifs, lighter week, low data; states.
 - [x] **3. The lift's page and `FanChart`.** Links both ways with Training Stats; Insights' More gains its Horizon row.
 - [ ] **4. Share card**, if approved.
-- [ ] **5. Screenshots, a `horizon` flow, docs, gate, review.**
+- [x] **5. Screenshots, a `horizon` flow, docs, gate, review.**

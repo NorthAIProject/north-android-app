@@ -111,6 +111,7 @@ class HorizonViewModelTest {
         send(HorizonEvent.ToggleLighterWeek)
         assertEquals(WhatIf(), state.whatIf)
         assertEquals(offline, state.horizon.refreshError)
+        assertFalse(state.loading)
         assertEquals(WhatIf(), state.horizon.value?.whatIf)
         repository.refusal = null
         send(HorizonEvent.ToggleLighterWeek)
@@ -157,6 +158,42 @@ class HorizonViewModelTest {
         bus.changed(DataScope.Training)
         main.dispatcher.scheduler.advanceUntilIdle()
         assertEquals(listOf(WhatIf(), twoWeeks, twoWeeks), repository.asked)
+    }
+
+    @Test
+    fun `a write while a what-if loads asks for that what-if again`() {
+        watch(model.state)
+        repository.gates[twoWeeks] = CompletableDeferred()
+        send(HorizonEvent.TakeWeeksOff(2))
+        bus.changed(DataScope.Training)
+        main.dispatcher.scheduler.advanceUntilIdle()
+        assertEquals(listOf(WhatIf(), twoWeeks, twoWeeks), repository.asked)
+        assertTrue(state.loading)
+        repository.gates.getValue(twoWeeks).complete(Unit)
+        settle()
+        assertEquals(twoWeeks, state.horizon.value?.whatIf)
+        assertFalse(state.loading)
+    }
+
+    @Test
+    fun `when the second of two taps fails, the what-if is the forecast's, not the first tap's`() {
+        watch(model.state)
+        repository.gates[twoWeeks] = CompletableDeferred()
+        send(HorizonEvent.TakeWeeksOff(2))
+        repository.refusal = Outcome.Err(offline)
+        send(HorizonEvent.ToggleExtraSession)
+        assertEquals(WhatIf(), state.whatIf)
+        assertEquals(WhatIf(), state.horizon.value?.whatIf)
+        assertFalse(state.loading)
+    }
+
+    @Test
+    fun `a forecast with fewer days shows its last`() {
+        watch(model.state)
+        send(HorizonEvent.LookAt(10))
+        repository.days = previewHorizon.days.take(3)
+        send(HorizonEvent.TakeWeeksOff(2))
+        assertEquals(2, state.day?.offsetDays)
     }
 
     @Test

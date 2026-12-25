@@ -53,6 +53,13 @@ class HorizonScreenshotTest {
         var state by mutableStateOf(ready)
         shots.show { Surface(color = KhepriTheme.colors.background) { HorizonContent(state, onEvent = {}) } }
         everyVariant("horizon")
+        shots.language = "pt-PT"
+        shots.fontScale = 2f
+        compose.onNodeWithTag("horizon-what-if").performScrollTo()
+        shots.capture("horizon_choices_2x_pt_pt")
+        shots.language = "en"
+        shots.fontScale = 1f
+        compose.onNodeWithTag("horizon-day").performScrollTo()
         state = ready.copy(dayIndex = previewOffsets.indexOf(56))
         shots.capture("horizon_ahead")
         val untrained =
@@ -99,6 +106,9 @@ class HorizonScreenshotTest {
             )
         state = PageUiState(shownBlock(LiftAhead(bare, previewHorizonToday)))
         shots.capture("horizon_lift_bare")
+        val old = previewLift.lift.history.map { it.copy(date = it.date.minusDays(100)) }
+        state = PageUiState(shownBlock(LiftAhead(bare.copy(history = old), previewHorizonToday)))
+        shots.capture("horizon_lift_left_alone")
         state = PageUiState()
         shots.capture("horizon_lift_loading")
         state = PageUiState(StatsBlock(Loadable.Failed(offline)))

@@ -1496,6 +1496,7 @@
     <string name="show_exercise">Mostrar exercício</string>
     <string name="show_me_around">Mostra-me a app</string>
     <string name="show_password">Mostrar palavra-passe</string>
+    <string name="show_this_lifts_history_and_forecast">ver o histórico e a previsão deste exercício</string>
     <string name="showing_the_most_recent_entries_pick_a">A mostrar as entradas mais recentes. Escolhe um período mais curto para ver o resto.</string>
     <string name="showing_x">A mostrar %1$s</string>
     <string name="shown_once_if_you_lose_it_revoke_this">Mostrado só uma vez. Se o perderes, revoga esta ligação e cria outra.</string>
@@ -2072,6 +2073,7 @@
     <string name="x_this_week">%1$d esta semana</string>
     <string name="x_this_week_x">%1$d esta semana, %2$s</string>
     <string name="x_times_a_week">%1$d vezes por semana</string>
+    <string name="x_to_x_x">de %1$s a %2$s %3$s</string>
     <string name="x_unread">Por ler: %1$d</string>
     <string name="x_used_x">%1$s · usado %2$s</string>
     <string name="x_warm_up">%1$s · Aquecimento</string>

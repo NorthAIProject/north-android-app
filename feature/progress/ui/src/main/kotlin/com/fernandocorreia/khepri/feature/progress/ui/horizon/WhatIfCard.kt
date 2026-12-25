@@ -47,7 +47,7 @@ internal fun WhatIfCard(
             }
         }
         QuietText(stringResource(R.string.i_take_time_off_starting_today))
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(KhepriTheme.spacing.sm)) {
+        FlowRow(Modifier, Arrangement.spacedBy(KhepriTheme.spacing.sm), Arrangement.spacedBy(KhepriTheme.spacing.xs)) {
             for (weeks in 1..WhatIf.MOST_WEEKS_OFF) {
                 Choice(stringResource(R.string.x_wk_off, weeks), whatIf.weeksOff == weeks, "off-$weeks") {
                     onEvent(HorizonEvent.TakeWeeksOff(weeks))
@@ -55,7 +55,11 @@ internal fun WhatIfCard(
             }
         }
         if (hasPlan) {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(KhepriTheme.spacing.sm)) {
+            FlowRow(
+                Modifier,
+                Arrangement.spacedBy(KhepriTheme.spacing.sm),
+                Arrangement.spacedBy(KhepriTheme.spacing.xs),
+            ) {
                 Choice(stringResource(R.string.a_lighter_week_now), whatIf.lighterWeek, "lighter") {
                     onEvent(HorizonEvent.ToggleLighterWeek)
                 }

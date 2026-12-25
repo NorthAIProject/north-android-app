@@ -62,5 +62,7 @@ class ForecastTest {
         assertEquals(history.drop(2), LiftForecast(weight, history, emptyList()).recent(today))
         val far = weight.copy(points = listOf(ForecastPoint(56, 78.0, 79.0, 81.0)))
         assertEquals(history.drop(1), LiftForecast(far, history, emptyList()).recent(today))
+        val leftAlone = history.take(2)
+        assertEquals(leftAlone, LiftForecast(weight, leftAlone, emptyList()).recent(today))
     }
 }

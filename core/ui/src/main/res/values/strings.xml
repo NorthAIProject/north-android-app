@@ -1503,6 +1503,7 @@
     <string name="show_exercise">Show Exercise</string>
     <string name="show_me_around">Show Me Around</string>
     <string name="show_password">Show password</string>
+    <string name="show_this_lifts_history_and_forecast">show this lift\'s history and forecast</string>
     <string name="showing_the_most_recent_entries_pick_a">Showing the most recent entries. Pick a shorter window to see the rest.</string>
     <string name="showing_x">Showing %1$s</string>
     <string name="shown_once_if_you_lose_it_revoke_this">Shown once. If you lose it, revoke this connection and create another.</string>
@@ -2080,6 +2081,7 @@
     <string name="x_this_week">%1$d this week</string>
     <string name="x_this_week_x">%1$d this week, %2$s</string>
     <string name="x_times_a_week">%1$d times a week</string>
+    <string name="x_to_x_x">%1$s to %2$s %3$s</string>
     <string name="x_unread">Unread: %1$d</string>
     <string name="x_used_x">%1$s · used %2$s</string>
     <string name="x_warm_up">%1$s · Warm-up</string>

@@ -37,7 +37,8 @@ import kotlin.math.roundToInt
 
 /**
  * The day looked at, today to twelve weeks on: a slider over the forecast's own days, daily for a fortnight and then
- * weekly, so there is no place between two of them, TalkBack moves it a day at a time and each step is felt.
+ * weekly, so there is no place between two of them, TalkBack moves it a day at a time and each step is felt. The day
+ * above it, which the slider itself says to TalkBack, keeps to one line so the slider never moves under the finger.
  */
 @Composable
 internal fun DaySlider(
@@ -54,7 +55,6 @@ internal fun DaySlider(
     val slider = remember(last) { SliderState(steps = last - 1, trackRange = 0f..last.toFloat()) }
     slider.value = index.toFloat()
     Column(modifier.fillMaxWidth()) {
-        // One line whatever the day, so the slider never moves under the finger. The slider says it to TalkBack.
         ShrinkingText(value, MaterialTheme.typography.titleLarge, Modifier.clearAndSetSemantics {})
         Slider(
             state = slider,

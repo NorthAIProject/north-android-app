@@ -59,11 +59,11 @@ data class LiftForecast(
 ) {
     /**
      * The history a chart shows beside the forecast: twice as long as the forecast reaches and at least twelve weeks,
-     * so that a long past does not squeeze the range into a corner.
+     * so that a long past does not squeeze the range into a corner. A lift left alone for longer shows all it has.
      */
     fun recent(today: LocalDate): List<LoggedBest> {
         val since = today.minusDays(maxOf(forecast.reach * 2, LEAST_DAYS).toLong())
-        return history.filter { it.date >= since }
+        return history.filter { it.date >= since }.ifEmpty { history }
     }
 
     private companion object {
