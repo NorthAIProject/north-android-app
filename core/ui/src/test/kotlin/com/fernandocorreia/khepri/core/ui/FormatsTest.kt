@@ -36,6 +36,7 @@ class FormatsTest {
         assertEquals("28 Oct", dayAndMonth(day, Locale.UK))
         assertEquals("28/10", dayAndMonth(day, portuguese))
         assertEquals("Oct 28, 2026", abbreviatedDate(day, Locale.US))
+        assertEquals("October 28, 2026", longDate(day, Locale.US))
         assertEquals("November 2026", monthAndYear(YearMonth.of(2026, 11), Locale.US))
         assertEquals("Novembro de 2026", monthAndYear(YearMonth.of(2026, 11), portuguese))
     }

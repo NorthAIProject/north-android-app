@@ -31,7 +31,10 @@ public fun DateRow(label: String, date: LocalDate, onOpen: () -> Unit, tag: Stri
     )
 }
 
-/** The Material calendar on [date], from [earliestYear] to [latest]; OK sends the picked day. */
+/**
+ * The Material calendar on [date], from [earliest] to [latest]; OK sends the picked day. A [date] outside them, a
+ * deadline that has passed say, is not chosen: the calendar opens at the nearest day there is.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 public fun DateDialog(
@@ -40,21 +43,24 @@ public fun DateDialog(
     onDismiss: () -> Unit,
     onPick: (LocalDate) -> Unit,
     modifier: Modifier = Modifier,
-    earliestYear: Int = EARLIEST_YEAR,
+    earliest: LocalDate = EARLIEST,
 ) {
-    val upToLatest =
-        remember(latest) {
+    val offered =
+        remember(earliest, latest) {
             object : SelectableDates {
-                override fun isSelectableDate(utcTimeMillis: Long) = utcTimeMillis <= latest.utcMillis()
+                override fun isSelectableDate(utcTimeMillis: Long) =
+                    utcTimeMillis in earliest.utcMillis()..latest.utcMillis()
 
-                override fun isSelectableYear(year: Int) = year <= latest.year
+                override fun isSelectableYear(year: Int) = year in earliest.year..latest.year
             }
         }
+    val nearest = date.coerceIn(earliest, latest)
     val state =
         rememberDatePickerState(
-            initialSelectedDateMillis = date.utcMillis(),
-            yearRange = earliestYear..latest.year,
-            selectableDates = upToLatest,
+            initialSelectedDateMillis = date.takeIf { it == nearest }?.utcMillis(),
+            initialDisplayedMonthMillis = nearest.utcMillis(),
+            yearRange = earliest.year..latest.year,
+            selectableDates = offered,
         )
     DatePickerDialog(
         onDismissRequest = onDismiss,
@@ -82,4 +88,4 @@ private fun DatePickerState.day(): LocalDate? = selectedDateMillis?.let {
     Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate()
 }
 
-private const val EARLIEST_YEAR = 2000
+private val EARLIEST = LocalDate.of(2000, 1, 1)

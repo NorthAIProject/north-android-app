@@ -1,13 +1,16 @@
 package com.fernandocorreia.khepri.feature.progress.data.di
 
+import com.fernandocorreia.khepri.core.api.endpoint.GoalsApi
 import com.fernandocorreia.khepri.core.api.endpoint.InsightsApi
 import com.fernandocorreia.khepri.core.api.endpoint.StatsApi
 import com.fernandocorreia.khepri.core.api.endpoint.TrainingStatsApi
 import com.fernandocorreia.khepri.core.network.di.ApiServices
 import com.fernandocorreia.khepri.feature.progress.data.repository.AreaPageRepositoryImpl
+import com.fernandocorreia.khepri.feature.progress.data.repository.GoalRepositoryImpl
 import com.fernandocorreia.khepri.feature.progress.data.repository.InsightsRepositoryImpl
 import com.fernandocorreia.khepri.feature.progress.data.repository.TrainingStatsRepositoryImpl
 import com.fernandocorreia.khepri.feature.progress.domain.repository.AreaPageRepository
+import com.fernandocorreia.khepri.feature.progress.domain.repository.GoalRepository
 import com.fernandocorreia.khepri.feature.progress.domain.repository.InsightsRepository
 import com.fernandocorreia.khepri.feature.progress.domain.repository.TrainingStatsRepository
 import dagger.Binds
@@ -25,11 +28,15 @@ internal abstract class ProgressDataModule {
 
     @Binds internal abstract fun areaPages(impl: AreaPageRepositoryImpl): AreaPageRepository
 
+    @Binds internal abstract fun goals(impl: GoalRepositoryImpl): GoalRepository
+
     internal companion object {
         @Provides internal fun trainingStatsApi(services: ApiServices): TrainingStatsApi = services.create()
 
         @Provides internal fun insightsApi(services: ApiServices): InsightsApi = services.create()
 
         @Provides internal fun statsApi(services: ApiServices): StatsApi = services.create()
+
+        @Provides internal fun goalsApi(services: ApiServices): GoalsApi = services.create()
     }
 }

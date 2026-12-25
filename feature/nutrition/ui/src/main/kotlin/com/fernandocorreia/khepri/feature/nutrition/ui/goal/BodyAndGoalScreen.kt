@@ -73,7 +73,7 @@ internal fun BodyAndGoalContent(
             latest = state.today,
             onDismiss = { onEvent(BodyAndGoalEvent.Close) },
             onPick = { onEvent(BodyAndGoalEvent.Born(it)) },
-            earliestYear = EARLIEST_BIRTH,
+            earliest = LocalDate.of(EARLIEST_BIRTH, 1, 1),
         )
     }
 }

@@ -5,8 +5,15 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation3.runtime.EntryProviderScope
 import com.fernandocorreia.khepri.core.navigation.AppTab
 import com.fernandocorreia.khepri.core.navigation.Route
+import com.fernandocorreia.khepri.core.navigation.Sheet
 import com.fernandocorreia.khepri.core.navigation.ui.EntryInstaller
 import com.fernandocorreia.khepri.core.navigation.ui.screen
+import com.fernandocorreia.khepri.core.ui.R
+import com.fernandocorreia.khepri.feature.progress.domain.model.ActivityYear
+import com.fernandocorreia.khepri.feature.progress.domain.model.Consistency
+import com.fernandocorreia.khepri.feature.progress.domain.model.Goal
+import com.fernandocorreia.khepri.feature.progress.domain.model.GoalNote
+import com.fernandocorreia.khepri.feature.progress.domain.model.LiftedExercise
 import com.fernandocorreia.khepri.feature.progress.ui.activity.ActivityYearScreen
 import com.fernandocorreia.khepri.feature.progress.ui.activity.ActivityYearViewModel
 import com.fernandocorreia.khepri.feature.progress.ui.area.AreaScreen
@@ -15,6 +22,16 @@ import com.fernandocorreia.khepri.feature.progress.ui.areas.AreasByWeekScreen
 import com.fernandocorreia.khepri.feature.progress.ui.areas.AreasByWeekViewModel
 import com.fernandocorreia.khepri.feature.progress.ui.consistency.ConsistencyScreen
 import com.fernandocorreia.khepri.feature.progress.ui.consistency.ConsistencyViewModel
+import com.fernandocorreia.khepri.feature.progress.ui.goals.GoalsScreen
+import com.fernandocorreia.khepri.feature.progress.ui.goals.GoalsViewModel
+import com.fernandocorreia.khepri.feature.progress.ui.goals.detail.GoalScreen
+import com.fernandocorreia.khepri.feature.progress.ui.goals.detail.GoalViewModel
+import com.fernandocorreia.khepri.feature.progress.ui.goals.form.GoalFormScreen
+import com.fernandocorreia.khepri.feature.progress.ui.goals.form.GoalFormViewModel
+import com.fernandocorreia.khepri.feature.progress.ui.goals.form.GoalNoteScreen
+import com.fernandocorreia.khepri.feature.progress.ui.goals.form.GoalNoteViewModel
+import com.fernandocorreia.khepri.feature.progress.ui.goals.form.MilestoneScreen
+import com.fernandocorreia.khepri.feature.progress.ui.goals.form.MilestoneViewModel
 import com.fernandocorreia.khepri.feature.progress.ui.insights.InsightsScreen
 import com.fernandocorreia.khepri.feature.progress.ui.insights.InsightsViewModel
 import com.fernandocorreia.khepri.feature.progress.ui.lift.LiftStatsScreen
@@ -41,6 +58,7 @@ internal constructor(
     private val stats: @Composable () -> TrainingStatsViewModel,
     private val lift: @Composable (Route.LiftStats) -> LiftStatsViewModel,
     private val pages: InsightsPages,
+    private val goals: GoalPages = GoalPages(),
 ) : EntryInstaller {
     @Inject
     constructor() :
@@ -56,6 +74,9 @@ internal constructor(
     override val roots: Map<AppTab, @Composable () -> Unit> =
         mapOf(AppTab.Progress to { InsightsScreen(viewModel = insights()) })
 
+    override val sections: Map<String, @Composable () -> Unit> =
+        mapOf("goals" to { GoalsScreen(viewModel = goals.list()) })
+
     override fun EntryProviderScope<Route>.install() {
         screen<Route.TrainingStats> { TrainingStatsScreen(viewModel = stats()) }
         screen<Route.LiftStats> { route -> LiftStatsScreen(viewModel = lift(route)) }
@@ -66,6 +87,14 @@ internal constructor(
         screen<Route.InsightsAreas> { AreasByWeekScreen(viewModel = pages.areas()) }
         screen<Route.Consistency> { ConsistencyScreen(viewModel = pages.consistency()) }
         screen<Route.InsightsTimeline> { route -> TimelineScreen(viewModel = pages.timeline(route)) }
+        screen<Route.Goal> { route -> GoalScreen(viewModel = goals.goal(route)) }
+        screen<Sheet.GoalForm>(sheetTitle = R.string.goal) { route -> GoalFormScreen(viewModel = goals.form(route)) }
+        screen<Sheet.GoalNote>(sheetTitle = R.string.add_a_note) { route ->
+            GoalNoteScreen(viewModel = goals.note(route))
+        }
+        screen<Sheet.EditMilestone>(sheetTitle = R.string.edit_milestone) { route ->
+            MilestoneScreen(viewModel = goals.milestone(route))
+        }
     }
 }
 
@@ -87,6 +116,23 @@ internal class InsightsPages(
     val consistency: @Composable () -> ConsistencyViewModel = { hiltViewModel() },
     val timeline: @Composable (Route.InsightsTimeline) -> TimelineViewModel = { route ->
         hiltViewModel<TimelineViewModel, TimelineViewModel.Factory>(creationCallback = { it.create(route) })
+    },
+)
+
+/** Where Goals, what it opens and its forms get their ViewModels. */
+internal class GoalPages(
+    val list: @Composable () -> GoalsViewModel = { hiltViewModel() },
+    val goal: @Composable (Route.Goal) -> GoalViewModel = { route ->
+        hiltViewModel<GoalViewModel, GoalViewModel.Factory>(creationCallback = { it.create(route) })
+    },
+    val form: @Composable (Sheet.GoalForm) -> GoalFormViewModel = { route ->
+        hiltViewModel<GoalFormViewModel, GoalFormViewModel.Factory>(creationCallback = { it.create(route) })
+    },
+    val note: @Composable (Sheet.GoalNote) -> GoalNoteViewModel = { route ->
+        hiltViewModel<GoalNoteViewModel, GoalNoteViewModel.Factory>(creationCallback = { it.create(route) })
+    },
+    val milestone: @Composable (Sheet.EditMilestone) -> MilestoneViewModel = { route ->
+        hiltViewModel<MilestoneViewModel, MilestoneViewModel.Factory>(creationCallback = { it.create(route) })
     },
 )
 

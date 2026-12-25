@@ -24,6 +24,9 @@ public fun shortWeekdayAndDate(date: LocalDate, locale: Locale): String =
 /** A calendar day with its year: "28 Oct 2026". The same as [abbreviatedDate], for a day that has no time. */
 public fun abbreviatedDate(date: LocalDate, locale: Locale): String = date.inPattern("yMMMd", locale)
 
+/** A calendar day in full, for a line of its own: "28 October 2026" (iOS `.long`). */
+public fun longDate(date: LocalDate, locale: Locale): String = date.inPattern("yMMMMd", locale)
+
 /** A month standing alone: "November 2026", "Novembro de 2026". */
 public fun monthAndYear(month: YearMonth, locale: Locale): String =
     month.atDay(1).inPattern("yLLLL", locale).replaceFirstChar { it.titlecase(locale) }

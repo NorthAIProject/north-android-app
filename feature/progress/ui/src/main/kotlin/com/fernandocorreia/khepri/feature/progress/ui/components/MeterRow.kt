@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 import com.fernandocorreia.khepri.core.ui.GroupedRow
+import com.fernandocorreia.khepri.core.ui.copy
 
 /** A name and its number over a bar filled to [fraction] of the row. */
 @Composable
@@ -50,14 +51,17 @@ internal fun Meter(
                 color = valueColor,
             )
         }
-        if (fraction == null) return@Column
-        Box(Modifier.fillMaxWidth().height(BAR_HEIGHT).clip(CircleShape).background(KhepriTheme.colors.muted)) {
-            Box(
-                Modifier.fillMaxWidth(fraction.toFloat().coerceIn(0f, 1f))
-                    .height(BAR_HEIGHT)
-                    .background(color, CircleShape)
-            )
-        }
+        if (fraction != null) MeterBar(fraction, color = color)
+    }
+}
+
+/** A bar filled to [fraction] of its width. */
+@Composable
+internal fun MeterBar(fraction: Double, modifier: Modifier = Modifier, color: Color = KhepriTheme.colors.signal) {
+    Box(modifier.fillMaxWidth().height(BAR_HEIGHT).clip(CircleShape).background(KhepriTheme.colors.muted)) {
+        Box(
+            Modifier.fillMaxWidth(fraction.toFloat().coerceIn(0f, 1f)).height(BAR_HEIGHT).background(color, CircleShape)
+        )
     }
 }
 

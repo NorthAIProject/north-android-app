@@ -601,5 +601,17 @@
     "es": "Normalmente: %1$s, sobre las %2$s.",
     "pt-PT": "Normalmente: %1$s, por volta das %2$s.",
     "pt-BR": "Normalmente: %1$s, por volta das %2$s."
+  },
+  "goal_status_active": {
+    "en": "Active",
+    "es": "Activo",
+    "pt-PT": "Ativo",
+    "pt-BR": "Ativo"
+  },
+  "by_day": {
+    "en": "by %1$s",
+    "es": "para el %1$s",
+    "pt-PT": "até %1$s",
+    "pt-BR": "até %1$s"
   }
 }
