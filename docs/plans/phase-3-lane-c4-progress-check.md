@@ -54,7 +54,7 @@ picks, an estimate read from the photos, and the first check compared with the l
   and its confirmation, empty, loading, failed; previews and screenshots.
 - [x] **4. The form.** Poses with Last and Now, camera, picker, remove, estimate and its note, date, numbers, save;
   previews and screenshots.
-- [ ] **5. A `progress-check` flow**: numbers and a photo saved together (the numbers must be there afterwards), an
+- [x] **5. A `progress-check` flow**: numbers and a photo saved together (the numbers must be there afterwards), an
   estimate, a cadence, a comparison, a delete. The backend offers estimates only with an Anthropic client, so the local one
   gets a made-up key and its base URL pointed at `stub-ai.py`; confirm the SDK reads that URL before the first request.
   Local photo links name `127.0.0.1:9100`: `adb reverse` and a cleartext entry in the two local builds. Then docs, gate,

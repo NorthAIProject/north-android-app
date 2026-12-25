@@ -4,7 +4,7 @@
   maestro/new-account.py <email> <password-file> [--checked-in] [--consented] [--past-days N] [--briefing]
                          [--not-onboarded] [--friend] [--crew] [--plan] [--biometrics] [--history N]
                          [--declined] [--conversation] [--reflection] [--memories] [--decision] [--inbox]
-                         [--nudges] [--daily-post] [--lifts N]
+                         [--nudges] [--daily-post] [--lifts N] [--progress-check]
                          [--db-container NAME] [--base URL]
 
 Use a new email on every run: sign-up refuses an address that exists. The password is
@@ -24,6 +24,9 @@ capture commit.
 
 --lifts N imports N past weeks of a heavier squat and bench press twice a week, as a Hevy
 export, which is what a forecast is made from.
+
+--progress-check saves one progress check 40 days ago, a front photo and a waist, with a monthly reminder, so one is due
+(needs local storage).
 
 --declined answers Decline to AI data sharing (the Coach tab shows AI is off).
 --conversation sends "How do I squat?" in a new chat and keeps the coach's answer
@@ -56,6 +59,7 @@ import urllib.request
 import uuid
 import zoneinfo
 
+PHOTO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures", "khepri-attach-photo.jpg")
 LOCAL = {"localhost", "127.0.0.1"}
 ZONE = zoneinfo.ZoneInfo("Europe/London")
 WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
@@ -140,6 +144,16 @@ def hevy_export(today: datetime.date, weeks: int) -> str:
     return "\n".join(rows) + "\n"
 
 
+def multipart(*parts: tuple[str, bytes]) -> tuple[bytes, str]:
+    """A form of (the headers after "form-data; ", content) parts, and its content type."""
+    edge = secrets.token_hex(16)
+    body = b"".join(
+        f"--{edge}\r\nContent-Disposition: form-data; {head}\r\n\r\n".encode() + content + b"\r\n"
+        for head, content in parts
+    )
+    return body + f"--{edge}--\r\n".encode(), f"multipart/form-data; boundary={edge}"
+
+
 def count(text: str) -> int:
     value = int(text)
     if value < 0:
@@ -168,6 +182,7 @@ def main() -> None:
     parser.add_argument("--inbox", action="store_true", help="an inbox item with the coach's suggestion")
     parser.add_argument("--nudges", action="store_true", help="three unread nudges")
     parser.add_argument("--daily-post", action="store_true", help="today's post and yesterday's")
+    parser.add_argument("--progress-check", action="store_true", help="one progress check, 40 days ago")
     parser.add_argument("--history", type=count, default=0, help="N past days of weight, steps, runs and sleep")
     parser.add_argument("--lifts", type=count, default=0, help="N past weeks of squats and bench presses")
     # The backend's Postgres container; KHEPRI_DB_CONTAINER points the seeding at another one.
@@ -249,12 +264,23 @@ def main() -> None:
         call("POST", "/health/samples", samples, token)
         call("POST", "/capture/commit", nights, token)
     if args.lifts:
-        edge = secrets.token_hex(16)
-        part = 'Content-Disposition: form-data; name="file"; filename="hevy.csv"\r\nContent-Type: text/csv'
-        form = f"--{edge}\r\n{part}\r\n\r\n{hevy_export(today, args.lifts)}\r\n--{edge}--\r\n".encode()
-        call("POST", "/lifts/import/hevy", form, token, f"multipart/form-data; boundary={edge}")
+        head = 'name="file"; filename="hevy.csv"\r\nContent-Type: text/csv'
+        form, kind = multipart((head, hevy_export(today, args.lifts).encode()))
+        call("POST", "/lifts/import/hevy", form, token, kind)
         if call("GET", "/horizon", None, token)["status"] != "ready":
             sys.exit("the forecast did not become ready")
+    if args.progress_check:
+        check = {"measuredOn": (today - datetime.timedelta(days=40)).isoformat(), "waistCm": 88, "cadence": "monthly"}
+        with open(PHOTO, "rb") as f:
+            photo = f.read()
+        form, kind = multipart(
+            ('name="check"', json.dumps(check).encode()),
+            ('name="front"; filename="front.jpg"\r\nContent-Type: image/jpeg', photo),
+        )
+        call("POST", "/progress/checks", form, token, kind)
+        saved = call("GET", "/progress/checks", None, token)
+        if not saved["schedule"]["due"] or not saved["checks"][0]["photos"]:
+            sys.exit("the progress check did not read back")
     if args.consented:
         call("PUT", "/ai-consent", {"decision": "granted"}, token)
     if args.declined:

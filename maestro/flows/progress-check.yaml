@@ -1,0 +1,119 @@
+# Progress check, from the More section link: a check is due, so one is saved
+# with a photo and numbers, the waist and hips from an estimate that leaves the
+# weight as it was typed; the page then shows both, the two are compared, the
+# reminder is changed, and the newer check is deleted, which takes the
+# comparison with it. Needs a new account with one earlier check, the local S3
+# and stub-ai.py for the backend's Anthropic client; see ../README.md.
+appId: ${APP_ID}
+---
+- runFlow: ../common/sign-in.yaml
+- runFlow: ../common/skip-tour.yaml
+- openLink: khepri://progress-check
+- extendedWaitUntil:
+    visible:
+      id: "progress-due"
+    timeout: 15000
+- takeScreenshot: due
+- tapOn:
+    id: "progress-new"
+- extendedWaitUntil:
+    visible:
+      id: "pose-front"
+    timeout: 10000
+- tapOn:
+    id: "pose-front"
+- tapOn:
+    id: "pose-library"
+- runFlow:
+    when:
+      true: ${SDK >= 33}
+    commands:
+      - tapOn:
+          text: "Photo taken on.*"
+          index: 0
+      - tapOn:
+          text: "Done"
+          optional: true
+- runFlow:
+    when:
+      true: ${SDK < 33}
+    commands:
+      - tapOn:
+          text: "khepri-attach-photo.jpg"
+# Asked for only once a photo is there to read.
+- scrollUntilVisible:
+    element:
+      id: "progress-estimate"
+    centerElement: true
+- takeScreenshot: photo
+- scrollUntilVisible:
+    element:
+      id: "progress-weight"
+    centerElement: true
+- tapOn:
+    id: "progress-weight"
+- inputText: "71.5"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: "progress-estimate"
+    direction: UP
+    centerElement: true
+- tapOn:
+    id: "progress-estimate"
+- extendedWaitUntil:
+    visible:
+      id: "progress-estimate-note"
+    timeout: 20000
+- takeScreenshot: estimate
+- tapOn:
+    id: "sheet-save"
+- extendedWaitUntil:
+    notVisible:
+      id: "progress-new-check"
+    timeout: 20000
+- assertNotVisible:
+    id: "progress-due"
+- extendedWaitUntil:
+    visible:
+      id: "progress-compare"
+    timeout: 10000
+- tapOn:
+    id: "progress-compare"
+- extendedWaitUntil:
+    visible: "The waist looks a little narrower from the front."
+    timeout: 20000
+- takeScreenshot: compared
+- scrollUntilVisible:
+    element:
+      id: "progress-cadence"
+    centerElement: true
+- tapOn:
+    id: "progress-cadence"
+- tapOn: "Every 2 weeks"
+- extendedWaitUntil:
+    visible: "Next check: .*"
+    timeout: 10000
+# What was typed and what was estimated were both saved with the photo.
+- scrollUntilVisible:
+    element: ".*71.5 kg.*"
+    centerElement: true
+- assertVisible: ".*84.5 cm.*"
+- takeScreenshot: saved
+# The newer check is the first one; without it there is nothing to compare.
+- tapOn:
+    id: "progress-check-.*-options"
+    index: 0
+- tapOn:
+    id: "progress-delete"
+- tapOn:
+    id: "progress-delete-confirm"
+- extendedWaitUntil:
+    notVisible: ".*84.5 cm.*"
+    timeout: 10000
+- extendedWaitUntil:
+    visible: ".*88 cm.*"
+    timeout: 10000
+- assertNotVisible:
+    id: "progress-comparison"
+- takeScreenshot: one-left

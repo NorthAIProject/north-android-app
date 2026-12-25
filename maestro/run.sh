@@ -59,6 +59,7 @@ for flow in "$@"; do
     training | workout) seed=(--consented --plan --biometrics) ;;
     insights) seed=(--consented --history 14 --past-days 6 --checked-in --plan --biometrics) ;;
     horizon) seed=(--consented --history 25 --lifts 10 --plan) ;;
+    progress-check) seed=(--consented --progress-check) ;;
     nutrition) seed=(--consented --biometrics) ;;
     check-ins) seed=(--consented --past-days 2 --inbox) ;;
     nudges) seed=(--consented --nudges) ;;
@@ -93,6 +94,19 @@ for flow in "$@"; do
             "$adb" shell touch /sdcard/Download/khepri-attach-notes.txt /sdcard/Pictures/khepri-attach-photo.jpg &&
             "$adb" shell content call --uri content://media --method scan_volume --arg external_primary > /dev/null || {
             echo "$flow ($variant): pushing the files failed"
+            failed=1
+            continue
+        }
+    fi
+    if [ "$flow" = progress-check ]; then
+        # The backend signs photo links for its own storage address, which the app then opens on the device.
+        "$adb" reverse tcp:9100 tcp:9100 > /dev/null &&
+            "$adb" push maestro/fixtures/khepri-attach-photo.jpg /sdcard/Pictures/ > /dev/null &&
+            "$adb" shell touch /sdcard/Pictures/khepri-attach-photo.jpg &&
+            { [ "$sdk" -ge 33 ] || "$adb" push maestro/fixtures/khepri-attach-photo.jpg /sdcard/Download/ > /dev/null; } &&
+            { [ "$sdk" -ge 33 ] || "$adb" shell touch /sdcard/Download/khepri-attach-photo.jpg; } &&
+            "$adb" shell content call --uri content://media --method scan_volume --arg external_primary > /dev/null || {
+            echo "$flow ($variant): pushing the photo failed"
             failed=1
             continue
         }
