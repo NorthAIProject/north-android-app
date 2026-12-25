@@ -12,21 +12,20 @@ picks, an estimate read from the photos, and the first check compared with the l
 
 - It lives in `feature/progress` (package `check`): a section root for `progress-check` through `EntryInstaller.sections`,
   and the form as `Sheet.NewProgressCheck`, which holds a form.
-- **Photos are private.** They are never written to disk by a cache, never logged, and never put in `SavedStateHandle`
-  as bytes. A saved check's photo is loaded from its signed link (two hours) into memory only; memory is cleared at
-  sign-out. The link itself is never cached: a list is always read from the server, so the section is uncached.
-- `RemotePhotos` (`:core:common`, implemented in `:core:network` on the default client, whose token goes only to the
-  API's own origin) answers the bytes of a link, kept by `mediaId`: a link is signed again over time. The ViewModel loads
-  and decodes them at the size drawn, off the main thread; composables only draw what state holds. A photo that does not
-  load shows an empty frame, as iOS.
-- A chosen photo is a `PickedFile` from `PickedFiles`, with a new longest side of 1600 px for this use (iOS's; the
-  estimate takes 3.5 MB at most). The camera writes to a `PhotoCaptures` address, discarded once read. The file is used
-  by the estimate and again by the save, so it is released only when it is replaced, removed, saved, or the sheet goes.
-  `ContentPickedFiles` deletes files over an hour old at the next pick: a photo a form still holds must outlive that, and
-  one that is gone at the save is said, not sent without. What a dead process left goes when the section opens.
+- **Photos are private.** They are never cached on disk, logged, or put in `SavedStateHandle` as bytes. A saved check's
+  photo is read from its signed link (two hours) into the open screen's state, by `mediaId`, and goes with the screen, so
+  there is nothing to clear at sign-out. The list is always read from the server, never cached.
+- `PhotoBytes` (`:core:common`, implemented in `:core:network` on the default client, whose token goes only to the API's
+  own origin) answers the bytes of a link or of a form's own file. The ViewModel asks for those a row shows and decodes
+  them at the size drawn, off the main thread; composables only draw what state holds. A photo that does not load shows
+  an empty frame, as iOS.
+- A chosen photo is a `PickedFile` from the `@FormPhotos` `PickedFiles`: 1600 px on the longest side (iOS's; the estimate
+  takes 3.5 MB at most), in a folder of its own where a photo stays a day unless released. The camera writes to a
+  `PhotoCaptures` address, discarded once read. The file is used by the estimate and again by the save, so it is released
+  only when it is replaced, removed, saved, or the sheet goes; one that is gone when the form comes back is said.
 - **The camera or picker often outlives the process.** `SavedStateHandle` keeps the pose asked for, the capture's address
   and each chosen photo's address (`PendingCapture` in plan import is the model), with ViewModel tests.
-- The launcher for the camera and photo picker moves from `feature/planimport` to `:core:ui`; plan import uses it too.
+- The launchers for the camera and photo picker moved from `feature/planimport` to `:core:ui` (`rememberPhotoLaunchers`).
 - **Create and estimate are multipart**, declared by hand in `ProgressUploadApi`. The `check` part is the generated
   `ProgressCheckInput` through `ApiJson`, so no field is added by hand. **It goes without a filename**: with one the server
   takes it for a file and saves the check without its numbers (seen on the local backend). Estimate and compare are on
@@ -47,8 +46,7 @@ picks, an estimate read from the photos, and the first check compared with the l
 - [x] **1. Domain and data.** `ProgressCheck`, `Measure`, `Pose`, `CheckDraft` (numbers, invalid fields, `apply`),
   changes against the check before, newest photo per pose; repository, mappers, upload API. Ports every test of
   `ProgressCheckTests` and reads the server's goldens.
-- [ ] **2. Shared pieces.** `RemotePhotos` with its memory cache and sign-out, the photo composable, `PickedFiles` with a
-  longest side, the launchers in `:core:ui`.
+- [x] **2. Shared pieces.** `PhotoBytes`, the `@FormPhotos` files, the launchers in `:core:ui`.
 - [ ] **3. The section.** Due line, New check, comparison, reminder, the checks with delete (swipe and TalkBack action)
   and its confirmation, empty, loading, failed; previews and screenshots.
 - [ ] **4. The form.** Poses with Last and Now, camera, picker, remove, estimate and its note, date, numbers, save;

@@ -118,6 +118,26 @@ class ContentPickedFilesTest {
     }
 
     @Test
+    fun `a form's photos are smaller and outlast an hour`() = runBlocking {
+        val form =
+            ContentPickedFiles(
+                ApplicationProvider.getApplicationContext<android.content.Context>().contentResolver,
+                { File(folder.root, "form") },
+                dispatchers,
+                Clock.systemUTC(),
+                longestSide = 1600,
+                leftoverMs = 24 * ContentPickedFiles.LEFTOVER_MS,
+            )
+        val held = File(requireNotNull(Uri.parse(form.read(picture(4000, 3000, "a.png").toString(), true)?.uri).path))
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeFile(held.path, bounds)
+        assertEquals(1600, bounds.outWidth)
+        held.setLastModified(System.currentTimeMillis() - 2 * ContentPickedFiles.LEFTOVER_MS)
+        requireNotNull(form.read(picture(80, 60, "b.png").toString(), photo = true))
+        assertTrue(held.exists())
+    }
+
+    @Test
     fun `sign-out deletes a photo prepared for the last account`() = runBlocking {
         val photo = requireNotNull(files.read(picture(800, 600).toString(), photo = true))
         files.afterLogout(SignOutReason.Explicit)

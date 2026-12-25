@@ -27,3 +27,9 @@ import javax.inject.Qualifier
  * time zone. Plain `Clock` is in the phone's.
  */
 @Qualifier @Retention(AnnotationRetention.BINARY) public annotation class AccountClock
+
+/**
+ * The [PickedFiles] of a form that shows its photos and sends them later: at most 1600 px on the longest side, as iOS
+ * sends a body photo, and kept for a day unless released.
+ */
+@Qualifier @Retention(AnnotationRetention.BINARY) public annotation class FormPhotos
