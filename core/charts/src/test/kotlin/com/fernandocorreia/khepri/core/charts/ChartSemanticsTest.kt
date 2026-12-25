@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -98,5 +99,29 @@ class ChartSemanticsTest {
         listOf("Working sets by week", "One week", "Sessions by week").forEach {
             compose.onNodeWithContentDescription(it).assertExists()
         }
+    }
+
+    @Test
+    fun `series charts and the donut read the caller's description, and nothing when empty`() {
+        compose.setContent {
+            KhepriTheme {
+                Column {
+                    SeriesBars(sampleWeekdays, sampleSteps, "Steps by day", sampleValueLabel, chart)
+                    SeriesLines(sampleWeekdays, sampleMood, "Mood by day", sampleValueLabel, chart)
+                    DonutChart(listOf(DonutSlice(1.0, Color.Red)), "Activities", chart)
+                    SeriesBars(emptyList(), emptyList(), "No bars", sampleValueLabel, chart)
+                    SeriesLines(sampleWeekdays, listOf(ChartSeries("Mood", listOf(null))), "No line", sampleValueLabel)
+                    DonutChart(listOf(DonutSlice(0.0, Color.Red)), "No parts", chart)
+                }
+            }
+        }
+
+        listOf("Steps by day", "Mood by day", "Activities").forEach {
+            compose.onNodeWithContentDescription(it).assertExists()
+        }
+        listOf("No bars", "No line", "No parts").forEach {
+            compose.onNodeWithContentDescription(it).assertDoesNotExist()
+        }
+        compose.onAllNodesWithText("Mood").assertCountEquals(0)
     }
 }
