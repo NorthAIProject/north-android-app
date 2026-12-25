@@ -119,6 +119,12 @@ class GraceService : Service() {
         ),
         PlanRead("plan_import", UiR.string.import_plan, UiR.string.reading_your_plan, R.drawable.ic_tab_training),
         PlanSave("plan_import", UiR.string.import_plan, UiR.string.saving, R.drawable.ic_tab_training),
+        ProgressCheck(
+            "progress_check",
+            UiR.string.progress_check,
+            UiR.string.progress_check,
+            R.drawable.ic_tab_progress,
+        ),
         Workout("workout", UiR.string.workout, UiR.string.saving, R.drawable.ic_tab_training);
 
         companion object {
@@ -126,6 +132,7 @@ class GraceService : Service() {
                 when (name) {
                     GraceNames.PLAN_READ -> PlanRead
                     GraceNames.PLAN_SAVE -> PlanSave
+                    GraceNames.PROGRESS_CHECK -> ProgressCheck
                     GraceNames.WORKOUT -> Workout
                     else -> Coach
                 }

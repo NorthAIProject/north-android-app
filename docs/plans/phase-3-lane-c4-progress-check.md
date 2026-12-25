@@ -44,7 +44,7 @@ picks, an estimate read from the photos, and the first check compared with the l
 
 ## Tasks
 
-- [ ] **1. Domain and data.** `ProgressCheck`, `Measure`, `Pose`, `CheckDraft` (numbers, invalid fields, `apply`),
+- [x] **1. Domain and data.** `ProgressCheck`, `Measure`, `Pose`, `CheckDraft` (numbers, invalid fields, `apply`),
   changes against the check before, newest photo per pose; repository, mappers, upload API. Ports every test of
   `ProgressCheckTests` and reads the server's goldens.
 - [ ] **2. Shared pieces.** `RemotePhotos` with its memory cache and sign-out, the photo composable, `PickedFiles` with a

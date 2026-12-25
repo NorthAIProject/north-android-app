@@ -35,6 +35,9 @@ public object GraceNames {
     /** Building a meal plan with the coach: up to a minute. */
     public const val MEAL_PLAN_BUILD: String = "Meal plan"
 
+    /** Saving a progress check with its photos, or having photos read. */
+    public const val PROGRESS_CHECK: String = "Progress check"
+
     /** Sending the end of a workout, and the sets still to go. */
     public const val WORKOUT: String = "Workout"
 }
