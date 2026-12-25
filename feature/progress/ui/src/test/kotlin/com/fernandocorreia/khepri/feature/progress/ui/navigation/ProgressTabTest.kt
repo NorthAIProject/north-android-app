@@ -24,23 +24,31 @@ import com.fernandocorreia.khepri.core.navigation.Route
 import com.fernandocorreia.khepri.core.navigation.ui.TabHost
 import com.fernandocorreia.khepri.core.screenshot.ScreenshotHarness
 import com.fernandocorreia.khepri.core.testing.FakeDataChangeBus
+import com.fernandocorreia.khepri.feature.progress.domain.usecase.LoadAreasByWeek
 import com.fernandocorreia.khepri.feature.progress.domain.usecase.LoadBodyStats
+import com.fernandocorreia.khepri.feature.progress.domain.usecase.LoadConsistency
 import com.fernandocorreia.khepri.feature.progress.domain.usecase.LoadHealthMetrics
 import com.fernandocorreia.khepri.feature.progress.domain.usecase.LoadInsightsSummary
+import com.fernandocorreia.khepri.feature.progress.domain.usecase.LoadMetric
 import com.fernandocorreia.khepri.feature.progress.domain.usecase.LoadMonthlyChanges
 import com.fernandocorreia.khepri.feature.progress.domain.usecase.LoadPlanAdherence
 import com.fernandocorreia.khepri.feature.progress.domain.usecase.LoadRecovery
 import com.fernandocorreia.khepri.feature.progress.domain.usecase.LoadRepRecords
 import com.fernandocorreia.khepri.feature.progress.domain.usecase.LoadStrengthStats
+import com.fernandocorreia.khepri.feature.progress.domain.usecase.LoadTimeline
 import com.fernandocorreia.khepri.feature.progress.domain.usecase.LoadTrainingBalance
 import com.fernandocorreia.khepri.feature.progress.domain.usecase.StepMonth
 import com.fernandocorreia.khepri.feature.progress.ui.CLOCK
 import com.fernandocorreia.khepri.feature.progress.ui.FakeInsightsRepository
 import com.fernandocorreia.khepri.feature.progress.ui.FakeTrainingStatsRepository
+import com.fernandocorreia.khepri.feature.progress.ui.areas.AreasByWeekViewModel
+import com.fernandocorreia.khepri.feature.progress.ui.consistency.ConsistencyViewModel
 import com.fernandocorreia.khepri.feature.progress.ui.insights.InsightsViewModel
 import com.fernandocorreia.khepri.feature.progress.ui.lift.LiftStatsViewModel
+import com.fernandocorreia.khepri.feature.progress.ui.metric.MetricViewModel
 import com.fernandocorreia.khepri.feature.progress.ui.plan
 import com.fernandocorreia.khepri.feature.progress.ui.stats.TrainingStatsViewModel
+import com.fernandocorreia.khepri.feature.progress.ui.timeline.TimelineViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -59,6 +67,7 @@ class ProgressTabTest {
 
     private val repository = FakeTrainingStatsRepository()
     private val insightsRepository = FakeInsightsRepository()
+    private val bus = FakeDataChangeBus()
     private val navigator =
         QueuedNavigator(
             object : PendingLinks {
@@ -83,7 +92,7 @@ class ProgressTabTest {
             LoadHealthMetrics(insightsRepository),
             LoadRecovery(insightsRepository),
             navigator,
-            FakeDataChangeBus(),
+            bus,
             SavedStateHandle(),
         )
     }
@@ -96,7 +105,7 @@ class ProgressTabTest {
             LoadBodyStats(repository),
             StepMonth(CLOCK),
             navigator,
-            FakeDataChangeBus(),
+            bus,
             SavedStateHandle(),
         )
     }
@@ -109,13 +118,28 @@ class ProgressTabTest {
                 LoadStrengthStats(repository),
                 LoadRepRecords(repository),
                 navigator,
-                FakeDataChangeBus(),
+                bus,
                 SavedStateHandle(),
             )
         }
 
+    private val metrics = mutableMapOf<Route.InsightMetric, MetricViewModel>()
+    private val areas by lazy { AreasByWeekViewModel(LoadAreasByWeek(insightsRepository), navigator, bus) }
+    private val consistency by lazy { ConsistencyViewModel(LoadConsistency(insightsRepository), navigator, bus) }
+    private val timelines = mutableMapOf<Route.InsightsTimeline, TimelineViewModel>()
+    private val pages =
+        InsightsPages(
+            metric = { metrics.getOrPut(it) { MetricViewModel(it, LoadMetric(insightsRepository), navigator, bus) } },
+            areas = { areas },
+            consistency = { consistency },
+            timeline = { timelines.getOrPut(it) { timeline(it) } },
+        )
+
+    private fun timeline(route: Route.InsightsTimeline) =
+        TimelineViewModel(route, LoadTimeline(insightsRepository), navigator, bus, CLOCK, SavedStateHandle())
+
     private fun show() {
-        val entries = ProgressEntries(insights = { insights }, stats = { stats }, lift = { lift(it) })
+        val entries = ProgressEntries(insights = { insights }, stats = { stats }, lift = { lift(it) }, pages = pages)
         compose.runOnIdle { host.select(AppTab.Progress) }
         ScreenshotHarness(compose).show { TabHost(host, setOf(entries)) }
         compose.waitForIdle()
@@ -200,5 +224,36 @@ class ProgressTabTest {
         compose.onNodeWithTag("insights-health-steps").performScrollTo().performClick()
         compose.waitForIdle()
         assertEquals(Route.InsightMetric("steps", "month"), top)
+    }
+
+    /** Opens the row [tag] of Insights, finds the page [screen], and comes back. */
+    private fun visit(tag: String, screen: String) {
+        compose.onNodeWithTag(tag).performScrollTo().performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag(screen).assertIsDisplayed()
+        compose.onNodeWithTag("section-back").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("insights-screen").assertIsDisplayed()
+    }
+
+    @Test
+    fun `each page with no window of its own opens and closes`() {
+        show()
+        visit("insights-by-week", "areas-screen")
+        visit("insights-consistency", "consistency-screen")
+        visit("insights-pinned-sleep", "metric-screen")
+        assertEquals(setOf("sleep" to "week"), insightsRepository.metricsAsked.toSet())
+    }
+
+    @Test
+    fun `the timeline is narrowed from its menu`() {
+        show()
+        compose.onNodeWithTag("insights-timeline").performScrollTo().performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("timeline-kind").performClick()
+        compose.onNodeWithText("Meals (2)").performClick()
+        compose.waitForIdle()
+        assertEquals("week" to "meal", insightsRepository.timelinesAsked.last())
+        compose.onNodeWithText("Meals (2)").assertIsDisplayed()
     }
 }

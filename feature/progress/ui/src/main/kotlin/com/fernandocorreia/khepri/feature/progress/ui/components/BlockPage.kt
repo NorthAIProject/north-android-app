@@ -27,10 +27,10 @@ import com.fernandocorreia.khepri.core.ui.description
 import com.fernandocorreia.khepri.feature.progress.ui.block.StatsBlock
 
 /**
- * The body of a page that is one answer: waiting, failed with Try Again, or its [content], pulled to refresh in every
- * state. A refresh that failed says so in one line over content that stays. [tag] names the page to tests.
+ * The body of a page that is one answer: waiting, failed with Try Again, or its [content] in a column that scrolls,
+ * pulled to refresh in every state. A refresh that failed says so in one line over content that stays. [tag] names the
+ * page to tests.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun <T> BlockPage(
     block: StatsBlock<T>,
@@ -44,6 +44,34 @@ internal fun <T> BlockPage(
     content: @Composable ColumnScope.(T) -> Unit,
 ) {
     val spacing = KhepriTheme.spacing
+    BlockFrame(block, refreshing, onRefresh, onRetry, tag, modifier, failedTitle) { value ->
+        Column(
+            Modifier.fillMaxSize()
+                .testTag("$tag-scroll")
+                .verticalScroll(scroll)
+                .padding(horizontal = spacing.lg)
+                .padding(top = spacing.sm, bottom = spacing.xxl),
+            verticalArrangement = Arrangement.spacedBy(spacing.xl),
+        ) {
+            block.refreshError?.let { RefreshError(it, tag) }
+            content(value)
+        }
+    }
+}
+
+/** [BlockPage] for [content] that scrolls by itself, which shows [StatsBlock.refreshError] too. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun <T> BlockFrame(
+    block: StatsBlock<T>,
+    refreshing: Boolean,
+    onRefresh: () -> Unit,
+    onRetry: () -> Unit,
+    tag: String,
+    modifier: Modifier = Modifier,
+    failedTitle: String? = null,
+    content: @Composable (T) -> Unit,
+) {
     PullToRefreshBox(isRefreshing = refreshing, onRefresh = onRefresh, modifier = modifier.fillMaxSize()) {
         when (val shown = block.shown) {
             Loadable.Loading ->
@@ -51,18 +79,7 @@ internal fun <T> BlockPage(
                     CircularProgressIndicator(Modifier.testTag("$tag-loading"), color = KhepriTheme.colors.signal)
                 }
             is Loadable.Failed -> ErrorState(shown.error, onRetry, Modifier.testTag("$tag-failed"), title = failedTitle)
-            is Loadable.Content ->
-                Column(
-                    Modifier.fillMaxSize()
-                        .testTag("$tag-scroll")
-                        .verticalScroll(scroll)
-                        .padding(horizontal = spacing.lg)
-                        .padding(top = spacing.sm, bottom = spacing.xxl),
-                    verticalArrangement = Arrangement.spacedBy(spacing.xl),
-                ) {
-                    block.refreshError?.let { RefreshError(it, tag) }
-                    content(shown.value)
-                }
+            is Loadable.Content -> content(shown.value)
         }
     }
 }
