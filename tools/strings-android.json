@@ -637,5 +637,11 @@
     "es": "Espalda",
     "pt-PT": "Costas",
     "pt-BR": "Costas"
+  },
+  "photo_chosen": {
+    "en": "Photo chosen",
+    "es": "Foto elegida",
+    "pt-PT": "Foto escolhida",
+    "pt-BR": "Foto escolhida"
   }
 }

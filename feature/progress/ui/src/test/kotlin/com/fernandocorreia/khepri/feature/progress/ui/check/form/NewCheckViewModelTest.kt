@@ -180,6 +180,54 @@ class NewCheckViewModelTest : CheckModelTest() {
     }
 
     @Test
+    fun `a form closed while a photo is made ready leaves no file, the camera's included`() {
+        watch(model.state)
+        choose(Pose.Front, "a")
+        val slow = CompletableDeferred<Unit>()
+        pictures.gates["capture-1"] = slow
+        send(NewCheckEvent.TakePhoto(Pose.Side))
+        send(NewCheckEvent.CameraClosed(taken = true))
+        choose(Pose.Back, "waiting")
+        assertTrue(state.isHeld)
+        close()
+        settle()
+        slow.complete(Unit)
+        settle()
+        assertEquals(emptySet<String>(), pictures.here)
+        assertEquals(emptySet<String>(), captures.here)
+    }
+
+    @Test
+    fun `a form closed before its photo from before was read lets it go`() {
+        watch(model.state)
+        choose(Pose.Front, "a")
+        open()
+        close()
+        settle()
+        assertEquals(emptySet<String>(), pictures.here)
+    }
+
+    @Test
+    fun `nothing is sent until every photo of a pose is ready`() {
+        watch(model.state)
+        val slow = CompletableDeferred<Unit>()
+        pictures.gates["b"] = slow
+        send(NewCheckEvent.PickPhoto(Pose.Front), NewCheckEvent.PhotoPicked("a"), NewCheckEvent.PickPhoto(Pose.Front))
+        // Both before either is read.
+        model.onEvent(NewCheckEvent.PhotoPicked("a2"))
+        model.onEvent(NewCheckEvent.PickPhoto(Pose.Front))
+        model.onEvent(NewCheckEvent.PhotoPicked("b"))
+        settle()
+        assertEquals(mapOf(Pose.Front to "file:///a2"), addresses)
+        assertEquals(setOf(Pose.Front), state.chosen.preparing)
+        assertFalse(state.save.canSave)
+        slow.complete(Unit)
+        settle()
+        assertEquals(mapOf(Pose.Front to "file:///b"), addresses)
+        assertTrue(state.save.canSave)
+    }
+
+    @Test
     fun `a chosen photo whose file is gone is asked for again`() {
         watch(model.state)
         choose(Pose.Front, "a")
@@ -192,14 +240,16 @@ class NewCheckViewModelTest : CheckModelTest() {
     }
 
     @Test
-    fun `today is the account's, and is left for the server to say`() {
+    fun `today is the account's, left for the server to say until a day is picked`() {
         watch(model.state)
         assertEquals(LocalDate.of(2026, 11, 19), state.date)
+        assertNull(state.draft.measuredOn)
         send(NewCheckEvent.Show(FormOverlay.Calendar), NewCheckEvent.Date(LocalDate.of(2026, 11, 2)))
         assertEquals(LocalDate.of(2026, 11, 2), state.draft.measuredOn)
         assertNull(state.overlay)
+        // Saved past midnight, it is still the day that was picked.
         send(NewCheckEvent.Date(LocalDate.of(2026, 11, 19)))
-        assertNull(state.draft.measuredOn)
+        assertEquals(LocalDate.of(2026, 11, 19), state.draft.measuredOn)
     }
 
     @Test
@@ -209,16 +259,19 @@ class NewCheckViewModelTest : CheckModelTest() {
         choose(Pose.Back, "back")
         assertFalse(state.canEstimate)
         choose(Pose.Front, "front")
-        send(NewCheckEvent.Type(Measure.Hips, "97"))
         repository.gate = CompletableDeferred()
         send(NewCheckEvent.Estimate(','), NewCheckEvent.Estimate(','), NewCheckEvent.Save)
         assertEquals(1, repository.sent.size)
         assertFalse(state.save.canSave)
+        // A number typed while the photos are read is kept.
+        send(NewCheckEvent.Type(Measure.Hips, "97"))
         // The photo being read stays until it was.
         send(NewCheckEvent.RemovePhoto(Pose.Front))
         assertEquals(setOf("file:///back", "file:///front"), pictures.here)
+        send(NewCheckEvent.Show(FormOverlay.Calendar))
         repository.gate?.complete(Unit)
         settle()
+        assertEquals(FormOverlay.Calendar, state.overlay)
         assertEquals("84", state.draft.typed[Measure.Waist])
         assertEquals("97", state.draft.typed[Measure.Hips])
         assertEquals(1 to 1, state.estimate?.let { it.filled to it.kept })

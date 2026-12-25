@@ -1263,6 +1263,7 @@
     <string name="personal">Personal</string>
     <string name="phone_number">Phone number</string>
     <string name="phone_number_2">Phone Number</string>
+    <string name="photo_chosen">Photo chosen</string>
     <string name="photo_library">Photo Library</string>
     <string name="photo_x">Photo, %1$s</string>
     <string name="photos">Photos</string>

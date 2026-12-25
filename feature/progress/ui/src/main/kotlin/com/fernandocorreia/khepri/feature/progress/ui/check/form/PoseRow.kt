@@ -21,9 +21,11 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
@@ -81,7 +83,7 @@ internal fun PoseRow(
                     ),
                     R.drawable.ic_error,
                     KhepriTheme.colors.destructive,
-                    Modifier.testTag("pose-problem"),
+                    Modifier.testTag("pose-problem").semantics { liveRegion = LiveRegionMode.Polite },
                 )
             }
         }
@@ -107,6 +109,7 @@ private fun NewPhoto(pose: Pose, state: NewCheckUiState, onEvent: (NewCheckEvent
     val isPreparing = pose in state.chosen.preparing
     val caption = stringResource(R.string.now)
     val invites = stringResource(if (isPreparing) R.string.preparing else R.string.take_or_choose)
+    val stands = if (photo == null || isPreparing) invites else stringResource(R.string.photo_chosen)
     val spoken = "${stringResource(pose.label)}, $caption"
     Box {
         Framed(
@@ -117,7 +120,7 @@ private fun NewPhoto(pose: Pose, state: NewCheckUiState, onEvent: (NewCheckEvent
                 }
                 .semantics {
                     contentDescription = spoken
-                    if (photo == null || isPreparing) stateDescription = invites
+                    stateDescription = stands
                 }
                 .testTag("pose-${pose.name.lowercase()}"),
         ) { frame ->

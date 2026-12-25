@@ -3,7 +3,6 @@ package com.fernandocorreia.khepri.core.network.di
 import android.content.Context
 import com.fernandocorreia.khepri.core.common.DispatcherProvider
 import com.fernandocorreia.khepri.core.common.FormPhotos
-import com.fernandocorreia.khepri.core.common.PhotoBytes
 import com.fernandocorreia.khepri.core.common.PhotoCaptures
 import com.fernandocorreia.khepri.core.common.PickedFiles
 import com.fernandocorreia.khepri.core.common.SignOutCleaner
@@ -11,7 +10,6 @@ import com.fernandocorreia.khepri.core.network.multipart.ContentPhotoCaptures
 import com.fernandocorreia.khepri.core.network.multipart.ContentPickedFileBodies
 import com.fernandocorreia.khepri.core.network.multipart.ContentPickedFiles
 import com.fernandocorreia.khepri.core.network.multipart.PickedFileBodies
-import com.fernandocorreia.khepri.core.network.multipart.PrivatePhotoBytes
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -22,7 +20,6 @@ import java.io.File
 import java.time.Clock
 import java.time.Duration
 import javax.inject.Singleton
-import okhttp3.OkHttpClient
 
 /** What any feature that uploads a picked file, a photo or a capture is given. */
 @Module
@@ -61,10 +58,6 @@ internal object UploadsModule {
     @Provides @FormPhotos fun formPhotos(@FormPhotos files: ContentPickedFiles): PickedFiles = files
 
     @Provides @IntoSet fun formPhotoCleaner(@FormPhotos files: ContentPickedFiles): SignOutCleaner = files
-
-    @Provides
-    fun photoBytes(@DefaultClient client: OkHttpClient, dispatchers: DispatcherProvider): PhotoBytes =
-        PrivatePhotoBytes(client, dispatchers)
 
     @Provides
     @Singleton

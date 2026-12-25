@@ -48,6 +48,10 @@ class PrivatePhotoBytesTest {
         assertNull(photos.read(link()))
         answer(200, ByteArray(8 * 1024 * 1024 + 1))
         assertNull(photos.read(link()))
+        // Nor when the store does not say how large it is.
+        val endless = Buffer().write(ByteArray(8 * 1024 * 1024 + 1))
+        server.enqueue(MockResponse.Builder().chunkedBody(endless, 64 * 1024).build())
+        assertNull(photos.read(link()))
         assertNull(photos.read("nonsense"))
         assertNull(photos.read("file:///no such place"))
     }

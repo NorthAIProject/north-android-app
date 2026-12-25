@@ -3,16 +3,22 @@ package com.fernandocorreia.khepri.feature.progress.ui.check.form
 import com.fernandocorreia.khepri.core.common.PhotoCaptures
 import com.fernandocorreia.khepri.core.common.PickedFiles
 import com.fernandocorreia.khepri.core.model.PickedFile
+import kotlinx.coroutines.CompletableDeferred
 
-/** Prepares a photo at `x` as `file:///x`; [here] are the files there are now. */
+/**
+ * Prepares a photo at `x` as `file:///x`; [here] are the files there are now. One with a gate is written at once and
+ * answered when it opens, as a real one is when the form closes just then.
+ */
 class FakeFormFiles : PickedFiles {
     val here = mutableSetOf<String>()
     val unreadable = mutableSetOf<String>()
+    val gates = mutableMapOf<String, CompletableDeferred<Unit>>()
 
     override suspend fun read(uri: String, photo: Boolean): PickedFile? {
         if (uri in unreadable) return null
         val made = "file:///$uri"
         here += made
+        gates[uri]?.await()
         return PickedFile(made, "photo.jpg", "image/jpeg", 1)
     }
 

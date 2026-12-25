@@ -130,7 +130,8 @@ class ProgressCheckViewModelTest : CheckModelTest() {
         val slow = CompletableDeferred<Unit>()
         repository.readGate = slow
         send(ProgressCheckEvent.Refresh)
-        repository.readGate = null
+        // The read the deletion asks for never answers, so it cannot put the page right.
+        repository.readGate = CompletableDeferred()
         send(ProgressCheckEvent.Delete("november"))
         slow.complete(Unit)
         settle()

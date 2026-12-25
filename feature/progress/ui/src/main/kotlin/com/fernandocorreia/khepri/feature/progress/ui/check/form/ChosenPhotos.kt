@@ -8,13 +8,16 @@ import com.fernandocorreia.khepri.feature.progress.domain.usecase.CheckPhotoFile
 import com.fernandocorreia.khepri.feature.progress.ui.check.FrameSize
 import com.fernandocorreia.khepri.feature.progress.ui.check.PhotoFrames
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 
 /** Why a pose has no new photo. */
 enum class PhotoProblem {
@@ -47,10 +50,13 @@ internal class ChosenPhotos(
     /** One photo at a time, in the order they came: one kept from before is not to replace a newer one. */
     private val turn = Mutex()
 
+    /** A pose once for each photo of it being made ready. */
+    private val underWay = mutableListOf<Pose>()
+
     init {
         Pose.entries.forEach { pose ->
             saved.get<String>(key(pose))?.let { uri ->
-                hold(pose) { PickedFile(uri, "photo.jpg", "image/jpeg", UNKNOWN_SIZE) }
+                hold(pose) { kept(uri) }
             }
         }
     }
@@ -66,7 +72,7 @@ internal class ChosenPhotos(
         expect(pose)
         saved.remove<String>(CAPTURE)?.let(files::endCapture)
         val uri = files.startCapture()
-        if (uri == null) fail(pose, PhotoProblem.Unreadable) else saved[CAPTURE] = uri
+        if (uri == null) mutable.fail(pose, PhotoProblem.Unreadable) else saved[CAPTURE] = uri
         return uri
     }
 
@@ -78,13 +84,13 @@ internal class ChosenPhotos(
         val pose = expected()
         val uri = saved.remove<String>(CAPTURE) ?: return
         if (pose == null || !taken) return files.endCapture(uri)
-        hold(pose) { files.prepare(uri).also { files.endCapture(uri) } }
+        hold(pose, { files.endCapture(uri) }) { files.prepare(uri) }
     }
 
     fun cameraMissing() {
         val pose = expected()
         saved.remove<String>(CAPTURE)?.let(files::endCapture)
-        if (pose != null) fail(pose, PhotoProblem.NoCamera)
+        if (pose != null) mutable.fail(pose, PhotoProblem.NoCamera)
     }
 
     fun remove(pose: Pose) {
@@ -96,9 +102,9 @@ internal class ChosenPhotos(
         if (file != null) files.letGo(listOf(file))
     }
 
-    /** The form is gone, and what was chosen for it with it. */
+    /** The form is gone, and what was chosen for it with it, a photo from before that was not read yet too. */
     fun letGo() {
-        files.letGo(mutable.value.files.values)
+        files.letGo(Pose.entries.mapNotNull { saved.get<String>(key(it)) }.map(::kept))
         saved.remove<String>(CAPTURE)?.let(files::endCapture)
     }
 
@@ -106,22 +112,34 @@ internal class ChosenPhotos(
 
     /**
      * Makes the photo ready and shows it for [pose], in place of the one there; that one stays when it cannot be read.
+     * Begun, it is finished though the form closes meanwhile: only then is it known which file to let go. [after]
+     * always runs.
      */
-    private fun hold(pose: Pose, ready: suspend () -> PickedFile?) {
-        mutable.update { it.copy(preparing = it.preparing + pose, problems = it.problems - pose) }
+    private fun hold(pose: Pose, after: () -> Unit = {}, ready: suspend () -> PickedFile?) {
+        underWay += pose
+        mutable.update { it.copy(preparing = underWay.toSet(), problems = it.problems - pose) }
         scope.launch {
-            turn.withLock {
-                val file = ready()
-                val frame = file?.let { frames.frame(it.uri, FrameSize.Form) }
-                if (file != null && frame != null) keep(pose, file, frame)
-                else {
-                    file?.let { files.letGo(listOf(it)) }
-                    if (pose !in mutable.value.files) saved.remove<String>(key(pose))
-                    fail(pose, PhotoProblem.Unreadable)
+            try {
+                turn.withLock {
+                    withContext(NonCancellable) {
+                        val file = ready()
+                        val frame = file?.let { frames.frame(it.uri, FrameSize.Form) }
+                        if (file != null && frame != null && scope.isActive) keep(pose, file, frame)
+                        else drop(pose, file)
+                    }
                 }
-                mutable.update { it.copy(preparing = it.preparing - pose) }
+            } finally {
+                after()
+                underWay -= pose
+                mutable.update { it.copy(preparing = underWay.toSet()) }
             }
         }
+    }
+
+    private fun drop(pose: Pose, file: PickedFile?) {
+        file?.let { files.letGo(listOf(it)) }
+        if (pose !in mutable.value.files) saved.remove<String>(key(pose))
+        mutable.fail(pose, PhotoProblem.Unreadable)
     }
 
     private fun keep(pose: Pose, file: PickedFile, frame: ImageBitmap) {
@@ -131,15 +149,19 @@ internal class ChosenPhotos(
         if (last != null) files.letGo(listOf(last))
     }
 
-    private fun fail(pose: Pose, problem: PhotoProblem) = mutable.update {
-        it.copy(problems = it.problems + (pose to problem))
-    }
-
     private companion object {
         const val POSE = "check-pose"
         const val CAPTURE = "check-capture"
-        const val UNKNOWN_SIZE = -1L
     }
 }
 
+private const val UNKNOWN_SIZE = -1L
+
 private fun key(pose: Pose) = "check-photo-${pose.name}"
+
+/** A photo made ready before, by its address. */
+private fun kept(uri: String) = PickedFile(uri, "photo.jpg", "image/jpeg", UNKNOWN_SIZE)
+
+private fun MutableStateFlow<Chosen>.fail(pose: Pose, problem: PhotoProblem) = update {
+    it.copy(problems = it.problems + (pose to problem))
+}

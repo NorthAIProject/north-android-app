@@ -63,7 +63,7 @@ fun NewCheckScreen(viewModel: NewCheckViewModel, modifier: Modifier = Modifier) 
             is NewCheckEffect.OpenCamera -> launchers.camera(effect.uri)
         }
     }
-    HoldSheet(state.hasContent || state.save.running, onBack = { viewModel.onEvent(NewCheckEvent.Cancel) })
+    HoldSheet(state.isHeld, onBack = { viewModel.onEvent(NewCheckEvent.Cancel) })
     val context = LocalContext.current
     val hasCamera = remember(context) { context.hasCamera() }
     NewCheckContent(state, viewModel::onEvent, hasCamera, modifier)

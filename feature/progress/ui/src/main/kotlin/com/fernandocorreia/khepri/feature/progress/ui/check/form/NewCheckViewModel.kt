@@ -82,8 +82,10 @@ constructor(
             is NewCheckEvent.PhotoPicked -> photos.picked(event.uri)
             is NewCheckEvent.CameraClosed -> photos.cameraClosed(event.taken)
             NewCheckEvent.CameraMissing -> photos.cameraMissing()
-            // Today is left for the server to say.
-            is NewCheckEvent.Date -> edit { copy(measuredOn = event.date.takeIf { it != LocalDate.now(clock) }) }
+            is NewCheckEvent.Date -> {
+                own.update { it.copy(overlay = null) }
+                edit { copy(measuredOn = event.date) }
+            }
             is NewCheckEvent.Type -> edit { with(event.measure, event.text) }
             is NewCheckEvent.Estimate -> estimate(event.decimalMark)
             NewCheckEvent.Save -> save()
@@ -126,7 +128,7 @@ constructor(
     }
 
     private fun edit(change: CheckDraft.() -> CheckDraft) {
-        own.update { it.copy(draft = it.draft.change(), overlay = null) }
+        own.update { it.copy(draft = it.draft.change()) }
         saved.keep(own.value.draft)
     }
 

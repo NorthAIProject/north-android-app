@@ -118,7 +118,7 @@ class ContentPickedFilesTest {
     }
 
     @Test
-    fun `a form's photos are smaller and outlast an hour`() = runBlocking {
+    fun `a form's photos are smaller, outlast an hour and go after a day`() = runBlocking {
         val form =
             ContentPickedFiles(
                 ApplicationProvider.getApplicationContext<android.content.Context>().contentResolver,
@@ -134,7 +134,11 @@ class ContentPickedFilesTest {
         assertEquals(1600, bounds.outWidth)
         held.setLastModified(System.currentTimeMillis() - 2 * ContentPickedFiles.LEFTOVER_MS)
         requireNotNull(form.read(picture(80, 60, "b.png").toString(), photo = true))
+        form.sweep()
         assertTrue(held.exists())
+        held.setLastModified(System.currentTimeMillis() - 25 * ContentPickedFiles.LEFTOVER_MS)
+        form.sweep()
+        assertFalse(held.exists())
     }
 
     @Test

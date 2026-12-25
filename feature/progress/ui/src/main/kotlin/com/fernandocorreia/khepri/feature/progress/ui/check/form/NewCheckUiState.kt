@@ -47,6 +47,10 @@ data class NewCheckUiState(
     val hasContent: Boolean
         get() = chosen.files.isNotEmpty() || draft.hasNumber
 
+    /** Not to be lost to a swipe: a photo on its way counts too. */
+    val isHeld: Boolean
+        get() = hasContent || chosen.preparing.isNotEmpty() || work == FormWork.Saving
+
     private val isSettled: Boolean
         get() = work == null && chosen.preparing.isEmpty()
 

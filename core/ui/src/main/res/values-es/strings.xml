@@ -1257,6 +1257,7 @@
     <string name="personal">Personal</string>
     <string name="phone_number">Número de teléfono</string>
     <string name="phone_number_2">Número de teléfono</string>
+    <string name="photo_chosen">Foto elegida</string>
     <string name="photo_library">Fototeca</string>
     <string name="photo_x">Foto, %1$s</string>
     <string name="photos">Fotos</string>

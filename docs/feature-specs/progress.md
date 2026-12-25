@@ -59,12 +59,15 @@
 ## Where the progress check differs from iOS
 
 - **The form survives process death.** The camera often costs a phone the app behind it, so what was typed, the date and the
-  chosen photos come back. The photos wait in the app's own cache folder, never the gallery, and go when the check is saved,
-  the form is left, or after a day.
+  chosen photos come back. The photos wait in the app's own cache folder, never the gallery, and go when the check is saved
+  or the form is left. One left by a process that ended goes at the first launch a day later.
 - **Back leaves the form**, as Cancel does. A swipe or a tap outside does not while there is something in it, as on iOS.
 - **Body photos are never on disk otherwise.** The page reads them again each time; nothing of this section is cached.
 - **The comparison section hides** when there is nothing to show and no provider may read photos. iOS keeps its
   heading and a line that says to compare, with no button to do it.
+- **One case saves twice, as on iOS after a lost answer:** the app is left while a check is being saved, Android ends it
+  once the save is done, and the form comes back with its numbers (not its photos). The server takes two checks on one
+  day, so only an idempotency key there can prevent it.
 - **The pose "Back" has its own word.** The iOS catalogue shares one with the button that goes back, so iOS reads "Voltar"
   and "Atrás" under a photo of a back.
 

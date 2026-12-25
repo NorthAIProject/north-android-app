@@ -21,8 +21,8 @@ import kotlinx.coroutines.withContext
 /**
  * Reads a picked `content://` file's name and size, and prepares a photo as iOS `ImportFile.jpeg` does: decoded
  * (rotation applied; HEIC and WebP read), the longest side at most [longestSide] px, JPEG at quality 85, written to
- * `photosIn`. The upload deletes its own, a photo left longer than [leftoverMs] by a dead process goes at the next
- * pick, and sign-out empties the folder.
+ * `photosIn`. The upload deletes its own, a photo left longer than [leftoverMs] by a dead process goes at the next pick
+ * or launch, and sign-out empties the folder.
  */
 public class ContentPickedFiles(
     private val resolver: ContentResolver,
@@ -90,6 +90,16 @@ public class ContentPickedFiles(
         withContext(dispatchers.io) { photos.deleteRecursively() }
     }
 
+    /**
+     * Each photo is let go after its upload; only one left by a process that died is old. A newer one may be another
+     * pick still uploading.
+     */
+    internal suspend fun sweep() {
+        withContext(dispatchers.io) { clearLeftovers() }
+    }
+
+    private fun clearLeftovers() = photos.deleteOlderThan(clock.millis() - leftoverMs)
+
     private fun jpeg(source: Uri, name: String): PickedFile? {
         val bitmap =
             ImageDecoder.decodeBitmap(ImageDecoder.createSource(resolver, source)) { decoder, info, _ ->
@@ -106,10 +116,7 @@ public class ContentPickedFiles(
                 }
             }
         photos.mkdirs()
-        // Each photo is let go after its upload; only one left by a process that died mid-upload is old. A newer one
-        // may be another pick still uploading.
-        val stale = clock.millis() - leftoverMs
-        photos.listFiles()?.filter { it.lastModified() < stale }?.forEach { it.delete() }
+        clearLeftovers()
         val file = File(photos, "photo-${System.nanoTime()}.jpg")
         val written = file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.JPEG, QUALITY, it) }
         bitmap.recycle()
@@ -123,4 +130,9 @@ public class ContentPickedFiles(
         const val UNKNOWN_SIZE = -1L
         const val LEFTOVER_MS = 60 * 60 * 1000L
     }
+}
+
+/** The files last written before [instant], in milliseconds. */
+internal fun File.deleteOlderThan(instant: Long) {
+    listFiles()?.filter { it.lastModified() < instant }?.forEach { it.delete() }
 }

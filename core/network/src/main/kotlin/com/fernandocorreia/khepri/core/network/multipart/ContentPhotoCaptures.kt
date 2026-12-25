@@ -15,7 +15,7 @@ import kotlinx.coroutines.withContext
 
 /**
  * Captures behind [CapturedPhotoProvider]. A capture is discarded once read; one left over an hour by a process that
- * died goes with the next, and sign-out empties the folder.
+ * died goes with the next or at launch, and sign-out empties the folder.
  */
 internal class ContentPhotoCaptures(
     private val context: Context,
@@ -28,8 +28,7 @@ internal class ContentPhotoCaptures(
         withContext(dispatchers.io) {
             try {
                 folder.mkdirs()
-                val stale = clock.millis() - ContentPickedFiles.LEFTOVER_MS
-                folder.listFiles()?.filter { it.lastModified() < stale }?.forEach { it.delete() }
+                clearLeftovers()
                 val name = "capture-${UUID.randomUUID()}.jpg"
                 File(folder, name).createNewFile()
                 "content://${CapturedPhotoProvider.authority(context)}/$name"
@@ -37,6 +36,12 @@ internal class ContentPhotoCaptures(
                 null
             }
         }
+
+    suspend fun sweep() {
+        withContext(dispatchers.io) { clearLeftovers() }
+    }
+
+    private fun clearLeftovers() = folder.deleteOlderThan(clock.millis() - ContentPickedFiles.LEFTOVER_MS)
 
     override suspend fun discard(uri: String) {
         @SuppressLint("UseKtx") // core-ktx is not in the catalog; a new dependency needs the owner.
