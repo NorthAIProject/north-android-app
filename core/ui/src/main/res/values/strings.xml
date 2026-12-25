@@ -248,6 +248,7 @@
     <string name="carbs_g">Carbs (g)</string>
     <string name="carbs_of_target" formatted="false">Carbs, % of target</string>
     <string name="cardio">Cardio</string>
+    <string name="cardio_shows_up_here">Runs, rides and walks from Health Connect, Strava or the app show up here.</string>
     <string name="care">Care</string>
     <string name="care_did_not_load">Care did not load</string>
     <string name="care_reminders">Care reminders</string>
@@ -256,11 +257,14 @@
     <string name="challenge">Challenge</string>
     <string name="challenge_met">Challenge met</string>
     <string name="change">Change</string>
+    <string name="change_down">Down %1$d%%</string>
     <string name="change_key">Change Key</string>
+    <string name="change_none">No change</string>
     <string name="change_number">Change Number</string>
     <string name="change_sets_reps">Change Sets &amp; Reps</string>
     <string name="change_this_days_target">Change This Day\'s Target</string>
     <string name="change_this_week">Change This Week</string>
+    <string name="change_up">Up %1$d%%</string>
     <string name="changed_from_your_usual_week_next_week">Changed from your usual week. Next week goes back to it, carrying on from where this one stops.</string>
     <string name="changing_the_number_of_days_suggests">Changing the number of days suggests which ones. Tap a day to add or drop it.</string>
     <string name="channels">Channels</string>
@@ -639,6 +643,7 @@
     <string name="from">From</string>
     <string name="from_apple_health_against_your_own_last">From Apple Health, against your own last four weeks. Connect it in Settings → Connections.</string>
     <string name="from_contacts">From Contacts</string>
+    <string name="from_health_connect_against_your_usual">From Health Connect, against your own last four weeks. Connect it in Settings → Connections.</string>
     <string name="from_the_start_times_on_your_training">From the start times on your training days. Scheduled on this iPhone, so they arrive even offline.</string>
     <string name="from_x_follow_that_plan_to_edit_its">From %1$s. Follow that plan to edit its sessions.</string>
     <string name="from_your_coach">From Your Coach</string>
@@ -1120,6 +1125,8 @@
     <string name="nothing_from_apple_health_for_this">Nothing from Apple Health for this window. Connect it in Settings → Connections, and allow this kind of data.</string>
     <string name="nothing_from_apple_health_in_the_last">Nothing from Apple Health in the last two weeks.</string>
     <string name="nothing_from_apple_health_yet_allow">Nothing from Apple Health yet. Allow Khepri to read steps, workouts and VO2 max to fill this in.</string>
+    <string name="nothing_from_health_connect_in_window">Nothing from Health Connect for this window. Connect it in Settings → Connections, and allow this kind of data.</string>
+    <string name="nothing_from_health_connect_lately">Nothing from Health Connect in the last two weeks.</string>
     <string name="nothing_generated_in_this_window">Nothing generated in this window.</string>
     <string name="nothing_in_that_could_be_logged">Nothing in that could be logged.</string>
     <string name="nothing_in_the_last_x_days">Nothing in the last %1$d days</string>
@@ -1128,6 +1135,7 @@
     <string name="nothing_logged_for_this_lift_yet">Nothing logged for this lift yet.</string>
     <string name="nothing_logged_for_this_window">Nothing logged for this window.</string>
     <string name="nothing_logged_in_this_window">Nothing logged in this window.</string>
+    <string name="nothing_logged_in_window">Nothing is logged for this window yet. Check-ins, sleep, water and workouts fill this in, and so does Health Connect once it is connected.</string>
     <string name="nothing_logged_on_this_day_yet">Nothing logged on this day yet.</string>
     <string name="nothing_logged_yet_today">Nothing logged yet today.</string>
     <string name="nothing_matches_yet">Nothing matches yet.</string>
@@ -1603,6 +1611,7 @@
     <string name="sync">Sync</string>
     <string name="sync_apple_health">Sync Apple Health</string>
     <string name="sync_apple_health_or_log_a_night_on_my">Sync Apple Health, or log a night on My Day.</string>
+    <string name="sync_health_connect_or_log_a_night">Sync Health Connect, or log a night on My Day.</string>
     <string name="sync_now">Sync Now</string>
     <string name="syncing">Syncing…</string>
     <string name="system">System</string>

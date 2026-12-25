@@ -245,6 +245,7 @@
     <string name="carbs_g">Hidratos (g)</string>
     <string name="carbs_of_target" formatted="false">Hidratos, % da meta</string>
     <string name="cardio">Cardio</string>
+    <string name="cardio_shows_up_here">As corridas, voltas de bicicleta e caminhadas do Health Connect, do Strava ou da app aparecem aqui.</string>
     <string name="care">Cuidado</string>
     <string name="care_did_not_load">Não foi possível carregar o Cuidado</string>
     <string name="care_reminders">Lembretes de cuidado</string>
@@ -252,11 +253,14 @@
     <string name="challenge">Desafio</string>
     <string name="challenge_met">Desafio cumprido</string>
     <string name="change">Alterar</string>
+    <string name="change_down">Desceu %1$d%%</string>
     <string name="change_key">Alterar chave</string>
+    <string name="change_none">Sem alteração</string>
     <string name="change_number">Alterar número</string>
     <string name="change_sets_reps">Alterar séries e repetições</string>
     <string name="change_this_days_target">Alterar a meta deste dia</string>
     <string name="change_this_week">Alterar esta semana</string>
+    <string name="change_up">Subiu %1$d%%</string>
     <string name="changed_from_your_usual_week_next_week">Alterada face à tua semana habitual. Na próxima semana volta a ela, continuando onde esta acabar.</string>
     <string name="changing_the_number_of_days_suggests">Mudar o número de dias sugere quais. Toca num dia para o adicionar ou retirar.</string>
     <string name="channels">Canais</string>
@@ -634,6 +638,7 @@
     <string name="from">De</string>
     <string name="from_apple_health_against_your_own_last">Do Apple Health, comparado com as tuas últimas quatro semanas. Liga-o em Definições → Ligações.</string>
     <string name="from_contacts">Dos contactos</string>
+    <string name="from_health_connect_against_your_usual">Do Health Connect, comparado com as tuas últimas quatro semanas. Liga-o em Definições → Ligações.</string>
     <string name="from_the_start_times_on_your_training">Com base nas horas de início dos teus dias de treino. São agendados neste iPhone, por isso chegam mesmo sem ligação.</string>
     <string name="from_x_follow_that_plan_to_edit_its">De %1$s. Segue esse plano para editar as sessões.</string>
     <string name="from_your_coach">Do teu coach</string>
@@ -1114,6 +1119,8 @@
     <string name="nothing_from_apple_health_for_this">Nada do Apple Health neste período. Liga-o em Definições → Ligações e permite este tipo de dados.</string>
     <string name="nothing_from_apple_health_in_the_last">Nada do Apple Health nas últimas duas semanas.</string>
     <string name="nothing_from_apple_health_yet_allow">Ainda nada do Apple Health. Permite que o Khepri leia passos, treinos e VO2 máx. para preencher isto.</string>
+    <string name="nothing_from_health_connect_in_window">Nada do Health Connect neste período. Liga-o em Definições → Ligações e permite este tipo de dados.</string>
+    <string name="nothing_from_health_connect_lately">Nada do Health Connect nas últimas duas semanas.</string>
     <string name="nothing_generated_in_this_window">Nada gerado neste período.</string>
     <string name="nothing_in_that_could_be_logged">Não foi possível registar nada disso.</string>
     <string name="nothing_in_the_last_x_days">Nada nos últimos %1$d dias</string>
@@ -1122,6 +1129,7 @@
     <string name="nothing_logged_for_this_lift_yet">Ainda não há nada registado deste exercício.</string>
     <string name="nothing_logged_for_this_window">Nada registado neste período.</string>
     <string name="nothing_logged_in_this_window">Nada registado neste período.</string>
+    <string name="nothing_logged_in_window">Ainda não há nada registado neste período. Os registos, o sono, a água e os treinos preenchem isto, tal como o Health Connect quando estiver ligado.</string>
     <string name="nothing_logged_on_this_day_yet">Ainda nada registado neste dia.</string>
     <string name="nothing_logged_yet_today">Ainda não registaste nada hoje.</string>
     <string name="nothing_matches_yet">Ainda sem correspondências.</string>
@@ -1596,6 +1604,7 @@
     <string name="sync">Sincronizar</string>
     <string name="sync_apple_health">Sincronizar Apple Health</string>
     <string name="sync_apple_health_or_log_a_night_on_my">Sincroniza o Apple Health ou regista uma noite em O meu dia.</string>
+    <string name="sync_health_connect_or_log_a_night">Sincroniza o Health Connect ou regista uma noite em O meu dia.</string>
     <string name="sync_now">Sincronizar agora</string>
     <string name="syncing">A sincronizar…</string>
     <string name="system">Sistema</string>

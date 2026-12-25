@@ -25,14 +25,19 @@ import com.fernandocorreia.khepri.core.navigation.ui.TabHost
 import com.fernandocorreia.khepri.core.screenshot.ScreenshotHarness
 import com.fernandocorreia.khepri.core.testing.FakeDataChangeBus
 import com.fernandocorreia.khepri.feature.progress.domain.usecase.LoadBodyStats
+import com.fernandocorreia.khepri.feature.progress.domain.usecase.LoadHealthMetrics
+import com.fernandocorreia.khepri.feature.progress.domain.usecase.LoadInsightsSummary
 import com.fernandocorreia.khepri.feature.progress.domain.usecase.LoadMonthlyChanges
 import com.fernandocorreia.khepri.feature.progress.domain.usecase.LoadPlanAdherence
+import com.fernandocorreia.khepri.feature.progress.domain.usecase.LoadRecovery
 import com.fernandocorreia.khepri.feature.progress.domain.usecase.LoadRepRecords
 import com.fernandocorreia.khepri.feature.progress.domain.usecase.LoadStrengthStats
 import com.fernandocorreia.khepri.feature.progress.domain.usecase.LoadTrainingBalance
 import com.fernandocorreia.khepri.feature.progress.domain.usecase.StepMonth
 import com.fernandocorreia.khepri.feature.progress.ui.CLOCK
+import com.fernandocorreia.khepri.feature.progress.ui.FakeInsightsRepository
 import com.fernandocorreia.khepri.feature.progress.ui.FakeTrainingStatsRepository
+import com.fernandocorreia.khepri.feature.progress.ui.insights.InsightsViewModel
 import com.fernandocorreia.khepri.feature.progress.ui.lift.LiftStatsViewModel
 import com.fernandocorreia.khepri.feature.progress.ui.plan
 import com.fernandocorreia.khepri.feature.progress.ui.stats.TrainingStatsViewModel
@@ -46,13 +51,14 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 
-/** The Progress tab and a lift's page through the real `TabHost`, planner and ViewModels. */
+/** The Progress tab and the pages over it through the real `TabHost`, planner and ViewModels. */
 @RunWith(AndroidJUnit4::class)
 @Config(qualifiers = "w360dp-h800dp-xhdpi")
 class ProgressTabTest {
     @get:Rule val compose = createComposeRule()
 
     private val repository = FakeTrainingStatsRepository()
+    private val insightsRepository = FakeInsightsRepository()
     private val navigator =
         QueuedNavigator(
             object : PendingLinks {
@@ -71,6 +77,16 @@ class ProgressTabTest {
             },
             NavigationRegistry(),
         )
+    private val insights by lazy {
+        InsightsViewModel(
+            LoadInsightsSummary(insightsRepository),
+            LoadHealthMetrics(insightsRepository),
+            LoadRecovery(insightsRepository),
+            navigator,
+            FakeDataChangeBus(),
+            SavedStateHandle(),
+        )
+    }
     private val stats by lazy {
         TrainingStatsViewModel(
             LoadMonthlyChanges(repository),
@@ -99,9 +115,15 @@ class ProgressTabTest {
         }
 
     private fun show() {
-        val entries = ProgressEntries(stats = { stats }, lift = { lift(it) })
+        val entries = ProgressEntries(insights = { insights }, stats = { stats }, lift = { lift(it) })
         compose.runOnIdle { host.select(AppTab.Progress) }
         ScreenshotHarness(compose).show { TabHost(host, setOf(entries)) }
+        compose.waitForIdle()
+    }
+
+    private fun showStats() {
+        show()
+        compose.onNodeWithTag("insights-training-stats").performScrollTo().performClick()
         compose.waitForIdle()
     }
 
@@ -110,7 +132,7 @@ class ProgressTabTest {
 
     @Test
     fun `a lift opens its page, records load when opened, and Back returns`() {
-        show()
+        showStats()
         compose.onNodeWithTag("stats-lift-barbell-squat").performScrollTo().performClick()
         compose.waitForIdle()
         assertEquals(Route.LiftStats("barbell-squat", "Barbell Squat"), top)
@@ -121,13 +143,17 @@ class ProgressTabTest {
         assertEquals(listOf("barbell-squat"), repository.recordsAsked)
         compose.onNodeWithContentDescription("Back").performClick()
         compose.waitForIdle()
-        assertEquals(Route.TabRoot(AppTab.Progress), top)
+        assertEquals(Route.TrainingStats, top)
         compose.onNodeWithTag("training-stats-screen").assertIsDisplayed()
+        compose.onNodeWithTag("section-back").performClick()
+        compose.waitForIdle()
+        assertEquals(Route.TabRoot(AppTab.Progress), top)
+        compose.onNodeWithTag("insights-screen").assertIsDisplayed()
     }
 
     @Test
     fun `the months step on screen, and this one is the last`() {
-        show()
+        showStats()
         compose.onNodeWithTag("stats-month-next").assertIsNotEnabled()
         compose.onNodeWithTag("stats-month-previous").performClick()
         compose.onNodeWithText("October 2026").assertIsDisplayed()
@@ -137,7 +163,7 @@ class ProgressTabTest {
 
     @Test
     fun `the weeks step on screen`() {
-        show()
+        showStats()
         compose.onNodeWithTag("stats-week-next").performScrollTo().performClick()
         compose.onNodeWithTag("stats-week-next").assertIsNotEnabled()
         repeat(2) { compose.onNodeWithTag("stats-week-previous").performClick() }
@@ -147,7 +173,7 @@ class ProgressTabTest {
     @Test
     fun `one part's Try Again brings it back`() {
         repository.planResult = Outcome.Err(AppError.Network(interrupted = false))
-        show()
+        showStats()
         repository.planResult = Outcome.Ok(plan())
         compose.onNodeWithTag("stats-plan-retry").performScrollTo().performClick()
         compose.onNodeWithText(plan().read).performScrollTo().assertIsDisplayed()
@@ -156,11 +182,23 @@ class ProgressTabTest {
     @Test
     fun `picking the tab again returns to the top and reloads`() {
         show()
-        compose.onNodeWithTag("stats-weight").performScrollTo()
-        val before = repository.planRequests
+        compose.onNodeWithTag("insights-spend").performScrollTo()
+        val before = insightsRepository.rangesAsked.size
         compose.runOnIdle { host.select(AppTab.Progress) }
         compose.waitForIdle()
-        compose.onNodeWithTag("stats-month").assertIsDisplayed()
-        assertTrue(repository.planRequests > before)
+        compose.onNodeWithTag("insights-on-track").assertIsDisplayed()
+        assertTrue(insightsRepository.rangesAsked.size > before)
+    }
+
+    @Test
+    fun `the window is picked from the menu`() {
+        show()
+        compose.onNodeWithTag("insights-range").performClick()
+        compose.onNodeWithText("Last 30 days").performClick()
+        compose.waitForIdle()
+        assertEquals("month", insightsRepository.rangesAsked.last())
+        compose.onNodeWithTag("insights-health-steps").performScrollTo().performClick()
+        compose.waitForIdle()
+        assertEquals(Route.InsightMetric("steps", "month"), top)
     }
 }

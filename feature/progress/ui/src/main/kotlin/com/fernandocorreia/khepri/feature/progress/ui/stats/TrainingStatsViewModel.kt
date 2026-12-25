@@ -88,6 +88,7 @@ constructor(
                 saved[WEEK] = event.weekStart.toString()
                 pickedWeek.value = event.weekStart
             }
+            TrainingStatsEvent.Back -> navigator.close(Route.TrainingStats)
             is TrainingStatsEvent.OpenLift -> navigator.push(Route.LiftStats(event.key, event.name))
         }
     }

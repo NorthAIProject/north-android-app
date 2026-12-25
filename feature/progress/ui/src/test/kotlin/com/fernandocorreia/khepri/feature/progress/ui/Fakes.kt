@@ -5,19 +5,30 @@ import com.fernandocorreia.khepri.core.navigation.AppDestination
 import com.fernandocorreia.khepri.core.navigation.AppTab
 import com.fernandocorreia.khepri.core.navigation.Navigator
 import com.fernandocorreia.khepri.core.navigation.Route
+import com.fernandocorreia.khepri.feature.progress.domain.model.AreasByWeek
 import com.fernandocorreia.khepri.feature.progress.domain.model.BodyStats
+import com.fernandocorreia.khepri.feature.progress.domain.model.Consistency
+import com.fernandocorreia.khepri.feature.progress.domain.model.HealthMetric
+import com.fernandocorreia.khepri.feature.progress.domain.model.InsightsSummary
+import com.fernandocorreia.khepri.feature.progress.domain.model.MetricDetail
 import com.fernandocorreia.khepri.feature.progress.domain.model.MonthlyChanges
 import com.fernandocorreia.khepri.feature.progress.domain.model.PlanAdherence
+import com.fernandocorreia.khepri.feature.progress.domain.model.Recovery
 import com.fernandocorreia.khepri.feature.progress.domain.model.RepRecords
 import com.fernandocorreia.khepri.feature.progress.domain.model.StatsRange
 import com.fernandocorreia.khepri.feature.progress.domain.model.StrengthStats
+import com.fernandocorreia.khepri.feature.progress.domain.model.Timeline
 import com.fernandocorreia.khepri.feature.progress.domain.model.TrainingBalance
+import com.fernandocorreia.khepri.feature.progress.domain.repository.InsightsRepository
 import com.fernandocorreia.khepri.feature.progress.domain.repository.TrainingStatsRepository
 import com.fernandocorreia.khepri.feature.progress.ui.balance as balanceFixture
 import com.fernandocorreia.khepri.feature.progress.ui.body as bodyFixture
 import com.fernandocorreia.khepri.feature.progress.ui.changes as changesFixture
+import com.fernandocorreia.khepri.feature.progress.ui.health as healthFixture
 import com.fernandocorreia.khepri.feature.progress.ui.plan as planFixture
+import com.fernandocorreia.khepri.feature.progress.ui.recovery as recoveryFixture
 import com.fernandocorreia.khepri.feature.progress.ui.strength as strengthFixture
+import com.fernandocorreia.khepri.feature.progress.ui.summary as summaryFixture
 import java.time.YearMonth
 import kotlinx.coroutines.CompletableDeferred
 
@@ -83,6 +94,43 @@ class FakeTrainingStatsRepository : TrainingStatsRepository {
         changesGate?.await()
         return changesResult(month)
     }
+}
+
+/** Answers with [summaryResult] and the rest, a summary after its window's gate when one is set. */
+class FakeInsightsRepository : InsightsRepository {
+    var summaryResult: (String) -> Outcome<InsightsSummary> = { Outcome.Ok(summaryFixture(it)) }
+    var healthResult: Outcome<List<HealthMetric>> = Outcome.Ok(healthFixture())
+    var recoveryResult: Outcome<Recovery?> = Outcome.Ok(recoveryFixture())
+    val summaryGates = mutableMapOf<String, CompletableDeferred<Unit>>()
+
+    val rangesAsked = mutableListOf<String>()
+    var healthRequests = 0
+    var recoveryRequests = 0
+
+    override suspend fun summary(range: String): Outcome<InsightsSummary> {
+        rangesAsked += range
+        val result = summaryResult(range)
+        summaryGates[range]?.await()
+        return result
+    }
+
+    override suspend fun health(): Outcome<List<HealthMetric>> {
+        healthRequests++
+        return healthResult
+    }
+
+    override suspend fun recovery(): Outcome<Recovery?> {
+        recoveryRequests++
+        return recoveryResult
+    }
+
+    override suspend fun metric(key: String, range: String): Outcome<MetricDetail> = error("not asked for")
+
+    override suspend fun areas(): Outcome<AreasByWeek> = error("not asked for")
+
+    override suspend fun consistency(): Outcome<Consistency> = error("not asked for")
+
+    override suspend fun timeline(range: String, kind: String?): Outcome<Timeline> = error("not asked for")
 }
 
 class FakeNavigator : Navigator {
