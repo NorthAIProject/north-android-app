@@ -11,4 +11,5 @@ public enum class DataScope {
     Decisions,
     Journal,
     Knowledge,
+    Nudges,
 }

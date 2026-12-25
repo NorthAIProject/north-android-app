@@ -53,6 +53,18 @@
 - **Past midnight the sheet turns to the new day.**
 - **"Last done" goes back to today** after a tracker is added. iOS keeps the date picked before.
 
+## The bell and the Daily Post: where Android differs from iOS
+
+- **The toolbar's buttons stay put when the day changes.** On another day the title "Today" becomes the way back, and the date has the line under it, where it is never cut. On iOS "Today" joins the arrows; here that put it where the back arrow had been, so a second quick tap undid the first.
+- **The bell counts again when the server takes a change**, which can be after the sheet has closed.
+- **An unread notification says so to TalkBack.** On iOS only the dot does.
+- **A notification's row has a visible menu** (Mark Read, Dismiss) as well as the swipes.
+- **One change at a time**, so a double tap opens a notification once. One that is gone (dismissed on the web) leaves the list; iOS shows an error and keeps the row.
+- **A link this build cannot place leaves the sheet open**, with the notification read.
+- **Kudos end on the last tap**, even if the screen is left. Quick taps send one request at a time; on iOS two can land in either order. A refusal takes back only this person's kudos, so a count read meanwhile stays.
+- **Kudos are a thumbs-up:** Material has no clapping hands.
+- **A Daily Post that fails to load has Try Again.** iOS has only the pull.
+
 ## Done when
 
 - Every screen above exists with loading, content, empty and failed states.

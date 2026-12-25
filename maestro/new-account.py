@@ -4,6 +4,7 @@
   maestro/new-account.py <email> <password-file> [--checked-in] [--consented] [--past-days N] [--briefing]
                          [--not-onboarded] [--friend] [--crew] [--plan] [--biometrics] [--history N]
                          [--declined] [--conversation] [--reflection] [--memories] [--decision] [--inbox]
+                         [--nudges] [--daily-post]
                          [--db-container NAME] [--base URL]
 
 Use a new email on every run: sign-up refuses an address that exists. The password is
@@ -28,6 +29,9 @@ capture commit.
 two proposals waiting for a verdict (proposals come only from the coach, so they are
 written to the database). --decision records one decision. --inbox saves something with
 the coach's suggestion for it (a worker makes suggestions, so it is written to the database).
+--nudges files three unread nudges in place of the account's own, the newest first: a missed check-in, a goal's deadline
+and a report. --daily-post files today's post and yesterday's; a post is the same for
+everyone, so a day that has one keeps it.
 
 The API files check-ins for today only and the worker writes briefings, so
 --past-days and --briefing write to the local database container directly. With 6
@@ -42,6 +46,7 @@ import os
 import secrets
 import subprocess
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -55,6 +60,15 @@ SESSIONS = [
     ("Push", 0, ["Bench press", "Overhead press"]),
     ("Pull", 2, ["Barbell row", "Pull-up"]),
     ("Legs", 4, ["Back squat", "Romanian deadlift"]),
+]
+NUDGES = [
+    ("missed_checkin", "No check-in for three days", "Thirty seconds keeps the thread.", "/app/check-ins"),
+    ("goal_deadline", "Your 10k is two weeks away", "Have a look at the plan.", "/app/goals"),
+    ("report_ready", "Your week is ready", "Four sessions, and steadier sleep.", "/app/reports"),
+]
+POSTS = [
+    ("Water before meals", "A glass of water before you eat is easy to keep.\n\nPut one by the plate."),
+    ("A steadier bedtime", "Going to bed at the same hour helps more than a late Sunday."),
 ]
 BRIEFING = "You slept well. A short run before lunch fits today."
 
@@ -130,6 +144,8 @@ def main() -> None:
     parser.add_argument("--memories", action="store_true", help="a pinned memory and two proposals awaiting a verdict")
     parser.add_argument("--decision", action="store_true", help="one recorded decision")
     parser.add_argument("--inbox", action="store_true", help="an inbox item with the coach's suggestion")
+    parser.add_argument("--nudges", action="store_true", help="three unread nudges")
+    parser.add_argument("--daily-post", action="store_true", help="today's post and yesterday's")
     parser.add_argument("--history", type=count, default=0, help="N past days of weight, steps, runs and sleep")
     # The backend's Postgres container; KHEPRI_DB_CONTAINER points the seeding at another one.
     parser.add_argument("--db-container", default=os.environ.get("KHEPRI_DB_CONTAINER", "north-client-pinned-postgres-1"))
@@ -228,7 +244,7 @@ def main() -> None:
         call("POST", "/decisions", decision, token)
         if not call("GET", "/decisions", None, token)["decisions"]:
             sys.exit("the decision did not read back")
-    if args.past_days or args.briefing or args.memories or args.inbox:
+    if args.past_days or args.briefing or args.memories or args.inbox or args.nudges:
         user = uuid.UUID(call("GET", "/me", None, token)["user"]["id"])
     if args.memories:
         kept = call("POST", "/memories", {"category": "preference", "content": "Prefers to run in the morning."}, token)
@@ -243,7 +259,7 @@ def main() -> None:
         memories = call("GET", "/memories", None, token)
         if len(memories["pending"]) != 2 or not any(m["pinned"] for m in memories["approved"]):
             sys.exit("the memories did not read back")
-    if args.past_days or args.briefing or args.inbox:
+    if args.past_days or args.briefing or args.inbox or args.nudges or args.daily_post:
         local_today = "(now() AT TIME ZONE 'Europe/London')::date"
         sql = ""
         if args.past_days:
@@ -262,8 +278,34 @@ def main() -> None:
                 "INSERT INTO inbox_items (user_id, source, text, suggestion) "
                 f"VALUES ('{user}', 'app', 'Zone 2 should feel easy enough to talk', '{suggestion}');"
             )
+        if args.nudges:
+            # Onboarding makes the coach write first, and that raises one a moment later (needs maestro/stub-ai.py).
+            for _ in range(120):
+                own = call("GET", "/nudges", None, token)["nudges"]
+                if own:
+                    break
+                time.sleep(0.25)
+            if not own:
+                sys.exit("no first message from the coach: is maestro/stub-ai.py running and the backend pointed at it?")
+            for nudge in own:
+                call("POST", f"/nudges/{nudge['id']}/dismiss", None, token)
+            rows = ", ".join(
+                f"('{user}', '{kind}', 'seed', '{title}', '{body}', '{href}', now() - interval '{hours} hours')"
+                for hours, (kind, title, body, href) in enumerate(NUDGES, start=1)
+            )
+            sql += f"INSERT INTO user_nudges (user_id, kind, dedupe_key, title, body, href, created_at) VALUES {rows};"
+        if args.daily_post:
+            rows = ", ".join(
+                f"((now() AT TIME ZONE 'UTC')::date - {ago}, 'seed', '{title}', '{body}')"
+                for ago, (title, body) in enumerate(POSTS)
+            )
+            sql += f"INSERT INTO daily_posts (post_date, theme, title, body) VALUES {rows} ON CONFLICT DO NOTHING;"
         psql = ["docker", "exec", args.db_container, "psql", "-q", "-v", "ON_ERROR_STOP=1", "-U", "north", "-d", "north"]
         subprocess.run([*psql, "-c", sql], check=True)
+        if args.nudges and call("GET", "/nudges", None, token)["unread"] != len(NUDGES):
+            sys.exit("the nudges did not read back")
+        if args.daily_post and not call("GET", "/daily-posts", None, token).get("today"):
+            sys.exit("today's post did not read back")
         print("ok   rows written to the local database")
     if args.checked_in:
         call("PUT", "/check-ins/today", {"mood": 4, "energy": 3}, token)

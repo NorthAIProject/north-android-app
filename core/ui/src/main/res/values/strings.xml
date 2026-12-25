@@ -813,6 +813,7 @@
     <string name="knowledge_did_not_load">Knowledge did not load</string>
     <string name="knowledge_x">Knowledge: %1$s</string>
     <string name="kudos">Kudos</string>
+    <string name="kudos_count">Kudos: %1$d</string>
     <string name="l">\u0020L</string>
     <string name="label">Label</string>
     <string name="label_optional_e_g_peixe">Label (optional), e.g. Peixe</string>
@@ -1781,6 +1782,7 @@
     <string name="unlock_your_iphone_to_continue">Unlock your iPhone to continue</string>
     <string name="unlock_your_phone_to_continue">Unlock your phone to continue.</string>
     <string name="unpin">Unpin</string>
+    <string name="unread">Unread</string>
     <string name="unsupported_credential_type_returned">Unsupported credential type returned.</string>
     <string name="until">Until</string>
     <string name="untrained_for_over_two_weeks_by_then_x">Untrained for over two weeks by then: %1$s</string>

@@ -1,10 +1,9 @@
 package com.fernandocorreia.khepri.feature.today.ui.components
 
-import android.text.format.DateFormat
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -26,14 +25,15 @@ import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 import com.fernandocorreia.khepri.core.ui.R
 import com.fernandocorreia.khepri.core.ui.ShrinkingText
 import com.fernandocorreia.khepri.core.ui.appLocale
-import com.fernandocorreia.khepri.core.ui.isLargeText
+import com.fernandocorreia.khepri.core.ui.shortWeekdayAndDate
 import com.fernandocorreia.khepri.feature.today.ui.R as TodayR
 import java.time.LocalDate
-import java.time.format.DateTimeFormatter
 
 /**
- * iOS `TodayScreen`'s title and toolbar: "Today", or the stepped-to day ("Wed 25 Nov"), with previous and next, and
- * Today while on another day; "+" opens Quick Add. Next always steps on, into future days too, as iOS.
+ * iOS `TodayScreen`'s title and toolbar: "Today", or the stepped-to day ("Wed 25 Nov"), with previous and next, the
+ * [bell], and "+" for Quick Add. Next always steps on, into future days too, as iOS. On another day the title becomes
+ * the way back and the day has the line under it: beside the arrows Today would push them along, and a second quick tap
+ * on one would land on it.
  */
 @Composable
 fun DateToolbar(
@@ -44,34 +44,36 @@ fun DateToolbar(
     onToday: () -> Unit,
     onAdd: () -> Unit,
     modifier: Modifier = Modifier,
+    bell: @Composable () -> Unit = {},
 ) {
-    val locale = appLocale()
-    val title =
-        if (isToday) stringResource(R.string.today)
-        else DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "EEEdMMM"), locale).format(date)
-    // Large text leaves a date no room beside the buttons: it goes over them.
-    FlowRow(
-        modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp),
-        horizontalArrangement = Arrangement.End,
-        itemVerticalAlignment = Alignment.CenterVertically,
-        maxItemsInEachRow = if (isLargeText() && !isToday) 1 else 2,
-    ) {
-        ShrinkingText(
-            title,
-            MaterialTheme.typography.headlineMedium,
-            Modifier.weight(1f),
-            fontWeight = FontWeight.Bold,
-        )
-        Row(verticalAlignment = Alignment.CenterVertically) {
+    val title = if (isToday) stringResource(R.string.today) else shortWeekdayAndDate(date, appLocale())
+    Column(modifier.fillMaxWidth()) {
+        Row(Modifier.padding(end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.weight(1f)) { if (isToday) Title(title) else BackToToday(onToday) }
             Step(TodayR.drawable.ic_chevron_left, R.string.previous_day, "day-previous", onPrevious)
-            if (!isToday) {
-                TextButton(onClick = onToday, modifier = Modifier.testTag("day-today")) {
-                    Text(stringResource(R.string.today), color = KhepriTheme.colors.signal)
-                }
-            }
             Step(TodayR.drawable.ic_chevron_right, R.string.next_day, "day-next", onNext)
+            bell()
             Step(R.drawable.ic_add, R.string.add_to_your_day, "day-add", onAdd)
         }
+        if (!isToday) Title(title)
+    }
+}
+
+@Composable
+private fun Title(title: String) {
+    ShrinkingText(
+        title,
+        MaterialTheme.typography.headlineMedium,
+        Modifier.padding(horizontal = 16.dp),
+        fontWeight = FontWeight.Bold,
+    )
+}
+
+/** Its text starts where the title does. */
+@Composable
+private fun BackToToday(onToday: () -> Unit) {
+    TextButton(onClick = onToday, modifier = Modifier.padding(start = 4.dp).testTag("day-today")) {
+        Text(stringResource(R.string.today), color = KhepriTheme.colors.signal)
     }
 }
 

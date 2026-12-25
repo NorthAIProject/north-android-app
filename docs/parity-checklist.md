@@ -87,7 +87,7 @@ Proved 2026-12-12 by `onboarding` and `onboarding-resume` on `debug` and `minifi
 | ☐ | Goals card | 3 | S |
 | ☐ | News section only when the ticker is on | 3 | S |
 | ☑ | Previous / next day and Today button | 2 | M |
-| ☐ | Nudges bell sheet; nudge routes through the navigator | 3 | M |
+| ☑ | Nudges bell sheet; nudge routes through the navigator | 3 | M |
 | ☑ | Reload on pull, foreground, tab re-select, and after any write | 2 | M |
 | ☐ | My Day vitals strip | 2 | S |
 | ☑ | Eight day cards, each with its detail sheet | 2 | M |
@@ -114,9 +114,9 @@ Proved 2026-12-12 by `onboarding` and `onboarding-resume` on `debug` and `minifi
 | ☐ | Coach orb: hold to dictate, spoken reply, "Open in chat" | 4 | D |
 | ☑ | Memories: keep, discard, pin, exclude, edit, forget, add | 3 | M |
 | ☐ | Decisions: list, new, outcome, single-decision link | 3 | M |
-| ☐ | "Ask the coach about this" opens a draft, unsent | 3 | M |
+| ☑ | "Ask the coach about this" opens a draft, unsent | 3 | M |
 
-Proved 2026-12-16 by `coach-chat`, `coach-approval`, `coach-attach`, `ai-off`, `quick-coach` and `memories` on `debug` and `minified`. Open: the list's flow covers swipe delete, Undo and the empty state, but a reflection is started only by `CoachViewModelTest`; a decision link (`khepri://decisions/<id>`) is covered by `DeepLinkParserTest` and `NavPlannerTest` and opens the same screen the `decisions` flow drives, but no flow opens one; a reply that goes on while the app is away passes in `coach-chat` on the emulator and still needs a real device; the header ring and the ended reflection need their side-by-side check with iOS; the orb's voice is Phase 4; "Ask the coach about this" lives on the Daily Post, which is Lane D's. Attachments are Photo Library and Files: Take Photo waits for a `FileProvider` (see `docs/feature-specs/coach.md`).
+Proved 2026-12-16 by `coach-chat`, `coach-approval`, `coach-attach`, `ai-off`, `quick-coach` and `memories` on `debug` and `minified`. Open: the list's flow covers swipe delete, Undo and the empty state, but a reflection is started only by `CoachViewModelTest`; a decision link (`khepri://decisions/<id>`) is covered by `DeepLinkParserTest` and `NavPlannerTest` and opens the same screen the `decisions` flow drives, but no flow opens one; a reply that goes on while the app is away passes in `coach-chat` on the emulator and still needs a real device; the header ring and the ended reflection need their side-by-side check with iOS; the orb's voice is Phase 4; "Ask the coach about this" lives on the Daily Post and was proved with it, 2026-12-24. Attachments are Photo Library and Files: Take Photo waits for a `FileProvider` (see `docs/feature-specs/coach.md`).
 
 ## Training
 
@@ -289,11 +289,13 @@ The `nutrition` flow. Say a Meal takes typed text there; speaking it is Phase 4.
 | ☑ | Sign out with confirmation | 1 | M |
 | ☑ | Delete account, type to confirm | 3 | M |
 | ☑ | Review prompt rules (3 days, 24 h, 120 days) | 3 | U |
-| ☐ | Daily post with kudos | 3 | M |
+| ☑ | Daily post with kudos | 3 | M |
 
 Sign-out proved 2026-12-19 by `smoke-sign-in` and `ai-consent` on `debug` and `minified` (Settings › Sign Out, through `maestro/common/sign-out.yaml`). More's rows are in iOS `MoreScreen` order with its icons, and Settings' root in iOS `SettingsScreen` order (Health waits for Phase 4); both wait for the side-by-side check. The More tab badge needs Lane E's crew unread count.
 
 Lane D1 proved 2026-12-20 by `settings` on `debug` and `minified`: from More, Coaching Style saves Socratic and Warm and reads both back from the server, the rating switch keeps its choice, and Delete Account takes the email typed back and signs out. Account, Notifications, Units and Diets are covered by their ViewModel and screen tests, including a refusal and a reload under unsaved edits. The review prompt's rules are iOS `ReviewPrompterTests`, all 16, in `ReviewPrompterTest`; the presenter that asks Play waits for the owner's approval of Play In-App Review (Lane D3), so nothing asks yet and the "Rate Khepri" link stays hidden, as iOS without a store ID.
+
+The bell and the Daily Post proved 2026-12-24 by `nudges` and `daily-post` on `debug` and `minified`, Android 17 and 9: the count on Today, one notification marked read, one dismissed and one opened to its screen; kudos given and taken back, read again from the server after leaving; a question to the coach typed in and not sent. A refusal, a double tap and a change that ends after the screen is gone are covered by the ViewModel tests. Open: the side-by-side check with iOS.
 
 ## Push, reminders, widgets, share, shortcuts
 

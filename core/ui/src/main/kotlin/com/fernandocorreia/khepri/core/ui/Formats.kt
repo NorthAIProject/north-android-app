@@ -56,6 +56,10 @@ public fun dayAndMonth(date: LocalDate, locale: Locale): String = date.inPattern
 public fun weekdayAndDate(date: LocalDate, locale: Locale): String =
     date.inPattern("EEEEdMMM", locale).replaceFirstChar { it.titlecase(locale) }
 
+/** The same with the weekday cut short, where there is little room: "Thu, 24 Sep". */
+public fun shortWeekdayAndDate(date: LocalDate, locale: Locale): String =
+    date.inPattern("EEEdMMM", locale).replaceFirstChar { it.titlecase(locale) }
+
 /** A calendar day with its year: "28 Oct 2026". The same as [abbreviatedDate], for a day that has no time. */
 public fun abbreviatedDate(date: LocalDate, locale: Locale): String = date.inPattern("yMMMd", locale)
 

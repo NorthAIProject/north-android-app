@@ -269,6 +269,18 @@
     "pt-PT": "Por ler: %1$d",
     "pt-BR": "Não lidas: %1$d"
   },
+  "unread": {
+    "en": "Unread",
+    "es": "Sin leer",
+    "pt-PT": "Por ler",
+    "pt-BR": "Não lida"
+  },
+  "kudos_count": {
+    "en": "Kudos: %1$d",
+    "es": "Aplausos: %1$d",
+    "pt-PT": "Aplausos: %1$d",
+    "pt-BR": "Aplausos: %1$d"
+  },
   "saved_on_this_phone_but_not_to_your_account": {
     "en": "Saved on this phone, but not to your account: %1$s",
     "es": "Guardado en este teléfono, pero no en tu cuenta: %1$s",

@@ -807,6 +807,7 @@
     <string name="knowledge_did_not_load">No se pudo cargar el conocimiento</string>
     <string name="knowledge_x">Conocimiento: %1$s</string>
     <string name="kudos">Aplausos</string>
+    <string name="kudos_count">Aplausos: %1$d</string>
     <string name="l">\u0020L</string>
     <string name="label">Etiqueta</string>
     <string name="label_optional_e_g_peixe">Etiqueta (opcional), p. ej. Pescado</string>
@@ -1770,6 +1771,7 @@
     <string name="unlock_your_iphone_to_continue">Desbloquea tu iPhone para continuar</string>
     <string name="unlock_your_phone_to_continue">Desbloquea tu teléfono para continuar.</string>
     <string name="unpin">Desfijar</string>
+    <string name="unread">Sin leer</string>
     <string name="unsupported_credential_type_returned">Se ha devuelto un tipo de credencial no compatible.</string>
     <string name="until">Hasta</string>
     <string name="untrained_for_over_two_weeks_by_then_x">Más de dos semanas sin entrenar para entonces: %1$s</string>

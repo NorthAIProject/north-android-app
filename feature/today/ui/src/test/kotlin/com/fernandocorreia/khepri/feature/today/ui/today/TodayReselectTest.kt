@@ -105,7 +105,15 @@ class TodayReselectTest {
                 override fun EntryProviderScope<Route>.install() = Unit
 
                 override val roots: Map<AppTab, @Composable () -> Unit> =
-                    mapOf(AppTab.Today to { TodayScreen(viewModel = model) })
+                    mapOf(
+                        AppTab.Today to
+                            {
+                                TodayScreen(
+                                    viewModel = model,
+                                    bell = {},
+                                )
+                            }
+                    )
 
                 // The coach's orb, as big as it is.
                 override val floats: Map<AppTab, @Composable () -> Unit> =

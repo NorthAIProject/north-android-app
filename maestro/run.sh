@@ -59,6 +59,8 @@ for flow in "$@"; do
     training | workout) seed=(--consented --plan --biometrics) ;;
     nutrition) seed=(--consented --biometrics) ;;
     check-ins) seed=(--consented --past-days 2 --inbox) ;;
+    nudges) seed=(--consented --nudges) ;;
+    daily-post) seed=(--consented --daily-post) ;;
     onboarding | onboarding-resume) seed=(--not-onboarded --consented) ;;
     *) seed=(--consented) ;;
     esac
