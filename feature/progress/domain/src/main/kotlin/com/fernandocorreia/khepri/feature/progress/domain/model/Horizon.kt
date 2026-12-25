@@ -39,12 +39,12 @@ data class Horizon(
     /** Why a lighter week is worth considering; empty when it is not. */
     val lighterWeekReasons: List<String>,
 ) {
-    /** Every muscle of any day, the one that gets most tired first: an order that holds while the day changes. */
+    /** Every muscle tired on some day, the most tired first: an order that holds while the day changes. */
     val muscles: List<String>
         get() {
             val most = mutableMapOf<String, Double>()
             days.forEach { day -> day.fatigue.forEach { (id, tired) -> most[id] = maxOf(tired, most[id] ?: 0.0) } }
-            return most.entries.sortedByDescending { it.value }.map { it.key }
+            return most.entries.filter { it.value > 0 }.sortedByDescending { it.value }.map { it.key }
         }
 }
 

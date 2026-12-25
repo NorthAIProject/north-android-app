@@ -27,6 +27,10 @@ import com.fernandocorreia.khepri.feature.progress.ui.goals.form.GoalNoteScreen
 import com.fernandocorreia.khepri.feature.progress.ui.goals.form.GoalNoteViewModel
 import com.fernandocorreia.khepri.feature.progress.ui.goals.form.MilestoneScreen
 import com.fernandocorreia.khepri.feature.progress.ui.goals.form.MilestoneViewModel
+import com.fernandocorreia.khepri.feature.progress.ui.horizon.HorizonScreen
+import com.fernandocorreia.khepri.feature.progress.ui.horizon.HorizonViewModel
+import com.fernandocorreia.khepri.feature.progress.ui.horizon.lift.HorizonLiftScreen
+import com.fernandocorreia.khepri.feature.progress.ui.horizon.lift.HorizonLiftViewModel
 import com.fernandocorreia.khepri.feature.progress.ui.insights.InsightsScreen
 import com.fernandocorreia.khepri.feature.progress.ui.insights.InsightsViewModel
 import com.fernandocorreia.khepri.feature.progress.ui.lift.LiftStatsScreen
@@ -54,6 +58,7 @@ internal constructor(
     private val lift: @Composable (Route.LiftStats) -> LiftStatsViewModel,
     private val pages: InsightsPages,
     private val goals: GoalPages = GoalPages(),
+    private val horizon: HorizonPages = HorizonPages(),
 ) : EntryInstaller {
     @Inject
     constructor() :
@@ -82,6 +87,8 @@ internal constructor(
         screen<Route.InsightsAreas> { AreasByWeekScreen(viewModel = pages.areas()) }
         screen<Route.Consistency> { ConsistencyScreen(viewModel = pages.consistency()) }
         screen<Route.InsightsTimeline> { route -> TimelineScreen(viewModel = pages.timeline(route)) }
+        screen<Sheet.Horizon>(sheetTitle = R.string.horizon) { HorizonScreen(viewModel = horizon.sheet()) }
+        screen<Route.HorizonLift> { route -> HorizonLiftScreen(viewModel = horizon.lift(route)) }
         screen<Route.Goal> { route -> GoalScreen(viewModel = goals.goal(route)) }
         screen<Sheet.GoalForm>(sheetTitle = R.string.goal) { route -> GoalFormScreen(viewModel = goals.form(route)) }
         screen<Sheet.GoalNote>(sheetTitle = R.string.add_a_note) { route ->
@@ -111,6 +118,14 @@ internal class InsightsPages(
     val consistency: @Composable () -> ConsistencyViewModel = { hiltViewModel() },
     val timeline: @Composable (Route.InsightsTimeline) -> TimelineViewModel = { route ->
         hiltViewModel<TimelineViewModel, TimelineViewModel.Factory>(creationCallback = { it.create(route) })
+    },
+)
+
+/** Where Horizon and a lift in it get their ViewModels. */
+internal class HorizonPages(
+    val sheet: @Composable () -> HorizonViewModel = { hiltViewModel() },
+    val lift: @Composable (Route.HorizonLift) -> HorizonLiftViewModel = { route ->
+        hiltViewModel<HorizonLiftViewModel, HorizonLiftViewModel.Factory>(creationCallback = { it.create(route) })
     },
 )
 

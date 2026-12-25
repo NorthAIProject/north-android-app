@@ -35,7 +35,7 @@ iOS: `HorizonScreen.swift`, `HorizonStore.swift`, `HorizonModel.swift`, `Horizon
 
 - [x] **1. Domain and data.** Models, `HorizonRepository`, `LoadHorizon`, `LoadHorizonLift`; mappers against
   `horizon.golden.json` and `horizon-insufficient.golden.json`. `RangeBar` arithmetic (`bar(at)`), `rows` of the card.
-- [ ] **2. The sheet.** ViewModel, slider, muscles, range rows, what-ifs, lighter week, low data; states.
-- [ ] **3. The lift's page and `FanChart`.** Links both ways with Training Stats; Insights' More gains its Horizon row.
+- [x] **2. The sheet.** ViewModel, slider, muscles, range rows, what-ifs, lighter week, low data; states.
+- [x] **3. The lift's page and `FanChart`.** Links both ways with Training Stats; Insights' More gains its Horizon row.
 - [ ] **4. Share card**, if approved.
 - [ ] **5. Screenshots, a `horizon` flow, docs, gate, review.**

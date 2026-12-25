@@ -101,7 +101,7 @@ private fun MyDay(
                 }
             }
         }
-        BodyCard(day.body)
+        BodyCard(day.body, onHorizon = { onEvent(TodayEvent.OpenLink(HORIZON)) })
         DayTimeline(day, zone, onOpen = { onEvent(TodayEvent.OpenLink(it)) })
         if (trends != null && (trends.series.isNotEmpty() || trends.fasts.isNotEmpty())) TrendsSection(trends, zone)
     }
@@ -121,3 +121,5 @@ private fun MyDaySectionPreview() {
         )
     }
 }
+
+private const val HORIZON = "/app/horizon"

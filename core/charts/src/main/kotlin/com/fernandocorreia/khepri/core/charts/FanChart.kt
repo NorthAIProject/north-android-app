@@ -2,7 +2,6 @@ package com.fernandocorreia.khepri.core.charts
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -24,9 +23,6 @@ import com.patrykandpatrick.vico.compose.common.DashedShape
 import com.patrykandpatrick.vico.compose.common.Fill
 import com.patrykandpatrick.vico.compose.common.component.rememberLineComponent
 import java.time.LocalDate
-
-/** The range a value is expected in on a day ahead. */
-@Immutable public data class DatedRange(val date: LocalDate, val low: Double, val mid: Double, val high: Double)
 
 /**
  * What was logged as a line, then what is [ahead] as a band that widens, on the true date axis of [MarkedLineChart].

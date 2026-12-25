@@ -7,6 +7,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import com.fernandocorreia.khepri.core.model.InsightsArea
 import com.fernandocorreia.khepri.core.navigation.Route
+import com.fernandocorreia.khepri.core.navigation.Sheet
 import com.fernandocorreia.khepri.core.ui.GroupedSection
 import com.fernandocorreia.khepri.core.ui.NavigationRow
 import com.fernandocorreia.khepri.core.ui.R
@@ -35,11 +36,12 @@ internal fun AreasSection(scores: List<AreaScore>, range: String, open: (Route) 
     }
 }
 
-/** iOS's More: the pages with no score of their own. Horizon joins them with its own screen. */
+/** iOS's More: the pages with no score of their own. Horizon is the same logs looking ahead. */
 @Composable
 internal fun MoreSection(range: String, open: (Route) -> Unit) {
     GroupedSection(header = stringResource(R.string.more)) {
         MoreRow(R.string.training_stats, ProgressR.drawable.ic_stats, "training-stats") { open(Route.TrainingStats) }
+        MoreRow(R.string.horizon, ProgressR.drawable.ic_horizon, "horizon") { open(Sheet.Horizon) }
         MoreRow(R.string.consistency, ProgressR.drawable.ic_consistency, "consistency") { open(Route.Consistency) }
         AreaRow(InsightsArea.Sleep, ProgressR.drawable.ic_sleep, range, open)
         AreaRow(InsightsArea.Cardio, ProgressR.drawable.ic_exercise, range, open)

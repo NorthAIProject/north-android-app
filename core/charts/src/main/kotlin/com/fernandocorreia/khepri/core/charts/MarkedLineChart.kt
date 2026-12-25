@@ -38,6 +38,9 @@ import java.time.LocalDate
 /** One day's raw reading under the line. */
 @Immutable public data class DatedValue(val date: LocalDate, val value: Double)
 
+/** The range a value is expected in on a day ahead. */
+@Immutable public data class DatedRange(val date: LocalDate, val low: Double, val mid: Double, val high: Double)
+
 /** A day to rule off (a change of plan), with the short word drawn beside the rule. */
 @Immutable public data class DateRule(val date: LocalDate, val label: String)
 

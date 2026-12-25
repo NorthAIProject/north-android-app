@@ -47,13 +47,19 @@ constructor(
 
     val state: StateFlow<LiftStatsUiState> =
         combine(range, strength.state, recordsOpen, records.state, pulling) { range, strength, open, records, pulling ->
-                LiftStatsUiState(route.key, route.name, range, strength, open, records, pulling)
+                LiftStatsUiState(route.key, route.name, range, strength, open, records, pulling, route.linksToHorizon)
             }
             .onStart { loadAll() }
             .stateIn(
                 viewModelScope,
                 SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
-                LiftStatsUiState(route.key, route.name, range.value, recordsOpen = recordsOpen.value),
+                LiftStatsUiState(
+                    route.key,
+                    route.name,
+                    range.value,
+                    recordsOpen = recordsOpen.value,
+                    linksToHorizon = route.linksToHorizon,
+                ),
             )
 
     init {
@@ -70,6 +76,7 @@ constructor(
             LiftStatsEvent.RetryRecords -> records.reload()
             is LiftStatsEvent.PickRange -> pick(event.range)
             LiftStatsEvent.ToggleRecords -> toggleRecords()
+            LiftStatsEvent.OpenHorizon -> navigator.push(Route.HorizonLift(route.key, route.name, linksToStats = false))
             LiftStatsEvent.Back -> navigator.close(route)
         }
     }

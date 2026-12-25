@@ -50,7 +50,7 @@ class ForecastTest {
         val days =
             listOf(
                 HorizonDay(0, today, mapOf("quads" to 0.4, "chest" to 0.1)),
-                HorizonDay(1, today.plusDays(1), mapOf("chest" to 0.9, "lats" to 0.2)),
+                HorizonDay(1, today.plusDays(1), mapOf("chest" to 0.9, "lats" to 0.2, "neck" to 0.0)),
             )
         val horizon = Horizon(true, WhatIf(), emptyList(), emptyList(), "", true, days, emptyList(), emptyList())
         assertEquals(listOf("chest", "quads", "lats"), horizon.muscles)
