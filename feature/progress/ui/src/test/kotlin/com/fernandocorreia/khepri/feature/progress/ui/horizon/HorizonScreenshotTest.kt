@@ -1,6 +1,8 @@
 package com.fernandocorreia.khepri.feature.progress.ui.horizon
 
+import androidx.compose.foundation.background
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -15,6 +17,7 @@ import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.screenshot.ScreenshotHarness
 import com.fernandocorreia.khepri.core.ui.Loadable
+import com.fernandocorreia.khepri.core.ui.copy
 import com.fernandocorreia.khepri.feature.progress.domain.model.HorizonDay
 import com.fernandocorreia.khepri.feature.progress.domain.model.WhatIf
 import com.fernandocorreia.khepri.feature.progress.ui.block.StatsBlock
@@ -52,10 +55,26 @@ class HorizonScreenshotTest {
     }
 
     @Test
+    @Config(qualifiers = "w360dp-h450dp-xhdpi")
+    fun `the picture, with one lift and with three`() {
+        val squat = previewHorizon.sharedLifts().take(1)
+        val three = List(3) { squat.single().copy(name = "Barbell Romanian Deadlift ${it + 1}") }
+        val real = "A range from your own history, not a promise. It shows what tends to follow, not what causes what."
+        var lifts by mutableStateOf(squat)
+        shots.show { HorizonShareCard(lifts, real) }
+        shots.capture("horizon_card")
+        lifts = three
+        shots.language = "pt-PT"
+        shots.capture("horizon_card_full_pt_pt")
+    }
+
+    @Test
     @Config(qualifiers = "w360dp-h1700dp-xhdpi")
     fun `the forecast today, on a day ahead and under a what-if`() {
         var state by mutableStateOf(ready)
-        shots.show { Surface(color = KhepriTheme.colors.background) { HorizonContent(state, onEvent = {}) } }
+        shots.show {
+            Surface(color = KhepriTheme.colors.background) { HorizonContent(state, onEvent = {}, onShare = {}) }
+        }
         everyVariant("horizon")
         shots.language = "pt-PT"
         shots.fontScale = 2f

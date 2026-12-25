@@ -11,11 +11,11 @@ public fun Context.shareText(text: String): Unit =
     choose(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text))
 
 /**
- * The system share sheet for the picture at [uri], an address of `SharedPictures`, with [text] beside it for the apps
- * that take both. The sheet shows the picture under [title].
+ * The system share sheet for the picture at [uri], an address of `SharedPictures`, with [text], if any, beside it for
+ * the apps that take both. The sheet shows the picture under [title].
  */
 @SuppressLint("UseKtx") // core-ktx is not in the catalog; a new dependency needs the owner.
-public fun Context.sharePicture(uri: String, title: String, text: String) {
+public fun Context.sharePicture(uri: String, title: String, text: String? = null) {
     val picture = Uri.parse(uri)
     choose(
         Intent(Intent.ACTION_SEND)

@@ -57,7 +57,8 @@ public fun ShareCard(
             KhepriEmblem(22.dp)
             Text(BRAND, style = brandText(BRAND_SIZE).copy(letterSpacing = 1.sp))
         }
-        Text(heading, Modifier.padding(top = 12.dp), style = brandText(HEADING_SIZE))
+        // A long one is smaller rather than on two lines: the room under it is counted.
+        ShrinkingText(heading, brandText(HEADING_SIZE), Modifier.padding(top = 12.dp), fontWeight = null)
         detail?.let {
             Text(it, Modifier.padding(top = 2.dp), style = shareTextStyle(DETAIL_SIZE, color = ShareInk.Quiet))
         }

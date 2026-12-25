@@ -4,10 +4,12 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.fernandocorreia.khepri.core.common.DataChangeBus
+import com.fernandocorreia.khepri.core.common.SharedPictures
 import com.fernandocorreia.khepri.core.model.Outcome
 import com.fernandocorreia.khepri.core.navigation.Navigator
 import com.fernandocorreia.khepri.core.navigation.Route
 import com.fernandocorreia.khepri.core.navigation.Sheet
+import com.fernandocorreia.khepri.core.ui.copy
 import com.fernandocorreia.khepri.feature.progress.domain.model.Horizon
 import com.fernandocorreia.khepri.feature.progress.domain.model.WhatIf
 import com.fernandocorreia.khepri.feature.progress.domain.usecase.LoadHorizon
@@ -16,12 +18,16 @@ import com.fernandocorreia.khepri.feature.progress.ui.page.PageLoads
 import com.fernandocorreia.khepri.feature.progress.ui.page.STOP_TIMEOUT_MS
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 /**
  * iOS `HorizonStore`: the forecast under a what-if, and the day looked at, which stays when the what-if changes. A
@@ -34,6 +40,7 @@ class HorizonViewModel
 constructor(
     private val loadHorizon: LoadHorizon,
     private val navigator: Navigator,
+    private val pictures: SharedPictures,
     bus: DataChangeBus,
     private val saved: SavedStateHandle,
 ) : ViewModel() {
@@ -52,6 +59,9 @@ constructor(
                 HorizonUiState(whatIf = whatIf.value, dayIndex = dayIndex.value),
             )
 
+    private val shares = Channel<ShareHorizon>(Channel.BUFFERED)
+    val effects: Flow<ShareHorizon> = shares.receiveAsFlow()
+
     fun onEvent(event: HorizonEvent) {
         val now = whatIf.value
         when (event) {
@@ -63,6 +73,8 @@ constructor(
             HorizonEvent.PlainForecast -> change(WhatIf())
             is HorizonEvent.OpenLift -> navigator.push(Route.HorizonLift(event.lift.key, event.lift.name))
             HorizonEvent.Retry -> horizon.reload()
+            is HorizonEvent.Share ->
+                viewModelScope.launch { shares.send(ShareHorizon(event.picture?.let { pictures.keep(it) })) }
             HorizonEvent.Done -> navigator.close(Sheet.Horizon)
         }
     }

@@ -12,6 +12,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.fernandocorreia.khepri.core.common.SharedPictures
 import com.fernandocorreia.khepri.core.common.SignedInState
 import com.fernandocorreia.khepri.core.navigation.AppDestination
 import com.fernandocorreia.khepri.core.navigation.AppTab
@@ -71,7 +72,10 @@ class HorizonNavigationTest {
             },
             NavigationRegistry(),
         )
-    private val sheet by lazy { HorizonViewModel(LoadHorizon(repository), navigator, bus, SavedStateHandle()) }
+    private val pictures = SharedPictures { "content://shares/${it.size}" }
+    private val sheet by lazy {
+        HorizonViewModel(LoadHorizon(repository), navigator, pictures, bus, SavedStateHandle())
+    }
     private val lifts = mutableMapOf<Route.HorizonLift, HorizonLiftViewModel>()
     private val history = mutableMapOf<Route.LiftStats, LiftStatsViewModel>()
 
