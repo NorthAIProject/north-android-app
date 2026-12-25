@@ -81,6 +81,10 @@ private fun Year(year: ActivityYear) {
     }
 }
 
+/**
+ * Indoors and outdoors only for a mix: indoor runs and rides are activities of their own, so most are all one or the
+ * other.
+ */
 @Composable
 private fun totals(year: ActivityYear): List<Figure> {
     val figures =
@@ -107,7 +111,6 @@ private fun totals(year: ActivityYear): List<Figure> {
                 climbed?.let { stringResource(R.string.value_metres, wholeNumber(it)) } ?: NO_VALUE,
             )
     }
-    // Only a mix is worth a row: indoor runs and rides are activities of their own, so most are all one or the other.
     if (year.indoor > 0 && year.outdoor > 0) {
         figures += Figure(stringResource(R.string.outdoors), year.outdoor.toString())
         figures += Figure(stringResource(R.string.indoors), year.indoor.toString())

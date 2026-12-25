@@ -19,6 +19,11 @@
 
 ## Where Insights differs from iOS
 
+- Another window, or another kind in the Timeline, that fails to load shows the failed state with Try Again and keeps the
+  menu; iOS keeps the old window's numbers under the new one's name.
+- A kind the Timeline's window holds no more falls back to everything.
+- A night with no log is a gap in Hours Slept; iOS draws it as zero.
+- Calories round to the nearest one; iOS cuts the decimals.
 - A page that failed offers Try Again; iOS shows only the words.
 - The kinds in the Timeline's menu have no icons.
 - A donut's names are marked with their colours in the rows under it; iOS writes them twice.

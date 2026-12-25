@@ -18,8 +18,7 @@ import com.fernandocorreia.khepri.feature.progress.domain.model.SleepSchedule
 import com.fernandocorreia.khepri.feature.progress.domain.model.SleepStage
 import com.fernandocorreia.khepri.feature.progress.domain.model.StageShare
 
-/* The server sends 0 for a figure no log gives, which would read as a measurement: it is null here. */
-
+/** The server sends 0 for a figure no log gives, which would read as a measurement: it is null here. */
 internal fun Double?.known(): Double? = this?.takeIf { it > 0 }
 
 private fun Int.known(): Int? = takeIf { it > 0 }

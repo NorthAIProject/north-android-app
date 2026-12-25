@@ -82,7 +82,8 @@ public fun groupedShape(index: Int, last: Int): Shape {
 /**
  * One row of a [GroupedSection], read by TalkBack as one element: a button when [onClick] is given, or one choice of
  * several (a radio button, selected or not) when [selected] is too; the section then needs `Modifier.selectableGroup`.
- * At least 48 dp tall; its content wraps rather than truncates.
+ * At least 48 dp tall; its content wraps rather than truncates. A row of several things to read, each an element of its
+ * own, is not [merged].
  */
 @Composable
 public fun GroupedRow(
@@ -90,10 +91,12 @@ public fun GroupedRow(
     onClick: (() -> Unit)? = null,
     enabled: Boolean = true,
     selected: Boolean? = null,
+    merged: Boolean = true,
     content: @Composable RowScope.() -> Unit,
 ) {
     val clickable =
         when {
+            onClick == null && !merged -> Modifier
             onClick == null -> Modifier.semantics(mergeDescendants = true) {}
             selected != null ->
                 Modifier.selectable(selected, enabled = enabled, role = Role.RadioButton, onClick = onClick)

@@ -16,6 +16,7 @@ import com.fernandocorreia.khepri.feature.progress.ui.FakeNavigator
 import com.fernandocorreia.khepri.feature.progress.ui.WINDOWS
 import com.fernandocorreia.khepri.feature.progress.ui.health
 import com.fernandocorreia.khepri.feature.progress.ui.recovery
+import com.fernandocorreia.khepri.feature.progress.ui.stats.failed
 import com.fernandocorreia.khepri.feature.progress.ui.summary
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -214,5 +215,19 @@ class InsightsViewModelTest {
 
     private companion object {
         val OFFLINE = Outcome.Err(AppError.Network(interrupted = false))
+    }
+
+    @Test
+    fun `a write during a window's load does not pass the old one off as it when it fails`() {
+        watch()
+        val offline = AppError.Network(interrupted = false)
+        repository.summaryGates["month"] = CompletableDeferred()
+        send(InsightsEvent.PickRange("month"))
+        repository.summaryResult = { Outcome.Err(offline) }
+        repository.summaryGates.clear()
+        bus.changed(DataScope.Day)
+        main.dispatcher.scheduler.advanceUntilIdle()
+        assertEquals(failed(offline), state.summary)
+        assertFalse(state.isSwitching)
     }
 }

@@ -9,6 +9,7 @@ import com.fernandocorreia.khepri.core.ui.R
 import com.fernandocorreia.khepri.core.ui.appLocale
 import com.fernandocorreia.khepri.core.ui.dayAndMonth
 import com.fernandocorreia.khepri.core.ui.durationText
+import com.fernandocorreia.khepri.core.ui.timeOfDay
 import com.fernandocorreia.khepri.core.ui.upToOneDecimal
 import com.fernandocorreia.khepri.core.ui.wholeNumber
 import com.fernandocorreia.khepri.feature.progress.domain.model.ActivityHabit
@@ -20,7 +21,10 @@ import com.fernandocorreia.khepri.feature.progress.ui.components.clockText
 import com.fernandocorreia.khepri.feature.progress.ui.components.kmText
 import com.fernandocorreia.khepri.feature.progress.ui.components.rateText
 import java.time.DayOfWeek
+import java.time.Instant
+import java.time.ZoneOffset
 import java.time.format.TextStyle
+import java.time.temporal.ChronoUnit
 import java.util.Locale
 
 @Composable
@@ -51,5 +55,6 @@ internal fun habitText(habit: ActivityHabit): String {
             .firstOrNull { it.getDisplayName(TextStyle.FULL, Locale.ENGLISH) == habit.day }
             ?.getDisplayName(TextStyle.FULL, locale) ?: habit.day
     val hour = habit.hour ?: return stringResource(R.string.usually_x_s, day)
-    return stringResource(R.string.usually_x_s_around_x_00, day, hour)
+    val time = timeOfDay(Instant.EPOCH.plus(hour.toLong(), ChronoUnit.HOURS), ZoneOffset.UTC)
+    return stringResource(R.string.usually_x_s_around_x, day, time)
 }

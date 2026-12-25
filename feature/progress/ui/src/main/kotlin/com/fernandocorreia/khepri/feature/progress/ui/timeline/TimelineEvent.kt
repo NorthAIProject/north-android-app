@@ -11,6 +11,9 @@ sealed interface TimelineEvent {
 
     data object Back : TimelineEvent
 
+    /** Opens or closes the menu of kinds. */
+    data class Choose(val open: Boolean) : TimelineEvent
+
     /** Shows one kind of entry, or everything when null. */
     data class PickKind(val kind: String?) : TimelineEvent
 }

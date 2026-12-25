@@ -93,7 +93,7 @@ class AreaViewModelTest {
 
     @Test
     fun `training loads lifting beside it, in the account's units`() {
-        units.imperial.value = true
+        units.next = true
         val state = open(InsightsArea.Training).state.value
         assertEquals(lifting(), state.lifting.value)
         assertEquals(StatsUnits.Imperial, state.units)
@@ -153,5 +153,20 @@ class AreaViewModelTest {
         model.onEvent(AreaEvent.Back)
         assertEquals(listOf<Route>(Route.ActivityYear("Running")), navigator.pushed)
         assertEquals(listOf<Route>(Route.InsightsPage(InsightsArea.Cardio, "week")), navigator.closed)
+    }
+
+    @Test
+    fun `units somebody already asked for are not asked again`() {
+        units.imperial.value = false
+        open(InsightsArea.Training)
+        assertEquals(0, units.refreshes)
+    }
+
+    @Test
+    fun `a failed trend leaves the page`() {
+        stats.bodyResult = Outcome.Err(offline)
+        val state = open(InsightsArea.Body).state.value
+        assertEquals(areaPage(InsightsArea.Body), state.page.value)
+        assertEquals(failed(offline), state.trend)
     }
 }

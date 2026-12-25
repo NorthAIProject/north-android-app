@@ -53,7 +53,7 @@ internal fun PlanWeek(plan: PlanProgress) {
         if (isLargeText()) {
             plan.days.forEach { day -> GroupedRow(Modifier.said(day.spoken())) { DayLine(day) } }
         } else {
-            GroupedRow {
+            GroupedRow(merged = false) {
                 plan.days.forEach { day -> DayCell(day, Modifier.weight(1f)) }
             }
         }

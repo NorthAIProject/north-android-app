@@ -29,7 +29,7 @@ fun summary(range: String = "week") =
                 AreaScore("body", "Body", 72, "OK", "Water carried this; sleep duration cost the most.", true),
                 AreaScore("mind", "Mind", 88, "Good", "Five check-ins, mood steady.", true),
                 AreaScore("progress", "Goals", 45, "Needs work", "One goal is overdue.", true),
-                AreaScore("training", "Training", 91, "Good", "Three of three sessions done.", true),
+                AreaScore("training", "Training", 91, "Good", "", true),
                 AreaScore("nutrition", "Nutrition", 0, "", "", false),
             ),
         pinned =

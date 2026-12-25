@@ -16,6 +16,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
@@ -75,8 +79,12 @@ internal fun InsightsContent(
     ) { padding ->
         Column(Modifier.padding(padding)) {
             if (state.isSwitching) {
+                val loading = stringResource(R.string.loading)
                 LinearProgressIndicator(
-                    Modifier.fillMaxWidth().testTag("insights-switching"),
+                    Modifier.fillMaxWidth().testTag("insights-switching").semantics {
+                        contentDescription = loading
+                        liveRegion = LiveRegionMode.Polite
+                    },
                     color = KhepriTheme.colors.signal,
                     trackColor = KhepriTheme.colors.border,
                 )

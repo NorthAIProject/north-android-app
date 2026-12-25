@@ -14,8 +14,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -33,7 +31,6 @@ import com.fernandocorreia.khepri.core.ui.groupedShape
 import com.fernandocorreia.khepri.core.ui.timeOfDay
 import com.fernandocorreia.khepri.feature.progress.domain.model.Timeline
 import com.fernandocorreia.khepri.feature.progress.domain.model.TimelineEntry
-import com.fernandocorreia.khepri.feature.progress.domain.model.TimelineFilter
 import com.fernandocorreia.khepri.feature.progress.ui.components.BarMenu
 import com.fernandocorreia.khepri.feature.progress.ui.components.BlockFrame
 import com.fernandocorreia.khepri.feature.progress.ui.components.BodyText
@@ -62,7 +59,7 @@ internal fun TimelineContent(
         tag = "timeline",
         modifier = modifier,
         actions = {
-            if (state.filters.size > 1) KindMenu(state.filters, state.kind) { onEvent(TimelineEvent.PickKind(it)) }
+            if (state.filters.size > 1) KindMenu(state, onEvent)
         },
     ) { inner ->
         BlockFrame(
@@ -74,29 +71,25 @@ internal fun TimelineContent(
             modifier = inner,
             failedTitle = stringResource(R.string.this_did_not_load),
         ) { timeline ->
-            // Another kind starts from its top.
             key(state.kind) { Entries(timeline, state) }
         }
     }
 }
 
 @Composable
-private fun KindMenu(filters: List<TimelineFilter>, chosen: String?, onPick: (String?) -> Unit) {
-    var open by remember { mutableStateOf(false) }
+private fun KindMenu(state: TimelineUiState, onEvent: (TimelineEvent) -> Unit) {
     BarMenu(
         name = stringResource(R.string.show),
-        options = filters.map { it.kind to stringResource(R.string.x_x_3, it.label, it.count) },
-        chosen = chosen,
-        open = open,
-        onOpenChange = { open = it },
-        onPick = {
-            open = false
-            onPick(it)
-        },
+        options = state.filters.map { it.kind to stringResource(R.string.x_x_3, it.label, it.count) },
+        chosen = state.kind,
+        open = state.isChoosing,
+        onOpenChange = { onEvent(TimelineEvent.Choose(it)) },
+        onPick = { onEvent(TimelineEvent.PickKind(it)) },
         tag = "timeline-kind",
     )
 }
 
+/** Keyed by the kind, so another one starts from its top. */
 @Composable
 private fun Entries(timeline: Timeline, state: TimelineUiState) {
     val spacing = KhepriTheme.spacing

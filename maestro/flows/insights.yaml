@@ -138,12 +138,12 @@ appId: ${APP_ID}
     timeout: 20000
 - scrollUntilVisible:
     element:
-      id: "area-kind-Running"
+      id: "area-kind-0"
     timeout: 30000
     centerElement: true
 - takeScreenshot: cardio
 - tapOn:
-    id: "area-kind-Running"
+    id: "area-kind-0"
 - extendedWaitUntil:
     visible:
       id: "activity-screen"

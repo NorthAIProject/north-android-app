@@ -16,6 +16,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
+import kotlin.math.ceil
 
 /**
  * A monotone line for each series over [labels], evenly spaced. A null value breaks the line, and a value with a gap on
@@ -97,8 +98,15 @@ private fun curveThrough(points: List<Offset>): Path =
         }
     }
 
-private fun ClosedFloatingPointRange<Double>.inSteps(ticks: Int): ValueScale =
-    ValueScale(start, endInclusive, roundStep((endInclusive - start) / ticks))
+/** The axis from the start of the range in whole steps, so the top line stands at the number beside it. */
+internal fun ClosedFloatingPointRange<Double>.inSteps(ticks: Int): ValueScale {
+    val step = roundStep((endInclusive - start) / ticks)
+    val steps = ceil((endInclusive - start) / step - STEP_SLACK)
+    return ValueScale(start, start + steps * step, step)
+}
+
+/** A division that misses a whole number by rounding alone adds no step. */
+private const val STEP_SLACK = 1e-9
 
 private const val LINE_TICKS = 4
 private const val LARGE_TEXT_LINE_TICKS = 2

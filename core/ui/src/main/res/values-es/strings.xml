@@ -1809,6 +1809,7 @@
     <string name="usual_high">Máximo habitual</string>
     <string name="usual_low">Mínimo habitual</string>
     <string name="usually_x_s">Normalmente: %1$s.</string>
+    <string name="usually_x_s_around_x">Normalmente: %1$s, sobre las %2$s.</string>
     <string name="usually_x_s_around_x_00">Normalmente: %1$s, sobre las %2$d:00.</string>
     <string name="value">Valor</string>
     <string name="value_bpm">%1$s bpm</string>

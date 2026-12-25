@@ -102,7 +102,8 @@ class AnswerPageTest {
     @Test
     fun `an exercise is found in its window's lifting, in the account's units`() {
         val route = Route.LiftedExercise("barbell-squat", "Barbell Squat", "month")
-        val model = LiftedExerciseViewModel(route, LoadLifting(areaPages), FakeAccountUnits(true), navigator, bus)
+        val units = FakeAccountUnits().apply { next = true }
+        val model = LiftedExerciseViewModel(route, LoadLifting(areaPages), units, navigator, bus)
         watch(model.state)
         assertEquals("Barbell Squat", model.state.value.name)
         assertEquals(lifted(), model.state.value.page.answer.value)

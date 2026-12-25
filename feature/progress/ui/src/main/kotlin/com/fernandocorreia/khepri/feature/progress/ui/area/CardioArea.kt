@@ -82,8 +82,8 @@ private fun Kinds(kinds: List<ActivityShare>, onOpen: (String) -> Unit) {
         header = stringResource(R.string.by_activity),
         footer = stringResource(R.string.open_one_for_its_trend_bests_and_heart),
     ) {
-        kinds.forEach { kind ->
-            LinkRow({ onOpen(kind.name) }, Modifier.testTag("area-kind-${kind.name}")) {
+        kinds.forEachIndexed { index, kind ->
+            LinkRow({ onOpen(kind.name) }, Modifier.testTag("area-kind-$index")) {
                 Meter(
                     stringResource(R.string.x_x_3, kind.name, kind.sessions),
                     summary(kind),

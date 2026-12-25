@@ -49,4 +49,10 @@ class ActivityYearTest {
         compose.onNodeWithTag("activity-rate").performScrollTo()
         compose.onNodeWithText("Higher is faster.").performScrollTo().assertIsDisplayed()
     }
+
+    @Test
+    fun `the habit's hour is read on the phone's own clock`() {
+        show(activityYear())
+        compose.onNodeWithText("Usually Tuesdays, around 7:00", substring = true).performScrollTo().assertIsDisplayed()
+    }
 }

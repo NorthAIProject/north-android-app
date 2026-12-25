@@ -1820,6 +1820,7 @@
     <string name="usual_high">Usual high</string>
     <string name="usual_low">Usual low</string>
     <string name="usually_x_s">Usually %1$ss.</string>
+    <string name="usually_x_s_around_x">Usually %1$ss, around %2$s.</string>
     <string name="usually_x_s_around_x_00">Usually %1$ss, around %2$d:00.</string>
     <string name="value">Value</string>
     <string name="value_bpm">%1$s bpm</string>

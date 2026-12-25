@@ -15,6 +15,7 @@ data class TimelineUiState(
     val timeline: StatsBlock<Timeline> = StatsBlock(),
     val filters: List<TimelineFilter> = emptyList(),
     val kind: String? = null,
+    val isChoosing: Boolean = false,
     val zone: ZoneId = ZoneId.of("UTC"),
     val pulling: Boolean = false,
 )

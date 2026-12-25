@@ -111,9 +111,9 @@ private fun RowScope.Signal(signal: RecoverySignal) {
 internal fun PinnedSection(pinned: List<PinnedNumber>, openMetric: (String) -> Unit) {
     if (pinned.isEmpty()) return
     GroupedSection(header = stringResource(R.string.worth_watching)) {
-        pinned.forEach { number ->
+        pinned.forEachIndexed { index, number ->
             val key = number.metricKey
-            LinkRow(key?.let { { openMetric(it) } }, Modifier.testTag("insights-pinned-${key ?: number.label}")) {
+            LinkRow(key?.let { { openMetric(it) } }, Modifier.testTag("insights-pinned-${key ?: index}")) {
                 Pinned(number)
             }
         }

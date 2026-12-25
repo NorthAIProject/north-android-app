@@ -7,6 +7,7 @@ import com.fernandocorreia.khepri.core.common.DataChangeBus
 import com.fernandocorreia.khepri.core.model.Outcome
 import com.fernandocorreia.khepri.core.navigation.Navigator
 import com.fernandocorreia.khepri.core.navigation.Route
+import com.fernandocorreia.khepri.feature.progress.domain.model.Timeline
 import com.fernandocorreia.khepri.feature.progress.domain.usecase.LoadTimeline
 import com.fernandocorreia.khepri.feature.progress.ui.block.BlockLoader
 import com.fernandocorreia.khepri.feature.progress.ui.page.PageLoads
@@ -30,7 +31,7 @@ class TimelineViewModel
 @AssistedInject
 constructor(
     @Assisted private val route: Route.InsightsTimeline,
-    loadTimeline: LoadTimeline,
+    private val loadTimeline: LoadTimeline,
     private val navigator: Navigator,
     bus: DataChangeBus,
     clock: Clock,
@@ -39,9 +40,11 @@ constructor(
     private val screen = MutableStateFlow(TimelineUiState(kind = saved[KIND], zone = clock.zone))
     private val timeline =
         BlockLoader(viewModelScope) {
-            loadTimeline(route.range, screen.value.kind).also { answer ->
-                if (answer is Outcome.Ok) screen.update { it.copy(filters = answer.value.filters) }
-            }
+            val kind = screen.value.kind
+            val answer = loadTimeline(route.range, kind)
+            if (answer is Outcome.Ok) screen.update { it.copy(filters = answer.value.filters) }
+            if (kind == null || answer !is Outcome.Ok || answer.value.filters.any { it.kind == kind }) answer
+            else everything()
         }
     private val loads = PageLoads(viewModelScope, bus) { listOf(timeline) }
 
@@ -58,11 +61,20 @@ constructor(
             TimelineEvent.Refresh -> loads.pull()
             TimelineEvent.Retry -> timeline.reload()
             TimelineEvent.Back -> navigator.close(route)
+            is TimelineEvent.Choose -> screen.update { it.copy(isChoosing = event.open) }
             is TimelineEvent.PickKind -> pick(event.kind)
         }
     }
 
+    /** The window holds no more of the kind picked, and the server offers it no longer. */
+    private suspend fun everything(): Outcome<Timeline> {
+        saved[KIND] = null
+        screen.update { it.copy(kind = null) }
+        return loadTimeline(route.range, null)
+    }
+
     private fun pick(kind: String?) {
+        screen.update { it.copy(isChoosing = false) }
         if (kind == screen.value.kind) return
         saved[KIND] = kind
         screen.update { it.copy(kind = kind) }

@@ -20,7 +20,7 @@ import com.fernandocorreia.khepri.core.ui.isLargeText
 internal fun FigureGrid(figures: List<Figure>, modifier: Modifier = Modifier) {
     val spacing = KhepriTheme.spacing
     val columns = if (isLargeText()) 1 else 2
-    GroupedRow(modifier) {
+    GroupedRow(modifier, merged = false) {
         Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(spacing.md)) {
             figures.chunked(columns).forEach { pair ->
                 Row(horizontalArrangement = Arrangement.spacedBy(spacing.lg)) {

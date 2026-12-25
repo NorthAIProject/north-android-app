@@ -21,7 +21,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.RegisterExtension
 
@@ -111,5 +113,24 @@ class TimelineViewModelTest {
     fun `Back closes the page`() {
         send(TimelineEvent.Back)
         assertEquals(listOf<Route>(route), navigator.closed)
+    }
+
+    @Test
+    fun `a kind the window holds no more falls back to everything`() {
+        saved["timeline-kind"] = "journal"
+        watch()
+        assertNull(state.kind)
+        assertNull(saved["timeline-kind"])
+        assertEquals(timeline(), state.timeline.value)
+        assertEquals(listOf("month" to "journal", "month" to null), repository.timelinesAsked)
+    }
+
+    @Test
+    fun `picking a kind closes the menu`() {
+        watch()
+        send(TimelineEvent.Choose(open = true))
+        assertTrue(state.isChoosing)
+        send(TimelineEvent.PickKind("meal"))
+        assertFalse(state.isChoosing)
     }
 }

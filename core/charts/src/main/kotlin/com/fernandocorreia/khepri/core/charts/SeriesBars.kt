@@ -89,7 +89,10 @@ private fun DrawScope.drawBars(
 
 /** From zero to the tallest of the bars, the band and the target. */
 internal fun barScale(series: List<ChartSeries>, band: ValueBand?, target: Double?, ticks: Int): ValueScale =
-    zeroScale(maxOf(series.maxOf { one -> one.values.maxOf { it ?: 0.0 } }, band?.high ?: 0.0, target ?: 0.0), ticks)
+    zeroScale(
+        maxOf(series.maxOf { one -> one.values.maxOfOrNull { it ?: 0.0 } ?: 0.0 }, band?.high ?: 0.0, target ?: 0.0),
+        ticks,
+    )
 
 private const val BAR_TICKS = 3
 private const val LARGE_TEXT_BAR_TICKS = 2

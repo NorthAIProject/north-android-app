@@ -11,12 +11,20 @@ import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.InsightsArea
 import com.fernandocorreia.khepri.core.screenshot.ScreenshotHarness
 import com.fernandocorreia.khepri.feature.progress.domain.model.AreaPage
+import com.fernandocorreia.khepri.feature.progress.domain.model.BodyPage
 import com.fernandocorreia.khepri.feature.progress.domain.model.CardioPage
+import com.fernandocorreia.khepri.feature.progress.domain.model.CoachPage
+import com.fernandocorreia.khepri.feature.progress.domain.model.GoalsPage
+import com.fernandocorreia.khepri.feature.progress.domain.model.Lifting
+import com.fernandocorreia.khepri.feature.progress.domain.model.NutritionPage
 import com.fernandocorreia.khepri.feature.progress.domain.model.PatternsPage
+import com.fernandocorreia.khepri.feature.progress.domain.model.Segment
 import com.fernandocorreia.khepri.feature.progress.domain.model.StatsUnits
+import com.fernandocorreia.khepri.feature.progress.domain.model.TrainingPage
 import com.fernandocorreia.khepri.feature.progress.ui.activity.ActivityYearContent
 import com.fernandocorreia.khepri.feature.progress.ui.activityYear
 import com.fernandocorreia.khepri.feature.progress.ui.bodyPage
+import com.fernandocorreia.khepri.feature.progress.ui.emptyBody
 import com.fernandocorreia.khepri.feature.progress.ui.lifted
 import com.fernandocorreia.khepri.feature.progress.ui.lifted.LiftedExerciseContent
 import com.fernandocorreia.khepri.feature.progress.ui.lifted.LiftedExerciseUiState
@@ -65,6 +73,19 @@ class AreaStatesScreenshotTest {
         capture("area_patterns_empty", empty(InsightsArea.Patterns, PatternsPage(30, emptyList())))
         val noSpend = spendPage().copy("\$0.00", 0, 0, emptyList(), emptyList())
         capture("area_spend_empty", empty(InsightsArea.Spend, noSpend))
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h1100dp-xhdpi")
+    fun `a new account's pages`() {
+        shots.show { page() }
+        val noTrend = loaded(emptyBody)
+        capture("area_body_empty", empty(InsightsArea.Body, NO_BODY).copy(trend = noTrend))
+        capture("area_progress_empty", empty(InsightsArea.Progress, NO_GOALS))
+        capture("area_training_empty", empty(InsightsArea.Training, NO_TRAINING).copy(lifting = loaded(NO_LIFTING)))
+        capture("area_nutrition_empty", empty(InsightsArea.Nutrition, NO_FOOD))
+        val noCoach = CoachPage(0, 0, null, isCut = false, messages = null, highlights = emptyList())
+        capture("area_coach_empty", empty(InsightsArea.Coach, noCoach))
     }
 
     @Test
@@ -128,6 +149,13 @@ class AreaStatesScreenshotTest {
     }
 
     private companion object {
+        val NO_BODY = BodyPage(0, 0, null, null, water = null, sleep = null, adherence = 0, habits = emptyList())
+        val NO_GOALS = GoalsPage(0, 0, 0, 0, emptyList(), listOf(Segment("Active", 0), Segment("Done", 0)), null)
+        val NO_TRAINING =
+            TrainingPage(0, "0m", 0.0, null, null, null, burn = null, kinds = emptyList(), sessions = emptyList())
+        val NO_LIFTING = Lifting(0.0, 0.0, 0, 0, 0, emptyList(), emptyList(), emptyList(), emptyList())
+        val NO_FOOD =
+            NutritionPage(null, null, 0, 0, null, null, listOf(Segment("Protein", 0), Segment("Fat", 0)), emptyList())
         val NO_CARDIO =
             CardioPage(
                 0,

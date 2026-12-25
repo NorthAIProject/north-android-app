@@ -595,5 +595,11 @@
     "es": "%1$s / 5",
     "pt-PT": "%1$s / 5",
     "pt-BR": "%1$s / 5"
+  },
+  "usually_x_s_around_x": {
+    "en": "Usually %1$ss, around %2$s.",
+    "es": "Normalmente: %1$s, sobre las %2$s.",
+    "pt-PT": "Normalmente: %1$s, por volta das %2$s.",
+    "pt-BR": "Normalmente: %1$s, por volta das %2$s."
   }
 }

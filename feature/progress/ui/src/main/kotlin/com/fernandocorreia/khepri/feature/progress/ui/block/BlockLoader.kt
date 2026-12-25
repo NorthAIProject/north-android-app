@@ -15,6 +15,9 @@ internal class BlockLoader<T>(private val scope: CoroutineScope, private val fet
     private val mutable = MutableStateFlow(StatsBlock<T>())
     private var running: Job? = null
 
+    /** What is shown answers another question: a failure takes its place. */
+    private var isReplacing = false
+
     val state: StateFlow<StatsBlock<T>> = mutable.asStateFlow()
 
     /**
@@ -23,7 +26,7 @@ internal class BlockLoader<T>(private val scope: CoroutineScope, private val fet
      */
     fun load(restart: Boolean = false): Job {
         running?.let { if (it.isActive && !restart) return it else it.cancel() }
-        return start { it }
+        return start()
     }
 
     /**
@@ -32,17 +35,17 @@ internal class BlockLoader<T>(private val scope: CoroutineScope, private val fet
      */
     fun replace(): Job {
         running?.cancel()
-        return start { StatsBlock() }
+        isReplacing = true
+        return start()
     }
 
-    private fun start(before: (StatsBlock<T>) -> StatsBlock<T>): Job =
+    private fun start(): Job =
         scope
             .launch {
                 val outcome = fetch()
-                mutable.update { shown ->
-                    if (outcome is Outcome.Err && outcome.error == AppError.SignedOut) shown
-                    else before(shown).after(outcome)
-                }
+                if (outcome is Outcome.Err && outcome.error == AppError.SignedOut) return@launch
+                mutable.update { shown -> (if (isReplacing) StatsBlock() else shown).after(outcome) }
+                isReplacing = false
             }
             .also { running = it }
 

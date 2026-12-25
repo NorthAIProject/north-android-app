@@ -17,6 +17,7 @@ import com.fernandocorreia.khepri.feature.progress.domain.usecase.LoadLifting
 import com.fernandocorreia.khepri.feature.progress.ui.block.BlockLoader
 import com.fernandocorreia.khepri.feature.progress.ui.page.PageLoads
 import com.fernandocorreia.khepri.feature.progress.ui.page.STOP_TIMEOUT_MS
+import com.fernandocorreia.khepri.feature.progress.ui.page.know
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
@@ -74,7 +75,7 @@ constructor(
             }
             .onStart {
                 loads.load()
-                if (route.area == InsightsArea.Training) viewModelScope.launch { units.refresh() }
+                if (route.area == InsightsArea.Training) viewModelScope.launch { units.know() }
             }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), start)
 

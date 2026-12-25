@@ -304,7 +304,7 @@ class ProgressTabTest {
         show()
         open("insights-cardio")
         compose.onNodeWithTag("area-screen").assertIsDisplayed()
-        open("area-kind-Running")
+        open("area-kind-0")
         compose.onNodeWithTag("activity-screen").assertIsDisplayed()
         assertEquals(Route.ActivityYear("Running"), top)
         compose.onNodeWithTag("section-back").performClick()

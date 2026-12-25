@@ -55,7 +55,8 @@ internal fun ScoreRow(score: AreaScore, onClick: (() -> Unit)?, modifier: Modifi
                     Text(score.label, style = MaterialTheme.typography.titleMedium)
                     if (score.hasData) Eyebrow(score.verdict)
                 }
-                QuietText(if (score.hasData) score.reason else stringResource(R.string.not_enough_logged_to_judge))
+                val reason = if (score.hasData) score.reason else stringResource(R.string.not_enough_logged_to_judge)
+                if (reason.isNotEmpty()) QuietText(reason)
             }
         }
     }

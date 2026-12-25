@@ -47,8 +47,12 @@ class FakeAccountUnits(imperial: Boolean? = null) : AccountUnits {
     override val imperial = MutableStateFlow(imperial)
     var refreshes = 0
 
+    /** What the server answers. */
+    var next: Boolean? = imperial
+
     override suspend fun refresh() {
         refreshes++
+        this.imperial.value = next
     }
 }
 
