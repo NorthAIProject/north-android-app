@@ -42,9 +42,9 @@ import com.fernandocorreia.khepri.core.ui.R
 import com.fernandocorreia.khepri.core.ui.SearchField
 import com.fernandocorreia.khepri.core.ui.SectionTopBar
 import com.fernandocorreia.khepri.core.ui.StalenessLine
+import com.fernandocorreia.khepri.core.ui.muscleName
 import com.fernandocorreia.khepri.feature.training.domain.model.ExerciseListing
 import com.fernandocorreia.khepri.feature.training.ui.components.ExerciseList
-import com.fernandocorreia.khepri.feature.training.ui.components.muscleName
 
 /** The exercise library, on its own page or in a sheet. */
 @Composable

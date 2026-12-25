@@ -1,4 +1,4 @@
-package com.fernandocorreia.khepri.feature.today.ui.components
+package com.fernandocorreia.khepri.core.ui
 
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,11 +16,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
-import com.fernandocorreia.khepri.core.ui.R
 
 /** The title and Done of a sheet that saves as it goes, so there is nothing to cancel. */
 @Composable
-internal fun DoneHeader(
+public fun DoneHeader(
     title: String,
     onDone: () -> Unit,
     tag: String,

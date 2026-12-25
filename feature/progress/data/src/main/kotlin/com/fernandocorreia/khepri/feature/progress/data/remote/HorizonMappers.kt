@@ -45,7 +45,7 @@ private fun HorizonFrameDto.toDay() =
         offsetDays,
         date,
         fatigue = regions.groupBy({ it.id }, { it.fatigue }).mapValues { (_, tired) -> tired.max() },
-        untrained = regions.filter { it.retained < TRAINED }.sortedBy { it.retained }.map { it.id },
+        untrained = regions.filter { it.retained < TRAINED }.sortedBy { it.retained }.map { it.id }.distinct(),
     )
 
 private fun HorizonSeriesDto.toForecast(of: ForecastOf) =
@@ -67,7 +67,19 @@ private fun List<HorizonPointDto>.toPoints() = map { ForecastPoint(it.offsetDays
 
 internal fun HorizonLiftDetailDto.toLiftForecast() =
     LiftForecast(
-        HorizonLiftDto(status, unit, needs, points, key, name, plateau, plateauText, now, trackRecord, slug)
+        HorizonLiftDto(
+                key = key,
+                name = name,
+                status = status,
+                unit = unit,
+                needs = needs,
+                points = points,
+                plateau = plateau,
+                plateauText = plateauText,
+                now = now,
+                trackRecord = trackRecord,
+                slug = slug,
+            )
             .toForecast(),
         history = history.map { LoggedBest(it.date, it.value) }.sortedBy { it.date },
         past = past.map { PastForecast(it.madeOn, it.predicted, it.actual) }.sortedByDescending { it.madeOn },

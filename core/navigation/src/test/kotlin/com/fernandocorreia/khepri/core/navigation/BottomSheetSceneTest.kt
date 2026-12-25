@@ -210,6 +210,54 @@ class BottomSheetSceneTest {
     }
 
     @Test
+    fun `a page opened over a sheet takes the screen, and Back brings the sheet up again as it was`() {
+        show(AppDestination.Exercise("push-up"))
+        val shownTop = checkNotNull(sheetTop())
+        val page = Route.Section("goals")
+        compose.runOnUiThread { state.apply(NavCommand.Push(page)) }
+        compose.waitForIdle()
+        compose.onNodeWithText("section goals").assertExists()
+        compose.onAllNodes(isDialog()).assertCountEquals(0)
+        compose.runOnUiThread { state.apply(NavCommand.Pop) }
+        compose.waitForIdle()
+        assertEquals(shownTop, sheetTop())
+        assertEquals(listOf(Route.TabRoot(AppTab.Today), sheet), state.stack(AppTab.Today))
+        pressBackOnSheet()
+        compose.waitForIdle()
+        assertEquals(listOf(Route.TabRoot(AppTab.Today)), state.stack(AppTab.Today))
+        assertSheetGone()
+    }
+
+    @Test
+    fun `a page closed while the sheet under it still slides away leaves the sheet up and closable`() {
+        show(AppDestination.Exercise("push-up"))
+        val shownTop = checkNotNull(sheetTop())
+        compose.mainClock.autoAdvance = false
+        compose.runOnUiThread { state.apply(NavCommand.Push(Route.Section("goals"))) }
+        frames(SLIDE_FRAMES)
+        compose.runOnUiThread { state.apply(NavCommand.Pop) }
+        compose.mainClock.autoAdvance = true
+        compose.waitForIdle()
+        assertEquals(shownTop, sheetTop())
+        pressBackOnSheet()
+        compose.waitForIdle()
+        assertSheetGone()
+    }
+
+    @Test
+    fun `a sheet asked for again under a page is the one already open`() {
+        show(AppDestination.Exercise("push-up"))
+        compose.runOnUiThread { state.apply(NavCommand.Push(Route.Section("goals"))) }
+        compose.waitForIdle()
+        compose.runOnUiThread { state.apply(NavCommand.Open(AppDestination.Exercise("push-up"))) }
+        compose.waitForIdle()
+        assertEquals(listOf(Route.TabRoot(AppTab.Today), sheet), state.stack(AppTab.Today))
+        pressBackOnSheet()
+        compose.waitForIdle()
+        assertSheetGone()
+    }
+
+    @Test
     fun `a sheet let go of closes with a tap outside again`() {
         held = true
         show(AppDestination.Exercise("push-up"))

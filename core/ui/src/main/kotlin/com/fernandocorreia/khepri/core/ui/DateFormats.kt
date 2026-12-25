@@ -13,6 +13,9 @@ import java.util.Locale
 /** A calendar day without its year in the language's own order: "28 Oct", "Oct 28". */
 public fun dayAndMonth(date: LocalDate, locale: Locale): String = date.inPattern("dMMM", locale)
 
+/** The same with the month in full: "28 October", "October 28". */
+public fun dayAndFullMonth(date: LocalDate, locale: Locale): String = date.inPattern("dMMMM", locale)
+
 /** A calendar day named by its weekday, as a title: "Thursday, 24 Sep". */
 public fun weekdayAndDate(date: LocalDate, locale: Locale): String =
     date.inPattern("EEEEdMMM", locale).replaceFirstChar { it.titlecase(locale) }

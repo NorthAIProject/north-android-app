@@ -237,6 +237,17 @@ class NavigationStateTest {
     }
 
     @Test
+    fun `a sheet under the page it opened survives process death with it, so Back still leads there`() = runTest {
+        val handle = SavedStateHandle()
+        val state = state(handle)
+        state.apply(NavCommand.Open(AppDestination.Horizon))
+        val lift = Route.HorizonLift("barbell-squat", "Barbell Squat")
+        state.apply(NavCommand.Push(lift))
+        val restored = state(SavedStateHandle(mapOf("navigation" to handle.get<String>("navigation"))))
+        assertEquals(listOf(Route.TabRoot(Today), Sheet.Horizon, lift), restored.stack(Today))
+    }
+
+    @Test
     fun `a settings page survives process death with its stack`() = runTest {
         val handle = SavedStateHandle()
         val state = state(handle)

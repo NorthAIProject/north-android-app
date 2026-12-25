@@ -68,7 +68,7 @@ class HorizonRepositoryImplTest {
     fun `muscles left untrained come longest first, and one listed twice counts once`() = runTest {
         val regions =
             """[{"id":"lats","fatigue":0.1,"retained":0.9},{"id":"quads","fatigue":0,"retained":0.6},
-            {"id":"lats","fatigue":0.3,"retained":1}]"""
+            {"id":"lats","fatigue":0.3,"retained":0.8}]"""
         val golden = Goldens.file("horizon")
         val start = golden.indexOf("\"regions\"")
         val list = golden.indexOf('[', start)
@@ -90,6 +90,8 @@ class HorizonRepositoryImplTest {
             lift.past,
         )
         assertEquals(FormNote(october, "Steady.", Clarity.Low), lift.formNote)
+        assertEquals(ForecastOf.Lift("bench", "Bench Press"), lift.forecast.of)
+        assertEquals("kg", lift.forecast.unit)
         assertEquals("Holding", lift.forecast.note)
     }
 

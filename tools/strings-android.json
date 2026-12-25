@@ -613,5 +613,11 @@
     "es": "para el %1$s",
     "pt-PT": "até %1$s",
     "pt-BR": "até %1$s"
+  },
+  "tomorrow_x": {
+    "en": "Tomorrow, %1$s",
+    "es": "Mañana, %1$s",
+    "pt-PT": "Amanhã, %1$s",
+    "pt-BR": "Amanhã, %1$s"
   }
 }

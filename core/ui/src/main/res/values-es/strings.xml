@@ -1747,6 +1747,7 @@
     <string name="token_if_the_server_needs_one">Token (si el servidor lo necesita)</string>
     <string name="tokens">Tokens</string>
     <string name="tomorrow">Mañana</string>
+    <string name="tomorrow_x">Mañana, %1$s</string>
     <string name="tone">Tono</string>
     <string name="too_few_sessions_in_this_window_to_draw">Hay muy pocas sesiones en este periodo para dibujar una línea. Elige uno más largo.</string>
     <string name="total_x">Total %1$s</string>

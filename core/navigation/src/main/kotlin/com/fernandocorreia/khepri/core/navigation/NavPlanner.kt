@@ -108,15 +108,21 @@ internal object NavPlanner {
 
     /**
      * Pushes [route] on [tab] and selects it. The same route already on top is not pushed twice, and a sheet replaces a
-     * sheet on top: a sheet under a sheet would show as a full page. There is one workout, so a tab that has its screen
-     * shows it, with what is over it.
+     * sheet on top: a sheet under a sheet would show as a full page. A sheet asked for again under the page it opened
+     * closes that page. There is one workout, so a tab that has its screen shows it, with what is over it.
      */
     private fun push(state: TabStacks, tab: AppTab, route: Route): TabStacks {
         val workout = AppTab.entries.firstOrNull { route == Route.Workout && route in state.stack(it) }
         if (workout != null) return state.copy(selected = workout)
         val stack = state.stack(tab)
-        val base = if (route is Sheet && stack.last() is Sheet) stack.dropLast(1) else stack
-        return state.with(tab, if (stack.last() == route) stack else base + route)
+        val opened =
+            when {
+                stack.last() == route -> stack
+                route is Sheet && route in stack -> stack.take(stack.lastIndexOf(route) + 1)
+                route is Sheet && stack.last() is Sheet -> stack.dropLast(1) + route
+                else -> stack + route
+            }
+        return state.with(tab, opened)
     }
 
     private fun trainingDay(state: TabStacks, day: Int): TabStacks =

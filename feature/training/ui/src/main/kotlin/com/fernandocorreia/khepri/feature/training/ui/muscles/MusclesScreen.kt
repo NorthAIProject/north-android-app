@@ -30,9 +30,9 @@ import com.fernandocorreia.khepri.core.ui.R
 import com.fernandocorreia.khepri.core.ui.SectionPage
 import com.fernandocorreia.khepri.core.ui.appLocale
 import com.fernandocorreia.khepri.core.ui.dayAndMonth
+import com.fernandocorreia.khepri.core.ui.muscleName
 import com.fernandocorreia.khepri.feature.training.domain.model.MuscleHeat
 import com.fernandocorreia.khepri.feature.training.domain.model.TrainedMuscle
-import com.fernandocorreia.khepri.feature.training.ui.components.muscleName
 import java.time.LocalDate
 
 @Composable

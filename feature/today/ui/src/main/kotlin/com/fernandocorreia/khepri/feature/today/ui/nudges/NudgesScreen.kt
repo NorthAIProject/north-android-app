@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 import com.fernandocorreia.khepri.core.ui.ActionRow
+import com.fernandocorreia.khepri.core.ui.DoneHeader
 import com.fernandocorreia.khepri.core.ui.ErrorLine
 import com.fernandocorreia.khepri.core.ui.GroupedSection
 import com.fernandocorreia.khepri.core.ui.Loadable
@@ -41,7 +42,6 @@ import com.fernandocorreia.khepri.core.ui.appLocale
 import com.fernandocorreia.khepri.core.ui.relativeTime
 import com.fernandocorreia.khepri.feature.today.domain.model.Nudge
 import com.fernandocorreia.khepri.feature.today.domain.model.Nudges
-import com.fernandocorreia.khepri.feature.today.ui.components.DoneHeader
 import java.time.Instant
 
 @Composable
