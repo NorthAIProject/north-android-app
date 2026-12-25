@@ -5,6 +5,7 @@ plugins {
 }
 
 dependencies {
+    api(project(":core:model"))
     implementation(project(":core:designsystem"))
     implementation(libs.vico.compose)
     implementation(libs.compose.ui.tooling.preview)

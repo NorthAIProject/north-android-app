@@ -12,6 +12,8 @@ import com.fernandocorreia.khepri.core.ui.Loadable
 import com.fernandocorreia.khepri.feature.today.ui.NOW
 import com.fernandocorreia.khepri.feature.today.ui.TODAY
 import com.fernandocorreia.khepri.feature.today.ui.ZONE
+import com.fernandocorreia.khepri.feature.today.ui.components.YourWeekCard
+import com.fernandocorreia.khepri.feature.today.ui.components.previewWeek
 import com.fernandocorreia.khepri.feature.today.ui.day
 import com.fernandocorreia.khepri.feature.today.ui.emptyToday
 import com.fernandocorreia.khepri.feature.today.ui.nudges.BellButton
@@ -33,7 +35,8 @@ class TodayScreenScreenshotTest {
     @get:Rule val compose = createComposeRule()
 
     private val shots = ScreenshotHarness(compose)
-    private val content = TodayUiState(Loadable.Content(today), Loadable.Content(day()), date = TODAY)
+    private val content =
+        TodayUiState(Loadable.Content(today), Loadable.Content(day()), week = previewWeek, date = TODAY)
     private var screen by mutableStateOf(content)
     private val zone = TimeZone.getDefault()
 
@@ -57,6 +60,16 @@ class TodayScreenScreenshotTest {
         shots.fontScale = 1f
         shots.language = "pt-PT"
         shots.capture("today_content_pt_pt")
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h200dp-xhdpi")
+    fun `the week, with large text`() {
+        shots.show { YourWeekCard(previewWeek.copy(workouts = 12), onOpen = {}) }
+        shots.capture("your_week")
+        shots.language = "pt-PT"
+        shots.fontScale = 2f
+        shots.capture("your_week_2x_pt_pt")
     }
 
     @Test

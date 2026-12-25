@@ -1,0 +1,76 @@
+package com.fernandocorreia.khepri.core.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.fernandocorreia.khepri.core.designsystem.component.KhepriEmblem
+import com.fernandocorreia.khepri.core.designsystem.theme.GeistFamily
+import com.fernandocorreia.khepri.core.designsystem.theme.MarcellusFamily
+
+/** 4:5, the size a feed post or a message preview shows whole: 1080 x 1350 at [SHARE_CARD_SCALE]. */
+public val ShareCardSize: DpSize = DpSize(360.dp, 450.dp)
+public const val SHARE_CARD_SCALE: Int = 3
+
+/** Text on a shared picture. A picture is drawn apart from the screen, so nothing is taken from what is round it. */
+public fun shareTextStyle(size: Int, weight: FontWeight = FontWeight.Normal, color: Color = ShareInk.Ivory): TextStyle =
+    TextStyle(
+        color = color,
+        fontSize = size.sp,
+        fontFamily = GeistFamily,
+        fontWeight = weight,
+    )
+
+/**
+ * The navy card every shared picture is: the emblem, [heading] with [detail] under it, [content] in what room is left,
+ * and the address.
+ */
+@Composable
+public fun ShareCard(
+    heading: String,
+    detail: String?,
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Column(
+        modifier
+            .size(ShareCardSize)
+            .background(Brush.linearGradient(listOf(ShareInk.ArmorNavy, ShareInk.ObsidianNavy)))
+            .padding(28.dp)
+    ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            KhepriEmblem(22.dp)
+            Text(BRAND, style = brandText(BRAND_SIZE).copy(letterSpacing = 1.sp))
+        }
+        Text(heading, Modifier.padding(top = 12.dp), style = brandText(HEADING_SIZE))
+        detail?.let {
+            Text(it, Modifier.padding(top = 2.dp), style = shareTextStyle(DETAIL_SIZE, color = ShareInk.Quiet))
+        }
+        Column(Modifier.weight(1f).fillMaxWidth(), content = content)
+        Text(ADDRESS, style = shareTextStyle(ADDRESS_SIZE, FontWeight.Medium, ShareInk.Faint))
+    }
+}
+
+private fun brandText(size: Int) = TextStyle(color = ShareInk.Ivory, fontSize = size.sp, fontFamily = MarcellusFamily)
+
+private const val BRAND = "Khepri"
+private const val ADDRESS = "kheprios.com"
+private const val BRAND_SIZE = 17
+private const val HEADING_SIZE = 32
+private const val DETAIL_SIZE = 15
+private const val ADDRESS_SIZE = 13

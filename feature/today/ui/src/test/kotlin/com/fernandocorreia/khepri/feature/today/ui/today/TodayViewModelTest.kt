@@ -6,13 +6,16 @@ import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.DataScope
 import com.fernandocorreia.khepri.core.model.Outcome
 import com.fernandocorreia.khepri.core.navigation.AppDestination
+import com.fernandocorreia.khepri.core.navigation.Sheet
 import com.fernandocorreia.khepri.core.testing.FakeDataChangeBus
 import com.fernandocorreia.khepri.core.testing.MainDispatcherExtension
 import com.fernandocorreia.khepri.core.testing.immediateAccountWrites
 import com.fernandocorreia.khepri.core.ui.ActionState
 import com.fernandocorreia.khepri.core.ui.Loadable
 import com.fernandocorreia.khepri.feature.today.domain.model.Day
+import com.fernandocorreia.khepri.feature.today.domain.model.YourWeek
 import com.fernandocorreia.khepri.feature.today.domain.usecase.LoadDayTrends
+import com.fernandocorreia.khepri.feature.today.domain.usecase.LoadYourWeek
 import com.fernandocorreia.khepri.feature.today.domain.usecase.ObserveDay
 import com.fernandocorreia.khepri.feature.today.domain.usecase.ObserveToday
 import com.fernandocorreia.khepri.feature.today.domain.usecase.RefreshDay
@@ -25,6 +28,7 @@ import com.fernandocorreia.khepri.feature.today.ui.MovableClock
 import com.fernandocorreia.khepri.feature.today.ui.NOW
 import com.fernandocorreia.khepri.feature.today.ui.TODAY
 import com.fernandocorreia.khepri.feature.today.ui.ZONE
+import com.fernandocorreia.khepri.feature.today.ui.components.previewWeek
 import com.fernandocorreia.khepri.feature.today.ui.day
 import com.fernandocorreia.khepri.feature.today.ui.emptyToday
 import com.fernandocorreia.khepri.feature.today.ui.fullDay
@@ -58,6 +62,7 @@ class TodayViewModelTest {
     private var clock = MovableClock(NOW, ZONE)
     private val watching = CoroutineScope(SupervisorJob())
     private val saved = SavedStateHandle()
+    private var weekResult: Outcome<YourWeek> = Outcome.Ok(previewWeek)
 
     /** Built inside each test, after the extension has set Main. */
     private val model by lazy {
@@ -69,6 +74,7 @@ class TodayViewModelTest {
             StartFast(repository, bus, immediateAccountWrites()),
             StopFast(repository, bus, immediateAccountWrites()),
             LoadDayTrends(repository),
+            LoadYourWeek { weekResult },
             navigator,
             clock,
             bus,
@@ -92,6 +98,26 @@ class TodayViewModelTest {
     }
 
     @AfterEach fun stopWatching() = watching.cancel()
+
+    @Test
+    fun `the week comes when it is read, stays when a refresh fails, and opens the recap`() {
+        stored(today)
+        repository.day(TODAY).value = Cached(day(), NOW)
+        weekResult = Outcome.Err(AppError.Network(interrupted = false))
+        watch()
+        assertNull(state.week)
+        assertEquals(Loadable.Content(today), state.today)
+        weekResult = Outcome.Ok(previewWeek)
+        model.onEvent(TodayEvent.Reload)
+        settle()
+        assertEquals(previewWeek, state.week)
+        weekResult = Outcome.Err(AppError.Network(interrupted = false))
+        model.onEvent(TodayEvent.Reload)
+        settle()
+        assertEquals(previewWeek, state.week)
+        model.onEvent(TodayEvent.OpenRecap)
+        assertEquals(listOf<Any>(Sheet.Recap), navigator.opened)
+    }
 
     @Test
     fun `content waits for the day for 2 s, then shows without it`() {

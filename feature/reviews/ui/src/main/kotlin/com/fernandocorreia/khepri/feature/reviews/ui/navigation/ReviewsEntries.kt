@@ -8,6 +8,8 @@ import com.fernandocorreia.khepri.core.navigation.Sheet
 import com.fernandocorreia.khepri.core.navigation.ui.EntryInstaller
 import com.fernandocorreia.khepri.core.navigation.ui.screen
 import com.fernandocorreia.khepri.core.ui.R
+import com.fernandocorreia.khepri.feature.reviews.ui.recap.RecapScreen
+import com.fernandocorreia.khepri.feature.reviews.ui.recap.RecapViewModel
 import com.fernandocorreia.khepri.feature.reviews.ui.reports.ReportsScreen
 import com.fernandocorreia.khepri.feature.reviews.ui.reports.ReportsViewModel
 import com.fernandocorreia.khepri.feature.reviews.ui.reports.detail.ReportScreen
@@ -27,6 +29,7 @@ internal constructor(
     internal val reports: @Composable () -> ReportsViewModel,
     internal val report: @Composable (Route.Report) -> ReportViewModel,
     internal val weekly: @Composable () -> WeeklyReviewViewModel,
+    internal val recap: @Composable () -> RecapViewModel,
 ) {
     @Inject
     constructor() :
@@ -34,13 +37,15 @@ internal constructor(
             reports = { hiltViewModel() },
             report = { route -> hiltViewModel<ReportViewModel, ReportViewModel.Factory> { it.create(route) } },
             weekly = { hiltViewModel() },
+            recap = { hiltViewModel() },
         )
 }
 
-/** Draws More › Reports with what it opens, and the weekly review. */
+/** Draws More › Reports with what it opens, the weekly review, and the recap Today's card opens. */
 class ReviewsEntries @Inject constructor(private val pages: ReviewsPages) : EntryInstaller {
     override fun EntryProviderScope<Route>.install() {
         screen<Sheet.WeeklyReview>(sheetTitle = R.string.plan_the_week) { WeeklyReviewScreen(pages.weekly()) }
+        screen<Sheet.Recap>(sheetTitle = R.string.your_week) { RecapScreen(pages.recap()) }
         screen<Route.Report> { route -> ReportScreen(pages.report(route)) }
     }
 

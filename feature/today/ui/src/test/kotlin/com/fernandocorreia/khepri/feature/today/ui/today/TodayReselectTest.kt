@@ -19,6 +19,7 @@ import androidx.navigation3.runtime.EntryProviderScope
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.fernandocorreia.khepri.core.common.Cached
 import com.fernandocorreia.khepri.core.common.SignedInState
+import com.fernandocorreia.khepri.core.model.Outcome
 import com.fernandocorreia.khepri.core.navigation.AppDestination
 import com.fernandocorreia.khepri.core.navigation.AppTab
 import com.fernandocorreia.khepri.core.navigation.NavigationRegistry
@@ -32,6 +33,7 @@ import com.fernandocorreia.khepri.core.screenshot.ScreenshotHarness
 import com.fernandocorreia.khepri.core.testing.FakeDataChangeBus
 import com.fernandocorreia.khepri.core.testing.immediateAccountWrites
 import com.fernandocorreia.khepri.feature.today.domain.usecase.LoadDayTrends
+import com.fernandocorreia.khepri.feature.today.domain.usecase.LoadYourWeek
 import com.fernandocorreia.khepri.feature.today.domain.usecase.ObserveDay
 import com.fernandocorreia.khepri.feature.today.domain.usecase.ObserveToday
 import com.fernandocorreia.khepri.feature.today.domain.usecase.RefreshDay
@@ -43,6 +45,7 @@ import com.fernandocorreia.khepri.feature.today.ui.MovableClock
 import com.fernandocorreia.khepri.feature.today.ui.NOW
 import com.fernandocorreia.khepri.feature.today.ui.TODAY
 import com.fernandocorreia.khepri.feature.today.ui.ZONE
+import com.fernandocorreia.khepri.feature.today.ui.components.previewWeek
 import com.fernandocorreia.khepri.feature.today.ui.day
 import com.fernandocorreia.khepri.feature.today.ui.today as storedToday
 import kotlinx.coroutines.CoroutineScope
@@ -93,6 +96,7 @@ class TodayReselectTest {
             StartFast(repository, bus, immediateAccountWrites()),
             StopFast(repository, bus, immediateAccountWrites()),
             LoadDayTrends(repository),
+            LoadYourWeek { Outcome.Ok(previewWeek) },
             navigator,
             MovableClock(NOW, ZONE),
             bus,

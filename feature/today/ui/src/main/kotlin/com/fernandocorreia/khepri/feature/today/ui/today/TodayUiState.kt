@@ -5,6 +5,7 @@ import com.fernandocorreia.khepri.core.ui.Loadable
 import com.fernandocorreia.khepri.feature.today.domain.model.Day
 import com.fernandocorreia.khepri.feature.today.domain.model.DayTrends
 import com.fernandocorreia.khepri.feature.today.domain.model.Today
+import com.fernandocorreia.khepri.feature.today.domain.model.YourWeek
 import com.fernandocorreia.khepri.feature.today.ui.myday.DaySheet
 import java.time.Instant
 import java.time.LocalDate
@@ -23,6 +24,8 @@ data class TodayUiState(
      * iOS `DayStore.trends`: not tied to [date]; a failed refresh keeps what loaded, and one with nothing shows none.
      */
     val trends: Loadable<DayTrends> = Loadable.Loading,
+    /** The last seven days in small; null until they are read. */
+    val week: YourWeek? = null,
     val date: LocalDate,
     /** The calendar day now, from the app clock: the header's date. */
     val calendarDay: LocalDate = date,

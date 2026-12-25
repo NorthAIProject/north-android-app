@@ -14,10 +14,12 @@ import com.fernandocorreia.khepri.feature.today.data.repository.DailyPostReposit
 import com.fernandocorreia.khepri.feature.today.data.repository.DayLogRepositoryImpl
 import com.fernandocorreia.khepri.feature.today.data.repository.NudgeRepositoryImpl
 import com.fernandocorreia.khepri.feature.today.data.repository.TodayRepositoryImpl
+import com.fernandocorreia.khepri.feature.today.data.repository.YourWeekRepositoryImpl
 import com.fernandocorreia.khepri.feature.today.domain.repository.DailyPostRepository
 import com.fernandocorreia.khepri.feature.today.domain.repository.DayLogRepository
 import com.fernandocorreia.khepri.feature.today.domain.repository.NudgeRepository
 import com.fernandocorreia.khepri.feature.today.domain.repository.TodayRepository
+import com.fernandocorreia.khepri.feature.today.domain.repository.YourWeekRepository
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
@@ -32,6 +34,8 @@ internal abstract class TodayDataModule {
     @Binds internal abstract fun log(impl: DayLogRepositoryImpl): DayLogRepository
 
     @Binds internal abstract fun nudges(impl: NudgeRepositoryImpl): NudgeRepository
+
+    @Binds internal abstract fun yourWeek(impl: YourWeekRepositoryImpl): YourWeekRepository
 
     @Binds internal abstract fun dailyPosts(impl: DailyPostRepositoryImpl): DailyPostRepository
 

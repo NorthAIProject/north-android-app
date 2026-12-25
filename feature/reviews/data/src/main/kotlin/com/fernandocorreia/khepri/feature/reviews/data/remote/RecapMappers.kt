@@ -1,12 +1,11 @@
 package com.fernandocorreia.khepri.feature.reviews.data.remote
 
 import com.fernandocorreia.khepri.core.api.endpoint.RecapApi
-import com.fernandocorreia.khepri.core.api.model.RecapDayDto
 import com.fernandocorreia.khepri.core.api.model.RecapDto
 import com.fernandocorreia.khepri.core.api.model.RecapSharedDto
 import com.fernandocorreia.khepri.core.api.model.RecapTotalsDto
 import com.fernandocorreia.khepri.core.api.model.ShareRecapRequestDto
-import com.fernandocorreia.khepri.core.model.AreaDay
+import com.fernandocorreia.khepri.core.network.toAreaDay
 import com.fernandocorreia.khepri.feature.reviews.domain.model.Recap
 import com.fernandocorreia.khepri.feature.reviews.domain.model.RecapAudience
 import com.fernandocorreia.khepri.feature.reviews.domain.model.RecapHighlight
@@ -41,8 +40,5 @@ internal fun RecapDto.toRecap() =
     )
 
 private fun RecapTotalsDto.toTotals() = RecapTotals(activeDays, workouts, sets, foodLogs, checkIns)
-
-private fun RecapDayDto.toAreaDay() =
-    AreaDay(date, trained = workouts + sets > 0, ate = foodLogs > 0, checkedIn = checkIns > 0)
 
 internal fun RecapSharedDto.toAudience() = if (trainingShared) RecapAudience.Friends else RecapAudience.OnlyYou
