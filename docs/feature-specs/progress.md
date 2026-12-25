@@ -35,6 +35,7 @@
 - The status is a row of the goal's page, with its name; iOS keeps it in the menu, so a closed goal does not say so there.
 - A link opens the goal as a page over the list; iOS opens a sheet.
 - A goal that could not be deleted stays open with the reason; iOS closes its page either way.
+- A goal deleted elsewhere leaves its open page with "did not load"; iOS keeps showing it.
 - A milestone, the status and the goal wait for the server's answer to a change before they take another.
 - A new milestone the server refused stays in its field; iOS clears it.
 - The deadline's calendar begins at the first day the server takes, today in UTC.

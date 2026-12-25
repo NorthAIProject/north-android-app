@@ -121,6 +121,15 @@ class GoalViewModelTest : GoalModelTest() {
     }
 
     @Test
+    fun `a change asks for the goal once`() {
+        watch(model.state)
+        assertEquals(1, repository.reads)
+        send(GoalEvent.Mark("sixteen", done = true))
+        assertEquals(2, repository.reads)
+        assertEquals(emptySet<String>(), state.pending)
+    }
+
+    @Test
     fun `two milestones marked at once both wait until a read has them`() {
         watch(model.state)
         val gate = CompletableDeferred<Unit>()

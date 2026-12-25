@@ -56,8 +56,11 @@ constructor(
 ) : ViewModel() {
     private val held = MutableStateFlow<Cached<GoalDetail>?>(null)
 
-    /** Grows with each change made: a read that began before one is out of date, and another follows it. */
+    /** Grows with each change announced: a read that began before one is out of date, and another follows it. */
     private var changes = 0
+
+    /** What [changes] was when the last read that counted began. */
+    private var landed = 0
 
     /** What was changed since the last read, still pending. */
     private val unread = mutableSetOf<String>()
@@ -75,7 +78,12 @@ constructor(
             )
 
     init {
-        viewModelScope.launch { bus.reloads(DataScope.Goals).collect { page.reload() } }
+        viewModelScope.launch {
+            bus.reloads(DataScope.Goals).collect {
+                changes++
+                page.reload()
+            }
+        }
     }
 
     fun onEvent(event: GoalEvent) {
@@ -116,6 +124,7 @@ constructor(
         val before = changes
         val answer = load(route.id)
         if (before != changes) return Outcome.Ok(Unit)
+        landed = before
         own.update { it.copy(pending = it.pending - unread) }
         unread.clear()
         return when (answer) {
@@ -162,14 +171,14 @@ constructor(
     ) {
         if (key in own.value.pending) return
         own.update { it.copy(pending = it.pending + key, refusal = null) }
+        val before = changes
         viewModelScope.launch {
             val answer = changeGoal(route.id, change)
             val error = (answer as? Outcome.Err)?.error
             if (error == null) {
-                changes++
-                unread += key
                 onDone()
-                page.reload()
+                // The announcement has the goal read again; that may have ended already.
+                if (landed > before) own.update { it.copy(pending = it.pending - key) } else unread += key
                 return@launch
             }
             if (error !is AppError.Network) page.reload()
