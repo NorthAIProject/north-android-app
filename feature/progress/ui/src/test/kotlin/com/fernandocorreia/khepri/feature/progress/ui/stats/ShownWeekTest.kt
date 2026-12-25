@@ -1,6 +1,7 @@
 package com.fernandocorreia.khepri.feature.progress.ui.stats
 
 import com.fernandocorreia.khepri.feature.progress.ui.WEEKS
+import com.fernandocorreia.khepri.feature.progress.ui.area.signed
 import com.fernandocorreia.khepri.feature.progress.ui.balance
 import java.util.Locale
 import org.junit.jupiter.api.Assertions.assertEquals

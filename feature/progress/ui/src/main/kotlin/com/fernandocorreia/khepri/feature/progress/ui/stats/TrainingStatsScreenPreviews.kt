@@ -19,7 +19,6 @@ private fun everyBlock(error: AppError): TrainingStatsUiState {
         plan = failed,
         strength = failed,
         balance = failed,
-        body = failed,
     )
 }
 

@@ -84,5 +84,6 @@ internal fun PlanChanges(revisions: List<PlanRevision>, modifier: Modifier = Mod
     }
 }
 
-private const val NO_VALUE = "–"
+/** Where a number would be, with nothing to count. */
+internal const val NO_VALUE = "–"
 internal const val TABULAR = "tnum"

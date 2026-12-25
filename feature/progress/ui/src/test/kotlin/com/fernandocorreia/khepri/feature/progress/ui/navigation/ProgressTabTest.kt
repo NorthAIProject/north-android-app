@@ -13,6 +13,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.fernandocorreia.khepri.core.common.SignedInState
 import com.fernandocorreia.khepri.core.model.AppError
+import com.fernandocorreia.khepri.core.model.InsightsArea
 import com.fernandocorreia.khepri.core.model.Outcome
 import com.fernandocorreia.khepri.core.navigation.AppDestination
 import com.fernandocorreia.khepri.core.navigation.AppTab
@@ -24,11 +25,15 @@ import com.fernandocorreia.khepri.core.navigation.Route
 import com.fernandocorreia.khepri.core.navigation.ui.TabHost
 import com.fernandocorreia.khepri.core.screenshot.ScreenshotHarness
 import com.fernandocorreia.khepri.core.testing.FakeDataChangeBus
+import com.fernandocorreia.khepri.feature.progress.domain.usecase.LoadActivityYear
+import com.fernandocorreia.khepri.feature.progress.domain.usecase.LoadAreaPage
 import com.fernandocorreia.khepri.feature.progress.domain.usecase.LoadAreasByWeek
 import com.fernandocorreia.khepri.feature.progress.domain.usecase.LoadBodyStats
 import com.fernandocorreia.khepri.feature.progress.domain.usecase.LoadConsistency
+import com.fernandocorreia.khepri.feature.progress.domain.usecase.LoadEatingHabits
 import com.fernandocorreia.khepri.feature.progress.domain.usecase.LoadHealthMetrics
 import com.fernandocorreia.khepri.feature.progress.domain.usecase.LoadInsightsSummary
+import com.fernandocorreia.khepri.feature.progress.domain.usecase.LoadLifting
 import com.fernandocorreia.khepri.feature.progress.domain.usecase.LoadMetric
 import com.fernandocorreia.khepri.feature.progress.domain.usecase.LoadMonthlyChanges
 import com.fernandocorreia.khepri.feature.progress.domain.usecase.LoadPlanAdherence
@@ -39,12 +44,17 @@ import com.fernandocorreia.khepri.feature.progress.domain.usecase.LoadTimeline
 import com.fernandocorreia.khepri.feature.progress.domain.usecase.LoadTrainingBalance
 import com.fernandocorreia.khepri.feature.progress.domain.usecase.StepMonth
 import com.fernandocorreia.khepri.feature.progress.ui.CLOCK
+import com.fernandocorreia.khepri.feature.progress.ui.FakeAccountUnits
+import com.fernandocorreia.khepri.feature.progress.ui.FakeAreaPageRepository
 import com.fernandocorreia.khepri.feature.progress.ui.FakeInsightsRepository
 import com.fernandocorreia.khepri.feature.progress.ui.FakeTrainingStatsRepository
+import com.fernandocorreia.khepri.feature.progress.ui.activity.ActivityYearViewModel
+import com.fernandocorreia.khepri.feature.progress.ui.area.AreaViewModel
 import com.fernandocorreia.khepri.feature.progress.ui.areas.AreasByWeekViewModel
 import com.fernandocorreia.khepri.feature.progress.ui.consistency.ConsistencyViewModel
 import com.fernandocorreia.khepri.feature.progress.ui.insights.InsightsViewModel
 import com.fernandocorreia.khepri.feature.progress.ui.lift.LiftStatsViewModel
+import com.fernandocorreia.khepri.feature.progress.ui.lifted.LiftedExerciseViewModel
 import com.fernandocorreia.khepri.feature.progress.ui.metric.MetricViewModel
 import com.fernandocorreia.khepri.feature.progress.ui.plan
 import com.fernandocorreia.khepri.feature.progress.ui.stats.TrainingStatsViewModel
@@ -102,7 +112,6 @@ class ProgressTabTest {
             LoadPlanAdherence(repository),
             LoadStrengthStats(repository),
             LoadTrainingBalance(repository),
-            LoadBodyStats(repository),
             StepMonth(CLOCK),
             navigator,
             bus,
@@ -127,8 +136,36 @@ class ProgressTabTest {
     private val areas by lazy { AreasByWeekViewModel(LoadAreasByWeek(insightsRepository), navigator, bus) }
     private val consistency by lazy { ConsistencyViewModel(LoadConsistency(insightsRepository), navigator, bus) }
     private val timelines = mutableMapOf<Route.InsightsTimeline, TimelineViewModel>()
+    private val areaPages = FakeAreaPageRepository()
+    private val units = FakeAccountUnits()
+    private val areaModels = mutableMapOf<Route.InsightsPage, AreaViewModel>()
+    private val years = mutableMapOf<Route.ActivityYear, ActivityYearViewModel>()
+    private val exercises = mutableMapOf<Route.LiftedExercise, LiftedExerciseViewModel>()
+
+    private fun area(route: Route.InsightsPage) =
+        AreaViewModel(
+            route,
+            LoadAreaPage(areaPages),
+            LoadBodyStats(repository),
+            LoadLifting(areaPages),
+            LoadEatingHabits(areaPages),
+            units,
+            navigator,
+            bus,
+            CLOCK,
+        )
+
+    private fun year(route: Route.ActivityYear) =
+        ActivityYearViewModel(route, LoadActivityYear(areaPages), navigator, bus)
+
+    private fun exercise(route: Route.LiftedExercise) =
+        LiftedExerciseViewModel(route, LoadLifting(areaPages), units, navigator, bus)
+
     private val pages =
         InsightsPages(
+            area = { areaModels.getOrPut(it) { area(it) } },
+            activity = { years.getOrPut(it) { year(it) } },
+            exercise = { exercises.getOrPut(it) { exercise(it) } },
             metric = { metrics.getOrPut(it) { MetricViewModel(it, LoadMetric(insightsRepository), navigator, bus) } },
             areas = { areas },
             consistency = { consistency },
@@ -255,5 +292,36 @@ class ProgressTabTest {
         compose.waitForIdle()
         assertEquals("week" to "meal", insightsRepository.timelinesAsked.last())
         compose.onNodeWithText("Meals (2)").assertIsDisplayed()
+    }
+
+    private fun open(tag: String) {
+        compose.onNodeWithTag(tag).performScrollTo().performClick()
+        compose.waitForIdle()
+    }
+
+    @Test
+    fun `an area opens over the window, and an activity over it`() {
+        show()
+        open("insights-cardio")
+        compose.onNodeWithTag("area-screen").assertIsDisplayed()
+        open("area-kind-Running")
+        compose.onNodeWithTag("activity-screen").assertIsDisplayed()
+        assertEquals(Route.ActivityYear("Running"), top)
+        compose.onNodeWithTag("section-back").performClick()
+        compose.waitForIdle()
+        assertEquals(Route.InsightsPage(InsightsArea.Cardio, "week"), top)
+    }
+
+    @Test
+    fun `training opens an exercise over its window, and Training Stats`() {
+        show()
+        open("insights-area-training")
+        open("area-exercise-barbell-squat")
+        compose.onNodeWithTag("exercise-window-screen").assertIsDisplayed()
+        assertEquals(Route.LiftedExercise("barbell-squat", "Barbell Squat", "week"), top)
+        compose.onNodeWithTag("section-back").performClick()
+        compose.waitForIdle()
+        open("area-training-stats")
+        assertEquals(Route.TrainingStats, top)
     }
 }

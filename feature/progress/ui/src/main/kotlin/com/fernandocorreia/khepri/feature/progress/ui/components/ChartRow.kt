@@ -21,8 +21,13 @@ internal fun ChartRow(height: Dp = 180.dp, content: @Composable (Modifier) -> Un
     }
 }
 
-/** What a chart says to somebody who cannot see it: every slot's [labels] with its value, in order. */
+/**
+ * What a chart says to somebody who cannot see it: every slot's [labels] with its value, in order. Past
+ * [MOST_SPOKEN_SLOTS] nobody listens to the end, so it is the [title] alone; the page says the rest in words.
+ */
 internal fun spokenSeries(title: String, labels: List<String>, values: List<String?>): String {
     val read = labels.zip(values).mapNotNull { (label, value) -> value?.let { "$label: $it" } }
-    return if (read.isEmpty()) title else read.joinToString(", ", prefix = "$title. ")
+    return if (read.isEmpty() || read.size > MOST_SPOKEN_SLOTS) title else read.joinToString(", ", prefix = "$title. ")
 }
+
+private const val MOST_SPOKEN_SLOTS = 31

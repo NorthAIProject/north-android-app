@@ -16,10 +16,8 @@ import com.fernandocorreia.khepri.feature.progress.ui.OCTOBER
 import com.fernandocorreia.khepri.feature.progress.ui.WEEKS
 import com.fernandocorreia.khepri.feature.progress.ui.balance
 import com.fernandocorreia.khepri.feature.progress.ui.block.StatsBlock
-import com.fernandocorreia.khepri.feature.progress.ui.body
 import com.fernandocorreia.khepri.feature.progress.ui.changes
 import com.fernandocorreia.khepri.feature.progress.ui.emptyBalance
-import com.fernandocorreia.khepri.feature.progress.ui.emptyBody
 import com.fernandocorreia.khepri.feature.progress.ui.emptyChanges
 import com.fernandocorreia.khepri.feature.progress.ui.noPlan
 import com.fernandocorreia.khepri.feature.progress.ui.plan
@@ -49,7 +47,6 @@ class TrainingStatsScreenshotTest {
             plan = loaded(plan()),
             strength = loaded(strength()),
             balance = loaded(balance()),
-            body = loaded(body()),
         )
     private var screen by mutableStateOf(content)
 
@@ -83,7 +80,6 @@ class TrainingStatsScreenshotTest {
             content.copy(
                 pickedWeek = WEEKS[0],
                 strength = loaded(strength(units = StatsUnits.Imperial)),
-                body = loaded(body().copy(units = StatsUnits.Imperial)),
             )
         shots.capture("training_stats_earlier_week_imperial")
         screen = content.copy(pickedWeek = WEEKS[3])
@@ -111,7 +107,6 @@ class TrainingStatsScreenshotTest {
                 plan = loaded(noPlan),
                 strength = loaded(strength(lifts = emptyList())),
                 balance = loaded(emptyBalance),
-                body = loaded(emptyBody),
             )
         shots.capture("training_stats_empty")
         val offline = failed(AppError.Network(interrupted = false))
@@ -121,11 +116,10 @@ class TrainingStatsScreenshotTest {
                 plan = failed(AppError.Server(500, "The numbers are resting.", null)),
                 strength = offline,
                 balance = failed(AppError.NotFound(null)),
-                body = offline,
             )
         shots.capture("training_stats_failed")
         val missing = failed(AppError.NotFound(null))
-        screen = TrainingStatsUiState(missing, null, null, missing, missing, missing, null, missing)
+        screen = TrainingStatsUiState(missing, plan = missing, strength = missing, balance = missing)
         shots.capture("training_stats_unavailable")
     }
 

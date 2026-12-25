@@ -4,14 +4,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
@@ -22,7 +19,7 @@ import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 import com.fernandocorreia.khepri.core.ui.R
 import com.fernandocorreia.khepri.feature.progress.domain.model.ActiveDay
 import com.fernandocorreia.khepri.feature.progress.domain.model.Consistency
-import com.fernandocorreia.khepri.feature.progress.ui.components.QuietText
+import com.fernandocorreia.khepri.feature.progress.ui.components.SwatchKeys
 
 /** Twelve columns of seven squares, the oldest week first, Monday at the top. TalkBack hears how many were active. */
 @Composable
@@ -45,21 +42,13 @@ internal fun DayGrid(consistency: Consistency, modifier: Modifier = Modifier) {
 /** What the two shades mean. */
 @Composable
 internal fun DayKeys(modifier: Modifier = Modifier) {
-    FlowRow(modifier, Arrangement.spacedBy(KhepriTheme.spacing.lg)) {
-        DayKey(KhepriTheme.colors.signal, stringResource(R.string.trained))
-        DayKey(checkedInColor(), stringResource(R.string.checked_in))
-    }
-}
-
-@Composable
-private fun DayKey(color: Color, label: String) {
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(KhepriTheme.spacing.sm),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(Modifier.size(10.dp).background(color, RoundedCornerShape(2.dp)))
-        QuietText(label)
-    }
+    SwatchKeys(
+        listOf(
+            KhepriTheme.colors.signal to stringResource(R.string.trained),
+            checkedInColor() to stringResource(R.string.checked_in),
+        ),
+        modifier,
+    )
 }
 
 @Composable

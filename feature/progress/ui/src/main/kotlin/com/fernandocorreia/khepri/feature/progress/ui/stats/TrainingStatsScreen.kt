@@ -55,7 +55,6 @@ internal fun TrainingStatsContent(
             PlanSection(state, onEvent)
             StrengthSection(state, onEvent)
             BalanceSections(state, onEvent)
-            BodySections(state, onEvent)
         }
     }
 }

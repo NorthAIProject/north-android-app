@@ -20,6 +20,7 @@ import com.fernandocorreia.khepri.feature.progress.ui.components.BodyText
 import com.fernandocorreia.khepri.feature.progress.ui.components.Figure
 import com.fernandocorreia.khepri.feature.progress.ui.components.FigureGrid
 import com.fernandocorreia.khepri.feature.progress.ui.components.TABULAR
+import com.fernandocorreia.khepri.feature.progress.ui.components.daysText
 import com.fernandocorreia.khepri.feature.progress.ui.page.AnswerScreen
 import com.fernandocorreia.khepri.feature.progress.ui.page.PageEvent
 import com.fernandocorreia.khepri.feature.progress.ui.page.PageUiState
@@ -87,7 +88,3 @@ private fun streaks(consistency: Consistency): List<Figure> =
             Figure(stringResource(R.string.check_in_streak_2), daysText(consistency.checkInStreak))
         } else null,
     )
-
-@Composable
-private fun daysText(days: Int): String =
-    if (days == 1) stringResource(R.string.text_1_day) else stringResource(R.string.x_days, days)

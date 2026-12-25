@@ -8,7 +8,6 @@ enum class StatsPart {
     Plan,
     Strength,
     Balance,
-    Body,
 }
 
 sealed interface TrainingStatsEvent {

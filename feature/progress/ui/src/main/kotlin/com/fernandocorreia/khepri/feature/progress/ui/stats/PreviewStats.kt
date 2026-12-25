@@ -1,7 +1,7 @@
 package com.fernandocorreia.khepri.feature.progress.ui.stats
 
 import com.fernandocorreia.khepri.core.ui.Loadable
-import com.fernandocorreia.khepri.feature.progress.domain.model.BodyStats
+import com.fernandocorreia.khepri.core.ui.copy
 import com.fernandocorreia.khepri.feature.progress.domain.model.ChangeDirection
 import com.fernandocorreia.khepri.feature.progress.domain.model.ChangeFamily
 import com.fernandocorreia.khepri.feature.progress.domain.model.LiftHistory
@@ -22,7 +22,6 @@ import com.fernandocorreia.khepri.feature.progress.domain.model.StatsUnits
 import com.fernandocorreia.khepri.feature.progress.domain.model.StrengthStats
 import com.fernandocorreia.khepri.feature.progress.domain.model.TrainingBalance
 import com.fernandocorreia.khepri.feature.progress.domain.model.WeeklyLoad
-import com.fernandocorreia.khepri.feature.progress.domain.model.WeightTrend
 import com.fernandocorreia.khepri.feature.progress.ui.block.StatsBlock
 import java.time.LocalDate
 import java.time.YearMonth
@@ -121,22 +120,6 @@ internal fun previewShortStats(): TrainingStatsUiState {
                     short,
                     needs("Log a working set"),
                     "No working sets logged in these weeks.",
-                )
-            ),
-        body =
-            shown(
-                BodyStats(
-                    StatsRange.Quarter,
-                    StatsUnits.Metric,
-                    WeightTrend(
-                        short,
-                        emptyList(),
-                        emptyList(),
-                        emptyList(),
-                        null,
-                        "Too few weigh-ins to read a rate.",
-                    ),
-                    emptyList(),
                 )
             ),
     )

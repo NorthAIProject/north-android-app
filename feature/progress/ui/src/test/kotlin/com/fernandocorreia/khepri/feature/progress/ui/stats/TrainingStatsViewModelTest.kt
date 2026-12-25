@@ -10,7 +10,6 @@ import com.fernandocorreia.khepri.core.testing.MainDispatcherExtension
 import com.fernandocorreia.khepri.core.ui.Loadable
 import com.fernandocorreia.khepri.feature.progress.domain.model.MonthSteps
 import com.fernandocorreia.khepri.feature.progress.domain.model.StatsRange
-import com.fernandocorreia.khepri.feature.progress.domain.usecase.LoadBodyStats
 import com.fernandocorreia.khepri.feature.progress.domain.usecase.LoadMonthlyChanges
 import com.fernandocorreia.khepri.feature.progress.domain.usecase.LoadPlanAdherence
 import com.fernandocorreia.khepri.feature.progress.domain.usecase.LoadStrengthStats
@@ -23,7 +22,6 @@ import com.fernandocorreia.khepri.feature.progress.ui.NOVEMBER
 import com.fernandocorreia.khepri.feature.progress.ui.OCTOBER
 import com.fernandocorreia.khepri.feature.progress.ui.WEEKS
 import com.fernandocorreia.khepri.feature.progress.ui.balance
-import com.fernandocorreia.khepri.feature.progress.ui.body
 import com.fernandocorreia.khepri.feature.progress.ui.changes
 import com.fernandocorreia.khepri.feature.progress.ui.plan
 import com.fernandocorreia.khepri.feature.progress.ui.strength
@@ -59,7 +57,6 @@ class TrainingStatsViewModelTest {
             LoadPlanAdherence(repository),
             LoadStrengthStats(repository),
             LoadTrainingBalance(repository),
-            LoadBodyStats(repository),
             StepMonth(CLOCK),
             navigator,
             bus,
@@ -84,15 +81,13 @@ class TrainingStatsViewModelTest {
     @AfterEach fun stopWatching() = watching.cancel()
 
     @Test
-    fun `every part loads once, strength and body over three months`() {
+    fun `every part loads once, strength over three months`() {
         watch()
         assertEquals(changes(), state.changes.value)
         assertEquals(plan(), state.plan.value)
         assertEquals(strength(), state.strength.value)
         assertEquals(balance(), state.balance.value)
-        assertEquals(body(), state.body.value)
         assertEquals(listOf(StatsRange.Quarter), repository.strengthRanges)
-        assertEquals(listOf(StatsRange.Quarter), repository.bodyRanges)
         assertEquals(listOf(null), repository.monthsAsked)
         assertEquals(1, repository.planRequests)
         assertEquals(1, repository.balanceRequests)
@@ -144,7 +139,6 @@ class TrainingStatsViewModelTest {
         assertEquals(OFFLINE.error, state.refreshError)
         assertFalse(state.pulling)
         repository.strengthResult = Outcome.Ok(strength())
-        repository.bodyResult = Outcome.Ok(body())
         repository.balanceResult = Outcome.Ok(balance())
         repository.planResult = Outcome.Ok(plan())
         repository.changesResult = { Outcome.Ok(changes()) }
@@ -176,7 +170,7 @@ class TrainingStatsViewModelTest {
     }
 
     @Test
-    fun `reloading behind the calm state does not flash five spinners`() {
+    fun `reloading behind the calm state does not flash four spinners`() {
         repository.failAll(MISSING)
         watch()
         repository.balanceGate = CompletableDeferred()
@@ -186,18 +180,18 @@ class TrainingStatsViewModelTest {
 
     @Test
     fun `one part missing on the server is missing alone`() {
-        repository.bodyResult = MISSING
+        repository.planResult = MISSING
         watch()
-        assertTrue(state.body.isMissing)
+        assertTrue(state.plan.isMissing)
         assertFalse(state.isUnavailable)
     }
 
     @Test
     fun `a part gone from the server keeps what is shown and says nothing`() {
         watch()
-        repository.bodyResult = MISSING
+        repository.planResult = MISSING
         send(TrainingStatsEvent.Refresh)
-        assertEquals(body(), state.body.value)
+        assertEquals(plan(), state.plan.value)
         assertNull(state.refreshError)
     }
 

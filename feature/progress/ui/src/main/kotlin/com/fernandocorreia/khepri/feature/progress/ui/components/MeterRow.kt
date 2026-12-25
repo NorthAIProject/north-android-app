@@ -36,7 +36,7 @@ internal fun MeterRow(
 internal fun Meter(
     label: String,
     value: String,
-    fraction: Double,
+    fraction: Double?,
     modifier: Modifier = Modifier,
     color: Color = KhepriTheme.colors.signal,
     valueColor: Color = KhepriTheme.colors.mutedForeground,
@@ -50,6 +50,7 @@ internal fun Meter(
                 color = valueColor,
             )
         }
+        if (fraction == null) return@Column
         Box(Modifier.fillMaxWidth().height(BAR_HEIGHT).clip(CircleShape).background(KhepriTheme.colors.muted)) {
             Box(
                 Modifier.fillMaxWidth(fraction.toFloat().coerceIn(0f, 1f))

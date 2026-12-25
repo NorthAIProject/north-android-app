@@ -565,5 +565,35 @@
     "es": "Sin cambios",
     "pt-PT": "Sem alteração",
     "pt-BR": "Sem alteração"
+  },
+  "value_bpm": {
+    "en": "%1$s bpm",
+    "es": "%1$s bpm",
+    "pt-PT": "%1$s bpm",
+    "pt-BR": "%1$s bpm"
+  },
+  "value_ms": {
+    "en": "%1$s ms",
+    "es": "%1$s ms",
+    "pt-PT": "%1$s ms",
+    "pt-BR": "%1$s ms"
+  },
+  "value_metres": {
+    "en": "%1$s m",
+    "es": "%1$s m",
+    "pt-PT": "%1$s m",
+    "pt-BR": "%1$s m"
+  },
+  "value_pace": {
+    "en": "%1$s /km",
+    "es": "%1$s /km",
+    "pt-PT": "%1$s /km",
+    "pt-BR": "%1$s /km"
+  },
+  "value_out_of_5": {
+    "en": "%1$s / 5",
+    "es": "%1$s / 5",
+    "pt-PT": "%1$s / 5",
+    "pt-BR": "%1$s / 5"
   }
 }

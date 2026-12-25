@@ -6,18 +6,28 @@ import com.fernandocorreia.khepri.core.model.Outcome
 import com.fernandocorreia.khepri.core.navigation.Route
 import com.fernandocorreia.khepri.core.testing.FakeDataChangeBus
 import com.fernandocorreia.khepri.core.testing.MainDispatcherExtension
+import com.fernandocorreia.khepri.feature.progress.domain.model.StatsUnits
+import com.fernandocorreia.khepri.feature.progress.domain.usecase.LoadActivityYear
 import com.fernandocorreia.khepri.feature.progress.domain.usecase.LoadAreasByWeek
 import com.fernandocorreia.khepri.feature.progress.domain.usecase.LoadConsistency
+import com.fernandocorreia.khepri.feature.progress.domain.usecase.LoadLifting
 import com.fernandocorreia.khepri.feature.progress.domain.usecase.LoadMetric
+import com.fernandocorreia.khepri.feature.progress.ui.FakeAccountUnits
+import com.fernandocorreia.khepri.feature.progress.ui.FakeAreaPageRepository
 import com.fernandocorreia.khepri.feature.progress.ui.FakeInsightsRepository
 import com.fernandocorreia.khepri.feature.progress.ui.FakeNavigator
+import com.fernandocorreia.khepri.feature.progress.ui.activity.ActivityYearViewModel
+import com.fernandocorreia.khepri.feature.progress.ui.activityYear
 import com.fernandocorreia.khepri.feature.progress.ui.areas
 import com.fernandocorreia.khepri.feature.progress.ui.areas.AreasByWeekViewModel
 import com.fernandocorreia.khepri.feature.progress.ui.consistency
 import com.fernandocorreia.khepri.feature.progress.ui.consistency.ConsistencyViewModel
+import com.fernandocorreia.khepri.feature.progress.ui.lifted
+import com.fernandocorreia.khepri.feature.progress.ui.lifted.LiftedExerciseViewModel
 import com.fernandocorreia.khepri.feature.progress.ui.metric
 import com.fernandocorreia.khepri.feature.progress.ui.metric.MetricViewModel
 import com.fernandocorreia.khepri.feature.progress.ui.stats.failed
+import com.fernandocorreia.khepri.feature.progress.ui.stats.loaded
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
@@ -37,6 +47,7 @@ class AnswerPageTest {
     @JvmField @RegisterExtension val main = MainDispatcherExtension(StandardTestDispatcher())
 
     private val repository = FakeInsightsRepository()
+    private val areaPages = FakeAreaPageRepository()
     private val navigator = FakeNavigator()
     private val bus = FakeDataChangeBus()
     private val watching = CoroutineScope(SupervisorJob())
@@ -75,6 +86,36 @@ class AnswerPageTest {
         assertEquals(areas(), model.state.value.answer.value)
         model.onEvent(PageEvent.Back)
         assertEquals(listOf<Route>(Route.InsightsAreas), navigator.closed)
+    }
+
+    @Test
+    fun `an activity's year is asked for by its name`() {
+        val route = Route.ActivityYear("Running")
+        val model = ActivityYearViewModel(route, LoadActivityYear(areaPages), navigator, bus)
+        watch(model.state)
+        assertEquals(activityYear(), model.state.value.answer.value)
+        assertEquals(listOf("year Running"), areaPages.asked)
+        model.onEvent(PageEvent.Back)
+        assertEquals(listOf<Route>(route), navigator.closed)
+    }
+
+    @Test
+    fun `an exercise is found in its window's lifting, in the account's units`() {
+        val route = Route.LiftedExercise("barbell-squat", "Barbell Squat", "month")
+        val model = LiftedExerciseViewModel(route, LoadLifting(areaPages), FakeAccountUnits(true), navigator, bus)
+        watch(model.state)
+        assertEquals("Barbell Squat", model.state.value.name)
+        assertEquals(lifted(), model.state.value.page.answer.value)
+        assertEquals(StatsUnits.Imperial, model.state.value.units)
+        assertEquals(listOf("lifting month"), areaPages.asked)
+    }
+
+    @Test
+    fun `an exercise with no sets left in the window is an answer, not a failure`() {
+        val route = Route.LiftedExercise("bench", "Bench", "week")
+        val model = LiftedExerciseViewModel(route, LoadLifting(areaPages), FakeAccountUnits(), navigator, bus)
+        watch(model.state)
+        assertEquals(loaded(null), model.state.value.page.answer)
     }
 
     @Test

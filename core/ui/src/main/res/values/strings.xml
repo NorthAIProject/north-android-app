@@ -1822,6 +1822,11 @@
     <string name="usually_x_s">Usually %1$ss.</string>
     <string name="usually_x_s_around_x_00">Usually %1$ss, around %2$d:00.</string>
     <string name="value">Value</string>
+    <string name="value_bpm">%1$s bpm</string>
+    <string name="value_metres">%1$s m</string>
+    <string name="value_ms">%1$s ms</string>
+    <string name="value_out_of_5">%1$s / 5</string>
+    <string name="value_pace">%1$s /km</string>
     <string name="verified">Verified</string>
     <string name="verify">Verify</string>
     <string name="version_x">Version %1$s</string>
