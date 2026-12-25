@@ -50,6 +50,9 @@
   numbers that do not follow it.
 - The first day ahead reads "Tomorrow" and the seventh "In 7 days"; iOS says "In 1 days" and "In 1 weeks".
 - "Back to Today" stands under the slider, so the slider never moves while it is dragged.
+- A forecast's range stands under its name, so a row keeps its height as the day moves; iOS sets it beside the name.
+- A range whose ends round to the same number shows that one number on any day; iOS does so only today.
+- A lift left alone for more than twelve weeks draws all its history; iOS draws an empty chart.
 - A lift's page covers the sheet, and Back brings the sheet up again; iOS pushes it inside the sheet.
 - TalkBack reads the fan chart as the range every four weeks; iOS offers VoiceOver's audio graph.
 

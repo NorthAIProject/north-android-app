@@ -18,9 +18,11 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
@@ -86,14 +88,17 @@ private fun Heading(forecast: Forecast, offsetDays: Int) {
     }
 }
 
-/** "139.4–142.2 kg"; one number when both ends read the same, as the first days' can. */
+/**
+ * "139.4–142.2 kg"; one number when both ends read the same, as the first days' can. TalkBack gets it in words, as text
+ * and not a description: a description can be read in place of the rest of the row.
+ */
 @Composable
 private fun ExpectedRange(point: ForecastPoint, unit: String) {
     val low = oneDecimal(point.low)
     val high = oneDecimal(point.high)
     val spoken = stringResource(R.string.x_to_x_x, low, high, unit)
     if (low == high) Number("$low $unit")
-    else Number("$low–$high $unit", Modifier.semantics { contentDescription = spoken })
+    else Number("$low–$high $unit", Modifier.clearAndSetSemantics { text = AnnotatedString(spoken) })
 }
 
 @Composable

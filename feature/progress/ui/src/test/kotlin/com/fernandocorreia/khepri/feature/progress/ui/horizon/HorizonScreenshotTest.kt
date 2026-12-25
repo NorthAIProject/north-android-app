@@ -4,6 +4,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performScrollTo
@@ -19,6 +21,8 @@ import com.fernandocorreia.khepri.feature.progress.ui.block.StatsBlock
 import com.fernandocorreia.khepri.feature.progress.ui.horizon.lift.HorizonLiftContent
 import com.fernandocorreia.khepri.feature.progress.ui.horizon.lift.LiftAhead
 import com.fernandocorreia.khepri.feature.progress.ui.page.PageUiState
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -62,6 +66,18 @@ class HorizonScreenshotTest {
         compose.onNodeWithTag("horizon-day").performScrollTo()
         state = ready.copy(dayIndex = previewOffsets.indexOf(56))
         shots.capture("horizon_ahead")
+        val row = compose.onNodeWithTag("horizon-forecast-barbell-squat").fetchSemanticsNode().config
+        assertEquals(
+            listOf(
+                "Barbell Squat",
+                "Progressing",
+                "Est. 1RM",
+                "139.4 to 142.2 kg",
+                "Would have landed in range 23 of 23 times",
+            ),
+            row[SemanticsProperties.Text].map { it.text },
+        )
+        assertNull(row.getOrNull(SemanticsProperties.ContentDescription))
         val untrained =
             previewHorizon.days.map { HorizonDay(it.offsetDays, it.date, it.fatigue, listOf("quads", "delts")) }
         val whatIf = WhatIf(weeksOff = 3, extraSession = true)
