@@ -12,7 +12,12 @@ import java.io.File
 import java.io.FileNotFoundException
 
 /** One folder of the app's cache whose files, named as [names] says, another app may be given the address of. */
-internal class CacheFolder(private val folder: String, val names: Regex, val type: String) {
+internal class CacheFolder(
+    private val folder: String,
+    val names: Regex,
+    val type: String,
+    val isReadOnly: Boolean,
+) {
     fun file(context: Context): File = File(context.cacheDir, folder)
 
     fun authority(context: Context): String = "${context.packageName}.$folder"
@@ -29,6 +34,7 @@ public abstract class CacheFileProvider internal constructor(private val folder:
     override fun onCreate(): Boolean = true
 
     override fun openFile(uri: Uri, mode: String): ParcelFileDescriptor {
+        if (folder.isReadOnly && mode != "r") throw SecurityException("Read only: $uri")
         val file = file(uri) ?: throw FileNotFoundException("No file at $uri")
         return ParcelFileDescriptor.open(file, ParcelFileDescriptor.parseMode(mode))
     }
@@ -43,9 +49,9 @@ public abstract class CacheFileProvider internal constructor(private val folder:
         sortOrder: String?,
     ): Cursor? {
         val file = file(uri) ?: return null
-        return MatrixCursor(arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE)).apply {
-            addRow(arrayOf<Any>(file.name, file.length()))
-        }
+        val facts = mapOf<String, Any>(OpenableColumns.DISPLAY_NAME to file.name, OpenableColumns.SIZE to file.length())
+        val columns = projection ?: facts.keys.toTypedArray()
+        return MatrixCursor(columns).apply { addRow(columns.map(facts::get)) }
     }
 
     override fun insert(uri: Uri, values: ContentValues?): Uri? = null
@@ -63,13 +69,13 @@ public abstract class CacheFileProvider internal constructor(private val folder:
 /** Lets the camera app write one photo into this app's cache. */
 public class CapturedPhotoProvider : CacheFileProvider(Captures) {
     internal companion object {
-        val Captures = CacheFolder("captures", Regex("capture-[0-9a-f-]+\\.jpg"), "image/jpeg")
+        val Captures = CacheFolder("captures", Regex("capture-[0-9a-f-]+\\.jpg"), "image/jpeg", isReadOnly = false)
     }
 }
 
-/** Lets the app a picture is shared to read it. The intent grants reading only. */
+/** Lets the app a picture is shared to read it, and nothing more whatever the intent grants. */
 public class SharedPictureProvider : CacheFileProvider(Shares) {
     internal companion object {
-        val Shares = CacheFolder("shares", Regex("khepri-[0-9a-f-]+\\.png"), "image/png")
+        val Shares = CacheFolder("shares", Regex("khepri-[0-9a-f-]+\\.png"), "image/png", isReadOnly = true)
     }
 }

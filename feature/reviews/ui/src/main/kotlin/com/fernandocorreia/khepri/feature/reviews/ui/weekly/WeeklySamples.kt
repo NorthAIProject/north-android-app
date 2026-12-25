@@ -7,9 +7,11 @@ import com.fernandocorreia.khepri.feature.reviews.domain.model.WeekDraft
 import com.fernandocorreia.khepri.feature.reviews.domain.model.WeekFocus
 import com.fernandocorreia.khepri.feature.reviews.domain.model.WeekVolume
 import com.fernandocorreia.khepri.feature.reviews.domain.model.WeeklyReview
+import java.time.LocalDate
 
 internal val previewWeeklyReview =
     WeeklyReview(
+        planning = LocalDate.of(2026, 11, 23),
         report =
             """
             ## What moved

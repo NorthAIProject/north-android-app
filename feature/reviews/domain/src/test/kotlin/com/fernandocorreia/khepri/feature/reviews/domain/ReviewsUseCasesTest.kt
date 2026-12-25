@@ -16,6 +16,7 @@ import com.fernandocorreia.khepri.feature.reviews.domain.usecase.ArchiveReport
 import com.fernandocorreia.khepri.feature.reviews.domain.usecase.PostRecap
 import com.fernandocorreia.khepri.feature.reviews.domain.usecase.RateReport
 import com.fernandocorreia.khepri.feature.reviews.domain.usecase.SaveWeek
+import java.time.LocalDate
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
@@ -54,7 +55,7 @@ class ReviewsUseCasesTest {
 
     private suspend fun writeAll() {
         PostRecap(recaps, bus, writes)(RecapRange.Week, shareTraining = true)
-        SaveWeek(weeks, bus, writes)(WeekDraft(emptyList(), emptyList(), WeekVolume.Hold))
+        SaveWeek(weeks, bus, writes)(WeekDraft(LocalDate.of(2026, 10, 5), emptyList(), emptyList(), WeekVolume.Hold))
         RateReport(reports, writes)("id", helpful = true)
         ArchiveReport(reports, bus, writes)("id")
     }

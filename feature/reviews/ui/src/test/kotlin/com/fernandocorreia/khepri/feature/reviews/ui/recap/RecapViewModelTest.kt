@@ -107,17 +107,19 @@ class RecapViewModelTest : ReviewsModelTest() {
     }
 
     @Test
-    fun `a refused post says why, and another range starts clean`() {
+    fun `a refused post says why, and only of its own range`() {
         watch(model.state)
         repository.posted = Outcome.Err(offline)
         send(RecapEvent.Post)
         assertEquals(RecapPost.Failed(offline), state.post)
         send(RecapEvent.Pick(RecapRange.Month))
         assertEquals(RecapPost.None, state.post)
+        send(RecapEvent.Pick(RecapRange.Week))
+        assertEquals(RecapPost.Failed(offline), state.post)
     }
 
     @Test
-    fun `a post is made once, and says nothing under another range`() {
+    fun `a post is made once, and is told of under its own range`() {
         watch(model.state)
         repository.gate = CompletableDeferred()
         repository.posted = Outcome.Ok(RecapAudience.OnlyYou)
@@ -125,10 +127,14 @@ class RecapViewModelTest : ReviewsModelTest() {
         send(RecapEvent.Pick(RecapRange.Month))
         send(RecapEvent.Post)
         assertEquals(1, repository.posts.size)
+        assertTrue(state.isPosting)
         repository.gate?.complete(Unit)
         settle()
         assertEquals(RecapPost.None, state.post)
-        assertFalse(state.isAsking)
+        assertFalse(state.isPosting || state.isAsking)
+        send(RecapEvent.Pick(RecapRange.Week))
+        assertEquals(RecapPost.Hidden, state.post)
+        assertTrue(state.isAsking)
     }
 
     @Test

@@ -8,6 +8,7 @@ import com.fernandocorreia.khepri.core.navigation.Sheet
 import com.fernandocorreia.khepri.core.ui.Loadable
 import com.fernandocorreia.khepri.feature.reviews.domain.model.RankedGoal
 import com.fernandocorreia.khepri.feature.reviews.domain.model.WeekDraft
+import com.fernandocorreia.khepri.feature.reviews.domain.model.WeekFocus
 import com.fernandocorreia.khepri.feature.reviews.domain.model.WeekVolume
 import com.fernandocorreia.khepri.feature.reviews.domain.usecase.LoadWeeklyReview
 import com.fernandocorreia.khepri.feature.reviews.domain.usecase.SaveWeek
@@ -66,7 +67,14 @@ class WeeklyReviewViewModelTest : ReviewsModelTest() {
         assertEquals(listOf("read", "run", "deck"), state.goals.map { it.id })
         send(WeeklyReviewEvent.Save)
         assertEquals(
-            listOf(WeekDraft(listOf("Three runs", "", ""), listOf("read", "run", "deck"), WeekVolume.Deload)),
+            listOf(
+                WeekDraft(
+                    previewWeeklyReview.planning,
+                    listOf("Three runs", "", ""),
+                    listOf("read", "run", "deck"),
+                    WeekVolume.Deload,
+                )
+            ),
             repository.saved,
         )
         assertEquals(listOf(DataScope.Goals, DataScope.Training), bus.emitted)
@@ -102,7 +110,10 @@ class WeeklyReviewViewModelTest : ReviewsModelTest() {
     fun `a priority is no longer than the server takes`() {
         watch(model.state)
         send(WeeklyReviewEvent.Prioritize(1, "x".repeat(200)))
-        assertEquals(WeekDraft.MAX_LENGTH, state.draft?.priorities?.get(1)?.length)
+        assertEquals(120, state.draft?.priorities?.get(1)?.length)
+        // An emoji is one of them and is not cut in two.
+        send(WeeklyReviewEvent.Prioritize(1, "x".repeat(119) + "🏃🏃"))
+        assertEquals("x".repeat(119) + "🏃", state.draft?.priorities?.get(1))
     }
 
     @Test
@@ -129,6 +140,60 @@ class WeeklyReviewViewModelTest : ReviewsModelTest() {
         assertEquals("Three runs", again.state.value.draft?.priorities?.first())
         assertEquals("read", again.state.value.draft?.goalOrder?.first())
         assertTrue(again.state.value.isHeld)
+    }
+
+    @Test
+    fun `what was chosen for one week is not kept for another`() {
+        watch(model.state)
+        send(WeeklyReviewEvent.Next, WeeklyReviewEvent.Prioritize(0, "Three runs"))
+        repository.review = previewWeeklyReview.copy(planning = previewWeeklyReview.planning.plusWeeks(1))
+        val again = model()
+        watch(again.state)
+        assertEquals(WeekDraft.of(repository.review), again.state.value.draft)
+        assertEquals(WeekStep.Week, again.state.value.step)
+    }
+
+    @Test
+    fun `a week saved is not the next one saved`() {
+        watch(model.state)
+        send(WeeklyReviewEvent.Save)
+        assertTrue(state.isDone)
+        repository.review = previewWeeklyReview.copy(planning = previewWeeklyReview.planning.plusWeeks(1))
+        send(WeeklyReviewEvent.Retry)
+        assertFalse(state.isDone)
+    }
+
+    @Test
+    fun `a review asked for before a save and answered after it is asked for again`() {
+        repository.unread = offline
+        watch(model.state)
+        repository.unread = null
+        send(WeeklyReviewEvent.Retry)
+        send(WeeklyReviewEvent.PickVolume(WeekVolume.Build))
+        val answer = CompletableDeferred<Unit>()
+        repository.readGate = answer
+        send(WeeklyReviewEvent.Retry)
+        send(WeeklyReviewEvent.Save)
+        repository.review = previewWeeklyReview.copy(current = WeekFocus(emptyList(), WeekVolume.Build))
+        answer.complete(Unit)
+        settle()
+        assertEquals(WeekVolume.Build, state.draft?.volume)
+        assertTrue(state.isDone)
+    }
+
+    @Test
+    fun `Back does nothing while it is saving, and leaves at once with no review to go back through`() {
+        watch(model.state)
+        send(WeeklyReviewEvent.Next)
+        repository.gate = CompletableDeferred()
+        send(WeeklyReviewEvent.Save, WeeklyReviewEvent.Back)
+        assertEquals(WeekStep.Priorities, state.step)
+        repository.unread = offline
+        val again = model()
+        watch(again.state)
+        assertEquals(WeekStep.Priorities, again.state.value.step)
+        again.onEvent(WeeklyReviewEvent.Back)
+        assertEquals(listOf<Route>(Sheet.WeeklyReview), navigator.closed)
     }
 
     @Test

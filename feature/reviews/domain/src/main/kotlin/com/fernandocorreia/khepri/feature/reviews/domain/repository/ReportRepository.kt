@@ -5,7 +5,7 @@ import com.fernandocorreia.khepri.feature.reviews.domain.model.Report
 import com.fernandocorreia.khepri.feature.reviews.domain.model.ReportSummary
 
 interface ReportRepository {
-    /** Newest first; the archived ones alone, or the rest. */
+    /** Newest first; the archived ones among the others, or without them. */
     suspend fun reports(archived: Boolean): Outcome<List<ReportSummary>>
 
     suspend fun report(id: String): Outcome<Report>

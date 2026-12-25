@@ -8,16 +8,27 @@ import com.fernandocorreia.khepri.feature.reviews.domain.model.RecapRange
 import java.time.ZoneId
 import java.time.ZoneOffset
 
-/** [isAsking] while the person is asked to share training, which friends need to see the post. */
+/** What became of the post of each range, and the ranges whose post friends will not see until the person answers. */
 data class RecapUiState(
     val range: RecapRange = RecapRange.Week,
     val page: PageState<Recap> = PageState(),
-    val post: RecapPost = RecapPost.None,
-    val isAsking: Boolean = false,
+    val posts: Map<RecapRange, RecapPost> = emptyMap(),
+    val asking: Set<RecapRange> = emptySet(),
     val zone: ZoneId = ZoneOffset.UTC,
 ) {
     val recap: Recap?
         get() = (page.content as? Loadable.Content)?.value
+
+    val post: RecapPost
+        get() = posts[range] ?: RecapPost.None
+
+    /** One post at a time, whichever range it is of. */
+    val isPosting: Boolean
+        get() = RecapPost.Running in posts.values
+
+    /** The person is asked to share training, which friends need to see the post. */
+    val isAsking: Boolean
+        get() = range in asking
 }
 
 /** The recap's way to the friends feed. */

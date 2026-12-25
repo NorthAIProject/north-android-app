@@ -70,7 +70,7 @@ constructor(
     private val startFast: StartFast,
     private val stopFast: StopFast,
     loadTrends: LoadDayTrends,
-    private val loadWeek: LoadYourWeek,
+    loadWeek: LoadYourWeek,
     private val navigator: Navigator,
     private val clock: Clock,
     bus: DataChangeBus,
@@ -97,7 +97,7 @@ constructor(
     private val trends = TrendsHolder(loadTrends)
 
     /** As iOS: one that does not load leaves the card as it was, or away. */
-    private val week = MutableStateFlow<YourWeek?>(null)
+    private val week = WeekHolder(loadWeek, viewModelScope)
 
     private val date: Flow<LocalDate> =
         combine(saved.getStateFlow<String?>(SELECTED_DAY, null), tick) { picked, _ ->
@@ -131,7 +131,7 @@ constructor(
                 Inputs(today, todayError, date, day, dayErrors[date], pull)
             },
             trends.state,
-            week,
+            week.state,
         ) { inputs, trends, week ->
             inputs.copy(trends = trends, week = week)
         }
@@ -227,11 +227,10 @@ constructor(
                 val date = shown()
                 val today = launch { loadToday() }
                 val trend = launch { trends.refresh() }
-                val recap = launch { (loadWeek() as? Outcome.Ok)?.let { week.value = it.value } }
+                week.refresh()
                 loadDay(date)
                 today.join()
                 trend.join()
-                recap.join()
                 rounds.finished(mark)
             } while (again)
             pulling.value = false

@@ -29,7 +29,7 @@ public class PictureTaker internal constructor(internal val layer: GraphicsLayer
         val drawn = layer.toImageBitmap().asAndroidBitmap()
         return withContext(Dispatchers.Default) {
             // On the phone the layer comes back as a hardware bitmap, which is read before it is written.
-            val picture = drawn.copy(Bitmap.Config.ARGB_8888, false)
+            val picture = drawn.copy(Bitmap.Config.ARGB_8888, false) ?: return@withContext null
             val png = ByteArrayOutputStream()
             if (picture.compress(Bitmap.CompressFormat.PNG, BEST, png)) png.toByteArray() else null
         }

@@ -40,7 +40,10 @@ import com.fernandocorreia.khepri.core.ui.SheetHeader
 @Composable
 fun WeeklyReviewScreen(viewModel: WeeklyReviewViewModel, modifier: Modifier = Modifier) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    HoldSheet(state.isHeld || state.step != WeekStep.Week, onBack = { viewModel.onEvent(WeeklyReviewEvent.Back) })
+    HoldSheet(
+        state.isHeld || (state.review != null && state.step != WeekStep.Week),
+        onBack = { viewModel.onEvent(WeeklyReviewEvent.Back) },
+    )
     WeeklyReviewContent(state, viewModel::onEvent, modifier)
 }
 
@@ -66,6 +69,7 @@ internal fun WeeklyReviewContent(
             onCancel = { onEvent(WeeklyReviewEvent.Close) },
             canCancel = !state.saving,
             cancel = stringResource(R.string.close),
+            saysTitle = true,
         )
         Box(Modifier.weight(1f).fillMaxWidth()) {
             when (val shown = state.page.content) {

@@ -8,8 +8,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -27,7 +29,7 @@ import com.fernandocorreia.khepri.core.designsystem.theme.MarcellusFamily
 public val ShareCardSize: DpSize = DpSize(360.dp, 450.dp)
 public const val SHARE_CARD_SCALE: Int = 3
 
-/** Text on a shared picture. A picture is drawn apart from the screen, so nothing is taken from what is round it. */
+/** Text on a shared picture. A picture looks the same on every screen, so nothing is taken from the theme round it. */
 public fun shareTextStyle(size: Int, weight: FontWeight = FontWeight.Normal, color: Color = ShareInk.Ivory): TextStyle =
     TextStyle(
         color = color,
@@ -45,25 +47,29 @@ public fun ShareCard(
     heading: String,
     detail: String?,
     modifier: Modifier = Modifier,
+    headingSize: Int = HEADING_SIZE,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Column(
-        modifier
-            .size(ShareCardSize)
-            .background(Brush.linearGradient(listOf(ShareInk.ArmorNavy, ShareInk.ObsidianNavy)))
-            .padding(28.dp)
-    ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            KhepriEmblem(22.dp)
-            Text(BRAND, style = brandText(BRAND_SIZE).copy(letterSpacing = 1.sp))
+    // The text of the screen it is drawn in would lend it its line height.
+    CompositionLocalProvider(LocalTextStyle provides TextStyle.Default) {
+        Column(
+            modifier
+                .size(ShareCardSize)
+                .background(Brush.linearGradient(listOf(ShareInk.ArmorNavy, ShareInk.ObsidianNavy)))
+                .padding(28.dp)
+        ) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                KhepriEmblem(22.dp)
+                Text(BRAND, style = brandText(BRAND_SIZE).copy(letterSpacing = 1.sp))
+            }
+            // A long one is smaller rather than on two lines: the room under it is counted.
+            ShrinkingText(heading, brandText(headingSize), Modifier.padding(top = 12.dp), fontWeight = null)
+            detail?.let {
+                Text(it, Modifier.padding(top = 2.dp), style = shareTextStyle(DETAIL_SIZE, color = ShareInk.Quiet))
+            }
+            Column(Modifier.weight(1f).fillMaxWidth(), content = content)
+            Text(ADDRESS, style = shareTextStyle(ADDRESS_SIZE, FontWeight.Medium, ShareInk.Faint))
         }
-        // A long one is smaller rather than on two lines: the room under it is counted.
-        ShrinkingText(heading, brandText(HEADING_SIZE), Modifier.padding(top = 12.dp), fontWeight = null)
-        detail?.let {
-            Text(it, Modifier.padding(top = 2.dp), style = shareTextStyle(DETAIL_SIZE, color = ShareInk.Quiet))
-        }
-        Column(Modifier.weight(1f).fillMaxWidth(), content = content)
-        Text(ADDRESS, style = shareTextStyle(ADDRESS_SIZE, FontWeight.Medium, ShareInk.Faint))
     }
 }
 

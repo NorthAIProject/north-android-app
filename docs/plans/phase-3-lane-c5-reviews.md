@@ -33,9 +33,9 @@ and share the last 7 or 30 days.
 - **`Sheet.Recap`** opens from Today's "Your week" card only, as on iOS; no link leads to it. Today reads the week's recap
   itself (`RecapApi` becomes shared) and shows the card once it has it, a week of zeros too. That moves every golden and
   device flow of Today. Both draw `:core:charts` `AreaBars`.
-- **Posting with training shared** emits `DataScope.Social`.
+- **Posting** emits `DataScope.Social`.
 - **The share image** is a composable drawn off screen at a fixed density and font scale into a `GraphicsLayer`, written as
-  PNG to `cacheDir/shares`, and handed out by a provider of the app's own (`SharedImageProvider`, not exported, one read
+  PNG to `cacheDir/shares`, and handed out by a provider of the app's own (`SharedPictureProvider`, not exported, one read
   grant per share, names it made only). `PhotoLeftovers` clears it after a day and sign-out empties it. `ACTION_SEND` with
   the image and the line of text. Without an image the text goes alone.
 - The Horizon card shows at most three lifts, ranges only, with the disclaimer, and is offered only for the plain forecast.

@@ -8,6 +8,7 @@ import com.fernandocorreia.khepri.feature.reviews.domain.model.WeekDraft
 import com.fernandocorreia.khepri.feature.reviews.domain.model.WeekFocus
 import com.fernandocorreia.khepri.feature.reviews.domain.model.WeekVolume
 import com.fernandocorreia.khepri.feature.reviews.domain.model.WeeklyReview
+import java.time.LocalDate
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -35,6 +36,7 @@ class WeeklyReviewRepositoryImplTest {
     fun `a review maps its golden`() = runTest {
         assertEquals(
             WeeklyReview(
+                planning = LocalDate.of(2026, 10, 5),
                 report = "## What moved\n\nFour check-ins.",
                 last = WeekFocus(listOf("Sleep by 23:00"), WeekVolume.Hold),
                 current = null,
@@ -67,7 +69,13 @@ class WeeklyReviewRepositoryImplTest {
     @Test
     fun `the week is saved without the blank priorities`() = runTest {
         server.answer(golden("weekly-focus"))
-        val draft = WeekDraft(listOf(" Three runs ", "", "Finish the deck"), listOf("b", "a"), WeekVolume.Deload)
+        val draft =
+            WeekDraft(
+                LocalDate.of(2026, 10, 5),
+                listOf(" Three runs ", "", "Finish the deck"),
+                listOf("b", "a"),
+                WeekVolume.Deload,
+            )
         assertEquals(Outcome.Ok(Unit), repository.save(draft))
         assertEquals(
             "PUT /api/v1/weekly/focus " +

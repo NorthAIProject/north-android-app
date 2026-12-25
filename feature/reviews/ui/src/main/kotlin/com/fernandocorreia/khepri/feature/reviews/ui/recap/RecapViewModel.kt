@@ -72,23 +72,22 @@ constructor(
                 viewModelScope.launch { shares.send(ShareRecap(event.picture?.let { pictures.keep(it) })) }
             RecapEvent.Post -> post(shareTraining = false)
             RecapEvent.ShareTrainingAndPost -> post(shareTraining = true)
-            RecapEvent.NotNow -> own.update { it.copy(isAsking = false) }
+            RecapEvent.NotNow -> own.update { it.copy(asking = it.asking - it.range) }
             RecapEvent.Retry -> pages.getValue(own.value.range).refresh()
             RecapEvent.Done -> navigator.close(Sheet.Recap)
         }
     }
 
-    /** What was said of one range's post is not true of the other. */
     private fun pick(range: RecapRange) {
         if (range == own.value.range) return
         saved[RANGE] = range.name
-        own.update { it.copy(range = range, post = if (it.post == RecapPost.Running) it.post else RecapPost.None) }
+        own.update { it.copy(range = range) }
     }
 
     private fun post(shareTraining: Boolean) {
         val range = own.value.range
-        if (own.value.post == RecapPost.Running) return
-        own.update { it.copy(post = RecapPost.Running, isAsking = false) }
+        if (own.value.isPosting) return
+        own.update { it.copy(posts = it.posts + (range to RecapPost.Running), asking = it.asking - range) }
         viewModelScope.launch {
             val done =
                 when (val answer = post(range, shareTraining)) {
@@ -97,8 +96,10 @@ constructor(
                         if (answer.error is AppError.SignedOut) RecapPost.None else RecapPost.Failed(answer.error)
                 }
             own.update {
-                if (it.range == range) it.copy(post = done, isAsking = done == RecapPost.Hidden)
-                else it.copy(post = RecapPost.None)
+                it.copy(
+                    posts = it.posts + (range to done),
+                    asking = if (done == RecapPost.Hidden) it.asking + range else it.asking,
+                )
             }
         }
     }

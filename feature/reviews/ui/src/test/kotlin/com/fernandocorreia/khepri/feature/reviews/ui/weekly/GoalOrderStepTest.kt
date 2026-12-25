@@ -29,13 +29,16 @@ class GoalOrderStepTest {
 
     private val goals = mutableStateListOf<RankedGoal>()
 
-    private fun show(count: Int) {
-        goals += List(count) { RankedGoal("$it", "Goal $it") }
+    private var moves = 0
+
+    private fun show(count: Int, long: Int? = null) {
+        goals += List(count) { RankedGoal("$it", if (it == long) "Goal $it\n".repeat(6) else "Goal $it") }
         compose.setContent {
             KhepriTheme {
                 GoalOrderStep(
                     goals.toList(),
                     onEvent = { event ->
+                        moves++
                         val move = event as WeeklyReviewEvent.Move
                         val goal = goals.first { it.id == move.id }
                         goals -= goal
@@ -77,6 +80,17 @@ class GoalOrderStepTest {
         show(4)
         drag(3, rows = -3f)
         assertEquals("3012", order)
+    }
+
+    @Test
+    fun `past a taller goal it changes places once`() {
+        show(3, long = 1)
+        drag(0, rows = 2f)
+        assertEquals("102", order)
+        assertEquals(1, moves)
+        drag(1, rows = -2f)
+        assertEquals("012", order)
+        assertEquals(2, moves)
     }
 
     @Test

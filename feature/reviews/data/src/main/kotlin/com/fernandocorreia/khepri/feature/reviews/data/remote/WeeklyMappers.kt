@@ -14,6 +14,7 @@ private const val LIGHTER = "deload"
 
 internal fun WeeklyReviewDto.toReview() =
     WeeklyReview(
+        planning = planning,
         report = report?.takeIf { it.ready }?.body,
         last = last?.toFocus(),
         current = current?.toFocus(),

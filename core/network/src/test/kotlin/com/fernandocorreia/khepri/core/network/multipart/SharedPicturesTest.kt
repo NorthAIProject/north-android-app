@@ -2,18 +2,22 @@ package com.fernandocorreia.khepri.core.network.multipart
 
 import android.content.Context
 import android.net.Uri
+import android.provider.OpenableColumns
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.fernandocorreia.khepri.core.common.DispatcherProvider
 import com.fernandocorreia.khepri.core.common.SignOutReason
+import com.fernandocorreia.khepri.core.common.SignedInState
 import java.io.File
 import java.io.FileNotFoundException
 import java.time.Clock
 import java.time.Duration
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -29,7 +33,11 @@ class SharedPicturesTest {
             override val io = Dispatchers.Unconfined
             override val default = Dispatchers.Unconfined
         }
-    private val pictures = CacheSharedPictures(context, dispatchers, Clock.systemUTC())
+    private val signedIn =
+        object : SignedInState {
+            override val account = MutableStateFlow<String?>("u1")
+        }
+    private val pictures = CacheSharedPictures(context, dispatchers, Clock.systemUTC()) { signedIn }
     private val folder = SharedPictureProvider.Shares.file(context)
 
     private fun keep(text: String): Uri = Uri.parse(runBlocking { requireNotNull(pictures.keep(text.toByteArray())) })
@@ -41,13 +49,38 @@ class SharedPicturesTest {
         val read = requireNotNull(context.contentResolver.openInputStream(uri)).use { it.readBytes() }
         assertEquals("png", String(read))
         File(context.cacheDir, "secret.png").writeText("secret")
-        listOf("..%2Fsecret.png", "../secret.png", "", "khepri-00.png").forEach { path ->
+        File(folder, "secret.png").writeText("secret")
+        listOf("..%2Fsecret.png", "../secret.png", "secret.png", "", "khepri-00.png").forEach { path ->
             assertThrows(path, FileNotFoundException::class.java) {
                 SharedPictureProvider()
                     .also { it.attachInfo(context, null) }
                     .openFile(Uri.parse("content://${uri.authority}/$path"), "r")
             }
         }
+    }
+
+    @Test
+    fun `it is only ever read, and says what it is asked of itself`() {
+        val uri = keep("png")
+        listOf("w", "rw", "rwt", "wa").forEach { mode ->
+            assertThrows(mode, SecurityException::class.java) {
+                context.contentResolver.openFileDescriptor(uri, mode)
+            }
+        }
+        val asked = arrayOf(OpenableColumns.SIZE, "_data")
+        requireNotNull(context.contentResolver.query(uri, asked, null, null, null)).use {
+            it.moveToFirst()
+            assertEquals(asked.toList(), it.columnNames.toList())
+            assertEquals(3, it.getInt(0))
+            assertTrue(it.isNull(1))
+        }
+    }
+
+    @Test
+    fun `once signed out, nothing is written`() {
+        signedIn.account.value = null
+        assertNull(runBlocking { pictures.keep("png".toByteArray()) })
+        assertFalse(folder.exists())
     }
 
     @Test

@@ -42,6 +42,7 @@ constructor(
     private val held = MutableStateFlow<Cached<WeeklyReview>?>(null)
     private val page = LoadedPage(held, ::read, clock, viewModelScope)
     private val own = MutableStateFlow(WeeklyReviewUiState(step = saved.step, draft = saved.draft))
+    private var saves = 0
     val state: StateFlow<WeeklyReviewUiState> =
         combine(own, page.state) { own, page -> own.copy(page = page) }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), own.value)
@@ -49,10 +50,10 @@ constructor(
     fun onEvent(event: WeeklyReviewEvent) {
         when (event) {
             WeeklyReviewEvent.Next -> move(1)
-            WeeklyReviewEvent.Back -> if (own.value.step == WeekStep.Week) close() else move(-1)
+            WeeklyReviewEvent.Back -> back()
             is WeeklyReviewEvent.Prioritize ->
                 change { draft ->
-                    val text = event.text.take(WeekDraft.MAX_LENGTH)
+                    val text = WeekDraft.priority(event.text)
                     draft.copy(
                         priorities = draft.priorities.mapIndexed { at, was -> if (at == event.place) text else was }
                     )
@@ -70,22 +71,46 @@ constructor(
         }
     }
 
+    /** With no review to step through, the first Back leaves. */
+    private fun back() {
+        val now = own.value
+        when {
+            now.saving -> Unit
+            now.step == WeekStep.Week || held.value == null -> close()
+            else -> move(-1)
+        }
+    }
+
     private fun close() = navigator.close(Sheet.WeeklyReview)
 
-    private suspend fun read(): Outcome<Unit> =
-        when (val answer = load()) {
+    private suspend fun read(): Outcome<Unit> {
+        val before = saves
+        return when (val answer = load()) {
             is Outcome.Ok -> {
-                val fresh = WeekDraft.of(answer.value)
-                own.update {
-                    // A choice not saved stays; one only read, or saved, follows the server.
-                    val chosen = it.draft?.takeIf { draft -> draft != it.start }
-                    it.copy(start = fresh, draft = chosen?.over(answer.value.goals) ?: fresh)
-                }
-                held.value = Cached(answer.value, clock.instant())
+                // Asked before a save and answered after it, it may hold the week as it was.
+                if (saves == before) show(answer.value) else return read()
                 Outcome.Ok(Unit)
             }
             is Outcome.Err -> answer
         }
+    }
+
+    private fun show(review: WeeklyReview) {
+        val fresh = WeekDraft.of(review)
+        own.update {
+            // A choice not saved stays; one only read, or saved, follows the server, and one for another week is void.
+            val chosen = it.draft?.takeIf { draft -> draft != it.start }
+            val isVoid = chosen != null && chosen.planning != fresh.planning
+            it.copy(
+                start = fresh,
+                draft = chosen?.takeUnless { isVoid }?.over(review.goals) ?: fresh,
+                step = if (isVoid) WeekStep.Week else it.step,
+                saved = it.saved && it.start?.planning == fresh.planning,
+            )
+        }
+        saved.step = own.value.step
+        held.value = Cached(review, clock.instant())
+    }
 
     private fun move(by: Int) {
         val step = WeekStep.entries.getOrNull(own.value.step.ordinal + by) ?: return
@@ -109,7 +134,10 @@ constructor(
         own.update { it.copy(saving = true, error = null) }
         viewModelScope.launch {
             when (val answer = saveWeek(draft)) {
-                is Outcome.Ok -> own.update { it.copy(saving = false, saved = true, start = draft) }
+                is Outcome.Ok -> {
+                    saves++
+                    own.update { it.copy(saving = false, saved = true, start = draft) }
+                }
                 is Outcome.Err -> {
                     // The goals may have changed elsewhere: their order is refused until it is read again.
                     if (answer.error is AppError.FieldValidation) page.reload()

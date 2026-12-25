@@ -6,6 +6,7 @@ import com.fernandocorreia.khepri.core.common.FormPhotos
 import com.fernandocorreia.khepri.core.common.PhotoBytes
 import com.fernandocorreia.khepri.core.common.SharedPictures
 import com.fernandocorreia.khepri.core.common.SignOutCleaner
+import com.fernandocorreia.khepri.core.common.SignedInState
 import com.fernandocorreia.khepri.core.network.multipart.CacheSharedPictures
 import com.fernandocorreia.khepri.core.network.multipart.ContentPhotoCaptures
 import com.fernandocorreia.khepri.core.network.multipart.ContentPickedFiles
@@ -18,6 +19,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import dagger.multibindings.IntoSet
 import java.time.Clock
+import javax.inject.Provider
 import javax.inject.Singleton
 import okhttp3.OkHttpClient
 
@@ -39,7 +41,8 @@ internal object PhotosModule {
         @ApplicationContext context: Context,
         dispatchers: DispatcherProvider,
         clock: Clock,
-    ): CacheSharedPictures = CacheSharedPictures(context, dispatchers, clock)
+        signedIn: Provider<SignedInState>,
+    ): CacheSharedPictures = CacheSharedPictures(context, dispatchers, clock, signedIn)
 
     @Provides fun sharedPictures(pictures: CacheSharedPictures): SharedPictures = pictures
 

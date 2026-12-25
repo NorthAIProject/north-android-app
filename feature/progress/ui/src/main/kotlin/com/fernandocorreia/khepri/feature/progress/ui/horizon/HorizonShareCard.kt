@@ -33,7 +33,7 @@ import com.fernandocorreia.khepri.feature.progress.domain.model.RangeBar
  */
 @Composable
 internal fun HorizonShareCard(lifts: List<SharedLift>, disclaimer: String, modifier: Modifier = Modifier) {
-    ShareCard(stringResource(R.string.where_this_is_heading), detail = null, modifier) {
+    ShareCard(stringResource(R.string.where_this_is_heading), detail = null, modifier, headingSize = HEADING) {
         Column(Modifier.padding(top = 18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             lifts.forEach { Lift(it) }
         }
@@ -107,6 +107,7 @@ internal fun inWords(lifts: List<SharedLift>, disclaimer: String): String {
 }
 
 private const val DISCLAIMER_LINES = 4
+private const val HEADING = 28
 private const val NAME = 15
 private const val NOTE = 12
 private const val DISCLAIMER = 11

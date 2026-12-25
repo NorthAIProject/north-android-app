@@ -1,5 +1,7 @@
 package com.fernandocorreia.khepri.feature.reviews.domain.model
 
+import java.time.LocalDate
+
 /** How hard the planned week trains against the plan as written. */
 enum class WeekVolume {
     Hold,
@@ -18,6 +20,7 @@ data class RankedGoal(val id: String, val title: String)
  * the active ones, in their order. [lighterWeekReason] is the forecast's, shown and never chosen for the person.
  */
 data class WeeklyReview(
+    val planning: LocalDate,
     val report: String?,
     val last: WeekFocus?,
     val current: WeekFocus?,
@@ -25,8 +28,16 @@ data class WeeklyReview(
     val lighterWeekReason: String?,
 )
 
-/** What the person is choosing in the review (iOS `WeeklyDraft`). [priorities] has [MAX_PRIORITIES] places. */
-data class WeekDraft(val priorities: List<String>, val goalOrder: List<String>, val volume: WeekVolume) {
+/**
+ * What the person is choosing for the week that starts on [planning] (iOS `WeeklyDraft`). [priorities] has
+ * [MAX_PRIORITIES] places.
+ */
+data class WeekDraft(
+    val planning: LocalDate,
+    val priorities: List<String>,
+    val goalOrder: List<String>,
+    val volume: WeekVolume,
+) {
     /** The priorities that say something. */
     val submitted: List<String>
         get() = priorities.map { it.trim() }.filter { it.isNotEmpty() }
@@ -44,13 +55,18 @@ data class WeekDraft(val priorities: List<String>, val goalOrder: List<String>, 
     companion object {
         const val MAX_PRIORITIES = 3
 
-        /** What the server takes for one, in characters. */
-        const val MAX_LENGTH = 120
+        private const val MAX_LENGTH = 120
+
+        /** As much of [text] as the server takes for one priority. It counts an emoji once, a string twice. */
+        fun priority(text: String): String =
+            if (text.codePointCount(0, text.length) <= MAX_LENGTH) text
+            else text.substring(0, text.offsetByCodePoints(0, MAX_LENGTH))
 
         /** Starts from a focus the planned week already has, and the goals in their order. */
         fun of(review: WeeklyReview): WeekDraft {
             val chosen = review.current?.priorities.orEmpty()
             return WeekDraft(
+                review.planning,
                 priorities = List(MAX_PRIORITIES) { chosen.getOrElse(it) { "" } },
                 goalOrder = review.goals.map { it.id },
                 volume = review.current?.volume ?: WeekVolume.Hold,

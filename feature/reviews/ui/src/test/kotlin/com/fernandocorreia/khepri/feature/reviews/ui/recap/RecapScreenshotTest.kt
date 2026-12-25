@@ -45,7 +45,12 @@ class RecapScreenshotTest {
     fun `a week and a month`() {
         show()
         shots.everyVariant("recap_week")
-        state = RecapUiState(RecapRange.Month, PageState(Loadable.Content(previewMonth)), RecapPost.Posted)
+        state =
+            RecapUiState(
+                RecapRange.Month,
+                PageState(Loadable.Content(previewMonth)),
+                mapOf(RecapRange.Month to RecapPost.Posted),
+            )
         shots.everyVariant("recap_month")
     }
 
@@ -56,9 +61,10 @@ class RecapScreenshotTest {
         shots.capture("recap_loading")
         state = RecapUiState(page = PageState(Loadable.Failed(offline)))
         shots.capture("recap_failed")
-        state = previewRecapState.copy(post = RecapPost.Failed(offline))
+        state = previewRecapState.copy(posts = mapOf(RecapRange.Week to RecapPost.Failed(offline)))
         shots.capture("recap_refused")
-        state = previewRecapState.copy(post = RecapPost.Hidden, isAsking = true)
+        state =
+            previewRecapState.copy(posts = mapOf(RecapRange.Week to RecapPost.Hidden), asking = setOf(RecapRange.Week))
         shots.captureScreen("recap_asking")
     }
 

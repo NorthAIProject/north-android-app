@@ -52,7 +52,7 @@ fun YourWeekCard(week: YourWeek, onOpen: () -> Unit, modifier: Modifier = Modifi
     SurfaceCard(
         modifier
             .clip(RoundedCornerShape(KhepriTheme.radii.large))
-            .clickable(role = Role.Button, onClick = onOpen)
+            .clickable(onClickLabel = stringResource(R.string.opens_your_recap), role = Role.Button, onClick = onOpen)
             .semantics { contentDescription = spoken }
             .testTag("your-week"),
         contentPadding = 14.dp,

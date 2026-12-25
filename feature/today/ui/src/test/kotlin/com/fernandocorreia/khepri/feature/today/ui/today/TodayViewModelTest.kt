@@ -63,6 +63,7 @@ class TodayViewModelTest {
     private val watching = CoroutineScope(SupervisorJob())
     private val saved = SavedStateHandle()
     private var weekResult: Outcome<YourWeek> = Outcome.Ok(previewWeek)
+    private var weekGate: CompletableDeferred<Unit>? = null
 
     /** Built inside each test, after the extension has set Main. */
     private val model by lazy {
@@ -74,7 +75,10 @@ class TodayViewModelTest {
             StartFast(repository, bus, immediateAccountWrites()),
             StopFast(repository, bus, immediateAccountWrites()),
             LoadDayTrends(repository),
-            LoadYourWeek { weekResult },
+            LoadYourWeek {
+                weekGate?.await()
+                weekResult
+            },
             navigator,
             clock,
             bus,
@@ -117,6 +121,21 @@ class TodayViewModelTest {
         assertEquals(previewWeek, state.week)
         model.onEvent(TodayEvent.OpenRecap)
         assertEquals(listOf<Any>(Sheet.Recap), navigator.opened)
+    }
+
+    @Test
+    fun `a pull is over when the day is read, however long the week takes`() {
+        stored(today)
+        repository.day(TODAY).value = Cached(day(), NOW)
+        watch()
+        weekGate = CompletableDeferred()
+        model.onEvent(TodayEvent.Refresh)
+        settle()
+        assertEquals(Loadable.Content(today), state.today)
+        weekResult = Outcome.Ok(previewWeek.copy(workouts = 9))
+        weekGate?.complete(Unit)
+        settle()
+        assertEquals(9, state.week?.workouts)
     }
 
     @Test

@@ -101,7 +101,7 @@ internal fun RecapContent(
             }
         }
         if (state.recap != null) {
-            ShareBar(state.post, onShare = onShare, onPost = { onEvent(RecapEvent.Post) })
+            ShareBar(state.post, state.isPosting, onShare = onShare, onPost = { onEvent(RecapEvent.Post) })
         }
     }
     if (state.isAsking) FriendsCannotSeeIt(onEvent)

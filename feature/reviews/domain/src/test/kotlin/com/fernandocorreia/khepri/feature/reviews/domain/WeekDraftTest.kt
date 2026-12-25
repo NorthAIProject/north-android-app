@@ -5,6 +5,7 @@ import com.fernandocorreia.khepri.feature.reviews.domain.model.WeekDraft
 import com.fernandocorreia.khepri.feature.reviews.domain.model.WeekFocus
 import com.fernandocorreia.khepri.feature.reviews.domain.model.WeekVolume
 import com.fernandocorreia.khepri.feature.reviews.domain.model.WeeklyReview
+import java.time.LocalDate
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -12,7 +13,15 @@ import org.junit.jupiter.api.Test
 /** iOS `WeeklyTests`. */
 class WeekDraftTest {
     private val goals = listOf(RankedGoal("a", "Run a half marathon"), RankedGoal("b", "Ship the deck"))
-    private val review = WeeklyReview(null, last = null, current = null, goals = goals, lighterWeekReason = null)
+    private val review =
+        WeeklyReview(
+            LocalDate.of(2026, 10, 5),
+            null,
+            last = null,
+            current = null,
+            goals = goals,
+            lighterWeekReason = null,
+        )
 
     @Test
     fun `a fresh review starts from the goals in their order`() {

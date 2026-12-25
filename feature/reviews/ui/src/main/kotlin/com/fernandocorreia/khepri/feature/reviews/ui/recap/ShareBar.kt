@@ -36,7 +36,13 @@ import com.fernandocorreia.khepri.feature.reviews.ui.R as ReviewsR
 
 /** The recap's one action, out of the app or to the friends feed, and what became of the post. */
 @Composable
-internal fun ShareBar(post: RecapPost, onShare: () -> Unit, onPost: () -> Unit, modifier: Modifier = Modifier) {
+internal fun ShareBar(
+    post: RecapPost,
+    isPosting: Boolean,
+    onShare: () -> Unit,
+    onPost: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Column(
         modifier.fillMaxWidth().padding(horizontal = KhepriTheme.spacing.lg, vertical = KhepriTheme.spacing.md),
         verticalArrangement = Arrangement.spacedBy(KhepriTheme.spacing.sm),
@@ -55,7 +61,7 @@ internal fun ShareBar(post: RecapPost, onShare: () -> Unit, onPost: () -> Unit, 
                 stringResource(R.string.share_recap),
                 { isOpen = true },
                 Modifier.fillMaxWidth().testTag("recap-share"),
-                loading = post == RecapPost.Running,
+                loading = isPosting,
             )
             ShareMenu(isOpen, { isOpen = false }, onShare, onPost)
         }

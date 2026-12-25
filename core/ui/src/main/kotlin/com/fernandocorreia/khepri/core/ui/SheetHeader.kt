@@ -13,7 +13,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -21,7 +23,8 @@ import androidx.compose.ui.unit.dp
 
 /**
  * Cancel ([cancel] says so in another word), the title, and what confirms the sheet when it has something to confirm.
- * Large text leaves no room for the title between them, so it goes under.
+ * Large text leaves no room for the title between them, so it goes under. [saysTitle] is for a sheet whose title
+ * changes while it is open: TalkBack says the new one.
  */
 @Composable
 public fun SheetHeader(
@@ -30,6 +33,7 @@ public fun SheetHeader(
     modifier: Modifier = Modifier,
     canCancel: Boolean = true,
     cancel: String = stringResource(R.string.cancel),
+    saysTitle: Boolean = false,
     confirm: (@Composable () -> Unit)? = null,
 ) {
     val isUnder = isLargeText()
@@ -39,21 +43,26 @@ public fun SheetHeader(
                 Text(cancel)
             }
             if (isUnder) Spacer(Modifier.weight(1f))
-            else Title(title, if (confirm == null) TextAlign.Start else TextAlign.Center, Modifier.weight(1f))
+            else
+                Title(title, if (confirm == null) TextAlign.Start else TextAlign.Center, saysTitle, Modifier.weight(1f))
             confirm?.invoke()
         }
-        if (isUnder) Title(title, TextAlign.Start, Modifier.fillMaxWidth())
+        if (isUnder) Title(title, TextAlign.Start, saysTitle, Modifier.fillMaxWidth())
     }
 }
 
 @Composable
-private fun Title(title: String, align: TextAlign, modifier: Modifier = Modifier) {
+private fun Title(title: String, align: TextAlign, isSaid: Boolean, modifier: Modifier = Modifier) {
     Text(
         title,
         style = MaterialTheme.typography.titleMedium,
         fontWeight = FontWeight.SemiBold,
         textAlign = align,
-        modifier = modifier.padding(horizontal = 8.dp).semantics { heading() },
+        modifier =
+            modifier.padding(horizontal = 8.dp).semantics {
+                heading()
+                if (isSaid) liveRegion = LiveRegionMode.Polite
+            },
     )
 }
 
