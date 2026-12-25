@@ -85,6 +85,7 @@ internal object NavPlanner {
             is AppDestination.Section -> NavPlan(overMore(state, Route.Section(destination.id)))
             is AppDestination.Decision -> NavPlan(more(state, "decisions", Route.Decision(destination.id)))
             is AppDestination.Goal -> NavPlan(more(state, "goals", Route.Goal(destination.id)))
+            is AppDestination.Report -> NavPlan(more(state, "reports", Route.Report(destination.id)))
             is AppDestination.CheckIn ->
                 NavPlan(overMore(state, Route.Section("check-ins")), listOf(ScreenAsk.CheckInMood(destination.mood)))
             is AppDestination.Invite ->

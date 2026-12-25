@@ -20,8 +20,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 
 /**
- * Cancel, the title, and what confirms the sheet when it has something to confirm. Large text leaves no room for the
- * title between them, so it goes under.
+ * Cancel ([cancel] says so in another word), the title, and what confirms the sheet when it has something to confirm.
+ * Large text leaves no room for the title between them, so it goes under.
  */
 @Composable
 public fun SheetHeader(
@@ -29,13 +29,14 @@ public fun SheetHeader(
     onCancel: () -> Unit,
     modifier: Modifier = Modifier,
     canCancel: Boolean = true,
+    cancel: String = stringResource(R.string.cancel),
     confirm: (@Composable () -> Unit)? = null,
 ) {
     val isUnder = isLargeText()
     Column(modifier.fillMaxWidth().padding(horizontal = 8.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             TextButton(onClick = onCancel, enabled = canCancel, modifier = Modifier.testTag("sheet-cancel")) {
-                Text(stringResource(R.string.cancel))
+                Text(cancel)
             }
             if (isUnder) Spacer(Modifier.weight(1f))
             else Title(title, if (confirm == null) TextAlign.Start else TextAlign.Center, Modifier.weight(1f))

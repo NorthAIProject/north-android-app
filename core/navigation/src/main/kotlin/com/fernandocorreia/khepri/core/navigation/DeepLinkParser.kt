@@ -142,6 +142,7 @@ private object PathRules {
             id == null -> null
             parts[0] == "decisions" -> AppDestination.Decision(id)
             parts[0] == "goals" -> AppDestination.Goal(id)
+            parts[0] == "reports" -> AppDestination.Report(id)
             else -> null
         }
     }

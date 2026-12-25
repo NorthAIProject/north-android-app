@@ -55,7 +55,7 @@ include(":feature:nutrition:domain", ":feature:nutrition:data", ":feature:nutrit
 
 include(":feature:wellbeing:domain", ":feature:wellbeing:data", ":feature:wellbeing:ui")
 
-include(":feature:reviews:domain", ":feature:reviews:data")
+include(":feature:reviews:domain", ":feature:reviews:data", ":feature:reviews:ui")
 
 include(":detekt-rules")
 

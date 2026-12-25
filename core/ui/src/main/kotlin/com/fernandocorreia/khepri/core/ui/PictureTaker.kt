@@ -52,10 +52,17 @@ public fun rememberPictureTaker(): PictureTaker {
  * same.
  */
 @Composable
-public fun PictureFrame(taker: PictureTaker, size: DpSize, scale: Int, content: @Composable () -> Unit) {
+public fun PictureFrame(
+    taker: PictureTaker,
+    size: DpSize,
+    scale: Int,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
     CompositionLocalProvider(LocalDensity provides Density(scale.toFloat(), fontScale = 1f)) {
         Box(
-            Modifier.layout { measurable, _ ->
+            modifier
+                .layout { measurable, _ ->
                     val card = measurable.measure(Constraints.fixed(size.width.roundToPx(), size.height.roundToPx()))
                     layout(0, 0) { card.place(0, 0) }
                 }
