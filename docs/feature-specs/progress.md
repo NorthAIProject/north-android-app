@@ -6,13 +6,13 @@
 ## What to build
 
 
-- **Insights (built, the Progress tab's root):** range picker, awards card (waits for the friends lane, which draws the coins), "N of M on track", recovery today, areas (By Week → Areas; each score → domain view for body, mind, progress, training, nutrition, sleep, cardio, patterns, timeline, coach, spend), Worth Watching and health metrics → metric detail, highlights, links to Horizon (waits for Horizon), the 12-week consistency grid and the stats pages (sleep, cardio, cardio by kind, eating, patterns). Lifting sections with exercise detail.
-- **Training Stats (built, a page of Insights):** what changed by month, planned and done sessions, strength per lift, sets against the plan, balance, sets per week. A lift opens `Route.LiftStats`: Month, 3 Months or Year, records and plan changes marked, and rep records asked for when opened. The weight trend and measurements of the same API are on the Body page, as on iOS. The lift page gains its link to Horizon with it.
+- **Insights (built, the Progress tab's root):** range picker, awards card (waits for the friends lane, which draws the coins), "N of M on track", recovery today, areas (By Week → Areas; each score → domain view for body, mind, progress, training, nutrition, sleep, cardio, patterns, timeline, coach, spend), Worth Watching and health metrics → metric detail, highlights, a link to Horizon, the 12-week consistency grid and the stats pages (sleep, cardio, cardio by kind, eating, patterns). Lifting sections with exercise detail.
+- **Training Stats (built, a page of Insights):** what changed by month, planned and done sessions, strength per lift, sets against the plan, balance, sets per week. A lift opens `Route.LiftStats`: Month, 3 Months or Year, records and plan changes marked, and rep records asked for when opened. The weight trend and measurements of the same API are on the Body page, as on iOS. The lift page links to the same lift's forecast.
 - **Fitness:** week, workouts, weight, steps and VO2 max trends read directly from Health Connect on the phone.
-- **Horizon (sheet):** body figure with a slider from today to 12 weeks out; each forecast as a range bar; lift detail (fan chart, track record); share card image at 4:5.
+- **Horizon (built, a sheet; the figure comes in Phase 5, the share card waits for approval of a `FileProvider`):** a slider from today to 12 weeks out, how tired each muscle would be, each forecast as a range bar, what-ifs, a lighter week worth considering, and what is missing when there is too little to forecast. A lift opens `Route.HorizonLift` over the sheet: fan chart, track record, last form check and how earlier forecasts landed. Opened from More, Insights, Today's body card, `khepri://horizon` and a lift's Training Stats page. The share card is an image at 4:5.
 - **Progress check:** front/side/back photos and measurements, camera, estimates (300 s), reminder cadence, first-vs-latest comparison (300 s), delete.
 - **Goals (built, a section of More):** list, detail (milestones add/edit/re-date/delete, progress notes, status, delete), goal form sheet.
-- **API:** insights (14), stats (5), training stats (6, built), horizon (3), progress checks (7), goals and milestones (11), `getXP`.
+- **API:** insights (14), stats (5), training stats (6, built), horizon (3, built), progress checks (7), goals and milestones (11), `getXP`.
 - 14 screens use charts; build them on `:core:charts`.
 - **Tests to port:** Horizon, progress check.
 
@@ -42,6 +42,16 @@
 - The areas come with the app, plus the goal's own; iOS reads them with the list, and offers only Personal without it.
 - Area names are translated. "Active" and "by 6 Dec" have words of their own: in Spanish and Portuguese iOS shows the
   plural of the section's title for the first and "de" (written by) for the second.
+
+## Where Horizon differs from iOS
+
+- Until Phase 5 brings the body figure, its muscles are rows of name and bar, in one order whatever the day.
+- A what-if that fails says so and goes back to the one the forecast on screen answers; iOS leaves its chip lit over
+  numbers that do not follow it.
+- The first day ahead reads "Tomorrow" and the seventh "In 7 days"; iOS says "In 1 days" and "In 1 weeks".
+- "Back to Today" stands under the slider, so the slider never moves while it is dragged.
+- A lift's page covers the sheet, and Back brings the sheet up again; iOS pushes it inside the sheet.
+- TalkBack reads the fan chart as the range every four weeks; iOS offers VoiceOver's audio graph.
 
 ## iOS source files
 

@@ -25,7 +25,7 @@ Five tabs: Today, Coach, Training, Progress, More. One saved back stack per tab 
 | `Section(id)` | More section by web name: goals, check-ins, progress-check, reports, memories, knowledge, nutrition, care, mind, decisions, friends, crews, inbox, daily, awards |
 | `Decision(id)`, `Goal(id)` | More → list → that item |
 | `CheckIn(mood)` | More → Check-ins with the mood preset |
-| `CheckInFlow`, `WeeklyReview`, `Horizon`, `FirstWeekReview` | Sheet over the current tab |
+| `CheckInFlow`, `WeeklyReview`, `Horizon`, `FirstWeekReview` | Sheet over the current tab; one already open under a page it opened closes that page |
 | `Invite(code)`, `CrewJoin(code)` | Code persisted, redeemed once signed in; opens Friends or Crews |
 | `CrewChannel(crewId, channelId?)` | More → Crews → that space; if already open, moves to the channel |
 | `Exercise(slug)`, `Muscle(id)` | Sheet over whatever is open |

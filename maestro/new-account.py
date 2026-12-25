@@ -4,7 +4,7 @@
   maestro/new-account.py <email> <password-file> [--checked-in] [--consented] [--past-days N] [--briefing]
                          [--not-onboarded] [--friend] [--crew] [--plan] [--biometrics] [--history N]
                          [--declined] [--conversation] [--reflection] [--memories] [--decision] [--inbox]
-                         [--nudges] [--daily-post]
+                         [--nudges] [--daily-post] [--lifts N]
                          [--db-container NAME] [--base URL]
 
 Use a new email on every run: sign-up refuses an address that exists. The password is
@@ -17,10 +17,13 @@ password, always onboarded) and the two follow each other; both handles are prin
 --crew starts a crew and implies --friend, who joins it. --plan saves a three-day
 training plan from an import draft (no model), training today and two and four days
 from now. --biometrics records the measurements an activity's calories need.
---history N sends N past days of weight and steps through the health sync,
+--history N (25 at most) sends N past days of weight and steps through the health sync,
 as the iPhone does, with a run every other day as a synced workout (after the
 biometrics its calories need), and logs each night's sleep with a date through the
 capture commit.
+
+--lifts N imports N past weeks of a heavier squat and bench press twice a week, as a Hevy
+export, which is what a forecast is made from.
 
 --declined answers Decline to AI data sharing (the Coach tab shows AI is off).
 --conversation sends "How do I squat?" in a new chat and keeps the coach's answer
@@ -118,6 +121,25 @@ def history(today: datetime.date, days: int) -> tuple[dict, dict]:
     return {"readings": readings, "workouts": workouts}, {"items": nights}
 
 
+def hevy_export(today: datetime.date, weeks: int) -> str:
+    """Two sessions a week over the N weeks before today, three sets each, a little heavier every week.
+
+    Under 100 kg: a heavier set earns a medal.
+    """
+    rows = ['"title","start_time","end_time","exercise_title","set_index","set_type","weight_kg","reps"']
+    for d in range(weeks * 7, 0, -1):
+        day = today - datetime.timedelta(days=d)
+        if d % 7 not in (2, 5):
+            continue
+        written = f"{day.day} {day:%b %Y}"
+        for name, start, gain in [("Squat (Barbell)", 80, 1.25), ("Bench Press (Barbell)", 60, 0.5)]:
+            weight = start + (weeks - d // 7) * gain
+            for index in range(3):
+                times = f'"{written}, 18:00","{written}, 19:00"'
+                rows.append(f'"Full body",{times},"{name}",{index},"normal",{weight},5')
+    return "\n".join(rows) + "\n"
+
+
 def count(text: str) -> int:
     value = int(text)
     if value < 0:
@@ -147,6 +169,7 @@ def main() -> None:
     parser.add_argument("--nudges", action="store_true", help="three unread nudges")
     parser.add_argument("--daily-post", action="store_true", help="today's post and yesterday's")
     parser.add_argument("--history", type=count, default=0, help="N past days of weight, steps, runs and sleep")
+    parser.add_argument("--lifts", type=count, default=0, help="N past weeks of squats and bench presses")
     # The backend's Postgres container; KHEPRI_DB_CONTAINER points the seeding at another one.
     parser.add_argument("--db-container", default=os.environ.get("KHEPRI_DB_CONTAINER", "north-client-pinned-postgres-1"))
     parser.add_argument("--base", default=f"http://localhost:{os.environ.get('KHEPRI_API_PORT', '8090')}")
@@ -165,14 +188,16 @@ def main() -> None:
         password = f.read().strip()
     today = datetime.datetime.now(ZONE).date()
 
-    def call(method: str, path: str, body: dict | None, token: str | None = None) -> dict:
-        headers = {"Content-Type": "application/json"}
+    def call(
+        method: str, path: str, body: dict | bytes | None, token: str | None = None, kind: str = "application/json"
+    ) -> dict:
+        headers = {"Content-Type": kind}
         if token:
             headers["Authorization"] = "Bearer " + token
         request = urllib.request.Request(
             args.base + "/api/v1" + path,
             method=method,
-            data=None if body is None else json.dumps(body).encode(),
+            data=json.dumps(body).encode() if isinstance(body, dict) else body,
             headers=headers,
         )
         try:
@@ -223,6 +248,13 @@ def main() -> None:
         samples, nights = history(today, args.history)
         call("POST", "/health/samples", samples, token)
         call("POST", "/capture/commit", nights, token)
+    if args.lifts:
+        edge = secrets.token_hex(16)
+        part = 'Content-Disposition: form-data; name="file"; filename="hevy.csv"\r\nContent-Type: text/csv'
+        form = f"--{edge}\r\n{part}\r\n\r\n{hevy_export(today, args.lifts)}\r\n--{edge}--\r\n".encode()
+        call("POST", "/lifts/import/hevy", form, token, f"multipart/form-data; boundary={edge}")
+        if call("GET", "/horizon", None, token)["status"] != "ready":
+            sys.exit("the forecast did not become ready")
     if args.consented:
         call("PUT", "/ai-consent", {"decision": "granted"}, token)
     if args.declined:

@@ -1,5 +1,7 @@
 # Phase 3, Lane C3: Horizon
 
+Branch `feat/phase-3-lane-c3-horizon`, from C2 (`feat/phase-3-lane-c2-goals`).
+
 **Goal:** the Horizon sheet and a lift's page in it: where training is heading, as ranges, day by day for twelve weeks.
 
 iOS: `HorizonScreen.swift`, `HorizonStore.swift`, `HorizonModel.swift`, `HorizonLift.swift`, `HorizonLiftDetailScreen.swift`,
@@ -17,6 +19,8 @@ iOS: `HorizonScreen.swift`, `HorizonStore.swift`, `HorizonModel.swift`, `Horizon
 - Lives in `feature/progress` (package `horizon` in each layer). `Sheet.Horizon` exists already and More has its row.
 - The lift's page opens over the sheet as `Route.HorizonLift(key, name, linksToStats)`; Training Stats' lift page opens it
   too, and neither offers the way back to the other, as on iOS.
+- A page over a sheet covers it and Back brings the sheet up as it was (`BottomSheetSceneTest`). The same sheet asked for
+  again closes the page over it. After process death the sheet under a page comes back with it; a sheet on top does not.
 - One `HorizonViewModel` for the sheet: the answer, the what-if, the frame. A newer what-if replaces one still loading,
   and the day looked at survives it. The what-if and the frame are in `SavedStateHandle`; the forecast is not stored.
 - A what-if that fails keeps the forecast on screen, says so, and goes back to the what-if that forecast answers; iOS keeps
