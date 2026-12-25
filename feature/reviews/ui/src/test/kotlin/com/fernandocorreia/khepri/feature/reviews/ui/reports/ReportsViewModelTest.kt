@@ -23,14 +23,15 @@ class ReportsViewModelTest : ReviewsModelTest() {
     private val page
         get() = model.state.value.page
 
+    private val current = previewReportList.filterNot { it.archived }
+
     @Test
-    fun `the archived reports are a list of their own`() {
-        repository.listed = previewReportList.map { it.copy(archived = it.id == "f") }
+    fun `the archived reports are shown among the others`() {
         watch(model.state)
-        assertEquals(Loadable.Content(repository.listed.filterNot { it.archived }), page.content)
+        assertEquals(Loadable.Content(current), page.content)
         send(ReportsEvent.ShowArchived(true))
         assertEquals(true, model.state.value.archived)
-        assertEquals(Loadable.Content(repository.listed.filter { it.archived }), page.content)
+        assertEquals(Loadable.Content(previewReportList), page.content)
         assertEquals(listOf("current", "archived"), repository.asked)
         val again = ReportsViewModel(LoadReports(repository), navigator, clock, bus, saved)
         assertEquals(true, again.state.value.archived)
@@ -43,7 +44,7 @@ class ReportsViewModelTest : ReviewsModelTest() {
         assertEquals(Loadable.Failed(offline), page.content)
         repository.unread = null
         send(ReportsEvent.ShowArchived(true))
-        assertEquals(Loadable.Content(emptyList<Any>()), page.content)
+        assertEquals(Loadable.Content(previewReportList), page.content)
     }
 
     @Test
@@ -52,7 +53,7 @@ class ReportsViewModelTest : ReviewsModelTest() {
         repository.listed = previewReportList.drop(1)
         bus.changed(DataScope.Reports)
         settle()
-        assertEquals(Loadable.Content(previewReportList.drop(1)), page.content)
+        assertEquals(Loadable.Content(current.drop(1)), page.content)
         assertEquals(listOf("current", "current"), repository.asked)
     }
 
@@ -61,7 +62,7 @@ class ReportsViewModelTest : ReviewsModelTest() {
         watch(model.state)
         repository.unread = offline
         send(ReportsEvent.Refresh)
-        assertEquals(Loadable.Content(previewReportList), page.content)
+        assertEquals(Loadable.Content(current), page.content)
         assertNotNull(page.stale)
     }
 

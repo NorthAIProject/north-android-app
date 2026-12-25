@@ -60,6 +60,9 @@ for flow in "$@"; do
     insights) seed=(--consented --history 14 --past-days 6 --checked-in --plan --biometrics) ;;
     horizon) seed=(--consented --history 25 --lifts 10 --plan) ;;
     progress-check) seed=(--consented --progress-check) ;;
+    reports) seed=(--consented --reports) ;;
+    weekly-review) seed=(--consented --reports --goals) ;;
+    recap) seed=(--consented --history 14 --past-days 4 --checked-in --private) ;;
     nutrition) seed=(--consented --biometrics) ;;
     check-ins) seed=(--consented --past-days 2 --inbox) ;;
     nudges) seed=(--consented --nudges) ;;

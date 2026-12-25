@@ -15,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -30,6 +31,7 @@ import com.fernandocorreia.khepri.core.ui.appLocale
 import com.fernandocorreia.khepri.core.ui.relativeTime
 import com.fernandocorreia.khepri.feature.reviews.domain.model.ReportStatus
 import com.fernandocorreia.khepri.feature.reviews.domain.model.ReportSummary
+import com.fernandocorreia.khepri.feature.reviews.ui.R as ReviewsR
 import java.time.Instant
 
 /** One report. It opens unless it is still being written. */
@@ -51,7 +53,10 @@ internal fun ReportRow(report: ReportSummary, now: Instant, onOpen: () -> Unit, 
             Icon(painterResource(report.kind.icon), null, Modifier.size(20.dp), KhepriTheme.colors.agent)
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Eyebrow(stringResource(report.kind.label))
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Eyebrow(stringResource(report.kind.label), Modifier.weight(1f, fill = false))
+                if (report.archived) ArchivedMark()
+            }
             Text(
                 report.title,
                 style = MaterialTheme.typography.titleMedium,
@@ -61,6 +66,18 @@ internal fun ReportRow(report: ReportSummary, now: Instant, onOpen: () -> Unit, 
             Standing(report, now)
         }
     }
+}
+
+/** The archived list holds the others too. As tall as the words beside it, at any text size. */
+@Composable
+private fun ArchivedMark() {
+    val size = with(LocalDensity.current) { MaterialTheme.typography.labelMedium.fontSize.toDp() }
+    Icon(
+        painterResource(ReviewsR.drawable.ic_archive),
+        stringResource(R.string.archived),
+        Modifier.size(size),
+        KhepriTheme.colors.mutedForeground,
+    )
 }
 
 /** Where the coach is with it. */

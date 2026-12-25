@@ -15,9 +15,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.fernandocorreia.khepri.core.designsystem.theme.Appearance
-import com.fernandocorreia.khepri.core.model.AreaDay
 import com.fernandocorreia.khepri.core.screenshot.ScreenshotHarness
-import java.time.LocalDate
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -62,15 +60,13 @@ class StatsChartsScreenshotTest {
         LoadBars(weeks, "Working sets by week", sampleValueLabel, loadChart)
     }
 
-    private fun areaDays(count: Int) =
-        List(count) {
-            AreaDay(LocalDate.of(2026, 10, 1).plusDays(it.toLong()), it % 2 == 0, it % 5 == 4, it % 3 == 0)
-        }
+    private fun areaDays(count: Int, letters: String = "") =
+        List(count) { AreaBar(it % 2 == 0, it % 5 == 4, it % 3 == 0, letters.getOrNull(it)?.toString()) }
 
     @Test
     fun `the parts of each day of a week, and of a month`() =
         captureAll("area_bars") {
-            AreaBars(areaDays(count = 7), "Active on 6 of 7 days", 120.dp, label = { it.dayOfWeek.name.take(1) })
+            AreaBars(areaDays(count = 7, "TFSSMTW"), "Active on 6 of 7 days", 120.dp)
             AreaBars(areaDays(count = 30), "Active on 22 of 30 days", 26.dp, Modifier.padding(vertical = 12.dp))
             AreaLegend("Training", "Food", "Check-in")
         }

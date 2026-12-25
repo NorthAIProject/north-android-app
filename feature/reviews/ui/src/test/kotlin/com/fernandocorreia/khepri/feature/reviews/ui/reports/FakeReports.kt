@@ -21,7 +21,7 @@ class FakeReports : ReportRepository {
 
     override suspend fun reports(archived: Boolean): Outcome<List<ReportSummary>> {
         asked += if (archived) "archived" else "current"
-        return read { listed.filter { it.archived == archived } }
+        return read { listed.filter { archived || !it.archived } }
     }
 
     override suspend fun report(id: String): Outcome<Report> {

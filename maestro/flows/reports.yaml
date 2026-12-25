@@ -1,0 +1,50 @@
+# Reports, from their link: one opened and read, rated and put back to unrated,
+# then archived, which leaves the list; it is there again among the archived.
+# Needs a new account with two weekly reports; see ../README.md.
+appId: ${APP_ID}
+---
+- runFlow: ../common/sign-in.yaml
+- runFlow: ../common/skip-tour.yaml
+- openLink: khepri://reports
+- extendedWaitUntil:
+    visible:
+      id: "reports-list"
+    timeout: 20000
+- takeScreenshot: reports
+- tapOn:
+    text: "Week of .*"
+    index: 0
+- extendedWaitUntil:
+    visible:
+      id: "report-text"
+    timeout: 10000
+- assertVisible: "What went well"
+- takeScreenshot: report
+- scrollUntilVisible:
+    element:
+      id: "report-useful"
+    timeout: 20000
+- tapOn:
+    id: "report-useful"
+- extendedWaitUntil:
+    visible:
+      id: "report-useful"
+      checked: true
+    timeout: 10000
+- tapOn:
+    id: "report-archive"
+- extendedWaitUntil:
+    notVisible:
+      id: "report-text"
+    timeout: 10000
+- extendedWaitUntil:
+    visible:
+      id: "reports-list"
+    timeout: 10000
+- tapOn:
+    id: "reports-show-archived"
+- extendedWaitUntil:
+    visible:
+      text: "Archived"
+    timeout: 10000
+- takeScreenshot: archived

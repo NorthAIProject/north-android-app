@@ -22,7 +22,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-/** iOS `ReportsScreen`. The archived reports are a list of their own, read once it is looked at. */
+/** iOS `ReportsScreen`. The list with the archived ones among the others is read once it is looked at. */
 @HiltViewModel
 class ReportsViewModel
 @Inject

@@ -44,6 +44,7 @@ internal val previewReportList: List<ReportSummary> =
         briefing,
         weekly,
         weekly.copy(id = "f", title = "Week of 28 September", status = ReportStatus.Failed, writtenAt = null),
+        weekly.copy(id = "a", title = "Back to four sessions", archived = true),
     )
 internal val previewReports = ReportsUiState(PageState(Loadable.Content(previewReportList)), now = previewReportsNow)
 

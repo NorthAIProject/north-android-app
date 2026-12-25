@@ -46,14 +46,14 @@ and share the last 7 or 30 days.
 
 ## Tasks
 
-- [ ] **1. The share capture, proved first** on Android 9 and 17: a composable never shown on screen becomes a 1080 x 1350 PNG
+- [x] **1. The share capture, proved first** on Android 9 and 17: a composable never shown on screen becomes a 1080 x 1350 PNG
   from a software bitmap, and the chooser previews it. If it cannot be done well, the cards are drawn on a `Canvas`.
-- [ ] **2. Domain and data** of the three, with `PeriodRecapTests` and `WeeklyTests` ported. `{"helpful":null}` is sent as
+- [x] **2. Domain and data** of the three, with `PeriodRecapTests` and `WeeklyTests` ported. `{"helpful":null}` is sent as
   written, pinned by a request test.
-- [ ] **3. Reports:** the section with the archived toggle, a report's page (lead, sections, rating, archive), its link.
-- [ ] **4. The weekly review.**
-- [ ] **5. `AreaBars`, the recap sheet, posting to friends, Today's card.**
-- [ ] **6. The recap's share card and Horizon's.**
-- [ ] **7. Flows** `weekly-review`, `recap`, `reports`, their seeds, Today's flows again, docs, gate, review.
+- [x] **3. Reports:** the section with the archived toggle, a report's page (lead, sections, rating, archive), its link.
+- [x] **4. The weekly review.**
+- [x] **5. `AreaBars`, the recap sheet, posting to friends, Today's card.**
+- [x] **6. The recap's share card and Horizon's.**
+- [x] **7. Flows** `weekly-review`, `recap`, `reports`, their seeds, Today's flows again, docs, gate, review.
 
 Task 1 and 2 to 4 do not touch each other: if the cards take long, they become a pull request of their own.

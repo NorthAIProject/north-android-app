@@ -6,7 +6,6 @@ android {
 }
 
 dependencies {
-    implementation(libs.kotlinx.serialization.json)
     testImplementation(libs.mockwebserver)
     testImplementation(libs.kotlinx.coroutines.test)
 }

@@ -3,12 +3,14 @@ package com.fernandocorreia.khepri.feature.reviews.ui.recap
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
+import com.fernandocorreia.khepri.core.charts.AreaBar
 import com.fernandocorreia.khepri.core.ui.R
 import com.fernandocorreia.khepri.core.ui.appLocale
 import com.fernandocorreia.khepri.core.ui.daySpan
 import com.fernandocorreia.khepri.core.ui.wholeNumber
 import com.fernandocorreia.khepri.feature.reviews.domain.model.Recap
 import com.fernandocorreia.khepri.feature.reviews.domain.model.RecapRange
+import java.time.LocalDate
 
 internal val RecapRange.title: Int
     @StringRes
@@ -52,3 +54,10 @@ internal fun Recap.inWords(range: RecapRange): String {
 @Composable
 internal fun Recap.activeInWords(): String =
     stringResource(R.string.active_on_x_of_x_days, days.count { it.areas > 0 }, days.size)
+
+/** A bar a day, with its [letter] under it while there is room for one each. */
+internal fun Recap.bars(letter: (LocalDate) -> String): List<AreaBar> = days.map {
+    AreaBar(it.trained, it.ate, it.checkedIn, letter(it.date).takeIf { days.size <= LABELLED_DAYS })
+}
+
+private const val LABELLED_DAYS = 7

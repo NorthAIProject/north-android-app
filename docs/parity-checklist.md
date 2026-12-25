@@ -82,7 +82,7 @@ Proved 2026-12-12 by `onboarding` and `onboarding-resume` on `debug` and `minifi
 | ☐ | Recovery card only with watch data | 3 | S |
 | ☐ | Outreach card with answer buttons | 3 | M |
 | ☐ | Lighter-day card: lighter or keep | 3 | M |
-| ☐ | Your-week card opens Recap | 3 | M |
+| ☑ | Your-week card opens Recap | 3 | M |
 | ☐ | Fitness-week card opens Fitness | 3 | M |
 | ☐ | Goals card | 3 | S |
 | ☐ | News section only when the ticker is on | 3 | S |
@@ -219,7 +219,7 @@ The `nutrition` flow. Say a Meal takes typed text there; speaking it is Phase 4.
 | ☑ | Horizon: slider, range bars, what-ifs | 3 | M |
 | ☐ | Horizon: body figure follows the slider | 5 | D |
 | ☑ | Horizon lift detail | 3 | M |
-| ☐ | Horizon share card | 3 | M |
+| ☑ | Horizon share card | 3 | M |
 | ☑ | Progress check: photos, measurements, estimate, compare, cadence, delete | 3 | M |
 | ☑ | Goals: list, detail, milestones, notes, status, form | 3 | M |
 
@@ -227,9 +227,9 @@ The `nutrition` flow. Say a Meal takes typed text there; speaking it is Phase 4.
 
 | ☐ | Behaviour | Ph | How |
 |---|---|---|---|
-| ☐ | Weekly review flow, four steps | 3 | M |
-| ☐ | Recap 7 / 30 days; share card; post to friends | 3 | M |
-| ☐ | Reports: list, detail from markdown, helpful, archive | 3 | M |
+| ☑ | Weekly review flow, four steps | 3 | M |
+| ☑ | Recap 7 / 30 days; share card; post to friends | 3 | M |
+| ☑ | Reports: list, detail from markdown, helpful, archive | 3 | M |
 
 ## Wellbeing
 

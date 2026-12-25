@@ -26,6 +26,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.fernandocorreia.khepri.core.charts.AreaBar
 import com.fernandocorreia.khepri.core.charts.AreaBars
 import com.fernandocorreia.khepri.core.designsystem.component.Eyebrow
 import com.fernandocorreia.khepri.core.designsystem.component.SurfaceCard
@@ -61,7 +62,12 @@ fun YourWeekCard(week: YourWeek, onOpen: () -> Unit, modifier: Modifier = Modifi
             val isLarge = isLargeText()
             if (isLarge) Eyebrow(stringResource(R.string.your_week))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                AreaBars(week.days, spoken, height = 26.dp, modifier = Modifier.width(64.dp))
+                AreaBars(
+                    week.days.map { AreaBar(it.trained, it.ate, it.checkedIn) },
+                    spoken,
+                    height = 26.dp,
+                    modifier = Modifier.width(64.dp),
+                )
                 if (!isLarge) Eyebrow(stringResource(R.string.your_week), Modifier.weight(1f))
                 Row(
                     if (isLarge) Modifier.weight(1f) else Modifier,

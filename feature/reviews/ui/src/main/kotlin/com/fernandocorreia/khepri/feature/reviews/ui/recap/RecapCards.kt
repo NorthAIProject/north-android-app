@@ -37,7 +37,6 @@ import com.fernandocorreia.khepri.core.ui.wholeNumber
 import com.fernandocorreia.khepri.feature.reviews.domain.model.Recap
 import com.fernandocorreia.khepri.feature.reviews.domain.model.RecapHighlight
 import com.fernandocorreia.khepri.feature.reviews.ui.R as ReviewsR
-import java.time.LocalDate
 import java.time.ZoneId
 
 /** A recap's number, and the period before's when they compare. */
@@ -122,14 +121,10 @@ internal fun DailyActivity(recap: Recap, modifier: Modifier = Modifier) {
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Eyebrow(stringResource(R.string.daily_activity))
             AreaBars(
-                recap.days,
+                recap.bars { weekdayInitial(it.dayOfWeek, locale) },
                 recap.activeInWords(),
                 height = 140.dp,
                 modifier = Modifier.fillMaxWidth(),
-                label =
-                    { date: LocalDate -> weekdayInitial(date.dayOfWeek, locale) }.takeIf {
-                        recap.days.size <= LABELLED_DAYS
-                    },
             )
             AreaLegend(
                 stringResource(R.string.training),
@@ -165,6 +160,3 @@ internal fun Highlights(highlights: List<RecapHighlight>, zone: ZoneId, modifier
 }
 
 private val ARROW = 14.sp
-
-/** A month of letters would run into each other. */
-internal const val LABELLED_DAYS = 7

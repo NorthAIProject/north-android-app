@@ -61,13 +61,12 @@ private val colors =
 private fun ColumnScope.Days(recap: Recap, letter: (LocalDate) -> String) {
     Spacer(Modifier.weight(1f))
     AreaBars(
-        recap.days,
+        recap.bars(letter),
         recap.activeInWords(),
         height = 64.dp,
         modifier = Modifier.fillMaxWidth(),
         colors = colors,
         labelStyle = shareTextStyle(LABEL),
-        label = letter.takeIf { recap.days.size <= LABELLED_DAYS },
     )
     AreaLegend(
         stringResource(R.string.training),

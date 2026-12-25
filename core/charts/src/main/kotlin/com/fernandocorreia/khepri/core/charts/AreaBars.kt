@@ -28,23 +28,20 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import com.fernandocorreia.khepri.core.model.AreaDay
-import java.time.LocalDate
 
 /**
  * A bar a day, oldest first, with a piece each for training, food and a check-in (iOS `RecapBars`): which of them the
- * day had, not how much. A day with none keeps a thin track. [label] names each day under its bar; without one there is
- * no row for them. Accessibility services read [description] and nothing else.
+ * day had, not how much. A day with none keeps a thin track. Without labels there is no row for them. Accessibility
+ * services read [description] and nothing else.
  */
 @Composable
 public fun AreaBars(
-    days: List<AreaDay>,
+    days: List<AreaBar>,
     description: String,
     height: Dp,
     modifier: Modifier = Modifier,
     colors: AreaColors = AreaColors.app(),
     labelStyle: TextStyle = MaterialTheme.typography.labelSmall,
-    label: ((LocalDate) -> String)? = null,
 ) {
     Column(
         modifier.clearAndSetSemantics { contentDescription = description },
@@ -53,11 +50,11 @@ public fun AreaBars(
         Canvas(Modifier.fillMaxWidth().height(height)) {
             days.forEachIndexed { index, day -> drawDay(day, index, days.size, colors) }
         }
-        if (label != null) {
+        if (days.any { it.label != null }) {
             Row(Modifier.fillMaxWidth()) {
                 days.forEach {
                     Text(
-                        label(it.date),
+                        it.label.orEmpty(),
                         Modifier.weight(1f),
                         colors.label,
                         style = labelStyle,
@@ -70,26 +67,26 @@ public fun AreaBars(
     }
 }
 
-private fun DrawScope.drawDay(day: AreaDay, index: Int, count: Int, colors: AreaColors) {
+private fun DrawScope.drawDay(day: AreaBar, index: Int, count: Int, colors: AreaColors) {
     val slot = size.width / count
     val width = (slot * BAR_SHARE).coerceAtMost(MAX_WIDTH.toPx())
     val fromStart = (index + HALF) * slot
     val left = (if (layoutDirection == LayoutDirection.Rtl) size.width - fromStart else fromStart) - width / 2
     val unit = size.height / AREAS
-    if (day.areas == 0) {
+    val gap = GAP.toPx()
+    val pieces =
+        listOfNotNull(
+            colors.training.takeIf { day.training },
+            colors.food.takeIf { day.food },
+            colors.checkIn.takeIf { day.checkIn },
+        )
+    pieces.forEachIndexed { place, color ->
+        drawPiece(color, Offset(left, size.height - (place + 1) * unit + gap), Size(width, unit - gap))
+    }
+    if (pieces.isEmpty()) {
         val track = maxOf(unit * TRACK, MIN_TRACK.toPx())
         drawPiece(colors.track, Offset(left, size.height - track), Size(width, track))
-        return
     }
-    val gap = GAP.toPx()
-    listOfNotNull(
-            colors.training.takeIf { day.trained },
-            colors.food.takeIf { day.ate },
-            colors.checkIn.takeIf { day.checkedIn },
-        )
-        .forEachIndexed { place, color ->
-            drawPiece(color, Offset(left, size.height - (place + 1) * unit + gap), Size(width, unit - gap))
-        }
 }
 
 private fun DrawScope.drawPiece(color: Color, topLeft: Offset, size: Size) {

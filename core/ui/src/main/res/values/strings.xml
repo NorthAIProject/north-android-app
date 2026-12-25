@@ -128,6 +128,7 @@
     <string name="apple_identity_token_was_missing_or">Apple identity token was missing or malformed.</string>
     <string name="apple_keeps_screen_time_on_the_phone">Apple keeps screen time on the phone. Enter it here, or run a Shortcut that sends it.</string>
     <string name="archive">Archive</string>
+    <string name="archived">Archived</string>
     <string name="area">Area</string>
     <string name="areas">Areas</string>
     <string name="areas_by_week">Areas by Week</string>

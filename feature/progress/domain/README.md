@@ -2,8 +2,7 @@
 
 Models, repository interfaces, use cases. Pure Kotlin.
 
-Insights, training stats and goals so far; Horizon and progress checks come later in Phase 3 (spec:
-`docs/feature-specs/progress.md`). Semantics: `DOMAIN.md` ("Training stats") in `north-client`.
+Insights, training stats, goals, Horizon and progress checks (spec: `docs/feature-specs/progress.md`). Semantics: `DOMAIN.md` ("Training stats") in `north-client`.
 
 `InsightsRepository` holds the tab's summary, health, recovery, one metric, the areas by week, consistency and the
 timeline; `AreaPageRepository` the page of each `InsightsArea` (one sealed `AreaPage`), eating, lifting and an
