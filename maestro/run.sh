@@ -67,6 +67,7 @@ for flow in "$@"; do
     check-ins) seed=(--consented --past-days 2 --inbox) ;;
     nudges) seed=(--consented --nudges) ;;
     daily-post) seed=(--consented --daily-post) ;;
+    friends) seed=(--consented --social) ;;
     onboarding | onboarding-resume) seed=(--not-onboarded --consented) ;;
     *) seed=(--consented) ;;
     esac
@@ -138,6 +139,7 @@ for flow in "$@"; do
     "$adb" logcat -c
     MAESTRO_CLI_NO_ANALYTICS=1 "$maestro" --device "$serial" test \
         -e APP_ID="$app" -e SDK="$sdk" -e EMAIL="$email" -e PASSWORD="$(cat "$secrets/$flow")" \
+        -e INVITE="$(cat "$secrets/$flow.invite" 2> /dev/null)" \
         --test-output-dir "$out/$variant-$flow" \
         "maestro/flows/$flow.yaml" > "$out/$variant-$flow.log" 2>&1
     code=$?

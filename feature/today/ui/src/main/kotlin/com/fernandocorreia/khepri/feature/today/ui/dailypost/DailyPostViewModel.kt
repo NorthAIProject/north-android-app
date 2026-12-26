@@ -7,6 +7,7 @@ import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.Outcome
 import com.fernandocorreia.khepri.core.navigation.AppDestination
 import com.fernandocorreia.khepri.core.navigation.Navigator
+import com.fernandocorreia.khepri.core.ui.KudosTaps
 import com.fernandocorreia.khepri.core.ui.LoadedPage
 import com.fernandocorreia.khepri.core.ui.PageState
 import com.fernandocorreia.khepri.core.ui.shown
@@ -23,7 +24,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
 
 /** [refused] is the post whose kudos the server did not take, and why. */
 data class DailyPostUiState(
@@ -53,58 +53,36 @@ constructor(
 ) : ViewModel() {
     /** The posts as the server has them. */
     private val held = MutableStateFlow<Cached<DailyPosts>?>(null)
-    /** Kudos given or taken back that the server has not answered yet, by post: shown over [held] at once. */
-    private val wishes = MutableStateFlow<Map<String, Boolean>>(emptyMap())
-    private val refused = MutableStateFlow<Pair<String, AppError>?>(null)
-    /** Grows with each kudos taken: a read that began before one still has the post without it. */
-    private var changes = 0
+    private val kudos = KudosTaps(viewModelScope, { id, wish -> setKudos(id, wish) }, ::keep)
     private val shown =
-        combine(held, wishes) { held, wishes ->
+        combine(held, kudos.wishes) { held, wishes ->
             held?.copy(value = held.value.map { post -> wishes[post.id]?.let(post::withKudos) ?: post })
         }
     private val page = LoadedPage(shown, ::read, clock, viewModelScope)
     val state: StateFlow<DailyPostUiState> =
-        combine(page.state, refused, ::DailyPostUiState)
+        combine(page.state, kudos.refused, ::DailyPostUiState)
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), DailyPostUiState())
 
     fun onEvent(event: DailyPostEvent) {
         when (event) {
-            is DailyPostEvent.Kudos -> wish(event.post.id, given = !event.post.kudoed)
+            is DailyPostEvent.Kudos -> kudos.tap(event.post.id, given = !event.post.kudoed)
             is DailyPostEvent.AskCoach -> navigator.open(AppDestination.AskCoach(event.post.coachDraft))
             DailyPostEvent.Refresh -> page.refresh()
             DailyPostEvent.Back -> navigator.pop()
         }
     }
 
-    /** Shown at once. While a post's kudos are being sent, a tap only changes what they end on. A refusal goes back. */
-    private fun wish(id: String, given: Boolean) {
-        val isSending = id in wishes.value
-        wishes.update { it + (id to given) }
-        refused.value = null
-        if (isSending) return
-        viewModelScope.launch {
-            do {
-                val answer = setKudos(id) { wishes.value.getValue(id) }
-                answer.kept?.let { keep(id, it) }
-                refused.value = answer.error?.shown()?.let { id to it }
-                // A tap can land after the last answer and before this screen hears of it.
-            } while (answer.error == null && wishes.value[id] != answer.kept)
-            wishes.update { it - id }
-        }
-    }
-
     private fun keep(id: String, given: Boolean) {
-        changes++
         held.update { own -> own?.copy(value = own.value.map { if (it.id == id) it.withKudos(given) else it }) }
     }
 
     private suspend fun read(): Outcome<Unit> {
         while (true) {
-            val before = changes
+            val before = kudos.changes
             when (val answer = load()) {
                 is Outcome.Err -> return answer
                 is Outcome.Ok ->
-                    if (before == changes) {
+                    if (before == kudos.changes) {
                         held.value = Cached(answer.value, clock.instant())
                         return Outcome.Ok(Unit)
                     }

@@ -21,5 +21,9 @@ class FakePendingLinks : PendingLinks {
         kept += destination
     }
 
-    override suspend fun take(): List<AppDestination> = kept.toList().also { kept.clear() }
+    override suspend fun waiting(): List<AppDestination> = kept.toList()
+
+    override suspend fun remove(destination: AppDestination) {
+        kept -= destination
+    }
 }

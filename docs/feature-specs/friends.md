@@ -13,6 +13,23 @@
 - **Tests to port:** contact matching, phone numbers, medals.
 
 
+## Built
+
+Friends, the leaderboard, profiles, their workouts and invite links (Lane E1). Awards come with E2; contacts, the phone
+number and Facebook with E3.
+
+## Where it differs from iOS
+
+- An invite code stays on the device until the server has answered for good. iOS drops it before asking, so a lost
+  connection loses it. Signing out while it is being sent drops it, so it cannot connect the next account.
+- The reason a handle was refused is shown ("Somebody already has that handle."); iOS shows only that it was.
+- Somebody unfollowed, removed or blocked moves at once, before the page is read again.
+- A sharing switch shows as it flips and goes back if the server refuses it.
+- Kudos show at once and end on the last tap.
+- Block is in a row's menu, not in its swipe, so nobody is blocked by a swipe that slipped.
+- What was typed in Your Handle and Follow Somebody survives a reload and the app being stopped by the system.
+- A person's level on the leaderboard is beside their handle, where it leaves room for the name.
+
 ## iOS source files
 
 | File | Lines |

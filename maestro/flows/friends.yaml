@@ -1,0 +1,138 @@
+# Friends, from More: what a friend shared, kudos that the server kept, their
+# workout and profile, a handle nobody has, an invite link tapped outside the
+# app, and the leaderboard, joined from the board itself.
+# Needs a new account with a friend who has something to show and the invite
+# code of somebody else; see ../README.md.
+appId: ${APP_ID}
+---
+- runFlow: ../common/sign-in.yaml
+- runFlow: ../common/skip-tour.yaml
+- tapOn:
+    id: "tab-more"
+- scrollUntilVisible:
+    element:
+      id: "more-row-friends"
+    centerElement: true
+    timeout: 60000
+- tapOn:
+    id: "more-row-friends"
+- scrollUntilVisible:
+    element:
+      text: ".*Run a half marathon.*"
+    centerElement: true
+    timeout: 60000
+- takeScreenshot: friends
+- tapOn:
+    text: "Give kudos"
+    index: 0
+- extendedWaitUntil:
+    visible:
+      text: "Take back kudos"
+    timeout: 20000
+# Opened again, the page has only what the server kept.
+- back
+- extendedWaitUntil:
+    visible:
+      id: "more-row-friends"
+    timeout: 20000
+- tapOn:
+    id: "more-row-friends"
+- extendedWaitUntil:
+    visible:
+      text: "Take back kudos"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "workout-.*"
+    centerElement: true
+    timeout: 60000
+- tapOn:
+    id: "workout-.*"
+- extendedWaitUntil:
+    visible:
+      id: "workout-exercises"
+    timeout: 20000
+- assertVisible: ".*Barbell row.*"
+- takeScreenshot: workout
+- back
+- scrollUntilVisible:
+    element:
+      id: "unfollow-.*"
+    centerElement: true
+    timeout: 60000
+- takeScreenshot: people
+- tapOn:
+    id: "unfollow-.*"
+- extendedWaitUntil:
+    visible:
+      id: "profile-follow"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "profile-all-workouts"
+    timeout: 20000
+- takeScreenshot: profile
+- tapOn:
+    id: "profile-all-workouts"
+- extendedWaitUntil:
+    visible:
+      id: "profile-workouts-list"
+    timeout: 20000
+- back
+- extendedWaitUntil:
+    visible:
+      id: "profile-follow"
+    timeout: 20000
+- back
+- scrollUntilVisible:
+    element:
+      id: "follow-field"
+    direction: UP
+    centerElement: true
+    timeout: 60000
+- tapOn:
+    id: "follow-field"
+- inputText: "nobody_has_this_1"
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: "Nobody has that handle."
+    timeout: 20000
+- takeScreenshot: nobody
+# Zoe's link, tapped outside the app.
+- openLink: khepri://i/${INVITE}
+- extendedWaitUntil:
+    visible:
+      id: "friends-connected"
+    timeout: 20000
+- takeScreenshot: connected
+- scrollUntilVisible:
+    element:
+      text: "Zoe.*"
+    centerElement: true
+    timeout: 60000
+- scrollUntilVisible:
+    element:
+      id: "open-leaderboard"
+    direction: UP
+    timeout: 60000
+- tapOn:
+    id: "open-leaderboard"
+- scrollUntilVisible:
+    element:
+      id: "board-join"
+    centerElement: true
+    timeout: 60000
+- assertVisible: ".*\\(you\\).*"
+- takeScreenshot: board
+- tapOn:
+    id: "board-join"
+- extendedWaitUntil:
+    notVisible:
+      id: "board-join"
+    timeout: 20000
+- tapOn:
+    id: "board-workouts"
+- extendedWaitUntil:
+    visible: ".*1 workout.*"
+    timeout: 20000
+- takeScreenshot: workouts-board

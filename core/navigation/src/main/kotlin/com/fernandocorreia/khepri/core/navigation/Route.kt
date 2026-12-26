@@ -28,6 +28,19 @@ public sealed interface Route : NavKey {
      */
     @Serializable public data class CrewSpace(val crewId: String, val channelId: String?, val opening: String) : Route
 
+    /** You and your friends ranked, and your own XP, over Friends. */
+    @Serializable public data object Leaderboard : Route
+
+    /** Anybody's profile, your own too. */
+    @Serializable public data class Profile(val handle: String) : Route
+
+    /** All the workouts of a profile. */
+    @Serializable public data class ProfileWorkouts(val handle: String, val name: String) : Route
+
+    /** One workout of a profile. [title] and [author] head the page before anything loads. */
+    @Serializable
+    public data class ProfileWorkout(val handle: String, val id: String, val title: String, val author: String) : Route
+
     /** A day of the followed plan, by its place in it. */
     @Serializable public data class TrainingDay(val day: Int) : Route
 

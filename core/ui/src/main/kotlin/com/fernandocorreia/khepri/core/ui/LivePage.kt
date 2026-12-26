@@ -1,34 +1,37 @@
-package com.fernandocorreia.khepri.feature.reviews.ui
+package com.fernandocorreia.khepri.core.ui
 
 import com.fernandocorreia.khepri.core.common.Cached
 import com.fernandocorreia.khepri.core.model.Outcome
-import com.fernandocorreia.khepri.core.ui.LoadedPage
-import com.fernandocorreia.khepri.core.ui.PageState
 import java.time.Clock
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 
 /** A [LoadedPage] of something held only as long as its screen. It is read each time [state] is watched again. */
-internal class LivePage<T : Any>(
+public class LivePage<T : Any>(
     private val clock: Clock,
     scope: CoroutineScope,
     private val load: suspend () -> Outcome<T>,
 ) {
     private val held = MutableStateFlow<Cached<T>?>(null)
     private val page = LoadedPage(held, ::read, clock, scope)
-    val state: Flow<PageState<T>> = page.state
-    val value: T?
+    public val state: Flow<PageState<T>> = page.state
+    public val value: T?
         get() = held.value?.value
 
-    fun refresh() = page.refresh()
+    public fun refresh(): Unit = page.refresh()
 
-    fun reload() = page.reload()
+    public fun reload(): Unit = page.reload()
+
+    /** Shows what a write has just changed, before it is read again. */
+    public fun edit(change: (T) -> T): Unit = held.update { it?.copy(value = change(it.value)) }
 
     private suspend fun read(): Outcome<Unit> =
         when (val answer = load()) {
             is Outcome.Ok -> {
-                held.value = Cached(answer.value, clock.instant())
+                // The very page already shown is no newer than when it was read.
+                if (answer.value !== value) held.value = Cached(answer.value, clock.instant())
                 Outcome.Ok(Unit)
             }
             is Outcome.Err -> answer

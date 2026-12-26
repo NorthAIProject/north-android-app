@@ -114,6 +114,8 @@ Five pull requests: C1 Insights (items 1 and 2, `phase-3-lane-c1-insights.md`, b
 
 ## Lane E: friends, crews
 
+> Five pull requests: E1 Friends, leaderboard, profiles (items 1 and 4, `phase-3-lane-e1-friends.md`), E2 Awards (item 5), E3 finding people (items 2 and 3), E4 Crews and the challenge board (item 6 and half of 7), E5 crew chat (the rest of 7, 8, 9).
+
 1. Friends: profile and leaderboard, feed with kudos, invite link share, handle editor, sharing toggles, follow by handle, lists with swipe actions; `Invite(code)` redemption with the persisted pending code.
 2. Phone number verification and Facebook friends (shown only when the server says they are configured; Facebook via Custom Tab returning to `khepri://friends/facebook`).
 3. Find contacts: `READ_CONTACTS`, normalise, SHA-256 on the device, send hashes only. Port the contact-matching and phone-number tests first.

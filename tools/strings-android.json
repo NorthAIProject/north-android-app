@@ -649,5 +649,17 @@
     "es": "Archivado",
     "pt-PT": "Arquivado",
     "pt-BR": "Arquivado"
+  },
+  "unblock_x": {
+    "en": "Unblock %1$s",
+    "es": "Desbloquear a %1$s",
+    "pt-PT": "Desbloquear %1$s",
+    "pt-BR": "Desbloquear %1$s"
+  },
+  "open_profile": {
+    "en": "open profile",
+    "es": "abrir el perfil",
+    "pt-PT": "abrir o perfil",
+    "pt-BR": "abrir o perfil"
   }
 }

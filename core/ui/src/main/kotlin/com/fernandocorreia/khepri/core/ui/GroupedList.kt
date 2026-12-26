@@ -92,6 +92,7 @@ public fun GroupedRow(
     enabled: Boolean = true,
     selected: Boolean? = null,
     merged: Boolean = true,
+    onClickLabel: String? = null,
     content: @Composable RowScope.() -> Unit,
 ) {
     val clickable =
@@ -100,7 +101,13 @@ public fun GroupedRow(
             onClick == null -> Modifier.semantics(mergeDescendants = true) {}
             selected != null ->
                 Modifier.selectable(selected, enabled = enabled, role = Role.RadioButton, onClick = onClick)
-            else -> Modifier.clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            else ->
+                Modifier.clickable(
+                    enabled = enabled,
+                    onClickLabel = onClickLabel,
+                    role = Role.Button,
+                    onClick = onClick,
+                )
         }
     Row(
         modifier

@@ -24,7 +24,7 @@ import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 /**
  * The standard text field. A trailing action gets a 48 dp touch target. A field that is not [singleLine] grows from
  * [minLines] to [maxLines], then scrolls. The [label] wraps in an empty field, and is one line once it sits on the
- * edge. [placeholder] shows while it is empty and focused.
+ * edge. [placeholder] shows while it is empty and focused, and [prefix] before what is typed.
  */
 @Composable
 public fun KhepriTextField(
@@ -42,6 +42,7 @@ public fun KhepriTextField(
     visualTransformation: VisualTransformation = VisualTransformation.None,
     enabled: Boolean = true,
     placeholder: String? = null,
+    prefix: String? = null,
 ) {
     val touches = remember { MutableInteractionSource() }
     val isLabelOnEdge = touches.collectIsFocusedAsState().value || value.isNotEmpty()
@@ -58,6 +59,7 @@ public fun KhepriTextField(
         },
         interactionSource = touches,
         placeholder = placeholder?.let { { Text(it) } },
+        prefix = prefix?.let { { Text(it) } },
         trailingIcon =
             trailingAction?.let { action ->
                 {

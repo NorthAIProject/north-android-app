@@ -8,8 +8,8 @@ import com.fernandocorreia.khepri.core.common.reloads
 import com.fernandocorreia.khepri.core.model.DataScope
 import com.fernandocorreia.khepri.core.navigation.Navigator
 import com.fernandocorreia.khepri.core.navigation.Route
+import com.fernandocorreia.khepri.core.ui.LivePage
 import com.fernandocorreia.khepri.feature.reviews.domain.usecase.LoadReports
-import com.fernandocorreia.khepri.feature.reviews.ui.LivePage
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Clock
 import javax.inject.Inject

@@ -1213,6 +1213,7 @@
     <string name="open_khepri_and_sign_in_then_share_again">Open Khepri and sign in, then share again.</string>
     <string name="open_khepri_to_sign_in">Open Khepri to sign in.</string>
     <string name="open_one_for_its_trend_bests_and_heart">Open one for its trend, bests and heart-rate efficiency over the year.</string>
+    <string name="open_profile">open profile</string>
     <string name="open_settings">Open Settings</string>
     <string name="opens_an_exercise_with_its_steps_and">Opens an exercise with its steps and form cues.</string>
     <string name="opens_facebook_to_sign_in_friends_who">Opens Facebook to sign in. Friends who also connected Facebook to Khepri show here. Nothing is posted to Facebook.</string>
@@ -1787,6 +1788,7 @@
     <string name="two_eggs_and_a_slice_of_toast">Two eggs and a slice of toast…</string>
     <string name="type_your_email_to_confirm">Type your email to confirm</string>
     <string name="unblock">Unblock</string>
+    <string name="unblock_x">Unblock %1$s</string>
     <string name="underweight">Underweight</string>
     <string name="undo">Undo</string>
     <string name="unfollow">Unfollow</string>

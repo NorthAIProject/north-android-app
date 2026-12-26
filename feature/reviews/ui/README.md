@@ -9,6 +9,6 @@ Screens, ViewModels, UiState, navigation entries (`ReviewsEntries`).
 - `recap/`: `Sheet.Recap`, 7 or 30 days. `RecapShareCard` is drawn apart from the screen by a `PictureTaker`
   (`:core:ui`), at one size whatever the phone, and handed out through `SharedPictures`.
 
-`LivePage` is a page held by its screen only: nothing here is stored.
+Pages are `LivePage`s (`:core:ui`), held by their screen only: nothing here is stored.
 
 Spec: `docs/feature-specs/reviews.md`.
