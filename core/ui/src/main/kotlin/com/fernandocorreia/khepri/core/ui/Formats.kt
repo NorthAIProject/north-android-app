@@ -1,8 +1,10 @@
 package com.fernandocorreia.khepri.core.ui
 
+import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.stringResource
 import java.math.RoundingMode
 import java.text.NumberFormat
 import java.util.Locale
@@ -42,4 +44,16 @@ public fun upToOneDecimal(value: Double, locale: Locale): String {
     return if (text == format.format(MINUS_ZERO)) format.format(0.0) else text
 }
 
+/**
+ * The text of [id] with each figure grouped as the language writes it, as iOS does: "6,200 XP". `stringResource` alone
+ * writes 6200.
+ */
+@Composable
+@ReadOnlyComposable
+public fun groupedText(@StringRes id: Int, vararg figures: Int): String {
+    val texts = figures.map { wholeNumber(it.toDouble()) }
+    return FIGURE.replace(stringResource(id)) { texts[it.groupValues[1].toInt() - 1] }
+}
+
+private val FIGURE = Regex("%(\\d)\\\$d")
 private const val MINUS_ZERO = -0.0

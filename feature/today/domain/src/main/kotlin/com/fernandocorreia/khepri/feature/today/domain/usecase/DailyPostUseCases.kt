@@ -1,9 +1,8 @@
 package com.fernandocorreia.khepri.feature.today.domain.usecase
 
 import com.fernandocorreia.khepri.core.common.AccountWrites
-import com.fernandocorreia.khepri.core.common.KudosAnswer
-import com.fernandocorreia.khepri.core.common.settleKudos
-import com.fernandocorreia.khepri.core.model.AppError
+import com.fernandocorreia.khepri.core.common.Settled
+import com.fernandocorreia.khepri.core.common.settle
 import com.fernandocorreia.khepri.core.model.Outcome
 import com.fernandocorreia.khepri.feature.today.domain.model.DailyPosts
 import com.fernandocorreia.khepri.feature.today.domain.repository.DailyPostRepository
@@ -15,6 +14,6 @@ class LoadDailyPosts @Inject constructor(private val repository: DailyPostReposi
 
 /** Gives a post kudos or takes them back, ending on the last [wish]. No other screen shows them: nothing reloads. */
 class SetPostKudos @Inject constructor(private val repository: DailyPostRepository, private val writes: AccountWrites) {
-    suspend operator fun invoke(id: String, wish: () -> Boolean): KudosAnswer =
-        writes.settleKudos(wish) { repository.kudos(id, it) }
+    suspend operator fun invoke(id: String, wish: () -> Boolean): Settled<Boolean> =
+        writes.settle(wish) { repository.kudos(id, it) }
 }

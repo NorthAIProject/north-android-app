@@ -1,6 +1,6 @@
 package com.fernandocorreia.khepri.core.ui
 
-import com.fernandocorreia.khepri.core.common.KudosAnswer
+import com.fernandocorreia.khepri.core.common.Settled
 import com.fernandocorreia.khepri.core.model.AppError
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -10,12 +10,12 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
- * The kudos taps of a screen, shown at once. While a thing's kudos are being sent, a tap only changes what they end
- * on. The screen draws [wishes] over what the server gave, and [onKept] tells it what the server took.
+ * The kudos taps of a screen, shown at once. While a thing's kudos are being sent, a tap only changes what they end on.
+ * The screen draws [wishes] over what the server gave, and [onKept] tells it what the server took.
  */
 public class KudosTaps(
     private val scope: CoroutineScope,
-    private val send: suspend (id: String, wish: () -> Boolean) -> KudosAnswer,
+    private val send: suspend (id: String, wish: () -> Boolean) -> Settled<Boolean>,
     private val onKept: (id: String, given: Boolean) -> Unit,
 ) {
     private val asked = MutableStateFlow<Map<String, Boolean>>(emptyMap())

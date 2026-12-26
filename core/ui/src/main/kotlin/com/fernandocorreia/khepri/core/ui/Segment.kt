@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -72,13 +73,24 @@ private fun <T> SegmentBox(
             .testTag(segment.tag),
         contentAlignment = Alignment.Center,
     ) {
+        val style = MaterialTheme.typography.bodyMedium
+        // Side by side, a word that is too long shrinks; it is never broken in two.
+        val sizes =
+            if (isLargeText()) null
+            else TextAutoSize.StepBased(style.fontSize * MIN_SHRINK, style.fontSize, style.fontSize * SHRINK_STEP)
         Text(
             segment.label,
-            style = MaterialTheme.typography.bodyMedium,
+            style = style,
             fontWeight = FontWeight.SemiBold,
             color = if (selected) colors.foreground else colors.mutedForeground,
             textAlign = TextAlign.Center,
+            maxLines = if (sizes == null) Int.MAX_VALUE else segment.label.trim().split(' ').size,
+            autoSize = sizes,
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 10.dp),
         )
     }
 }
+
+/** Whole steps from the smallest size reach the style's own, so a label that fits is drawn at it. */
+private const val MIN_SHRINK = 0.75f
+private const val SHRINK_STEP = 0.0625f

@@ -5,7 +5,7 @@
                          [--not-onboarded] [--friend] [--crew] [--plan] [--biometrics] [--history N]
                          [--declined] [--conversation] [--reflection] [--memories] [--decision] [--inbox]
                          [--nudges] [--daily-post] [--lifts N] [--progress-check]
-                         [--reports] [--goals] [--private]
+                         [--reports] [--goals] [--private] [--social]
                          [--db-container NAME] [--base URL]
 
 Use a new email on every run: sign-up refuses an address that exists. The password is
@@ -43,6 +43,9 @@ everyone, so a day that has one keeps it.
 --reports files two weekly reports, one for the week the weekly review looks back on (the worker writes reports,
 so they are written to the database). --goals adds two goals to the one onboarding made.
 --private shares nothing with friends; a new account shares its training.
+--social implies --friend, who shares a finished workout with two exercises and an achieved goal, and whom the account
+follows without sharing its XP. It also signs up Zoe ("+zoe", nobody's friend yet) and writes her invite code to
+<password-file>.invite.
 
 The API files check-ins for today only and the worker writes briefings, so
 --past-days and --briefing write to the local database container directly. With 6
@@ -90,6 +93,7 @@ You trained **four times** and slept more than the week before.
 
 - A walk after lunch
 - Water before coffee"""
+BIOMETRICS = {"weightKg": 72.0, "heightCm": 178, "dateOfBirth": "1990-04-12", "sex": "male"}
 GOALS = [("Sleep by eleven", "health"), ("Squat 100 kg", "fitness")]
 BRIEFING = "You slept well. A short run before lunch fits today."
 
@@ -199,6 +203,7 @@ def main() -> None:
     parser.add_argument("--progress-check", action="store_true", help="one progress check, 40 days ago")
     parser.add_argument("--reports", action="store_true", help="the last two weekly reports")
     parser.add_argument("--goals", action="store_true", help="two goals beside the one onboarding made")
+    parser.add_argument("--social", action="store_true", help="a friend with something to show, and an invite link")
     parser.add_argument("--private", action="store_true", help="nothing shared with friends")
     parser.add_argument("--history", type=count, default=0, help="N past days of weight, steps, runs and sleep")
     parser.add_argument("--lifts", type=count, default=0, help="N past weeks of squats and bench presses")
@@ -262,20 +267,47 @@ def main() -> None:
 
     token = signup(args.email, "Alex", onboard=not args.not_onboarded)
     friend = None
-    if args.friend or args.crew:
+    if args.friend or args.crew or args.social:
         local, _, domain = args.email.partition("@")
         friend = signup(f"{local}+friend@{domain}", "Sam", onboard=True)
         mine, theirs = handle(token, "alex_"), handle(friend, "sam_")
         call("POST", "/follows", {"handle": theirs}, token)
         call("POST", "/follows", {"handle": mine}, friend)
+    if args.social and friend:
+        call("PUT", "/calculator/biometrics", BIOMETRICS, friend)
+        start = datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0) - datetime.timedelta(hours=2)
+        workout = {"activityCode": "strength_training", "startedAt": start.isoformat(), "durationMinutes": 45}
+        session = call("POST", "/activity/log", workout, friend)["id"]
+        for number, (exercise, kilos, reps) in enumerate([("Bench press", 62.5, 5), ("Bench press", 65, 5), ("Barbell row", 50, 8)]):
+            lift = {
+                "exerciseName": exercise,
+                "setNumber": number + 1,
+                "weightKg": kilos,
+                "reps": reps,
+                "performedAt": (start + datetime.timedelta(minutes=10 * (number + 1))).isoformat(),
+                "activitySessionId": session,
+            }
+            call("POST", "/lifts/sets", lift, friend)
+        sharing = {"training": True, "streaks": True, "goals": True, "xp": True, "awards": True}
+        call("PUT", "/social/sharing", sharing, friend)
+        call("PUT", "/social/sharing", {"training": True, "streaks": False, "goals": False, "xp": False}, token)
+        goal = {"title": "Run a half marathon", "motivation": "To finish one", "success": "21 km", "category": "health"}
+        made = call("POST", "/goals", goal, friend)
+        call("PUT", f"/goals/{made['id']}/status", {"status": "achieved"}, friend)
+        zoe = signup(f"{local}+zoe@{domain}", "Zoe", onboard=True)
+        code = call("GET", "/social", None, zoe)["invite"]["code"]
+        with open(args.password_file + ".invite", "w") as f:
+            f.write(code)
+        shown = [item["title"] for item in call("GET", "/feed", None, token)["items"]]
+        if not any("Strength" in title for title in shown) or not any("half marathon" in title for title in shown):
+            sys.exit(f"the friend's moments did not reach the feed: {shown}")
     if args.crew and friend:
         crew = call("POST", "/crews", {"name": "Morning runners"}, token)
         call("POST", "/crews/join/" + crew["joinUrl"].rstrip("/").rsplit("/", 1)[-1], None, friend)
     if args.plan:
         call("POST", "/training/import", plan(today), token)
     if args.biometrics or args.history:
-        biometrics = {"weightKg": 72.0, "heightCm": 178, "dateOfBirth": "1990-04-12", "sex": "male"}
-        call("PUT", "/calculator/biometrics", biometrics, token)
+        call("PUT", "/calculator/biometrics", BIOMETRICS, token)
     if args.history:
         samples, nights = history(today, args.history)
         call("POST", "/health/samples", samples, token)

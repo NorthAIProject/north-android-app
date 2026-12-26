@@ -32,6 +32,7 @@ They are not part of `./gradlew check`. Run every flow on both `debug` and `mini
 | `journal` | Mind, from More: an entry written with a mood | New, `--consented` |
 | `nudges` | Today's bell with its count, and its sheet: a notification marked read, one dismissed, one opened to its screen, the count right each time | New, `--consented --nudges` |
 | `daily-post` | From More: kudos given to today's post and taken back, then a question to the coach with the post named in the composer | New, `--consented --daily-post` |
+| `friends` | From More: a friend's workout and goal in Recent, kudos given and still there on a new screen, the workout and the friend's profile opened, a handle nobody has, an invite link opened from outside that connects its sender, then the leaderboard joined | New, `--consented --social` (three accounts) |
 | `knowledge` | From More: a note written and read by the server without a pull, a Markdown file picked in Files, sent and read, a heading of its contents jumped to, a word of it searched, the note deleted. `run.sh` pushes the file first. Needs the worker | New, `--consented`, local storage |
 | `workout` | The port of iOS `WorkoutUITests`: a plan's day started, a warm-up and sets logged, the rest made longer, read from the notification and skipped, a pause, the app stopped in the middle of a rest, and a finish with no connection that is saved once the app is back online | New, `--consented --plan --biometrics` |
 | `new-plan` | A plan built from the intake form with the app put away while it is being made: the days picked set the count, and Training shows the plan on return; then a second plan, and back to the first with Follow Another Plan. `stub-ai.py` makes the plan | New, `--consented` |
@@ -83,7 +84,7 @@ By hand:
    maestro/new-account.py <throwaway-email> <password-file> --consented
    ```
 
-   `--help` lists the other seeds (past check-ins, a briefing, an account mid-onboarding, a friend, a crew, a training plan, weeks of history). The inventory of what each lane needs, and how each seed is created and read back, is in `docs/plans/phase-3-feature-lanes.md`. A new seed is added only after it has been read back through the API on the local backend. Use a new email for every account. The backend allows 10 sign-ups, sign-ins and password resets a minute from one address, and `--friend` spends two of them.
+   `--help` lists the other seeds (past check-ins, a briefing, an account mid-onboarding, a friend, a crew, a training plan, weeks of history). The inventory of what each lane needs, and how each seed is created and read back, is in `docs/plans/phase-3-feature-lanes.md`. A new seed is added only after it has been read back through the API on the local backend. Use a new email for every account. The backend allows 10 sign-ups, sign-ins and password resets a minute from one address, and `--friend` spends two of them and `--social` three.
 
 3. When another program holds port 8090, export `KHEPRI_API_PORT` (and start the backend with the same `PORT`) before building and before `run.sh`: the local builds and `new-account.py` both read it.
 
