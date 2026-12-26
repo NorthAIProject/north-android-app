@@ -20,7 +20,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -28,7 +27,6 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -37,10 +35,9 @@ import com.fernandocorreia.khepri.core.designsystem.component.SurfaceCard
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.ui.ErrorLine
-import com.fernandocorreia.khepri.core.ui.Haptic
+import com.fernandocorreia.khepri.core.ui.KudosButton
 import com.fernandocorreia.khepri.core.ui.R
 import com.fernandocorreia.khepri.core.ui.appLocale
-import com.fernandocorreia.khepri.core.ui.perform
 import com.fernandocorreia.khepri.core.ui.shortWeekdayAndDate
 import com.fernandocorreia.khepri.feature.today.domain.model.DailyPost
 import com.fernandocorreia.khepri.feature.today.ui.R as TodayR
@@ -83,7 +80,7 @@ internal fun PostCard(
                 horizontalArrangement = Arrangement.spacedBy(KhepriTheme.spacing.sm),
                 verticalArrangement = Arrangement.spacedBy(KhepriTheme.spacing.xs),
             ) {
-                KudosButton(post, onKudos)
+                KudosButton(post.kudos, post.kudoed, onKudos, tag = "kudos-${post.id}")
                 if (onAsk != null) {
                     OutlinedButton(onClick = onAsk, modifier = Modifier.testTag("daily-post-ask-coach")) {
                         IconAndText(TodayR.drawable.ic_ask_coach, stringResource(R.string.ask_the_coach_about_this))
@@ -107,32 +104,6 @@ private fun AiBadge() {
     ) {
         Icon(painterResource(R.drawable.ic_sparkles), contentDescription = null, Modifier.size(14.dp))
         Text(stringResource(R.string.ai_written), style = MaterialTheme.typography.labelMedium)
-    }
-}
-
-@Composable
-private fun KudosButton(post: DailyPost, onClick: () -> Unit) {
-    val view = LocalView.current
-    val action = stringResource(if (post.kudoed) R.string.take_back_kudos else R.string.give_kudos)
-    val count = stringResource(R.string.kudos_count, post.kudos)
-    val tint = if (post.kudoed) KhepriTheme.colors.signal else KhepriTheme.colors.mutedForeground
-    OutlinedButton(
-        onClick = {
-            if (!post.kudoed) view.perform(Haptic.Success)
-            onClick()
-        },
-        modifier = Modifier.testTag("kudos-${post.id}"),
-        colors = ButtonDefaults.outlinedButtonColors(contentColor = tint),
-    ) {
-        IconAndText(
-            if (post.kudoed) TodayR.drawable.ic_kudos_given else TodayR.drawable.ic_kudos,
-            if (post.kudos > 0) post.kudos.toString() else stringResource(R.string.kudos),
-            Modifier.clearAndSetSemantics {
-                contentDescription = action
-                stateDescription = count
-            },
-            tint,
-        )
     }
 }
 

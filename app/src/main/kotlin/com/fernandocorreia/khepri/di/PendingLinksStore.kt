@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import com.fernandocorreia.khepri.core.navigation.AppDestination
 import com.fernandocorreia.khepri.core.navigation.PendingLinks
 import java.io.IOException
+import kotlinx.coroutines.flow.first
 
 /**
  * Invite and crew-join codes from links, kept on disk until a screen redeems them, so a code opened while signed out
@@ -25,17 +26,20 @@ class PendingLinksStore(private val dataStore: DataStore<Preferences>) : Pending
     }
 
     /** An unreadable file gives nothing: a lost invite code is better than a crash at sign-in. */
-    override suspend fun take(): List<AppDestination> {
-        var taken = emptyList<AppDestination>()
+    override suspend fun waiting(): List<AppDestination> =
         try {
-            dataStore.edit { prefs ->
-                taken = prefs[key].lines().mapNotNull(::destination)
-                prefs.remove(key)
-            }
+            dataStore.data.first()[key].lines().mapNotNull(::destination)
         } catch (expected: IOException) {
-            return emptyList()
+            emptyList()
         }
-        return taken
+
+    /** A code that cannot be removed is redeemed again another day, which the server takes. */
+    override suspend fun remove(destination: AppDestination) {
+        try {
+            dataStore.edit { prefs -> prefs[key] = (prefs[key].lines() - destination.line()).joinToString("\n") }
+        } catch (expected: IOException) {
+            return
+        }
     }
 
     private fun String?.lines(): List<String> = this?.split('\n')?.filter { it.isNotEmpty() }.orEmpty()

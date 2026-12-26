@@ -40,7 +40,11 @@ public interface Navigator {
 public interface PendingLinks {
     public suspend fun put(destination: AppDestination)
 
-    public suspend fun take(): List<AppDestination>
+    /** The codes nobody has redeemed yet, the newest of each kind. */
+    public suspend fun waiting(): List<AppDestination>
+
+    /** Forgets [destination] once it is redeemed. A newer code of its kind, or one of another kind, stays. */
+    public suspend fun remove(destination: AppDestination)
 }
 
 /**

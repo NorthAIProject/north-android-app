@@ -71,7 +71,9 @@ class CheckNavigationTest {
             object : PendingLinks {
                 override suspend fun put(destination: AppDestination) = Unit
 
-                override suspend fun take(): List<AppDestination> = emptyList()
+                override suspend fun waiting(): List<AppDestination> = emptyList()
+
+                override suspend fun remove(destination: AppDestination) = Unit
             },
             CoroutineScope(Dispatchers.Unconfined),
         )
