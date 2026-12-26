@@ -5,6 +5,7 @@
                          [--not-onboarded] [--friend] [--crew] [--plan] [--biometrics] [--history N]
                          [--declined] [--conversation] [--reflection] [--memories] [--decision] [--inbox]
                          [--nudges] [--daily-post] [--lifts N] [--progress-check]
+                         [--reports] [--goals] [--private]
                          [--db-container NAME] [--base URL]
 
 Use a new email on every run: sign-up refuses an address that exists. The password is
@@ -38,6 +39,10 @@ the coach's suggestion for it (a worker makes suggestions, so it is written to t
 --nudges files three unread nudges in place of the account's own, the newest first: a missed check-in, a goal's deadline
 and a report. --daily-post files today's post and yesterday's; a post is the same for
 everyone, so a day that has one keeps it.
+
+--reports files two weekly reports, one for the week the weekly review looks back on (the worker writes reports,
+so they are written to the database). --goals adds two goals to the one onboarding made.
+--private shares nothing with friends; a new account shares its training.
 
 The API files check-ins for today only and the worker writes briefings, so
 --past-days and --briefing write to the local database container directly. With 6
@@ -77,6 +82,15 @@ POSTS = [
     ("Water before meals", "A glass of water before you eat is easy to keep.\n\nPut one by the plate."),
     ("A steadier bedtime", "Going to bed at the same hour helps more than a late Sunday."),
 ]
+WEEKLY = """## What went well
+
+You trained **four times** and slept more than the week before.
+
+## What to try
+
+- A walk after lunch
+- Water before coffee"""
+GOALS = [("Sleep by eleven", "health"), ("Squat 100 kg", "fitness")]
 BRIEFING = "You slept well. A short run before lunch fits today."
 
 
@@ -183,6 +197,9 @@ def main() -> None:
     parser.add_argument("--nudges", action="store_true", help="three unread nudges")
     parser.add_argument("--daily-post", action="store_true", help="today's post and yesterday's")
     parser.add_argument("--progress-check", action="store_true", help="one progress check, 40 days ago")
+    parser.add_argument("--reports", action="store_true", help="the last two weekly reports")
+    parser.add_argument("--goals", action="store_true", help="two goals beside the one onboarding made")
+    parser.add_argument("--private", action="store_true", help="nothing shared with friends")
     parser.add_argument("--history", type=count, default=0, help="N past days of weight, steps, runs and sleep")
     parser.add_argument("--lifts", type=count, default=0, help="N past weeks of squats and bench presses")
     # The backend's Postgres container; KHEPRI_DB_CONTAINER points the seeding at another one.
@@ -302,7 +319,12 @@ def main() -> None:
         call("POST", "/decisions", decision, token)
         if not call("GET", "/decisions", None, token)["decisions"]:
             sys.exit("the decision did not read back")
-    if args.past_days or args.briefing or args.memories or args.inbox or args.nudges:
+    if args.private:
+        call("PUT", "/social/sharing", {"training": False, "streaks": False, "goals": False}, token)
+    if args.goals:
+        for title, category in GOALS:
+            call("POST", "/goals", {"title": title, "motivation": "", "success": "", "category": category}, token)
+    if args.past_days or args.briefing or args.memories or args.inbox or args.nudges or args.reports:
         user = uuid.UUID(call("GET", "/me", None, token)["user"]["id"])
     if args.memories:
         kept = call("POST", "/memories", {"category": "preference", "content": "Prefers to run in the morning."}, token)
@@ -317,7 +339,7 @@ def main() -> None:
         memories = call("GET", "/memories", None, token)
         if len(memories["pending"]) != 2 or not any(m["pinned"] for m in memories["approved"]):
             sys.exit("the memories did not read back")
-    if args.past_days or args.briefing or args.inbox or args.nudges or args.daily_post:
+    if args.past_days or args.briefing or args.inbox or args.nudges or args.daily_post or args.reports:
         local_today = "(now() AT TIME ZONE 'Europe/London')::date"
         sql = ""
         if args.past_days:
@@ -329,6 +351,18 @@ def main() -> None:
             sql += (
                 "INSERT INTO reports (user_id, kind, period_start, period_end, title, body, status, generated_at) "
                 f"VALUES ('{user}', 'daily', {local_today}, {local_today}, 'Today', '{BRIEFING}', 'ready', now());"
+            )
+        if args.reports:
+            # From Friday on the review looks back on the week it is in, before that on the one before.
+            monday = today - datetime.timedelta(days=today.weekday() + (0 if today.weekday() >= 4 else 7))
+            rows = ", ".join(
+                f"('{user}', 'weekly', '{start}', '{start + datetime.timedelta(days=6)}', "
+                f"'Week of {start.day} {start:%B}', '{WEEKLY}', 'ready', now() - interval '{ago} weeks')"
+                for ago, start in enumerate((monday, monday - datetime.timedelta(days=7)))
+            )
+            sql += (
+                "INSERT INTO reports (user_id, kind, period_start, period_end, title, body, status, generated_at) "
+                f"VALUES {rows};"
             )
         if args.inbox:
             suggestion = json.dumps({"destination": "knowledge", "title": "Zone 2", "why": "It is worth keeping."})
@@ -364,6 +398,11 @@ def main() -> None:
             sys.exit("the nudges did not read back")
         if args.daily_post and not call("GET", "/daily-posts", None, token).get("today"):
             sys.exit("today's post did not read back")
+        if args.reports:
+            if len(call("GET", "/reports", None, token)["reports"]) != 2:
+                sys.exit("the reports did not read back")
+            if "report" not in (review := call("GET", "/weekly/review", None, token)) or not review["report"]["ready"]:
+                sys.exit("the weekly review did not find its report")
         print("ok   rows written to the local database")
     if args.checked_in:
         call("PUT", "/check-ins/today", {"mood": 4, "energy": 3}, token)

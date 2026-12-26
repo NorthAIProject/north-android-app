@@ -30,7 +30,7 @@ class CapturedPhotoTest {
             override val default = Dispatchers.Unconfined
         }
     private val captures = ContentPhotoCaptures(context, dispatchers, Clock.systemUTC())
-    private val folder = CapturedPhotoProvider.folder(context)
+    private val folder = CapturedPhotoProvider.Captures.file(context)
 
     private fun capture(): Uri = Uri.parse(runBlocking { requireNotNull(captures.create()) })
 

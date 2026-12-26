@@ -23,10 +23,12 @@ class NavPlannerTest {
     private val crew = "66666666-6666-6666-6666-666666666666"
 
     @Test
-    fun `a goal selects More and builds the stack with its parents`() {
+    fun `a goal or a report selects More and builds the stack with its parents`() {
         val plan = open(AppDestination.Goal("g1"))
         assertEquals(More, plan.state.selected)
         assertEquals(listOf(root(More), Route.Section("goals"), Route.Goal("g1")), plan.state.stack(More))
+        val report = open(AppDestination.Report("r1")).state
+        assertEquals(listOf(root(More), Route.Section("reports"), Route.Report("r1")), report.stack(More))
         assertEquals(listOf(root(Today)), plan.state.stack(Today))
     }
 
@@ -48,7 +50,7 @@ class NavPlannerTest {
 
     @Test
     fun `a link that leaves a tab takes the tab's sheet with it`() {
-        val sheetOnToday = open(AppDestination.WeeklyReview).state
+        val sheetOnToday = open(AppDestination.Horizon).state
         val plan = open(AppDestination.Goal("g1"), sheetOnToday)
         assertEquals(More, plan.state.selected)
         assertEquals(listOf(root(Today)), plan.state.stack(Today))

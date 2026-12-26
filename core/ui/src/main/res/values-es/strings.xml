@@ -128,6 +128,7 @@
     <string name="apple_identity_token_was_missing_or">Faltaba el token de identidad de Apple o no era válido.</string>
     <string name="apple_keeps_screen_time_on_the_phone">Apple guarda el tiempo de pantalla en el teléfono. Introdúcelo aquí o ejecuta un atajo que lo envíe.</string>
     <string name="archive">Archivar</string>
+    <string name="archived">Archivado</string>
     <string name="area">Área</string>
     <string name="areas">Áreas</string>
     <string name="areas_by_week">Áreas por semana</string>

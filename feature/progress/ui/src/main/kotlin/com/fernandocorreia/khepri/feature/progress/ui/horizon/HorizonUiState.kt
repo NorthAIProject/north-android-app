@@ -41,5 +41,11 @@ sealed interface HorizonEvent {
     /** Try Again, with nothing shown. */
     data object Retry : HorizonEvent
 
+    /** Out of the app, with its [picture] when one could be drawn. */
+    class Share(val picture: ByteArray?) : HorizonEvent
+
     data object Done : HorizonEvent
 }
+
+/** The system share sheet, for the picture at [uri], or the same in words. */
+data class ShareHorizon(val uri: String?)

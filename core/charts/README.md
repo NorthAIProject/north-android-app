@@ -39,6 +39,9 @@ a reversed axis nor a donut):
 - `DonutChart(slices, description, modifier)`: parts of a whole. The caller lists the names beside marks of the colours.
 - `Sparkline(values, modifier, color, scale, dots)`: a small line beside its number, silent to accessibility services.
 
+- `AreaBars(days, description, height, modifier)`: a day's training, food and check-in as stacked blocks, present or not,
+  with `AreaLegend`. Colours can be given, for a picture that has its own. Used by the recap, its picture and Today.
+
 `SeriesPlot` is the frame the first two share: five labels at most (three from font scale 1.5), counted from the first,
 and a legend for more than one series.
 

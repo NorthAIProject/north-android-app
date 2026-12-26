@@ -1,6 +1,7 @@
 package com.fernandocorreia.khepri.core.ui
 
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -17,7 +18,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 
-/** The title and Done of a sheet that saves as it goes, so there is nothing to cancel. */
+/** The title and Done of a sheet that saves as it goes, so there is nothing to cancel, with [actions] before Done. */
 @Composable
 public fun DoneHeader(
     title: String,
@@ -25,6 +26,7 @@ public fun DoneHeader(
     tag: String,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    actions: @Composable RowScope.() -> Unit = {},
 ) {
     Row(
         modifier.fillMaxWidth().padding(start = KhepriTheme.spacing.lg, end = KhepriTheme.spacing.sm),
@@ -36,6 +38,7 @@ public fun DoneHeader(
             fontWeight = FontWeight.SemiBold,
             modifier = Modifier.weight(1f).semantics { heading() },
         )
+        actions()
         TextButton(onClick = onDone, enabled = enabled, modifier = Modifier.testTag(tag)) {
             Text(stringResource(R.string.done), fontWeight = FontWeight.SemiBold)
         }

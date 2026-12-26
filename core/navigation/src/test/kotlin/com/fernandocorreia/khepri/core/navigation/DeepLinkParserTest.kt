@@ -10,6 +10,7 @@ import com.fernandocorreia.khepri.core.navigation.AppDestination.Goal
 import com.fernandocorreia.khepri.core.navigation.AppDestination.Horizon
 import com.fernandocorreia.khepri.core.navigation.AppDestination.Invite
 import com.fernandocorreia.khepri.core.navigation.AppDestination.NextWorkout
+import com.fernandocorreia.khepri.core.navigation.AppDestination.Report
 import com.fernandocorreia.khepri.core.navigation.AppDestination.Section
 import com.fernandocorreia.khepri.core.navigation.AppDestination.Settings
 import com.fernandocorreia.khepri.core.navigation.AppDestination.StartWorkout
@@ -134,6 +135,8 @@ class DeepLinkParserTest {
                 row("khepri://decisions/$UPPER", Decision(UPPER)),
                 row("khepri://decisions/not-a-uuid", Section("decisions")),
                 row("khepri://goals/$UPPER", Goal(UPPER)),
+                row("/app/reports/$UPPER", Report(UPPER)),
+                row("/app/reports", Section("reports")),
                 row("https://kheprios.com/i/AbC123xYz9", Invite("abc123xyz9")),
                 row("https://kheprios.com/i/short", null),
                 row("https://kheprios.com/i/c/AbC123xYz9", CrewJoin("abc123xyz9")),

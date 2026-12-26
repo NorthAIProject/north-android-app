@@ -23,6 +23,8 @@ sealed interface TodayEvent {
 
     data object OpenQuickAdd : TodayEvent
 
+    data object OpenRecap : TodayEvent
+
     /** Opens [kind]'s sheet. */
     data class OpenCard(val kind: DayCardKind) : TodayEvent
 

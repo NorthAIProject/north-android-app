@@ -1,8 +1,6 @@
 package com.fernandocorreia.khepri.core.ui
 
 import android.content.ClipData
-import android.content.Context
-import android.content.Intent
 import android.os.PersistableBundle
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.Clipboard
@@ -19,9 +17,3 @@ public suspend fun Clipboard.copy(text: String, sensitive: Boolean = false) {
 }
 
 private const val IS_SENSITIVE = "android.content.extra.IS_SENSITIVE"
-
-/** The system share sheet for [text] (iOS `ShareLink`). */
-public fun Context.shareText(text: String) {
-    val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
-    startActivity(Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-}

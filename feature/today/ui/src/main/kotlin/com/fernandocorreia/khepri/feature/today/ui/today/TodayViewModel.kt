@@ -16,7 +16,9 @@ import com.fernandocorreia.khepri.core.ui.Loadable
 import com.fernandocorreia.khepri.feature.today.domain.model.Day
 import com.fernandocorreia.khepri.feature.today.domain.model.DayTrends
 import com.fernandocorreia.khepri.feature.today.domain.model.Today
+import com.fernandocorreia.khepri.feature.today.domain.model.YourWeek
 import com.fernandocorreia.khepri.feature.today.domain.usecase.LoadDayTrends
+import com.fernandocorreia.khepri.feature.today.domain.usecase.LoadYourWeek
 import com.fernandocorreia.khepri.feature.today.domain.usecase.ObserveDay
 import com.fernandocorreia.khepri.feature.today.domain.usecase.ObserveToday
 import com.fernandocorreia.khepri.feature.today.domain.usecase.RefreshDay
@@ -68,6 +70,7 @@ constructor(
     private val startFast: StartFast,
     private val stopFast: StopFast,
     loadTrends: LoadDayTrends,
+    loadWeek: LoadYourWeek,
     private val navigator: Navigator,
     private val clock: Clock,
     bus: DataChangeBus,
@@ -92,6 +95,9 @@ constructor(
     private val rounds = RefreshRounds()
     private val sheets = DaySheets(saved, viewModelScope, rounds) { launchRefresh(rerun = true) }
     private val trends = TrendsHolder(loadTrends)
+
+    /** As iOS: one that does not load leaves the card as it was, or away. */
+    private val week = WeekHolder(loadWeek, viewModelScope)
 
     private val date: Flow<LocalDate> =
         combine(saved.getStateFlow<String?>(SELECTED_DAY, null), tick) { picked, _ ->
@@ -125,8 +131,9 @@ constructor(
                 Inputs(today, todayError, date, day, dayErrors[date], pull)
             },
             trends.state,
-        ) { inputs, trends ->
-            inputs.copy(trends = trends)
+            week.state,
+        ) { inputs, trends, week ->
+            inputs.copy(trends = trends, week = week)
         }
 
     val state: StateFlow<TodayUiState> =
@@ -166,6 +173,7 @@ constructor(
                 navigator.open(AppDestination.CheckInFlow)
             }
             TodayEvent.OpenQuickAdd -> navigator.push(Sheet.QuickAdd)
+            TodayEvent.OpenRecap -> navigator.push(Sheet.Recap)
             is TodayEvent.OpenCard -> sheets.open(event.kind)
             TodayEvent.CloseCard -> sheets.close()
             is TodayEvent.StartFast ->
@@ -219,6 +227,7 @@ constructor(
                 val date = shown()
                 val today = launch { loadToday() }
                 val trend = launch { trends.refresh() }
+                week.refresh()
                 loadDay(date)
                 today.join()
                 trend.join()
@@ -277,6 +286,7 @@ constructor(
             today = if (ready) today else Loadable.Loading,
             day = if (ready) day else Loadable.Loading,
             trends = if (ready) inputs.trends else Loadable.Loading,
+            week = inputs.week,
             date = inputs.date,
             calendarDay = now,
             isToday = inputs.date == now,
@@ -292,12 +302,13 @@ constructor(
         val dayError: AppError?,
         val pulling: Boolean,
         val trends: Loadable<DayTrends> = Loadable.Loading,
+        val week: YourWeek? = null,
     )
 
     internal companion object {
         const val PATIENCE_MS = 2_000L
-        /** The day draws from everything but the library. */
-        val SHOWN = DataScope.entries - DataScope.Knowledge
+        /** The day draws from everything but the library and the reports. */
+        val SHOWN = DataScope.entries - setOf(DataScope.Knowledge, DataScope.Reports)
         const val STOP_TIMEOUT_MS = 5_000L
         const val CHECK_IN = "check_in"
         const val SELECTED_DAY = "selected-day"

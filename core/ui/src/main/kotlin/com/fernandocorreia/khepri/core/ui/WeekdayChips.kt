@@ -84,7 +84,7 @@ private fun Chip(
 }
 
 /** The letter a calendar heads the day with: "S" for Segunda-feira. */
-internal fun weekdayInitial(weekday: DayOfWeek, locale: Locale): String =
+public fun weekdayInitial(weekday: DayOfWeek, locale: Locale): String =
     weekday.getDisplayName(TextStyle.NARROW_STANDALONE, locale).uppercase(locale)
 
 private const val MAX_SCALE = 1.5f

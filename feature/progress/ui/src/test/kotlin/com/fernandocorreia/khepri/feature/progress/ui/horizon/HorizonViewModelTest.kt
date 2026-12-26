@@ -1,6 +1,7 @@
 package com.fernandocorreia.khepri.feature.progress.ui.horizon
 
 import androidx.lifecycle.SavedStateHandle
+import com.fernandocorreia.khepri.core.common.SharedPictures
 import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.DataScope
 import com.fernandocorreia.khepri.core.model.Outcome
@@ -9,7 +10,9 @@ import com.fernandocorreia.khepri.core.navigation.Sheet
 import com.fernandocorreia.khepri.core.testing.FakeDataChangeBus
 import com.fernandocorreia.khepri.core.testing.MainDispatcherExtension
 import com.fernandocorreia.khepri.core.ui.Loadable
+import com.fernandocorreia.khepri.core.ui.copy
 import com.fernandocorreia.khepri.feature.progress.domain.model.ForecastOf
+import com.fernandocorreia.khepri.feature.progress.domain.model.Horizon
 import com.fernandocorreia.khepri.feature.progress.domain.model.WhatIf
 import com.fernandocorreia.khepri.feature.progress.domain.usecase.LoadHorizon
 import com.fernandocorreia.khepri.feature.progress.domain.usecase.LoadLiftForecast
@@ -23,7 +26,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.StandardTestDispatcher
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -42,7 +47,8 @@ class HorizonViewModelTest {
     private val watching = CoroutineScope(SupervisorJob())
     private val offline = AppError.Network(interrupted = false)
     private val saved = SavedStateHandle()
-    private val model by lazy { HorizonViewModel(LoadHorizon(repository), navigator, bus, saved) }
+    private val pictures = SharedPictures { "content://shares/${it.size}" }
+    private val model by lazy { HorizonViewModel(LoadHorizon(repository), navigator, pictures, bus, saved) }
     private val twoWeeks = WhatIf(weeksOff = 2)
 
     private val state
@@ -61,6 +67,30 @@ class HorizonViewModelTest {
     }
 
     @AfterEach fun stopWatching() = watching.cancel()
+
+    @Test
+    fun `it is shared with its picture, or in words when there is none`() = runBlocking {
+        model.onEvent(HorizonEvent.Share(ByteArray(3)))
+        settle()
+        assertEquals(ShareHorizon("content://shares/3"), model.effects.first())
+        model.onEvent(HorizonEvent.Share(null))
+        settle()
+        assertEquals(ShareHorizon(null), model.effects.first())
+    }
+
+    @Test
+    fun `only lifts with a range are shared, never the body, and never a what-if`() {
+        val shared = previewHorizon.sharedLifts()
+        assertEquals(listOf("Barbell Squat" to 12, "Bench Press" to 5), shared.map { it.name to it.weeks })
+        assertEquals(emptyList<SharedLift>(), previewHorizon.copy(whatIf = WhatIf(weeksOff = 1)).sharedLifts())
+        assertEquals(emptyList<SharedLift>(), previewTooLittle.sharedLifts())
+        val many = List(5) { previewSquat.copy(of = ForecastOf.Lift("$it", "Lift $it")) }
+        val today = previewSquat.copy(points = previewSquat.points.take(1))
+        assertEquals(
+            listOf("Lift 0", "Lift 1", "Lift 2"),
+            previewHorizon.copy(forecasts = listOf(today) + many).sharedLifts().map { it.name },
+        )
+    }
 
     @Test
     fun `it opens on the plain forecast, today`() {
@@ -141,7 +171,7 @@ class HorizonViewModelTest {
         send(HorizonEvent.LookAt(7))
         repository.refusal = Outcome.Err(offline)
         val handle = SavedStateHandle(saved.keys().associateWith { saved.get<Any>(it) })
-        val again = HorizonViewModel(LoadHorizon(repository), navigator, bus, handle)
+        val again = HorizonViewModel(LoadHorizon(repository), navigator, pictures, bus, handle)
         watch(again.state)
         assertEquals(Loadable.Failed(offline), again.state.value.horizon.shown)
         repository.refusal = null

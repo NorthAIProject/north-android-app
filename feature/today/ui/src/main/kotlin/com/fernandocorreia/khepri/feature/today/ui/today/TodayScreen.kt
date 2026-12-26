@@ -41,6 +41,7 @@ import com.fernandocorreia.khepri.feature.today.ui.components.NextStepCard
 import com.fernandocorreia.khepri.feature.today.ui.components.StalenessLine
 import com.fernandocorreia.khepri.feature.today.ui.components.StatGrid
 import com.fernandocorreia.khepri.feature.today.ui.components.TodayHeader
+import com.fernandocorreia.khepri.feature.today.ui.components.YourWeekCard
 import com.fernandocorreia.khepri.feature.today.ui.myday.MyDaySection
 import com.fernandocorreia.khepri.feature.today.ui.nudges.NudgesBell
 import java.time.LocalDate
@@ -143,6 +144,7 @@ private fun TodayColumn(today: Today, state: TodayUiState, onEvent: (TodayEvent)
                 modifier = Modifier.tourAnchor(TourStep.Today),
             )
         }
+        state.week?.let { YourWeekCard(it, onOpen = { onEvent(TodayEvent.OpenRecap) }) }
         MyDaySection(state.day, state.sheet, onEvent, trends = state.trends)
     }
 }

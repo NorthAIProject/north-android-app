@@ -59,6 +59,14 @@ abstract class VerifyReleaseManifest : DefaultTask() {
         val text = manifest.get().asFile.readText()
         check("android.permission.ACCESS_LOCAL_NETWORK" !in text) { "release must not ask for ACCESS_LOCAL_NETWORK" }
         check("usesCleartextTraffic=\"true\"" !in text) { "release must not allow cleartext" }
+        // What a provider hands out is reached through one grant at a time, never by asking.
+        Regex("<provider[^>]*>")
+            .findAll(text)
+            .map { it.value }
+            .filter { "grantUriPermissions=\"true\"" in it }
+            .forEach {
+                check("android:exported=\"false\"" in it) { "release must not export a provider of files: $it" }
+            }
         networkConfigs.files.forEach { config ->
             check("cleartextTrafficPermitted=\"true\"" !in config.readText()) {
                 "release must not allow cleartext: $config"
@@ -117,6 +125,8 @@ dependencies {
     implementation(project(":feature:settings:ui"))
     implementation(project(":feature:progress:data"))
     implementation(project(":feature:progress:ui"))
+    implementation(project(":feature:reviews:data"))
+    implementation(project(":feature:reviews:ui"))
     implementation(project(":feature:training:data"))
     implementation(project(":feature:training:ui"))
     implementation(project(":feature:workout:data"))

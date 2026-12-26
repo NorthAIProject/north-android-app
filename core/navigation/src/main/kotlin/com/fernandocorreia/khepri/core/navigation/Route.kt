@@ -20,6 +20,9 @@ public sealed interface Route : NavKey {
 
     @Serializable public data class Goal(val id: String) : Route
 
+    /** One of the coach's reports, over Reports. */
+    @Serializable public data class Report(val id: String) : Route
+
     /**
      * One crew's space over Crews. [opening] is new for every opening, so the same crew opened again is a new screen.
      */
@@ -364,7 +367,15 @@ public sealed interface Sheet : Route {
     /** Which days this week or the next trains. */
     @Serializable public data object WeekEditor : Sheet
 
-    @Serializable public data object WeeklyReview : Sheet
+    /** The week that happened and the plan for the next; what is chosen survives process death. */
+    @Serializable
+    public data object WeeklyReview : Sheet {
+        override val survivesProcessDeath: Boolean
+            get() = true
+    }
+
+    /** The last 7 or 30 days, from Today's card. */
+    @Serializable public data object Recap : Sheet
 
     @Serializable public data object Horizon : Sheet
 

@@ -643,5 +643,11 @@
     "es": "Foto elegida",
     "pt-PT": "Foto escolhida",
     "pt-BR": "Foto escolhida"
+  },
+  "archived": {
+    "en": "Archived",
+    "es": "Archivado",
+    "pt-PT": "Arquivado",
+    "pt-BR": "Arquivado"
   }
 }

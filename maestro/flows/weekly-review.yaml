@@ -1,0 +1,93 @@
+# The weekly review, from its link: the week that happened with its report, a
+# priority typed, the first goal dragged to the end of the order, a harder week chosen,
+# and all of it saved; opened again it holds what was saved. Needs a new account
+# with a weekly report and three goals; see ../README.md.
+appId: ${APP_ID}
+---
+- runFlow: ../common/sign-in.yaml
+- runFlow: ../common/skip-tour.yaml
+- openLink: khepri://weekly
+- extendedWaitUntil:
+    visible:
+      id: "weekly-report"
+    timeout: 20000
+- takeScreenshot: week
+- tapOn:
+    id: "weekly-next"
+- extendedWaitUntil:
+    visible:
+      id: "weekly-priority-1"
+    timeout: 10000
+- tapOn:
+    id: "weekly-priority-1"
+- inputText: "Sleep before midnight"
+- hideKeyboard
+- takeScreenshot: priorities
+- tapOn:
+    id: "weekly-next"
+- extendedWaitUntil:
+    visible:
+      id: "weekly-goal-0-handle"
+    timeout: 10000
+- swipe:
+    from:
+      id: "weekly-goal-0-handle"
+    direction: DOWN
+    duration: 1500
+- assertVisible:
+    text: "Sleep by eleven"
+    childOf:
+      id: "weekly-goal-0"
+- assertVisible:
+    text: "Squat 100 kg"
+    childOf:
+      id: "weekly-goal-2"
+- takeScreenshot: goals
+- tapOn:
+    id: "weekly-next"
+- extendedWaitUntil:
+    visible:
+      id: "weekly-volume-build"
+    timeout: 10000
+- tapOn:
+    id: "weekly-volume-build"
+- takeScreenshot: training
+- tapOn:
+    id: "weekly-save"
+- extendedWaitUntil:
+    visible:
+      id: "weekly-saved"
+    timeout: 15000
+- takeScreenshot: saved
+- tapOn:
+    id: "weekly-done"
+- extendedWaitUntil:
+    notVisible:
+      id: "weekly-review"
+    timeout: 10000
+- openLink: khepri://weekly
+- extendedWaitUntil:
+    visible:
+      id: "weekly-report"
+    timeout: 20000
+- tapOn:
+    id: "weekly-next"
+- extendedWaitUntil:
+    visible:
+      text: "Sleep before midnight"
+    timeout: 10000
+- tapOn:
+    id: "weekly-next"
+- extendedWaitUntil:
+    visible:
+      id: "weekly-goal-0-handle"
+    timeout: 10000
+- assertVisible:
+    text: "Sleep by eleven"
+    childOf:
+      id: "weekly-goal-0"
+- assertVisible:
+    text: "Squat 100 kg"
+    childOf:
+      id: "weekly-goal-2"
+- takeScreenshot: kept

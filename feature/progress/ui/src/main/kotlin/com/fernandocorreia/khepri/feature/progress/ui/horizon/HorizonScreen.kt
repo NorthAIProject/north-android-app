@@ -14,15 +14,22 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
@@ -30,18 +37,28 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
+import com.fernandocorreia.khepri.core.ui.CollectEffects
 import com.fernandocorreia.khepri.core.ui.DoneHeader
 import com.fernandocorreia.khepri.core.ui.ErrorLine
 import com.fernandocorreia.khepri.core.ui.ErrorState
 import com.fernandocorreia.khepri.core.ui.GroupedSection
 import com.fernandocorreia.khepri.core.ui.Loadable
+import com.fernandocorreia.khepri.core.ui.PictureFrame
 import com.fernandocorreia.khepri.core.ui.R
+import com.fernandocorreia.khepri.core.ui.SHARE_CARD_SCALE
+import com.fernandocorreia.khepri.core.ui.ShareCardSize
 import com.fernandocorreia.khepri.core.ui.copy
+import com.fernandocorreia.khepri.core.ui.rememberPictureTaker
+import com.fernandocorreia.khepri.core.ui.sharePicture
+import com.fernandocorreia.khepri.core.ui.shareText
 import com.fernandocorreia.khepri.feature.progress.domain.model.Horizon
+import com.fernandocorreia.khepri.feature.progress.ui.R as ProgressR
 import com.fernandocorreia.khepri.feature.progress.ui.components.BodyText
 import com.fernandocorreia.khepri.feature.progress.ui.components.MeterBar
 import com.fernandocorreia.khepri.feature.progress.ui.components.QuietText
 import com.fernandocorreia.khepri.feature.progress.ui.components.StatsSection
+import com.fernandocorreia.khepri.feature.progress.ui.components.shareText
+import kotlinx.coroutines.launch
 
 /**
  * iOS `HorizonScreen`: where training is heading. The day looked at on top, then how tired each muscle would be and
@@ -52,14 +69,49 @@ import com.fernandocorreia.khepri.feature.progress.ui.components.StatsSection
 @Composable
 fun HorizonScreen(viewModel: HorizonViewModel, modifier: Modifier = Modifier) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    HorizonContent(state, viewModel::onEvent, modifier)
+    val horizon = state.horizon.value
+    val lifts = remember(horizon) { horizon?.sharedLifts().orEmpty() }
+    val disclaimer = horizon?.disclaimer.orEmpty()
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val taker = rememberPictureTaker()
+    val title = stringResource(R.string.where_this_is_heading)
+    val words by rememberUpdatedState(inWords(lifts, disclaimer))
+    CollectEffects(viewModel.effects) { share ->
+        val uri = share.uri
+        if (uri == null) context.shareText(words) else context.sharePicture(uri, title)
+    }
+    val share: () -> Unit = { scope.launch { viewModel.onEvent(HorizonEvent.Share(taker.png())) } }
+    Box(modifier) {
+        HorizonContent(state, viewModel::onEvent, onShare = share.takeIf { lifts.isNotEmpty() })
+        if (lifts.isNotEmpty()) {
+            PictureFrame(taker, ShareCardSize, SHARE_CARD_SCALE) { HorizonShareCard(lifts, disclaimer) }
+        }
+    }
 }
 
+/** [onShare] is null while there is nothing to share. */
 @Composable
-internal fun HorizonContent(state: HorizonUiState, onEvent: (HorizonEvent) -> Unit, modifier: Modifier = Modifier) {
+internal fun HorizonContent(
+    state: HorizonUiState,
+    onEvent: (HorizonEvent) -> Unit,
+    modifier: Modifier = Modifier,
+    onShare: (() -> Unit)? = null,
+) {
     val spacing = KhepriTheme.spacing
     Column(modifier.fillMaxSize().testTag("horizon-sheet")) {
-        DoneHeader(stringResource(R.string.horizon), { onEvent(HorizonEvent.Done) }, "horizon-done")
+        DoneHeader(
+            stringResource(R.string.horizon),
+            { onEvent(HorizonEvent.Done) },
+            "horizon-done",
+            actions = {
+                if (onShare != null) {
+                    IconButton(onShare, Modifier.testTag("horizon-share")) {
+                        Icon(painterResource(ProgressR.drawable.ic_share), stringResource(R.string.share))
+                    }
+                }
+            },
+        )
         Box(Modifier.fillMaxWidth().height(LOADING_HEIGHT)) {
             if (state.loading && state.horizon.value != null) {
                 LinearProgressIndicator(

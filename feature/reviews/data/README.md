@@ -1,5 +1,6 @@
 # :feature:reviews:data
 
-DTO mappers, Room entities and DAOs, repository implementations, Hilt module.
+DTO mappers, repository implementations, Hilt module. Nothing is cached: a report is private text about a person's health,
+and the server computes a recap each time. `RecapApi` comes from `:core:network`, since Today reads it too.
 
-Empty until Phase 3. Spec: `docs/feature-specs/reviews.md`.
+Spec: `docs/feature-specs/reviews.md`.

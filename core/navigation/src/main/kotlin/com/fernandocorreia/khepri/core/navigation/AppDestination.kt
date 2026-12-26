@@ -34,6 +34,8 @@ public sealed interface AppDestination {
 
     public data class Goal(val id: String) : AppDestination
 
+    public data class Report(val id: String) : AppDestination
+
     /** Today's check-in with its mood already chosen (1 to 5): a button under a check-in nudge. */
     public data class CheckIn(val mood: Int) : AppDestination
 

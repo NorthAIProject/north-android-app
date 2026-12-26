@@ -2,6 +2,7 @@ package com.fernandocorreia.khepri.core.charts
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -58,6 +59,17 @@ class StatsChartsScreenshotTest {
     private fun Load(weeks: List<WeekLoad>) {
         LoadBars(weeks, "Working sets by week", sampleValueLabel, loadChart)
     }
+
+    private fun areaDays(count: Int, letters: String = "") =
+        List(count) { AreaBar(it % 2 == 0, it % 5 == 4, it % 3 == 0, letters.getOrNull(it)?.toString()) }
+
+    @Test
+    fun `the parts of each day of a week, and of a month`() =
+        captureAll("area_bars") {
+            AreaBars(areaDays(count = 7, "TFSSMTW"), "Active on 6 of 7 days", 120.dp)
+            AreaBars(areaDays(count = 30), "Active on 22 of 30 days", 26.dp, Modifier.padding(vertical = 12.dp))
+            AreaLegend("Training", "Food", "Check-in")
+        }
 
     private fun planWeeks(count: Int) =
         List(count) {

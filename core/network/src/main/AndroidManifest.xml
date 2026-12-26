@@ -10,5 +10,11 @@
             android:authorities="${applicationId}.captures"
             android:exported="false"
             android:grantUriPermissions="true" />
+        <!-- Where a picture shared out of the app is read. Reached only through an intent's grant. -->
+        <provider
+            android:name=".multipart.SharedPictureProvider"
+            android:authorities="${applicationId}.shares"
+            android:exported="false"
+            android:grantUriPermissions="true" />
     </application>
 </manifest>

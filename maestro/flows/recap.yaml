@@ -1,0 +1,69 @@
+# Your week on Today and its recap: the card opens it, a week becomes a month,
+# its picture goes to the system share sheet, and it is posted to the friends
+# feed, which asks to share training first. Needs a new account with two weeks
+# of history that shares nothing; see ../README.md.
+appId: ${APP_ID}
+---
+- runFlow: ../common/sign-in.yaml
+- runFlow: ../common/skip-tour.yaml
+- scrollUntilVisible:
+    element:
+      id: "your-week"
+    timeout: 60000
+    centerElement: true
+- takeScreenshot: today
+- tapOn:
+    id: "your-week"
+- extendedWaitUntil:
+    visible:
+      id: "recap-totals"
+    timeout: 20000
+- takeScreenshot: week
+- tapOn:
+    id: "recap-month"
+- extendedWaitUntil:
+    visible:
+      id: "recap-month"
+      checked: true
+    timeout: 10000
+- extendedWaitUntil:
+    visible:
+      id: "recap-totals"
+    timeout: 20000
+- takeScreenshot: month
+- tapOn:
+    id: "recap-share"
+- tapOn:
+    id: "recap-share-out"
+- extendedWaitUntil:
+    notVisible:
+      id: "recap"
+    timeout: 20000
+- takeScreenshot: share-sheet
+- back
+- extendedWaitUntil:
+    visible:
+      id: "recap-share"
+    timeout: 10000
+- tapOn:
+    id: "recap-share"
+- tapOn:
+    id: "recap-post"
+- extendedWaitUntil:
+    visible:
+      id: "recap-share-training"
+    timeout: 10000
+- takeScreenshot: ask
+- tapOn:
+    id: "recap-share-training"
+- extendedWaitUntil:
+    visible:
+      id: "recap-note"
+    timeout: 15000
+- takeScreenshot: posted
+- tapOn:
+    id: "recap-done"
+- extendedWaitUntil:
+    notVisible:
+      id: "recap"
+    timeout: 10000

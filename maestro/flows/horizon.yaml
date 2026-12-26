@@ -1,7 +1,7 @@
-# Horizon, from its link: the day moved along the slider and back to today, time off asked for,
-# a lift opened over the sheet with its chart, its Training Stats page over that, then back to a
-# sheet that kept its what-if. Needs a new account with weeks of weight and lifts and a plan; see
-# ../README.md.
+# Horizon, from its link: its picture sent to the system share sheet, the day moved along the
+# slider and back to today, time off asked for, a lift opened over the sheet with its chart, its
+# Training Stats page over that, then back to a sheet that kept its what-if. Needs a new account
+# with weeks of weight and lifts and a plan; see ../README.md.
 appId: ${APP_ID}
 ---
 - runFlow: ../common/sign-in.yaml
@@ -12,6 +12,18 @@ appId: ${APP_ID}
       id: "horizon-muscles"
     timeout: 20000
 - takeScreenshot: today
+- tapOn:
+    id: "horizon-share"
+- extendedWaitUntil:
+    notVisible:
+      id: "horizon-sheet"
+    timeout: 20000
+- takeScreenshot: share-sheet
+- back
+- extendedWaitUntil:
+    visible:
+      id: "horizon-share"
+    timeout: 10000
 - swipe:
     from:
       id: "horizon-day"

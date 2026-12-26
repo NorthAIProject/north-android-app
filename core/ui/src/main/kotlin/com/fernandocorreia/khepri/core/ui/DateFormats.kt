@@ -37,7 +37,7 @@ public fun monthAndYear(month: YearMonth, locale: Locale): String =
 /** A month in a chart of a year, which can hold the same month twice: "Sep 26". */
 public fun monthAndShortYear(date: LocalDate, locale: Locale): String = date.inPattern("yyMMM", locale)
 
-private fun LocalDate.inPattern(skeleton: String, locale: Locale): String =
+internal fun LocalDate.inPattern(skeleton: String, locale: Locale): String =
     DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, skeleton), locale).format(this)
 
 /**

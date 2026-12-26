@@ -22,7 +22,8 @@ internal class ContentPhotoCaptures(
     private val dispatchers: DispatcherProvider,
     private val clock: Clock,
 ) : PhotoCaptures, SignOutCleaner {
-    private val folder by lazy { CapturedPhotoProvider.folder(context) }
+    private val captures = CapturedPhotoProvider.Captures
+    private val folder by lazy { captures.file(context) }
 
     override suspend fun create(): String? =
         withContext(dispatchers.io) {
@@ -31,7 +32,7 @@ internal class ContentPhotoCaptures(
                 clearLeftovers()
                 val name = "capture-${UUID.randomUUID()}.jpg"
                 File(folder, name).createNewFile()
-                "content://${CapturedPhotoProvider.authority(context)}/$name"
+                captures.address(context, name)
             } catch (expected: IOException) {
                 null
             }
@@ -45,7 +46,7 @@ internal class ContentPhotoCaptures(
 
     override suspend fun discard(uri: String) {
         @SuppressLint("UseKtx") // core-ktx is not in the catalog; a new dependency needs the owner.
-        val name = Uri.parse(uri).lastPathSegment?.takeIf { CapturedPhotoProvider.NAME.matches(it) } ?: return
+        val name = Uri.parse(uri).lastPathSegment?.takeIf { captures.names.matches(it) } ?: return
         withContext(dispatchers.io) { File(folder, name).delete() }
     }
 
