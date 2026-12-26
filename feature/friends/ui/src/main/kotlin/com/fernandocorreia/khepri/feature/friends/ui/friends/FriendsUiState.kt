@@ -60,3 +60,8 @@ sealed interface FriendsEvent {
 
     data object Back : FriendsEvent
 }
+
+sealed interface FriendsEffect {
+    /** An invite connected two people. The line that says so is at the top. */
+    data object Connected : FriendsEffect
+}

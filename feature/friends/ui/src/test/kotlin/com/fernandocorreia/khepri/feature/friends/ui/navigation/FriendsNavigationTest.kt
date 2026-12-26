@@ -165,6 +165,15 @@ class FriendsNavigationTest {
     }
 
     @Test
+    fun `a link tapped further down the page comes back up to say so`() {
+        open(AppDestination.Section("friends"))
+        compose.onNodeWithTag("friends-list").performScrollToNode(hasTestTag("unblock-c"))
+        compose.runOnIdle { navigator.open(AppDestination.Invite("k7m2p9qx4r")) }
+        compose.waitForIdle()
+        compose.onNodeWithTag("friends-connected").assertIsDisplayed()
+    }
+
+    @Test
     fun `the feed leads to a workout and a person, and a profile to all of theirs`() {
         open(AppDestination.Invite("k7m2p9qx4r"))
         tap("workout-s1")

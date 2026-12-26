@@ -31,11 +31,14 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Clock
 import javax.inject.Inject
 import kotlinx.coroutines.async
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -83,6 +86,8 @@ constructor(
                     )
             )
         }
+    private val outcomes = Channel<FriendsEffect>(Channel.BUFFERED)
+    val effects: Flow<FriendsEffect> = outcomes.receiveAsFlow()
     private val page = LoadedPage(shown, ::read, clock, viewModelScope)
     private val handle = LineSender(viewModelScope, saved, "friends-handle", ::saveHandle)
     private val follow = LineSender(viewModelScope, saved, "friends-follow") { writes.follow(it) }
@@ -107,6 +112,7 @@ constructor(
             invites.connected.collect { connected ->
                 if (connected) {
                     own.update { it.copy(connected = true) }
+                    outcomes.send(FriendsEffect.Connected)
                     invites.told()
                 }
             }

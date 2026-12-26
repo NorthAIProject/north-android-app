@@ -26,6 +26,8 @@ import com.fernandocorreia.khepri.feature.friends.ui.navigation.FakeLinks
 import com.fernandocorreia.khepri.feature.friends.ui.navigation.FakeSession
 import com.fernandocorreia.khepri.feature.friends.ui.navigation.PendingInvite
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
@@ -116,6 +118,7 @@ class FriendsViewModelTest : FriendsModelTest() {
         links.kept += AppDestination.Invite("k7m2p9qx4r")
         send(FriendsEvent.RedeemInvite)
         assertTrue(state.connected)
+        assertEquals(FriendsEffect.Connected, runBlocking { model.effects.first() })
     }
 
     @Test

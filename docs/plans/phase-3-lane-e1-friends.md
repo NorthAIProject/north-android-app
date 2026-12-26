@@ -52,5 +52,5 @@ leaderboard, and open anybody's profile and workouts.
   Following, Followers, Blocked.
 - [x] **5. Leaderboard:** level card, this week's XP by kind, four boards, sharing from a board.
 - [x] **6. Profile, their workouts, a workout.**
-- [ ] **7. Flow `friends`** with its seeds (a friend with a workout and a goal, a third account's invite link), docs, gate,
+- [x] **7. Flow `friends`** with its seeds (a friend with a workout and a goal, a third account's invite link), docs, gate,
   review.

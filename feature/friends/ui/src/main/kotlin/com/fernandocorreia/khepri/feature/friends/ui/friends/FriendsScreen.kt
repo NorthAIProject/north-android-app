@@ -2,6 +2,7 @@ package com.fernandocorreia.khepri.feature.friends.ui.friends
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -11,6 +12,8 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -32,6 +35,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 import com.fernandocorreia.khepri.core.navigation.ScreenAsk
 import com.fernandocorreia.khepri.core.navigation.ui.ConsumeAsks
+import com.fernandocorreia.khepri.core.ui.CollectEffects
 import com.fernandocorreia.khepri.core.ui.ControlRow
 import com.fernandocorreia.khepri.core.ui.ErrorLine
 import com.fernandocorreia.khepri.core.ui.GroupedSection
@@ -54,11 +58,22 @@ import com.fernandocorreia.khepri.feature.friends.ui.R as FriendsR
 fun FriendsScreen(viewModel: FriendsViewModel, modifier: Modifier = Modifier) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     ConsumeAsks(pick = { it as? ScreenAsk.RedeemInvite }) { viewModel.onEvent(FriendsEvent.RedeemInvite) }
-    FriendsContent(state, viewModel::onEvent, modifier)
+    val list = rememberLazyListState()
+    CollectEffects(viewModel.effects) { effect ->
+        when (effect) {
+            FriendsEffect.Connected -> list.animateScrollToItem(0)
+        }
+    }
+    FriendsContent(state, viewModel::onEvent, modifier, list)
 }
 
 @Composable
-internal fun FriendsContent(state: FriendsUiState, onEvent: (FriendsEvent) -> Unit, modifier: Modifier = Modifier) {
+internal fun FriendsContent(
+    state: FriendsUiState,
+    onEvent: (FriendsEvent) -> Unit,
+    modifier: Modifier = Modifier,
+    list: LazyListState = rememberLazyListState(),
+) {
     Scaffold(
         modifier = modifier.testTag("friends"),
         containerColor = KhepriTheme.colors.background,
@@ -72,16 +87,22 @@ internal fun FriendsContent(state: FriendsUiState, onEvent: (FriendsEvent) -> Un
             Modifier.padding(padding).consumeWindowInsets(padding).imePadding(),
             stringResource(R.string.friends_did_not_load),
         ) { page ->
-            FriendsList(page, state, onEvent)
+            FriendsList(page, state, onEvent, list)
         }
     }
 }
 
 @Composable
-private fun FriendsList(page: FriendsPage, state: FriendsUiState, onEvent: (FriendsEvent) -> Unit) {
+private fun FriendsList(
+    page: FriendsPage,
+    state: FriendsUiState,
+    onEvent: (FriendsEvent) -> Unit,
+    list: LazyListState,
+) {
     val overview = page.overview
     LazyColumn(
         Modifier.fillMaxSize().testTag("friends-list"),
+        state = list,
         contentPadding =
             PaddingValues(
                 start = KhepriTheme.spacing.lg,
@@ -91,9 +112,14 @@ private fun FriendsList(page: FriendsPage, state: FriendsUiState, onEvent: (Frie
             ),
         verticalArrangement = Arrangement.spacedBy(1.dp),
     ) {
-        state.page.stale?.let { item(key = "stale") { StalenessLine(it) } }
-        if (state.connected) item(key = "connected") { ConnectedLine() }
-        item(key = "links") { Links(overview.handle, onEvent) }
+        // One item: a line put in above the first row on screen would stay out of sight.
+        item(key = "top") {
+            Column {
+                state.page.stale?.let { StalenessLine(it) }
+                if (state.connected) ConnectedLine()
+                Links(overview.handle, onEvent)
+            }
+        }
         feed(page, state, onEvent)
         spaced("invite") { InviteSection(overview, it) }
         spaced("handle") { HandleSection(overview.handle, state.handle, onEvent, it) }
