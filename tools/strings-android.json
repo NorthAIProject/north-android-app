@@ -661,5 +661,17 @@
     "es": "abrir el perfil",
     "pt-PT": "abrir o perfil",
     "pt-BR": "abrir o perfil"
+  },
+  "award_symbols": {
+    "en": "Award symbols",
+    "es": "Símbolos de los premios",
+    "pt-PT": "Símbolos dos prémios",
+    "pt-BR": "Símbolos dos prêmios"
+  },
+  "award_symbols_credit": {
+    "en": "The symbols on the award coins are from Lucide.",
+    "es": "Los símbolos de las monedas de los premios son de Lucide.",
+    "pt-PT": "Os símbolos das moedas dos prémios são do Lucide.",
+    "pt-BR": "Os símbolos das moedas dos prêmios são do Lucide."
   }
 }

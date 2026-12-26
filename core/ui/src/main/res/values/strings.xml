@@ -161,6 +161,8 @@
     <string name="avg_speed">Avg Speed</string>
     <string name="awake">Awake</string>
     <string name="award_earned">Award earned</string>
+    <string name="award_symbols">Award symbols</string>
+    <string name="award_symbols_credit">The symbols on the award coins are from Lucide.</string>
     <string name="awards">Awards</string>
     <string name="awards_arent_shared">Awards aren\'t shared.</string>
     <string name="awards_did_not_load">Awards did not load</string>

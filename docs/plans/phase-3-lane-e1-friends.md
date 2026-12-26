@@ -26,11 +26,11 @@ leaderboard, and open anybody's profile and workouts.
 
 - **Nothing here is cached on disk:** it is what other people chose to share, and may stop sharing. iOS keeps nothing.
 - **A waiting invite is redeemed by one `PendingInvite`**, from Friends (the link leads there) and after sign-in (the app
-  may have been killed since the link was tapped), one at a time. The code stays on disk until the server has answered for good (a refusal that would not change drops it), or the person
-  signs out while it is being sent, so
-  a dropped connection or a killed app does not lose it, and only that code is then removed. `PendingLinks.take()` gave
-  the invite and the crew code together, which would have thrown the crew's away: it becomes one read per kind and a
-  removal of what was used. `SessionLifecycle` builds it, and asks again each time the app comes forward.
+  may have been killed since the link was tapped), one at a time. The code stays on disk until the server has answered for
+  good, so a dropped connection or a killed app does not lose it, and only that code is then removed. A refusal that would
+  not change drops it, and so does signing out while it is being sent. `PendingLinks.take()` gave the invite and the crew
+  code together, which would have thrown the crew's away: it becomes one read per kind and a removal of what was used.
+  `SessionLifecycle` builds it, and asks again each time the app comes forward.
 - **Kudos show at once** and end on the last tap, as in the Daily Post. That logic (`settle`, `KudosTaps`) and the button move to
   `:core:common` and `:core:ui` and both features use them.
 - **A sharing switch saves as it flips.** Flips are sent in order, and a refusal puts the switch back with the reason.

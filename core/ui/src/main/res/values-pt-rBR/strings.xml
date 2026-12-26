@@ -161,6 +161,8 @@
     <string name="avg_speed">Velocidade média</string>
     <string name="awake">Acordado</string>
     <string name="award_earned">Prêmio conquistado</string>
+    <string name="award_symbols">Símbolos dos prêmios</string>
+    <string name="award_symbols_credit">Os símbolos das moedas dos prêmios são do Lucide.</string>
     <string name="awards">Prêmios</string>
     <string name="awards_arent_shared">Os prêmios não são compartilhados.</string>
     <string name="awards_did_not_load">Os prêmios não carregaram</string>
