@@ -10,16 +10,13 @@ import com.fernandocorreia.khepri.core.navigation.PendingLinks
 import com.fernandocorreia.khepri.feature.friends.domain.usecase.RedeemInvite
 import javax.inject.Inject
 import javax.inject.Singleton
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import kotlinx.coroutines.withContext
 
 /**
  * Redeems the invite a link left waiting (iOS `PendingInvite`): each time somebody is signed in, launch included, since
@@ -34,6 +31,7 @@ class PendingInvite
 constructor(
     private val links: PendingLinks,
     private val redeemInvite: RedeemInvite,
+    private val sending: InviteBeingSent,
     private val signedIn: SignedInState,
     @AccountScope private val account: CoroutineScope,
     @ApplicationScope scope: CoroutineScope,
@@ -64,14 +62,9 @@ constructor(
         account.launch {
             oneAtATime.withLock {
                 val invite = links.waiting().filterIsInstance<AppDestination.Invite>().firstOrNull() ?: return@withLock
-                val answer =
-                    try {
-                        redeemInvite(invite.code)
-                    } catch (e: CancellationException) {
-                        // Signed out while it was sent: it was this account's, and must not connect the next one.
-                        withContext(NonCancellable) { links.remove(invite) }
-                        throw e
-                    }
+                sending.invite = invite
+                val answer = redeemInvite(invite.code)
+                sending.invite = null
                 if (answer.isFinal()) links.remove(invite)
                 if (answer == Outcome.Ok(true)) news.value = true
             }

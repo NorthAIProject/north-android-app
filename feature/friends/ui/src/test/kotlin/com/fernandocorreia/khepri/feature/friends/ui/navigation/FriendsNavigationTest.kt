@@ -96,7 +96,7 @@ class FriendsNavigationTest {
                 SetSharing(server, writes, bus),
                 SetFeedKudos(server, writes),
             ),
-            PendingInvite(links, RedeemInvite(server, social), session, scope, scope),
+            PendingInvite(links, RedeemInvite(server, social), InviteBeingSent(links), session, scope, scope),
             navigator,
             clock,
             bus,

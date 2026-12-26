@@ -24,6 +24,7 @@ import com.fernandocorreia.khepri.feature.friends.ui.components.previewAna
 import com.fernandocorreia.khepri.feature.friends.ui.components.previewPushDay
 import com.fernandocorreia.khepri.feature.friends.ui.navigation.FakeLinks
 import com.fernandocorreia.khepri.feature.friends.ui.navigation.FakeSession
+import com.fernandocorreia.khepri.feature.friends.ui.navigation.InviteBeingSent
 import com.fernandocorreia.khepri.feature.friends.ui.navigation.PendingInvite
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.first
@@ -50,7 +51,14 @@ class FriendsViewModelTest : FriendsModelTest() {
                     SetSharing(server, writes, bus),
                     SetFeedKudos(server, writes),
                 ),
-                PendingInvite(links, RedeemInvite(server, social), FakeSession("u1"), accountScope(), accountScope()),
+                PendingInvite(
+                    links,
+                    RedeemInvite(server, social),
+                    InviteBeingSent(links),
+                    FakeSession("u1"),
+                    accountScope(),
+                    accountScope(),
+                ),
                 navigator,
                 clock,
                 bus,

@@ -1,5 +1,6 @@
 package com.fernandocorreia.khepri.feature.friends.ui.navigation
 
+import com.fernandocorreia.khepri.core.common.SignOutReason
 import com.fernandocorreia.khepri.core.common.SignedInState
 import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.navigation.AppDestination
@@ -12,6 +13,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -42,8 +44,9 @@ class PendingInviteTest : FriendsModelTest() {
     private val links = FakeLinks(crew, invite)
     private val session = FakeSession(null)
     private val account by lazy { CoroutineScope(SupervisorJob() + main.dispatcher) }
+    private val sending = InviteBeingSent(links)
     private val invites by lazy {
-        PendingInvite(links, RedeemInvite(server, social), session, account, accountScope()).also { settle() }
+        PendingInvite(links, RedeemInvite(server, social), sending, session, account, accountScope()).also { settle() }
     }
 
     @Test
@@ -98,14 +101,34 @@ class PendingInviteTest : FriendsModelTest() {
         }
     }
 
-    @Test
-    fun `signing out while it is sent does not leave it for the next account`() {
+    private fun signOutWhileSending(reason: SignOutReason) {
         server.gate = CompletableDeferred()
         session.account.value = "u1"
         invites
         account.cancel()
         settle()
+        runBlocking { sending.afterLogout(reason) }
+    }
+
+    @Test
+    fun `signing out while it is sent does not leave it for the next account`() {
+        signOutWhileSending(SignOutReason.Explicit)
         assertEquals(listOf<AppDestination>(crew), links.kept)
+    }
+
+    @Test
+    fun `a session that ended while it was sent leaves it for the next sign-in`() {
+        signOutWhileSending(SignOutReason.Unauthorized)
+        assertTrue(invite in links.kept)
+    }
+
+    @Test
+    fun `signing out after an answer leaves a newer link alone`() {
+        session.account.value = "u1"
+        invites
+        links.kept += invite
+        runBlocking { sending.afterLogout(SignOutReason.Explicit) }
+        assertTrue(invite in links.kept)
     }
 
     @Test

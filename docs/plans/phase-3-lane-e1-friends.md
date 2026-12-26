@@ -26,7 +26,8 @@ leaderboard, and open anybody's profile and workouts.
 
 - **Nothing here is cached on disk:** it is what other people chose to share, and may stop sharing. iOS keeps nothing.
 - **A waiting invite is redeemed by one `PendingInvite`**, from Friends (the link leads there) and after sign-in (the app
-  may have been killed since the link was tapped), one at a time. The code stays on disk until the server has answered, so
+  may have been killed since the link was tapped), one at a time. The code stays on disk until the server has answered for good (a refusal that would not change drops it), or the person
+  signs out while it is being sent, so
   a dropped connection or a killed app does not lose it, and only that code is then removed. `PendingLinks.take()` gave
   the invite and the crew code together, which would have thrown the crew's away: it becomes one read per kind and a
   removal of what was used. `SessionLifecycle` builds it, and asks again each time the app comes forward.

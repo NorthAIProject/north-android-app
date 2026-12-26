@@ -3,6 +3,7 @@ package com.fernandocorreia.khepri.feature.friends.ui.navigation
 import androidx.compose.runtime.Composable
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation3.runtime.EntryProviderScope
+import com.fernandocorreia.khepri.core.common.SignOutCleaner
 import com.fernandocorreia.khepri.core.navigation.Route
 import com.fernandocorreia.khepri.core.navigation.ui.EntryInstaller
 import com.fernandocorreia.khepri.core.navigation.ui.screen
@@ -62,4 +63,6 @@ class FriendsEntries @Inject constructor(private val pages: FriendsPages) : Entr
 @InstallIn(SingletonComponent::class)
 internal abstract class FriendsEntriesModule {
     @Binds @IntoSet abstract fun entries(entries: FriendsEntries): EntryInstaller
+
+    @Binds @IntoSet abstract fun inviteBeingSent(invite: InviteBeingSent): SignOutCleaner
 }
