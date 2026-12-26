@@ -511,5 +511,95 @@
     "es": "Android guarda el tiempo de pantalla en Ajustes, en Bienestar digital. Introdúcelo aquí.",
     "pt-PT": "O Android guarda o tempo de ecrã nas Definições, em Bem-estar digital. Introduz aqui.",
     "pt-BR": "O Android guarda o tempo de tela nas Configurações, em Bem-estar digital. Informe aqui."
+  },
+  "nothing_from_health_connect_in_window": {
+    "en": "Nothing from Health Connect for this window. Connect it in Settings → Connections, and allow this kind of data.",
+    "es": "No hay nada de Health Connect en este periodo. Conéctalo en Ajustes → Conexiones y permite este tipo de datos.",
+    "pt-PT": "Nada do Health Connect neste período. Liga-o em Definições → Ligações e permite este tipo de dados.",
+    "pt-BR": "Nada do Health Connect neste período. Conecte em Configurações → Conexões e permita este tipo de dado."
+  },
+  "nothing_from_health_connect_lately": {
+    "en": "Nothing from Health Connect in the last two weeks.",
+    "es": "Nada de Health Connect en las últimas dos semanas.",
+    "pt-PT": "Nada do Health Connect nas últimas duas semanas.",
+    "pt-BR": "Nada do Health Connect nas últimas duas semanas."
+  },
+  "from_health_connect_against_your_usual": {
+    "en": "From Health Connect, against your own last four weeks. Connect it in Settings → Connections.",
+    "es": "De Health Connect, comparado con tus últimas cuatro semanas. Conéctalo en Ajustes → Conexiones.",
+    "pt-PT": "Do Health Connect, comparado com as tuas últimas quatro semanas. Liga-o em Definições → Ligações.",
+    "pt-BR": "Do Health Connect, comparado com suas últimas quatro semanas. Conecte em Configurações → Conexões."
+  },
+  "nothing_logged_in_window": {
+    "en": "Nothing is logged for this window yet. Check-ins, sleep, water and workouts fill this in, and so does Health Connect once it is connected.",
+    "es": "Aún no hay nada registrado en este periodo. Los registros diarios, el sueño, el agua y los entrenamientos lo completan, y también Health Connect cuando está conectado.",
+    "pt-PT": "Ainda não há nada registado neste período. Os registos, o sono, a água e os treinos preenchem isto, tal como o Health Connect quando estiver ligado.",
+    "pt-BR": "Ainda não há nada registrado neste período. Registros, sono, água e treinos preenchem isto, assim como o Health Connect quando estiver conectado."
+  },
+  "cardio_shows_up_here": {
+    "en": "Runs, rides and walks from Health Connect, Strava or the app show up here.",
+    "es": "Aquí aparecen las carreras, salidas en bici y caminatas de Health Connect, Strava o la app.",
+    "pt-PT": "As corridas, voltas de bicicleta e caminhadas do Health Connect, do Strava ou da app aparecem aqui.",
+    "pt-BR": "Corridas, pedaladas e caminhadas do Health Connect, do Strava ou do app aparecem aqui."
+  },
+  "sync_health_connect_or_log_a_night": {
+    "en": "Sync Health Connect, or log a night on My Day.",
+    "es": "Sincroniza Health Connect o registra una noche en Mi día.",
+    "pt-PT": "Sincroniza o Health Connect ou regista uma noite em O meu dia.",
+    "pt-BR": "Sincronize o Health Connect ou registre uma noite em Meu dia."
+  },
+  "change_up": {
+    "en": "Up %1$d%%",
+    "es": "Sube un %1$d%%",
+    "pt-PT": "Subiu %1$d%%",
+    "pt-BR": "Subiu %1$d%%"
+  },
+  "change_down": {
+    "en": "Down %1$d%%",
+    "es": "Baja un %1$d%%",
+    "pt-PT": "Desceu %1$d%%",
+    "pt-BR": "Caiu %1$d%%"
+  },
+  "change_none": {
+    "en": "No change",
+    "es": "Sin cambios",
+    "pt-PT": "Sem alteração",
+    "pt-BR": "Sem alteração"
+  },
+  "value_bpm": {
+    "en": "%1$s bpm",
+    "es": "%1$s bpm",
+    "pt-PT": "%1$s bpm",
+    "pt-BR": "%1$s bpm"
+  },
+  "value_ms": {
+    "en": "%1$s ms",
+    "es": "%1$s ms",
+    "pt-PT": "%1$s ms",
+    "pt-BR": "%1$s ms"
+  },
+  "value_metres": {
+    "en": "%1$s m",
+    "es": "%1$s m",
+    "pt-PT": "%1$s m",
+    "pt-BR": "%1$s m"
+  },
+  "value_pace": {
+    "en": "%1$s /km",
+    "es": "%1$s /km",
+    "pt-PT": "%1$s /km",
+    "pt-BR": "%1$s /km"
+  },
+  "value_out_of_5": {
+    "en": "%1$s / 5",
+    "es": "%1$s / 5",
+    "pt-PT": "%1$s / 5",
+    "pt-BR": "%1$s / 5"
+  },
+  "usually_x_s_around_x": {
+    "en": "Usually %1$ss, around %2$s.",
+    "es": "Normalmente: %1$s, sobre las %2$s.",
+    "pt-PT": "Normalmente: %1$s, por volta das %2$s.",
+    "pt-BR": "Normalmente: %1$s, por volta das %2$s."
   }
 }

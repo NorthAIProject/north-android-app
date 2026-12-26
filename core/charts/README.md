@@ -29,6 +29,19 @@ mirror in a right-to-left layout.
 - `BandBarChart(rows, modifier, scaleMax)` and `PairedBars(first, second, description, modifier)`: horizontal bars with
   their labels as text above them, which wrap at large font sizes. Layout and Canvas: Vico has no horizontal bars.
 
+The Insights shapes take the server's own labels, evenly spaced, and are all Canvas (Vico draws neither a broken line,
+a reversed axis nor a donut):
+
+- `SeriesBars(labels, series, description, valueLabel, modifier, band, target, faded)`: bars from zero, side by side
+  for more than one series, over an optional shaded band (the usual range) and under an optional dashed target.
+- `SeriesLines(labels, series, description, valueLabel, modifier, scale, dots, reversed)`: a monotone line that a null
+  value breaks, so a day with nothing logged is a gap and never a zero. `reversed` puts less on top, for a pace.
+- `DonutChart(slices, description, modifier)`: parts of a whole. The caller lists the names beside marks of the colours.
+- `Sparkline(values, modifier, color, scale, dots)`: a small line beside its number, silent to accessibility services.
+
+`SeriesPlot` is the frame the first two share: five labels at most (three from font scale 1.5), counted from the first,
+and a legend for more than one series.
+
 Week charts keep at most four labels (two from font scale 1.5), counted back from the running week, and never spread
 fewer than six weeks over the whole width. `ValueScale.kt` picks the axis: steps of 1, 2 or 5 times a power of ten.
 Vico keeps measured text by words and style alone, so `StillChartHost` rebuilds the chart when the font scale changes.

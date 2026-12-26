@@ -10,7 +10,6 @@ import com.fernandocorreia.khepri.core.navigation.Navigator
 import com.fernandocorreia.khepri.core.navigation.Route
 import com.fernandocorreia.khepri.feature.progress.domain.model.MonthSteps
 import com.fernandocorreia.khepri.feature.progress.domain.model.StatsRange
-import com.fernandocorreia.khepri.feature.progress.domain.usecase.LoadBodyStats
 import com.fernandocorreia.khepri.feature.progress.domain.usecase.LoadMonthlyChanges
 import com.fernandocorreia.khepri.feature.progress.domain.usecase.LoadPlanAdherence
 import com.fernandocorreia.khepri.feature.progress.domain.usecase.LoadStrengthStats
@@ -30,7 +29,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 
-/** iOS `TrainingStatsStore` with the Body page's trend: five parts that load side by side, each on its own. */
+/** iOS `TrainingStatsStore`: four parts that load side by side, each on its own. */
 @HiltViewModel
 class TrainingStatsViewModel
 @Inject
@@ -39,7 +38,6 @@ constructor(
     loadPlan: LoadPlanAdherence,
     loadStrength: LoadStrengthStats,
     loadBalance: LoadTrainingBalance,
-    loadBody: LoadBodyStats,
     private val stepMonth: StepMonth,
     private val navigator: Navigator,
     bus: DataChangeBus,
@@ -53,12 +51,11 @@ constructor(
     private val plan = BlockLoader(viewModelScope) { loadPlan() }
     private val strength = BlockLoader(viewModelScope) { loadStrength(WINDOW) }
     private val balance = BlockLoader(viewModelScope) { loadBalance() }
-    private val body = BlockLoader(viewModelScope) { loadBody(WINDOW) }
 
     val state: StateFlow<TrainingStatsUiState> =
         combine(
-                combine(changes.state, plan.state, strength.state, balance.state, body.state) { a, b, c, d, e ->
-                    TrainingStatsUiState(changes = a, plan = b, strength = c, balance = d, body = e)
+                combine(changes.state, plan.state, strength.state, balance.state) { a, b, c, d ->
+                    TrainingStatsUiState(changes = a, plan = b, strength = c, balance = d)
                 },
                 askedMonth,
                 pickedWeek,
@@ -71,9 +68,9 @@ constructor(
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), TrainingStatsUiState())
 
     init {
-        // Sets and sessions, weigh-ins, and the units the server's sentences are written in.
+        // Sets and sessions, and the units the server's sentences are written in.
         viewModelScope.launch {
-            bus.reloads(DataScope.Training, DataScope.Day, DataScope.Profile).collect { loadAll(restart = true) }
+            bus.reloads(DataScope.Training, DataScope.Profile).collect { loadAll(restart = true) }
         }
     }
 
@@ -88,6 +85,7 @@ constructor(
                 saved[WEEK] = event.weekStart.toString()
                 pickedWeek.value = event.weekStart
             }
+            TrainingStatsEvent.Back -> navigator.close(Route.TrainingStats)
             is TrainingStatsEvent.OpenLift -> navigator.push(Route.LiftStats(event.key, event.name))
         }
     }
@@ -98,7 +96,6 @@ constructor(
             StatsPart.Plan -> plan
             StatsPart.Strength -> strength
             StatsPart.Balance -> balance
-            StatsPart.Body -> body
         }
 
     private fun loadAll(restart: Boolean = false) = StatsPart.entries.map { loader(it).load(restart) }
@@ -126,7 +123,7 @@ constructor(
         const val MONTH = "stats-month"
         const val WEEK = "stats-week"
 
-        /** The window behind the lines on the strength rows (as iOS), the weight trend and the measurements. */
+        /** The window behind the lines on the strength rows (as iOS). */
         val WINDOW = StatsRange.Quarter
     }
 }

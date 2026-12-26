@@ -2,6 +2,9 @@
 
 DTO mappers, repository implementations, Hilt module. Nothing is cached.
 
+`InsightsRepositoryImpl` and `AreaPageRepositoryImpl` read `/insights*`, `/stats/*` and `/lifts/stats`; their mappers are
+tested against the `insights-*`, `stats_*` and `lift_stats` goldens. Icons, verdicts, states and units are open strings.
+
 `TrainingStatsRepositoryImpl` reads `GET /training-stats/strength`, `/strength/{liftKey}/rep-records`, `/body`,
 `/balance` (8 weeks), `/plan` (12 weeks) and `/changes` through the generated `TrainingStatsApi`. It holds no state and
 this module does not depend on `:core:database`: trends are never on disk (design 6.5), so every open asks the server.

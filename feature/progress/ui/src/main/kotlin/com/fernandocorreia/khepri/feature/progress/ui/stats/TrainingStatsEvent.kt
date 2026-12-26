@@ -8,11 +8,10 @@ enum class StatsPart {
     Plan,
     Strength,
     Balance,
-    Body,
 }
 
 sealed interface TrainingStatsEvent {
-    /** The screen appeared, or its tab was tapped again. A load already running is joined. */
+    /** The screen appeared. A load already running is joined. */
     data object Reload : TrainingStatsEvent
 
     /** Pulled to refresh. */
@@ -27,6 +26,8 @@ sealed interface TrainingStatsEvent {
 
     /** Sets against the plan, for the week starting on [weekStart]. */
     data class ShowWeek(val weekStart: LocalDate) : TrainingStatsEvent
+
+    data object Back : TrainingStatsEvent
 
     data class OpenLift(val key: String, val name: String) : TrainingStatsEvent
 }

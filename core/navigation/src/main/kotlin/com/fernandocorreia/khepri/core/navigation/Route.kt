@@ -1,6 +1,7 @@
 package com.fernandocorreia.khepri.core.navigation
 
 import androidx.navigation3.runtime.NavKey
+import com.fernandocorreia.khepri.core.model.InsightsArea
 import com.fernandocorreia.khepri.core.model.PlanKind
 import kotlinx.serialization.Serializable
 
@@ -58,6 +59,30 @@ public sealed interface Route : NavKey {
 
     /** One document of the library the coach searches. [title] titles the page before anything loads. */
     @Serializable public data class KnowledgeDocument(val id: String, val title: String) : Route
+
+    /** Training Stats, over Progress. */
+    @Serializable public data object TrainingStats : Route
+
+    /** One area of Progress in depth, over the window named by its [range] key. */
+    @Serializable public data class InsightsPage(val area: InsightsArea, val range: String) : Route
+
+    /** What was logged in the window named by [range], newest first. */
+    @Serializable public data class InsightsTimeline(val range: String) : Route
+
+    /** One metric over the window named by [range]. */
+    @Serializable public data class InsightMetric(val key: String, val range: String) : Route
+
+    /** Every area's score, week by week. */
+    @Serializable public data object InsightsAreas : Route
+
+    /** How steadily somebody shows up, over twelve weeks. */
+    @Serializable public data object Consistency : Route
+
+    /** One activity's last twelve months, over Cardio. */
+    @Serializable public data class ActivityYear(val name: String) : Route
+
+    /** One exercise over the window named by [range]. [name] titles the page before anything loads. */
+    @Serializable public data class LiftedExercise(val key: String, val name: String, val range: String) : Route
 
     /** One lift's history over Training Stats. [name] titles the page before anything loads. */
     @Serializable public data class LiftStats(val key: String, val name: String) : Route

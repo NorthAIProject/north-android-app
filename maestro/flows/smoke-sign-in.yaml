@@ -28,7 +28,7 @@ appId: ${APP_ID}
 - tapOn:
     id: "tab-progress"
 - assertVisible:
-    id: "training-stats-screen"
+    id: "insights-screen"
 - tapOn:
     id: "tab-more"
 - assertVisible:

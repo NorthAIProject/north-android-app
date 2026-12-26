@@ -1,5 +1,6 @@
 package com.fernandocorreia.khepri.core.charts
 
+import androidx.compose.ui.graphics.Color
 import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -72,5 +73,19 @@ class ChartScalesTest {
         val epoch = day.toEpochDay().toDouble()
         assertEquals(DaySpan(epoch - 1, epoch + 1, lone = true), DaySpan.of(listOf(day, day)))
         assertEquals(DaySpan(epoch, epoch + 2, lone = false), DaySpan.of(listOf(day.plusDays(2), day)))
+    }
+
+    @Test
+    fun `a fixed axis ends on a whole step, so its top line says where it stands`() {
+        assertEquals(ValueScale(1.0, 5.0, 1.0), (1.0..5.0).inSteps(ticks = 4))
+        val scale = (0.55..0.80).inSteps(ticks = 4)
+        assertEquals(0.1, scale.step, 1e-9)
+        assertEquals(0.85, scale.max, 1e-9)
+    }
+
+    @Test
+    fun `a series with no values beside one with some takes no room`() {
+        val series = listOf(ChartSeries("a", emptyList(), Color.Red), ChartSeries("b", listOf(4.0), Color.Blue))
+        assertEquals(4.0, barScale(series, band = null, target = null, ticks = 2).max, 0.0)
     }
 }

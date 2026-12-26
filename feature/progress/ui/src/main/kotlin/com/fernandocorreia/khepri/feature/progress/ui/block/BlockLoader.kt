@@ -1,5 +1,6 @@
 package com.fernandocorreia.khepri.feature.progress.ui.block
 
+import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.Outcome
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -14,6 +15,9 @@ internal class BlockLoader<T>(private val scope: CoroutineScope, private val fet
     private val mutable = MutableStateFlow(StatsBlock<T>())
     private var running: Job? = null
 
+    /** What is shown answers another question: a failure takes its place. */
+    private var isReplacing = false
+
     val state: StateFlow<StatsBlock<T>> = mutable.asStateFlow()
 
     /**
@@ -22,13 +26,28 @@ internal class BlockLoader<T>(private val scope: CoroutineScope, private val fet
      */
     fun load(restart: Boolean = false): Job {
         running?.let { if (it.isActive && !restart) return it else it.cancel() }
-        return scope
+        return start()
+    }
+
+    /**
+     * Asks for something else, another window say. What is shown stays until the answer, but it is no stand-in for a
+     * failure.
+     */
+    fun replace(): Job {
+        running?.cancel()
+        isReplacing = true
+        return start()
+    }
+
+    private fun start(): Job =
+        scope
             .launch {
                 val outcome = fetch()
-                mutable.update { it.after(outcome) }
+                if (outcome is Outcome.Err && outcome.error == AppError.SignedOut) return@launch
+                mutable.update { shown -> (if (isReplacing) StatsBlock() else shown).after(outcome) }
+                isReplacing = false
             }
             .also { running = it }
-    }
 
     /** Asks again from nothing: Try Again, or something else is asked for now. */
     fun reload(): Job {

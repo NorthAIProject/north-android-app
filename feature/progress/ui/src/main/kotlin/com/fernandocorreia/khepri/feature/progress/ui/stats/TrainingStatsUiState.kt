@@ -2,7 +2,6 @@ package com.fernandocorreia.khepri.feature.progress.ui.stats
 
 import androidx.compose.runtime.Immutable
 import com.fernandocorreia.khepri.core.model.AppError
-import com.fernandocorreia.khepri.feature.progress.domain.model.BodyStats
 import com.fernandocorreia.khepri.feature.progress.domain.model.MonthSteps
 import com.fernandocorreia.khepri.feature.progress.domain.model.MonthlyChanges
 import com.fernandocorreia.khepri.feature.progress.domain.model.PlanAdherence
@@ -25,13 +24,12 @@ data class TrainingStatsUiState(
     val strength: StatsBlock<StrengthStats> = StatsBlock(),
     val balance: StatsBlock<TrainingBalance> = StatsBlock(),
     val pickedWeek: LocalDate? = null,
-    val body: StatsBlock<BodyStats> = StatsBlock(),
     val pulling: Boolean = false,
 ) {
     private val blocks: List<StatsBlock<*>>
-        get() = listOf(changes, plan, strength, balance, body)
+        get() = listOf(changes, plan, strength, balance)
 
-    /** No part exists on this server yet: one calm line for the whole screen instead of five. */
+    /** No part exists on this server yet: one calm line for the whole screen instead of four. */
     val isUnavailable: Boolean
         get() = blocks.all { it.isMissing }
 

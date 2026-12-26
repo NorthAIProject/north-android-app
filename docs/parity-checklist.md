@@ -207,13 +207,13 @@ The `nutrition` flow. Say a Meal takes typed text there; speaking it is Phase 4.
 
 | ☐ | Behaviour | Ph | How |
 |---|---|---|---|
-| ☐ | Insights with range picker | 3 | M |
-| ☐ | Areas by week; each domain view | 3 | M |
-| ☐ | Metric detail | 3 | M |
-| ☐ | Consistency 12-week grid | 3 | S |
-| ☐ | Stats: sleep, cardio, cardio by kind, eating, patterns | 3 | M |
-| ☐ | Lifting sections and exercise detail | 3 | M |
-| ☐ | Training stats: what changed, plan and done, strength with a page per lift, sets, balance, weight and measurements | 3 | M |
+| ☑ | Insights with range picker | 3 | M |
+| ☑ | Areas by week; each domain view | 3 | M |
+| ☑ | Metric detail | 3 | M |
+| ☑ | Consistency 12-week grid | 3 | S |
+| ☑ | Stats: sleep, cardio, cardio by kind, eating, patterns | 3 | M |
+| ☑ | Lifting sections and exercise detail | 3 | M |
+| ☑ | Training stats: what changed, plan and done, strength with a page per lift, sets, balance, weight and measurements | 3 | M |
 | ☐ | Awards card | 3 | M |
 | ☐ | Fitness screen from Health Connect | 4 | D |
 | ☐ | Horizon: slider, range bars | 3 | M |

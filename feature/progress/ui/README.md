@@ -1,12 +1,19 @@
 # :feature:progress:ui
 
-The Progress tab root (`ProgressEntries` supplies it through `EntryInstaller.roots`) and a page per lift
-(`Route.LiftStats`). Training Stats only so far: the rest of Progress comes later in Phase 3, and Insights then takes
-the tab's root.
+The Progress tab: Insights is its root (`ProgressEntries` supplies it through `EntryInstaller.roots`), and every page
+behind it. Goals, Horizon and progress checks come later in Phase 3.
 
-- `stats/`: `TrainingStatsScreen`, `TrainingStatsViewModel` and a file per section, in iOS's order, then the weight
-  trend and measurements (iOS keeps those on its Body page, which Android does not have). The month and week stepped
-  to are kept in `SavedStateHandle`. `ShownWeek` picks the week of sets on screen and one scale for all weeks.
+- `insights/`: the summary with its range menu. The range is kept in `SavedStateHandle` and travels in the route of
+  each page opened from it. Health and recovery load on their own, so a failure there leaves the summary.
+- `page/`: `AnswerPage` and `AnswerScreen`, one request on one pushed page, and `PageLoads`, which joins, pulls and
+  reloads the blocks of any page here.
+- `metric/`, `areas/`, `consistency/`, `timeline/`, `activity/` (an activity's last twelve months), `lifted/` (an
+  exercise over the window): the pages with an answer of their own.
+- `area/`: one `AreaViewModel` for all ten areas and a file per page. The weight trend (Body), lifting (Training) and
+  eating habits (Nutrition) are requests beside the page, which shows without them. A failed eating request shows
+  nothing, as on iOS.
+- `stats/`: `TrainingStatsScreen`, `TrainingStatsViewModel` and a file per section, in iOS's order. The month and
+  week stepped to are kept in `SavedStateHandle`. `ShownWeek` picks the week of sets on screen and one scale for all weeks.
 - `lift/`: `LiftStatsScreen` with the range picker, the marked line, the plan's changes and rep records, which are asked
   for only once opened.
 - `block/`: `BlockLoader` runs one block's requests. Each block loads, fails and retries on its own; a failed refresh
