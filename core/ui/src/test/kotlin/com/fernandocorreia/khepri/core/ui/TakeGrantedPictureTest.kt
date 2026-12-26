@@ -1,4 +1,4 @@
-package com.fernandocorreia.khepri.feature.planimport.ui.source
+package com.fernandocorreia.khepri.core.ui
 
 import android.content.Context
 import android.content.Intent

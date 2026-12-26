@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""A stand-in OpenAI-compatible model on 127.0.0.1:8099, so the local backend runs the coach without a real key.
+"""A stand-in model on 127.0.0.1:8099, OpenAI-compatible, so the local backend runs the coach without a real key.
 
 Point the backend at it:
   AI_PROVIDER_CHAIN=xai XAI_API_KEY=local XAI_BASE_URL=http://127.0.0.1:8099/v1
@@ -15,6 +15,9 @@ A meal plan (a request for an answer with days of meals) is chicken, potatoes an
 request names; "impossible" in the notes gets prose instead, three times over, which the backend refuses.
 A sentence to log (a request for an answer with amount_ml) is read clause by clause: "200 g chicken breast" is a food,
 "a cup of rice" one with a guessed weight, and the rest is handed back unread.
+It also answers Anthropic's Messages API, which the backend uses for progress photos and nothing else here
+(ANTHROPIC_API_KEY=local ANTHROPIC_BASE_URL=http://127.0.0.1:8099): an estimate is waist 84.5, hips 97 and no chest, a
+comparison one sentence. A request without a photo is refused, so a flow also proves the photos were sent.
 Everything else, coach turns included, gets the same two sentences (the check-in note, titles, briefings).
 """
 
@@ -123,6 +126,20 @@ def structured(request: dict) -> str | None:
     return None
 
 
+def photo_reading(request: dict) -> str | None:
+    """What the photos of a progress check are read as, or None when the request holds no photo."""
+    parts = [part for message in request.get("messages", []) for part in message.get("content", [])]
+    if not any(part.get("type") == "image" for part in parts):
+        return None
+    if "waist_cm" in json.dumps(request.get("output_config", {})):
+        return json.dumps(
+            {"notes": "Clear photos.", "confidence": "medium", "waist_cm": 84.5, "hips_cm": 97, "chest_cm": 0}
+        )
+    return json.dumps(
+        {"limits": "", "confidence": "medium", "summary": "The waist looks a little narrower from the front."}
+    )
+
+
 def chunk(delta: dict, finish: str | None = None) -> str:
     body = {"choices": [{"index": 0, "delta": delta, "finish_reason": finish}]}
     if finish:
@@ -182,6 +199,9 @@ def script(request: dict) -> list[str] | None:
 class Stub(BaseHTTPRequestHandler):
     def do_POST(self) -> None:
         request = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
+        if self.path.endswith("/messages"):
+            self.answer_messages(request)
+            return
         frames = script(request)
         if frames == []:
             self.answer("application/json", json.dumps({"error": {"message": "stub failure"}}), status=500)
@@ -195,6 +215,24 @@ class Stub(BaseHTTPRequestHandler):
             says = structured(request) or NOTE
             choice = {"index": 0, "message": {"role": "assistant", "content": says}, "finish_reason": "stop"}
             self.answer("application/json", json.dumps({"model": "stub", "choices": [choice], "usage": USAGE}))
+
+    def answer_messages(self, request: dict) -> None:
+        says = photo_reading(request)
+        if says is None:
+            error = {"type": "invalid_request_error", "message": "stub: only progress photos are read here"}
+            self.answer("application/json", json.dumps({"type": "error", "error": error}), status=400)
+            return
+        reply = {
+            "id": f"msg_{uuid.uuid4().hex[:12]}",
+            "type": "message",
+            "role": "assistant",
+            "model": request.get("model", "stub"),
+            "content": [{"type": "text", "text": says}],
+            "stop_reason": "end_turn",
+            "stop_sequence": None,
+            "usage": {"input_tokens": 1, "output_tokens": 1},
+        }
+        self.answer("application/json", json.dumps(reply))
 
     def stream_slowly(self) -> None:
         self.send_response(200)

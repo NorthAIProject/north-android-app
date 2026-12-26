@@ -297,6 +297,13 @@ public sealed interface Sheet : Route {
             get() = true
     }
 
+    /** A check of photos, weight and measurements; the form, with the photos chosen for it, survives process death. */
+    @Serializable
+    public data object NewProgressCheck : Sheet {
+        override val survivesProcessDeath: Boolean
+            get() = true
+    }
+
     /** What happened with a goal; what is being written survives process death. */
     @Serializable
     public data class GoalNote(val goalId: String) : Sheet {

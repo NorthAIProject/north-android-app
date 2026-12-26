@@ -9,10 +9,10 @@
 - **Insights (built, the Progress tab's root):** range picker, awards card (waits for the friends lane, which draws the coins), "N of M on track", recovery today, areas (By Week → Areas; each score → domain view for body, mind, progress, training, nutrition, sleep, cardio, patterns, timeline, coach, spend), Worth Watching and health metrics → metric detail, highlights, a link to Horizon, the 12-week consistency grid and the stats pages (sleep, cardio, cardio by kind, eating, patterns). Lifting sections with exercise detail.
 - **Training Stats (built, a page of Insights):** what changed by month, planned and done sessions, strength per lift, sets against the plan, balance, sets per week. A lift opens `Route.LiftStats`: Month, 3 Months or Year, records and plan changes marked, and rep records asked for when opened. The weight trend and measurements of the same API are on the Body page, as on iOS. The lift page links to the same lift's forecast.
 - **Fitness:** week, workouts, weight, steps and VO2 max trends read directly from Health Connect on the phone.
-- **Horizon (built, a sheet; the figure comes in Phase 5, the share card waits for approval of a `FileProvider`):** a slider from today to 12 weeks out, how tired each muscle would be, each forecast as a range bar, what-ifs, a lighter week worth considering, and what is missing when there is too little to forecast. A lift opens `Route.HorizonLift` over the sheet: fan chart, track record, last form check and how earlier forecasts landed. Opened from More, Insights, Today's body card, `khepri://horizon` and a lift's Training Stats page. The share card is an image at 4:5.
-- **Progress check:** front/side/back photos and measurements, camera, estimates (300 s), reminder cadence, first-vs-latest comparison (300 s), delete.
+- **Horizon (built, a sheet; the figure comes in Phase 5, the share card comes with the recap's):** a slider from today to 12 weeks out, how tired each muscle would be, each forecast as a range bar, what-ifs, a lighter week worth considering, and what is missing when there is too little to forecast. A lift opens `Route.HorizonLift` over the sheet: fan chart, track record, last form check and how earlier forecasts landed. Opened from More, Insights, Today's body card, `khepri://horizon` and a lift's Training Stats page. The share card is an image at 4:5.
+- **Progress check (built):** front/side/back photos and measurements, camera, estimates (300 s), reminder cadence, first-vs-latest comparison (300 s), delete.
 - **Goals (built, a section of More):** list, detail (milestones add/edit/re-date/delete, progress notes, status, delete), goal form sheet.
-- **API:** insights (14), stats (5), training stats (6, built), horizon (3, built), progress checks (7), goals and milestones (11), `getXP`.
+- **API:** insights (14), stats (5), training stats (6, built), horizon (3, built), progress checks (7, built), goals and milestones (11), `getXP`.
 - 14 screens use charts; build them on `:core:charts`.
 - **Tests to port:** Horizon, progress check.
 
@@ -55,6 +55,21 @@
 - A lift left alone for more than twelve weeks draws all its history; iOS draws an empty chart.
 - A lift's page covers the sheet, and Back brings the sheet up again; iOS pushes it inside the sheet.
 - TalkBack reads the fan chart as the range every four weeks; iOS offers VoiceOver's audio graph.
+
+## Where the progress check differs from iOS
+
+- **The form survives process death.** The camera often costs a phone the app behind it, so what was typed, the date and the
+  chosen photos come back. The photos wait in the app's own cache folder, never the gallery, and go when the check is saved
+  or the form is left. One left by a process that ended goes at the first launch a day later.
+- **Back leaves the form**, as Cancel does. A swipe or a tap outside does not while there is something in it, as on iOS.
+- **Body photos are never on disk otherwise.** The page reads them again each time; nothing of this section is cached.
+- **The comparison section hides** when there is nothing to show and no provider may read photos. iOS keeps its
+  heading and a line that says to compare, with no button to do it.
+- **One case saves twice, as on iOS after a lost answer:** the app is left while a check is being saved, Android ends it
+  once the save is done, and the form comes back with its numbers (not its photos). The server takes two checks on one
+  day, so only an idempotency key there can prevent it.
+- **The pose "Back" has its own word.** The iOS catalogue shares one with the button that goes back, so iOS reads "Voltar"
+  and "Atrás" under a photo of a back.
 
 ## iOS source files
 

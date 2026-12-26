@@ -20,15 +20,17 @@ import kotlinx.coroutines.withContext
 
 /**
  * Reads a picked `content://` file's name and size, and prepares a photo as iOS `ImportFile.jpeg` does: decoded
- * (rotation applied; HEIC and WebP read), the longest side at most [LONGEST_SIDE] px, JPEG at quality 85, written to
- * `photosIn`. The upload deletes its own, a photo left over an hour by a dead process goes at the next pick, and
- * sign-out empties the folder.
+ * (rotation applied; HEIC and WebP read), the longest side at most [longestSide] px, JPEG at quality 85, written to
+ * `photosIn`. The upload deletes its own, a photo left longer than [leftoverMs] by a dead process goes at the next pick
+ * or launch, and sign-out empties the folder.
  */
 public class ContentPickedFiles(
     private val resolver: ContentResolver,
     photosIn: () -> File,
     private val dispatchers: DispatcherProvider,
     private val clock: Clock,
+    private val longestSide: Int = LONGEST_SIDE,
+    private val leftoverMs: Long = LEFTOVER_MS,
 ) : PickedFiles, SignOutCleaner {
     /** Resolved on first use, on the IO dispatcher: `Context.cacheDir` touches the disk. */
     private val photos by lazy(photosIn)
@@ -88,14 +90,24 @@ public class ContentPickedFiles(
         withContext(dispatchers.io) { photos.deleteRecursively() }
     }
 
+    /**
+     * Each photo is let go after its upload; only one left by a process that died is old. A newer one may be another
+     * pick still uploading.
+     */
+    internal suspend fun sweep() {
+        withContext(dispatchers.io) { clearLeftovers() }
+    }
+
+    private fun clearLeftovers() = photos.deleteOlderThan(clock.millis() - leftoverMs)
+
     private fun jpeg(source: Uri, name: String): PickedFile? {
         val bitmap =
             ImageDecoder.decodeBitmap(ImageDecoder.createSource(resolver, source)) { decoder, info, _ ->
                 // A hardware bitmap cannot be compressed.
                 decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
                 val longest = max(info.size.width, info.size.height)
-                if (longest > LONGEST_SIDE) {
-                    val shrink = LONGEST_SIDE.toFloat() / longest
+                if (longest > longestSide) {
+                    val shrink = longestSide.toFloat() / longest
                     // A sliver of an image (10000 x 1) keeps at least one pixel on its short side.
                     decoder.setTargetSize(
                         (info.size.width * shrink).roundToInt().coerceAtLeast(1),
@@ -104,10 +116,7 @@ public class ContentPickedFiles(
                 }
             }
         photos.mkdirs()
-        // Each photo is let go after its upload; only one left by a process that died mid-upload is old. A newer one
-        // may be another pick still uploading.
-        val stale = clock.millis() - LEFTOVER_MS
-        photos.listFiles()?.filter { it.lastModified() < stale }?.forEach { it.delete() }
+        clearLeftovers()
         val file = File(photos, "photo-${System.nanoTime()}.jpg")
         val written = file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.JPEG, QUALITY, it) }
         bitmap.recycle()
@@ -121,4 +130,9 @@ public class ContentPickedFiles(
         const val UNKNOWN_SIZE = -1L
         const val LEFTOVER_MS = 60 * 60 * 1000L
     }
+}
+
+/** The files last written before [instant], in milliseconds. */
+internal fun File.deleteOlderThan(instant: Long) {
+    listFiles()?.filter { it.lastModified() < instant }?.forEach { it.delete() }
 }

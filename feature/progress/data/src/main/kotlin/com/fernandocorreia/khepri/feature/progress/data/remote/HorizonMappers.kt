@@ -90,4 +90,4 @@ internal fun HorizonLiftDetailDto.toLiftForecast() =
     )
 
 /** A word this build does not know reads as low, as the contract asks. */
-private fun String.toClarity(): Clarity = Clarity.entries.firstOrNull { it.name.lowercase() == this } ?: Clarity.Low
+internal fun String.toClarity(): Clarity = Clarity.entries.firstOrNull { it.name.lowercase() == this } ?: Clarity.Low

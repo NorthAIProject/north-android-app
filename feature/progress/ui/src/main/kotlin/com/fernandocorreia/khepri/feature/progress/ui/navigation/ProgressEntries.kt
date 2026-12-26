@@ -15,6 +15,10 @@ import com.fernandocorreia.khepri.feature.progress.ui.area.AreaScreen
 import com.fernandocorreia.khepri.feature.progress.ui.area.AreaViewModel
 import com.fernandocorreia.khepri.feature.progress.ui.areas.AreasByWeekScreen
 import com.fernandocorreia.khepri.feature.progress.ui.areas.AreasByWeekViewModel
+import com.fernandocorreia.khepri.feature.progress.ui.check.ProgressCheckScreen
+import com.fernandocorreia.khepri.feature.progress.ui.check.ProgressCheckViewModel
+import com.fernandocorreia.khepri.feature.progress.ui.check.form.NewCheckScreen
+import com.fernandocorreia.khepri.feature.progress.ui.check.form.NewCheckViewModel
 import com.fernandocorreia.khepri.feature.progress.ui.consistency.ConsistencyScreen
 import com.fernandocorreia.khepri.feature.progress.ui.consistency.ConsistencyViewModel
 import com.fernandocorreia.khepri.feature.progress.ui.goals.GoalsScreen
@@ -59,6 +63,7 @@ internal constructor(
     private val pages: InsightsPages,
     private val goals: GoalPages = GoalPages(),
     private val horizon: HorizonPages = HorizonPages(),
+    private val checks: CheckPages = CheckPages(),
 ) : EntryInstaller {
     @Inject
     constructor() :
@@ -75,7 +80,10 @@ internal constructor(
         mapOf(AppTab.Progress to { InsightsScreen(viewModel = insights()) })
 
     override val sections: Map<String, @Composable () -> Unit> =
-        mapOf("goals" to { GoalsScreen(viewModel = goals.list()) })
+        mapOf(
+            "goals" to { GoalsScreen(viewModel = goals.list()) },
+            "progress-check" to { ProgressCheckScreen(viewModel = checks.list()) },
+        )
 
     override fun EntryProviderScope<Route>.install() {
         screen<Route.TrainingStats> { TrainingStatsScreen(viewModel = stats()) }
@@ -89,6 +97,7 @@ internal constructor(
         screen<Route.InsightsTimeline> { route -> TimelineScreen(viewModel = pages.timeline(route)) }
         screen<Sheet.Horizon>(sheetTitle = R.string.horizon) { HorizonScreen(viewModel = horizon.sheet()) }
         screen<Route.HorizonLift> { route -> HorizonLiftScreen(viewModel = horizon.lift(route)) }
+        screen<Sheet.NewProgressCheck>(sheetTitle = R.string.new_check) { NewCheckScreen(viewModel = checks.form()) }
         screen<Route.Goal> { route -> GoalScreen(viewModel = goals.goal(route)) }
         screen<Sheet.GoalForm>(sheetTitle = R.string.goal) { route -> GoalFormScreen(viewModel = goals.form(route)) }
         screen<Sheet.GoalNote>(sheetTitle = R.string.add_a_note) { route ->
@@ -144,6 +153,12 @@ internal class GoalPages(
     val milestone: @Composable (Sheet.EditMilestone) -> MilestoneViewModel = { route ->
         hiltViewModel<MilestoneViewModel, MilestoneViewModel.Factory>(creationCallback = { it.create(route) })
     },
+)
+
+/** Where the progress checks and a new one get their ViewModels. */
+internal class CheckPages(
+    val list: @Composable () -> ProgressCheckViewModel = { hiltViewModel() },
+    val form: @Composable () -> NewCheckViewModel = { hiltViewModel() },
 )
 
 @Module

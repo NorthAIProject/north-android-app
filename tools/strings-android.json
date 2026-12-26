@@ -631,5 +631,17 @@
     "es": "ver el historial y la previsión de este ejercicio",
     "pt-PT": "ver o histórico e a previsão deste exercício",
     "pt-BR": "ver o histórico e a previsão deste exercício"
+  },
+  "pose_back": {
+    "en": "Back",
+    "es": "Espalda",
+    "pt-PT": "Costas",
+    "pt-BR": "Costas"
+  },
+  "photo_chosen": {
+    "en": "Photo chosen",
+    "es": "Foto elegida",
+    "pt-PT": "Foto escolhida",
+    "pt-BR": "Foto escolhida"
   }
 }
