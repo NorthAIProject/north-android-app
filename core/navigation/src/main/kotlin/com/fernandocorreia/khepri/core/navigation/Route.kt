@@ -84,8 +84,19 @@ public sealed interface Route : NavKey {
     /** One exercise over the window named by [range]. [name] titles the page before anything loads. */
     @Serializable public data class LiftedExercise(val key: String, val name: String, val range: String) : Route
 
-    /** One lift's history over Training Stats. [name] titles the page before anything loads. */
-    @Serializable public data class LiftStats(val key: String, val name: String) : Route
+    /**
+     * One lift's history over Training Stats. [name] titles the page before anything loads. [linksToHorizon] is false
+     * when [HorizonLift] opened it, so the two do not stack up on each other.
+     */
+    @Serializable
+    public data class LiftStats(val key: String, val name: String, val linksToHorizon: Boolean = true) : Route
+
+    /**
+     * One lift behind its forecast, over Horizon or [LiftStats]. [name] titles the page before anything loads.
+     * [linksToStats] is false when [LiftStats] opened it.
+     */
+    @Serializable
+    public data class HorizonLift(val key: String, val name: String, val linksToStats: Boolean = true) : Route
 
     @Serializable public data class CoachThread(val conversationId: String) : FullScreen
 

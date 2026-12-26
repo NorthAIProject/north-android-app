@@ -26,8 +26,8 @@ import com.fernandocorreia.khepri.core.navigation.ui.TabHost
 import com.fernandocorreia.khepri.core.navigation.ui.screen
 import com.fernandocorreia.khepri.core.screenshot.ScreenshotHarness
 import com.fernandocorreia.khepri.core.testing.FakeDataChangeBus
+import com.fernandocorreia.khepri.core.ui.DoneHeader
 import com.fernandocorreia.khepri.feature.today.domain.usecase.LoadNudges
-import com.fernandocorreia.khepri.feature.today.ui.components.DoneHeader
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow

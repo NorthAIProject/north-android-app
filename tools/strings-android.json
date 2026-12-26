@@ -613,5 +613,23 @@
     "es": "para el %1$s",
     "pt-PT": "até %1$s",
     "pt-BR": "até %1$s"
+  },
+  "tomorrow_x": {
+    "en": "Tomorrow, %1$s",
+    "es": "Mañana, %1$s",
+    "pt-PT": "Amanhã, %1$s",
+    "pt-BR": "Amanhã, %1$s"
+  },
+  "x_to_x_x": {
+    "en": "%1$s to %2$s %3$s",
+    "es": "de %1$s a %2$s %3$s",
+    "pt-PT": "de %1$s a %2$s %3$s",
+    "pt-BR": "de %1$s a %2$s %3$s"
+  },
+  "show_this_lifts_history_and_forecast": {
+    "en": "show this lift's history and forecast",
+    "es": "ver el historial y la previsión de este ejercicio",
+    "pt-PT": "ver o histórico e a previsão deste exercício",
+    "pt-BR": "ver o histórico e a previsão deste exercício"
   }
 }

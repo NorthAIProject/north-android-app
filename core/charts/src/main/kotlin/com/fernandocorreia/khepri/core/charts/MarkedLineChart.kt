@@ -38,6 +38,9 @@ import java.time.LocalDate
 /** One day's raw reading under the line. */
 @Immutable public data class DatedValue(val date: LocalDate, val value: Double)
 
+/** The range a value is expected in on a day ahead. */
+@Immutable public data class DatedRange(val date: LocalDate, val low: Double, val mid: Double, val high: Double)
+
 /** A day to rule off (a change of plan), with the short word drawn beside the rule. */
 @Immutable public data class DateRule(val date: LocalDate, val label: String)
 
@@ -119,7 +122,7 @@ private fun rememberRawDots(color: Color): LineCartesianLayer.Line {
 }
 
 @Composable
-private fun rememberMarkedLine(line: List<MarkedPoint>, color: Color, surface: Color): LineCartesianLayer.Line =
+internal fun rememberMarkedLine(line: List<MarkedPoint>, color: Color, surface: Color): LineCartesianLayer.Line =
     LineCartesianLayer.rememberLine(
         fill = remember(color) { LineCartesianLayer.LineFill.single(Fill(color)) },
         stroke = remember { LineCartesianLayer.LineStroke.Continuous(thickness = LINE_WIDTH, cap = StrokeCap.Round) },
@@ -166,7 +169,7 @@ internal data class DaySpan(val first: Double, val last: Double, val lone: Boole
     }
 }
 
-private data class DayRange(val days: DaySpan, val scale: ValueScale) : CartesianLayerRangeProvider {
+internal data class DayRange(val days: DaySpan, val scale: ValueScale) : CartesianLayerRangeProvider {
     override fun getMinX(minX: Double, maxX: Double, extraStore: ExtraStore): Double = days.first
 
     override fun getMaxX(minX: Double, maxX: Double, extraStore: ExtraStore): Double = days.last
@@ -181,7 +184,7 @@ private data class DayRange(val days: DaySpan, val scale: ValueScale) : Cartesia
  * the first and last kept inside the chart; a single day is labelled alone.
  */
 @Composable
-private fun rememberDayAxis(days: DaySpan, labels: Int, dateLabel: (LocalDate) -> String) =
+internal fun rememberDayAxis(days: DaySpan, labels: Int, dateLabel: (LocalDate) -> String) =
     HorizontalAxis.rememberBottom(
         line = rememberChartHairline(),
         label = rememberChartLabel(),
@@ -207,21 +210,26 @@ private fun rememberDayAxis(days: DaySpan, labels: Int, dateLabel: (LocalDate) -
 internal fun dayLabelSpacing(length: Double, labels: Int): Int =
     (length / (labels - 1).coerceAtLeast(1)).toInt().coerceAtLeast(1)
 
+/** Where [day] is across the chart. */
+internal fun CartesianDrawingContext.xOf(day: Double): Float {
+    val start = if (isLtr) layerBounds.left else layerBounds.right
+    val steps = ((day - ranges.minX) / ranges.xStep).toFloat()
+    return start + layoutDirectionMultiplier * (layerDimensions.startPadding + layerDimensions.xSpacing * steps) -
+        scroll
+}
+
 /** Dashed vertical rules on their days, each with its label at the top, on the side of the rule that has room. */
-private class DayRules(
+internal class DayRules(
     private val rules: List<DateRule>,
     private val line: LineComponent,
     private val label: TextComponent,
 ) : Decoration {
     override fun drawOverLayers(context: CartesianDrawingContext) {
         with(context) {
-            val start = if (isLtr) layerBounds.left else layerBounds.right
-            val origin = start + layoutDirectionMultiplier * layerDimensions.startPadding - scroll
             rules.forEach { rule ->
                 val day = rule.date.toEpochDay().toDouble()
                 if (day < ranges.minX || day > ranges.maxX) return@forEach
-                val steps = ((day - ranges.minX) / ranges.xStep).toFloat()
-                val x = origin + layoutDirectionMultiplier * layerDimensions.xSpacing * steps
+                val x = xOf(day)
                 line.drawVertical(context, x, layerBounds.top, layerBounds.bottom)
                 if (rule.label.isBlank()) return@forEach
                 val width = label.getWidth(context, rule.label)

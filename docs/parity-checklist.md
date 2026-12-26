@@ -216,9 +216,10 @@ The `nutrition` flow. Say a Meal takes typed text there; speaking it is Phase 4.
 | ☑ | Training stats: what changed, plan and done, strength with a page per lift, sets, balance, weight and measurements | 3 | M |
 | ☐ | Awards card | 3 | M |
 | ☐ | Fitness screen from Health Connect | 4 | D |
-| ☐ | Horizon: slider, range bars | 3 | M |
+| ☑ | Horizon: slider, range bars, what-ifs | 3 | M |
 | ☐ | Horizon: body figure follows the slider | 5 | D |
-| ☐ | Horizon lift detail; share card | 3 | M |
+| ☑ | Horizon lift detail | 3 | M |
+| ☐ | Horizon share card | 3 | M |
 | ☐ | Progress check: photos, measurements, estimate, compare, cadence, delete | 3 | M |
 | ☑ | Goals: list, detail, milestones, notes, status, form | 3 | M |
 

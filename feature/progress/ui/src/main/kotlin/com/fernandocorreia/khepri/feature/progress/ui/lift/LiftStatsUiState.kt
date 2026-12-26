@@ -18,6 +18,8 @@ data class LiftStatsUiState(
     val recordsOpen: Boolean = false,
     val records: StatsBlock<RepRecords> = StatsBlock(),
     val pulling: Boolean = false,
+    /** False when the lift's forecast opened this page, so the two do not stack up on each other. */
+    val linksToHorizon: Boolean = true,
 ) {
     /** Null when the lift is not among the ones the server follows. */
     val lift: LiftHistory?
@@ -45,6 +47,9 @@ sealed interface LiftStatsEvent {
 
     /** Rep Records opened or closed; the first opening asks for them. */
     data object ToggleRecords : LiftStatsEvent
+
+    /** The same lift looking ahead. */
+    data object OpenHorizon : LiftStatsEvent
 
     data object Back : LiftStatsEvent
 }

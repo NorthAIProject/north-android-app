@@ -24,7 +24,7 @@ Branch `feat/phase-3-lane-c1-insights`, from `main`. Lane C is five pull request
 ## Decisions
 
 1. **The range travels in the route** (`Route.InsightsPage(area, range)`), so a page restored after process death keeps its window. The root keeps its own in `SavedStateHandle`.
-2. **The awards card waits for Lane E**, which draws the coins and the profile it opens. **The Horizon row waits for C3**: until then it would open a placeholder.
+2. **The awards card waits for Lane E**, which draws the coins and the profile it opens. **The Horizon row waits for C3** (added there): until then it would open a placeholder.
 3. **Weight trend and measurements move to the Body page**, as on iOS, and follow its window. The server answers a day's window with a quarter, so the note naming the window shows whenever it is not the one picked.
 4. **"Apple Health" reads "Health Connect"** in the seven sentences that name it, as elsewhere in the Android app.
 5. **Health and recovery are sections, not the screen**: when they fail the rest shows and the last list stays, as iOS.

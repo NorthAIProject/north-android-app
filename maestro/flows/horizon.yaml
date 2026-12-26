@@ -1,0 +1,93 @@
+# Horizon, from its link: the day moved along the slider and back to today, time off asked for,
+# a lift opened over the sheet with its chart, its Training Stats page over that, then back to a
+# sheet that kept its what-if. Needs a new account with weeks of weight and lifts and a plan; see
+# ../README.md.
+appId: ${APP_ID}
+---
+- runFlow: ../common/sign-in.yaml
+- runFlow: ../common/skip-tour.yaml
+- openLink: khepri://horizon
+- extendedWaitUntil:
+    visible:
+      id: "horizon-muscles"
+    timeout: 20000
+- takeScreenshot: today
+- swipe:
+    from:
+      id: "horizon-day"
+    direction: RIGHT
+- extendedWaitUntil:
+    visible:
+      id: "horizon-today"
+    timeout: 5000
+- takeScreenshot: ahead
+- tapOn:
+    id: "horizon-today"
+- extendedWaitUntil:
+    notVisible:
+      id: "horizon-today"
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      id: "horizon-off-3"
+    timeout: 30000
+    centerElement: true
+- tapOn:
+    id: "horizon-off-3"
+- extendedWaitUntil:
+    visible:
+      id: "horizon-plain"
+    timeout: 10000
+- takeScreenshot: what-if
+- scrollUntilVisible:
+    element:
+      id: "horizon-forecast-barbell-full-squat"
+    direction: UP
+    timeout: 30000
+    centerElement: true
+- tapOn:
+    id: "horizon-forecast-barbell-full-squat"
+- extendedWaitUntil:
+    visible:
+      id: "horizon-lift-chart"
+    timeout: 20000
+- takeScreenshot: lift
+- scrollUntilVisible:
+    element:
+      id: "horizon-lift-stats"
+    timeout: 30000
+- tapOn:
+    id: "horizon-lift-stats"
+- extendedWaitUntil:
+    visible:
+      id: "lift-stats-screen"
+    timeout: 20000
+- tapOn:
+    id: "section-back"
+- extendedWaitUntil:
+    visible:
+      id: "horizon-lift-screen"
+    timeout: 20000
+- tapOn:
+    id: "section-back"
+- extendedWaitUntil:
+    visible:
+      id: "horizon-sheet"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "horizon-plain"
+    timeout: 30000
+    centerElement: true
+- tapOn:
+    id: "horizon-plain"
+- extendedWaitUntil:
+    notVisible:
+      id: "horizon-plain"
+    timeout: 10000
+- tapOn:
+    id: "horizon-done"
+- extendedWaitUntil:
+    notVisible:
+      id: "horizon-sheet"
+    timeout: 5000

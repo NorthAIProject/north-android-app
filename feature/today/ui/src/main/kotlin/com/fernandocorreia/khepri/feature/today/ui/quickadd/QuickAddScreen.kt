@@ -28,6 +28,7 @@ import com.fernandocorreia.khepri.core.navigation.AppDestination
 import com.fernandocorreia.khepri.core.navigation.AppTab
 import com.fernandocorreia.khepri.core.navigation.ui.HoldSheet
 import com.fernandocorreia.khepri.core.ui.CollectEffects
+import com.fernandocorreia.khepri.core.ui.DoneHeader
 import com.fernandocorreia.khepri.core.ui.GroupedSection
 import com.fernandocorreia.khepri.core.ui.Haptic
 import com.fernandocorreia.khepri.core.ui.NavigationRow
@@ -35,7 +36,6 @@ import com.fernandocorreia.khepri.core.ui.R
 import com.fernandocorreia.khepri.core.ui.capture.CaptureComposer
 import com.fernandocorreia.khepri.core.ui.perform
 import com.fernandocorreia.khepri.feature.today.ui.R as TodayR
-import com.fernandocorreia.khepri.feature.today.ui.components.DoneHeader
 import java.time.LocalDate
 
 @Composable
