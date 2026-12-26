@@ -53,13 +53,14 @@ internal fun FeedRow(
         modifier.testTag("feed-${item.id}"),
         onClick = handle?.let { { onEvent(FriendsEvent.Profile(it)) } },
         merged = handle != null,
+        onClickLabel = stringResource(R.string.open_profile),
     ) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(KhepriTheme.spacing.sm)) {
             Heading(item, now)
             Moment(item)
             item.workout?.let { card ->
                 val open = handle?.let { { onEvent(FriendsEvent.Workout(item.author, card)) } }
-                WorkoutCardView(card, open)
+                WorkoutCardView(card, Modifier.testTag("workout-${card.id}"), open)
             }
             if (item.mine) KudosCount(item.kudos)
             else KudosButton(item.kudos, item.kudoed, { onEvent(FriendsEvent.Kudos(item)) }, "kudos-${item.id}")

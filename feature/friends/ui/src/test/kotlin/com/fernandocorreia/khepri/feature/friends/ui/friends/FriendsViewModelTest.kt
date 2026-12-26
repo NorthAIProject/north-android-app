@@ -70,6 +70,14 @@ class FriendsViewModelTest : FriendsModelTest() {
         settle()
     }
 
+    /** The read under way gives its answer; the one that would put it right waits. */
+    private fun landFirstRead() {
+        val first = server.readGate
+        server.readGate = CompletableDeferred()
+        first?.complete(Unit)
+        settle()
+    }
+
     private fun share(thing: SharedThing, on: Boolean) = send(FriendsEvent.Share(thing, on))
 
     @Test
@@ -142,6 +150,15 @@ class FriendsViewModelTest : FriendsModelTest() {
         assertEquals("taken", open().state.value.handle.typed)
         send(FriendsEvent.TypeHandle("taken2"))
         assertNull(state.handle.error)
+    }
+
+    @Test
+    fun `the reason a handle was refused is the field's own`() {
+        model
+        server.refusal = AppError.FieldValidation("That handle could not be saved.", mapOf("handle" to "It is taken."))
+        send(FriendsEvent.TypeHandle("taken"))
+        send(FriendsEvent.SaveHandle)
+        assertEquals("It is taken.", (state.handle.error as AppError.FieldValidation).message)
     }
 
     @Test
@@ -219,8 +236,7 @@ class FriendsViewModelTest : FriendsModelTest() {
         server.readGate = CompletableDeferred()
         send(FriendsEvent.Refresh)
         share(SharedThing.Goals, on = false)
-        server.readGate?.complete(Unit)
-        settle()
+        landFirstRead()
         assertEquals(false, page.sharing?.goals)
     }
 
@@ -231,8 +247,7 @@ class FriendsViewModelTest : FriendsModelTest() {
         send(FriendsEvent.Refresh)
         send(FriendsEvent.Kudos(previewFeed[2]))
         assertEquals(1, page.feed?.last()?.kudos)
-        server.readGate?.complete(Unit)
-        settle()
+        landFirstRead()
         assertEquals(true, page.feed?.last()?.kudoed)
         assertEquals(emptyList<DataScope>(), bus.emitted)
     }
@@ -263,6 +278,16 @@ class FriendsViewModelTest : FriendsModelTest() {
         send(block)
         assertEquals(emptyMap<String, AppError>(), state.refused)
         assertEquals(listOf(DataScope.Social), bus.emitted)
+    }
+
+    @Test
+    fun `somebody blocked moves at once, before the page is read again`() {
+        model
+        server.readGate = CompletableDeferred()
+        send(FriendsEvent.Change(previewAna, ConnectionChange.Block))
+        val overview = page.overview
+        assertFalse(previewAna in overview.following + overview.followers)
+        assertTrue(previewAna in overview.blocked)
     }
 
     @Test

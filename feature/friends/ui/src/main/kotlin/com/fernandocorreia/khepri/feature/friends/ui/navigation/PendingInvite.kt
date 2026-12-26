@@ -3,19 +3,23 @@ package com.fernandocorreia.khepri.feature.friends.ui.navigation
 import com.fernandocorreia.khepri.core.common.AccountScope
 import com.fernandocorreia.khepri.core.common.ApplicationScope
 import com.fernandocorreia.khepri.core.common.SignedInState
+import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.Outcome
 import com.fernandocorreia.khepri.core.navigation.AppDestination
 import com.fernandocorreia.khepri.core.navigation.PendingLinks
 import com.fernandocorreia.khepri.feature.friends.domain.usecase.RedeemInvite
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 
 /**
  * Redeems the invite a link left waiting (iOS `PendingInvite`): each time somebody is signed in, launch included, since
@@ -60,12 +64,35 @@ constructor(
         account.launch {
             oneAtATime.withLock {
                 val invite = links.waiting().filterIsInstance<AppDestination.Invite>().firstOrNull() ?: return@withLock
-                val answer = redeemInvite(invite.code)
-                if (answer is Outcome.Ok) {
-                    links.remove(invite)
-                    if (answer.value) news.value = true
-                }
+                val answer =
+                    try {
+                        redeemInvite(invite.code)
+                    } catch (e: CancellationException) {
+                        // Signed out while it was sent: it was this account's, and must not connect the next one.
+                        withContext(NonCancellable) { links.remove(invite) }
+                        throw e
+                    }
+                if (answer.isFinal()) links.remove(invite)
+                if (answer == Outcome.Ok(true)) news.value = true
             }
         }
     }
 }
+
+/** Whether sending it again could not change the answer. */
+private fun Outcome<Boolean>.isFinal(): Boolean =
+    when (val error = (this as? Outcome.Err)?.error) {
+        null,
+        is AppError.NotFound,
+        is AppError.Conflict,
+        is AppError.FieldValidation,
+        is AppError.Refused,
+        AppError.InvalidResponse -> true
+        is AppError.Server -> error.status in REFUSALS && error.status !in WORTH_ANOTHER_TRY
+        else -> false
+    }
+
+private val REFUSALS = 400..499
+
+/** A timeout, and too many requests. */
+private val WORTH_ANOTHER_TRY = setOf(408, 429)

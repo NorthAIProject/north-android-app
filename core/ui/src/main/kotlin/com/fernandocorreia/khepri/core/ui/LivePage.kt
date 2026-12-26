@@ -30,7 +30,8 @@ public class LivePage<T : Any>(
     private suspend fun read(): Outcome<Unit> =
         when (val answer = load()) {
             is Outcome.Ok -> {
-                held.value = Cached(answer.value, clock.instant())
+                // The very page already shown is no newer than when it was read.
+                if (answer.value !== value) held.value = Cached(answer.value, clock.instant())
                 Outcome.Ok(Unit)
             }
             is Outcome.Err -> answer

@@ -29,15 +29,18 @@ import com.fernandocorreia.khepri.feature.friends.domain.usecase.SetSharing
 import com.fernandocorreia.khepri.feature.friends.ui.navigation.PendingInvite
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Clock
+import java.time.Instant
 import javax.inject.Inject
 import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -94,10 +97,11 @@ constructor(
     private val forms = combine(handle.state, follow.state, switches.error, ::Triple)
     private val own = MutableStateFlow(FriendsUiState(handle = handle.state.value, follow = follow.state.value))
     val state: StateFlow<FriendsUiState> =
-        combine(page.state, own, kudos.refused, forms) { page, own, refused, (handle, follow, sharing) ->
+        combine(page.state, own, kudos.refused, forms, minutes()) { page, own, refused, (handle, follow, sharing), now
+                ->
                 own.copy(
                     page = page,
-                    now = clock.instant(),
+                    now = now,
                     handle = handle,
                     follow = follow,
                     sharingError = sharing,
@@ -140,6 +144,14 @@ constructor(
 
     private fun page() = held.value?.value
 
+    /** Now, and again as each minute begins. */
+    private fun minutes(): Flow<Instant> = flow {
+        while (true) {
+            emit(clock.instant())
+            delay(MINUTE_MS - clock.millis() % MINUTE_MS)
+        }
+    }
+
     private fun open(workout: FriendsEvent.Workout) {
         val (author, card) = workout
         author.handle?.let { navigator.push(Route.ProfileWorkout(it, card.id, card.name, author.name)) }
@@ -158,7 +170,10 @@ constructor(
         if (person.id in own.value.changing) return
         own.update { it.copy(changing = it.changing + person.id, refused = it.refused - person.id) }
         viewModelScope.launch {
-            val error: AppError? = (writes.change(person.id, change) as? Outcome.Err)?.error?.shown()
+            val answer = writes.change(person.id, change)
+            // Moved at once: until it is read again the row could be asked twice.
+            if (answer is Outcome.Ok) held.update { it?.copy(value = it.value.after(person, change)) }
+            val error: AppError? = (answer as? Outcome.Err)?.error?.shown()
             own.update {
                 it.copy(
                     changing = it.changing - person.id,
@@ -214,9 +229,13 @@ constructor(
 
     private companion object {
         const val STOP_TIMEOUT_MS = 5_000L
+        const val MINUTE_MS = 60_000L
     }
 }
 
 private fun FriendsPage.withHandle(handle: String) = copy(overview = overview.copy(handle = handle))
+
+private fun FriendsPage.after(person: Person, change: ConnectionChange) =
+    copy(overview = overview.after(person, change))
 
 private fun FriendsPage.mapFeed(change: (FeedItem) -> FeedItem) = copy(feed = feed?.map(change))

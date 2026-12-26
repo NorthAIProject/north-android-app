@@ -89,7 +89,7 @@ constructor(
         when (answer) {
             is Outcome.Ok -> {
                 own.update { it.copy(boards = it.boards + (board to answer.value), errors = it.errors - board) }
-                if (answer.value.entries.size <= 1) offerInvite()
+                if (answer.value.entries.size <= 1) viewModelScope.launch { offerInvite() }
             }
             is Outcome.Err ->
                 answer.error.shown()?.let { error ->
@@ -113,7 +113,8 @@ constructor(
             val answer = join(board)
             // Shown at once; the change is announced, so the board is read again too.
             if (answer is Outcome.Ok) own.update { it.joined(board) }
-            own.update { it.copy(joining = false, joinError = (answer as? Outcome.Err)?.error?.shown()) }
+            val error = (answer as? Outcome.Err)?.error?.shown()
+            own.update { it.copy(joining = false, joinError = error.takeIf { _ -> it.selected == board }) }
         }
     }
 

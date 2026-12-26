@@ -151,6 +151,20 @@ class ProfileViewModelTest : FriendsModelTest() {
         assertEquals(listOf("s1"), list.cards())
     }
 
+    @Test
+    fun `after a pull that failed, coming back reads again`() {
+        val list = newWorkouts()
+        val watcher = watch(list.state)
+        profiles.refusal = offline
+        list.onEvent(ProfileWorkoutsEvent.Refresh)
+        settle()
+        assertNotNull(list.state.value.page.stale)
+        cover(watcher)
+        watch(list.state)
+        assertNotNull(list.state.value.page.stale)
+        assertEquals(3, profiles.asked.size)
+    }
+
     private fun workout() =
         ProfileWorkoutViewModel(
                 Route.ProfileWorkout("ana_runs", "s1", "Push day", "Ana Maria Reis"),

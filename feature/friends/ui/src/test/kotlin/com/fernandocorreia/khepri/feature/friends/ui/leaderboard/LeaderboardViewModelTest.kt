@@ -146,6 +146,31 @@ class LeaderboardViewModelTest : FriendsModelTest() {
     }
 
     @Test
+    fun `sharing XP puts you on both XP boards`() {
+        boards.answers[Board.XpWeek] = Outcome.Ok(alone)
+        boards.answers[Board.XpAll] = Outcome.Ok(alone)
+        model
+        send(LeaderboardEvent.Pick(Board.XpAll))
+        Board.entries.forEach { boards.gates[it] = CompletableDeferred() }
+        send(LeaderboardEvent.Join)
+        send(LeaderboardEvent.Pick(Board.XpWeek))
+        assertEquals(true, state.board?.sharing)
+    }
+
+    @Test
+    fun `a refusal does not show under another board`() {
+        model
+        server.refusal = offline
+        server.gate = CompletableDeferred()
+        send(LeaderboardEvent.Join)
+        send(LeaderboardEvent.Pick(Board.Streak))
+        server.gate?.complete(Unit)
+        settle()
+        assertNull(state.joinError)
+        assertFalse(state.joining)
+    }
+
+    @Test
     fun `sharing that fails says why, and goes once`() {
         boards.answers[Board.XpWeek] = Outcome.Ok(alone)
         model

@@ -18,7 +18,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
@@ -30,20 +29,18 @@ import java.time.ZoneId
 import java.time.ZoneOffset
 
 /**
- * iOS `WorkoutCardView`: what a workout came to, its two biggest exercises and its records. One button that opens it.
+ * iOS `WorkoutCardView`: what a workout came to, its two biggest exercises and its records. A button when [onClick] is
+ * given; otherwise the row it is in reads it.
  */
 @Composable
-internal fun WorkoutCardView(card: WorkoutCard, onClick: (() -> Unit)?, modifier: Modifier = Modifier) {
-    val touch =
-        if (onClick == null) Modifier.semantics(mergeDescendants = true) {}
-        else Modifier.clickable(role = Role.Button, onClick = onClick)
+internal fun WorkoutCardView(card: WorkoutCard, modifier: Modifier = Modifier, onClick: (() -> Unit)? = null) {
+    val touch = onClick?.let { Modifier.clickable(role = Role.Button, onClick = it) } ?: Modifier
     Column(
         modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(KhepriTheme.radii.control))
             .background(KhepriTheme.colors.muted)
             .then(touch)
-            .testTag("workout-${card.id}")
             .padding(KhepriTheme.spacing.md),
         verticalArrangement = Arrangement.spacedBy(KhepriTheme.spacing.sm),
     ) {
@@ -104,13 +101,13 @@ internal fun RecordChip(text: String, modifier: Modifier = Modifier) {
     )
 }
 
-/** A card under its name and day, as a profile lists it. */
+/** A card under its name and day, as a profile lists it: one button that opens the workout. */
 @Composable
 internal fun WorkoutRow(card: WorkoutCard, zone: ZoneId, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    GroupedRow(modifier, merged = false) {
+    GroupedRow(modifier.testTag("workout-${card.id}"), onClick) {
         Column(verticalArrangement = Arrangement.spacedBy(KhepriTheme.spacing.sm)) {
             Text(titleLine(card, zone), style = MaterialTheme.typography.bodyMedium)
-            WorkoutCardView(card, onClick)
+            WorkoutCardView(card)
         }
     }
 }

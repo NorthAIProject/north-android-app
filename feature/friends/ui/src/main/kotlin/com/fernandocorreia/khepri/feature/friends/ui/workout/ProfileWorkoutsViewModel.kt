@@ -79,8 +79,7 @@ constructor(
 
     private suspend fun first(): Outcome<WorkoutPage> {
         val read = page.value.takeUnless { pulled }
-        pulled = false
-        return if (read != null) Outcome.Ok(read) else load(route.handle)
+        return if (read != null) Outcome.Ok(read) else load(route.handle).also { if (it is Outcome.Ok) pulled = false }
     }
 
     private fun more() {

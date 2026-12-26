@@ -39,7 +39,12 @@ internal class LineSender(
         scope.launch {
             val answer = deliver(typed)
             if (answer is Outcome.Ok && form.value.typed == typed) type(null)
-            form.update { it.copy(sending = false, error = (answer as? Outcome.Err)?.error?.shown()) }
+            form.update { it.copy(sending = false, error = (answer as? Outcome.Err)?.error?.shown()?.named()) }
         }
     }
 }
+
+/** Why the server refused a handle is in the field's own message; the general one only says that it did. */
+private fun AppError.named(): AppError =
+    (this as? AppError.FieldValidation)?.fields?.get("handle")?.takeIf(String::isNotBlank)?.let { copy(message = it) }
+        ?: this

@@ -1,8 +1,10 @@
 package com.fernandocorreia.khepri.feature.friends.ui.friends
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -10,15 +12,18 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import com.fernandocorreia.khepri.core.designsystem.component.Eyebrow
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
+import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.ui.ActionRow
 import com.fernandocorreia.khepri.core.ui.ControlRow
 import com.fernandocorreia.khepri.core.ui.ErrorLine
@@ -72,7 +77,8 @@ internal fun SectionTitle(text: String, modifier: Modifier = Modifier) {
 internal fun ConnectionRow(
     person: Person,
     away: ConnectionChange,
-    state: FriendsUiState,
+    isChanging: Boolean,
+    refusal: AppError?,
     onEvent: (FriendsEvent) -> Unit,
 ) {
     val awayLabel = if (away == ConnectionChange.Unfollow) R.string.unfollow else R.string.remove
@@ -89,36 +95,48 @@ internal fun ConnectionRow(
             ),
             // One person can be in both lists.
             tag = "${away.name.lowercase()}-${person.id}",
-            enabled = person.id !in state.changing,
+            enabled = !isChanging,
             onClick = person.handle?.let { { onEvent(FriendsEvent.Profile(it)) } },
         ) {
             PersonLabel(person)
         }
-        Refusal(person, state)
+        Refusal(refusal)
     }
 }
 
 /** One action, so it is a button and not a menu. */
 @Composable
-internal fun BlockedRow(person: Person, state: FriendsUiState, onEvent: (FriendsEvent) -> Unit) {
+internal fun BlockedRow(
+    person: Person,
+    isChanging: Boolean,
+    refusal: AppError?,
+    onEvent: (FriendsEvent) -> Unit,
+) {
+    val spoken = stringResource(R.string.unblock_x, person.name)
     Column {
         GroupedRow(merged = false) {
-            PersonLabel(person)
+            Row(
+                Modifier.weight(1f).semantics(mergeDescendants = true) {},
+                horizontalArrangement = Arrangement.spacedBy(KhepriTheme.spacing.md),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                PersonLabel(person)
+            }
             TextButton(
                 onClick = { onEvent(FriendsEvent.Change(person, ConnectionChange.Unblock)) },
-                enabled = person.id !in state.changing,
-                modifier = Modifier.testTag("unblock-${person.id}"),
+                enabled = !isChanging,
+                modifier = Modifier.testTag("unblock-${person.id}").semantics { contentDescription = spoken },
             ) {
                 Text(stringResource(R.string.unblock))
             }
         }
-        Refusal(person, state)
+        Refusal(refusal)
     }
 }
 
 @Composable
-private fun Refusal(person: Person, state: FriendsUiState) {
-    state.refused[person.id]?.let { ControlRow { ErrorLine(it, "person-error") } }
+private fun Refusal(error: AppError?) {
+    error?.let { ControlRow { ErrorLine(it, "person-error") } }
 }
 
 @Preview
@@ -126,8 +144,8 @@ private fun Refusal(person: Person, state: FriendsUiState) {
 private fun PeoplePreview() {
     KhepriTheme {
         Column {
-            ConnectionRow(previewAna, ConnectionChange.Unfollow, FriendsUiState(), onEvent = {})
-            BlockedRow(previewBo, FriendsUiState(), onEvent = {})
+            ConnectionRow(previewAna, ConnectionChange.Unfollow, isChanging = false, refusal = null, onEvent = {})
+            BlockedRow(previewBo, isChanging = false, refusal = null, onEvent = {})
         }
     }
 }

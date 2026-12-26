@@ -23,8 +23,12 @@ data class LeaderboardUiState(
     val boardError: AppError?
         get() = errors[selected]
 
+    /** One switch can put you on two boards. */
     fun joined(board: Board): LeaderboardUiState =
-        boards[board]?.let { copy(boards = boards + (board to it.copy(sharing = true))) } ?: this
+        copy(
+            boards =
+                boards.mapValues { (kind, held) -> if (kind.needs == board.needs) held.copy(sharing = true) else held }
+        )
 }
 
 sealed interface LeaderboardEvent {

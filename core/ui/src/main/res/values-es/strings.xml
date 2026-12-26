@@ -1207,6 +1207,7 @@
     <string name="open_khepri_and_sign_in_then_share_again">Abre Khepri, inicia sesión y vuelve a compartir.</string>
     <string name="open_khepri_to_sign_in">Abre Khepri para iniciar sesión.</string>
     <string name="open_one_for_its_trend_bests_and_heart">Abre uno para ver su tendencia, sus mejores marcas y su eficiencia cardíaca a lo largo del año.</string>
+    <string name="open_profile">abrir el perfil</string>
     <string name="open_settings">Abrir Ajustes</string>
     <string name="opens_an_exercise_with_its_steps_and">Abre un ejercicio con sus pasos y consejos de técnica.</string>
     <string name="opens_facebook_to_sign_in_friends_who">Abre Facebook para iniciar sesión. Aquí aparecen los amigos que también conectaron Facebook a Khepri. No se publica nada en Facebook.</string>
@@ -1780,6 +1781,7 @@
     <string name="two_eggs_and_a_slice_of_toast">Dos huevos y una tostada…</string>
     <string name="type_your_email_to_confirm">Escribe tu correo para confirmar</string>
     <string name="unblock">Desbloquear</string>
+    <string name="unblock_x">Desbloquear a %1$s</string>
     <string name="underweight">Bajo peso</string>
     <string name="undo">Deshacer</string>
     <string name="unfollow">Dejar de seguir</string>

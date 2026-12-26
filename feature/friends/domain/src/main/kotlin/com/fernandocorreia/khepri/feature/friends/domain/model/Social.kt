@@ -12,7 +12,23 @@ data class SocialOverview(
     val following: List<Person>,
     val followers: List<Person>,
     val blocked: List<Person>,
-)
+) {
+    /** What the server will answer once [change] is made of [person]. */
+    fun after(person: Person, change: ConnectionChange): SocialOverview {
+        fun List<Person>.without() = filter { it.id != person.id }
+        return when (change) {
+            ConnectionChange.Unfollow -> copy(following = following.without())
+            ConnectionChange.RemoveFollower -> copy(followers = followers.without())
+            ConnectionChange.Block ->
+                copy(
+                    following = following.without(),
+                    followers = followers.without(),
+                    blocked = blocked.without() + person,
+                )
+            ConnectionChange.Unblock -> copy(blocked = blocked.without())
+        }
+    }
+}
 
 /** What a connection becomes. */
 enum class ConnectionChange {

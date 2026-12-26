@@ -126,14 +126,14 @@ private fun FriendsList(
         page.sharing?.let { sharing -> spaced("sharing") { SharingSection(sharing, state.sharingError, onEvent, it) } }
         spaced("follow") { FollowSection(state.follow, onEvent, it) }
         section("following", R.string.following, R.string.nobody_yet, overview.following, Person::id) {
-            ConnectionRow(it, ConnectionChange.Unfollow, state, onEvent)
+            ConnectionRow(it, ConnectionChange.Unfollow, it.id in state.changing, state.refused[it.id], onEvent)
         }
         section("followers", R.string.followers, R.string.nobody_follows_you_yet, overview.followers, Person::id) {
-            ConnectionRow(it, ConnectionChange.RemoveFollower, state, onEvent)
+            ConnectionRow(it, ConnectionChange.RemoveFollower, it.id in state.changing, state.refused[it.id], onEvent)
         }
         if (overview.blocked.isNotEmpty()) {
             section("blocked", R.string.blocked, R.string.nobody_yet, overview.blocked, Person::id) {
-                BlockedRow(it, state, onEvent)
+                BlockedRow(it, it.id in state.changing, state.refused[it.id], onEvent)
             }
         }
     }

@@ -1,12 +1,16 @@
 package com.fernandocorreia.khepri.feature.friends.ui.navigation
 
 import com.fernandocorreia.khepri.core.common.SignedInState
+import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.navigation.AppDestination
 import com.fernandocorreia.khepri.core.navigation.PendingLinks
 import com.fernandocorreia.khepri.feature.friends.domain.usecase.RedeemInvite
 import com.fernandocorreia.khepri.feature.friends.ui.FakeSocial
 import com.fernandocorreia.khepri.feature.friends.ui.FriendsModelTest
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -37,8 +41,9 @@ class PendingInviteTest : FriendsModelTest() {
     private val invite = AppDestination.Invite("k7m2p9qx4r")
     private val links = FakeLinks(crew, invite)
     private val session = FakeSession(null)
+    private val account by lazy { CoroutineScope(SupervisorJob() + main.dispatcher) }
     private val invites by lazy {
-        PendingInvite(links, RedeemInvite(server, social), session, accountScope(), accountScope()).also { settle() }
+        PendingInvite(links, RedeemInvite(server, social), session, account, accountScope()).also { settle() }
     }
 
     @Test
@@ -73,6 +78,34 @@ class PendingInviteTest : FriendsModelTest() {
         settle()
         assertTrue(invites.connected.value)
         assertFalse(invite in links.kept)
+    }
+
+    @Test
+    fun `a code the server will never take is not sent for ever`() {
+        val finals = listOf(AppError.NotFound(null), AppError.Refused("gone", null), AppError.Server(410, null, null))
+        val passing =
+            listOf(AppError.Server(503, null, null), AppError.Server(429, null, null), AppError.Unauthorized(null))
+        invites
+        session.account.value = "u1"
+        settle()
+        (finals + passing).forEach { error ->
+            links.kept.clear()
+            links.kept += invite
+            server.refusal = error
+            invites.redeem()
+            settle()
+            assertEquals(error in passing, invite in links.kept, error.toString())
+        }
+    }
+
+    @Test
+    fun `signing out while it is sent does not leave it for the next account`() {
+        server.gate = CompletableDeferred()
+        session.account.value = "u1"
+        invites
+        account.cancel()
+        settle()
+        assertEquals(listOf<AppDestination>(crew), links.kept)
     }
 
     @Test

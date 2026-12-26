@@ -24,6 +24,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 
@@ -85,6 +86,7 @@ private fun <T> SegmentBox(
             color = if (selected) colors.foreground else colors.mutedForeground,
             textAlign = TextAlign.Center,
             maxLines = if (sizes == null) Int.MAX_VALUE else segment.label.trim().split(' ').size,
+            overflow = TextOverflow.Ellipsis,
             autoSize = sizes,
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 10.dp),
         )

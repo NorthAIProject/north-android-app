@@ -62,7 +62,7 @@ abstract class FriendsModelTest {
     protected fun watch(state: StateFlow<*>): Job =
         watching.launch(main.dispatcher) { state.collect {} }.also { settle() }
 
-    /** Another screen covers this one for longer than its state is kept warm. */
+    /** Another screen covers this one for longer than its state and the page under it are kept warm. */
     @OptIn(ExperimentalCoroutinesApi::class)
     protected fun cover(watcher: Job) {
         watcher.cancel()
@@ -77,6 +77,6 @@ abstract class FriendsModelTest {
     @AfterEach fun stopWatching() = watching.cancel()
 
     private companion object {
-        const val COVERED_MS = 6_000L
+        const val COVERED_MS = 11_000L
     }
 }
