@@ -1,4 +1,4 @@
-package com.fernandocorreia.khepri.feature.wellbeing.ui.form
+package com.fernandocorreia.khepri.core.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -12,13 +12,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
-import com.fernandocorreia.khepri.core.ui.ErrorLine
-import com.fernandocorreia.khepri.core.ui.SheetHeader
-import com.fernandocorreia.khepri.core.ui.SheetSave
 
 /** Cancel, the title and Save over a form that scrolls. */
 @Composable
-internal fun FormSheet(
+public fun FormSheet(
     title: String,
     save: FormSave,
     onSave: () -> Unit,

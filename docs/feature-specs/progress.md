@@ -11,7 +11,7 @@
 - **Fitness:** week, workouts, weight, steps and VO2 max trends read directly from Health Connect on the phone.
 - **Horizon (sheet):** body figure with a slider from today to 12 weeks out; each forecast as a range bar; lift detail (fan chart, track record); share card image at 4:5.
 - **Progress check:** front/side/back photos and measurements, camera, estimates (300 s), reminder cadence, first-vs-latest comparison (300 s), delete.
-- **Goals:** list, detail (milestones add/edit/re-date/delete, progress notes, status, delete), goal form sheet.
+- **Goals (built, a section of More):** list, detail (milestones add/edit/re-date/delete, progress notes, status, delete), goal form sheet.
 - **API:** insights (14), stats (5), training stats (6, built), horizon (3), progress checks (7), goals and milestones (11), `getXP`.
 - 14 screens use charts; build them on `:core:charts`.
 - **Tests to port:** Horizon, progress check.
@@ -29,6 +29,19 @@
 - A donut's names are marked with their colours in the rows under it; iOS writes them twice.
 - Numbers, times and the habit's weekday follow the app's language; iOS writes some with a point whatever the language.
 - Sentences that name Apple Health name Health Connect. "Connect it in Settings → Connections" is true once Phase 4 adds that row.
+
+## Where Goals differs from iOS
+
+- The status is a row of the goal's page, with its name; iOS keeps it in the menu, so a closed goal does not say so there.
+- A link opens the goal as a page over the list; iOS opens a sheet.
+- A goal that could not be deleted stays open with the reason; iOS closes its page either way.
+- A goal deleted elsewhere leaves its open page with "did not load"; iOS keeps showing it.
+- A milestone, the status and the goal wait for the server's answer to a change before they take another.
+- A new milestone the server refused stays in its field; iOS clears it.
+- The deadline's calendar begins at the first day the server takes, today in UTC.
+- The areas come with the app, plus the goal's own; iOS reads them with the list, and offers only Personal without it.
+- Area names are translated. "Active" and "by 6 Dec" have words of their own: in Spanish and Portuguese iOS shows the
+  plural of the section's title for the first and "de" (written by) for the second.
 
 ## iOS source files
 

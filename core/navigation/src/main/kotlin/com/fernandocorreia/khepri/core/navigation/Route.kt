@@ -269,6 +269,42 @@ public sealed interface Sheet : Route {
             get() = true
     }
 
+    /**
+     * A new goal, or the one with this [id] as its page shows it. [due] is a day as ISO writes it. The form survives
+     * process death.
+     */
+    @Serializable
+    public data class GoalForm(
+        val id: String? = null,
+        val title: String = "",
+        val motivation: String = "",
+        val success: String = "",
+        val category: String = "personal",
+        val due: String? = null,
+    ) : Sheet {
+        override val survivesProcessDeath: Boolean
+            get() = true
+    }
+
+    /** What happened with a goal; what is being written survives process death. */
+    @Serializable
+    public data class GoalNote(val goalId: String) : Sheet {
+        override val survivesProcessDeath: Boolean
+            get() = true
+    }
+
+    /** A milestone's name and day ([due], as ISO writes it); the form survives process death. */
+    @Serializable
+    public data class EditMilestone(
+        val goalId: String,
+        val milestoneId: String,
+        val title: String,
+        val due: String? = null,
+    ) : Sheet {
+        override val survivesProcessDeath: Boolean
+            get() = true
+    }
+
     /** A new meal plan, made from the daily target; the form survives process death. */
     @Serializable
     public data object NewMealPlan : Sheet {

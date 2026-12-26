@@ -7,9 +7,9 @@ import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.Outcome
 import com.fernandocorreia.khepri.core.navigation.Navigator
 import com.fernandocorreia.khepri.core.navigation.Sheet
+import com.fernandocorreia.khepri.core.ui.FormSave
 import com.fernandocorreia.khepri.core.ui.shown
 import com.fernandocorreia.khepri.feature.wellbeing.domain.usecase.WriteJournalEntry
-import com.fernandocorreia.khepri.feature.wellbeing.ui.form.FormSave
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow

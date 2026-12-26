@@ -19,7 +19,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 
-/** A pushed page of one loaded thing, pulled to refresh: its [content] is drawn once there is something. */
+/**
+ * A pushed page of one loaded thing, pulled to refresh: its [content] is drawn once there is something, and
+ * [failedTitle] says what did not load.
+ */
 @Composable
 public fun <T> SectionPage(
     title: String,
@@ -29,6 +32,7 @@ public fun <T> SectionPage(
     tag: String,
     modifier: Modifier = Modifier,
     actions: @Composable RowScope.() -> Unit = {},
+    failedTitle: String? = null,
     content: @Composable ColumnScope.(T) -> Unit,
 ) {
     Scaffold(
@@ -37,7 +41,7 @@ public fun <T> SectionPage(
         contentColor = KhepriTheme.colors.foreground,
         topBar = { SectionTopBar(title, onBack, actions = actions) },
     ) { padding ->
-        PageBody(page, onRefresh, tag, Modifier.padding(padding), content)
+        PageBody(page, onRefresh, tag, Modifier.padding(padding), failedTitle, content)
     }
 }
 
@@ -48,9 +52,10 @@ public fun <T> PageBody(
     onRefresh: () -> Unit,
     tag: String,
     modifier: Modifier = Modifier,
+    failedTitle: String? = null,
     content: @Composable ColumnScope.(T) -> Unit,
 ) {
-    PageFrame(page, onRefresh, tag, modifier) { value ->
+    PageFrame(page, onRefresh, tag, modifier, failedTitle) { value ->
         Column(
             Modifier.fillMaxSize()
                 .testTag("$tag-scroll")
@@ -76,6 +81,7 @@ public fun <T> PageFrame(
     onRefresh: () -> Unit,
     tag: String,
     modifier: Modifier = Modifier,
+    failedTitle: String? = null,
     content: @Composable (T) -> Unit,
 ) {
     Box(modifier.fillMaxSize()) {
@@ -85,7 +91,7 @@ public fun <T> PageFrame(
                     Modifier.align(Alignment.Center).testTag("$tag-loading"),
                     color = KhepriTheme.colors.signal,
                 )
-            is Loadable.Failed -> ErrorState(loaded.error, onRetry = onRefresh)
+            is Loadable.Failed -> ErrorState(loaded.error, onRetry = onRefresh, title = failedTitle)
             is Loadable.Content ->
                 PullToRefreshBox(loaded.refreshing, onRefresh, Modifier.fillMaxSize()) { content(loaded.value) }
         }

@@ -1,7 +1,6 @@
 package com.fernandocorreia.khepri.feature.checkins.data.di
 
 import com.fernandocorreia.khepri.core.api.endpoint.CheckInsApi
-import com.fernandocorreia.khepri.core.api.endpoint.GoalsApi
 import com.fernandocorreia.khepri.core.api.endpoint.InboxApi
 import com.fernandocorreia.khepri.core.common.CaptureGateway
 import com.fernandocorreia.khepri.core.network.di.ApiServices
@@ -29,7 +28,5 @@ internal abstract class CheckInsDataModule {
         @Provides internal fun checkInsApi(services: ApiServices): CheckInsApi = services.create()
 
         @Provides internal fun inboxApi(services: ApiServices): InboxApi = services.create()
-
-        @Provides internal fun goalsApi(services: ApiServices): GoalsApi = services.create()
     }
 }

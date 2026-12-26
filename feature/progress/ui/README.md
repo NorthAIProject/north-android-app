@@ -1,7 +1,8 @@
 # :feature:progress:ui
 
 The Progress tab: Insights is its root (`ProgressEntries` supplies it through `EntryInstaller.roots`), and every page
-behind it. Goals, Horizon and progress checks come later in Phase 3.
+behind it. Goals is a section of More
+(`EntryInstaller.sections`). Horizon and progress checks come later in Phase 3.
 
 - `insights/`: the summary with its range menu. The range is kept in `SavedStateHandle` and travels in the route of
   each page opened from it. Health and recovery load on their own, so a failure there leaves the summary.
@@ -16,6 +17,9 @@ behind it. Goals, Horizon and progress checks come later in Phase 3.
   week stepped to are kept in `SavedStateHandle`. `ShownWeek` picks the week of sets on screen and one scale for all weeks.
 - `lift/`: `LiftStatsScreen` with the range picker, the marked line, the plan's changes and rep records, which are asked
   for only once opened.
+- `goals/`: the list, one goal in `detail/` and the three forms in `form/`. A form opens filled from its route. What is
+  changed stays pending until a read that began after it, and `GoalViewModel` drops one that began before. A goal
+  deleted elsewhere is not kept on screen; while it is being deleted here, a read that misses it says nothing. `DayChoice` is a day that can be left out, for both forms that have one.
 - `block/`: `BlockLoader` runs one block's requests. Each block loads, fails and retries on its own; a failed refresh
   keeps what is shown and says so in one line above the sections; `AppError.NotFound` on every block is one calm "on
   their way" state (`TrainingStatsUiState.isUnavailable`), on one block a calm line in it.

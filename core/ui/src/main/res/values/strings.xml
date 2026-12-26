@@ -221,6 +221,7 @@
     <string name="bw_x">BW × %1$d</string>
     <string name="by">By</string>
     <string name="by_activity">By Activity</string>
+    <string name="by_day">by %1$s</string>
     <string name="by_status">By Status</string>
     <string name="by_week">By Week</string>
     <string name="by_x">by %1$s</string>
@@ -665,6 +666,7 @@
     <string name="goal_deadlines">Goal deadlines</string>
     <string name="goal_note">Goal Note</string>
     <string name="goal_options">Goal Options</string>
+    <string name="goal_status_active">Active</string>
     <string name="goal_x_g">goal %1$d g</string>
     <string name="goals">Goals</string>
     <string name="goals_achieved">Goals achieved</string>

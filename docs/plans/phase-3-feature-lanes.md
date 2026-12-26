@@ -90,7 +90,7 @@ Same for every module (also at the bottom of each feature spec):
 
 ## Lane C: progress, reviews
 
-Five pull requests: C1 Insights (items 1 and 2, `phase-3-lane-c1-insights.md`, built 2026-12-25; the awards card waits for Lane E and the Horizon row for C3), C2 Goals, C3 Horizon, C4 Progress check, C5 Weekly review, Recap and Reports.
+Five pull requests: C1 Insights (items 1 and 2, `phase-3-lane-c1-insights.md`, built 2026-12-25; the awards card waits for Lane E and the Horizon row for C3), C2 Goals (item 3, `phase-3-lane-c2-goals.md`, built 2026-12-25), C3 Horizon, C4 Progress check, C5 Weekly review, Recap and Reports.
 
 1. `:core:charts`: the chart shapes the 14 iOS chart screens need (line with range band, bar, stacked bar, fan chart, sparkline, 12-week grid on Canvas).
 2. Insights screen and range picker; areas; domain views (body, mind, progress, training, nutrition, sleep, cardio, patterns, timeline, coach, spend); metric detail; consistency page; stats pages; lifting sections.

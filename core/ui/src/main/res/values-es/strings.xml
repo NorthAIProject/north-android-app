@@ -218,6 +218,7 @@
     <string name="bw_x">PC × %1$d</string>
     <string name="by">Para</string>
     <string name="by_activity">Por actividad</string>
+    <string name="by_day">para el %1$s</string>
     <string name="by_status">Por estado</string>
     <string name="by_week">Por semana</string>
     <string name="by_x">de %1$s</string>
@@ -660,6 +661,7 @@
     <string name="goal_deadlines">Fechas límite de objetivos</string>
     <string name="goal_note">Nota de objetivo</string>
     <string name="goal_options">Opciones del objetivo</string>
+    <string name="goal_status_active">Activo</string>
     <string name="goal_x_g">objetivo %1$d g</string>
     <string name="goals">Objetivos</string>
     <string name="goals_achieved">Objetivos logrados</string>

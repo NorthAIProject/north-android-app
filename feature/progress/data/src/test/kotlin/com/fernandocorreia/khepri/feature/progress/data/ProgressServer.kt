@@ -29,6 +29,12 @@ internal class ProgressServer {
             url.encodedPath + url.encodedQuery?.let { "?$it" }.orEmpty()
         }
 
+    /** The next request as `METHOD path body`. */
+    fun sent(): String =
+        requireNotNull(server.takeRequest(1, TimeUnit.SECONDS)).let { request ->
+            listOf(request.method, request.url.encodedPath, request.body?.utf8().orEmpty()).joinToString(" ").trim()
+        }
+
     fun close() = server.close()
 }
 
