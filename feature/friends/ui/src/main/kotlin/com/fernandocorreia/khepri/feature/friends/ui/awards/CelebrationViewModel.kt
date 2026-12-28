@@ -49,12 +49,14 @@ constructor(
     private val center: AwardsCenter,
     private val loadAwards: LoadOwnAwards,
     private val navigator: Navigator,
-    session: SignedInState,
+    private val session: SignedInState,
     clock: Clock,
 ) : ViewModel() {
     private val own = MutableStateFlow(CelebrationUiState(clock.zone))
     val state: StateFlow<CelebrationUiState> = own.asStateFlow()
 
+    /** Whose awards these are. This ViewModel outlives an account, and what one was shown is never the next one's. */
+    private var owner = session.account.value
     private var isFree = false
     private var passed = emptySet<String>()
 
@@ -64,7 +66,7 @@ constructor(
 
     init {
         viewModelScope.launch { center.pending.collect { show(it) } }
-        viewModelScope.launch { session.account.collect { if (it == null) close() } }
+        viewModelScope.launch { session.account.collect(::belongTo) }
     }
 
     fun onEvent(event: CelebrationEvent) {
@@ -85,11 +87,18 @@ constructor(
         when {
             shown.isNotEmpty() ->
                 own.update { it.copy(awards = it.awards + pending.filter { new -> new.id !in shown }) }
-            isFree && pending.any { it.id !in passed } -> {
+            isFree && session.account.value != null && pending.any { it.id !in passed } -> {
                 handle = viewModelScope.async { (loadAwards() as? Outcome.Ok)?.value?.handle }
                 own.update { it.copy(awards = pending) }
             }
         }
+    }
+
+    private fun belongTo(account: String?) {
+        if (account == owner) return
+        owner = account
+        passed = emptySet()
+        close()
     }
 
     private fun viewProfile() {

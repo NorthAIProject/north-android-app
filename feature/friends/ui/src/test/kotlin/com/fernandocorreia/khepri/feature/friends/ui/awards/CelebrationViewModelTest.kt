@@ -1,5 +1,6 @@
 package com.fernandocorreia.khepri.feature.friends.ui.awards
 
+import com.fernandocorreia.khepri.core.common.SignOutReason
 import com.fernandocorreia.khepri.core.navigation.AppDestination
 import com.fernandocorreia.khepri.core.navigation.AppTab
 import com.fernandocorreia.khepri.core.navigation.Route
@@ -11,6 +12,7 @@ import com.fernandocorreia.khepri.feature.friends.ui.FriendsModelTest
 import com.fernandocorreia.khepri.feature.friends.ui.navigation.FakeSession
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
@@ -139,6 +141,39 @@ class CelebrationViewModelTest : FriendsModelTest() {
     fun `it leaves with the account`() {
         up()
         session.account.value = null
+        settle()
+        assertEquals(emptyList<String>(), shown)
+    }
+
+    @Test
+    fun `one still waiting as the account signs out never opens, there or for the next account`() {
+        model
+        send(CelebrationEvent.Free(false))
+        earn(previewStreak)
+        session.account.value = null
+        settle()
+        // The screens go before what is waiting is forgotten, so nothing holds the person any more.
+        send(CelebrationEvent.Free(true))
+        assertEquals(emptyList<String>(), shown)
+        runBlocking { center.afterLogout(SignOutReason.Explicit) }
+        session.account.value = "u2"
+        settle()
+        assertEquals(emptyList<String>(), shown)
+    }
+
+    @Test
+    fun `another account starts with nothing up and nothing passed over`() {
+        up()
+        send(CelebrationEvent.InFront("streak_30"), CelebrationEvent.Done)
+        earn(previewFirstWorkout, previewMedal)
+        assertEquals(2, shown.size)
+        send(CelebrationEvent.Done)
+        runBlocking { center.afterLogout(SignOutReason.Explicit) }
+        session.account.value = "u2"
+        settle()
+        earn(previewFirstWorkout)
+        assertEquals(listOf("workouts_1"), shown)
+        session.account.value = "u3"
         settle()
         assertEquals(emptyList<String>(), shown)
     }

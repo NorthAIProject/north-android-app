@@ -62,8 +62,9 @@ public interface EntryInstaller {
 
     /**
      * Drawn over all of the signed-in app, in a window of its own, by a feature that knows when it has something to
-     * show there (an award just earned). `isFree` is false while something else holds the person: a sheet, a
-     * full-screen route, the guided tour or the consent question. One feature at most.
+     * show there (an award just earned). `isFree` is false while something else holds the person: a sheet route, a
+     * full-screen one, the guided tour or the consent question. A sheet a screen holds in its own state is not known
+     * here, and the cover can come up over it. One feature at most.
      */
     public val cover: (@Composable (isFree: Boolean) -> Unit)?
         get() = null
