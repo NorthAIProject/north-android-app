@@ -27,6 +27,7 @@ internal val previewFeed =
             kudos = 3,
             kudoed = true,
             workout = previewPushDay,
+            awards = emptyList(),
         ),
         FeedItem(
             id = "f2",
@@ -39,6 +40,7 @@ internal val previewFeed =
             kudos = 2,
             kudoed = false,
             workout = null,
+            awards = emptyList(),
         ),
         FeedItem(
             id = "f3",
@@ -51,6 +53,7 @@ internal val previewFeed =
             kudos = 0,
             kudoed = false,
             workout = null,
+            awards = emptyList(),
         ),
     )
 

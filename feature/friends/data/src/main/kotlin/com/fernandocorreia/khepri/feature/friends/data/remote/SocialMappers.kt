@@ -44,4 +44,5 @@ internal fun FeedItemDto.toItem() =
         kudos = kudos,
         kudoed = kudoed,
         workout = workout?.toCard(),
+        awards = toAwards(),
     )

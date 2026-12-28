@@ -64,4 +64,6 @@ internal fun ProfileViewDto.toProfile() =
                 recentWorkouts.isNullOrEmpty() -> SharedWorkouts.None
                 else -> SharedWorkouts.Recent(recentWorkouts.orEmpty().map { it.toCard() })
             },
+        awards = sharedAwards(),
+        challenge = sharedChallenge(),
     )

@@ -57,8 +57,10 @@ of celebration when one is earned.
 
 - [x] **1. Coins:** `CoinMedal`, `MonthlyCoin`; `MedalsTests` ported (month labels on Android 9 too, from the flow);
   goldens of every glyph, locked, monthly, at font scale 2.0. The Lucide notice.
-- [ ] **2. Domain and data:** awards, somebody's awards, unseen, seen; `AwardsModel` and `AwardsCenter` with their iOS
-  tests; profile and feed mappers.
+- [x] **2. Domain and data:** awards, somebody's awards, unseen, seen; `AwardsModel` and `AwardsCenter` with their iOS
+  tests; profile and feed mappers. `AwardsCenter` stops telling the server of an award it answers 404 for, where iOS
+  tries for ever. Nothing runs it yet: task 6 calls its `watch()` from `SessionLifecycle`, and `refresh()` each time the
+  app comes forward.
 - [ ] **3. Awards screen**, award sheet, challenge row, somebody's awards.
 - [ ] **4. Coins in the feed and on a profile.**
 - [ ] **5. Progress card** through `headers`.

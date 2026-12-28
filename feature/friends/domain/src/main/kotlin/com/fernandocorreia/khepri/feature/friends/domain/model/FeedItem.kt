@@ -16,6 +16,8 @@ data class FeedItem(
     val kudos: Int,
     val kudoed: Boolean,
     val workout: WorkoutCard?,
+    /** The badges earned in this moment, or the medal of a month's challenge. */
+    val awards: List<Award>,
 ) {
     fun withKudos(given: Boolean): FeedItem =
         when {

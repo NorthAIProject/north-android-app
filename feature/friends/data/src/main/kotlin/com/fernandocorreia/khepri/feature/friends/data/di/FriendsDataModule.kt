@@ -1,6 +1,7 @@
 package com.fernandocorreia.khepri.feature.friends.data.di
 
 import com.fernandocorreia.khepri.core.api.endpoint.AchievementsApi
+import com.fernandocorreia.khepri.core.api.endpoint.AwardsApi
 import com.fernandocorreia.khepri.core.api.endpoint.BlocksApi
 import com.fernandocorreia.khepri.core.api.endpoint.FeedApi
 import com.fernandocorreia.khepri.core.api.endpoint.FollowersApi
@@ -12,10 +13,13 @@ import com.fernandocorreia.khepri.core.api.endpoint.SocialApi
 import com.fernandocorreia.khepri.core.api.endpoint.XpApi
 import com.fernandocorreia.khepri.core.common.SignOutCleaner
 import com.fernandocorreia.khepri.core.network.di.ApiServices
+import com.fernandocorreia.khepri.feature.friends.data.repository.AwardsRepositoryImpl
 import com.fernandocorreia.khepri.feature.friends.data.repository.LeaderboardRepositoryImpl
 import com.fernandocorreia.khepri.feature.friends.data.repository.ProfileRepositoryImpl
 import com.fernandocorreia.khepri.feature.friends.data.repository.SeenCards
 import com.fernandocorreia.khepri.feature.friends.data.repository.SocialRepositoryImpl
+import com.fernandocorreia.khepri.feature.friends.domain.AwardsCenter
+import com.fernandocorreia.khepri.feature.friends.domain.repository.AwardsRepository
 import com.fernandocorreia.khepri.feature.friends.domain.repository.LeaderboardRepository
 import com.fernandocorreia.khepri.feature.friends.domain.repository.ProfileRepository
 import com.fernandocorreia.khepri.feature.friends.domain.repository.SocialRepository
@@ -35,7 +39,11 @@ internal abstract class FriendsDataModule {
 
     @Binds internal abstract fun profiles(impl: ProfileRepositoryImpl): ProfileRepository
 
+    @Binds internal abstract fun awards(impl: AwardsRepositoryImpl): AwardsRepository
+
     @Binds @IntoSet internal abstract fun seenCards(cards: SeenCards): SignOutCleaner
+
+    @Binds @IntoSet internal abstract fun awardsCenter(center: AwardsCenter): SignOutCleaner
 
     internal companion object {
         @Provides internal fun socialApi(services: ApiServices): SocialApi = services.create()
@@ -54,7 +62,7 @@ internal abstract class FriendsDataModule {
     }
 }
 
-/** What the leaderboard and the profiles call. */
+/** What the leaderboard, the profiles and the awards call. */
 @Module
 @InstallIn(SingletonComponent::class)
 internal object PeopleApiModule {
@@ -63,4 +71,6 @@ internal object PeopleApiModule {
     @Provides internal fun xpApi(services: ApiServices): XpApi = services.create()
 
     @Provides internal fun profilesApi(services: ApiServices): ProfilesApi = services.create()
+
+    @Provides internal fun awardsApi(services: ApiServices): AwardsApi = services.create()
 }

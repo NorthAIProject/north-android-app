@@ -4,6 +4,7 @@ import com.fernandocorreia.khepri.core.ui.Loadable
 import com.fernandocorreia.khepri.core.ui.PageState
 import com.fernandocorreia.khepri.feature.friends.domain.model.Level
 import com.fernandocorreia.khepri.feature.friends.domain.model.Profile
+import com.fernandocorreia.khepri.feature.friends.domain.model.SharedAwards
 import com.fernandocorreia.khepri.feature.friends.domain.model.SharedWorkouts
 import com.fernandocorreia.khepri.feature.friends.ui.components.previewPushDay
 import com.fernandocorreia.khepri.feature.friends.ui.components.previewRun
@@ -22,6 +23,8 @@ internal val previewProfile =
         level = Level(3, "Regular", floor = 300, next = 800),
         workoutCount = 14,
         workouts = SharedWorkouts.Recent(listOf(previewPushDay, previewRun)),
+        awards = SharedAwards.Hidden,
+        challenge = null,
     )
 
 internal fun Profile.shown() = ProfileUiState(handle, ZoneOffset.UTC, PageState(Loadable.Content(this)))
