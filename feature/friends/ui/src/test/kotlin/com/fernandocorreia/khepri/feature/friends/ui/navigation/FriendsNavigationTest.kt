@@ -224,4 +224,17 @@ class FriendsNavigationTest {
         tap("award-streak_30")
         compose.onNodeWithTag("award-sheet").assertIsDisplayed()
     }
+
+    @Test
+    fun `a profile leads to all of their awards, and a coin opens where it is`() {
+        open(AppDestination.Invite("k7m2p9qx4r"))
+        tap("feed-f1")
+        tap("award-streak_30")
+        compose.onNodeWithTag("award-sheet").assertIsDisplayed()
+        compose.onNodeWithTag("award-done").performSemanticsAction(SemanticsActions.OnClick)
+        compose.waitForIdle()
+        tap("profile-all-awards")
+        compose.onNodeWithTag("person-awards").assertIsDisplayed()
+        assertEquals(Route.ProfileAwards("ana_runs", "Ana Maria Reis"), host.stack(AppTab.More).last())
+    }
 }

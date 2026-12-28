@@ -7,12 +7,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertTouchHeightIsEqualTo
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 import com.fernandocorreia.khepri.core.model.AppError
@@ -22,6 +26,7 @@ import com.fernandocorreia.khepri.core.ui.PageState
 import com.fernandocorreia.khepri.feature.friends.domain.model.ConnectionChange
 import com.fernandocorreia.khepri.feature.friends.domain.model.Sharing
 import com.fernandocorreia.khepri.feature.friends.domain.model.SocialOverview
+import com.fernandocorreia.khepri.feature.friends.ui.awards.previewStreak
 import com.fernandocorreia.khepri.feature.friends.ui.components.previewAna
 import com.fernandocorreia.khepri.feature.friends.ui.components.previewPushDay
 import com.fernandocorreia.khepri.feature.friends.ui.everyVariant
@@ -134,5 +139,18 @@ class FriendsScreenshotTest {
             listOf(ConnectionChange.RemoveFollower, ConnectionChange.Block).map { FriendsEvent.Change(previewAna, it) },
             events,
         )
+    }
+
+    @Test
+    fun `three coins of a moment show, each a button named for its award, and the rest are counted`() {
+        show()
+        compose
+            .onNodeWithTag("award-streak_30")
+            .assert(hasContentDescription("30-Day Streak"))
+            .assertTouchHeightIsEqualTo(48.dp)
+            .performSemanticsAction(SemanticsActions.OnClick)
+        assertEquals(listOf<FriendsEvent>(FriendsEvent.OpenAward(previewStreak)), events)
+        compose.onNodeWithTag("feed-f4").assert(hasText("+1 more"))
+        compose.onNodeWithTag("award-workouts_100").assertDoesNotExist()
     }
 }

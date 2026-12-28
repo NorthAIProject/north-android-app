@@ -31,8 +31,12 @@ import com.fernandocorreia.khepri.core.ui.R
 import com.fernandocorreia.khepri.core.ui.SectionPage
 import com.fernandocorreia.khepri.core.ui.wholeNumber
 import com.fernandocorreia.khepri.feature.friends.domain.model.Profile
+import com.fernandocorreia.khepri.feature.friends.domain.model.SharedAwards
 import com.fernandocorreia.khepri.feature.friends.domain.model.SharedWorkouts
 import com.fernandocorreia.khepri.feature.friends.domain.usecase.Follow
+import com.fernandocorreia.khepri.feature.friends.ui.awards.AwardDetailSheet
+import com.fernandocorreia.khepri.feature.friends.ui.awards.ChallengeRow
+import com.fernandocorreia.khepri.feature.friends.ui.awards.CoinStrip
 import com.fernandocorreia.khepri.feature.friends.ui.components.Initials
 import com.fernandocorreia.khepri.feature.friends.ui.components.NoteRow
 import com.fernandocorreia.khepri.feature.friends.ui.components.WorkoutRow
@@ -62,8 +66,11 @@ internal fun ProfileContent(state: ProfileUiState, onEvent: (ProfileEvent) -> Un
                 ProfileHeader(profile, state, onFollow = { onEvent(ProfileEvent.Follow(profile)) })
             }
         }
+        profile.challenge?.let { GroupedSection(header = stringResource(R.string.this_month)) { ChallengeRow(it) } }
+        AwardsSection(profile, onEvent)
         WorkoutsSection(profile, state.zone, onEvent)
     }
+    AwardDetailSheet(state.opened, state.zone, onClose = { onEvent(ProfileEvent.CloseAward) })
 }
 
 @Composable
@@ -124,6 +131,24 @@ private fun FollowButton(isFollowing: Boolean, sending: Boolean, onClick: () -> 
         }
     } else {
         ProminentButton(stringResource(R.string.follow), onClick, tagged, loading = sending)
+    }
+}
+
+@Composable
+private fun AwardsSection(profile: Profile, onEvent: (ProfileEvent) -> Unit) {
+    GroupedSection(header = stringResource(R.string.awards)) {
+        when (val awards = profile.awards) {
+            SharedAwards.Hidden -> NoteRow(stringResource(R.string.awards_arent_shared))
+            SharedAwards.None -> NoteRow(stringResource(R.string.no_awards_yet))
+            is SharedAwards.Held -> CoinStrip(awards.newest, onOpen = { onEvent(ProfileEvent.OpenAward(it)) })
+        }
+        if (profile.awardsLink != null) {
+            NavigationRow(
+                stringResource(R.string.see_all_2),
+                { onEvent(ProfileEvent.AllAwards(profile)) },
+                Modifier.testTag("profile-all-awards"),
+            )
+        }
     }
 }
 

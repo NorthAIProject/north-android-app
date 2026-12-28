@@ -12,6 +12,8 @@ import com.fernandocorreia.khepri.core.navigation.Route
 import com.fernandocorreia.khepri.core.ui.LivePage
 import com.fernandocorreia.khepri.core.ui.PageState
 import com.fernandocorreia.khepri.core.ui.shown
+import com.fernandocorreia.khepri.feature.friends.domain.model.Award
+import com.fernandocorreia.khepri.feature.friends.domain.model.AwardsLink
 import com.fernandocorreia.khepri.feature.friends.domain.model.ConnectionChange
 import com.fernandocorreia.khepri.feature.friends.domain.model.Profile
 import com.fernandocorreia.khepri.feature.friends.domain.model.WorkoutCard
@@ -32,7 +34,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-/** [zone] is the reader's, for the days of the workouts. */
+/** [zone] is the reader's, for the days of the workouts and the awards. */
 data class ProfileUiState(
     val handle: String,
     val zone: ZoneId,
@@ -40,6 +42,8 @@ data class ProfileUiState(
     /** A follow or an unfollow is being sent. */
     val sending: Boolean = false,
     val error: AppError? = null,
+    /** The award shown large over the page. */
+    val opened: Award? = null,
 )
 
 sealed interface ProfileEvent {
@@ -48,6 +52,12 @@ sealed interface ProfileEvent {
     data class Workout(val profile: Profile, val card: WorkoutCard) : ProfileEvent
 
     data class AllWorkouts(val profile: Profile) : ProfileEvent
+
+    data class OpenAward(val award: Award) : ProfileEvent
+
+    data object CloseAward : ProfileEvent
+
+    data class AllAwards(val profile: Profile) : ProfileEvent
 
     data object Refresh : ProfileEvent
 
@@ -82,6 +92,9 @@ constructor(
             is ProfileEvent.Follow -> follow(event.profile)
             is ProfileEvent.Workout -> open(event.profile, event.card)
             is ProfileEvent.AllWorkouts -> navigator.push(Route.ProfileWorkouts(route.handle, event.profile.name))
+            is ProfileEvent.OpenAward -> own.update { it.copy(opened = event.award) }
+            ProfileEvent.CloseAward -> own.update { it.copy(opened = null) }
+            is ProfileEvent.AllAwards -> openAwards(event.profile)
             ProfileEvent.Refresh -> page.refresh()
             ProfileEvent.Back -> navigator.close(route)
         }
@@ -89,6 +102,14 @@ constructor(
 
     private fun open(profile: Profile, card: WorkoutCard) =
         navigator.push(Route.ProfileWorkout(route.handle, card.id, card.name, profile.name))
+
+    private fun openAwards(profile: Profile) {
+        when (profile.awardsLink) {
+            AwardsLink.Mine -> navigator.push(Route.Section("awards"))
+            AwardsLink.Theirs -> navigator.push(Route.ProfileAwards(route.handle, profile.name))
+            null -> Unit
+        }
+    }
 
     private fun follow(profile: Profile) {
         if (own.value.sending) return
