@@ -26,9 +26,11 @@ import com.fernandocorreia.khepri.feature.friends.domain.repository.LeaderboardR
 import com.fernandocorreia.khepri.feature.friends.domain.usecase.ChangeConnection
 import com.fernandocorreia.khepri.feature.friends.domain.usecase.Follow
 import com.fernandocorreia.khepri.feature.friends.domain.usecase.JoinBoard
+import com.fernandocorreia.khepri.feature.friends.domain.usecase.LoadAwards
 import com.fernandocorreia.khepri.feature.friends.domain.usecase.LoadBoard
 import com.fernandocorreia.khepri.feature.friends.domain.usecase.LoadFeed
 import com.fernandocorreia.khepri.feature.friends.domain.usecase.LoadOverview
+import com.fernandocorreia.khepri.feature.friends.domain.usecase.LoadPersonAwards
 import com.fernandocorreia.khepri.feature.friends.domain.usecase.LoadProfile
 import com.fernandocorreia.khepri.feature.friends.domain.usecase.LoadProfileWorkout
 import com.fernandocorreia.khepri.feature.friends.domain.usecase.LoadProfileWorkouts
@@ -39,8 +41,11 @@ import com.fernandocorreia.khepri.feature.friends.domain.usecase.SetFeedKudos
 import com.fernandocorreia.khepri.feature.friends.domain.usecase.SetHandle
 import com.fernandocorreia.khepri.feature.friends.domain.usecase.SetSharing
 import com.fernandocorreia.khepri.feature.friends.domain.usecase.SocialWrites
+import com.fernandocorreia.khepri.feature.friends.ui.FakeAwards
 import com.fernandocorreia.khepri.feature.friends.ui.FakeProfiles
 import com.fernandocorreia.khepri.feature.friends.ui.FakeSocial
+import com.fernandocorreia.khepri.feature.friends.ui.awards.AwardsViewModel
+import com.fernandocorreia.khepri.feature.friends.ui.awards.PersonAwardsViewModel
 import com.fernandocorreia.khepri.feature.friends.ui.friends.FriendsReads
 import com.fernandocorreia.khepri.feature.friends.ui.friends.FriendsViewModel
 import com.fernandocorreia.khepri.feature.friends.ui.friends.FriendsWrites
@@ -71,6 +76,7 @@ class FriendsNavigationTest {
 
     private val server = FakeSocial()
     private val profiles = FakeProfiles()
+    private val awards = FakeAwards()
     private val boards =
         object : LeaderboardRepository {
             override suspend fun summary() = Outcome.Ok(previewXp)
@@ -138,6 +144,8 @@ class FriendsNavigationTest {
             },
             workouts = { kept(it) { ProfileWorkoutsViewModel(it, LoadProfileWorkouts(profiles), navigator, clock) } },
             workout = { kept(it) { ProfileWorkoutViewModel(it, LoadProfileWorkout(profiles), navigator, clock) } },
+            awards = { kept(Route.Section("awards")) { AwardsViewModel(LoadAwards(awards), navigator, clock, bus) } },
+            theirAwards = { kept(it) { PersonAwardsViewModel(it, LoadPersonAwards(awards), navigator, clock) } },
         )
 
     private fun open(destination: AppDestination) {
@@ -194,5 +202,26 @@ class FriendsNavigationTest {
         compose.onNodeWithTag("friends-list").performScrollToNode(hasTestTag("open-leaderboard"))
         tap("open-leaderboard")
         compose.onNodeWithTag("board").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun `awards is one of More's sections, and an award opens over it`() {
+        open(AppDestination.Section("awards"))
+        tap("award-workouts_1")
+        compose.onNodeWithTag("award-sheet").assertIsDisplayed()
+        compose.onNodeWithTag("award-done").performSemanticsAction(SemanticsActions.OnClick)
+        compose.waitForIdle()
+        compose.onNodeWithTag("award-sheet").assertDoesNotExist()
+        compose.onNodeWithTag("award-workouts_1").assertIsDisplayed()
+    }
+
+    @Test
+    fun `somebody's awards are a page of their own`() {
+        open(AppDestination.Section("friends"))
+        compose.runOnIdle { navigator.push(Route.ProfileAwards("ana_runs", "Ana Maria Reis")) }
+        compose.waitForIdle()
+        compose.onNodeWithTag("person-awards").assertIsDisplayed()
+        tap("award-streak_30")
+        compose.onNodeWithTag("award-sheet").assertIsDisplayed()
     }
 }

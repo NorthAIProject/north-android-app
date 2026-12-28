@@ -85,13 +85,13 @@ private fun RecordChips(names: List<String>, unnamed: Int) {
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        names.forEach { RecordChip(record + SEPARATOR + it) }
-        if (unnamed > 0) RecordChip("+$unnamed $record")
+        names.forEach { SignalChip(record + SEPARATOR + it) }
+        if (unnamed > 0) SignalChip("+$unnamed $record")
     }
 }
 
 @Composable
-internal fun RecordChip(text: String, modifier: Modifier = Modifier) {
+internal fun SignalChip(text: String, modifier: Modifier = Modifier) {
     val signal = KhepriTheme.colors.signal
     Text(
         text,

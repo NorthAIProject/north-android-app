@@ -61,7 +61,8 @@ of celebration when one is earned.
   tests; profile and feed mappers. `AwardsCenter` stops telling the server of an award it answers 404 for, where iOS
   tries for ever. Nothing runs it yet: task 6 calls its `watch()` from `SessionLifecycle`, and `refresh()` each time the
   app comes forward.
-- [ ] **3. Awards screen**, award sheet, challenge row, somebody's awards.
+- [x] **3. Awards screen**, award sheet, challenge row, somebody's awards. The list is read again after any write, since
+  any can earn a badge; iOS waits for a pull. Nothing opens somebody's awards until task 4.
 - [ ] **4. Coins in the feed and on a profile.**
 - [ ] **5. Progress card** through `headers`.
 - [ ] **6. Celebration** through `cover`.

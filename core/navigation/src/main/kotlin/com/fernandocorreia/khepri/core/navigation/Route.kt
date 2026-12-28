@@ -37,6 +37,9 @@ public sealed interface Route : NavKey {
     /** All the workouts of a profile. */
     @Serializable public data class ProfileWorkouts(val handle: String, val name: String) : Route
 
+    /** All the awards of a profile. [name] heads the page before anything loads. */
+    @Serializable public data class ProfileAwards(val handle: String, val name: String) : Route
+
     /** One workout of a profile. [title] and [author] head the page before anything loads. */
     @Serializable
     public data class ProfileWorkout(val handle: String, val id: String, val title: String, val author: String) : Route

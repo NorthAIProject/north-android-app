@@ -7,6 +7,10 @@ import com.fernandocorreia.khepri.core.common.SignOutCleaner
 import com.fernandocorreia.khepri.core.navigation.Route
 import com.fernandocorreia.khepri.core.navigation.ui.EntryInstaller
 import com.fernandocorreia.khepri.core.navigation.ui.screen
+import com.fernandocorreia.khepri.feature.friends.ui.awards.AwardsScreen
+import com.fernandocorreia.khepri.feature.friends.ui.awards.AwardsViewModel
+import com.fernandocorreia.khepri.feature.friends.ui.awards.PersonAwardsScreen
+import com.fernandocorreia.khepri.feature.friends.ui.awards.PersonAwardsViewModel
 import com.fernandocorreia.khepri.feature.friends.ui.friends.FriendsScreen
 import com.fernandocorreia.khepri.feature.friends.ui.friends.FriendsViewModel
 import com.fernandocorreia.khepri.feature.friends.ui.leaderboard.LeaderboardScreen
@@ -32,6 +36,8 @@ internal constructor(
     internal val profile: @Composable (Route.Profile) -> ProfileViewModel,
     internal val workouts: @Composable (Route.ProfileWorkouts) -> ProfileWorkoutsViewModel,
     internal val workout: @Composable (Route.ProfileWorkout) -> ProfileWorkoutViewModel,
+    internal val awards: @Composable () -> AwardsViewModel,
+    internal val theirAwards: @Composable (Route.ProfileAwards) -> PersonAwardsViewModel,
 ) {
     @Inject
     constructor() :
@@ -45,6 +51,10 @@ internal constructor(
             workout = { route ->
                 hiltViewModel<ProfileWorkoutViewModel, ProfileWorkoutViewModel.Factory> { it.create(route) }
             },
+            awards = { hiltViewModel() },
+            theirAwards = { route ->
+                hiltViewModel<PersonAwardsViewModel, PersonAwardsViewModel.Factory> { it.create(route) }
+            },
         )
 }
 
@@ -54,9 +64,11 @@ class FriendsEntries @Inject constructor(private val pages: FriendsPages) : Entr
         screen<Route.Profile> { ProfileScreen(pages.profile(it)) }
         screen<Route.ProfileWorkouts> { ProfileWorkoutsScreen(pages.workouts(it)) }
         screen<Route.ProfileWorkout> { ProfileWorkoutScreen(pages.workout(it)) }
+        screen<Route.ProfileAwards> { PersonAwardsScreen(pages.theirAwards(it)) }
     }
 
-    override val sections: Map<String, @Composable () -> Unit> = mapOf("friends" to { FriendsScreen(pages.friends()) })
+    override val sections: Map<String, @Composable () -> Unit> =
+        mapOf("friends" to { FriendsScreen(pages.friends()) }, "awards" to { AwardsScreen(pages.awards()) })
 }
 
 @Module

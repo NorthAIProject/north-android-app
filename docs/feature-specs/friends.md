@@ -29,6 +29,8 @@ number and Facebook with E3.
 - Block is in a row's menu, not in its swipe, so nobody is blocked by a swipe that slipped.
 - What was typed in Your Handle and Follow Somebody survives a reload and the app being stopped by the system.
 - A person's level on the leaderboard is beside their handle, where it leaves room for the name.
+- Awards are read again after any write, since any can earn a badge, and somebody's are read by handle, so the page says
+  what they share now. iOS keeps the list it opened with.
 
 ## iOS source files
 
