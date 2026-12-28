@@ -6,6 +6,7 @@ import com.fernandocorreia.khepri.core.common.BackgroundGrace
 import com.fernandocorreia.khepri.core.common.Cached
 import com.fernandocorreia.khepri.core.common.DataChangeBus
 import com.fernandocorreia.khepri.core.common.ExerciseCatalog
+import com.fernandocorreia.khepri.core.common.PhotoCaptures
 import com.fernandocorreia.khepri.core.common.PickedFiles
 import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.ExerciseDetail
@@ -218,6 +219,19 @@ internal class FakePickedFiles : PickedFiles {
     }
 }
 
+/** Gives out `capture-1`, `capture-2` and so on until [isFull]; [here] are the ones there are now. */
+internal class FakeCaptures : PhotoCaptures {
+    val here = mutableSetOf<String>()
+    var isFull = false
+    private var made = 0
+
+    override suspend fun create(): String? = if (isFull) null else "capture-${++made}".also { here += it }
+
+    override suspend fun discard(uri: String) {
+        here -= uri
+    }
+}
+
 /** Every exercise is a push-up; each lookup is recorded. */
 internal class FakeExerciseCatalog : ExerciseCatalog {
     val lookups = mutableListOf<String>()
@@ -237,6 +251,7 @@ fun conversationStores(
     picked: PickedFiles = FakePickedFiles(),
     catalog: ExerciseCatalog = FakeExerciseCatalog(),
     grace: BackgroundGrace = FakeGrace(),
+    captures: PhotoCaptures = FakeCaptures(),
 ) = ConversationStore.Factory { id, scope ->
     ConversationStore(
         id,
@@ -248,7 +263,7 @@ fun conversationStores(
         DecideApproval(coach, bus, writes),
         RateMessage(coach, writes),
         UploadAttachment(coach, picked, writes),
-        ReadPickedFile(picked),
+        ReadPickedFile(picked, captures),
         LookUpExercise(catalog),
         StartConversation(coach, writes),
         grace,

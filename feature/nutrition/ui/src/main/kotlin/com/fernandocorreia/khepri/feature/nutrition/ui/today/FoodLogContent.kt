@@ -35,6 +35,7 @@ import com.fernandocorreia.khepri.core.ui.RowAction
 import com.fernandocorreia.khepri.core.ui.wholeNumber
 import com.fernandocorreia.khepri.feature.nutrition.domain.model.EatenFood
 import com.fernandocorreia.khepri.feature.nutrition.domain.model.FoodLog
+import com.fernandocorreia.khepri.feature.nutrition.ui.R as NutritionR
 import com.fernandocorreia.khepri.feature.nutrition.ui.components.LabeledValue
 import com.fernandocorreia.khepri.feature.nutrition.ui.components.MacroGauge
 import com.fernandocorreia.khepri.feature.nutrition.ui.components.gramsText
@@ -72,6 +73,13 @@ internal fun FoodLogContent(state: FoodLogUiState, onEvent: (FoodLogEvent) -> Un
                 icon = painterResource(R.drawable.ic_add),
                 chevron = false,
                 modifier = Modifier.testTag("log-food"),
+            )
+            NavigationRow(
+                stringResource(R.string.scan_meal),
+                onClick = { onEvent(FoodLogEvent.ScanMeal) },
+                icon = painterResource(NutritionR.drawable.ic_camera),
+                chevron = false,
+                modifier = Modifier.testTag("scan-meal-open"),
             )
             val hint = stringResource(R.string.reads_a_meal_plan_from_a_file_or_photo)
             NavigationRow(

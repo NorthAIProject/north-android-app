@@ -24,7 +24,8 @@ import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 /**
  * The standard text field. A trailing action gets a 48 dp touch target. A field that is not [singleLine] grows from
  * [minLines] to [maxLines], then scrolls. The [label] wraps in an empty field, and is one line once it sits on the
- * edge. [placeholder] shows while it is empty and focused, and [prefix] before what is typed.
+ * edge. [placeholder] shows while it is empty and focused, and [prefix] before what is typed. A field too narrow for an
+ * [error] is only marked [isWrong].
  */
 @Composable
 public fun KhepriTextField(
@@ -43,6 +44,7 @@ public fun KhepriTextField(
     enabled: Boolean = true,
     placeholder: String? = null,
     prefix: String? = null,
+    isWrong: Boolean = error != null,
 ) {
     val touches = remember { MutableInteractionSource() }
     val isLabelOnEdge = touches.collectIsFocusedAsState().value || value.isNotEmpty()
@@ -68,7 +70,7 @@ public fun KhepriTextField(
                     }
                 }
             },
-        isError = error != null,
+        isError = isWrong,
         supportingText = error?.let { message -> { Text(message) } },
         singleLine = singleLine,
         minLines = minLines,

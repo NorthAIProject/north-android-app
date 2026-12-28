@@ -92,6 +92,18 @@
     "pt-PT": "Tentar outra vez",
     "pt-BR": "Tentar de novo"
   },
+  "meal_scan_remove": {
+    "en": "Take %1$s off the plate",
+    "es": "Quitar %1$s del plato",
+    "pt-PT": "Tirar %1$s do prato",
+    "pt-BR": "Tirar %1$s do prato"
+  },
+  "meal_scan_weight_hint": {
+    "en": "Change a weight and its calories follow.",
+    "es": "Cambia un peso y sus calorías cambian con él.",
+    "pt-PT": "Muda um peso e as calorias acompanham.",
+    "pt-BR": "Mude um peso e as calorias acompanham."
+  },
   "not_updated_showing_x": {
     "en": "Not updated, showing %1$s",
     "es": "Sin actualizar, mostrando %1$s",

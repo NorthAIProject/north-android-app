@@ -31,8 +31,8 @@ class OperationIndexTest {
     fun `long operations are marked, including hand-written multipart ones`() {
         assertEquals(true, OperationIndex.find("POST", "/training/plans")?.isLong)
         assertEquals(true, OperationIndex.find("POST", "/plans/import/parse")?.isLong)
-        assertEquals(9, OperationIndex.entries.count { it.isLong })
-        assertEquals(397, OperationIndex.entries.size)
+        assertEquals(10, OperationIndex.entries.count { it.isLong })
+        assertEquals(399, OperationIndex.entries.size)
     }
 
     @Test

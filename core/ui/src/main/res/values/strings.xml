@@ -29,6 +29,7 @@
     <string name="about_60_of_the_sets_to_recover" formatted="false">About 60% of the sets, to recover.</string>
     <string name="about_a_goal">About a goal</string>
     <string name="about_vo2_max">About VO2 max</string>
+    <string name="about_x_kcal">about %1$d kcal</string>
     <string name="about_you_your_name_age_time_zone">About you: your name, age, time zone, coaching style, and what the coach remembers about you</string>
     <string name="above_your_usual">Above your usual</string>
     <string name="abs">Abs</string>
@@ -62,11 +63,13 @@
     <string name="add_memory">Add Memory</string>
     <string name="add_notes_and_documents_your_coach">Add notes and documents your coach should know: a physio\'s plan, a race guide, your own training log. It searches them when you ask.</string>
     <string name="add_option">Add Option</string>
+    <string name="add_to_today">Add to Today</string>
     <string name="add_to_your_day">Add to your day</string>
     <string name="add_tracker">Add tracker</string>
     <string name="add_x">Add %1$s</string>
     <string name="add_x_2">Add %1$d</string>
     <string name="add_x_x">Add %1$s %2$s</string>
+    <string name="adding">Adding…</string>
     <string name="adding_a_phone_number_is_not_available">Adding a phone number is not available right now.</string>
     <string name="adds_another_choice_for_this_meal">Adds another choice for this meal</string>
     <string name="adds_water_to_todays_total_in_khepri">Adds water to today\'s total in Khepri.</string>
@@ -305,6 +308,7 @@
     <string name="chest">Chest</string>
     <string name="choose">Choose…</string>
     <string name="choose_a_clip">Choose a Clip</string>
+    <string name="choose_a_photo">Choose a Photo</string>
     <string name="choose_a_stats_digest_to_save">Choose a stats digest to save your changes.</string>
     <string name="choose_a_tone_in_coaching_style_first">Choose a tone in Coaching Style first, then save again.</string>
     <string name="choose_a_tone_to_save">Choose a tone to save your changes.</string>
@@ -546,6 +550,7 @@
     <string name="est_1rm_2">Est. 1RM</string>
     <string name="est_1rm_in_x_weeks">Est. 1RM in %1$d weeks</string>
     <string name="est_x">est. %1$s</string>
+    <string name="estimate_from_a_photo_x">Estimate from a photo · %1$s</string>
     <string name="estimate_from_photos">Estimate from photos</string>
     <string name="estimate_not_a_measurement_x">Estimate, not a measurement · %1$s</string>
     <string name="estimated">≈ estimated</string>
@@ -936,6 +941,8 @@
     <string name="meal_name">Meal name</string>
     <string name="meal_plans_are_built_on_the_daily_target">Meal plans are built on the daily target from Body &amp; Goal.</string>
     <string name="meal_plans_are_built_to_your_macro">Meal plans are built to your macro target, and you haven\'t worked one out yet. Use the calculator in Nutrition first.</string>
+    <string name="meal_scan_remove">Take %1$s off the plate</string>
+    <string name="meal_scan_weight_hint">Change a weight and its calories follow.</string>
     <string name="meal_suggestions_and_the_coachs_advice">Meal suggestions and the coach\'s advice keep to these.</string>
     <string name="meals_per_day">Meals per day</string>
     <string name="measurements">Measurements</string>
@@ -1068,6 +1075,7 @@
     <string name="no_equipment_2">No equipment</string>
     <string name="no_estimate">No estimate</string>
     <string name="no_food_found_in_that_name_each_food_and">No food found in that. Name each food and how much, like “150 g salmon”.</string>
+    <string name="no_food_was_found_in_that_photo_try">No food was found in that photo. Try another one.</string>
     <string name="no_goals_yet">No goals yet</string>
     <string name="no_handle">No handle</string>
     <string name="no_hate_harassment_sexual_content">No hate, harassment, sexual content involving anyone without consent, threats or spam. Content that breaks these rules is removed and accounts that post it are suspended. Report anything that crosses the line.</string>
@@ -1192,6 +1200,7 @@
     <string name="on">On</string>
     <string name="on_khepri">On Khepri</string>
     <string name="on_target">On target</string>
+    <string name="on_the_plate">On the plate</string>
     <string name="on_this_iphone">On this iPhone</string>
     <string name="once_an_evening_a_check_in_if_you_havent">Once an evening: a check-in if you haven\'t done one, otherwise a line in your journal.</string>
     <string name="once_connected_ask_it_things_like">Once connected, ask it things like:</string>
@@ -1271,6 +1280,7 @@
     <string name="photo_library">Photo Library</string>
     <string name="photo_x">Photo, %1$s</string>
     <string name="photos">Photos</string>
+    <string name="photos_of_food_cant_be_read_right_now">Photos of food can\'t be read right now. Describe what you ate in Log Food instead.</string>
     <string name="photos_weight_and_a_few_measurements_on">Photos, weight and a few measurements on a schedule you choose, the way a trainer would take them. The figure on Today takes its shape from your latest check.</string>
     <string name="pick_a_carb_level_and_a_number_of_days">Pick a carb level and a number of days. Every day gets the same target, and nothing can go over it.</string>
     <string name="pick_a_training_plan">Pick a training plan</string>
@@ -1325,6 +1335,7 @@
     <string name="protein_g">Protein (g)</string>
     <string name="protein_met">Protein met</string>
     <string name="protein_per_kg">Protein per kg</string>
+    <string name="protein_x_g_carbs_x_g_fat_x_g">Protein %1$d g · Carbs %2$d g · Fat %3$d g</string>
     <string name="provider">Provider</string>
     <string name="psyllium_husk">Psyllium husk</string>
     <string name="pull_up_bar">Pull-up bar</string>
@@ -1346,6 +1357,7 @@
     <string name="read_replies_aloud">Read replies aloud</string>
     <string name="read_the_privacy_policy">Read the privacy policy</string>
     <string name="read_twelve_books_this_year">Read twelve books this year</string>
+    <string name="reading_the_photo">Reading the photo…</string>
     <string name="reading_your_plan">Reading your plan…</string>
     <string name="reads_a_meal_plan_from_a_file_or_photo">Reads a meal plan from a file or photo</string>
     <string name="ready">Ready</string>
@@ -1404,6 +1416,7 @@
     <string name="revoke">Revoke</string>
     <string name="ride">Ride</string>
     <string name="rir_x">RIR %1$s</string>
+    <string name="rough_estimate_from_a_photo">Rough estimate from a photo</string>
     <string name="row">Row</string>
     <string name="rower">Rower</string>
     <string name="run">Run</string>
@@ -1437,6 +1450,7 @@
     <string name="say_how_far_along">Say how far along</string>
     <string name="say_ingredients">Say Ingredients</string>
     <string name="say_something_to_get_it_going">Say something to get it going.</string>
+    <string name="scan_meal">Scan Meal</string>
     <string name="schedule">Schedule</string>
     <string name="score">Score</string>
     <string name="screen">Screen</string>
@@ -1462,6 +1476,8 @@
     <string name="send_them_your_invite_link">Send them your invite link.</string>
     <string name="sends_the_front_and_side_photos_of_your">Sends the front and side photos of your first and latest checks to %1$s, on your own key. The result is saved here and your coach can read it.</string>
     <string name="sends_the_front_and_side_photos_of_your_2">Sends the front and side photos of your first and latest checks to %1$s. The result is saved here and your coach can read it.</string>
+    <string name="sends_the_photo_to_x_on_your_own_key_to">Sends the photo to %1$s, on your own key, to estimate calories and macros. Rumosol doesn\'t keep the photo, and nothing is logged until you add it.</string>
+    <string name="sends_the_photo_to_x_to_estimate">Sends the photo to %1$s to estimate calories and macros. Rumosol doesn\'t keep the photo, and nothing is logged until you add it.</string>
     <string name="sends_these_photos_to_x_on_your_own_key">Sends these photos to %1$s, on your own key, to estimate waist, hips and chest. Nothing is saved until you save the check.</string>
     <string name="sends_these_photos_to_x_to_estimate">Sends these photos to %1$s to estimate waist, hips and chest. Nothing is saved until you save the check.</string>
     <string name="separate_them_with_commas_khepri_also">Separate them with commas. Khepri also keeps them in mind when you chat.</string>
@@ -1539,6 +1555,7 @@
     <string name="slept">Slept</string>
     <string name="socratic">Socratic</string>
     <string name="something_else">Something else</string>
+    <string name="something_off_say_so_like_the_rice_was">Something off? Say so, like “the rice was 200 g”.</string>
     <string name="sore">Sore</string>
     <string name="sore_on_x_of_the_last_x_days">Sore on %1$d of the last %2$d days</string>
     <string name="soreness">Soreness</string>
@@ -1680,6 +1697,7 @@
     <string name="that_file_is_larger_than_10_mb">That file is larger than 10 MB.</string>
     <string name="that_file_is_larger_than_8_mb">That file is larger than 8 MB.</string>
     <string name="that_is_already_in_progress">That is already in progress.</string>
+    <string name="that_looks_like_a_menu_or_a_recipe_take">That looks like a menu or a recipe. Take a photo of the food itself.</string>
     <string name="that_photo_couldnt_be_read">That photo couldn\'t be read.</string>
     <string name="that_took_too_long_try_connecting_again">That took too long. Try connecting again.</string>
     <string name="that_was_yesterdays_check_in">That was yesterday\'s check-in</string>
@@ -1821,6 +1839,7 @@
     <string name="upper_body">Upper body</string>
     <string name="use">Use</string>
     <string name="use_a_different_number">Use a Different Number</string>
+    <string name="use_another_photo">Use Another Photo</string>
     <string name="use_khepris_providers">Use Khepri\'s Providers</string>
     <string name="use_my_own_key">Use My Own Key</string>
     <string name="use_this_iphones_x">Use This iPhone\'s (%1$s)</string>
@@ -1895,6 +1914,7 @@
     <string name="weight_in_pounds">Weight in pounds</string>
     <string name="weight_kg">Weight (kg)</string>
     <string name="weight_lb">Weight (lb)</string>
+    <string name="weight_of_x">Weight of %1$s</string>
     <string name="weight_trend">Weight Trend</string>
     <string name="welcome_to_khepri">Welcome to Khepri</string>
     <string name="welcome_x">Welcome, %1$s</string>

@@ -47,7 +47,9 @@ import com.fernandocorreia.khepri.core.testing.immediateAccountWrites
 import com.fernandocorreia.khepri.core.ui.LocalReduceMotion
 import com.fernandocorreia.khepri.feature.coach.domain.model.CoachEvent
 import com.fernandocorreia.khepri.feature.coach.domain.usecase.StartConversation
+import com.fernandocorreia.khepri.feature.coach.domain.usecase.TakeCoachPhoto
 import com.fernandocorreia.khepri.feature.coach.ui.FakeAiSharing
+import com.fernandocorreia.khepri.feature.coach.ui.FakeCaptures
 import com.fernandocorreia.khepri.feature.coach.ui.FakeCoachRepository
 import com.fernandocorreia.khepri.feature.coach.ui.MovableClock
 import com.fernandocorreia.khepri.feature.coach.ui.conversationStores
@@ -143,7 +145,15 @@ class QuickCoachTest {
                 list = { error("the list is CoachTabTest's") },
                 model = { id ->
                     threads.getOrPut(id) {
-                        ThreadViewModel(id, stores, SavedStateHandle(), reviews, account, dispatchers)
+                        ThreadViewModel(
+                            id,
+                            stores,
+                            TakeCoachPhoto(FakeCaptures()),
+                            SavedStateHandle(),
+                            reviews,
+                            account,
+                            dispatchers,
+                        )
                     }
                 },
                 quick = { quick },

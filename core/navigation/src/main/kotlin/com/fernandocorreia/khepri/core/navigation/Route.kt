@@ -246,6 +246,13 @@ public sealed interface Sheet : Route {
             get() = true
     }
 
+    /** A photo of a plate, corrected and added to today. Its camera may end the process, and it comes back to it. */
+    @Serializable
+    public data object ScanMeal : Sheet {
+        override val survivesProcessDeath: Boolean
+            get() = true
+    }
+
     /** A food of the person's own; the form survives process death. */
     @Serializable
     public data object NewIngredient : Sheet {

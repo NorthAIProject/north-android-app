@@ -23,6 +23,7 @@ import com.fernandocorreia.khepri.feature.nutrition.ui.portion.PortionScreen
 import com.fernandocorreia.khepri.feature.nutrition.ui.portion.PortionViewModel
 import com.fernandocorreia.khepri.feature.nutrition.ui.root.NutritionScreen
 import com.fernandocorreia.khepri.feature.nutrition.ui.root.NutritionViewModel
+import com.fernandocorreia.khepri.feature.nutrition.ui.scan.ScanMealScreen
 import com.fernandocorreia.khepri.feature.nutrition.ui.speak.SpeakMealScreen
 import com.fernandocorreia.khepri.feature.nutrition.ui.speak.SpeakMealViewModel
 import dagger.Binds
@@ -56,6 +57,7 @@ class NutritionEntries @Inject constructor() : EntryInstaller {
             PlanSettingsScreen(hiltViewModel<PlanSettingsViewModel, PlanSettingsViewModel.Factory> { it.create(route) })
         }
         screen<Sheet.LogFood>(sheetTitle = R.string.log_food) { LogFoodScreen(hiltViewModel()) }
+        screen<Sheet.ScanMeal>(sheetTitle = R.string.scan_meal) { ScanMealScreen(hiltViewModel()) }
         screen<Sheet.NewIngredient>(sheetTitle = R.string.new_ingredient) { NewIngredientScreen(hiltViewModel()) }
     }
 }
