@@ -143,6 +143,9 @@ constructor(
             is ThreadEvent.Decide -> decide(event.approve)
             is ThreadEvent.Rate -> rate(event.messageId, event.helpful)
             is ThreadEvent.Attach -> attach(event.uri, event.photo)
+            // The screen's own: the store gets the photo as an Attach.
+            ThreadEvent.TakePhoto,
+            is ThreadEvent.CameraClosed -> Unit
             ThreadEvent.AttachFailed -> mutable.update { it.copy(attachmentError = AttachmentProblem.Unreadable) }
             ThreadEvent.RemoveAttachment -> {
                 uploadToken++
@@ -376,6 +379,7 @@ constructor(
         mutable.update {
             it.copy(
                 composer = "",
+                pendingApproval = null,
                 attachment = null,
                 attachmentError = null,
                 replyNote = false,

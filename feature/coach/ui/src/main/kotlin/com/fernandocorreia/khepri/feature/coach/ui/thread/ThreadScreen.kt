@@ -1,9 +1,7 @@
 package com.fernandocorreia.khepri.feature.coach.ui.thread
 
 import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts.OpenDocument
-import androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -53,6 +51,7 @@ import com.fernandocorreia.khepri.core.ui.CollectEffects
 import com.fernandocorreia.khepri.core.ui.ErrorState
 import com.fernandocorreia.khepri.core.ui.R
 import com.fernandocorreia.khepri.core.ui.StalenessLine
+import com.fernandocorreia.khepri.core.ui.rememberPhotoLaunchers
 import com.fernandocorreia.khepri.feature.coach.domain.model.Role
 import com.fernandocorreia.khepri.feature.coach.ui.R as CoachR
 import com.fernandocorreia.khepri.feature.coach.ui.components.CoachUnavailableDialog
@@ -94,10 +93,20 @@ fun ThreadScreen(
     var done by remember { mutableStateOf(false) }
     var composing by remember { mutableStateOf(false) }
     var newMenu by rememberSaveable { mutableStateOf(false) }
+    val photos =
+        rememberPhotoLaunchers(
+            onPick = { viewModel.onEvent(ThreadEvent.Attach(it, photo = true)) },
+            onCameraClose = { viewModel.onEvent(ThreadEvent.CameraClosed(it)) },
+            onCameraMissing = {
+                viewModel.onEvent(ThreadEvent.CameraClosed(taken = false))
+                viewModel.onEvent(ThreadEvent.AttachFailed)
+            },
+        )
     CollectEffects(viewModel.effects) { effect ->
         when (effect) {
             ThreadEffect.ReplyDone -> done = true
             is ThreadEffect.Open -> onOpen(effect.id)
+            is ThreadEffect.OpenCamera -> photos.camera(effect.uri)
         }
     }
     LaunchedEffect(done) {
@@ -111,10 +120,6 @@ fun ThreadScreen(
         onStopOrDispose { viewModel.onEvent(ThreadEvent.Background) }
     }
     var attaching by rememberSaveable { mutableStateOf(false) }
-    val photos =
-        rememberLauncherForActivityResult(PickVisualMedia()) { uri ->
-            uri?.let { viewModel.onEvent(ThreadEvent.Attach(it.toString(), photo = true)) }
-        }
     val files =
         rememberLauncherForActivityResult(OpenDocument()) { uri ->
             uri?.let { viewModel.onEvent(ThreadEvent.Attach(it.toString(), photo = false)) }
@@ -137,7 +142,8 @@ fun ThreadScreen(
             onPick = { source ->
                 attaching = false
                 when (source) {
-                    AttachSource.Photos -> photos.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly))
+                    AttachSource.Camera -> viewModel.onEvent(ThreadEvent.TakePhoto)
+                    AttachSource.Photos -> photos.pick()
                     AttachSource.Files -> files.launch(DOCUMENT_TYPES)
                 }
             },

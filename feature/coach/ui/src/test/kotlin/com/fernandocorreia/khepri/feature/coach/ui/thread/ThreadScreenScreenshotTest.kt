@@ -134,6 +134,25 @@ class ThreadScreenScreenshotTest {
     }
 
     @Test
+    fun `a plate waits for its answer and leaves the composer free`() {
+        screen =
+            talked.copy(
+                pendingApproval =
+                    ToolApproval("c3", listOf(ApprovalCall("log_meal_estimate", "Add Salmon bowl", previewMeal))),
+                composer = "The rice was 200 g",
+            )
+        show()
+        compose.onNodeWithTag("send").assertIsEnabled()
+        shots.capture("thread_meal")
+        shots.appearance = Appearance.Dark
+        shots.capture("thread_meal_dark")
+        shots.appearance = Appearance.Light
+        shots.language = "pt-PT"
+        shots.fontScale = 2f
+        shots.capture("thread_meal_2x_pt_pt")
+    }
+
+    @Test
     fun `send while ready, stop while replying`() {
         screen = talked.copy(composer = "And for the legs?")
         show()
@@ -186,13 +205,14 @@ class ThreadScreenScreenshotTest {
     }
 
     @Test
-    fun `the attach sheet offers photos and files`() {
+    fun `the attach sheet offers the camera, photos and files`() {
         val picked = mutableListOf<AttachSource>()
-        shots.show { AttachChoices(onPick = { picked += it }) }
+        shots.show { AttachChoices(onPick = { picked += it }, hasCamera = true) }
         shots.capture("thread_attach_choices")
+        compose.onNodeWithTag("attach-camera").performClick()
         compose.onNodeWithTag("attach-photos").performClick()
         compose.onNodeWithTag("attach-files").performClick()
-        assertEquals(listOf(AttachSource.Photos, AttachSource.Files), picked)
+        assertEquals(listOf(AttachSource.Camera, AttachSource.Photos, AttachSource.Files), picked)
     }
 
     @Test

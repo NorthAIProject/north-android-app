@@ -18,6 +18,8 @@ import com.fernandocorreia.khepri.feature.coach.domain.model.ApprovalCall
 import com.fernandocorreia.khepri.feature.coach.domain.model.Role
 import com.fernandocorreia.khepri.feature.coach.domain.model.ToolApproval
 import com.fernandocorreia.khepri.feature.coach.domain.repository.CoachRepository
+import com.fernandocorreia.khepri.feature.coach.domain.usecase.TakeCoachPhoto
+import com.fernandocorreia.khepri.feature.coach.ui.FakeCaptures
 import com.fernandocorreia.khepri.feature.coach.ui.FakeCoachRepository
 import com.fernandocorreia.khepri.feature.coach.ui.FakeExerciseCatalog
 import com.fernandocorreia.khepri.feature.coach.ui.FakeGrace
@@ -82,10 +84,18 @@ internal abstract class ThreadViewModelHarness {
     /** Opens the thread as the screen does: by collecting its state. */
     protected fun open(repository: CoachRepository = coach, handle: SavedStateHandle = saved): ThreadViewModel {
         val writes = immediateAccountWrites()
-        val stores = conversationStores(repository, clock, bus, writes, picked, catalog, grace)
+        val stores = conversationStores(repository, clock, bus, writes, picked, catalog, grace, captures)
         val factory = viewModelFactory {
             initializer {
-                ThreadViewModel("c1", stores, handle, reviews, account, TestDispatcherProvider(main.dispatcher))
+                ThreadViewModel(
+                    "c1",
+                    stores,
+                    TakeCoachPhoto(captures),
+                    handle,
+                    reviews,
+                    account,
+                    TestDispatcherProvider(main.dispatcher),
+                )
             }
         }
         model = ViewModelProvider.create(owner, factory)[ThreadViewModel::class]
@@ -101,6 +111,8 @@ internal abstract class ThreadViewModelHarness {
             override suspend fun conversation(id: String, before: String?) =
                 gate.await().let { coach.conversation(id, before) }
         }
+
+    protected val captures = FakeCaptures()
 
     /** Picks [file] as the document picker would. */
     protected fun attach(file: PickedFile) {
@@ -126,6 +138,9 @@ internal abstract class ThreadViewModelHarness {
     protected val question = coach.message("u1", Role.User, "How do I do a push-up?")
     protected val cut = AppError.Network(interrupted = true)
     protected val planApproval = ToolApproval("m9", listOf(ApprovalCall("create_workout_plan", "Create a 4-day plan")))
+
+    protected val plateApproval =
+        ToolApproval("m7", listOf(ApprovalCall("log_meal_estimate", "Add Salmon bowl to today", previewMeal)))
 
     protected val pdf = PickedFile("content://picked/1", "dieta.pdf", "application/pdf", size = 4)
 }

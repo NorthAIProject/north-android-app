@@ -86,6 +86,8 @@ lift_last LiftLast
 lift_recap LiftRecap
 lift_stats LiftStats
 me MeResponse
+meal-scan MealScan
+meal_approval Approval
 memories MemoryList
 news NewsTicker
 notifications NotificationSettings

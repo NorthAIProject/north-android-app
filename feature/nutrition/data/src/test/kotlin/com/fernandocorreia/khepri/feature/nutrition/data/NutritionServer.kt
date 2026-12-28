@@ -3,7 +3,9 @@ package com.fernandocorreia.khepri.feature.nutrition.data
 import com.fernandocorreia.khepri.core.api.endpoint.CalculatorApi
 import com.fernandocorreia.khepri.core.api.endpoint.CaptureApi
 import com.fernandocorreia.khepri.core.api.endpoint.NutritionApi
+import com.fernandocorreia.khepri.core.api.endpoint.ProgressApi
 import com.fernandocorreia.khepri.core.network.khepriRetrofit
+import com.fernandocorreia.khepri.feature.nutrition.data.remote.PlateUploadApi
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
@@ -27,6 +29,8 @@ internal class NutritionServer : Dispatcher(), AutoCloseable {
         khepriRetrofit(server.url("/").toString(), OkHttpClient())
     }
     val nutrition: NutritionApi by lazy { retrofit.create(NutritionApi::class.java) }
+    val progress: ProgressApi by lazy { retrofit.create(ProgressApi::class.java) }
+    val plates: PlateUploadApi by lazy { retrofit.create(PlateUploadApi::class.java) }
     val calculator: CalculatorApi by lazy { retrofit.create(CalculatorApi::class.java) }
     val capture: CaptureApi by lazy { retrofit.create(CaptureApi::class.java) }
 

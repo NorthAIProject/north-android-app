@@ -119,7 +119,11 @@ data class ThreadUiState(
         get() = preparing || uploadingName != null
 
     val canSend: Boolean
-        get() = phase == ThreadPhase.Ready && pendingApproval == null && !ended && owed == null
+        get() {
+            // A plate is corrected by typing past it.
+            val isAsked = pendingApproval?.isMeal == false
+            return phase == ThreadPhase.Ready && !isAsked && !deciding && !ended && owed == null
+        }
 
     /** A reply that reached `done` asked nothing and failed in nothing: the header may say it is done. */
     val earnsDone: Boolean

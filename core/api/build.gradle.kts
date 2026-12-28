@@ -44,11 +44,12 @@ val longOperations =
         "compareProgressChecks",
         "decideToolCalls",
         "uploadChatAttachment",
+        "scanMeal",
     )
 
 /** Counts at the pinned contract. A change means the spec moved: check the new operations, then update these. */
-val expectedRemoved = 13
-val expectedOperations = 384
+val expectedRemoved = 14
+val expectedOperations = 385
 val expectedInterfaces = 69
 
 val normalizeSpec by tasks.registering {

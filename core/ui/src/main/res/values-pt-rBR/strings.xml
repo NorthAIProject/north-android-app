@@ -29,6 +29,7 @@
     <string name="about_60_of_the_sets_to_recover" formatted="false">Cerca de 60% das séries, para se recuperar.</string>
     <string name="about_a_goal">Sobre um objetivo</string>
     <string name="about_vo2_max">Sobre o VO2 máx.</string>
+    <string name="about_x_kcal">cerca de %1$d kcal</string>
     <string name="about_you_your_name_age_time_zone">Sobre você: seu nome, idade, fuso horário, estilo de coaching e o que o coach lembra sobre você</string>
     <string name="above_your_usual">Acima do habitual</string>
     <string name="abs">Abdômen</string>
@@ -62,11 +63,13 @@
     <string name="add_memory">Adicionar memória</string>
     <string name="add_notes_and_documents_your_coach">Adicione notas e documentos que seu treinador deve conhecer: o plano do fisioterapeuta, um guia de prova, seu próprio registro de treinos. Ele consulta tudo isso quando você pergunta.</string>
     <string name="add_option">Adicionar opção</string>
+    <string name="add_to_today">Adicionar a hoje</string>
     <string name="add_to_your_day">Adicionar ao seu dia</string>
     <string name="add_tracker">Adicionar contador</string>
     <string name="add_x">Adicionar %1$s</string>
     <string name="add_x_2">Adicionar %1$d</string>
     <string name="add_x_x">Adicionar %1$s %2$s</string>
+    <string name="adding">Adicionando…</string>
     <string name="adding_a_phone_number_is_not_available">No momento não é possível adicionar um número de celular.</string>
     <string name="adds_another_choice_for_this_meal">Adiciona outra opção para esta refeição</string>
     <string name="adds_water_to_todays_total_in_khepri">Adiciona água ao total de hoje no Khepri.</string>
@@ -298,6 +301,7 @@
     <string name="chest">Peito</string>
     <string name="choose">Escolher…</string>
     <string name="choose_a_clip">Escolher um vídeo</string>
+    <string name="choose_a_photo">Escolher uma foto</string>
     <string name="choose_a_stats_digest_to_save">Escolha um resumo de estatísticas para salvar as alterações.</string>
     <string name="choose_a_tone_in_coaching_style_first">Escolha primeiro um tom em Estilo do treinador e salve de novo.</string>
     <string name="choose_a_tone_to_save">Escolha um tom para salvar as alterações.</string>
@@ -539,6 +543,7 @@
     <string name="est_1rm_2">1RM est.</string>
     <string name="est_1rm_in_x_weeks">1RM est. em %1$d semanas</string>
     <string name="est_x">est. %1$s</string>
+    <string name="estimate_from_a_photo_x">Estimativa a partir de uma foto · %1$s</string>
     <string name="estimate_from_photos">Estimar a partir das fotos</string>
     <string name="estimate_not_a_measurement_x">Estimativa, não uma medição · %1$s</string>
     <string name="estimated">≈ estimado</string>
@@ -928,6 +933,8 @@
     <string name="meal_name">Nome da refeição</string>
     <string name="meal_plans_are_built_on_the_daily_target">Os planos alimentares são baseados na meta diária de Corpo e objetivo.</string>
     <string name="meal_plans_are_built_to_your_macro">Os planos alimentares são montados na sua meta de macros, e você ainda não calculou a sua. Use primeiro a calculadora em Nutrição.</string>
+    <string name="meal_scan_remove">Tirar %1$s do prato</string>
+    <string name="meal_scan_weight_hint">Mude um peso e as calorias acompanham.</string>
     <string name="meal_suggestions_and_the_coachs_advice">As sugestões de refeições e os conselhos do treinador respeitam isso.</string>
     <string name="meals_per_day">Refeições por dia</string>
     <string name="measurements">Medidas</string>
@@ -1060,6 +1067,7 @@
     <string name="no_equipment_2">Sem equipamento</string>
     <string name="no_estimate">Sem estimativa</string>
     <string name="no_food_found_in_that_name_each_food_and">Nenhum alimento encontrado. Informe cada alimento e a quantidade, como “150 g de salmão”.</string>
+    <string name="no_food_was_found_in_that_photo_try">Nenhuma comida foi encontrada nessa foto. Tente outra.</string>
     <string name="no_goals_yet">Nenhum objetivo ainda</string>
     <string name="no_handle">Sem nome de usuário</string>
     <string name="no_hate_harassment_sexual_content">Nada de ódio, assédio, conteúdo sexual sem o consentimento de quem aparece, ameaças ou spam. O conteúdo que viola estas regras é removido e as contas que o publicam são suspensas. Denuncie tudo o que passar dos limites.</string>
@@ -1184,6 +1192,7 @@
     <string name="on">Ativo</string>
     <string name="on_khepri">No Khepri</string>
     <string name="on_target">Dentro da meta</string>
+    <string name="on_the_plate">No prato</string>
     <string name="on_this_iphone">Neste iPhone</string>
     <string name="once_an_evening_a_check_in_if_you_havent">Uma vez à noite: um registro se você ainda não fez, senão uma linha no seu diário.</string>
     <string name="once_connected_ask_it_things_like">Depois de conectado, pergunte coisas como:</string>
@@ -1263,6 +1272,7 @@
     <string name="photo_library">Fototeca</string>
     <string name="photo_x">Foto, %1$s</string>
     <string name="photos">Fotos</string>
+    <string name="photos_of_food_cant_be_read_right_now">Agora não é possível ler fotos de comida. Descreva o que você comeu em Registrar comida.</string>
     <string name="photos_weight_and_a_few_measurements_on">Fotos, peso e algumas medidas na frequência que você escolher, do jeito que um treinador faria. A figura de Hoje ganha a forma do seu último registro.</string>
     <string name="pick_a_carb_level_and_a_number_of_days">Escolha um nível de carboidratos e um número de dias. Todos os dias têm a mesma meta e nada pode ultrapassá-la.</string>
     <string name="pick_a_training_plan">Escolher um plano de treino</string>
@@ -1316,6 +1326,7 @@
     <string name="protein_g">Proteína (g)</string>
     <string name="protein_met">Proteína atingida</string>
     <string name="protein_per_kg">Proteína por kg</string>
+    <string name="protein_x_g_carbs_x_g_fat_x_g">Proteína %1$d g · Carboidratos %2$d g · Gordura %3$d g</string>
     <string name="provider">Provedor</string>
     <string name="psyllium_husk">Casca de psyllium</string>
     <string name="pull_up_bar">Barra fixa</string>
@@ -1337,6 +1348,7 @@
     <string name="read_replies_aloud">Ler as respostas em voz alta</string>
     <string name="read_the_privacy_policy">Ler a política de privacidade</string>
     <string name="read_twelve_books_this_year">Ler doze livros este ano</string>
+    <string name="reading_the_photo">Lendo a foto…</string>
     <string name="reading_your_plan">Lendo seu plano…</string>
     <string name="reads_a_meal_plan_from_a_file_or_photo">Lê um plano alimentar de um arquivo ou foto</string>
     <string name="ready">Pronto</string>
@@ -1395,6 +1407,7 @@
     <string name="revoke">Revogar</string>
     <string name="ride">Bike</string>
     <string name="rir_x">RIR %1$s</string>
+    <string name="rough_estimate_from_a_photo">Estimativa aproximada a partir de uma foto</string>
     <string name="row">Remo</string>
     <string name="rower">Remo</string>
     <string name="run">Corrida</string>
@@ -1428,6 +1441,7 @@
     <string name="say_how_far_along">Diga quanto já avançou</string>
     <string name="say_ingredients">Falar ingredientes</string>
     <string name="say_something_to_get_it_going">Escreva algo para começar.</string>
+    <string name="scan_meal">Escanear refeição</string>
     <string name="schedule">Horário</string>
     <string name="score">Pontuação</string>
     <string name="screen">Tela</string>
@@ -1453,6 +1467,8 @@
     <string name="send_them_your_invite_link">Envie seu link de convite para eles.</string>
     <string name="sends_the_front_and_side_photos_of_your">Envia as fotos de frente e de lado do seu primeiro e último registro para %1$s, com sua própria chave. O resultado fica salvo aqui e seu coach pode lê-lo.</string>
     <string name="sends_the_front_and_side_photos_of_your_2">Envia as fotos de frente e de lado do seu primeiro e último registro para %1$s. O resultado fica salvo aqui e seu coach pode lê-lo.</string>
+    <string name="sends_the_photo_to_x_on_your_own_key_to">Envia a foto para %1$s, com a sua própria chave, para estimar calorias e macros. O Rumosol não guarda a foto e nada é registrado até você adicionar.</string>
+    <string name="sends_the_photo_to_x_to_estimate">Envia a foto para %1$s para estimar calorias e macros. O Rumosol não guarda a foto e nada é registrado até você adicionar.</string>
     <string name="sends_these_photos_to_x_on_your_own_key">Envia estas fotos para %1$s, com sua própria chave, para estimar cintura, quadril e peito. Nada é salvo até você salvar o registro.</string>
     <string name="sends_these_photos_to_x_to_estimate">Envia estas fotos para %1$s para estimar cintura, quadril e peito. Nada é salvo até você salvar o registro.</string>
     <string name="separate_them_with_commas_khepri_also">Separe com vírgulas. O Khepri também leva isso em conta no chat.</string>
@@ -1530,6 +1546,7 @@
     <string name="slept">Dormido</string>
     <string name="socratic">Socrático</string>
     <string name="something_else">Outra coisa</string>
+    <string name="something_off_say_so_like_the_rice_was">Algo errado? É só dizer, por exemplo: “o arroz tinha 200 g”.</string>
     <string name="sore">Dolorido</string>
     <string name="sore_on_x_of_the_last_x_days">Dolorido em %1$d dos últimos %2$d dias</string>
     <string name="soreness">Dores</string>
@@ -1671,6 +1688,7 @@
     <string name="that_file_is_larger_than_10_mb">Esse arquivo tem mais de 10 MB.</string>
     <string name="that_file_is_larger_than_8_mb">Esse arquivo tem mais de 8 MB.</string>
     <string name="that_is_already_in_progress">Isso já está em andamento.</string>
+    <string name="that_looks_like_a_menu_or_a_recipe_take">Parece um cardápio ou uma receita. Tire uma foto da comida.</string>
     <string name="that_photo_couldnt_be_read">Não foi possível ler essa foto.</string>
     <string name="that_took_too_long_try_connecting_again">Demorou demais. Tente conectar novamente.</string>
     <string name="that_was_yesterdays_check_in">Esse era o registro de ontem</string>
@@ -1808,6 +1826,7 @@
     <string name="upper_body">Parte superior do corpo</string>
     <string name="use">Usar</string>
     <string name="use_a_different_number">Usar outro número</string>
+    <string name="use_another_photo">Usar outra foto</string>
     <string name="use_khepris_providers">Usar os provedores do Khepri</string>
     <string name="use_my_own_key">Usar minha própria chave</string>
     <string name="use_this_iphones_x">Usar o deste iPhone (%1$s)</string>
@@ -1882,6 +1901,7 @@
     <string name="weight_in_pounds">Peso em libras</string>
     <string name="weight_kg">Peso (kg)</string>
     <string name="weight_lb">Peso (lb)</string>
+    <string name="weight_of_x">Peso de %1$s</string>
     <string name="weight_trend">Tendência do peso</string>
     <string name="welcome_to_khepri">Boas-vindas ao Khepri</string>
     <string name="welcome_x">Olá, %1$s</string>

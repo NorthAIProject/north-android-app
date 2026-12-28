@@ -47,7 +47,9 @@ import com.fernandocorreia.khepri.feature.coach.domain.usecase.DeleteConversatio
 import com.fernandocorreia.khepri.feature.coach.domain.usecase.ObserveConversations
 import com.fernandocorreia.khepri.feature.coach.domain.usecase.RefreshConversations
 import com.fernandocorreia.khepri.feature.coach.domain.usecase.StartConversation
+import com.fernandocorreia.khepri.feature.coach.domain.usecase.TakeCoachPhoto
 import com.fernandocorreia.khepri.feature.coach.ui.FakeAiSharing
+import com.fernandocorreia.khepri.feature.coach.ui.FakeCaptures
 import com.fernandocorreia.khepri.feature.coach.ui.FakeCoachRepository
 import com.fernandocorreia.khepri.feature.coach.ui.FakePickedFiles
 import com.fernandocorreia.khepri.feature.coach.ui.MovableClock
@@ -131,6 +133,7 @@ class CoachTabTest {
             ThreadViewModel(
                 id,
                 conversationStores(coach, clock, bus, writes, picked),
+                TakeCoachPhoto(FakeCaptures()),
                 SavedStateHandle(),
                 ReviewPrompter(FakeReviewStore(), clock, CoroutineScope(Dispatchers.Unconfined)),
                 CoroutineScope(SupervisorJob()),
