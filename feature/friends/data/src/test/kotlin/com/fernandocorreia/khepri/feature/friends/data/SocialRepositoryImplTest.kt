@@ -12,7 +12,9 @@ import com.fernandocorreia.khepri.core.model.Outcome
 import com.fernandocorreia.khepri.feature.friends.data.repository.ConnectionCalls
 import com.fernandocorreia.khepri.feature.friends.data.repository.SeenCards
 import com.fernandocorreia.khepri.feature.friends.data.repository.SocialRepositoryImpl
+import com.fernandocorreia.khepri.feature.friends.domain.model.Award
 import com.fernandocorreia.khepri.feature.friends.domain.model.ConnectionChange
+import com.fernandocorreia.khepri.feature.friends.domain.model.MonthlyMedal
 import com.fernandocorreia.khepri.feature.friends.domain.model.Person
 import com.fernandocorreia.khepri.feature.friends.domain.model.Sharing
 import com.fernandocorreia.khepri.feature.friends.domain.model.SocialOverview
@@ -154,6 +156,26 @@ class SocialRepositoryImplTest {
         assertTrue(repository.feed().value().all { it.isRecap })
         server.answer(golden("feed").replace("\"workout_completed\"", "\"moon_landing\""))
         assertEquals(2, repository.feed().value().size)
+    }
+
+    @Test
+    fun `a badge moment carries every badge of that moment, and a monthly one its medal`() = runTest {
+        server.answer(golden("feed-badge"))
+        assertEquals(listOf("workouts_1", "pr_1"), repository.feed().value().single().awards.map { it.id })
+        server.answer(golden("feed-monthly"))
+        val medal =
+            Award(
+                id = "monthly-2026-09",
+                area = "monthly",
+                name = "September 2026 challenge",
+                description = "Logged 12 workouts in September",
+                target = 12,
+                earnedAt = Instant.parse("2026-10-01T07:30:00Z"),
+                monthly = MonthlyMedal("2026-09", 12),
+            )
+        assertEquals(listOf(medal), repository.feed().value().single().awards)
+        server.answer(golden("feed-badge").replace("\"badge_earned\"", "\"moon_landing\""))
+        assertEquals(emptyList<Award>(), repository.feed().value().single().awards)
     }
 
     @Test

@@ -24,10 +24,13 @@ import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.extension.RegisterExtension
 
 class FakeNavigator : Navigator {
+    val opened = mutableListOf<AppDestination>()
     val pushed = mutableListOf<Route>()
     val closed = mutableListOf<Route>()
 
-    override fun open(destination: AppDestination) = Unit
+    override fun open(destination: AppDestination) {
+        opened += destination
+    }
 
     override fun open(link: String): Boolean = true
 

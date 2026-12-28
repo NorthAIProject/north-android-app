@@ -2,6 +2,7 @@ package com.fernandocorreia.khepri.feature.friends.ui.friends
 
 import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.ui.PageState
+import com.fernandocorreia.khepri.feature.friends.domain.model.Award
 import com.fernandocorreia.khepri.feature.friends.domain.model.ConnectionChange
 import com.fernandocorreia.khepri.feature.friends.domain.model.FeedItem
 import com.fernandocorreia.khepri.feature.friends.domain.model.Person
@@ -10,6 +11,8 @@ import com.fernandocorreia.khepri.feature.friends.domain.model.Sharing
 import com.fernandocorreia.khepri.feature.friends.domain.model.SocialOverview
 import com.fernandocorreia.khepri.feature.friends.domain.model.WorkoutCard
 import java.time.Instant
+import java.time.ZoneId
+import java.time.ZoneOffset
 
 /** [feed] is null while it has never been read, [feedError] says why; [sharing] is null the same way. */
 data class FriendsPage(
@@ -22,6 +25,7 @@ data class FriendsPage(
 data class FriendsUiState(
     val page: PageState<FriendsPage> = PageState(),
     val now: Instant = Instant.EPOCH,
+    val zone: ZoneId = ZoneOffset.UTC,
     /** An invite has just connected you with the friend who sent it. */
     val connected: Boolean = false,
     val handle: LineForm = LineForm(),
@@ -31,6 +35,8 @@ data class FriendsUiState(
     val changing: Set<String> = emptySet(),
     /** The moment or the person whose change the server refused, and why. */
     val refused: Map<String, AppError> = emptyMap(),
+    /** The award shown large over the page. */
+    val opened: Award? = null,
 )
 
 sealed interface FriendsEvent {
@@ -41,6 +47,10 @@ sealed interface FriendsEvent {
     data class Workout(val author: Person, val card: WorkoutCard) : FriendsEvent
 
     data class Kudos(val item: FeedItem) : FriendsEvent
+
+    data class OpenAward(val award: Award) : FriendsEvent
+
+    data object CloseAward : FriendsEvent
 
     data class TypeHandle(val text: String) : FriendsEvent
 

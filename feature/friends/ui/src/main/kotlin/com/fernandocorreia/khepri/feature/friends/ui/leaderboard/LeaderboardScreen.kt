@@ -2,8 +2,6 @@ package com.fernandocorreia.khepri.feature.friends.ui.leaderboard
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -11,7 +9,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
@@ -31,6 +28,7 @@ import com.fernandocorreia.khepri.core.ui.groupedText
 import com.fernandocorreia.khepri.feature.friends.domain.model.Board
 import com.fernandocorreia.khepri.feature.friends.domain.model.XpSummary
 import com.fernandocorreia.khepri.feature.friends.ui.components.NoteRow
+import com.fernandocorreia.khepri.feature.friends.ui.components.ProgressLine
 
 /** Your level and what earned this week's XP, then you and your friends on four boards. */
 @Composable
@@ -74,7 +72,7 @@ private fun LevelCard(summary: XpSummary) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(KhepriTheme.spacing.sm)) {
                 Eyebrow(groupedText(R.string.level_x, level.number))
                 Text(level.title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
-                level.progress(summary.total)?.let { LevelBar(it) }
+                level.progress(summary.total)?.let { ProgressLine(it) }
                 Text(
                     levelCaption(summary.total, level),
                     style = MaterialTheme.typography.bodySmall,
@@ -83,18 +81,6 @@ private fun LevelCard(summary: XpSummary) {
             }
         }
     }
-}
-
-/** The line under it says it in numbers, so TalkBack skips it. */
-@Composable
-private fun LevelBar(progress: Float) {
-    LinearProgressIndicator(
-        progress = { progress },
-        modifier = Modifier.fillMaxWidth().clearAndSetSemantics {},
-        color = KhepriTheme.colors.signal,
-        trackColor = KhepriTheme.colors.muted,
-        drawStopIndicator = {},
-    )
 }
 
 @Composable

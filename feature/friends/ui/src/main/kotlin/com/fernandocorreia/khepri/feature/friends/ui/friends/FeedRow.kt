@@ -32,13 +32,14 @@ import com.fernandocorreia.khepri.core.ui.relativeTime
 import com.fernandocorreia.khepri.feature.friends.domain.model.FeedItem
 import com.fernandocorreia.khepri.feature.friends.domain.model.Profile
 import com.fernandocorreia.khepri.feature.friends.ui.R as FriendsR
+import com.fernandocorreia.khepri.feature.friends.ui.awards.MomentCoins
 import com.fernandocorreia.khepri.feature.friends.ui.components.SEPARATOR
 import com.fernandocorreia.khepri.feature.friends.ui.components.WorkoutCardView
 import java.time.Instant
 
 /**
- * One moment: who, when, what, and kudos. The row opens the person; their workout and the kudos are buttons of their
- * own in it.
+ * One moment: who, when, what, and kudos. The row opens the person; their workout, their awards and the kudos are
+ * buttons of their own in it.
  */
 @Composable
 internal fun FeedRow(
@@ -62,6 +63,7 @@ internal fun FeedRow(
                 val open = handle?.let { { onEvent(FriendsEvent.Workout(item.author, card)) } }
                 WorkoutCardView(card, Modifier.testTag("workout-${card.id}"), open)
             }
+            if (item.awards.isNotEmpty()) MomentCoins(item.awards, { onEvent(FriendsEvent.OpenAward(it)) })
             if (item.mine) KudosCount(item.kudos)
             else KudosButton(item.kudos, item.kudoed, { onEvent(FriendsEvent.Kudos(item)) }, "kudos-${item.id}")
             refusal?.let { ErrorLine(it, "feed-error") }

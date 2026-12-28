@@ -79,6 +79,8 @@ appId: ${APP_ID}
     notVisible:
       id: "check-in-sheet"
     timeout: 5000
+# The seventh day in a row earns an award.
+- runFlow: ../common/close-award.yaml
 - assertVisible:
     text: ".*mood 4, energy 3"
     childOf:

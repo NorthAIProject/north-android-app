@@ -13,6 +13,7 @@ dependencies {
     api(libs.kotlinx.coroutines.core)
     implementation(libs.activity.compose)
     implementation(libs.browser)
+    testImplementation(project(":core:screenshot"))
     testImplementation(project(":core:testing"))
     testImplementation(libs.robolectric.shadows)
 }

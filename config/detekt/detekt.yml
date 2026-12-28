@@ -52,4 +52,5 @@ Compose:
       - LocalReduceMotion
       - LocalScreenAsks
       - LocalSheetHold
+      - LocalTabHeaders
       - LocalTourAnchors

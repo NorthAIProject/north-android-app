@@ -233,6 +233,8 @@ internal abstract class TodayEntriesModule { @Binds @IntoSet abstract fun entrie
 ```
 
 - A tab root comes from `EntryInstaller.roots`; a More section from `EntryInstaller.sections` (by web name: `check-ins`). Never register `Route.TabRoot` or `Route.Section`; `TabHost` does, and fails fast if two features draw the same one.
+- What a feature shows at the top of a tab root another feature draws comes from `EntryInstaller.headers`; the root places it with `TabHeader(tab)`, inside its scrolling rows (the awards card on Progress).
+- What a feature draws over the whole signed-in app, in a window of its own, comes from `EntryInstaller.cover`: `MainTabs` tells it whether something else holds the person (a sheet, a full-screen route, the tour, the consent question). One feature at most: the award celebration.
 - Other screens register in `EntryProviderScope<Route>.install()` with `screen<T> { ... }`.
 - An installer whose tests drive the real registration takes its ViewModel as a lambda: `CheckInsEntries internal constructor(private val model: @Composable () -> CheckInViewModel)` with `@Inject constructor() : this({ hiltViewModel() })`.
 - A one-shot ask (`ScreenAsk.ReloadRoot(tab)`, `ScreenAsk.CheckInMood(mood)`) is taken with `ConsumeAsks(pick) { ... }`, which removes it so it runs once. Only the screen meant for it picks it (the check-in section takes `CheckInMood`, the sheet does not).

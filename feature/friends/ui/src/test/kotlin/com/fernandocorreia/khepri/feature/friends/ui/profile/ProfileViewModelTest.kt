@@ -4,6 +4,7 @@ import com.fernandocorreia.khepri.core.model.Outcome
 import com.fernandocorreia.khepri.core.navigation.Route
 import com.fernandocorreia.khepri.core.ui.Loadable
 import com.fernandocorreia.khepri.feature.friends.domain.model.Profile
+import com.fernandocorreia.khepri.feature.friends.domain.model.SharedAwards
 import com.fernandocorreia.khepri.feature.friends.domain.usecase.ChangeConnection
 import com.fernandocorreia.khepri.feature.friends.domain.usecase.Follow
 import com.fernandocorreia.khepri.feature.friends.domain.usecase.LoadProfile
@@ -12,6 +13,7 @@ import com.fernandocorreia.khepri.feature.friends.domain.usecase.LoadProfileWork
 import com.fernandocorreia.khepri.feature.friends.ui.FakeProfiles
 import com.fernandocorreia.khepri.feature.friends.ui.FakeSocial
 import com.fernandocorreia.khepri.feature.friends.ui.FriendsModelTest
+import com.fernandocorreia.khepri.feature.friends.ui.awards.previewStreak
 import com.fernandocorreia.khepri.feature.friends.ui.components.previewPushDay
 import com.fernandocorreia.khepri.feature.friends.ui.components.previewRun
 import com.fernandocorreia.khepri.feature.friends.ui.workout.ProfileWorkoutEvent
@@ -196,5 +198,26 @@ class ProfileViewModelTest : FriendsModelTest() {
         page.onEvent(ProfileWorkoutEvent.Refresh)
         settle()
         assertEquals(Loadable.Content(previewPushDay), page.state.value.page.content)
+    }
+
+    @Test
+    fun `a coin opens its award over the profile and closes`() {
+        model
+        send(ProfileEvent.OpenAward(previewStreak))
+        assertEquals(previewStreak, state.opened)
+        send(ProfileEvent.CloseAward)
+        assertNull(state.opened)
+    }
+
+    @Test
+    fun `all of somebody's awards are a page of theirs, and your own are your awards`() {
+        model
+        send(ProfileEvent.AllAwards(shown))
+        send(ProfileEvent.AllAwards(shown.copy(isSelf = true)))
+        send(ProfileEvent.AllAwards(shown.copy(awards = SharedAwards.Hidden)))
+        assertEquals(
+            listOf(Route.ProfileAwards("ana_runs", "Ana Maria Reis"), Route.Section("awards")),
+            navigator.pushed,
+        )
     }
 }

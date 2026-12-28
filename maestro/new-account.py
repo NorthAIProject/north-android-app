@@ -205,6 +205,7 @@ def main() -> None:
     parser.add_argument("--goals", action="store_true", help="two goals beside the one onboarding made")
     parser.add_argument("--social", action="store_true", help="a friend with something to show, and an invite link")
     parser.add_argument("--private", action="store_true", help="nothing shared with friends")
+    parser.add_argument("--unseen-award", action="store_true", help="one award no device has celebrated")
     parser.add_argument("--history", type=count, default=0, help="N past days of weight, steps, runs and sleep")
     parser.add_argument("--lifts", type=count, default=0, help="N past weeks of squats and bench presses")
     # The backend's Postgres container; KHEPRI_DB_CONTAINER points the seeding at another one.
@@ -438,6 +439,15 @@ def main() -> None:
         print("ok   rows written to the local database")
     if args.checked_in:
         call("PUT", "/check-ins/today", {"mood": 4, "energy": 3}, token)
+    # What the seeds earned is seen, or it would come up over the first screen of every flow.
+    for award in call("GET", "/awards/unseen", None, token)["awards"]:
+        call("POST", f"/awards/{award['id']}/seen", None, token)
+    if args.unseen_award:
+        call("POST", "/mind/journal", {"content": "Slept well, legs still heavy."}, token)
+        waiting = [award["name"] for award in call("GET", "/awards/unseen", None, token)["awards"]]
+        print(f"     waiting {waiting}")
+        if len(waiting) != 1:
+            sys.exit(f"one award should wait to be celebrated: {waiting}")
 
 
 if __name__ == "__main__":

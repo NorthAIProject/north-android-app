@@ -14,6 +14,7 @@ import com.fernandocorreia.khepri.feature.friends.domain.model.CardExercise
 import com.fernandocorreia.khepri.feature.friends.domain.model.Leaderboard
 import com.fernandocorreia.khepri.feature.friends.domain.model.Level
 import com.fernandocorreia.khepri.feature.friends.domain.model.Person
+import com.fernandocorreia.khepri.feature.friends.domain.model.SharedAwards
 import com.fernandocorreia.khepri.feature.friends.domain.model.SharedWorkouts
 import com.fernandocorreia.khepri.feature.friends.domain.model.XpEarned
 import com.fernandocorreia.khepri.feature.friends.domain.model.XpSummary
@@ -118,6 +119,37 @@ class PeopleRepositoriesTest {
         assertEquals(SharedWorkouts.None, profiles.profile("ana_runs").value().workouts)
         server.answer(shared.replace("\"shares\"", "\"later\""))
         assertEquals(SharedWorkouts.Hidden, profiles.profile("ana_runs").value().workouts)
+    }
+
+    @Test
+    fun `shared awards list newest first, with the month's challenge`() = runTest {
+        server.answer(golden("profiles-profile-monthly"))
+        val profile = profiles.profile("ana_runs").value()
+        val held = profile.awards as SharedAwards.Held
+        assertEquals(listOf("monthly-2026-09", "workouts_1"), held.newest.map { it.id })
+        assertEquals("October challenge", profile.challenge?.title)
+    }
+
+    @Test
+    fun `awards shared with none yet are not hidden, and kept private or never mentioned they are`() = runTest {
+        val shared = golden("profiles-profile-monthly").replace("\"awards\": [", "\"later\": [")
+        val kept = shared.replace("\"awards\": true", "\"awards\": false")
+        val before = shared.replace("\"awards\": true", "\"later\": true")
+        val answers = mapOf(shared to SharedAwards.None, kept to SharedAwards.Hidden, before to SharedAwards.Hidden)
+        assertEquals(3, answers.size)
+        answers.forEach { (body, awards) ->
+            server.answer(body)
+            assertEquals(awards, profiles.profile("ana_runs").value().awards)
+        }
+    }
+
+    @Test
+    fun `a challenge follows the awards switch, but your own always shows`() = runTest {
+        val kept = golden("profiles-profile-monthly").replace("\"awards\": true", "\"awards\": false")
+        server.answer(kept)
+        assertNull(profiles.profile("ana_runs").value().challenge)
+        server.answer(kept.replace("\"self\": false", "\"self\": true"))
+        assertEquals("October challenge", profiles.profile("ana_runs").value().challenge?.title)
     }
 
     @Test

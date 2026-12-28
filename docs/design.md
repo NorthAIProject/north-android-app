@@ -451,7 +451,7 @@ Unknown links return nothing so the caller can open the browser. OAuth returns u
 
 `Navigator.open(destination)` is called by deep links, push taps, notification buttons, widgets, shortcuts and in-app links. It selects the tab and builds the stack with parents in place. Destinations are commands, so tapping the same crew push twice still lands. A destination arriving before sign-in is held and replayed.
 
-Sheets are entries on the current stack, so back dismisses them. Full-screen flows (workout, wizard, import review, awards celebration) hide the tab bar. Each `feature:x:ui` contributes its entries through a Hilt multibound installer; route keys live in `:core:navigation`.
+Sheets are entries on the current stack, so back dismisses them. Full-screen flows (workout, wizard, import review) hide the tab bar. The awards celebration is not a route: it is a window of its own over the signed-in app (`EntryInstaller.cover`), which waits until nothing else holds the person. Each `feature:x:ui` contributes its entries through a Hilt multibound installer; route keys live in `:core:navigation`.
 
 ---
 

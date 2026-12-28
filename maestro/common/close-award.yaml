@@ -1,0 +1,14 @@
+# An award just earned comes up over the app once nothing else holds the person. A step that earns
+# one is followed by this, so the celebration does not cover what the flow looks for next.
+appId: ${APP_ID}
+---
+- extendedWaitUntil:
+    visible:
+      id: "celebration-done"
+    timeout: 30000
+- tapOn:
+    id: "celebration-done"
+- extendedWaitUntil:
+    notVisible:
+      id: "celebration"
+    timeout: 10000

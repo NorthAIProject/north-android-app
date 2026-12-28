@@ -35,6 +35,31 @@ class GuidedTourTest {
     private fun TestScope.tour() = GuidedTour(flags, backgroundScope)
 
     @Test
+    fun `it is finished only once the stored flag says so, or its last step is done, and not while it is replayed`() =
+        runTest {
+            val gate = CompletableDeferred<Unit>()
+            flags.readGate = gate
+            flags.flag = true
+            val done = tour()
+            runCurrent()
+            assertFalse(done.finished.value)
+            gate.complete(Unit)
+            runCurrent()
+            assertTrue(done.finished.value)
+            done.restart()
+            runCurrent()
+            assertFalse(done.finished.value)
+            done.skip()
+            runCurrent()
+            assertTrue(done.finished.value)
+
+            flags.flag = false
+            val fresh = tour()
+            runCurrent()
+            assertFalse(fresh.finished.value)
+        }
+
+    @Test
     fun `runs three steps then stays finished`() = runTest {
         val tour = tour()
         tour.startIfNeeded()

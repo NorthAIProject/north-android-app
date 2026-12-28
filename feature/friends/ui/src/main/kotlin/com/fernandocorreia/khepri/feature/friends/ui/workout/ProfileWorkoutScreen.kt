@@ -22,8 +22,8 @@ import com.fernandocorreia.khepri.core.ui.abbreviatedDate
 import com.fernandocorreia.khepri.core.ui.appLocale
 import com.fernandocorreia.khepri.feature.friends.domain.model.CardExercise
 import com.fernandocorreia.khepri.feature.friends.ui.components.CardStats
-import com.fernandocorreia.khepri.feature.friends.ui.components.RecordChip
 import com.fernandocorreia.khepri.feature.friends.ui.components.SEPARATOR
+import com.fernandocorreia.khepri.feature.friends.ui.components.SignalChip
 import com.fernandocorreia.khepri.feature.friends.ui.components.detailText
 
 /** One finished workout: who did it and when, then every exercise. */
@@ -79,7 +79,7 @@ private fun ExerciseRow(exercise: CardExercise) {
                 Text(detail, style = MaterialTheme.typography.bodySmall, color = KhepriTheme.colors.mutedForeground)
             }
         }
-        if (exercise.isRecord) RecordChip(stringResource(R.string.pr))
+        if (exercise.isRecord) SignalChip(stringResource(R.string.pr))
     }
 }
 

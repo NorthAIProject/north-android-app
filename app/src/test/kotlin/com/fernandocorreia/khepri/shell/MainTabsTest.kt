@@ -5,6 +5,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.boundsInRoot
@@ -37,6 +40,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -52,7 +56,7 @@ class MainTabsTest {
     class Shared : ViewModel()
 
     private val flags = FakeTourFlags().apply { flag = true }
-    private val tour = GuidedTour(flags, CoroutineScope(Dispatchers.Main))
+    private val tour by lazy { GuidedTour(flags, CoroutineScope(Dispatchers.Main)) }
     private val navigator =
         QueuedNavigator(
             object : PendingLinks {
@@ -78,6 +82,8 @@ class MainTabsTest {
     private var floatModel: Shared? = null
     private var shellBounds = Rect.Zero
     private val places = mutableListOf<Route>()
+    private var isFree: Boolean? = null
+    private var covered by mutableStateOf(false)
 
     private val installer =
         object : EntryInstaller {
@@ -86,6 +92,7 @@ class MainTabsTest {
 
             override fun EntryProviderScope<Route>.install() {
                 screen<Sheet.Exercise> { Text("sheet " + it.slug) }
+                screen<Route.Workout> { Text("workout") }
             }
 
             override val floats: Map<AppTab, @Composable () -> Unit> =
@@ -96,6 +103,8 @@ class MainTabsTest {
                             Text("orb", Modifier.testTag("float"))
                         }
                 )
+
+            override val cover: @Composable (Boolean) -> Unit = { isFree = it }
 
             override val shell: @Composable (Route, @Composable () -> Unit) -> Unit = { place, content ->
                 shellModel = viewModel<Shared> { Shared() }
@@ -108,7 +117,7 @@ class MainTabsTest {
         }
 
     private fun show() {
-        compose.setContent { KhepriTheme { MainTabs(state, setOf(installer), tour, covered = false) } }
+        compose.setContent { KhepriTheme { MainTabs(state, setOf(installer), tour, covered) } }
         compose.waitForIdle()
     }
 
@@ -132,6 +141,51 @@ class MainTabsTest {
         compose.waitForIdle()
         // A sheet is not a move.
         assertEquals(listOf<Route>(Route.TabRoot(AppTab.Today), Route.TabRoot(AppTab.Coach)), places)
+    }
+
+    private fun free(): Boolean? {
+        compose.waitForIdle()
+        return isFree
+    }
+
+    @Test
+    fun `a cover is told when a sheet, a full-screen route or the consent question holds the person`() {
+        show()
+        assertEquals(true, free())
+        compose.runOnIdle { navigator.open(AppDestination.Exercise("squat")) }
+        assertEquals(false, free())
+        compose.runOnIdle { navigator.pop() }
+        assertEquals(true, free())
+        compose.runOnIdle { navigator.open(AppDestination.Workout) }
+        assertEquals(false, free())
+        compose.runOnIdle { navigator.pop() }
+        assertEquals(true, free())
+        covered = true
+        assertEquals(false, free())
+    }
+
+    @Test
+    fun `a cover waits for the guided tour, from before it starts until it is over`() {
+        flags.flag = false
+        show()
+        assertEquals(false, free())
+        compose.onNodeWithTag("tour-overlay").assertExists()
+        compose.runOnIdle { tour.skip() }
+        assertEquals(true, free())
+    }
+
+    @Test
+    fun `two covers fail fast`() {
+        val twin =
+            object : EntryInstaller {
+                override val cover: @Composable (Boolean) -> Unit = {}
+            }
+        val failure =
+            assertThrows(IllegalStateException::class.java) {
+                compose.setContent { KhepriTheme { MainTabs(state, setOf(installer, twin), tour, covered) } }
+                compose.waitForIdle()
+            }
+        assertEquals("Two features cover the whole app", failure.message)
     }
 
     @Test

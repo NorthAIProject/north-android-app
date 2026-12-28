@@ -6,6 +6,10 @@ import com.fernandocorreia.khepri.feature.friends.domain.model.FeedItem
 import com.fernandocorreia.khepri.feature.friends.domain.model.Person
 import com.fernandocorreia.khepri.feature.friends.domain.model.Sharing
 import com.fernandocorreia.khepri.feature.friends.domain.model.SocialOverview
+import com.fernandocorreia.khepri.feature.friends.ui.awards.previewFirstWorkout
+import com.fernandocorreia.khepri.feature.friends.ui.awards.previewHundred
+import com.fernandocorreia.khepri.feature.friends.ui.awards.previewMedal
+import com.fernandocorreia.khepri.feature.friends.ui.awards.previewStreak
 import com.fernandocorreia.khepri.feature.friends.ui.components.previewAna
 import com.fernandocorreia.khepri.feature.friends.ui.components.previewBo
 import com.fernandocorreia.khepri.feature.friends.ui.components.previewPushDay
@@ -27,6 +31,7 @@ internal val previewFeed =
             kudos = 3,
             kudoed = true,
             workout = previewPushDay,
+            awards = emptyList(),
         ),
         FeedItem(
             id = "f2",
@@ -39,6 +44,7 @@ internal val previewFeed =
             kudos = 2,
             kudoed = false,
             workout = null,
+            awards = emptyList(),
         ),
         FeedItem(
             id = "f3",
@@ -51,6 +57,21 @@ internal val previewFeed =
             kudos = 0,
             kudoed = false,
             workout = null,
+            awards = emptyList(),
+        ),
+        FeedItem(
+            id = "f4",
+            author = previewAna,
+            mine = false,
+            title = "Earned 4 badges",
+            detail = "30-Day Streak and 3 more",
+            at = Instant.parse("2026-10-12T08:00:00Z"),
+            isRecap = false,
+            kudos = 1,
+            kudoed = false,
+            workout = null,
+            awards =
+                listOf(previewStreak, previewFirstWorkout, previewMedal, previewHundred.copy(earnedAt = previewNow)),
         ),
     )
 

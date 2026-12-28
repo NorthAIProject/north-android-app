@@ -11,6 +11,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
@@ -18,11 +19,13 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Density
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fernandocorreia.khepri.R as AppR
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 import com.fernandocorreia.khepri.core.navigation.AppTab
 import com.fernandocorreia.khepri.core.navigation.NavigationState
 import com.fernandocorreia.khepri.core.navigation.Route
+import com.fernandocorreia.khepri.core.navigation.Sheet
 import com.fernandocorreia.khepri.core.navigation.tour.GuidedTour
 import com.fernandocorreia.khepri.core.navigation.ui.EntryInstaller
 import com.fernandocorreia.khepri.core.navigation.ui.TabHost
@@ -62,7 +65,25 @@ internal fun MainTabs(
             }
         }
     }
+    Cover(installers, isFree = !covered && tour.isOver() && !state.holdsThePerson())
 }
+
+/** The one feature's window over all of it. */
+@Composable
+private fun Cover(installers: Set<EntryInstaller>, isFree: Boolean) {
+    val covers = remember(installers) { installers.mapNotNull { it.cover } }
+    check(covers.size <= 1) { "Two features cover the whole app" }
+    covers.firstOrNull()?.invoke(isFree)
+}
+
+@Composable
+private fun GuidedTour.isOver(): Boolean {
+    val isFinished by finished.collectAsStateWithLifecycle()
+    val step by current.collectAsStateWithLifecycle()
+    return isFinished && step == null
+}
+
+private fun NavigationState.holdsThePerson() = suspended || hidesTabBar || stack(selected).last() is Sheet
 
 /** [content] inside the one feature's shell that draws over all of it, under the tour. */
 @Composable

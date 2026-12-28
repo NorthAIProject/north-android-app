@@ -19,6 +19,7 @@ import androidx.navigation3.runtime.EntryProviderScope
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.fernandocorreia.khepri.core.navigation.ui.ConsumeAsks
 import com.fernandocorreia.khepri.core.navigation.ui.EntryInstaller
+import com.fernandocorreia.khepri.core.navigation.ui.TabHeader
 import com.fernandocorreia.khepri.core.navigation.ui.TabHost
 import com.fernandocorreia.khepri.core.navigation.ui.screen
 import kotlinx.coroutines.CoroutineScope
@@ -180,5 +181,40 @@ class TabHostTest {
                 compose.waitForIdle()
             }
         assertEquals("Two features draw the section [goals]", failure.message)
+    }
+
+    private class Header(private val text: String) : EntryInstaller {
+        override val headers: Map<AppTab, @Composable () -> Unit> = mapOf(AppTab.Progress to { Text(text) })
+    }
+
+    @Test
+    fun `a root places what another feature heads it with, and a root nobody heads has nothing there`() {
+        val state = state()
+        val rooted =
+            object : EntryInstaller {
+                override val roots: Map<AppTab, @Composable () -> Unit> =
+                    AppTab.entries.associateWith { tab ->
+                        {
+                            TabHeader(tab)
+                            Text("rows $tab")
+                        }
+                    }
+            }
+        compose.setContent { TabHost(state, setOf(rooted, Header("card"))) }
+        compose.onNodeWithText("rows Today").assertIsDisplayed()
+        compose.onNodeWithText("card").assertDoesNotExist()
+        compose.runOnIdle { state.select(AppTab.Progress) }
+        compose.onNodeWithText("card").assertIsDisplayed()
+        compose.onNodeWithText("rows Progress").assertIsDisplayed()
+    }
+
+    @Test
+    fun `two features heading the same root fail fast`() {
+        val failure =
+            assertThrows(IllegalStateException::class.java) {
+                compose.setContent { TabHost(state(), setOf(installer, Header("one"), Header("two"))) }
+                compose.waitForIdle()
+            }
+        assertEquals("Two features head the root of [Progress]", failure.message)
     }
 }

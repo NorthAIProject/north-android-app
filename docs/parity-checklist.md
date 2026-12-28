@@ -214,7 +214,7 @@ The `nutrition` flow. Say a Meal takes typed text there; speaking it is Phase 4.
 | ☑ | Stats: sleep, cardio, cardio by kind, eating, patterns | 3 | M |
 | ☑ | Lifting sections and exercise detail | 3 | M |
 | ☑ | Training stats: what changed, plan and done, strength with a page per lift, sets, balance, weight and measurements | 3 | M |
-| ☐ | Awards card | 3 | M |
+| ☑ | Awards card | 3 | M |
 | ☐ | Fitness screen from Health Connect | 4 | D |
 | ☑ | Horizon: slider, range bars, what-ifs | 3 | M |
 | ☐ | Horizon: body figure follows the slider | 5 | D |
@@ -244,18 +244,20 @@ The `nutrition` flow. Say a Meal takes typed text there; speaking it is Phase 4.
 | ☐ | Behaviour | Ph | How |
 |---|---|---|---|
 | ☑ | Profile, leaderboard, XP | 3 | M |
-| ☐ | Feed with kudos, workout cards, awards | 3 | M |
+| ☑ | Feed with kudos, workout cards, awards | 3 | M |
 | ☑ | Invite link share; redeem an invite | 3 | M |
 | ☑ | Handle editor; sharing toggles | 3 | M |
 | ☑ | Follow by handle; following, followers, blocked lists | 3 | M |
 | ☐ | Find contacts: only hashes leave the phone | 3 | U |
 | ☐ | Phone number verification (when configured) | 3 | S |
 | ☐ | Facebook friends (when configured) | 3 | S |
-| ☐ | Other people's profile, workouts, awards | 3 | M |
+| ☑ | Other people's profile, workouts, awards | 3 | M |
 | ☐ | Awards screen, detail, monthly challenge | 3 | M |
 | ☐ | Unlock celebration with coin flip | 3 | S |
 
-Friends, the leaderboard and invite links proved 2026-12-26 by `friends` on `debug` and `minified`, Android 17 and 9: kudos kept by the server, a friend's workout and profile, a handle nobody has, an invite link tapped outside the app, and a board joined from the board. Sharing refusals, late answers and double taps are covered by the ViewModel tests. The feed and profile rows wait for awards (Lane E2); crew-join codes for E4. Open: the side-by-side check with iOS.
+Friends, the leaderboard and invite links proved 2026-12-26 by `friends` on `debug` and `minified`, Android 17 and 9: kudos kept by the server, a friend's workout and profile, a handle nobody has, an invite link tapped outside the app, and a board joined from the board. Sharing refusals, late answers and double taps are covered by the ViewModel tests. Crew-join codes wait for E4. Open: the side-by-side check with iOS.
+
+Awards proved 2026-12-28 by `awards` and `friends` on `debug` and `minified`, Android 17, and `minified`, Android 9: one waiting at sign-in, there again after the app was stopped before Done and gone after it; a first workout celebrated once its summary is closed; View on Profile, the card on Progress, the awards screen and a sheet; a friend's coin in the feed and their whole list. Open: a step in `awards` that looks for the monthly challenge (unit tests and goldens cover it), and the celebration's coin flip, which no flow can see, beside iOS.
 
 ## Crews
 

@@ -1,5 +1,5 @@
-# Friends, from More: what a friend shared, kudos that the server kept, their
-# workout and profile, a handle nobody has, an invite link tapped outside the
+# Friends, from More: what a friend shared, kudos that the server kept, the coin
+# of an award they earned, their workout, profile and awards, a handle nobody has, an invite link tapped outside the
 # app, and the leaderboard, joined from the board itself.
 # Needs a new account with a friend who has something to show and the invite
 # code of somebody else; see ../README.md.
@@ -41,6 +41,26 @@ appId: ${APP_ID}
     visible:
       text: "Take back kudos"
     timeout: 20000
+# The award their workout earned: its coin is under the moment, and opens it.
+- scrollUntilVisible:
+    element:
+      id: "award-workouts_1"
+    centerElement: true
+    timeout: 60000
+- takeScreenshot: coin
+- tapOn:
+    id: "award-workouts_1"
+- extendedWaitUntil:
+    visible:
+      id: "award-sheet"
+    timeout: 20000
+- assertVisible: "First Workout"
+- tapOn:
+    id: "award-done"
+- extendedWaitUntil:
+    notVisible:
+      id: "award-sheet"
+    timeout: 20000
 - scrollUntilVisible:
     element:
       id: "workout-.*"
@@ -72,6 +92,32 @@ appId: ${APP_ID}
       id: "profile-all-workouts"
     timeout: 20000
 - takeScreenshot: profile
+- scrollUntilVisible:
+    element:
+      id: "profile-all-awards"
+    centerElement: true
+    timeout: 60000
+- tapOn:
+    id: "profile-all-awards"
+- extendedWaitUntil:
+    notVisible:
+      id: "profile-follow"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "award-workouts_1"
+    timeout: 20000
+- takeScreenshot: their-awards
+- back
+- extendedWaitUntil:
+    visible:
+      id: "profile-follow"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "profile-all-workouts"
+    centerElement: true
+    timeout: 60000
 - tapOn:
     id: "profile-all-workouts"
 - extendedWaitUntil:

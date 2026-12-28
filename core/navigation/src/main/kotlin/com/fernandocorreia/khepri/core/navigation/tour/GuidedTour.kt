@@ -19,10 +19,18 @@ public class GuidedTour(private val store: TourFlagStore, private val scope: Cor
     private val step = MutableStateFlow<TourStep?>(null)
     private val lock = Mutex()
     private val stored: Deferred<Boolean> = scope.async { store.finished() }
-    private var finished: Boolean? = null
+    private val over = MutableStateFlow(false)
+    private var isRead = false
 
     /** The step on screen, or null when the tour is not running. */
     public val current: StateFlow<TourStep?> = step.asStateFlow()
+
+    /** False until the stored flag is read, and while the tour runs or is still to come. */
+    public val finished: StateFlow<Boolean> = over.asStateFlow()
+
+    init {
+        scope.launch { lock.withLock { isFinished() } }
+    }
 
     /** `(n, 3)` for "n of 3", or null when the tour is not running. */
     public val progress: Pair<Int, Int>?
@@ -59,7 +67,8 @@ public class GuidedTour(private val store: TourFlagStore, private val scope: Cor
         scope.launch {
             lock.withLock {
                 store.setFinished(false)
-                finished = false
+                isRead = true
+                over.value = false
                 step.value = TourStep.entries.first()
             }
         }
@@ -70,11 +79,18 @@ public class GuidedTour(private val store: TourFlagStore, private val scope: Cor
         lock.withLock { step.value = null }
     }
 
-    private suspend fun isFinished(): Boolean = finished ?: stored.await().also { finished = it }
+    private suspend fun isFinished(): Boolean {
+        if (!isRead) {
+            over.value = stored.await()
+            isRead = true
+        }
+        return over.value
+    }
 
     private suspend fun finish() {
         store.setFinished(true)
-        finished = true
+        isRead = true
+        over.value = true
         step.value = null
     }
 }

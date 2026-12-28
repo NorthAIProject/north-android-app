@@ -73,7 +73,9 @@ class HiltGraphTest {
         assertEquals(emptySet<String>(), included - depended)
         assertEquals(AppTab.entries.toSet(), installers.flatMap { it.roots.keys }.toSet())
         assertEquals(listOf(AppTab.Today), installers.flatMap { it.floats.keys })
+        assertEquals(listOf(AppTab.Progress), installers.flatMap { it.headers.keys })
         assertEquals(1, installers.count { it.shell != null })
+        assertEquals(1, installers.count { it.cover != null })
         assertEquals(
             listOf("memories", "decisions"),
             installers.flatMap { it.sections.keys }.filter { it in setOf("memories", "decisions") },
@@ -94,6 +96,7 @@ class HiltGraphTest {
                 "ContentPickedFiles",
                 "ContentPhotoCaptures",
                 "HeldTraining",
+                "AwardsCenter",
             )
         assertTrue(kinds.toString(), kinds.containsAll(expected))
     }

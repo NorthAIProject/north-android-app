@@ -52,6 +52,7 @@ import com.fernandocorreia.khepri.feature.friends.domain.model.Person
 import com.fernandocorreia.khepri.feature.friends.domain.model.Profile
 import com.fernandocorreia.khepri.feature.friends.domain.usecase.RedeemInvite
 import com.fernandocorreia.khepri.feature.friends.ui.R as FriendsR
+import com.fernandocorreia.khepri.feature.friends.ui.awards.AwardDetailSheet
 
 /** What friends shared, how they find you, what they see, and who they are. */
 @Composable
@@ -90,6 +91,7 @@ internal fun FriendsContent(
             FriendsList(page, state, onEvent, list)
         }
     }
+    AwardDetailSheet(state.opened, state.zone, onClose = { onEvent(FriendsEvent.CloseAward) })
 }
 
 @Composable

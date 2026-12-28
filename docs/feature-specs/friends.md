@@ -15,8 +15,9 @@
 
 ## Built
 
-Friends, the leaderboard, profiles, their workouts and invite links (Lane E1). Awards come with E2; contacts, the phone
-number and Facebook with E3.
+Friends, the leaderboard, profiles, their workouts and invite links (Lane E1). Awards: the screen, the sheet, the monthly
+challenge, somebody else's, coins in the feed and on profiles, the card on Progress and the celebration (Lane E2).
+Contacts, the phone number and Facebook come with E3.
 
 ## Where it differs from iOS
 
@@ -29,6 +30,13 @@ number and Facebook with E3.
 - Block is in a row's menu, not in its swipe, so nobody is blocked by a swipe that slipped.
 - What was typed in Your Handle and Follow Somebody survives a reload and the app being stopped by the system.
 - A person's level on the leaderboard is beside their handle, where it leaves room for the name.
+- Awards are read again after any write, since any can earn a badge, and somebody's are read by handle, so the page says
+  what they share now. iOS keeps the list it opened with.
+- A feed moment's coins are side by side under it, each 48 dp to tap. iOS overlaps them beside its title.
+- The awards card on Progress keeps what it shows when a reload fails; iOS empties it.
+- A celebration can come up over a sheet a screen holds in its own state (a new decision, a memory being edited); what was
+  typed stays under it.
+- View on Profile waits 2 s at most for the handle, then opens the awards screen.
 
 ## iOS source files
 

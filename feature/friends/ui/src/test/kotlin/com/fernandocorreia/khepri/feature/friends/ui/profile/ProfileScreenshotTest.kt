@@ -12,6 +12,7 @@ import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.screenshot.ScreenshotHarness
 import com.fernandocorreia.khepri.core.ui.Loadable
 import com.fernandocorreia.khepri.core.ui.PageState
+import com.fernandocorreia.khepri.feature.friends.domain.model.SharedAwards
 import com.fernandocorreia.khepri.feature.friends.domain.model.SharedWorkouts
 import com.fernandocorreia.khepri.feature.friends.domain.model.WorkoutPage
 import com.fernandocorreia.khepri.feature.friends.ui.everyVariant
@@ -46,9 +47,21 @@ class ProfileScreenshotTest {
         shots.everyVariant("profile")
         state = previewProfile.copy(isFollowing = true).shown().copy(error = offline)
         shots.capture("profile_following_refused")
-        state = previewProfile.copy(isSelf = true, workouts = SharedWorkouts.None).shown()
+        state =
+            previewProfile
+                .copy(isSelf = true, workouts = SharedWorkouts.None, awards = SharedAwards.None, challenge = null)
+                .shown()
         shots.capture("profile_mine_empty")
-        state = previewProfile.copy(level = null, workoutCount = null, workouts = SharedWorkouts.Hidden).shown()
+        state =
+            previewProfile
+                .copy(
+                    level = null,
+                    workoutCount = null,
+                    workouts = SharedWorkouts.Hidden,
+                    awards = SharedAwards.Hidden,
+                    challenge = null,
+                )
+                .shown()
         shots.capture("profile_private")
         state = state.copy(page = PageState(Loadable.Loading))
         shots.capture("profile_loading")

@@ -95,7 +95,8 @@ constructor(
     private val handle = LineSender(viewModelScope, saved, "friends-handle", ::saveHandle)
     private val follow = LineSender(viewModelScope, saved, "friends-follow") { writes.follow(it) }
     private val forms = combine(handle.state, follow.state, switches.error, ::Triple)
-    private val own = MutableStateFlow(FriendsUiState(handle = handle.state.value, follow = follow.state.value))
+    private val own =
+        MutableStateFlow(FriendsUiState(zone = clock.zone, handle = handle.state.value, follow = follow.state.value))
     val state: StateFlow<FriendsUiState> =
         combine(page.state, own, kudos.refused, forms, minutes()) { page, own, refused, (handle, follow, sharing), now
                 ->
@@ -130,6 +131,8 @@ constructor(
             is FriendsEvent.Profile -> navigator.push(Route.Profile(event.handle))
             is FriendsEvent.Workout -> open(event)
             is FriendsEvent.Kudos -> kudos.tap(event.item.id, given = !event.item.kudoed)
+            is FriendsEvent.OpenAward -> own.update { it.copy(opened = event.award) }
+            FriendsEvent.CloseAward -> own.update { it.copy(opened = null) }
             is FriendsEvent.TypeHandle -> handle.type(event.text)
             FriendsEvent.SaveHandle -> handle.send()
             is FriendsEvent.Share -> page()?.sharing?.let { switches.flip(it, event.thing, event.on) }

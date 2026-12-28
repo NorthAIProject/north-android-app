@@ -25,6 +25,7 @@ import com.fernandocorreia.khepri.core.ui.NavigationRow
 import com.fernandocorreia.khepri.core.ui.R
 import com.fernandocorreia.khepri.core.ui.SectionTopBar
 import com.fernandocorreia.khepri.core.ui.openOrIgnore
+import com.fernandocorreia.khepri.feature.settings.ui.R as SettingsR
 
 /** iOS `Acknowledgements`: the licences of what the app ships, the body figure's credit and its sources. */
 @Composable
@@ -59,6 +60,22 @@ internal fun AcknowledgementsPage(onBack: () -> Unit, modifier: Modifier = Modif
                         tint = KhepriTheme.colors.signal,
                         modifier = Modifier.semantics { role = Role.Button }.testTag("acknowledgement-link-$index"),
                     )
+                }
+            }
+            GroupedSection(header = stringResource(R.string.award_symbols)) {
+                GroupedRow {
+                    Column(verticalArrangement = Arrangement.spacedBy(KhepriTheme.spacing.md)) {
+                        Text(
+                            stringResource(R.string.award_symbols_credit),
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = KhepriTheme.colors.foreground,
+                        )
+                        Text(
+                            stringResource(SettingsR.string.lucide_licence),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = KhepriTheme.colors.mutedForeground,
+                        )
+                    }
                 }
             }
         }

@@ -25,7 +25,6 @@ import com.fernandocorreia.khepri.core.navigation.NavCommand
 import com.fernandocorreia.khepri.core.navigation.NavigationState
 import com.fernandocorreia.khepri.core.navigation.Route
 import com.fernandocorreia.khepri.core.navigation.ScreenAsk
-import com.fernandocorreia.khepri.core.navigation.SettingsPageId
 import com.fernandocorreia.khepri.core.navigation.Sheet
 import com.fernandocorreia.khepri.core.navigation.contentKey
 
@@ -47,24 +46,9 @@ public fun TabHost(
     val latestUnported by rememberUpdatedState(unported)
     val provider =
         remember(installers) {
-            val roots =
-                installers.fold(emptyMap<AppTab, @Composable () -> Unit>()) { all, installer ->
-                    val twice = all.keys intersect installer.roots.keys
-                    check(twice.isEmpty()) { "Two features draw the root of $twice" }
-                    all + installer.roots
-                }
-            val sections =
-                installers.fold(emptyMap<String, @Composable () -> Unit>()) { all, installer ->
-                    val twice = all.keys intersect installer.sections.keys
-                    check(twice.isEmpty()) { "Two features draw the section $twice" }
-                    all + installer.sections
-                }
-            val pages =
-                installers.fold(emptyMap<SettingsPageId, @Composable () -> Unit>()) { all, installer ->
-                    val twice = all.keys intersect installer.settingsPages.keys
-                    check(twice.isEmpty()) { "Two features draw the settings page $twice" }
-                    all + installer.settingsPages
-                }
+            val roots = installers.drawn("draw the root of") { it.roots }
+            val sections = installers.drawn("draw the section") { it.sections }
+            val pages = installers.drawn("draw the settings page") { it.settingsPages }
             entryProvider<Route>(
                 fallback = { route ->
                     // A sheet no feature draws yet still opens as a sheet, in its own window over what is shown.
@@ -78,14 +62,8 @@ public fun TabHost(
                 installers.forEach { with(it) { install() } }
             }
         }
-    val floats =
-        remember(installers) {
-            installers.fold(emptyMap<AppTab, @Composable () -> Unit>()) { all, installer ->
-                val twice = all.keys intersect installer.floats.keys
-                check(twice.isEmpty()) { "Two features float over the root of $twice" }
-                all + installer.floats
-            }
-        }
+    val floats = remember(installers) { installers.drawn("float over the root of") { it.floats } }
+    val headers = remember(installers) { installers.drawn("head the root of") { it.headers } }
     key(state.epoch) {
         val tabs = rememberSaveableStateHolder()
         val tab = state.selected
@@ -101,7 +79,7 @@ public fun TabHost(
                         state.composing(tab)
                         onDispose { state.leaving(tab) }
                     }
-                    CompositionLocalProvider(LocalScreenAsks provides state) {
+                    CompositionLocalProvider(LocalScreenAsks provides state, LocalTabHeaders provides headers) {
                         NavDisplay(
                             backStack = stack,
                             modifier = Modifier,
@@ -125,6 +103,17 @@ public fun TabHost(
         }
     }
 }
+
+/** What every feature draws of one kind, by place; two features in one place fail fast. */
+private fun <K> Set<EntryInstaller>.drawn(
+    verb: String,
+    of: (EntryInstaller) -> Map<K, @Composable () -> Unit>,
+): Map<K, @Composable () -> Unit> =
+    fold(emptyMap()) { all, installer ->
+        val twice = all.keys intersect of(installer).keys
+        check(twice.isEmpty()) { "Two features $verb $twice" }
+        all + of(installer)
+    }
 
 /** A tab no feature draws yet: shows [unported] and drops the tab's reload asks, which nothing else would take. */
 @Composable

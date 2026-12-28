@@ -2,6 +2,7 @@ package com.fernandocorreia.khepri.core.navigation.ui
 
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.EntryProviderScope
@@ -46,15 +47,39 @@ public interface EntryInstaller {
         get() = emptyMap()
 
     /**
+     * What this feature shows at the top of a tab's root that another feature draws: the awards on Progress. The root
+     * places it above its first row with [TabHeader], so it scrolls with the rows and its ViewModels are the root's.
+     */
+    public val headers: Map<AppTab, @Composable () -> Unit>
+        get() = emptyMap()
+
+    /**
      * Wraps the signed-in app, tab bar included, for a feature that draws over all of it (the quick coach). `place` is
      * what the person is looking at, sheets aside. One feature at most.
      */
     public val shell: (@Composable (place: Route, content: @Composable () -> Unit) -> Unit)?
         get() = null
+
+    /**
+     * Drawn over all of the signed-in app, in a window of its own, by a feature that knows when it has something to
+     * show there (an award just earned). `isFree` is false while something else holds the person: a sheet route, a
+     * full-screen one, the guided tour or the consent question. A sheet a screen holds in its own state is not known
+     * here, and the cover can come up over it. One feature at most.
+     */
+    public val cover: (@Composable (isFree: Boolean) -> Unit)?
+        get() = null
 }
 
 /** Lets a tab root's last row scroll clear of what floats over it (iOS `orbClearance`). */
 public val FloatClearance: Dp = 88.dp
+
+/** Where [tab]'s root shows what another feature heads it with; nothing when none does. */
+@Composable
+public fun TabHeader(tab: AppTab) {
+    LocalTabHeaders.current[tab]?.invoke()
+}
+
+internal val LocalTabHeaders = staticCompositionLocalOf<Map<AppTab, @Composable () -> Unit>> { emptyMap() }
 
 /**
  * Registers a screen for [T] under [contentKey], as a bottom sheet when [T] is a [Sheet]; a sheet names itself to

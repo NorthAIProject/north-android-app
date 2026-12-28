@@ -20,6 +20,7 @@ import com.fernandocorreia.khepri.feature.friends.domain.usecase.SetHandle
 import com.fernandocorreia.khepri.feature.friends.domain.usecase.SetSharing
 import com.fernandocorreia.khepri.feature.friends.ui.FakeSocial
 import com.fernandocorreia.khepri.feature.friends.ui.FriendsModelTest
+import com.fernandocorreia.khepri.feature.friends.ui.awards.previewStreak
 import com.fernandocorreia.khepri.feature.friends.ui.components.previewAna
 import com.fernandocorreia.khepri.feature.friends.ui.components.previewPushDay
 import com.fernandocorreia.khepri.feature.friends.ui.navigation.FakeLinks
@@ -254,9 +255,9 @@ class FriendsViewModelTest : FriendsModelTest() {
         server.readGate = CompletableDeferred()
         send(FriendsEvent.Refresh)
         send(FriendsEvent.Kudos(previewFeed[2]))
-        assertEquals(1, page.feed?.last()?.kudos)
+        assertEquals(1, page.feed?.get(2)?.kudos)
         landFirstRead()
-        assertEquals(true, page.feed?.last()?.kudoed)
+        assertEquals(true, page.feed?.get(2)?.kudoed)
         assertEquals(emptyList<DataScope>(), bus.emitted)
     }
 
@@ -312,5 +313,16 @@ class FriendsViewModelTest : FriendsModelTest() {
             ),
             navigator.pushed,
         )
+    }
+
+    @Test
+    fun `a coin opens its award over the feed and closes`() {
+        model
+        send(FriendsEvent.OpenAward(previewStreak))
+        assertEquals(previewStreak, state.opened)
+        assertEquals(clock.zone, state.zone)
+        send(FriendsEvent.CloseAward)
+        assertNull(state.opened)
+        assertTrue(navigator.pushed.isEmpty())
     }
 }

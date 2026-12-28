@@ -14,8 +14,10 @@ appId: ${APP_ID}
     id: "import-choose"
 - tapOn:
     id: "import-files"
-- tapOn:
-    text: "khepri-import-plan.csv"
+- runFlow:
+    file: ../common/pick-file.yaml
+    env:
+      FILE: "khepri-import-plan.csv"
 - extendedWaitUntil:
     visible:
       id: "import-plan-name"

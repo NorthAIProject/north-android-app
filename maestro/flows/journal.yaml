@@ -44,6 +44,8 @@ appId: ${APP_ID}
     notVisible:
       id: "entry-sheet"
     timeout: 20000
+# The first entry earns an award.
+- runFlow: ../common/close-award.yaml
 - extendedWaitUntil:
     visible:
       text: "The long run felt good.*"
