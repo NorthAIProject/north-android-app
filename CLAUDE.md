@@ -71,7 +71,7 @@ Kotlin + Jetpack Compose port of the iOS app in `../north-ios-app/khepri` (abbre
 - `./gradlew :app:assembleDebug`, `:app:assembleMinified` (release code under R8, debug-signed, local backend) and `:app:assembleRelease`.
 - `maestro/run.sh <debug|minified> <flow>...`: the device flows against a local backend at the pinned SHA (setup in `maestro/README.md`), on `debug` and `minified` before a phase closes. Never with real credentials or production.
 - `python3 tools/convert_strings.py [--check]` regenerates `core/ui` strings from the iOS catalogs. Never edit the generated `strings.xml`; Android-only copy goes in `tools/strings-android.json`.
-- `python3 tools/sync_theme.py` copies colours from the iOS asset catalog; `python3 tools/emblem_to_vector.py` regenerates the emblem drawables from the web's SVGs.
+- `python3 tools/sync_theme.py` copies colours from the iOS asset catalog; `python3 tools/emblem_to_vector.py` regenerates the emblem drawables from the web's SVGs, and with `--launcher <kit>/android` the launcher icon's layers from the brand kit (`marketing/assets/rumosol-orbit-kit` in the workspace).
 
 ## Known limitations
 

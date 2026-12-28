@@ -1,7 +1,9 @@
 package com.fernandocorreia.khepri.core.designsystem
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
@@ -18,6 +20,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.fernandocorreia.khepri.core.designsystem.component.Eyebrow
+import com.fernandocorreia.khepri.core.designsystem.component.KhepriEmblem
 import com.fernandocorreia.khepri.core.designsystem.component.KhepriTextField
 import com.fernandocorreia.khepri.core.designsystem.component.ProminentButton
 import com.fernandocorreia.khepri.core.designsystem.component.SurfaceCard
@@ -71,6 +74,16 @@ class ComponentScreenshotTest {
             SurfaceCard {
                 Eyebrow("Weight")
                 Text("82.4 kg")
+            }
+        }
+
+    @Test
+    fun emblem() =
+        capture("emblem") {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                KhepriEmblem(200.dp)
+                KhepriEmblem(48.dp)
+                KhepriEmblem(47.dp)
             }
         }
 

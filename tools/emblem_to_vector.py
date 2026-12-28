@@ -2,11 +2,13 @@
 """Convert the web app's flat emblem SVGs into Android vector drawables.
 
     python3 tools/emblem_to_vector.py [path/to/north-web-app/static/assets/brand/solar]
+    python3 tools/emblem_to_vector.py --launcher path/to/rumosol-orbit-kit/android
 
-Writes core/designsystem/src/main/res/drawable/khepri_emblem_light.xml and
-khepri_emblem_dark.xml. They are separate names, not a -night pair, because the
+Writes khepri_emblem_light.xml, khepri_emblem_dark.xml and their _small cuts to
+core/designsystem/src/main/res/drawable. They are separate names, not a -night pair, because the
 app's Appearance setting can differ from the system's. Handles what the emblem uses: circles,
-paths, solid fills and strokes, and one objectBoundingBox radial gradient.
+rectangles, paths, solid fills and strokes, and linear and radial gradients in user space.
+--launcher writes the three layers of the launcher icon to the app module instead.
 """
 
 import re
@@ -25,48 +27,65 @@ def circle_path(cx: float, cy: float, r: float) -> str:
     return f"M{cx - r:g},{cy}a{r:g},{r:g} 0,1 1,{2 * r:g},0a{r:g},{r:g} 0,1 1,{-2 * r:g},0z"
 
 
-def gradient_xml(gradient: ET.Element, box: tuple[float, float, float, float], indent: str) -> str:
-    x, y, w, h = box
-    cx = x + float(gradient.get("cx", "0.5")) * w
-    cy = y + float(gradient.get("cy", "0.5")) * h
-    r = float(gradient.get("r", "0.5")) * w
+def rect_path(x: float, y: float, w: float, h: float) -> str:
+    return f"M{x:g},{y:g}h{w:g}v{h:g}h{-w:g}z"
+
+
+def stop_colour(stop: ET.Element) -> str:
+    """The stop's colour, as Android's #AARRGGBB when it is see-through."""
+    opacity = float(stop.get("stop-opacity", "1"))
+    colour = stop.get("stop-color")
+    return colour if opacity == 1 else f"#{round(opacity * 255):02X}{colour[1:]}"
+
+
+def gradient_xml(gradient: ET.Element, indent: str) -> str:
+    if gradient.get("gradientUnits") != "userSpaceOnUse":
+        raise ValueError(f"gradient {gradient.get('id')} is not in user space")
+    if gradient.tag == f"{SVG}radialGradient":
+        names = {"cx": "centerX", "cy": "centerY", "r": "gradientRadius"}
+        kind = "radial"
+    else:
+        names = {"x1": "startX", "y1": "startY", "x2": "endX", "y2": "endY"}
+        kind = "linear"
+    place = " ".join(f'android:{android}="{gradient.get(svg)}"' for svg, android in names.items())
     stops = "".join(
-        f'\n{indent}        <item android:offset="{s.get("offset")}" android:color="{s.get("stop-color")}" />'
+        f'\n{indent}        <item android:offset="{s.get("offset")}" android:color="{stop_colour(s)}" />'
         for s in gradient.iter(f"{SVG}stop")
     )
     return (
         f'\n{indent}<aapt:attr name="android:fillColor">'
-        f'\n{indent}    <gradient android:type="radial" android:centerX="{cx:g}" android:centerY="{cy:g}"'
-        f' android:gradientRadius="{r:g}">{stops}'
+        f'\n{indent}    <gradient android:type="{kind}" {place}>{stops}'
         f"\n{indent}    </gradient>"
         f"\n{indent}</aapt:attr>"
     )
 
 
-def convert(svg_path: Path) -> str:
+def convert(svg_path: Path, size: int = 120) -> str:
     root = ET.parse(svg_path).getroot()
     min_x, min_y, width, height = (float(v) for v in root.get("viewBox").split())
-    gradients = {g.get("id"): g for g in root.iter(f"{SVG}radialGradient")}
+    gradients = {g.get("id"): g for kind in ("linear", "radial") for g in root.iter(f"{SVG}{kind}Gradient")}
     paths = []
     indent = "        "
     for element in root:
         tag = element.tag.removeprefix(SVG)
         if tag == "circle":
             cx, cy, r = (float(element.get(k)) for k in ("cx", "cy", "r"))
-            data, box = circle_path(cx, cy, r), (cx - r, cy - r, 2 * r, 2 * r)
+            data = circle_path(cx, cy, r)
+        elif tag == "rect":
+            data = rect_path(*(float(element.get(k, "0")) for k in ("x", "y", "width", "height")))
         elif tag == "path":
-            data, box = re.sub(r"\s+", " ", element.get("d")).strip(), None
+            data = re.sub(r"\s+", " ", element.get("d")).strip()
         else:
             continue
         attrs = [f'android:pathData="{data}"']
         fill = element.get("fill")
         body = ""
         if fill and fill.startswith("url(#"):
-            if box is None:
-                raise ValueError("gradient fills are supported on circles only")
-            body = gradient_xml(gradients[fill[5:-1]], box, indent + "    ")
+            body = gradient_xml(gradients[fill[5:-1]], indent + "    ")
         elif fill and fill != "none":
             attrs.append(f'android:fillColor="{fill}"')
+        if element.get("fill-rule") == "evenodd":
+            attrs.append('android:fillType="evenOdd"')
         if element.get("stroke"):
             attrs.append(f'android:strokeColor="{element.get("stroke")}"')
             attrs.append(f'android:strokeWidth="{element.get("stroke-width", "1")}"')
@@ -84,8 +103,8 @@ def convert(svg_path: Path) -> str:
         f"<!-- Generated by tools/emblem_to_vector.py from {svg_path.name}. Do not edit. -->\n"
         '<vector xmlns:android="http://schemas.android.com/apk/res/android"\n'
         '    xmlns:aapt="http://schemas.android.com/aapt"\n'
-        '    android:width="120dp"\n'
-        '    android:height="120dp"\n'
+        f'    android:width="{size}dp"\n'
+        f'    android:height="{size}dp"\n'
         f'    android:viewportWidth="{width:g}"\n'
         f'    android:viewportHeight="{height:g}">\n'
         f'    <group android:translateX="{-min_x:g}" android:translateY="{-min_y:g}">\n'
@@ -94,11 +113,26 @@ def convert(svg_path: Path) -> str:
     )
 
 
+def launcher(source: Path) -> int:
+    for layer in ("background", "foreground", "monochrome"):
+        out = ROOT / "app/src/main/res/drawable" / f"ic_launcher_{layer}.xml"
+        out.write_text(convert(source / f"ic_launcher_{layer}.svg", size=108), encoding="utf-8")
+        print(f"wrote {out.relative_to(ROOT)}")
+    return 0
+
+
 def main() -> int:
+    if sys.argv[1:2] == ["--launcher"]:
+        return launcher(Path(sys.argv[2]))
     source = Path(sys.argv[1]) if len(sys.argv) > 1 else DEFAULT_SOURCE
-    for mode in ("light", "dark"):
-        name = f"khepri-emblem-{mode}.svg"
-        out = OUT / "drawable" / f"khepri_emblem_{mode}.xml"
+    cuts = {
+        "light": "rumosol-emblem-light.svg",
+        "dark": "rumosol-emblem-dark.svg",
+        "light_small": "rumosol-emblem-small-light.svg",
+        "dark_small": "rumosol-emblem-small.svg",
+    }
+    for cut, name in cuts.items():
+        out = OUT / "drawable" / f"khepri_emblem_{cut}.xml"
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(convert(source / name), encoding="utf-8")
         print(f"wrote {out.relative_to(ROOT)}")
