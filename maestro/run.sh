@@ -48,6 +48,23 @@ mkdir -p "$out"
 run=$(date +%s)
 failed=0
 
+# Has MediaStore list the files pushed. Android 9 has no scan_volume: it answers the call with an error and exit code 0.
+index() {
+    if [ "$sdk" -ge 29 ]; then
+        "$adb" shell content call --uri content://media --method scan_volume --arg external_primary > /dev/null
+        return
+    fi
+    for file in "$@"; do
+        "$adb" shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d "file://$file" > /dev/null || return 1
+    done
+    for _ in $(seq 1 20); do
+        "$adb" shell content query --uri content://media/external/file --projection _data |
+            tr -d '\r' | grep -q "/${file#/sdcard/}$" && return
+        sleep 0.5
+    done
+    return 1
+}
+
 for flow in "$@"; do
     case $flow in
     daily-loop) seed=(--past-days 6 --briefing) ;;
@@ -67,6 +84,7 @@ for flow in "$@"; do
     check-ins) seed=(--consented --past-days 2 --inbox) ;;
     nudges) seed=(--consented --nudges) ;;
     daily-post) seed=(--consented --daily-post) ;;
+    awards) seed=(--consented --plan --biometrics --friend --unseen-award) ;;
     friends) seed=(--consented --social) ;;
     onboarding | onboarding-resume) seed=(--not-onboarded --consented) ;;
     *) seed=(--consented) ;;
@@ -74,7 +92,7 @@ for flow in "$@"; do
     # Flows that kill the app must see it start again, or they passed on a warm app.
     case $flow in
     check-in-draft | offline-today | onboarding-resume | settings | language | workout) starts=2 ;;
-    training) starts=3 ;;
+    training | awards) starts=3 ;;
     *) starts=1 ;;
     esac
     [ -f "maestro/flows/$flow.yaml" ] || {
@@ -96,7 +114,8 @@ for flow in "$@"; do
             "$adb" push maestro/fixtures/khepri-attach-photo.jpg /sdcard/Pictures/ > /dev/null &&
             "$adb" shell "head -c 9000000 /dev/zero > /sdcard/Download/khepri-attach-large.pdf" &&
             "$adb" shell touch /sdcard/Download/khepri-attach-notes.txt /sdcard/Pictures/khepri-attach-photo.jpg &&
-            "$adb" shell content call --uri content://media --method scan_volume --arg external_primary > /dev/null || {
+            index /sdcard/Download/khepri-attach-notes.txt /sdcard/Download/khepri-attach-large.pdf \
+                /sdcard/Download/khepri-attach-photo.jpg /sdcard/Pictures/khepri-attach-photo.jpg || {
             echo "$flow ($variant): pushing the files failed"
             failed=1
             continue
@@ -109,7 +128,7 @@ for flow in "$@"; do
             "$adb" shell touch /sdcard/Pictures/khepri-attach-photo.jpg &&
             { [ "$sdk" -ge 33 ] || "$adb" push maestro/fixtures/khepri-attach-photo.jpg /sdcard/Download/ > /dev/null; } &&
             { [ "$sdk" -ge 33 ] || "$adb" shell touch /sdcard/Download/khepri-attach-photo.jpg; } &&
-            "$adb" shell content call --uri content://media --method scan_volume --arg external_primary > /dev/null || {
+            index /sdcard/Download/khepri-attach-photo.jpg /sdcard/Pictures/khepri-attach-photo.jpg || {
             echo "$flow ($variant): pushing the photo failed"
             failed=1
             continue
@@ -119,7 +138,7 @@ for flow in "$@"; do
     if [ "$flow" = plan-import ]; then
         "$adb" push maestro/fixtures/khepri-import-plan.csv /sdcard/Download/ > /dev/null &&
             "$adb" shell touch /sdcard/Download/khepri-import-plan.csv &&
-            "$adb" shell content call --uri content://media --method scan_volume --arg external_primary > /dev/null || {
+            index /sdcard/Download/khepri-import-plan.csv || {
             echo "$flow ($variant): pushing the file failed"
             failed=1
             continue
@@ -128,7 +147,7 @@ for flow in "$@"; do
     if [ "$flow" = knowledge ]; then
         "$adb" push maestro/fixtures/khepri-knee-plan.md /sdcard/Download/ > /dev/null &&
             "$adb" shell touch /sdcard/Download/khepri-knee-plan.md &&
-            "$adb" shell content call --uri content://media --method scan_volume --arg external_primary > /dev/null || {
+            index /sdcard/Download/khepri-knee-plan.md || {
             echo "$flow ($variant): pushing the file failed"
             failed=1
             continue

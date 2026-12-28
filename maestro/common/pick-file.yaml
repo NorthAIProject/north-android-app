@@ -1,0 +1,15 @@
+# Picks FILE, which run.sh pushed to Downloads, in Android's file picker. Android 9 lists only
+# media under Recent, where a picker nobody has used yet opens: there it goes to Downloads first.
+appId: ${APP_ID}
+---
+- runFlow:
+    when:
+      visible: "Recent"
+      true: ${SDK < 29}
+    commands:
+      - tapOn: "Show roots"
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - tapOn: "Downloads"
+- tapOn:
+    text: ${FILE}

@@ -272,6 +272,8 @@ onFlowComplete:
     notVisible:
       id: "log-activity-sheet"
     timeout: 20000
+# It is a first workout, which earns an award.
+- runFlow: ../common/close-award.yaml
 - extendedWaitUntil:
     visible:
       id: "session-.*"

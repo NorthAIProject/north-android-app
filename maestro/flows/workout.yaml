@@ -165,6 +165,8 @@ onFlowComplete:
 - takeScreenshot: summary
 - tapOn:
     id: "summary-done"
+# A first workout earns an award, which waits until the summary is closed.
+- runFlow: ../common/close-award.yaml
 # Under it is Today, where the relaunch started. The day is ticked in the plan.
 - tapOn:
     id: "tab-training"

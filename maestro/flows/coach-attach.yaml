@@ -66,8 +66,10 @@ appId: ${APP_ID}
     id: "attach"
 - tapOn:
     id: "attach-files"
-- tapOn:
-    text: "khepri-attach-notes.txt"
+- runFlow:
+    file: ../common/pick-file.yaml
+    env:
+      FILE: "khepri-attach-notes.txt"
 - extendedWaitUntil:
     visible:
       id: "attachment-remove"
@@ -85,8 +87,10 @@ appId: ${APP_ID}
     id: "attach"
 - tapOn:
     id: "attach-files"
-- tapOn:
-    text: "khepri-attach-large.pdf"
+- runFlow:
+    file: ../common/pick-file.yaml
+    env:
+      FILE: "khepri-attach-large.pdf"
 - extendedWaitUntil:
     visible:
       id: "attachment-error"

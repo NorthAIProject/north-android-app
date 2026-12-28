@@ -113,6 +113,8 @@ appId: ${APP_ID}
     index: 0
 - tapOn:
     id: "inbox-file-journal"
+# The first journal entry earns an award.
+- runFlow: ../common/close-award.yaml
 - extendedWaitUntil:
     visible:
       text: "Inbox .1."

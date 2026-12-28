@@ -32,7 +32,8 @@ They are not part of `./gradlew check`. Run every flow on both `debug` and `mini
 | `journal` | Mind, from More: an entry written with a mood | New, `--consented` |
 | `nudges` | Today's bell with its count, and its sheet: a notification marked read, one dismissed, one opened to its screen, the count right each time | New, `--consented --nudges` |
 | `daily-post` | From More: kudos given to today's post and taken back, then a question to the coach with the post named in the composer | New, `--consented --daily-post` |
-| `friends` | From More: a friend's workout and goal in Recent, kudos given and still there on a new screen, the workout and the friend's profile opened, a handle nobody has, an invite link opened from outside that connects its sender, then the leaderboard joined | New, `--consented --social` (three accounts) |
+| `friends` | From More: a friend's workout and goal in Recent, kudos given and still there on a new screen, the coin of an award they earned and the sheet it opens, the workout, the friend's profile and their awards, a handle nobody has, an invite link opened from outside that connects its sender, then the leaderboard joined | New, `--consented --social` (three accounts) |
+| `awards` | One earned elsewhere waits at sign-in, after the tour; it is there again after the app was stopped before Done, and gone after it. A first workout is celebrated once its summary is closed, View on Profile opens your own over Progress, whose card counts them, and `khepri://awards` lists them | New, `--consented --plan --biometrics --friend --unseen-award` (two accounts) |
 | `knowledge` | From More: a note written and read by the server without a pull, a Markdown file picked in Files, sent and read, a heading of its contents jumped to, a word of it searched, the note deleted. `run.sh` pushes the file first. Needs the worker | New, `--consented`, local storage |
 | `workout` | The port of iOS `WorkoutUITests`: a plan's day started, a warm-up and sets logged, the rest made longer, read from the notification and skipped, a pause, the app stopped in the middle of a rest, and a finish with no connection that is saved once the app is back online | New, `--consented --plan --biometrics` |
 | `new-plan` | A plan built from the intake form with the app put away while it is being made: the days picked set the count, and Training shows the plan on return; then a second plan, and back to the first with Follow Another Plan. `stub-ai.py` makes the plan | New, `--consented` |
@@ -43,6 +44,10 @@ They are not part of `./gradlew check`. Run every flow on both `debug` and `mini
 | `export` | Settings, Export My Data: the system file picker closed once without a place, an export with no network that leaves no file, the zip saved to Downloads, then one with no network over the same file, which stays whole (`run.sh` pulls and tests it) | New, `--consented` |
 
 Steps several flows share are in `common/`. Every flow starts from a cleared app, so the guided tour comes up over the tabs the first time they show; `common/skip-tour.yaml` skips it, and a flow runs it before it looks for anything on the tabs (the tour hides them from the accessibility tree). A flow that kills the app skips the tour first, so the finished flag is on disk.
+
+An award just earned comes up over the app and hides what is under it from Maestro. The seeds mark what they earned as seen (all but `--unseen-award`), and a flow whose step earns one runs `common/close-award.yaml` after it.
+
+A flow that opens a pushed file runs `common/pick-file.yaml`: on Android 9 the picker of a new emulator opens on Recent, which lists only media.
 
 ## Run them
 

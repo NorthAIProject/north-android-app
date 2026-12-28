@@ -1,0 +1,152 @@
+# Awards: one earned elsewhere waits at sign-in, after the tour; it is there again after the app was
+# stopped before Done, and gone after it. A first workout is then celebrated once its summary is closed,
+# and View on Profile leads to your own profile over Progress, whose card counts both. Last, all of them
+# from khepri://awards, and one of them large. Needs a new account that has consented, follows a plan, has
+# its measurements and a handle, and has one award no device has shown; see ../README.md.
+appId: ${APP_ID}
+---
+- runFlow: ../common/sign-in.yaml
+# Not common/skip-tour.yaml: it looks for the tabs, and the award covers them as soon as the tour is over.
+- extendedWaitUntil:
+    visible:
+      id: "tour-skip"
+    timeout: 30000
+- assertNotVisible:
+    id: "celebration"
+- tapOn:
+    id: "tour-skip"
+- extendedWaitUntil:
+    visible:
+      id: "celebration"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 5000
+- assertVisible: "First Journal Entry"
+- takeScreenshot: waiting
+# Stopped before Done: nothing was told, so it is shown again.
+- stopApp
+- launchApp:
+    stopApp: false
+- extendedWaitUntil:
+    visible:
+      id: "celebration"
+    timeout: 60000
+- runFlow: ../common/close-award.yaml
+- stopApp
+- launchApp:
+    stopApp: false
+- extendedWaitUntil:
+    visible:
+      id: "tab-training"
+    timeout: 60000
+# Long enough for the app to have asked.
+- extendedWaitUntil:
+    visible:
+      id: "celebration"
+    timeout: 8000
+    optional: true
+- assertNotVisible:
+    id: "celebration"
+# A first workout.
+- tapOn:
+    id: "tab-training"
+- extendedWaitUntil:
+    visible:
+      id: "plan-name"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "plan-day-1"
+    centerElement: true
+- tapOn:
+    id: "plan-day-1"
+- extendedWaitUntil:
+    visible:
+      id: "start-workout"
+    timeout: 20000
+- tapOn:
+    id: "start-workout"
+- extendedWaitUntil:
+    visible:
+      id: "workout-exercise"
+    timeout: 20000
+- tapOn:
+    id: "set-done"
+- extendedWaitUntil:
+    visible:
+      id: "set-entry-sheet"
+    timeout: 10000
+- tapOn:
+    id: "set-weight"
+- inputText: "20"
+- pressKey: Enter
+- tapOn:
+    id: "log-set"
+- extendedWaitUntil:
+    notVisible:
+      id: "set-entry-sheet"
+    timeout: 10000
+- tapOn:
+    id: "workout-end"
+- tapOn:
+    id: "end-finish"
+- extendedWaitUntil:
+    visible:
+      text: "Saved to your activity.*"
+    timeout: 60000
+# The summary is not interrupted.
+- assertNotVisible:
+    id: "celebration"
+- tapOn:
+    id: "summary-done"
+- extendedWaitUntil:
+    visible:
+      id: "celebration"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 5000
+- assertVisible: "First Workout"
+- takeScreenshot: earned
+- tapOn:
+    id: "celebration-profile"
+- extendedWaitUntil:
+    visible:
+      id: "profile"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "profile-all-awards"
+    centerElement: true
+    timeout: 60000
+- assertVisible:
+    id: "award-workouts_1"
+- takeScreenshot: profile
+- tapOn:
+    id: "section-back"
+- extendedWaitUntil:
+    visible:
+      id: "awards-card"
+    timeout: 20000
+- assertVisible: "Earned · .*"
+- takeScreenshot: progress
+- openLink: khepri://awards
+- extendedWaitUntil:
+    visible:
+      id: "award-journal_1"
+    timeout: 20000
+- takeScreenshot: awards
+- tapOn:
+    id: "award-journal_1"
+- extendedWaitUntil:
+    visible:
+      id: "award-sheet"
+    timeout: 10000
+- takeScreenshot: award
+- tapOn:
+    id: "award-done"
+- extendedWaitUntil:
+    notVisible:
+      id: "award-sheet"
+    timeout: 10000
+- assertVisible:
+    id: "award-journal_1"

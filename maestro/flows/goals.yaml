@@ -78,6 +78,8 @@ appId: ${APP_ID}
     timeout: 10000
 - hideKeyboard
 - tapOn: "Run 10 km"
+# The first milestone earns an award.
+- runFlow: ../common/close-award.yaml
 - extendedWaitUntil:
     visible:
       id: "milestone-.*-options"
@@ -139,6 +141,8 @@ appId: ${APP_ID}
 - tapOn:
     id: "goal-status"
 - tapOn: "Achieved"
+# So does a goal reached in time.
+- runFlow: ../common/close-award.yaml
 - extendedWaitUntil:
     visible: ".*Achieved.*"
     timeout: 10000

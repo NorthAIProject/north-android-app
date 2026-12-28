@@ -51,8 +51,10 @@ appId: ${APP_ID}
     id: "knowledge-add"
 - tapOn:
     id: "menu-add-file"
-- tapOn:
-    text: "khepri-knee-plan.md"
+- runFlow:
+    file: ../common/pick-file.yaml
+    env:
+      FILE: "khepri-knee-plan.md"
 - extendedWaitUntil:
     visible:
       text: "Knee plan.*"
