@@ -1,5 +1,7 @@
 package com.fernandocorreia.khepri.feature.progress.ui.navigation
 
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
@@ -22,6 +24,7 @@ import com.fernandocorreia.khepri.core.navigation.NavigationState
 import com.fernandocorreia.khepri.core.navigation.PendingLinks
 import com.fernandocorreia.khepri.core.navigation.QueuedNavigator
 import com.fernandocorreia.khepri.core.navigation.Route
+import com.fernandocorreia.khepri.core.navigation.ui.EntryInstaller
 import com.fernandocorreia.khepri.core.navigation.ui.TabHost
 import com.fernandocorreia.khepri.core.screenshot.ScreenshotHarness
 import com.fernandocorreia.khepri.core.testing.FakeDataChangeBus
@@ -177,10 +180,10 @@ class ProgressTabTest {
     private fun timeline(route: Route.InsightsTimeline) =
         TimelineViewModel(route, LoadTimeline(insightsRepository), navigator, bus, CLOCK, SavedStateHandle())
 
-    private fun show() {
+    private fun show(vararg others: EntryInstaller) {
         val entries = ProgressEntries(insights = { insights }, stats = { stats }, lift = { lift(it) }, pages = pages)
         compose.runOnIdle { host.select(AppTab.Progress) }
-        ScreenshotHarness(compose).show { TabHost(host, setOf(entries)) }
+        ScreenshotHarness(compose).show { TabHost(host, setOf(entries, *others)) }
         compose.waitForIdle()
     }
 
@@ -192,6 +195,18 @@ class ProgressTabTest {
 
     private val top: Route
         get() = compose.runOnIdle { host.stack(AppTab.Progress).last() }
+
+    @Test
+    fun `another feature's header is above the first row, once there are rows`() {
+        val header =
+            object : EntryInstaller {
+                override val headers: Map<AppTab, @Composable () -> Unit> = mapOf(AppTab.Progress to { Text("card") })
+            }
+        show(header)
+        val card = compose.onNodeWithText("card").assertIsDisplayed().fetchSemanticsNode().positionInRoot.y
+        val rows = compose.onNodeWithTag("insights-scroll").fetchSemanticsNode().children.map { it.positionInRoot.y }
+        assertEquals(rows.min(), card)
+    }
 
     @Test
     fun `a lift opens its page, records load when opened, and Back returns`() {

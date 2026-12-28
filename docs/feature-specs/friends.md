@@ -31,6 +31,8 @@ number and Facebook with E3.
 - A person's level on the leaderboard is beside their handle, where it leaves room for the name.
 - Awards are read again after any write, since any can earn a badge, and somebody's are read by handle, so the page says
   what they share now. iOS keeps the list it opened with.
+- A feed moment's coins are side by side under it, each 48 dp to tap. iOS overlaps them beside its title.
+- The awards card on Progress keeps what it shows when a reload fails; iOS empties it.
 
 ## iOS source files
 

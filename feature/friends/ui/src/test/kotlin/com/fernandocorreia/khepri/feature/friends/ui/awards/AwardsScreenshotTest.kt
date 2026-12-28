@@ -12,6 +12,7 @@ import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.screenshot.ScreenshotHarness
 import com.fernandocorreia.khepri.core.ui.Loadable
 import com.fernandocorreia.khepri.core.ui.PageState
+import com.fernandocorreia.khepri.feature.friends.domain.model.Awards
 import com.fernandocorreia.khepri.feature.friends.ui.everyVariant
 import java.time.ZoneOffset
 import org.junit.Rule
@@ -47,6 +48,17 @@ class AwardsScreenshotTest {
         shots.capture("awards_loading")
         state = state.copy(page = PageState(Loadable.Failed(offline)))
         shots.capture("awards_failed")
+    }
+
+    @Test
+    fun `the card on Progress`() {
+        var awards by mutableStateOf<Awards?>(previewAwards)
+        show { AwardsCard(awards, onOpen = {}) }
+        shots.everyVariant("awards_card")
+        awards = previewAwards.copy(earned = emptyList(), challenge = null)
+        shots.capture("awards_card_none")
+        awards = null
+        shots.capture("awards_card_loading")
     }
 
     @Test

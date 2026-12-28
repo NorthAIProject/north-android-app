@@ -1,6 +1,7 @@
 package com.fernandocorreia.khepri.feature.friends.domain.usecase
 
 import com.fernandocorreia.khepri.core.model.Outcome
+import com.fernandocorreia.khepri.feature.friends.domain.model.Awards
 import com.fernandocorreia.khepri.feature.friends.domain.model.AwardsPage
 import com.fernandocorreia.khepri.feature.friends.domain.model.PersonAwards
 import com.fernandocorreia.khepri.feature.friends.domain.repository.AwardsRepository
@@ -20,6 +21,11 @@ class LoadAwards @Inject constructor(private val repository: AwardsRepository) {
             is Outcome.Err -> awards.also { unseen.cancel() }
         }
     }
+}
+
+/** Your awards alone, for a card that marks nothing new. */
+class LoadOwnAwards @Inject constructor(private val repository: AwardsRepository) {
+    suspend operator fun invoke(): Outcome<Awards> = repository.awards()
 }
 
 class LoadPersonAwards @Inject constructor(private val repository: AwardsRepository) {

@@ -27,6 +27,7 @@ import com.fernandocorreia.khepri.core.navigation.AppTab
 import com.fernandocorreia.khepri.core.navigation.Route
 import com.fernandocorreia.khepri.core.navigation.ScreenAsk
 import com.fernandocorreia.khepri.core.navigation.ui.ConsumeAsks
+import com.fernandocorreia.khepri.core.navigation.ui.TabHeader
 import com.fernandocorreia.khepri.core.ui.LocalReduceMotion
 import com.fernandocorreia.khepri.core.ui.R
 import com.fernandocorreia.khepri.core.ui.ShrinkingText
@@ -100,6 +101,7 @@ internal fun InsightsContent(
             ) { summary ->
                 val open = { route: Route -> onEvent(InsightsEvent.Open(route)) }
                 val openMetric = { key: String -> open(Route.InsightMetric(key, state.range)) }
+                TabHeader(AppTab.Progress)
                 OnTrack(summary)
                 state.recovery?.let { RecoverySection(it, openMetric) }
                 AreasSection(summary.scores, state.range, open)

@@ -65,7 +65,8 @@ of celebration when one is earned.
   any can earn a badge; iOS waits for a pull.
 - [x] **4. Coins in the feed and on a profile.** In the feed they are under the moment, side by side, where iOS overlaps
   them beside its title: each keeps a 48 dp target.
-- [ ] **5. Progress card** through `headers`.
+- [x] **5. Progress card** through `headers`. The root places them with `TabHeader(tab)`. A tap before the awards are read
+  opens the awards screen; a failed reload keeps the card, where iOS empties it.
 - [ ] **6. Celebration** through `cover`.
 - [ ] **7. Flows:** `awards` (a badge waiting at sign-in, there again after a kill, gone after Done; a first workout
   celebrated). `maestro/common/close-award.yaml` closes a celebration if one is up, used by the flows that can earn a

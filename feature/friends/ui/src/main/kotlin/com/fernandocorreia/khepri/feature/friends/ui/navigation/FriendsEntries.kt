@@ -4,13 +4,16 @@ import androidx.compose.runtime.Composable
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation3.runtime.EntryProviderScope
 import com.fernandocorreia.khepri.core.common.SignOutCleaner
+import com.fernandocorreia.khepri.core.navigation.AppTab
 import com.fernandocorreia.khepri.core.navigation.Route
 import com.fernandocorreia.khepri.core.navigation.ui.EntryInstaller
 import com.fernandocorreia.khepri.core.navigation.ui.screen
+import com.fernandocorreia.khepri.feature.friends.ui.awards.AwardsCardViewModel
 import com.fernandocorreia.khepri.feature.friends.ui.awards.AwardsScreen
 import com.fernandocorreia.khepri.feature.friends.ui.awards.AwardsViewModel
 import com.fernandocorreia.khepri.feature.friends.ui.awards.PersonAwardsScreen
 import com.fernandocorreia.khepri.feature.friends.ui.awards.PersonAwardsViewModel
+import com.fernandocorreia.khepri.feature.friends.ui.awards.ProgressAwards
 import com.fernandocorreia.khepri.feature.friends.ui.friends.FriendsScreen
 import com.fernandocorreia.khepri.feature.friends.ui.friends.FriendsViewModel
 import com.fernandocorreia.khepri.feature.friends.ui.leaderboard.LeaderboardScreen
@@ -37,6 +40,7 @@ internal constructor(
     internal val workouts: @Composable (Route.ProfileWorkouts) -> ProfileWorkoutsViewModel,
     internal val workout: @Composable (Route.ProfileWorkout) -> ProfileWorkoutViewModel,
     internal val awards: @Composable () -> AwardsViewModel,
+    internal val card: @Composable () -> AwardsCardViewModel,
     internal val theirAwards: @Composable (Route.ProfileAwards) -> PersonAwardsViewModel,
 ) {
     @Inject
@@ -52,6 +56,7 @@ internal constructor(
                 hiltViewModel<ProfileWorkoutViewModel, ProfileWorkoutViewModel.Factory> { it.create(route) }
             },
             awards = { hiltViewModel() },
+            card = { hiltViewModel() },
             theirAwards = { route ->
                 hiltViewModel<PersonAwardsViewModel, PersonAwardsViewModel.Factory> { it.create(route) }
             },
@@ -69,6 +74,9 @@ class FriendsEntries @Inject constructor(private val pages: FriendsPages) : Entr
 
     override val sections: Map<String, @Composable () -> Unit> =
         mapOf("friends" to { FriendsScreen(pages.friends()) }, "awards" to { AwardsScreen(pages.awards()) })
+
+    override val headers: Map<AppTab, @Composable () -> Unit> =
+        mapOf(AppTab.Progress to { ProgressAwards(pages.card()) })
 }
 
 @Module

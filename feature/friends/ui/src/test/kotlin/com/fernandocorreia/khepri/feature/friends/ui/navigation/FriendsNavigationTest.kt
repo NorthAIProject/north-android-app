@@ -1,5 +1,7 @@
 package com.fernandocorreia.khepri.feature.friends.ui.navigation
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasTestTag
@@ -17,6 +19,8 @@ import com.fernandocorreia.khepri.core.navigation.NavigationRegistry
 import com.fernandocorreia.khepri.core.navigation.NavigationState
 import com.fernandocorreia.khepri.core.navigation.QueuedNavigator
 import com.fernandocorreia.khepri.core.navigation.Route
+import com.fernandocorreia.khepri.core.navigation.ui.EntryInstaller
+import com.fernandocorreia.khepri.core.navigation.ui.TabHeader
 import com.fernandocorreia.khepri.core.navigation.ui.TabHost
 import com.fernandocorreia.khepri.core.screenshot.ScreenshotHarness
 import com.fernandocorreia.khepri.core.testing.FakeDataChangeBus
@@ -30,6 +34,7 @@ import com.fernandocorreia.khepri.feature.friends.domain.usecase.LoadAwards
 import com.fernandocorreia.khepri.feature.friends.domain.usecase.LoadBoard
 import com.fernandocorreia.khepri.feature.friends.domain.usecase.LoadFeed
 import com.fernandocorreia.khepri.feature.friends.domain.usecase.LoadOverview
+import com.fernandocorreia.khepri.feature.friends.domain.usecase.LoadOwnAwards
 import com.fernandocorreia.khepri.feature.friends.domain.usecase.LoadPersonAwards
 import com.fernandocorreia.khepri.feature.friends.domain.usecase.LoadProfile
 import com.fernandocorreia.khepri.feature.friends.domain.usecase.LoadProfileWorkout
@@ -44,6 +49,7 @@ import com.fernandocorreia.khepri.feature.friends.domain.usecase.SocialWrites
 import com.fernandocorreia.khepri.feature.friends.ui.FakeAwards
 import com.fernandocorreia.khepri.feature.friends.ui.FakeProfiles
 import com.fernandocorreia.khepri.feature.friends.ui.FakeSocial
+import com.fernandocorreia.khepri.feature.friends.ui.awards.AwardsCardViewModel
 import com.fernandocorreia.khepri.feature.friends.ui.awards.AwardsViewModel
 import com.fernandocorreia.khepri.feature.friends.ui.awards.PersonAwardsViewModel
 import com.fernandocorreia.khepri.feature.friends.ui.friends.FriendsReads
@@ -109,6 +115,7 @@ class FriendsNavigationTest {
             SavedStateHandle(),
         )
     }
+    private val card by lazy { AwardsCardViewModel(LoadOwnAwards(awards), navigator, clock, bus) }
     private val models = mutableMapOf<Route, Any>()
 
     @Suppress("UNCHECKED_CAST") // One kind of ViewModel per route.
@@ -145,6 +152,7 @@ class FriendsNavigationTest {
             workouts = { kept(it) { ProfileWorkoutsViewModel(it, LoadProfileWorkouts(profiles), navigator, clock) } },
             workout = { kept(it) { ProfileWorkoutViewModel(it, LoadProfileWorkout(profiles), navigator, clock) } },
             awards = { kept(Route.Section("awards")) { AwardsViewModel(LoadAwards(awards), navigator, clock, bus) } },
+            card = { card },
             theirAwards = { kept(it) { PersonAwardsViewModel(it, LoadPersonAwards(awards), navigator, clock) } },
         )
 
@@ -236,5 +244,23 @@ class FriendsNavigationTest {
         tap("profile-all-awards")
         compose.onNodeWithTag("person-awards").assertIsDisplayed()
         assertEquals(Route.ProfileAwards("ana_runs", "Ana Maria Reis"), host.stack(AppTab.More).last())
+    }
+
+    @Test
+    fun `the card heads Progress, and leads to your own profile over it`() {
+        val progress =
+            object : EntryInstaller {
+                override val roots: Map<AppTab, @Composable () -> Unit> =
+                    mapOf(AppTab.Progress to { Column { TabHeader(AppTab.Progress) } })
+            }
+        ScreenshotHarness(compose).show { TabHost(host, setOf(progress, FriendsEntries(pages))) }
+        compose.runOnIdle { navigator.select(AppTab.Progress) }
+        compose.waitForIdle()
+        compose.onNodeWithTag("awards-card").performSemanticsAction(SemanticsActions.OnClick)
+        compose.waitForIdle()
+        assertEquals(
+            listOf(Route.TabRoot(AppTab.Progress), Route.Profile("sam_lifts")),
+            host.stack(AppTab.Progress),
+        )
     }
 }
