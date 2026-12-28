@@ -50,6 +50,8 @@ sealed interface FoodLogEvent {
 
     data object LogFood : FoodLogEvent
 
+    data object ScanMeal : FoodLogEvent
+
     data object ImportPlan : FoodLogEvent
 
     data object SetGoal : FoodLogEvent
@@ -92,6 +94,7 @@ constructor(
             FoodLogEvent.Refresh -> page.refresh()
             is FoodLogEvent.Delete -> remove(event.entryId)
             FoodLogEvent.LogFood -> navigator.push(Sheet.LogFood)
+            FoodLogEvent.ScanMeal -> navigator.push(Sheet.ScanMeal)
             FoodLogEvent.ImportPlan -> navigator.push(Sheet.PlanImport(PlanKind.Meal))
             FoodLogEvent.SetGoal -> navigator.push(Route.BodyAndGoal)
         }

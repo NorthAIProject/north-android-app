@@ -17,6 +17,11 @@ sealed interface ThreadEvent {
     /** A file from the picker: [photo] when it came from the photo picker (sent as a JPEG, as iOS does). */
     data class Attach(val uri: String, val photo: Boolean) : ThreadEvent
 
+    /** Opens the camera for the next message's photo. */
+    data object TakePhoto : ThreadEvent
+
+    data class CameraClosed(val taken: Boolean) : ThreadEvent
+
     /** The picker's file could not be read. */
     data object AttachFailed : ThreadEvent
 
@@ -43,4 +48,7 @@ sealed interface ThreadEffect {
 
     /** A New chat started: open it in place of this thread. */
     data class Open(val id: String) : ThreadEffect
+
+    /** The camera app may write its photo to [uri]. */
+    data class OpenCamera(val uri: String) : ThreadEffect
 }

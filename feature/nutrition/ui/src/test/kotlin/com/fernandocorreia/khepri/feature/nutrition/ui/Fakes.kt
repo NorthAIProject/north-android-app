@@ -1,6 +1,9 @@
 package com.fernandocorreia.khepri.feature.nutrition.ui
 
+import com.fernandocorreia.khepri.core.common.PhotoCaptures
+import com.fernandocorreia.khepri.core.common.PickedFiles
 import com.fernandocorreia.khepri.core.model.Outcome
+import com.fernandocorreia.khepri.core.model.PickedFile
 import com.fernandocorreia.khepri.core.model.PlanMacros
 import com.fernandocorreia.khepri.core.model.PlanOverage
 import com.fernandocorreia.khepri.core.navigation.AppDestination
@@ -10,6 +13,7 @@ import com.fernandocorreia.khepri.core.navigation.Route
 import com.fernandocorreia.khepri.core.testing.FakeHeld
 import com.fernandocorreia.khepri.feature.nutrition.domain.model.FoodLog
 import com.fernandocorreia.khepri.feature.nutrition.domain.model.Ingredient
+import com.fernandocorreia.khepri.feature.nutrition.domain.model.LoggedPlate
 import com.fernandocorreia.khepri.feature.nutrition.domain.model.MealPlan
 import com.fernandocorreia.khepri.feature.nutrition.domain.model.MealPlanEdit
 import com.fernandocorreia.khepri.feature.nutrition.domain.model.MealPlanSummary
@@ -17,11 +21,15 @@ import com.fernandocorreia.khepri.feature.nutrition.domain.model.NewIngredient
 import com.fernandocorreia.khepri.feature.nutrition.domain.model.NewMealPlan
 import com.fernandocorreia.khepri.feature.nutrition.domain.model.PlanOptions
 import com.fernandocorreia.khepri.feature.nutrition.domain.model.PlanWrite
+import com.fernandocorreia.khepri.feature.nutrition.domain.model.PlateReader
+import com.fernandocorreia.khepri.feature.nutrition.domain.model.PlateScan
 import com.fernandocorreia.khepri.feature.nutrition.domain.repository.FoodLogRepository
 import com.fernandocorreia.khepri.feature.nutrition.domain.repository.IngredientRepository
 import com.fernandocorreia.khepri.feature.nutrition.domain.repository.MealPlanRepository
 import com.fernandocorreia.khepri.feature.nutrition.domain.repository.MealPlansRepository
+import com.fernandocorreia.khepri.feature.nutrition.domain.repository.PlateScanner
 import com.fernandocorreia.khepri.feature.nutrition.ui.log.previewFoods
+import com.fernandocorreia.khepri.feature.nutrition.ui.scan.previewPlate
 import kotlinx.coroutines.CompletableDeferred
 
 class FakeNavigator : Navigator {
@@ -51,6 +59,7 @@ class FakeNavigator : Navigator {
 class FakeFoodLog : FoodLogRepository {
     val log = FakeHeld<FoodLog>()
     val writes = mutableListOf<String>()
+    val plates = mutableListOf<LoggedPlate>()
     var write: Outcome<Unit> = Outcome.Ok(Unit)
     var gate: CompletableDeferred<Unit>? = null
 
@@ -61,6 +70,11 @@ class FakeFoodLog : FoodLogRepository {
     override suspend fun logIngredient(ingredientId: String, grams: Double) = answer("log $ingredientId $grams")
 
     override suspend fun logMeal(mealId: String) = answer("meal $mealId")
+
+    override suspend fun logPlate(plate: LoggedPlate): Outcome<Unit> {
+        plates += plate
+        return answer("plate ${plate.name}")
+    }
 
     override suspend fun delete(entryId: String) = answer("delete $entryId")
 
@@ -154,3 +168,39 @@ internal val overage =
                 )
             ),
     )
+
+/** Answers every photo with [scan], and [scanned] are the photos it was sent. */
+class FakePlateScanner : PlateScanner {
+    var reader: Outcome<PlateReader?> = Outcome.Ok(PlateReader("Anthropic (Claude)", own = false))
+    var scan: Outcome<PlateScan> = Outcome.Ok(PlateScan.Plate(previewPlate))
+    val scanned = mutableListOf<String>()
+
+    override suspend fun reader() = reader
+
+    override suspend fun scan(photo: PickedFile): Outcome<PlateScan> {
+        scanned += photo.uri
+        return scan
+    }
+}
+
+/** The phone's photos: [captures] the camera may write to, [prepared] made ready to send, until each is let go. */
+class FakePhotos : PickedFiles, PhotoCaptures {
+    val captures = mutableSetOf<String>()
+    val prepared = mutableSetOf<String>()
+    var isReadable = true
+    var isFull = false
+    private var made = 0
+
+    override suspend fun read(uri: String, photo: Boolean): PickedFile? =
+        if (isReadable) PickedFile("ready-$uri", "photo.jpg", "image/jpeg", 1).also { prepared += it.uri } else null
+
+    override suspend fun release(file: PickedFile) {
+        prepared -= file.uri
+    }
+
+    override suspend fun create(): String? = if (isFull) null else "capture-${++made}".also { captures += it }
+
+    override suspend fun discard(uri: String) {
+        captures -= uri
+    }
+}

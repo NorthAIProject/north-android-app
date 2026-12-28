@@ -14,10 +14,12 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -30,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 import com.fernandocorreia.khepri.core.navigation.ui.hideFully
 import com.fernandocorreia.khepri.core.ui.R
+import com.fernandocorreia.khepri.core.ui.hasCamera
 import com.fernandocorreia.khepri.feature.coach.ui.R as CoachR
 import kotlinx.coroutines.launch
 
@@ -39,6 +42,7 @@ import kotlinx.coroutines.launch
 internal fun AttachSheet(onPick: (AttachSource) -> Unit, onDismiss: () -> Unit) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
@@ -47,13 +51,14 @@ internal fun AttachSheet(onPick: (AttachSource) -> Unit, onDismiss: () -> Unit) 
         containerColor = KhepriTheme.colors.background,
     ) {
         AttachChoices(
-            onPick = { source -> scope.launch { sheetState.hideFully() }.invokeOnCompletion { onPick(source) } }
+            onPick = { source -> scope.launch { sheetState.hideFully() }.invokeOnCompletion { onPick(source) } },
+            hasCamera = remember(context) { context.hasCamera() },
         )
     }
 }
 
 @Composable
-internal fun AttachChoices(onPick: (AttachSource) -> Unit, modifier: Modifier = Modifier) {
+internal fun AttachChoices(onPick: (AttachSource) -> Unit, hasCamera: Boolean, modifier: Modifier = Modifier) {
     Column(
         modifier = modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, bottom = 32.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -69,6 +74,11 @@ internal fun AttachChoices(onPick: (AttachSource) -> Unit, modifier: Modifier = 
             style = MaterialTheme.typography.bodyMedium,
             color = KhepriTheme.colors.mutedForeground,
         )
+        if (hasCamera) {
+            Choice(CoachR.drawable.ic_camera, stringResource(R.string.take_photo), "attach-camera") {
+                onPick(AttachSource.Camera)
+            }
+        }
         Choice(CoachR.drawable.ic_photo, stringResource(R.string.photo_library), "attach-photos") {
             onPick(AttachSource.Photos)
         }
@@ -93,5 +103,5 @@ private fun Choice(icon: Int, label: String, tag: String, onClick: () -> Unit) {
 @Preview
 @Composable
 private fun AttachChoicesPreview() {
-    KhepriTheme { AttachChoices(onPick = {}) }
+    KhepriTheme { AttachChoices(onPick = {}, hasCamera = true) }
 }

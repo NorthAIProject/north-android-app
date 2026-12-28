@@ -11,8 +11,10 @@ import com.fernandocorreia.khepri.core.database.snapshot.AccountSnapshots
 import com.fernandocorreia.khepri.core.database.snapshot.Snapshot
 import com.fernandocorreia.khepri.core.model.Outcome
 import com.fernandocorreia.khepri.core.network.apiCall
+import com.fernandocorreia.khepri.feature.nutrition.data.remote.toDto
 import com.fernandocorreia.khepri.feature.nutrition.data.remote.toLog
 import com.fernandocorreia.khepri.feature.nutrition.domain.model.FoodLog
+import com.fernandocorreia.khepri.feature.nutrition.domain.model.LoggedPlate
 import com.fernandocorreia.khepri.feature.nutrition.domain.repository.FoodLogRepository
 import java.time.Clock
 import java.time.Instant
@@ -40,6 +42,8 @@ constructor(private val api: NutritionApi, snapshots: AccountSnapshots, @Account
     }
 
     override suspend fun logMeal(mealId: String): Outcome<Unit> = write { api.logPlanMeal(LogMealRequestDto(mealId)) }
+
+    override suspend fun logPlate(plate: LoggedPlate): Outcome<Unit> = write { api.logMealEstimate(plate.toDto()) }
 
     override suspend fun delete(entryId: String): Outcome<Unit> = write { api.deleteFoodLogEntry(entryId) }
 

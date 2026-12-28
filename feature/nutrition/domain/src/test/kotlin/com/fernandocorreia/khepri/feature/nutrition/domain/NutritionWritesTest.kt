@@ -7,6 +7,7 @@ import com.fernandocorreia.khepri.core.model.Outcome
 import com.fernandocorreia.khepri.core.model.PlanOverage
 import com.fernandocorreia.khepri.core.testing.FakeDataChangeBus
 import com.fernandocorreia.khepri.core.testing.immediateAccountWrites
+import com.fernandocorreia.khepri.feature.nutrition.domain.model.LoggedPlate
 import com.fernandocorreia.khepri.feature.nutrition.domain.model.MealOption
 import com.fernandocorreia.khepri.feature.nutrition.domain.model.MealPlan
 import com.fernandocorreia.khepri.feature.nutrition.domain.model.MealPlanEdit
@@ -92,6 +93,8 @@ class NutritionWritesTest {
         override suspend fun logIngredient(ingredientId: String, grams: Double) = answer
 
         override suspend fun logMeal(mealId: String) = answer
+
+        override suspend fun logPlate(plate: LoggedPlate) = answer
 
         override suspend fun delete(entryId: String) = answer
     }

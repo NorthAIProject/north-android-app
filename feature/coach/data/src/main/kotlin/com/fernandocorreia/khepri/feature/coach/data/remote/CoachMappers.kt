@@ -8,6 +8,7 @@ import com.fernandocorreia.khepri.core.api.model.ConversationListDto
 import com.fernandocorreia.khepri.core.api.model.ConversationSummaryDto
 import com.fernandocorreia.khepri.core.api.model.ReplyRequestDto
 import com.fernandocorreia.khepri.core.api.model.StartConversationRequestDto
+import com.fernandocorreia.khepri.core.network.toEstimate
 import com.fernandocorreia.khepri.feature.coach.domain.model.ApprovalCall
 import com.fernandocorreia.khepri.feature.coach.domain.model.Attachment
 import com.fernandocorreia.khepri.feature.coach.domain.model.ChatMessage
@@ -54,7 +55,10 @@ internal fun ChatAttachmentDto.toAttachment() =
     Attachment(mediaId = mediaId, isImage = kind == "image", mimeType = mimeType, name = name)
 
 internal fun ApprovalDto.toApproval() =
-    ToolApproval(messageId = messageId, calls = calls.map { ApprovalCall(name = it.name, summary = it.summary) })
+    ToolApproval(
+        messageId = messageId,
+        calls = calls.map { ApprovalCall(name = it.name, summary = it.summary, meal = it.meal?.toEstimate()) },
+    )
 
 internal fun ConversationKind.toRequest() =
     StartConversationRequestDto(

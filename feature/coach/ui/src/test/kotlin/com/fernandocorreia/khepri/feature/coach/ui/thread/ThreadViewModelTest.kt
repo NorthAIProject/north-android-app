@@ -3,6 +3,7 @@ package com.fernandocorreia.khepri.feature.coach.ui.thread
 import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.DataScope
 import com.fernandocorreia.khepri.core.model.Outcome
+import com.fernandocorreia.khepri.core.model.PickedFile
 import com.fernandocorreia.khepri.feature.coach.domain.model.ApprovalCall
 import com.fernandocorreia.khepri.feature.coach.domain.model.CoachEvent
 import com.fernandocorreia.khepri.feature.coach.domain.model.ConversationKind
@@ -65,6 +66,52 @@ internal class ThreadViewModelTest : ThreadViewModelHarness() {
         assertNull(state.pendingApproval)
         assertEquals("Logged.", state.messages.last().text)
         assertEquals(DataScope.entries + DataScope.entries, bus.emitted, "on approval, and once the tools' reply ends")
+    }
+
+    @Test
+    fun `a plate is corrected by typing past its card`() {
+        coach.reply = listOf(CoachEvent.Approval(plateApproval), CoachEvent.Done(null))
+        open()
+        send("What is on this plate?")
+        assertEquals(plateApproval, state.pendingApproval)
+        assertTrue(state.canSend, "a correction can be typed")
+
+        coach.reply = listOf(CoachEvent.Token("Noted."), CoachEvent.Done("stored-3"))
+        send("The rice was 200 g")
+        assertNull(state.pendingApproval, "the server withdrew the card")
+        assertEquals(listOf("What is on this plate?", "The rice was 200 g"), coach.sent)
+        model.onEvent(ThreadEvent.Decide(approve = true))
+        settle()
+        assertEquals(emptyList<Boolean>(), coach.decisions)
+    }
+
+    @Test
+    fun `a photo from the camera is attached, and its file deleted`() {
+        open()
+        model.onEvent(ThreadEvent.TakePhoto)
+        settle()
+        assertEquals(ThreadEffect.OpenCamera("capture-1"), effects.last())
+        assertEquals(setOf("capture-1"), captures.here)
+        picked.files["capture-1"] = PickedFile("file:///1", "photo.jpg", "image/jpeg", size = 4)
+        model.onEvent(ThreadEvent.CameraClosed(taken = true))
+        settle()
+        assertEquals(FakeCoachRepository.UPLOADED, state.attachment)
+        assertEquals(emptySet<String>(), captures.here)
+    }
+
+    @Test
+    fun `a camera closed without a photo leaves nothing, and a full phone says so`() {
+        open()
+        model.onEvent(ThreadEvent.TakePhoto)
+        settle()
+        model.onEvent(ThreadEvent.CameraClosed(taken = false))
+        settle()
+        assertEquals(emptySet<String>(), captures.here)
+        assertNull(state.attachment)
+        captures.isFull = true
+        model.onEvent(ThreadEvent.TakePhoto)
+        settle()
+        assertEquals(AttachmentProblem.Unreadable, state.attachmentError)
     }
 
     @Test
