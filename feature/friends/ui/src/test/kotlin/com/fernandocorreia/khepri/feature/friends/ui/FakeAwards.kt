@@ -9,6 +9,7 @@ import com.fernandocorreia.khepri.feature.friends.domain.repository.AwardsReposi
 import com.fernandocorreia.khepri.feature.friends.ui.awards.previewAwards
 import com.fernandocorreia.khepri.feature.friends.ui.awards.previewFirstWorkout
 import com.fernandocorreia.khepri.feature.friends.ui.awards.previewPersonAwards
+import kotlinx.coroutines.CompletableDeferred
 
 class FakeAwards : AwardsRepository {
     val asked = mutableListOf<String>()
@@ -17,12 +18,18 @@ class FakeAwards : AwardsRepository {
     var fresh: List<Award> = listOf(previewFirstWorkout)
     var refusal: AppError? = null
 
+    /** Holds what is asked for your awards until completed. */
+    var gate: CompletableDeferred<Unit>? = null
+
     private fun <T> answer(name: String, value: T): Outcome<T> {
         asked += name
         return refusal?.let { Outcome.Err(it) } ?: Outcome.Ok(value)
     }
 
-    override suspend fun awards() = answer("awards", mine)
+    override suspend fun awards(): Outcome<Awards> {
+        gate?.await()
+        return answer("awards", mine)
+    }
 
     override suspend fun awardsOf(handle: String) = answer("awards of $handle", theirs)
 

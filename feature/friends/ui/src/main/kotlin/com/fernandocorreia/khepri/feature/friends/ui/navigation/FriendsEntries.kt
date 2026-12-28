@@ -11,6 +11,8 @@ import com.fernandocorreia.khepri.core.navigation.ui.screen
 import com.fernandocorreia.khepri.feature.friends.ui.awards.AwardsCardViewModel
 import com.fernandocorreia.khepri.feature.friends.ui.awards.AwardsScreen
 import com.fernandocorreia.khepri.feature.friends.ui.awards.AwardsViewModel
+import com.fernandocorreia.khepri.feature.friends.ui.awards.CelebrationCover
+import com.fernandocorreia.khepri.feature.friends.ui.awards.CelebrationViewModel
 import com.fernandocorreia.khepri.feature.friends.ui.awards.PersonAwardsScreen
 import com.fernandocorreia.khepri.feature.friends.ui.awards.PersonAwardsViewModel
 import com.fernandocorreia.khepri.feature.friends.ui.awards.ProgressAwards
@@ -41,6 +43,7 @@ internal constructor(
     internal val workout: @Composable (Route.ProfileWorkout) -> ProfileWorkoutViewModel,
     internal val awards: @Composable () -> AwardsViewModel,
     internal val card: @Composable () -> AwardsCardViewModel,
+    internal val celebration: @Composable () -> CelebrationViewModel,
     internal val theirAwards: @Composable (Route.ProfileAwards) -> PersonAwardsViewModel,
 ) {
     @Inject
@@ -57,6 +60,7 @@ internal constructor(
             },
             awards = { hiltViewModel() },
             card = { hiltViewModel() },
+            celebration = { hiltViewModel() },
             theirAwards = { route ->
                 hiltViewModel<PersonAwardsViewModel, PersonAwardsViewModel.Factory> { it.create(route) }
             },
@@ -77,6 +81,8 @@ class FriendsEntries @Inject constructor(private val pages: FriendsPages) : Entr
 
     override val headers: Map<AppTab, @Composable () -> Unit> =
         mapOf(AppTab.Progress to { ProgressAwards(pages.card()) })
+
+    override val cover: @Composable (Boolean) -> Unit = { isFree -> CelebrationCover(pages.celebration(), isFree) }
 }
 
 @Module

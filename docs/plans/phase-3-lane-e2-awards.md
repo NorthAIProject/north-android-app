@@ -67,7 +67,8 @@ of celebration when one is earned.
   them beside its title: each keeps a 48 dp target.
 - [x] **5. Progress card** through `headers`. The root places them with `TabHeader(tab)`. A tap before the awards are read
   opens the awards screen; a failed reload keeps the card, where iOS empties it.
-- [ ] **6. Celebration** through `cover`.
+- [x] **6. Celebration** through `cover`. `MainTabs` tells it whether the person is free; it waits for the guided tour from
+  before the tour starts. View on Profile waits two seconds at most for the handle, then opens the awards screen.
 - [ ] **7. Flows:** `awards` (a badge waiting at sign-in, there again after a kill, gone after Done; a first workout
   celebrated). `maestro/common/close-award.yaml` closes a celebration if one is up, used by the flows that can earn a
   badge; seeds mark what they earn as seen, except this one. The whole device suite on both builds, docs, gate, review.

@@ -153,6 +153,7 @@ class FriendsNavigationTest {
             workout = { kept(it) { ProfileWorkoutViewModel(it, LoadProfileWorkout(profiles), navigator, clock) } },
             awards = { kept(Route.Section("awards")) { AwardsViewModel(LoadAwards(awards), navigator, clock, bus) } },
             card = { card },
+            celebration = { error("drawn by the app, not by a tab") },
             theirAwards = { kept(it) { PersonAwardsViewModel(it, LoadPersonAwards(awards), navigator, clock) } },
         )
 

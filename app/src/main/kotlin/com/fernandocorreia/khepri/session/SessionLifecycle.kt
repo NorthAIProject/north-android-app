@@ -7,6 +7,7 @@ import com.fernandocorreia.khepri.core.common.ApplicationScope
 import com.fernandocorreia.khepri.core.network.multipart.PhotoLeftovers
 import com.fernandocorreia.khepri.core.session.AppPhase
 import com.fernandocorreia.khepri.core.session.SessionManager
+import com.fernandocorreia.khepri.feature.friends.domain.AwardsCenter
 import com.fernandocorreia.khepri.feature.friends.ui.navigation.PendingInvite
 import com.fernandocorreia.khepri.feature.workout.ui.navigation.WorkoutReturn
 import javax.inject.Inject
@@ -19,8 +20,9 @@ import kotlinx.coroutines.launch
  * when protected data becomes available. (The app is not direct-boot aware, so it never runs before the first unlock.)
  *
  * It also builds [WorkoutReturn], so a workout left under way opens as soon as its account is signed in, and
- * [PendingInvite], so a friend's link tapped before there was an account counts; and it clears the photos an earlier
- * process left in the cache.
+ * [PendingInvite], so a friend's link tapped before there was an account counts; it has [AwardsCenter] ask what was
+ * earned at sign-in, after a write and each time the app comes forward; and it clears the photos an earlier process
+ * left in the cache.
  */
 class SessionLifecycle
 @Inject
@@ -28,12 +30,14 @@ constructor(
     private val manager: SessionManager,
     private val workouts: WorkoutReturn,
     private val invites: PendingInvite,
+    private val awards: AwardsCenter,
     private val leftovers: Provider<PhotoLeftovers>,
     @ApplicationScope private val scope: CoroutineScope,
 ) {
     fun install() {
         scope.launch { manager.start() }
         scope.launch { leftovers.get().clear() }
+        scope.launch { awards.watch() }
         ProcessLifecycleOwner.get()
             .lifecycle
             .addObserver(
@@ -42,6 +46,7 @@ constructor(
                         retryIfLocked()
                         workouts.onForeground()
                         invites.redeem()
+                        awards.refresh()
                     }
                 }
             )

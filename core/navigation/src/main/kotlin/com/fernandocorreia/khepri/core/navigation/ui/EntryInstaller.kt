@@ -59,6 +59,14 @@ public interface EntryInstaller {
      */
     public val shell: (@Composable (place: Route, content: @Composable () -> Unit) -> Unit)?
         get() = null
+
+    /**
+     * Drawn over all of the signed-in app, in a window of its own, by a feature that knows when it has something to
+     * show there (an award just earned). `isFree` is false while something else holds the person: a sheet, a
+     * full-screen route, the guided tour or the consent question. One feature at most.
+     */
+    public val cover: (@Composable (isFree: Boolean) -> Unit)?
+        get() = null
 }
 
 /** Lets a tab root's last row scroll clear of what floats over it (iOS `orbClearance`). */

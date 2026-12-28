@@ -81,6 +81,22 @@ class AwardsScreenshotTest {
     }
 
     @Test
+    fun `awards just earned`() {
+        var state by mutableStateOf(CelebrationUiState(ZoneOffset.UTC, listOf(previewFirstWorkout, previewStreak)))
+        show { Celebration(state, onEvent = {}) }
+        shots.everyVariant("celebration")
+        state = state.copy(awards = listOf(previewMedal))
+        shots.capture("celebration_one")
+    }
+
+    @Test
+    fun `awards just earned, over the app`() {
+        show { CelebrationWindow(CelebrationUiState(ZoneOffset.UTC, listOf(previewStreak)), onEvent = {}) }
+        compose.waitForIdle()
+        shots.captureScreen("celebration_window")
+    }
+
+    @Test
     fun `somebody's awards`() {
         var state by mutableStateOf(previewPersonAwards.shown())
         show { PersonAwardsContent(state, onEvent = {}) }
