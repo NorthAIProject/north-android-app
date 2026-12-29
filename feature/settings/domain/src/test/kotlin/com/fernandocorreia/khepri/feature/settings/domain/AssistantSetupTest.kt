@@ -11,9 +11,9 @@ class AssistantSetupTest {
     private val url = "https://kheprios.com/mcp"
 
     @Test
-    fun `the message names Khepri, the URL and where the key goes`() {
+    fun `the message names Rumosol, the URL and where the key goes`() {
         val message = AssistantSetup.message(url)
-        assertTrue(message.contains("custom connector named Khepri"))
+        assertTrue(message.contains("custom connector named Rumosol"))
         assertTrue(message.contains("streamable HTTP at https://kheprios.com/mcp."))
         assertTrue(message.contains("\"Authorization: Bearer <key>\""))
         assertTrue(message.contains("secure credential prompt"))

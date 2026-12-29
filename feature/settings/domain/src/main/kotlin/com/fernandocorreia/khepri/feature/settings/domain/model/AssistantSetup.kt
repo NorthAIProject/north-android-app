@@ -21,7 +21,7 @@ data class AssistantSetup(val connectorUrl: String, val message: String) {
          */
         fun message(connectorUrl: String): String =
             listOf(
-                    "Create a custom connector named Khepri. " +
+                    "Create a custom connector named Rumosol. " +
                         "It is a remote MCP server using streamable HTTP at $connectorUrl.",
                     "It needs the header \"Authorization: Bearer <key>\".",
                     "Ask me for the key through your secure credential prompt, not in this chat.",

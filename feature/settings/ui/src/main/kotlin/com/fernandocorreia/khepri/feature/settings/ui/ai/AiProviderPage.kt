@@ -71,7 +71,7 @@ internal fun AiProviderContent(
                         modifier = Modifier.testTag("ai-change-key"),
                     )
                     NavigationRow(
-                        stringResource(R.string.use_khepris_providers),
+                        stringResource(R.string.use_rumosols_providers),
                         onClick = { onEvent(AiProviderEvent.UseKhepris) },
                         chevron = false,
                         tint = KhepriTheme.colors.destructive,
@@ -82,7 +82,7 @@ internal fun AiProviderContent(
             else ->
                 GroupedSection(footer = stringResource(R.string.bring_a_key_from_a_provider_you_already)) {
                     InfoLine(
-                        stringResource(R.string.your_coach_runs_on_khepris_providers),
+                        stringResource(R.string.your_coach_runs_on_rumosols_providers),
                         muted = false,
                         tag = "ai-none",
                     )
@@ -99,7 +99,7 @@ internal fun AiProviderContent(
 
 @Composable
 private fun InUse(settings: AiSettings, current: AiCurrent) {
-    GroupedSection(footer = stringResource(R.string.if_this_provider_refuses_or_runs_out_of)) {
+    GroupedSection(footer = stringResource(R.string.if_this_provider_refuses_or_runs_out_of_2)) {
         ValueRow(stringResource(R.string.provider), settings.label(current.provider), tag = "ai-provider")
         ValueRow(stringResource(R.string.key), current.keyHint, tag = "ai-key-hint")
         if (current.model != null) ValueRow(stringResource(R.string.model), current.model.orEmpty(), tag = "ai-model")

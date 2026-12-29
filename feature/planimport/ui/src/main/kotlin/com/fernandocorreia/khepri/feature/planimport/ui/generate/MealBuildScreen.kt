@@ -125,7 +125,7 @@ private fun Answers(state: MealBuildUiState, onEvent: (MealBuildEvent) -> Unit) 
             R.string.dairy_peanuts_mushrooms,
             form.exclusions,
             "meal-build-exclusions",
-            footer = R.string.separate_them_with_commas_khepri_also,
+            footer = R.string.separate_them_with_commas_rumosol_also,
         ) {
             onEvent(MealBuildEvent.Exclusions(it))
         }
