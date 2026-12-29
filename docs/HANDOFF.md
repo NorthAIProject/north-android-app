@@ -18,7 +18,7 @@ Merged last: awards (#27), the Rumosol name and links (#28, #30), Today's live c
 
 ### Tested, and not
 
-- CI passed on #31 and #32. When this was written, the run on `main` with #33 was still going: check it with `gh run list --branch main`.
+- CI passed on #31 and #32. **`main` is red since #33:** the new colours were merged before the screenshots were recorded again, so 284 tests fail, and detekt fails in `core/designsystem`. The fix was under way when this was written, on `feat/orbit-palette` or a branch beside it. Until `gh run list --branch main` shows a pass, a new branch starts red too.
 - The whole Maestro suite last ran on 2026-12-29, Android 17 `debug`, before #28 to #33 reached the branch: 39 of 42 passed. The other three passed once `main` had the Rumosol name.
 - **Not run since:** the other flows, `minified`, and Android 9. No flow has run with the new colours or the midnight fix.
 - **Never done:** a real phone, TalkBack, and side by side with an iPhone.
@@ -43,7 +43,7 @@ Before starting, read `CLAUDE.md`, then `docs/feature-template.md`, then the mod
 
 ## Next steps
 
-In this order. Each is its own session and branch, with a task-level plan in `docs/plans/` first.
+First see that `main` is green again (above). Then, in this order. Each is its own session and branch, with a task-level plan in `docs/plans/` first.
 
 1. **Prove what is already built.** Many open rows in Root and shell, Deep links, Auth, Coach and Plan import have code and often a flow that taps through them. Add the missing assertion, run it, tick the row. For Awards, `awards.yaml` still has to assert `monthly-challenge`. No backend work needed.
 2. **Health Connect trial (S4), then the Fitness screen.** S4 in `docs/plans/phase-0-spikes.md` has no result in `docs/spikes/`, and Phase 4 health depends on it. Then the Fitness screen against a demo source (Lane C item 7), Health Connect behind it (Phase 4, Track H), and last the fitness-week card on Today, which opens it. The backend already accepts `health_connect`.
