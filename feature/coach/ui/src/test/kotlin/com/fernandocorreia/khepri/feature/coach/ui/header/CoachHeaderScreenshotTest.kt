@@ -73,7 +73,7 @@ class CoachHeaderScreenshotTest {
     fun `the header reads as one heading with the coach's name and status`() {
         activity = CoachActivity.resolve(ThreadPhase.Ready, done = true)
         show()
-        compose.onNodeWithTag("coach-header").assertContentDescriptionEquals("Khepri, is done")
+        compose.onNodeWithTag("coach-header").assertContentDescriptionEquals("Rumosol, is done")
     }
 
     @Test

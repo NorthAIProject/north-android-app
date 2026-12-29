@@ -18,7 +18,7 @@ import com.fernandocorreia.khepri.feature.onboarding.ui.wizard.WizardChrome
 internal fun WelcomeStep(displayName: String?, onContinue: () -> Unit, modifier: Modifier = Modifier) {
     WizardChrome(
         headline =
-            displayName?.let { stringResource(R.string.welcome_x, it) } ?: stringResource(R.string.welcome_to_khepri),
+            displayName?.let { stringResource(R.string.welcome_x, it) } ?: stringResource(R.string.welcome_to_rumosol),
         subhead = stringResource(R.string.a_coach_that_remembers_across_your_goals),
         primary = stringResource(R.string.get_started),
         onPrimary = onContinue,

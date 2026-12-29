@@ -29,7 +29,7 @@ import com.fernandocorreia.khepri.core.ui.openOrIgnore
 fun AiConsentDisclosure(recipients: List<String>, modifier: Modifier = Modifier) {
     val uri = LocalUriHandler.current
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(20.dp)) {
-        Text(stringResource(R.string.khepris_coach_reports_meal_and_training))
+        Text(stringResource(R.string.rumosols_coach_reports_meal_and_training))
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(stringResource(R.string.what_is_sent), style = MaterialTheme.typography.titleMedium)
             Bullet(stringResource(R.string.what_you_write_coach_messages_check_ins))
@@ -46,7 +46,7 @@ fun AiConsentDisclosure(recipients: List<String>, modifier: Modifier = Modifier)
                 color = KhepriTheme.colors.mutedForeground,
             )
         }
-        Text(stringResource(R.string.your_data_is_used_to_answer_you_and_to))
+        Text(stringResource(R.string.your_data_is_used_to_answer_you_and_to_2))
         TextButton(onClick = { uri.openOrIgnore(PRIVACY_URL) }) {
             Text(stringResource(R.string.read_the_privacy_policy))
         }

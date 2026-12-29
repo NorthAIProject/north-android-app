@@ -184,7 +184,7 @@ private fun AppSection(
         )
         if (state.askToRate != null) {
             SwitchRow(
-                label = stringResource(R.string.ask_me_to_rate_khepri),
+                label = stringResource(R.string.ask_me_to_rate_rumosol),
                 checked = state.askToRate,
                 onCheckedChange = { onEvent(SettingsEvent.AskToRate(it)) },
                 icon = painterResource(SettingsR.drawable.ic_rate),
@@ -284,7 +284,7 @@ private fun SignOutDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
         onDismissRequest = onDismiss,
         // A dialog is its own window: the activity's resource-id switch does not reach it.
         modifier = Modifier.semantics { testTagsAsResourceId = true },
-        title = { Text(stringResource(R.string.sign_out_of_khepri)) },
+        title = { Text(stringResource(R.string.sign_out_of_rumosol)) },
         confirmButton = {
             TextButton(onClick = onConfirm, modifier = Modifier.testTag("sign-out-confirm")) {
                 Text(stringResource(R.string.sign_out), color = KhepriTheme.colors.destructive)

@@ -76,7 +76,7 @@ class WizardScreenTest {
     fun `a blank name is welcomed without it`() {
         screen = screen.copy(displayName = null)
         show()
-        compose.onNodeWithText("Welcome to Khepri").assertExists()
+        compose.onNodeWithText("Welcome to Rumosol").assertExists()
     }
 
     @Test

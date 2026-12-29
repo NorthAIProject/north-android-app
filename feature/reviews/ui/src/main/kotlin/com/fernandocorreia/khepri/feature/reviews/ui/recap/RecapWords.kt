@@ -45,8 +45,8 @@ internal fun Recap.inWords(range: RecapRange): String {
             .map { (label, value) -> "${stringResource(label)}: ${wholeNumber(value.toDouble())}" }
     val said =
         when (range) {
-            RecapRange.Week -> R.string.my_last_7_days_on_khepri_x
-            RecapRange.Month -> R.string.my_last_30_days_on_khepri_x
+            RecapRange.Week -> R.string.my_last_7_days_on_rumosol_x
+            RecapRange.Month -> R.string.my_last_30_days_on_rumosol_x
         }
     return stringResource(said, numbers.joinToString(" · "))
 }

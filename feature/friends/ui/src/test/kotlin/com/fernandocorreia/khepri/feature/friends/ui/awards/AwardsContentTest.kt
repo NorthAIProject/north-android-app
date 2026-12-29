@@ -73,7 +73,7 @@ class AwardsContentTest {
         }
         // 02:30 on the 20th in London is still the 19th in Lima.
         compose.onNodeWithText("Earned Oct 19, 2026").assertIsDisplayed()
-        compose.onNodeWithText("Earned by 38% of Khepri members").assertIsDisplayed()
+        compose.onNodeWithText("Earned by 38% of Rumosol members").assertIsDisplayed()
         compose.onNodeWithTag("award-done").performSemanticsAction(SemanticsActions.OnClick)
         compose.waitForIdle()
         compose.onNodeWithTag("award-sheet").assertDoesNotExist()

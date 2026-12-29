@@ -75,7 +75,7 @@ public fun ShareCard(
 
 private fun brandText(size: Int) = TextStyle(color = ShareInk.Ivory, fontSize = size.sp, fontFamily = MarcellusFamily)
 
-private const val BRAND = "Khepri"
+private const val BRAND = "Rumosol"
 private const val ADDRESS = "kheprios.com"
 private const val BRAND_SIZE = 17
 private const val HEADING_SIZE = 32

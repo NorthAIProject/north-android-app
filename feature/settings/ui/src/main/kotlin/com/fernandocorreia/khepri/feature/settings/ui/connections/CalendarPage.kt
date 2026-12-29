@@ -128,7 +128,7 @@ private fun Connect(state: CalendarUiState, onEvent: (CalendarEvent) -> Unit) {
                 modifier = Modifier.semantics { contentDataType = ContentDataType.None }.testTag("calendar-token"),
             )
             Text(
-                stringResource(R.string.a_calendar_you_run_behind_an_mcp_server),
+                stringResource(R.string.a_calendar_you_run_behind_an_mcp_server_2),
                 style = MaterialTheme.typography.bodySmall,
                 color = KhepriTheme.colors.mutedForeground,
                 modifier = Modifier.padding(horizontal = KhepriTheme.spacing.lg),
