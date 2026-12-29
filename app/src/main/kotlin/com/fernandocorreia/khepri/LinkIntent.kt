@@ -2,6 +2,7 @@ package com.fernandocorreia.khepri
 
 import android.content.Intent
 import android.net.Uri
+import com.fernandocorreia.khepri.core.navigation.DeepLinkParser
 
 /** Which intents carry a link, and what is left of one once it is used. */
 internal object LinkIntent {
@@ -26,18 +27,16 @@ internal object LinkIntent {
 
     /**
      * A web link the app does not handle, aimed at a browser: a plain VIEW intent would come back to this activity once
-     * the `kheprios.com` filter is verified. The selector, which Android resolves in place of the intent, is a web link
-     * with no host: browsers take any https link, while this app's filter names its host. Only this app's own web links
-     * are forwarded: the activity is exported, and another app must not use it to open arbitrary sites. Custom-scheme
-     * links have nowhere else to go.
+     * the web link filter is verified. The selector, which Android resolves in place of the intent, is a web link with
+     * no host: browsers take any https link, while this app's filter names its hosts. Only this app's own web links are
+     * forwarded: the activity is exported, and another app must not use it to open arbitrary sites. Custom-scheme links
+     * have nowhere else to go.
      */
     fun browser(intent: Intent): Intent? {
-        val uri = intent.data?.takeIf { it.scheme == "https" && it.host == WEB_HOST } ?: return null
+        val uri = intent.data?.takeIf { it.scheme == "https" && it.host in DeepLinkParser.webHosts } ?: return null
         return Intent(Intent.ACTION_VIEW, uri).addCategory(Intent.CATEGORY_BROWSABLE).apply {
             selector =
                 Intent(Intent.ACTION_VIEW, Uri.Builder().scheme("https").build()).addCategory(Intent.CATEGORY_BROWSABLE)
         }
     }
-
-    private const val WEB_HOST = "kheprios.com"
 }

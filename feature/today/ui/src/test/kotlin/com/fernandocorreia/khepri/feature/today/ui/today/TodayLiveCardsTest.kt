@@ -30,6 +30,7 @@ import com.fernandocorreia.khepri.feature.today.ui.firstWeek
 import com.fernandocorreia.khepri.feature.today.ui.lighterOffer
 import com.fernandocorreia.khepri.feature.today.ui.missedSession
 import com.fernandocorreia.khepri.feature.today.ui.today as todayFixture
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
@@ -52,6 +53,7 @@ class TodayLiveCardsTest {
     private val navigator = FakeNavigator()
     private val bus = FakeDataChangeBus()
     private val cards = FakeTodayCards()
+    private val clock = MovableClock(NOW, ZONE)
     private val watching = CoroutineScope(SupervisorJob())
 
     private val model by lazy {
@@ -66,7 +68,7 @@ class TodayLiveCardsTest {
             LoadYourWeek { Outcome.Ok(previewWeek) },
             cards.holder(bus),
             navigator,
-            MovableClock(NOW, ZONE),
+            clock,
             bus,
             SavedStateHandle(),
         )
@@ -115,6 +117,42 @@ class TodayLiveCardsTest {
         )
         model.onEvent(TodayEvent.OpenFirstWeekReview)
         assertEquals(listOf<Any>(Sheet.FirstWeekReview), navigator.opened)
+    }
+
+    @Test
+    fun `at midnight yesterday's cards go and cannot be answered, though a refresh still hangs`() {
+        cards.week = Outcome.Ok(firstWeek(day = 3))
+        cards.lighter = Outcome.Ok(lighterOffer)
+        watch()
+        val network = CompletableDeferred<Unit>()
+        repository.gate = network
+        model.onEvent(TodayEvent.Reload)
+        settle()
+        assertEquals(lighterOffer, state.cards.lighterDay)
+
+        val notOffered = lighterOffer.copy(offered = false)
+        cards.week = Outcome.Ok(firstWeek(day = 4))
+        cards.lighter = Outcome.Ok(notOffered)
+        val week = cards.hold("week")
+        val lighter = cards.hold("lighter")
+        clock.now = TODAY.plusDays(1).atStartOfDay(ZONE).toInstant()
+        main.dispatcher.scheduler.advanceTimeBy(60_000L)
+        settle()
+        assertEquals(CardsState(), state.cards)
+        model.onEvent(TodayEvent.ChooseLighter(lighter = true))
+        model.onEvent(TodayEvent.MarkFirstWeekDone)
+        settle()
+        assertEquals(emptyList<String>(), cards.calls.filter { it == "choose true" || it == "done" })
+
+        // The new day's cards do not wait for the refresh that hangs.
+        week.complete(Unit)
+        lighter.complete(Unit)
+        settle()
+        assertEquals(4, state.cards.firstWeek?.day)
+        assertEquals(notOffered, state.cards.lighterDay)
+        network.complete(Unit)
+        settle()
+        assertEquals(4, state.cards.firstWeek?.day)
     }
 
     @Test

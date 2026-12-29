@@ -220,10 +220,11 @@ constructor(
     /**
      * Starts a refresh and returns at once, so stored content reaches the screen before the network answers. While one
      * runs, a write ([rerun]) asks for one more round after it, since the running round may have read the old value; an
-     * appear, a pull or a foreground return joins the running round.
+     * appear, a pull or a foreground return joins the running round. The cards turn to a new day without waiting.
      */
     private fun launchRefresh(rerun: Boolean) {
         if (refreshing?.isActive == true) {
+            cards.turnTo(today())
             if (rerun) again = true
             return
         }
