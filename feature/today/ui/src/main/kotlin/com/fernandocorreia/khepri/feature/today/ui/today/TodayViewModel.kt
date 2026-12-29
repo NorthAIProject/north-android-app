@@ -176,6 +176,7 @@ constructor(
                 navigator.open(AppDestination.CheckInFlow)
             }
             TodayEvent.OpenQuickAdd -> navigator.push(Sheet.QuickAdd)
+            TodayEvent.OpenBody -> navigator.push(Sheet.Body)
             TodayEvent.OpenRecap -> navigator.push(Sheet.Recap)
             TodayEvent.MarkFirstWeekDone -> cards.markDone()
             TodayEvent.OpenFirstWeekReview -> navigator.push(Sheet.FirstWeekReview)

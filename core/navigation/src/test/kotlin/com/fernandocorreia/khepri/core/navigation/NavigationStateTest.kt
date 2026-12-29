@@ -270,6 +270,16 @@ class NavigationStateTest {
     }
 
     @Test
+    fun `the body sheet survives process death, with the page opened over it`() = runTest {
+        val handle = SavedStateHandle()
+        val state = state(handle)
+        state.apply(NavCommand.Push(Sheet.Body))
+        state.apply(NavCommand.Push(Route.BodyAndGoal))
+        val restored = state(SavedStateHandle(mapOf("navigation" to handle.get<String>("navigation"))))
+        assertEquals(listOf(Route.TabRoot(Today), Sheet.Body, Route.BodyAndGoal), restored.stack(Today))
+    }
+
+    @Test
     fun `a link to another tab leaves the check-in sheet waiting on its tab, through process death too`() = runTest {
         val handle = SavedStateHandle()
         val state = state(handle)

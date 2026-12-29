@@ -23,6 +23,8 @@ sealed interface TodayEvent {
 
     data object OpenQuickAdd : TodayEvent
 
+    data object OpenBody : TodayEvent
+
     data object OpenRecap : TodayEvent
 
     /** The first week's small thing is done today. */

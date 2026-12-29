@@ -101,7 +101,11 @@ private fun MyDay(
                 }
             }
         }
-        BodyCard(day.body, onHorizon = { onEvent(TodayEvent.OpenLink(HORIZON)) })
+        BodyCard(
+            day.body,
+            onUpdate = { onEvent(TodayEvent.OpenBody) },
+            onHorizon = { onEvent(TodayEvent.OpenLink(HORIZON)) },
+        )
         DayTimeline(day, zone, onOpen = { onEvent(TodayEvent.OpenLink(it)) })
         if (trends != null && (trends.series.isNotEmpty() || trends.fasts.isNotEmpty())) TrendsSection(trends, zone)
     }

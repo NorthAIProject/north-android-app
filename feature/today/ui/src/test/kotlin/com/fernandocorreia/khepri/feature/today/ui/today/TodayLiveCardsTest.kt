@@ -116,4 +116,10 @@ class TodayLiveCardsTest {
         model.onEvent(TodayEvent.OpenFirstWeekReview)
         assertEquals(listOf<Any>(Sheet.FirstWeekReview), navigator.opened)
     }
+
+    @Test
+    fun `Update body pushes the body sheet`() {
+        model.onEvent(TodayEvent.OpenBody)
+        assertEquals(listOf<Any>(Sheet.Body), navigator.opened)
+    }
 }
