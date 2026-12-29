@@ -38,11 +38,14 @@ appId: ${APP_ID}
 - tapOn:
     id: "lighter-take"
 - runFlow: ../common/close-award.yaml
+# The card is shorter now. Up to the message above it, so Undo is not half under the header, where a tap hits the bell.
 - scrollUntilVisible:
     element:
-      id: "lighter-undo"
-    centerElement: true
+      id: "coach-outreach"
+    direction: UP
     timeout: 20000
+- assertVisible:
+    id: "lighter-undo"
 - takeScreenshot: lighter-taken
 - tapOn:
     id: "lighter-undo"
@@ -50,6 +53,9 @@ appId: ${APP_ID}
     notVisible:
       id: "lighter-day-card"
     timeout: 20000
+# Gone, not covered by a sheet.
+- assertVisible:
+    id: "tab-today"
 - scrollUntilVisible:
     element:
       id: "goal-.*"

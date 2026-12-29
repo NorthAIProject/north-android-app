@@ -90,7 +90,7 @@ private fun WhatNext(onOpen: (NextStep) -> Unit) {
             modifier = Modifier.semantics { heading() },
         )
         Text(
-            stringResource(R.string.the_rest_of_khepri_is_open_now_pick_one),
+            stringResource(R.string.the_rest_of_rumosol_is_open_now_pick_one),
             style = MaterialTheme.typography.bodyMedium,
             color = KhepriTheme.colors.mutedForeground,
         )

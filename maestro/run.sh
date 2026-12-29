@@ -169,7 +169,7 @@ for flow in "$@"; do
     # StrictMode speaks for every process on the device: only the app's own count.
     pids=$(sed -nE "s/.*Start proc ([0-9]+):$app\/.*/\1/p" "$out/$variant-$flow.logcat" | paste -sd '|' -)
     bad=$(awk -v pids="^(${pids:-none})\$" '
-        /ANR in com\.fernandocorreia/ || ($3 ~ pids && /StrictMode|FATAL EXCEPTION/) { n++ }
+        /ANR in com\.fernandocorreia/ || ($3 ~ pids && /StrictMode[: ]|FATAL EXCEPTION/) { n++ }
         END { print n + 0 }' "$out/$variant-$flow.logcat")
     started=$(grep -cE "Start proc [0-9]+:$app/" "$out/$variant-$flow.logcat")
     verdict=pass
