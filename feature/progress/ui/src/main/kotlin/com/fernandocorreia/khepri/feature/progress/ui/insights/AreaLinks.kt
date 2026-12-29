@@ -43,8 +43,8 @@ internal fun MoreSection(range: String, open: (Route) -> Unit) {
         MoreRow(R.string.training_stats, ProgressR.drawable.ic_stats, "training-stats") { open(Route.TrainingStats) }
         MoreRow(R.string.horizon, ProgressR.drawable.ic_horizon, "horizon") { open(Sheet.Horizon) }
         MoreRow(R.string.consistency, ProgressR.drawable.ic_consistency, "consistency") { open(Route.Consistency) }
-        AreaRow(InsightsArea.Sleep, ProgressR.drawable.ic_sleep, range, open)
-        AreaRow(InsightsArea.Cardio, ProgressR.drawable.ic_exercise, range, open)
+        AreaRow(InsightsArea.Sleep, R.drawable.ic_sleep, range, open)
+        AreaRow(InsightsArea.Cardio, R.drawable.ic_exercise, range, open)
         AreaRow(InsightsArea.Patterns, ProgressR.drawable.ic_patterns, range, open)
         MoreRow(R.string.timeline, ProgressR.drawable.ic_timeline, "timeline") { open(Route.InsightsTimeline(range)) }
         AreaRow(InsightsArea.Coach, ProgressR.drawable.ic_coach, range, open)

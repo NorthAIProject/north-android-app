@@ -1,5 +1,7 @@
 package com.fernandocorreia.khepri.feature.progress.domain.model
 
+import com.fernandocorreia.khepri.core.model.UsualState
+
 /** How each part of life is going over one window, in the server's words. */
 data class InsightsSummary(
     val range: InsightsRange,
@@ -48,18 +50,6 @@ data class HealthMetric(
     val recent: List<Double>,
     val usual: UsualState?,
 )
-
-/** Where a day sits against the person's last four weeks. A state this build does not know is left unsaid. */
-enum class UsualState {
-    Above,
-    Below,
-    Usual,
-}
-
-/** Today's recovery, from readings fresh enough to say one. */
-data class Recovery(val points: Int, val label: String, val isStrained: Boolean, val signals: List<RecoverySignal>)
-
-data class RecoverySignal(val key: String, val label: String, val latest: String, val usual: UsualState?)
 
 /** Values over the server's own labels, oldest first. */
 data class LabelledChart(val labels: List<String>, val series: List<LabelledSeries>)

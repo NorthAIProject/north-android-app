@@ -6,6 +6,7 @@
                          [--declined] [--conversation] [--reflection] [--memories] [--decision] [--inbox]
                          [--nudges] [--daily-post] [--lifts N] [--progress-check]
                          [--reports] [--goals] [--private] [--social]
+                         [--first-week N] [--missed-session] [--low-morning] [--news]
                          [--db-container NAME] [--base URL]
 
 Use a new email on every run: sign-up refuses an address that exists. The password is
@@ -46,6 +47,12 @@ so they are written to the database). --goals adds two goals to the one onboardi
 --social implies --friend, who shares a finished workout with two exercises and an achieved goal, and whom the account
 follows without sharing its XP. It also signs up Zoe ("+zoe", nobody's friend yet) and writes her invite code to
 <password-file>.invite.
+
+--first-week N (1 to 7) is a first week on its day N, with the days before it done.
+--missed-session files the coach's message about yesterday's session. --low-morning sends 28 usual days of heart rate
+variability and resting heart rate and a poor today, so the coach offers a lighter day (needs --plan for a session today,
+and --missed-session: with no message yet, the worker lightens a low morning itself). --news files two headlines, the
+same for everyone (the backend needs FEEDS_BASE_URL, or it has no news).
 
 The API files check-ins for today only and the worker writes briefings, so
 --past-days and --briefing write to the local database container directly. With 6
@@ -94,6 +101,10 @@ You trained **four times** and slept more than the week before.
 - A walk after lunch
 - Water before coffee"""
 BIOMETRICS = {"weightKg": 72.0, "heightCm": 178, "dateOfBirth": "1990-04-12", "sex": "male"}
+HEADLINES = [
+    ("Sleep and strength, a new look", "https://example.test/sleep-and-strength"),
+    ("Walking after meals", "https://example.test/walking-after-meals"),
+]
 GOALS = [("Sleep by eleven", "health"), ("Squat 100 kg", "fitness")]
 BRIEFING = "You slept well. A short run before lunch fits today."
 
@@ -141,6 +152,19 @@ def history(today: datetime.date, days: int) -> tuple[dict, dict]:
         sleep = {"minutes": 430 + (d % 3) * 10, "date": day.isoformat() + "T00:00:00Z", "quality": 4}
         nights.append({"kind": "sleep", "source": "seed", "sleep": sleep})
     return {"readings": readings, "workouts": workouts}, {"items": nights}
+
+
+def low_morning(today: datetime.date) -> dict:
+    """28 days around 55 ms and 53 bpm, then a morning well off both."""
+    readings = []
+    for d in range(28, -1, -1):
+        morning = stamp(today - datetime.timedelta(days=d), 0, 5)
+        variability, pulse = (55 + d % 5 - 2, 53 + d % 3 - 1) if d else (38, 62)
+        readings += [
+            {"metric": "hrv_sdnn", "value": variability, "unit": "ms", "startedAt": morning},
+            {"metric": "resting_heart_rate", "value": pulse, "unit": "count/min", "startedAt": morning},
+        ]
+    return {"readings": readings, "workouts": []}
 
 
 def hevy_export(today: datetime.date, weeks: int) -> str:
@@ -206,6 +230,10 @@ def main() -> None:
     parser.add_argument("--social", action="store_true", help="a friend with something to show, and an invite link")
     parser.add_argument("--private", action="store_true", help="nothing shared with friends")
     parser.add_argument("--unseen-award", action="store_true", help="one award no device has celebrated")
+    parser.add_argument("--first-week", type=int, choices=range(1, 8), help="a first week on its day N")
+    parser.add_argument("--missed-session", action="store_true", help="the coach's message about a missed session")
+    parser.add_argument("--low-morning", action="store_true", help="a poor recovery today, with a lighter day offered")
+    parser.add_argument("--news", action="store_true", help="two headlines")
     parser.add_argument("--history", type=count, default=0, help="N past days of weight, steps, runs and sleep")
     parser.add_argument("--lifts", type=count, default=0, help="N past weeks of squats and bench presses")
     # The backend's Postgres container; KHEPRI_DB_CONTAINER points the seeding at another one.
@@ -217,6 +245,8 @@ def main() -> None:
         sys.exit("--consented and --declined are two answers to one question")
     if args.conversation and not args.consented:
         sys.exit("--conversation needs --consented: the coach answers only with consent")
+    if args.low_morning and not (args.plan and args.missed_session):
+        sys.exit("--low-morning needs --plan and --missed-session")
     if urllib.parse.urlsplit(args.base).hostname not in LOCAL:
         sys.exit("refused: throwaway accounts are for a local backend only")
     if not os.path.exists(args.password_file):
@@ -437,6 +467,55 @@ def main() -> None:
             if "report" not in (review := call("GET", "/weekly/review", None, token)) or not review["report"]["ready"]:
                 sys.exit("the weekly review did not find its report")
         print("ok   rows written to the local database")
+    if args.first_week or args.missed_session or args.news:
+        user = uuid.UUID(call("GET", "/me", None, token)["user"]["id"])
+        local_today = "(now() AT TIME ZONE 'Europe/London')::date"
+        sql = ""
+        if args.first_week:
+            sql += (
+                "INSERT INTO first_week_programmes (user_id, template, timezone, started_on) "
+                f"VALUES ('{user}', 'sleep', 'Europe/London', {local_today} - {args.first_week}) "
+                "ON CONFLICT (user_id) DO UPDATE SET template = excluded.template, started_on = excluded.started_on;"
+                "INSERT INTO first_week_days (user_id, day, local_date, via) "
+                f"SELECT '{user}', d, {local_today} - {args.first_week} + d, 'tap' "
+                f"FROM generate_series(1, {args.first_week - 1}) d;"
+            )
+        if args.missed_session:
+            facts = json.dumps({"session": "Legs", "weekday": WEEKDAYS[(today.weekday() - 1) % 7], "todayFree": True})
+            sql += (
+                "INSERT INTO coach_outreach (user_id, day, trigger, facts, body) "
+                f"VALUES ('{user}', {local_today}, 'missed_session', '{facts}', 'You missed Legs yesterday.');"
+            )
+        if args.news:
+            rows = ", ".join(
+                f"('seed-{n}', '{title}', '{url}', 'Example', 'https://example.test/feed', now() - interval '{n + 1} hours')"
+                for n, (title, url) in enumerate(HEADLINES)
+            )
+            sql += (
+                f"INSERT INTO news_ticker_items (item_key, title, url, source, feed_url, published_at) VALUES {rows} "
+                "ON CONFLICT (item_key) DO UPDATE SET published_at = excluded.published_at;"
+            )
+        psql = ["docker", "exec", args.db_container, "psql", "-q", "-v", "ON_ERROR_STOP=1", "-U", "north", "-d", "north"]
+        subprocess.run([*psql, "-c", sql], check=True)
+        if args.first_week:
+            week = call("GET", "/first-week", None, token)
+            if week.get("status") != "active" or week.get("day") != args.first_week:
+                sys.exit(f"the first week did not read back: {week}")
+        if args.missed_session:
+            message = call("GET", "/outreach/today", None, token)
+            if message["outreach"]["actions"] != ["today", "let_go"]:
+                sys.exit(f"the coach's message did not read back: {message}")
+        if args.news:
+            news = call("GET", "/news", None, token)
+            if not news["enabled"] or len(news["items"]) < len(HEADLINES):
+                sys.exit("no news: is the backend started with FEEDS_BASE_URL?")
+    if args.low_morning:
+        call("POST", "/health/samples", low_morning(today), token)
+        if not call("GET", "/insights/recovery", None, token)["hasData"]:
+            sys.exit("the recovery did not read back")
+        lighter = call("GET", "/today/lighter", None, token)
+        if not lighter["offered"]:
+            sys.exit(f"no lighter day is offered: {lighter}")
     if args.checked_in:
         call("PUT", "/check-ins/today", {"mood": 4, "energy": 3}, token)
     # What the seeds earned is seen, or it would come up over the first screen of every flow.

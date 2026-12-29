@@ -1,11 +1,10 @@
-package com.fernandocorreia.khepri.feature.progress.ui.components
+package com.fernandocorreia.khepri.core.ui
 
 import androidx.annotation.DrawableRes
-import com.fernandocorreia.khepri.feature.progress.ui.R
 
 /** iOS `HealthSymbol`: a mark for each metric this build knows. One added on the server later gets the heart. */
 @DrawableRes
-internal fun healthIcon(key: String): Int =
+public fun healthIcon(key: String): Int =
     when (key) {
         "steps" -> R.drawable.ic_steps
         "active-energy" -> R.drawable.ic_energy

@@ -26,6 +26,8 @@ data class TodayUiState(
     val trends: Loadable<DayTrends> = Loadable.Loading,
     /** The last seven days in small; null until they are read. */
     val week: YourWeek? = null,
+    /** The first week, the coach's message, the lighter day, recovery and the news. None is stored. */
+    val cards: CardsState = CardsState(),
     val date: LocalDate,
     /** The calendar day now, from the app clock: the header's date. */
     val calendarDay: LocalDate = date,

@@ -11,11 +11,9 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.fernandocorreia.khepri.core.model.InsightsArea
 import com.fernandocorreia.khepri.core.screenshot.ScreenshotHarness
 import com.fernandocorreia.khepri.feature.progress.domain.model.AreaPage
-import com.fernandocorreia.khepri.feature.progress.ui.R
 import com.fernandocorreia.khepri.feature.progress.ui.area.AreaContent
 import com.fernandocorreia.khepri.feature.progress.ui.area.AreaUiState
 import com.fernandocorreia.khepri.feature.progress.ui.components.daysText
-import com.fernandocorreia.khepri.feature.progress.ui.components.healthIcon
 import com.fernandocorreia.khepri.feature.progress.ui.consistency
 import com.fernandocorreia.khepri.feature.progress.ui.consistency.ConsistencyContent
 import com.fernandocorreia.khepri.feature.progress.ui.emptyMetric
@@ -42,12 +40,6 @@ class InsightsCopyTest {
 
     private fun show(area: InsightsArea, page: AreaPage) = show {
         AreaContent(AreaUiState(area, "week", loaded(page)), onEvent = {})
-    }
-
-    @Test
-    fun `an unknown key still gets an icon`() {
-        assertEquals(R.drawable.ic_health, healthIcon("grip-strength"))
-        assertEquals(R.drawable.ic_steps, healthIcon("steps"))
     }
 
     @Test

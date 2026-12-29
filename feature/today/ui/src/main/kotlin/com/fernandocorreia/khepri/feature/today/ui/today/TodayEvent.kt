@@ -23,7 +23,20 @@ sealed interface TodayEvent {
 
     data object OpenQuickAdd : TodayEvent
 
+    data object OpenBody : TodayEvent
+
     data object OpenRecap : TodayEvent
+
+    /** The first week's small thing is done today. */
+    data object MarkFirstWeekDone : TodayEvent
+
+    data object OpenFirstWeekReview : TodayEvent
+
+    /** Answers the coach's message with one of the actions it offers. */
+    data class AnswerOutreach(val action: String) : TodayEvent
+
+    /** Takes the lighter day, or keeps the plan. */
+    data class ChooseLighter(val lighter: Boolean) : TodayEvent
 
     /** Opens [kind]'s sheet. */
     data class OpenCard(val kind: DayCardKind) : TodayEvent

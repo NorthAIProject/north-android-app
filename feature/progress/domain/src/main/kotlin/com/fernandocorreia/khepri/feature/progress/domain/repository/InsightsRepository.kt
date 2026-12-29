@@ -1,12 +1,12 @@
 package com.fernandocorreia.khepri.feature.progress.domain.repository
 
 import com.fernandocorreia.khepri.core.model.Outcome
+import com.fernandocorreia.khepri.core.model.Recovery
 import com.fernandocorreia.khepri.feature.progress.domain.model.AreasByWeek
 import com.fernandocorreia.khepri.feature.progress.domain.model.Consistency
 import com.fernandocorreia.khepri.feature.progress.domain.model.HealthMetric
 import com.fernandocorreia.khepri.feature.progress.domain.model.InsightsSummary
 import com.fernandocorreia.khepri.feature.progress.domain.model.MetricDetail
-import com.fernandocorreia.khepri.feature.progress.domain.model.Recovery
 import com.fernandocorreia.khepri.feature.progress.domain.model.Timeline
 
 /**

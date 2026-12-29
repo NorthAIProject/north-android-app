@@ -16,6 +16,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 import com.fernandocorreia.khepri.core.ui.ChoiceMenu
+import com.fernandocorreia.khepri.core.ui.InlineIcon
 import com.fernandocorreia.khepri.core.ui.ShrinkingText
 import com.fernandocorreia.khepri.core.ui.isLargeText
 import com.fernandocorreia.khepri.feature.progress.ui.R as ProgressR

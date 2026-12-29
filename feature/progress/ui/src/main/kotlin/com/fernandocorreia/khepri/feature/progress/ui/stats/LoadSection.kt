@@ -14,16 +14,15 @@ import androidx.compose.ui.unit.dp
 import com.fernandocorreia.khepri.core.charts.LoadBars
 import com.fernandocorreia.khepri.core.charts.WeekLoad
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
+import com.fernandocorreia.khepri.core.ui.InlineIcon
 import com.fernandocorreia.khepri.core.ui.R
 import com.fernandocorreia.khepri.core.ui.appLocale
 import com.fernandocorreia.khepri.core.ui.dayAndMonth
 import com.fernandocorreia.khepri.core.ui.upToOneDecimal
 import com.fernandocorreia.khepri.feature.progress.domain.model.LoadPosition
 import com.fernandocorreia.khepri.feature.progress.domain.model.WeeklyLoad
-import com.fernandocorreia.khepri.feature.progress.ui.R as ProgressR
 import com.fernandocorreia.khepri.feature.progress.ui.components.BodyText
 import com.fernandocorreia.khepri.feature.progress.ui.components.ChartKeys
-import com.fernandocorreia.khepri.feature.progress.ui.components.InlineIcon
 import com.fernandocorreia.khepri.feature.progress.ui.components.KeyMark
 import com.fernandocorreia.khepri.feature.progress.ui.components.MissingData
 import com.fernandocorreia.khepri.feature.progress.ui.components.QuietText
@@ -59,8 +58,8 @@ internal fun LoadSection(load: WeeklyLoad, modifier: Modifier = Modifier) {
 private fun Position(position: LoadPosition) {
     val (text, icon) =
         when (position) {
-            LoadPosition.Above -> R.string.above_your_usual to ProgressR.drawable.ic_arrow_up
-            LoadPosition.Below -> R.string.below_your_usual to ProgressR.drawable.ic_arrow_down
+            LoadPosition.Above -> R.string.above_your_usual to R.drawable.ic_arrow_up
+            LoadPosition.Below -> R.string.below_your_usual to R.drawable.ic_arrow_down
             LoadPosition.Steady -> R.string.within_your_usual to null
             LoadPosition.None -> return
         }

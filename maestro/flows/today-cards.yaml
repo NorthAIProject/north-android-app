@@ -1,0 +1,70 @@
+# Today with every card a poor morning can bring: recovery, the coach's message about a missed session, the lighter day,
+# goals and news. The message is answered Let It Go and says what that did; the day is made lighter, which earns a badge,
+# and then put back.
+# Needs a new account with a plan, a missed session, a low morning, goals and news; see ../README.md.
+appId: ${APP_ID}
+---
+- runFlow: ../common/sign-in.yaml
+- runFlow: ../common/skip-tour.yaml
+- scrollUntilVisible:
+    element:
+      id: "recovery-hrv"
+    timeout: 30000
+- takeScreenshot: recovery
+- scrollUntilVisible:
+    element:
+      id: "outreach-let_go"
+    centerElement: true
+    timeout: 30000
+- assertVisible:
+    id: "outreach-today"
+- takeScreenshot: outreach
+- tapOn:
+    id: "outreach-let_go"
+- extendedWaitUntil:
+    notVisible:
+      id: "outreach-let_go"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      text: ".*the plan picks it up next time.*"
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      id: "lighter-take"
+    centerElement: true
+    timeout: 30000
+- takeScreenshot: lighter-day
+- tapOn:
+    id: "lighter-take"
+- runFlow: ../common/close-award.yaml
+# The card is shorter now. Up to the message above it, so Undo is not half under the header, where a tap hits the bell.
+- scrollUntilVisible:
+    element:
+      id: "coach-outreach"
+    direction: UP
+    timeout: 20000
+- assertVisible:
+    id: "lighter-undo"
+- takeScreenshot: lighter-taken
+- tapOn:
+    id: "lighter-undo"
+- extendedWaitUntil:
+    notVisible:
+      id: "lighter-day-card"
+    timeout: 20000
+# Gone, not covered by a sheet.
+- assertVisible:
+    id: "tab-today"
+- scrollUntilVisible:
+    element:
+      id: "goal-.*"
+    timeout: 90000
+- takeScreenshot: goals
+- scrollUntilVisible:
+    element:
+      id: "news-headline"
+    timeout: 60000
+- assertVisible:
+    text: ".*Sleep and strength, a new look.*"
+- takeScreenshot: news

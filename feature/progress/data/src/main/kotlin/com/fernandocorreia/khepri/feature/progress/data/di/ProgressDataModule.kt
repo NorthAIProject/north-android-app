@@ -1,6 +1,5 @@
 package com.fernandocorreia.khepri.feature.progress.data.di
 
-import com.fernandocorreia.khepri.core.api.endpoint.InsightsApi
 import com.fernandocorreia.khepri.core.api.endpoint.ProgressApi
 import com.fernandocorreia.khepri.core.api.endpoint.StatsApi
 import com.fernandocorreia.khepri.core.api.endpoint.TrainingStatsApi
@@ -41,8 +40,6 @@ internal abstract class ProgressDataModule {
 
     internal companion object {
         @Provides internal fun trainingStatsApi(services: ApiServices): TrainingStatsApi = services.create()
-
-        @Provides internal fun insightsApi(services: ApiServices): InsightsApi = services.create()
 
         @Provides internal fun statsApi(services: ApiServices): StatsApi = services.create()
 

@@ -236,6 +236,13 @@ public sealed interface Sheet : Route {
             get() = true
     }
 
+    /** Today's soreness, target weight and blood pressure; what is typed survives process death. */
+    @Serializable
+    public data object Body : Sheet {
+        override val survivesProcessDeath: Boolean
+            get() = true
+    }
+
     /** The coach's notes that something needs the person, from the bell on Today. */
     @Serializable public data object Nudges : Sheet
 

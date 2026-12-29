@@ -2,6 +2,7 @@ package com.fernandocorreia.khepri.feature.progress.data.repository
 
 import com.fernandocorreia.khepri.core.api.endpoint.InsightsApi
 import com.fernandocorreia.khepri.core.model.Outcome
+import com.fernandocorreia.khepri.core.model.Recovery
 import com.fernandocorreia.khepri.core.network.apiCall
 import com.fernandocorreia.khepri.feature.progress.data.remote.toAreasByWeek
 import com.fernandocorreia.khepri.feature.progress.data.remote.toConsistency
@@ -15,7 +16,6 @@ import com.fernandocorreia.khepri.feature.progress.domain.model.Consistency
 import com.fernandocorreia.khepri.feature.progress.domain.model.HealthMetric
 import com.fernandocorreia.khepri.feature.progress.domain.model.InsightsSummary
 import com.fernandocorreia.khepri.feature.progress.domain.model.MetricDetail
-import com.fernandocorreia.khepri.feature.progress.domain.model.Recovery
 import com.fernandocorreia.khepri.feature.progress.domain.model.Timeline
 import com.fernandocorreia.khepri.feature.progress.domain.repository.InsightsRepository
 import javax.inject.Inject

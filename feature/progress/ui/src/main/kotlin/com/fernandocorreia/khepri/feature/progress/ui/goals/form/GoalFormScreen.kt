@@ -17,7 +17,7 @@ import com.fernandocorreia.khepri.core.ui.FormSheet
 import com.fernandocorreia.khepri.core.ui.GroupedSection
 import com.fernandocorreia.khepri.core.ui.MenuRow
 import com.fernandocorreia.khepri.core.ui.R
-import com.fernandocorreia.khepri.feature.progress.ui.goals.categoryName
+import com.fernandocorreia.khepri.core.ui.goalAreaName
 import java.time.LocalDate
 
 @Composable
@@ -51,8 +51,8 @@ internal fun GoalFormContent(
         GroupedSection {
             MenuRow(
                 stringResource(R.string.area),
-                categoryName(state.category),
-                state.categories.map { it to categoryName(it) },
+                goalAreaName(state.category),
+                state.categories.map { it to goalAreaName(it) },
                 state.category,
                 state.choosingArea,
                 onOpen = { onEvent(GoalFormEvent.AreaMenu(open = true)) },

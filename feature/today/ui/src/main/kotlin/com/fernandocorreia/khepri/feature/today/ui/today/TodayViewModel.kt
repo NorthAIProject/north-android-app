@@ -71,6 +71,7 @@ constructor(
     private val stopFast: StopFast,
     loadTrends: LoadDayTrends,
     loadWeek: LoadYourWeek,
+    cardsHolder: CardsHolder.Factory,
     private val navigator: Navigator,
     private val clock: Clock,
     bus: DataChangeBus,
@@ -98,6 +99,7 @@ constructor(
 
     /** As iOS: one that does not load leaves the card as it was, or away. */
     private val week = WeekHolder(loadWeek, viewModelScope)
+    private val cards = cardsHolder.create(viewModelScope)
 
     private val date: Flow<LocalDate> =
         combine(saved.getStateFlow<String?>(SELECTED_DAY, null), tick) { picked, _ ->
@@ -132,8 +134,9 @@ constructor(
             },
             trends.state,
             week.state,
-        ) { inputs, trends, week ->
-            inputs.copy(trends = trends, week = week)
+            cards.state,
+        ) { inputs, trends, week, cards ->
+            inputs.copy(trends = trends, week = week, cards = cards)
         }
 
     val state: StateFlow<TodayUiState> =
@@ -173,7 +176,12 @@ constructor(
                 navigator.open(AppDestination.CheckInFlow)
             }
             TodayEvent.OpenQuickAdd -> navigator.push(Sheet.QuickAdd)
+            TodayEvent.OpenBody -> navigator.push(Sheet.Body)
             TodayEvent.OpenRecap -> navigator.push(Sheet.Recap)
+            TodayEvent.MarkFirstWeekDone -> cards.markDone()
+            TodayEvent.OpenFirstWeekReview -> navigator.push(Sheet.FirstWeekReview)
+            is TodayEvent.AnswerOutreach -> cards.answer(event.action)
+            is TodayEvent.ChooseLighter -> cards.chooseLighter(event.lighter)
             is TodayEvent.OpenCard -> sheets.open(event.kind)
             TodayEvent.CloseCard -> sheets.close()
             is TodayEvent.StartFast ->
@@ -228,6 +236,7 @@ constructor(
                 val today = launch { loadToday() }
                 val trend = launch { trends.refresh() }
                 week.refresh()
+                cards.refresh(today())
                 loadDay(date)
                 today.join()
                 trend.join()
@@ -287,6 +296,7 @@ constructor(
             day = if (ready) day else Loadable.Loading,
             trends = if (ready) inputs.trends else Loadable.Loading,
             week = inputs.week,
+            cards = inputs.cards,
             date = inputs.date,
             calendarDay = now,
             isToday = inputs.date == now,
@@ -303,6 +313,7 @@ constructor(
         val pulling: Boolean,
         val trends: Loadable<DayTrends> = Loadable.Loading,
         val week: YourWeek? = null,
+        val cards: CardsState = CardsState(),
     )
 
     internal companion object {

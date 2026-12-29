@@ -10,6 +10,7 @@ import com.fernandocorreia.khepri.core.api.model.DaySleepBlockDto
 import com.fernandocorreia.khepri.core.api.model.DaySleepDto
 import com.fernandocorreia.khepri.core.api.model.DayStreakTileDto
 import com.fernandocorreia.khepri.feature.today.domain.model.Activity
+import com.fernandocorreia.khepri.feature.today.domain.model.BloodPressure
 import com.fernandocorreia.khepri.feature.today.domain.model.BmiCategory
 import com.fernandocorreia.khepri.feature.today.domain.model.Body
 import com.fernandocorreia.khepri.feature.today.domain.model.Caffeine
@@ -26,6 +27,7 @@ import com.fernandocorreia.khepri.feature.today.domain.model.MacroGoal
 import com.fernandocorreia.khepri.feature.today.domain.model.Nutrients
 import com.fernandocorreia.khepri.feature.today.domain.model.Ring
 import com.fernandocorreia.khepri.feature.today.domain.model.SleepBlock
+import com.fernandocorreia.khepri.feature.today.domain.model.SoreArea
 import com.fernandocorreia.khepri.feature.today.domain.model.TimelineEntry
 import com.fernandocorreia.khepri.feature.today.domain.model.Vitals
 import com.fernandocorreia.khepri.feature.today.domain.model.Water
@@ -86,7 +88,17 @@ private fun DayActivityDto.toActivity() = Activity(move.toRing(), exercise.toRin
 
 private fun DayRingDto.toRing() = Ring(value, goal, percent)
 
-private fun DayBodyDto.toBody() = Body(weightKg, heightCm, bmi, bmiCategory?.toCategory(), targetWeightKg, toGoalKg)
+private fun DayBodyDto.toBody() =
+    Body(
+        weightKg,
+        heightCm,
+        bmi,
+        bmiCategory?.toCategory(),
+        targetWeightKg,
+        toGoalKg,
+        soreness.map { SoreArea(it.region, it.severity) },
+        bloodPressure?.let { BloodPressure(it.systolic, it.diastolic) },
+    )
 
 private fun DayBodyDto.BmiCategory.toCategory() =
     when (this) {

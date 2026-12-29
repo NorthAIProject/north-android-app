@@ -1,0 +1,46 @@
+# The last day of the first week: its one action is done from Today's card, the week is looked back on in its sheet, and
+# "Build a habit" leads to Care. Opening the review ends the week, so Today has no card afterwards.
+# Between 08:00 and 11:00 the coach may add its own message about the day, so the card is found by its tag.
+# Needs a new account on day 7 of its first week; see ../README.md.
+appId: ${APP_ID}
+---
+- runFlow: ../common/sign-in.yaml
+- runFlow: ../common/skip-tour.yaml
+- scrollUntilVisible:
+    element:
+      id: "first-week-done"
+    timeout: 30000
+- takeScreenshot: first-week-card
+- tapOn:
+    id: "first-week-done"
+- extendedWaitUntil:
+    notVisible:
+      id: "first-week-done"
+    timeout: 20000
+- assertVisible:
+    id: "first-week-card"
+- tapOn:
+    id: "first-week-open-review"
+- extendedWaitUntil:
+    visible:
+      id: "first-week-review-text"
+    timeout: 30000
+- takeScreenshot: first-week-review
+- scrollUntilVisible:
+    element:
+      id: "next-habit"
+    timeout: 20000
+- tapOn:
+    id: "next-habit"
+- extendedWaitUntil:
+    visible:
+      id: "care-water-250"
+    timeout: 20000
+- tapOn:
+    id: "tab-today"
+- extendedWaitUntil:
+    visible:
+      id: "stat-check-in"
+    timeout: 20000
+- assertNotVisible:
+    id: "first-week-card"

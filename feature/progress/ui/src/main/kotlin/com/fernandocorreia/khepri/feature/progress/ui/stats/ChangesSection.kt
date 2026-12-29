@@ -11,6 +11,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.sp
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
+import com.fernandocorreia.khepri.core.ui.InlineIcon
 import com.fernandocorreia.khepri.core.ui.R
 import com.fernandocorreia.khepri.core.ui.appLocale
 import com.fernandocorreia.khepri.core.ui.monthAndYear
@@ -20,7 +21,6 @@ import com.fernandocorreia.khepri.feature.progress.domain.model.StatChange
 import com.fernandocorreia.khepri.feature.progress.ui.R as ProgressR
 import com.fernandocorreia.khepri.feature.progress.ui.components.BlockContent
 import com.fernandocorreia.khepri.feature.progress.ui.components.BodyText
-import com.fernandocorreia.khepri.feature.progress.ui.components.InlineIcon
 import com.fernandocorreia.khepri.feature.progress.ui.components.MissingData
 import com.fernandocorreia.khepri.feature.progress.ui.components.QuietText
 import com.fernandocorreia.khepri.feature.progress.ui.components.StatsSection
@@ -77,8 +77,8 @@ private fun Changes(changes: MonthlyChanges) {
 private fun Change(change: StatChange) {
     val icon =
         when (change.direction) {
-            ChangeDirection.Up -> ProgressR.drawable.ic_arrow_up
-            ChangeDirection.Down -> ProgressR.drawable.ic_arrow_down
+            ChangeDirection.Up -> R.drawable.ic_arrow_up
+            ChangeDirection.Down -> R.drawable.ic_arrow_down
             ChangeDirection.Other -> ProgressR.drawable.ic_direction_other
         }
     Row(horizontalArrangement = Arrangement.spacedBy(KhepriTheme.spacing.md)) {

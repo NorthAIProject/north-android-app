@@ -1,10 +1,10 @@
 package com.fernandocorreia.khepri.feature.progress.ui.insights
 
 import androidx.compose.runtime.Immutable
+import com.fernandocorreia.khepri.core.model.Recovery
 import com.fernandocorreia.khepri.feature.progress.domain.model.HealthMetric
 import com.fernandocorreia.khepri.feature.progress.domain.model.InsightsSummary
 import com.fernandocorreia.khepri.feature.progress.domain.model.InsightsWindow
-import com.fernandocorreia.khepri.feature.progress.domain.model.Recovery
 import com.fernandocorreia.khepri.feature.progress.ui.block.StatsBlock
 
 /**

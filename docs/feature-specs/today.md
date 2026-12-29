@@ -65,6 +65,19 @@
 - **Kudos are a thumbs-up:** Material has no clapping hands.
 - **A Daily Post that fails to load has Try Again.** iOS has only the pull.
 
+## The cards and the body sheet: where Android differs from iOS
+
+- **The stored page does not wait for the live cards.** The first week, recovery, the coach's message, the lighter day and news come in together once all have answered, or after 2 seconds. iOS stores no page and holds only the cards too.
+- **A failed read keeps a card**, and a new day takes the old day's cards away before it reads, so yesterday's message cannot be answered.
+- **One answer at a time on a card**, so a double tap answers once. An answer the server refuses is said on the card, which is read again.
+- **Only the server's sentence explains a low morning.** iOS also words the numbers itself, for servers older than the one deployed.
+- **The body sheet says what was logged** under each section, as Quick Add does, spoken by TalkBack.
+- **Clear is a button on a sore area's row.** On iOS it is a swipe.
+- **Save Target waits until the target is changed**, so one that was not read yet is never cleared. iOS saves the field as it is.
+- **The region and the target survive process death; a blood pressure being entered does not,** because a reading is never written to disk.
+- **The body sheet is about the account's today**, the day the server files under, which can differ from the phone's while travelling. The rest of Today shows the phone's day, as iOS does.
+- **Left out for now:** the fitness-week card (it opens the Fitness screen, Lane C item 7, and reads Health Connect), the 3D figure, the soreness strip and a tap on a muscle (Phase 5), and "Recently" (iOS shows it only while the day loads; here the stored day is there instead).
+
 ## Done when
 
 - Every screen above exists with loading, content, empty and failed states.
