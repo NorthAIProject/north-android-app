@@ -2,7 +2,7 @@
 
 Native Android client for Khepri (North), with the same features and behaviour as the iOS app in `../north-ios-app/khepri`, on the same backend (`../north-client`).
 
-**Status:** Phase 1 (foundation) in progress. The app builds and shows its name; features come in later phases.
+**Status:** most of Phase 3 (features) is built. `docs/HANDOFF.md` says where the work stands and what comes next.
 
 ## Setup
 
@@ -17,7 +17,7 @@ Native Android client for Khepri (North), with the same features and behaviour a
 | If you want to | Read |
 |---|---|
 | Understand the whole design | `docs/design.md` |
-| Start work | `docs/plans/phase-0-spikes.md`, then `docs/plans/phase-1-foundation.md` |
+| Pick up the work | `docs/HANDOFF.md`, then the phase's plan in `docs/plans/` |
 | Build a feature | `docs/feature-specs/<module>.md` and `docs/design.md` section 6.3 |
 | Change the backend for Android | `docs/backend-prerequisites.md` |
 | Check what is left | `docs/parity-checklist.md` |
