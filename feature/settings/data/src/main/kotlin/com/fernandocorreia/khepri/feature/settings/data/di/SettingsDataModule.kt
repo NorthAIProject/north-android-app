@@ -2,7 +2,6 @@ package com.fernandocorreia.khepri.feature.settings.data.di
 
 import com.fernandocorreia.khepri.core.api.endpoint.AccountApi
 import com.fernandocorreia.khepri.core.api.endpoint.FitnessApi
-import com.fernandocorreia.khepri.core.api.endpoint.SettingsApi
 import com.fernandocorreia.khepri.core.common.AccountUnits
 import com.fernandocorreia.khepri.core.network.di.ApiServices
 import com.fernandocorreia.khepri.feature.settings.data.remote.ContentExportDocuments
@@ -55,8 +54,6 @@ internal abstract class SettingsDataModule {
     @Binds internal abstract fun strava(impl: StravaRepositoryImpl): StravaRepository
 
     internal companion object {
-        @Provides internal fun settingsApi(services: ApiServices): SettingsApi = services.create()
-
         @Provides internal fun accountApi(services: ApiServices): AccountApi = services.create()
 
         @Provides internal fun exportApi(services: ApiServices): ExportApi = services.create()

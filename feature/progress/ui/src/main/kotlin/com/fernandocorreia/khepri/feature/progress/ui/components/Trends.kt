@@ -12,9 +12,9 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
+import com.fernandocorreia.khepri.core.model.UsualState
 import com.fernandocorreia.khepri.core.ui.R
 import com.fernandocorreia.khepri.feature.progress.domain.model.Change
-import com.fernandocorreia.khepri.feature.progress.domain.model.UsualState
 import com.fernandocorreia.khepri.feature.progress.ui.R as ProgressR
 import kotlin.math.roundToInt
 

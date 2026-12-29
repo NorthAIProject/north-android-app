@@ -11,6 +11,18 @@ data class Today(
     val hydration: Hydration,
     val sleep: SleepSummary,
     val nextStep: NextStep?,
+    /** The active ones, in the order they are kept. */
+    val goals: List<TodayGoal> = emptyList(),
+)
+
+/** [progress] is a percentage; null for a goal followed by its milestones alone. [category] is open. */
+data class TodayGoal(
+    val id: String,
+    val title: String,
+    val category: String,
+    val progress: Int?,
+    val milestonesDone: Int,
+    val milestonesTotal: Int,
 )
 
 /** Today's check-in, when there is one. Scores are 1 to 5. */

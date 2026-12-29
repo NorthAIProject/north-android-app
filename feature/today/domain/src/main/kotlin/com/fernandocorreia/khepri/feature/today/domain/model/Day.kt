@@ -4,8 +4,8 @@ import java.time.Instant
 import java.time.LocalDate
 
 /**
- * One day from `GET /day`: what iOS `DayViews` cards read in Phase 2. Blood pressure is left out. Sleep stages and
- * blocks are never written to disk, so a day read back from storage has them empty until a refresh lands.
+ * One day from `GET /day`: what iOS `DayViews` cards read. Blood pressure and sleep stages and blocks are never written
+ * to disk, so a day read back from storage is without them until a refresh lands.
  */
 data class Day(
     val date: LocalDate,
@@ -53,7 +53,15 @@ data class Body(
     val bmiCategory: BmiCategory?,
     val targetWeightKg: Double?,
     val toGoalKg: Double?,
+    val soreness: List<SoreArea> = emptyList(),
+    val bloodPressure: BloodPressure? = null,
 )
+
+/** [severity] is 1 stiff, 2 sore, 3 painful. [region] is open. */
+data class SoreArea(val region: String, val severity: Int)
+
+/** In mmHg. */
+data class BloodPressure(val systolic: Int, val diastolic: Int)
 
 /** [Unknown] is a category this build does not know yet. */
 enum class BmiCategory {

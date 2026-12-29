@@ -7,6 +7,7 @@ import com.fernandocorreia.khepri.feature.today.data.remote.forCache
 import com.fernandocorreia.khepri.feature.today.data.remote.toDay
 import com.fernandocorreia.khepri.feature.today.data.remote.toToday
 import com.fernandocorreia.khepri.feature.today.domain.model.Activity
+import com.fernandocorreia.khepri.feature.today.domain.model.BloodPressure
 import com.fernandocorreia.khepri.feature.today.domain.model.BmiCategory
 import com.fernandocorreia.khepri.feature.today.domain.model.Body
 import com.fernandocorreia.khepri.feature.today.domain.model.Caffeine
@@ -24,9 +25,11 @@ import com.fernandocorreia.khepri.feature.today.domain.model.NextStep
 import com.fernandocorreia.khepri.feature.today.domain.model.Ring
 import com.fernandocorreia.khepri.feature.today.domain.model.SleepBlock
 import com.fernandocorreia.khepri.feature.today.domain.model.SleepSummary
+import com.fernandocorreia.khepri.feature.today.domain.model.SoreArea
 import com.fernandocorreia.khepri.feature.today.domain.model.TimelineEntry
 import com.fernandocorreia.khepri.feature.today.domain.model.Today
 import com.fernandocorreia.khepri.feature.today.domain.model.TodayCheckIn
+import com.fernandocorreia.khepri.feature.today.domain.model.TodayGoal
 import com.fernandocorreia.khepri.feature.today.domain.model.Vitals
 import com.fernandocorreia.khepri.feature.today.domain.model.Water
 import java.time.Instant
@@ -57,7 +60,9 @@ class DayMappersTest {
         assertEquals(62, day.workouts.minutes)
         assertEquals(410.0, day.workouts.calories)
         assertEquals("Dog walk", day.workouts.labels.first())
-        assertEquals(Body(83.9, 181.0, 25.6, BmiCategory.Overweight, 80.0, 3.9), day.body)
+        val sore = listOf(SoreArea("quads", 2))
+        val body = Body(83.9, 181.0, 25.6, BmiCategory.Overweight, 80.0, 3.9, sore, BloodPressure(122, 79))
+        assertEquals(body, day.body)
         assertEquals(91, day.streak)
         assertEquals(21, day.level)
         assertEquals(Caffeine(172, 72, 400, afterCutoff = false), day.caffeine)
@@ -110,7 +115,13 @@ class DayMappersTest {
         assertEquals(emptyMap<String, Int>(), stored.sleep?.stages)
         assertEquals(0, stored.sleep?.blocks?.size)
         val live = Goldens.day().toDay()
-        assertEquals(live.copy(sleep = live.sleep?.copy(stages = emptyMap(), blocks = emptyList())), stored.toDay())
+        assertEquals(
+            live.copy(
+                body = live.body.copy(bloodPressure = null),
+                sleep = live.sleep?.copy(stages = emptyMap(), blocks = emptyList()),
+            ),
+            stored.toDay(),
+        )
     }
 
     @Test
@@ -131,6 +142,17 @@ class DayMappersTest {
                         "A 20-second check-in keeps your streak.",
                         "Check in",
                         "/app/check-ins",
+                    ),
+                goals =
+                    listOf(
+                        TodayGoal(
+                            "44444444-4444-4444-4444-444444444444",
+                            "Run a half marathon",
+                            "fitness",
+                            progress = 40,
+                            milestonesDone = 2,
+                            milestonesTotal = 5,
+                        )
                     ),
             )
         assertEquals(expected, Goldens.today().toToday())

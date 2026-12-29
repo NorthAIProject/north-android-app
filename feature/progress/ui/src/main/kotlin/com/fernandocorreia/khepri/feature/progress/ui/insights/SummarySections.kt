@@ -19,6 +19,8 @@ import androidx.compose.ui.unit.dp
 import com.fernandocorreia.khepri.core.charts.Sparkline
 import com.fernandocorreia.khepri.core.designsystem.component.Eyebrow
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
+import com.fernandocorreia.khepri.core.model.Recovery
+import com.fernandocorreia.khepri.core.model.RecoverySignal
 import com.fernandocorreia.khepri.core.ui.GroupedRow
 import com.fernandocorreia.khepri.core.ui.GroupedSection
 import com.fernandocorreia.khepri.core.ui.R
@@ -26,8 +28,6 @@ import com.fernandocorreia.khepri.core.ui.isLargeText
 import com.fernandocorreia.khepri.feature.progress.domain.model.HealthMetric
 import com.fernandocorreia.khepri.feature.progress.domain.model.InsightsSummary
 import com.fernandocorreia.khepri.feature.progress.domain.model.PinnedNumber
-import com.fernandocorreia.khepri.feature.progress.domain.model.Recovery
-import com.fernandocorreia.khepri.feature.progress.domain.model.RecoverySignal
 import com.fernandocorreia.khepri.feature.progress.ui.block.StatsBlock
 import com.fernandocorreia.khepri.feature.progress.ui.components.BlockContent
 import com.fernandocorreia.khepri.feature.progress.ui.components.BodyText

@@ -1,6 +1,7 @@
 package com.fernandocorreia.khepri.feature.progress.ui
 
 import com.fernandocorreia.khepri.core.model.Outcome
+import com.fernandocorreia.khepri.core.model.Recovery
 import com.fernandocorreia.khepri.core.navigation.AppDestination
 import com.fernandocorreia.khepri.core.navigation.AppTab
 import com.fernandocorreia.khepri.core.navigation.Navigator
@@ -13,7 +14,6 @@ import com.fernandocorreia.khepri.feature.progress.domain.model.InsightsSummary
 import com.fernandocorreia.khepri.feature.progress.domain.model.MetricDetail
 import com.fernandocorreia.khepri.feature.progress.domain.model.MonthlyChanges
 import com.fernandocorreia.khepri.feature.progress.domain.model.PlanAdherence
-import com.fernandocorreia.khepri.feature.progress.domain.model.Recovery
 import com.fernandocorreia.khepri.feature.progress.domain.model.RepRecords
 import com.fernandocorreia.khepri.feature.progress.domain.model.StatsRange
 import com.fernandocorreia.khepri.feature.progress.domain.model.StrengthStats

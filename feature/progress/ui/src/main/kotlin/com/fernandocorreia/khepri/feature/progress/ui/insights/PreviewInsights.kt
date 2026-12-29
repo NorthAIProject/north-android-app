@@ -1,5 +1,8 @@
 package com.fernandocorreia.khepri.feature.progress.ui.insights
 
+import com.fernandocorreia.khepri.core.model.Recovery
+import com.fernandocorreia.khepri.core.model.RecoverySignal
+import com.fernandocorreia.khepri.core.model.UsualState
 import com.fernandocorreia.khepri.core.ui.Loadable
 import com.fernandocorreia.khepri.feature.progress.domain.model.AreaScore
 import com.fernandocorreia.khepri.feature.progress.domain.model.Change
@@ -8,9 +11,6 @@ import com.fernandocorreia.khepri.feature.progress.domain.model.InsightsRange
 import com.fernandocorreia.khepri.feature.progress.domain.model.InsightsSummary
 import com.fernandocorreia.khepri.feature.progress.domain.model.InsightsWindow
 import com.fernandocorreia.khepri.feature.progress.domain.model.PinnedNumber
-import com.fernandocorreia.khepri.feature.progress.domain.model.Recovery
-import com.fernandocorreia.khepri.feature.progress.domain.model.RecoverySignal
-import com.fernandocorreia.khepri.feature.progress.domain.model.UsualState
 import com.fernandocorreia.khepri.feature.progress.ui.block.StatsBlock
 
 /** A window with something in every section, for `@Preview`s only. */

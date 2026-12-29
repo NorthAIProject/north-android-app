@@ -8,6 +8,7 @@ import com.fernandocorreia.khepri.feature.today.domain.model.NextStep
 import com.fernandocorreia.khepri.feature.today.domain.model.SleepSummary
 import com.fernandocorreia.khepri.feature.today.domain.model.Today
 import com.fernandocorreia.khepri.feature.today.domain.model.TodayCheckIn
+import com.fernandocorreia.khepri.feature.today.domain.model.TodayGoal
 
 internal fun TodayResponseDto.toToday(): Today =
     with(snapshot) {
@@ -19,6 +20,8 @@ internal fun TodayResponseDto.toToday(): Today =
             hydration = Hydration(hydration.todayML, hydration.targetML, hydration.percent),
             sleep = SleepSummary(sleep.logged, sleep.durationMinutes, sleep.quality),
             nextStep = nextStep?.toNextStep(),
+            goals =
+                goals.map { TodayGoal(it.id, it.title, it.category, it.progress, it.milestoneDone, it.milestoneTotal) },
         )
     }
 

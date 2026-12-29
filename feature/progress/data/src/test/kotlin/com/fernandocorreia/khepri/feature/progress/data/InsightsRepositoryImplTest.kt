@@ -3,6 +3,7 @@ package com.fernandocorreia.khepri.feature.progress.data
 import com.fernandocorreia.khepri.core.api.endpoint.InsightsApi
 import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.Outcome
+import com.fernandocorreia.khepri.core.model.UsualState
 import com.fernandocorreia.khepri.feature.progress.data.repository.InsightsRepositoryImpl
 import com.fernandocorreia.khepri.feature.progress.domain.model.Change
 import com.fernandocorreia.khepri.feature.progress.domain.model.ComparedWindow
@@ -11,7 +12,6 @@ import com.fernandocorreia.khepri.feature.progress.domain.model.InsightsWindow
 import com.fernandocorreia.khepri.feature.progress.domain.model.LabelledChart
 import com.fernandocorreia.khepri.feature.progress.domain.model.LabelledSeries
 import com.fernandocorreia.khepri.feature.progress.domain.model.TimelineFilter
-import com.fernandocorreia.khepri.feature.progress.domain.model.UsualState
 import java.time.Instant
 import java.time.LocalDate
 import kotlinx.coroutines.test.runTest
