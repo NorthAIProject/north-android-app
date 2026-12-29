@@ -77,15 +77,15 @@ Proved 2026-12-12 by `onboarding` and `onboarding-resume` on `debug` and `minifi
 | ☑ | Stat grid: streak, check-in, water, sleep | 2 | M |
 | ☑ | Stat grid stacks at large font scale | 2 | U |
 | ☐ | Next-step card with the one prominent button | 2 | S |
-| ☐ | First-week card: day N of 7, Done, review from day 7 | 3 | M |
-| ☐ | First-week review sheet | 3 | M |
-| ☐ | Recovery card only with watch data | 3 | S |
-| ☐ | Outreach card with answer buttons | 3 | M |
-| ☐ | Lighter-day card: lighter or keep | 3 | M |
+| ☑ | First-week card: day N of 7, Done, review from day 7 | 3 | M |
+| ☑ | First-week review sheet | 3 | M |
+| ☑ | Recovery card only with watch data | 3 | S |
+| ☑ | Outreach card with answer buttons | 3 | M |
+| ☑ | Lighter-day card: lighter or keep | 3 | M |
 | ☑ | Your-week card opens Recap | 3 | M |
 | ☐ | Fitness-week card opens Fitness | 3 | M |
-| ☐ | Goals card | 3 | S |
-| ☐ | News section only when the ticker is on | 3 | S |
+| ☑ | Goals card | 3 | S |
+| ☑ | News section only when the ticker is on | 3 | S |
 | ☑ | Previous / next day and Today button | 2 | M |
 | ☑ | Nudges bell sheet; nudge routes through the navigator | 3 | M |
 | ☑ | Reload on pull, foreground, tab re-select, and after any write | 2 | M |
@@ -93,9 +93,11 @@ Proved 2026-12-12 by `onboarding` and `onboarding-resume` on `debug` and `minifi
 | ☑ | Eight day cards, each with its detail sheet | 2 | M |
 | ☐ | Day timeline and trends chart | 2 | S |
 | ☐ | Body card: heat or soreness, tap a muscle, soreness strip | 5 | D |
-| ☐ | Body sheet: weight, height, soreness, target weight, blood pressure | 3 | M |
+| ☑ | Body sheet: weight, height, soreness, target weight, blood pressure | 3 | M |
 | ☑ | Quick Add: capture, water, caffeine, supplements, screen time, trackers | 3 | M |
 | ☑ | Offline: cached Today with "Offline, showing HH:mm" (Android only) | 2 | M |
+
+Today's live cards and the body sheet proved 2026-12-29 by `first-week`, `today-cards` and `body` on `debug` and `minified`, Android 17 and 9: the last day marked done, the review read and the week over; the coach's message answered and what that did; the day made lighter and put back; recovery, goals and headlines on the page; soreness, a target and a reading saved and on the card. The cards coming in together, a failed read, a double tap, an answer given elsewhere, midnight and the review rotated are covered by the ViewModel tests, so "Cards appear together" stays open for the side-by-side check. The fitness-week card waits for the Fitness screen (Lane C) and Health Connect (Phase 4).
 
 ## Coach
 
