@@ -1,0 +1,91 @@
+# Handoff: Android
+
+> Written 2026-12-29, at `main` = `131eb061`. This file is a snapshot: check `git log` and `docs/parity-checklist.md` for what changed since, and update it when you hand over again. This repo is public, so nothing private goes in here.
+
+## Goal
+
+The Android app does everything the iOS app does, on the same backend. `docs/parity-checklist.md` is the measure: 116 rows ticked, 101 open. A row is ticked only when a flow or test asserts it, so an open row is often built and unproven.
+
+## Where it stands
+
+- Every branch is merged. No pull request is open and there are no stashes.
+- Phase 3 (features in the app) is done except **finding friends (E3)**, **Crews (E4, E5)** and the **Fitness screen (Lane C item 7)**.
+- Phase 4 (push, reminders, widgets, share, Health Connect, speech) has not started: `core/health`, `core/notifications` and `core/speech` are empty, and so is `feature/crews`.
+- Phase 5 (3D figure and mascot) and Phase 6 (hardening, release) have not started.
+- The backend contract is current: `core/api/contract.sha` is the head of `north-client`'s `main`.
+
+Merged last: awards (#27), the Rumosol name and links (#28, #30), Today's live cards and the body sheet (#31), a midnight fix for those cards (#32), and the new colours (#33).
+
+### Tested, and not
+
+- CI passed on #31 and #32. **`main` is red since #33:** the new colours were merged before the screenshots were recorded again, so 284 tests fail, and detekt fails in `core/designsystem`. The fix was under way when this was written, on `feat/orbit-palette` or a branch beside it. Until `gh run list --branch main` shows a pass, a new branch starts red too.
+- The whole Maestro suite last ran on 2026-12-29, Android 17 `debug`, before #28 to #33 reached the branch: 39 of 42 passed. The other three passed once `main` had the Rumosol name.
+- **Not run since:** the other flows, `minified`, and Android 9. No flow has run with the new colours or the midnight fix.
+- **Never done:** a real phone, TalkBack, and side by side with an iPhone.
+
+## Set up a laptop
+
+The repos sit beside each other, and the paths in the docs rely on it:
+
+```sh
+mkdir north && cd north
+gh repo clone NorthAIProject/north-android-app
+gh repo clone NorthAIProject/north-client
+gh repo clone NorthAIProject/north-web-app
+gh repo clone NorthAIProject/north-ios north-ios-app/khepri
+gh repo clone NorthAIProject/rumosol-brand marketing/assets/rumosol-orbit-kit
+cd north-android-app && git config core.hooksPath .githooks
+```
+
+JDK 21 and the Android SDK are in the README. `./gradlew check` needs only this repo. Device flows also need Docker, Go, Python 3 and Maestro, and a local backend: follow "Run them" in `maestro/README.md`. No real key is needed for anything here, and none may be used.
+
+Before starting, read `CLAUDE.md`, then `docs/feature-template.md`, then the module's file in `docs/feature-specs/`.
+
+## Next steps
+
+First see that `main` is green again (above). Then, in this order. Each is its own session and branch, with a task-level plan in `docs/plans/` first.
+
+1. **Prove what is already built.** Many open rows in Root and shell, Deep links, Auth, Coach and Plan import have code and often a flow that taps through them. Add the missing assertion, run it, tick the row. For Awards, `awards.yaml` still has to assert `monthly-challenge`. No backend work needed.
+2. **Health Connect trial (S4), then the Fitness screen.** S4 in `docs/plans/phase-0-spikes.md` has no result in `docs/spikes/`, and Phase 4 health depends on it. Then the Fitness screen against a demo source (Lane C item 7), Health Connect behind it (Phase 4, Track H), and last the fitness-week card on Today, which opens it. The backend already accepts `health_connect`.
+3. **Crews (E4, then E5).** The largest feature still missing. It can be built and tested on an emulator; `--crew` seeds one with two members. Push for crew messages waits for step 4.
+4. **Push, reminders, widgets, share.** Push is blocked, see below. Reminders, widgets, the share target and shortcuts are not, but S6 (alarms) and S10 (check-in notification) also have no result yet.
+
+### Blocked outside this repo
+
+Read on the `main` branches on 2026-12-29; details in `docs/backend-prerequisites.md`.
+
+| Needs | State | Blocks |
+|---|---|---|
+| B1, FCM push in `north-client` | Not there: only `/devices/apns` | All push |
+| B2, Apple's web sign-in in `north-client` | Not there: only Google's | Sign in with Apple |
+| B3, B4, health and check-in sources | Done | |
+| B5, `assetlinks.json` in `north-web-app` | Not there | Verified app links, passkeys |
+| B6 and the owner-only actions (Play Console, Firebase, Google and Apple ids) | Not checked | Google, Apple and passkey sign-in, push, release |
+
+## Small things left on Today
+
+- The test for the midnight fix was never seen to fail. Remove `cards.turnTo(today())` from `TodayViewModel.launchRefresh`, run `TodayLiveCardsTest`, expect ``at midnight yesterday's cards go and cannot be answered, though a refresh still hangs`` to fail, and put the line back.
+- "Cards appear together" stays open until it is compared with iOS.
+- A card's error goes at any refresh, not only its own.
+- A first-week review shown from its fallback leaves "See your week" on Today until the next refresh.
+- The body sheet says nothing when it cannot load offline and has no stored day.
+- Any write in the app reads all five cards again, news and recovery included.
+- The lighter-day card can show and then vanish when the coach's message arrives late.
+- A soreness outside 1 to 3 reads as "Stiff".
+- The title of `the sheet is about today, not the day on screen` claims more than it tests.
+
+## What cost time, so it need not again
+
+- **`workout` fails on a slow emulator.** The rest lasts 105 s and can end before the flow taps Skip Rest; the tap then opens the workout, and "Working" is never seen. Compare the times in `maestro.log` before suspecting the app.
+- **A tap can land on the header.** An element half under Today's toolbar counts as visible, and the tap hits the bell. Scroll it clear first, as `today-cards.yaml` does for Undo.
+- **"System UI isn't responding" covers the app** on a loaded machine: `adb shell settings put global hide_error_dialogs 1`. `run.sh` still reads the log for the app's own ANRs.
+- **"Device not connected" from Maestro** with a healthy emulator: another one is listed as `offline`. Keep the ports of the ones you do not use out with `ADB_LOCAL_TRANSPORT_MAX_PORT`, set before the adb server starts.
+- **Run one heavy thing at a time.** Gradle, an emulator and Xcode together run a laptop out of memory, and flows time out.
+- **An injected clock is not proven by a unit test** when only its qualifier is wrong (`Clock` against `@AccountClock`). Run the flow with the phone in another time zone.
+- **CI cancels a run on `main`** when a newer merge arrives. Cancelled is not failed.
+
+## Ground rules
+
+- Ask the owner before pushing, opening a pull request or merging. Merging the web app or the infrastructure repo deploys to production.
+- Tests and flows use stub servers and throwaway accounts, never real keys, real accounts or production.
+- Blood pressure, sleep stages, health samples and trends are never written to disk, saved state included.
