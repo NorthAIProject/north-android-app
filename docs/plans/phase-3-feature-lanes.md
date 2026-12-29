@@ -32,7 +32,7 @@
 
    Open, added by the lane that first needs it, under the same read-back rule (SQL only for past-dated rows or server-job output, never a `generate*` call):
 
-   - A: conversations with history, memories, decisions. Memories and decisions have write endpoints; a conversation needs the scripted stub (step 3) or rows. A9 ("AI is off") needs consent declined (`PUT /ai-consent` `declined`; a new account is undecided, not declined).
+   - A: conversations with history, memories, decisions. Memories and decisions have write endpoints (`--decision` also writes the id to `<password-file>.decision`, for its link); a conversation needs the scripted stub (step 3) or rows. A9 ("AI is off") needs consent declined (`PUT /ai-consent` `declined`; a new account is undecided, not declined).
    - B: logged sets and lift history for the recap, lifting sections and lift detail (`POST /lifts/sets`, `POST /lifts/import/hevy`); a second plan that is not followed, for "only the followed plan is editable" (a second `/training/import`, then `/training/plans/{id}/activate` on the first).
    - C: weekly review and recap (`reports`, kinds other than `daily`), progress checks with photos (multipart), goals with milestones (API), and the cardio and recovery pages' `resting_heart_rate`, `hrv_sdnn` and `vo2max` samples (health sync).
    - D: past food logs (`/nutrition/log/*` is today only: SQL into `food_logs`), a meal plan (API), inbox items (API), nudges and the daily post (server jobs: SQL into `user_nudges`, `daily_posts`), journal entries (`/mind/journal`), knowledge notes (`POST /knowledge/notes`).

@@ -20,7 +20,7 @@ Merged last: awards (#27), the Rumosol name and links (#28, #30), Today's live c
 
 - CI is green on `main` at `f3e63761`, with everything up to #35, which recorded the screenshots in the new colours.
 - The whole Maestro suite last ran on 2026-12-29, Android 17 `debug`, before #28 to #33 reached the branch: 39 of 42 passed. The other three passed once `main` had the Rumosol name.
-- **Not run since:** the other flows, `minified`, and Android 9. No flow has run with the new colours or the midnight fix.
+- With the new colours and the midnight fix, only the eight flows of #38 have run, see below. **Not run since:** the other 36, on any build or Android version.
 - **Never done:** a real phone, TalkBack, and side by side with an iPhone.
 
 ## In review: prove what is already built

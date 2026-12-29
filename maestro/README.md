@@ -7,6 +7,7 @@ They are not part of `./gradlew check`. Run every flow on both `debug` and `mini
 |---|---|---|
 | `smoke-sign-in` | Sign in, every tab drawn, Goals left open under More and there on return, More again back to its root, a link, sign out | Any |
 | `sign-up` | The signed-out screen: a refused sign-in keeps the form, the reset sheet starts from the address typed and says the link was sent, Sign Up is held back by a weak password and by two that differ, then the new account reaches the wizard | Signs up its own, `new-` before the seeded address |
+| `onboarding` | The first-run wizard: each step, the answers sent, the Health and notification primers, Android's own notification question, the three-step tour, and the tour again from Show Me Around in Settings | New, `--not-onboarded --consented` |
 | `ai-consent` | The AI data sharing question: asked once, not dismissable | New |
 | `daily-loop` | The coach's briefing and the stat grid; check in from Today's tile: celebration, the coach's note, Done, the tile is done without a refresh | New, `--past-days 6 --briefing` |
 | `my-day` | Yesterday (its own timeline), tomorrow and back; a fast started and ended, read from its sheet; every card's sheet; the streak sheet to the check-in | New, `--consented --past-days 1` |
@@ -110,6 +111,7 @@ By hand:
    MAESTRO_CLI_NO_ANALYTICS=1 maestro test \
      -e APP_ID=com.fernandocorreia.khepri.minified -e SDK=<API level> \
      -e EMAIL=<throwaway-email> -e PASSWORD="$(cat <password-file>)" \
+     -e INVITE="$(cat <password-file>.invite 2> /dev/null)" -e DECISION="$(cat <password-file>.decision 2> /dev/null)" \
      --test-output-dir <folder for screenshots> \
      maestro/flows/daily-loop.yaml
    adb logcat -d | grep -E 'StrictMode|FATAL EXCEPTION|ANR in com.fernando'   # expect nothing
