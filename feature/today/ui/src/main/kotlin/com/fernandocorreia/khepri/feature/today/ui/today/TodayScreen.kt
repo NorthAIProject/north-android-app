@@ -130,6 +130,7 @@ private fun TodayColumn(today: Today, state: TodayUiState, onEvent: (TodayEvent)
     ) {
         state.stale?.let { StalenessLine(it, today = state.calendarDay) }
         TodayHeader(today.briefing, state.calendarDay)
+        FirstWeekPart(state.cards, onEvent)
         // The tour lights up the next step, or the day's numbers when there is none, as iOS does.
         StatGrid(
             today,
@@ -144,6 +145,7 @@ private fun TodayColumn(today: Today, state: TodayUiState, onEvent: (TodayEvent)
                 modifier = Modifier.tourAnchor(TourStep.Today),
             )
         }
+        CoachParts(state.cards, onEvent)
         state.week?.let { YourWeekCard(it, onOpen = { onEvent(TodayEvent.OpenRecap) }) }
         MyDaySection(state.day, state.sheet, onEvent, trends = state.trends)
     }

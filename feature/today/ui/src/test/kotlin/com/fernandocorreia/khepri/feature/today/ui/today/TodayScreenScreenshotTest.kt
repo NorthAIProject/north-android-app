@@ -3,7 +3,9 @@ package com.fernandocorreia.khepri.feature.today.ui.today
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.fernandocorreia.khepri.core.designsystem.theme.Appearance
 import com.fernandocorreia.khepri.core.model.AppError
@@ -16,11 +18,15 @@ import com.fernandocorreia.khepri.feature.today.ui.components.YourWeekCard
 import com.fernandocorreia.khepri.feature.today.ui.components.previewWeek
 import com.fernandocorreia.khepri.feature.today.ui.day
 import com.fernandocorreia.khepri.feature.today.ui.emptyToday
+import com.fernandocorreia.khepri.feature.today.ui.firstWeek
+import com.fernandocorreia.khepri.feature.today.ui.lighterOffer
+import com.fernandocorreia.khepri.feature.today.ui.missedSession
 import com.fernandocorreia.khepri.feature.today.ui.nudges.BellButton
 import com.fernandocorreia.khepri.feature.today.ui.today
 import java.time.Duration
 import java.util.TimeZone
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -60,6 +66,19 @@ class TodayScreenScreenshotTest {
         shots.fontScale = 1f
         shots.language = "pt-PT"
         shots.capture("today_content_pt_pt")
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h1600dp-xhdpi")
+    fun `the live cards sit in iOS's order`() {
+        screen = content.copy(cards = CardsState(firstWeek(), missedSession, lighterOffer))
+        show()
+        val tops =
+            listOf("first-week-card", "next-step", "coach-outreach", "lighter-day-card", "your-week").map {
+                compose.onNodeWithTag(it).getUnclippedBoundsInRoot().top
+            }
+        assertEquals(tops.sorted(), tops)
+        shots.capture("today_with_cards")
     }
 
     @Test
