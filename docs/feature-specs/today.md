@@ -74,7 +74,8 @@
 - **The body sheet says what was logged** under each section, as Quick Add does, spoken by TalkBack.
 - **Clear is a button on a sore area's row.** On iOS it is a swipe.
 - **Save Target waits until the target is changed**, so one that was not read yet is never cleared. iOS saves the field as it is.
-- **What is typed and chosen in the body sheet survives process death.**
+- **The region and the target survive process death; a blood pressure being entered does not,** because a reading is never written to disk.
+- **The body sheet is about the account's today**, the day the server files under, which can differ from the phone's while travelling. The rest of Today shows the phone's day, as iOS does.
 - **Left out for now:** the fitness-week card (it opens the Fitness screen, Lane C item 7, and reads Health Connect), the 3D figure, the soreness strip and a tap on a muscle (Phase 5), and "Recently" (iOS shows it only while the day loads; here the stored day is there instead).
 
 ## Done when

@@ -186,12 +186,14 @@ class BodyViewModelTest {
     }
 
     @Test
-    fun `what is typed survives process death`() {
+    fun `the region and the target survive process death, a blood pressure is never written down`() {
         send(BodyEvent.Region("quads"), BodyEvent.Target("68"), BodyEvent.Systolic(131), BodyEvent.Diastolic(85))
+        assertEquals(131 to 85, state.systolic to state.diastolic)
+        assertEquals(setOf("region", "target"), saved.keys())
         val again = open().state.value
         assertEquals("quads", again.region)
         assertEquals("68", again.target)
-        assertEquals(131 to 85, again.systolic to again.diastolic)
+        assertEquals(120 to 80, again.systolic to again.diastolic)
     }
 
     @Test

@@ -3,6 +3,7 @@ package com.fernandocorreia.khepri.feature.today.ui.body
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.fernandocorreia.khepri.core.common.AccountClock
 import com.fernandocorreia.khepri.core.common.Cached
 import com.fernandocorreia.khepri.core.common.DataChangeBus
 import com.fernandocorreia.khepri.core.common.reloads
@@ -42,7 +43,7 @@ import kotlinx.coroutines.launch
 
 /**
  * iOS `BodySheet`. Everything is saved for the server's today, whatever day Today is showing, so the sheet reads today
- * for itself: when it opens, after each write, and again when midnight passes.
+ * for itself, in the account's time zone: when it opens, after each write, and again when midnight passes.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
@@ -54,7 +55,7 @@ constructor(
     private val refreshDay: RefreshDay,
     bus: DataChangeBus,
     private val navigator: Navigator,
-    private val clock: Clock,
+    @AccountClock private val clock: Clock,
     private val saved: SavedStateHandle,
 ) : ViewModel() {
     private val mutable = MutableStateFlow(saved.form(LocalDate.now(clock)))
@@ -160,22 +161,14 @@ private fun Double.oneDecimal() = (this * TENTHS).roundToInt() / TENTHS
 private const val TENTHS = 10.0
 private const val REGION = "region"
 private const val TARGET = "target"
-private const val SYSTOLIC = "systolic"
-private const val DIASTOLIC = "diastolic"
 
+/** Not the blood pressure: saved state is written to disk, and a reading never is. */
 private fun SavedStateHandle.keep(state: BodyUiState) {
     this[REGION] = state.region
     this[TARGET] = state.target
-    this[SYSTOLIC] = state.systolic
-    this[DIASTOLIC] = state.diastolic
 }
 
 private fun SavedStateHandle.form(today: LocalDate): BodyUiState {
     val fresh = BodyUiState(today)
-    return fresh.copy(
-        region = this[REGION] ?: fresh.region,
-        target = this[TARGET],
-        systolic = this[SYSTOLIC] ?: fresh.systolic,
-        diastolic = this[DIASTOLIC] ?: fresh.diastolic,
-    )
+    return fresh.copy(region = this[REGION] ?: fresh.region, target = this[TARGET])
 }
