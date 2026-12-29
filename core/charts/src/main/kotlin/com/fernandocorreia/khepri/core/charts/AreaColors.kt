@@ -17,6 +17,6 @@ public data class AreaColors(
     public companion object {
         @Composable
         public fun app(): AreaColors =
-            with(KhepriTheme.colors) { AreaColors(signal, dayFood, ember, border, mutedForeground) }
+            with(KhepriTheme.colors) { AreaColors(train, dayFood, ember, border, mutedForeground) }
     }
 }

@@ -36,13 +36,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.fernandocorreia.khepri.core.designsystem.component.KhepriEmblem
+import com.fernandocorreia.khepri.core.designsystem.component.ribbonRing
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 import com.fernandocorreia.khepri.core.ui.LocalReduceMotion
 import com.fernandocorreia.khepri.core.ui.R
 
 private val OrbSize = 60.dp
 private const val PRESSED_SCALE = 0.92f
-private const val RING_ALPHA = 0.6f
 
 /**
  * Khepri's mark floating over Today (iOS `CoachOrb`). A tap opens the Coach tab; a hold opens the quick coach, after
@@ -92,7 +92,7 @@ private fun Mark(onTap: () -> Unit, onHold: () -> Unit, modifier: Modifier = Mod
                 .shadow(6.dp, CircleShape)
                 .clip(CircleShape)
                 .background(KhepriTheme.colors.card)
-                .border(1.5.dp, KhepriTheme.colors.agent.copy(alpha = RING_ALPHA), CircleShape)
+                .ribbonRing()
                 .combinedClickable(
                     interactionSource = touches,
                     indication = ripple(color = LocalContentColor.current),

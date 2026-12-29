@@ -88,10 +88,10 @@ private fun Track(bar: RangeBar) {
         val now = size.width * bar.now.toFloat()
         val thick = 6.dp.toPx()
         val line = 1.dp.toPx()
-        drawLine(ShareInk.Ivory.copy(alpha = 0.14f), Offset(0f, center.y), Offset(size.width, center.y), line)
-        drawLine(ShareInk.Ivory.copy(alpha = 0.6f), Offset(now, 0f), Offset(now, size.height), line)
+        drawLine(ShareInk.Ink.copy(alpha = 0.14f), Offset(0f, center.y), Offset(size.width, center.y), line)
+        drawLine(ShareInk.Ink.copy(alpha = 0.6f), Offset(now, 0f), Offset(now, size.height), line)
         drawRoundRect(
-            ShareInk.Ivory.copy(alpha = 0.9f),
+            ShareInk.colors.train,
             Offset(size.width * bar.low.toFloat(), center.y - thick / 2),
             Size((size.width * (bar.high - bar.low).toFloat()).coerceAtLeast(thick), thick),
             CornerRadius(thick / 2),

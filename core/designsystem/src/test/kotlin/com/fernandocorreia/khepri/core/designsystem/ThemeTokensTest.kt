@@ -6,11 +6,14 @@ import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.fernandocorreia.khepri.core.designsystem.component.WASH_REACH
+import com.fernandocorreia.khepri.core.designsystem.component.WashLights
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriColors
 import com.fernandocorreia.khepri.core.designsystem.theme.Radii
 import com.fernandocorreia.khepri.core.designsystem.theme.Spacing
 import com.fernandocorreia.khepri.core.designsystem.theme.geistTypography
 import com.fernandocorreia.khepri.core.designsystem.theme.scheme
+import kotlin.math.hypot
 import kotlin.math.roundToInt
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -25,10 +28,12 @@ class ThemeTokensTest {
 
     @Test
     fun `colours match the iOS colour sets`() {
-        assertEquals("#F5F2EB", KhepriColors.Light.background.p3Hex())
+        assertEquals("#FBFAFF", KhepriColors.Light.background.p3Hex())
         assertEquals("#0C111B", KhepriColors.Dark.background.p3Hex())
-        assertEquals("#846328", KhepriColors.Light.signal.p3Hex())
-        assertEquals("#E0B86A", KhepriColors.Dark.signal.p3Hex())
+        assertEquals("#2D6594", KhepriColors.Light.signal.p3Hex())
+        assertEquals("#77B9EF", KhepriColors.Dark.signal.p3Hex())
+        assertEquals("#3F847A", KhepriColors.Light.train.p3Hex())
+        assertEquals("#79DCC5", KhepriColors.Dark.train.p3Hex())
         assertEquals("#9E413D", KhepriColors.Light.destructive.p3Hex())
         assertEquals("#D27E7C", KhepriColors.Dark.destructive.p3Hex())
     }
@@ -85,7 +90,100 @@ class ThemeTokensTest {
         }
     }
 
+    private fun KhepriColors.grounds() = mapOf("background" to background, "card" to card, "surface" to surface)
+
+    private val themes = mapOf("light" to KhepriColors.Light, "dark" to KhepriColors.Dark)
+
+    @Test
+    fun `small text reads on every ground`() {
+        themes.forEach { (mode, c) ->
+            val text =
+                mapOf(
+                    "foreground" to c.foreground,
+                    "mutedForeground" to c.mutedForeground,
+                    "signal" to c.signal,
+                    "signalText" to c.signalText,
+                    "agent" to c.agent,
+                    "agentText" to c.agentText,
+                    "trainText" to c.trainText,
+                    "ember" to c.ember,
+                    "success" to c.success,
+                    "warning" to c.warning,
+                    "destructive" to c.destructive,
+                    "dayWaterText" to c.dayWaterText,
+                    "dayFoodText" to c.dayFoodText,
+                    "dayFatText" to c.dayFatText,
+                    "daySleepText" to c.daySleepText,
+                    "dayMoveText" to c.dayMoveText,
+                    "dayNowText" to c.dayNowText,
+                )
+            c.grounds().forEach { (ground, on) -> text.forEach { (n, ink) -> reads("$n on $ground, $mode", ink, on) } }
+        }
+    }
+
+    @Test
+    fun `marks stand out on every ground`() {
+        themes.forEach { (mode, c) ->
+            val marks =
+                mapOf(
+                    "train" to c.train,
+                    "dayWater" to c.dayWater,
+                    "dayFood" to c.dayFood,
+                    "dayProtein" to c.dayProtein,
+                    "dayCarb" to c.dayCarb,
+                    "dayFat" to c.dayFat,
+                    "dayMove" to c.dayMove,
+                    "dayExercise" to c.dayExercise,
+                    "dayStand" to c.dayStand,
+                    "daySleep" to c.daySleep,
+                    "dayCaffeine" to c.dayCaffeine,
+                    "dayScreen" to c.dayScreen,
+                    "dayNow" to c.dayNow,
+                )
+            c.grounds().forEach { (ground, on) ->
+                marks.forEach { (n, ink) -> reads("$n on $ground, $mode", ink, on, CONTROL_CONTRAST) }
+            }
+        }
+    }
+
+    @Test
+    fun `text reads on a tint of its own colour`() {
+        themes.forEach { (mode, c) ->
+            c.grounds().forEach { (ground, on) ->
+                fun tint(fill: Color, alpha: Float) = fill.copy(alpha = alpha).compositeOver(on)
+                reads("signalText chip on $ground, $mode", c.signalText, tint(c.signal, 0.15f))
+                reads("foreground bubble on $ground, $mode", c.foreground, tint(c.signal, 0.18f))
+                reads("trainText badge on $ground, $mode", c.trainText, tint(c.train, 0.12f))
+            }
+        }
+    }
+
+    /** Sampled across the wash without the fade at its foot, which only weakens it. */
+    @Test
+    fun `text reads over the wash`() {
+        val steps = (0..WASH_STEPS).map { it / WASH_STEPS.toFloat() }
+        themes.forEach { (mode, c) ->
+            for (x in steps) for (y in steps) {
+                val ground =
+                    WashLights.fold(c.background) { below, light ->
+                        val colour = light.color(c)
+                        val falloff = (1f - hypot(x - light.x, y - light.y) / WASH_REACH).coerceAtLeast(0f)
+                        colour.copy(alpha = colour.alpha * falloff).compositeOver(below)
+                    }
+                reads("foreground over the wash at $x, $y, $mode", c.foreground, ground)
+                reads("mutedForeground over the wash at $x, $y, $mode", c.mutedForeground, ground)
+                reads("signal over the wash at $x, $y, $mode", c.signal, ground)
+            }
+        }
+    }
+
+    private fun reads(what: String, ink: Color, ground: Color, least: Double = TEXT_CONTRAST) {
+        val ratio = ink.contrastWith(ground, ground)
+        assertTrue(ratio >= least, "$what is $ratio")
+    }
+
     private companion object {
+        const val WASH_STEPS = 20
         const val CONTRAST_OFFSET = 0.05f
         const val TEXT_CONTRAST = 4.5
         const val CONTROL_CONTRAST = 3.0

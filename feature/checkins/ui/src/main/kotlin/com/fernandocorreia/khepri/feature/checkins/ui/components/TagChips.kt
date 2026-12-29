@@ -37,7 +37,7 @@ fun TagChips(tags: List<String>, modifier: Modifier = Modifier) {
                 tag,
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.Medium,
-                color = signal,
+                color = KhepriTheme.colors.signalText,
                 modifier =
                     Modifier.background(signal.copy(alpha = CHIP_FILL_ALPHA), CircleShape)
                         .padding(horizontal = 8.dp, vertical = 3.dp),

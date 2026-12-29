@@ -58,7 +58,7 @@ private fun FastList(fasts: List<FastBar>, days: List<String>, hours: List<Strin
             stringResource(R.string.recent_fasts),
             style = MaterialTheme.typography.bodySmall,
             fontWeight = FontWeight.SemiBold,
-            color = KhepriTheme.colors.dayFat,
+            color = KhepriTheme.colors.dayFoodText,
         )
         fasts.forEachIndexed { i, fast ->
             Row(
@@ -76,7 +76,7 @@ private fun FastList(fasts: List<FastBar>, days: List<String>, hours: List<Strin
                 Text(
                     hours[i],
                     style = style,
-                    color = if (fast.met) KhepriTheme.colors.dayFood else KhepriTheme.colors.mutedForeground,
+                    color = if (fast.met) KhepriTheme.colors.success else KhepriTheme.colors.mutedForeground,
                     textAlign = TextAlign.End,
                     modifier = Modifier.width(hoursWidth),
                 )
@@ -88,9 +88,9 @@ private fun FastList(fasts: List<FastBar>, days: List<String>, hours: List<Strin
 @Composable
 private fun FastGauge(fast: FastBar, modifier: Modifier = Modifier) {
     val fraction = (fast.hours / fast.targetHours.coerceAtLeast(1)).coerceIn(0.0, 1.0).toFloat()
-    val fat = KhepriTheme.colors.dayFat
-    Box(modifier.height(GAUGE_HEIGHT).clip(CircleShape).background(fat.copy(alpha = TRACK_ALPHA))) {
-        Box(Modifier.fillMaxWidth(fraction).fillMaxHeight().clip(CircleShape).background(fat))
+    val mark = KhepriTheme.colors.dayFood
+    Box(modifier.height(GAUGE_HEIGHT).clip(CircleShape).background(mark.copy(alpha = TRACK_ALPHA))) {
+        Box(Modifier.fillMaxWidth(fraction).fillMaxHeight().clip(CircleShape).background(mark))
     }
 }
 

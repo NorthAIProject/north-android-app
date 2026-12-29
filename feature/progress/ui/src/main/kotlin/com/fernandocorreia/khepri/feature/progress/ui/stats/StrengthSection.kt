@@ -140,6 +140,7 @@ internal fun SmallLine(points: List<TrendPoint>, modifier: Modifier = Modifier) 
         rangeLabel = { _, _ -> "" },
         modifier = modifier.size(width = 72.dp, height = 32.dp).clearAndSetSemantics {},
         keepsLevel = true,
+        color = KhepriTheme.colors.train,
     )
 }
 

@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
@@ -108,7 +109,7 @@ private fun RingRow(label: String, ring: DayRing, unit: String, color: Color) {
         label,
         "${wholeNumber(ring.value)} / ${amount(ring.goal, unit)}",
         "${ring.percent}%",
-        trailingColor = color,
+        key = color,
     )
 }
 
@@ -137,19 +138,30 @@ private fun NutrientsDetail(day: Day) {
     }
 }
 
-/** A label, a value and a quiet goal or percentage at the end, read as one line. */
+/** A label (after its ring's [key]), a value and a quiet goal or percentage at the end, read as one line. */
 @Composable
 private fun DetailRow(
     label: String,
     value: String,
     goal: String?,
-    valueColor: Color = Color.Unspecified,
-    trailingColor: Color = KhepriTheme.colors.mutedForeground,
+    key: Color? = null,
 ) {
     Row(Modifier.semantics(mergeDescendants = true) {}) {
-        Text(label, color = KhepriTheme.colors.mutedForeground, modifier = Modifier.weight(1f))
-        Text(value, color = valueColor, modifier = Modifier.weight(VALUE_WEIGHT))
-        Text(goal.orEmpty(), color = trailingColor, textAlign = TextAlign.End, modifier = Modifier.weight(1f))
+        Row(
+            Modifier.weight(1f),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            key?.let { RingKey(it) }
+            Text(label, color = KhepriTheme.colors.mutedForeground)
+        }
+        Text(value, modifier = Modifier.weight(VALUE_WEIGHT))
+        Text(
+            goal.orEmpty(),
+            color = KhepriTheme.colors.mutedForeground,
+            textAlign = TextAlign.End,
+            modifier = Modifier.weight(1f),
+        )
     }
 }
 

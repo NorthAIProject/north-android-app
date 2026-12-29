@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_CSS = ROOT.parent / "north-web-app/src/lib/styles/app.css"
 DEFAULT_IOS = ROOT.parent / "north-ios-app/khepri/NorthKit/Sources/NorthKit/Resources/Theme.xcassets"
 OUT = ROOT / "core/designsystem/src/main/kotlin/com/fernandocorreia/khepri/core/designsystem/theme/KhepriColors.kt"
-PINNED = {"north-body-idle", "north-heat-low", "north-body-shell"}
+PINNED = {"north-body-shell"}
 
 TOKENS = {
     "background": "Background",
@@ -40,7 +40,13 @@ TOKENS = {
     "input": "Input",
     "ring": "Ring",
     "north-signal": "Signal",
+    "north-signal-text": "SignalText",
     "north-agent": "Agent",
+    "north-agent-text": "AgentText",
+    "north-train": "Train",
+    "north-train-text": "TrainText",
+    "north-success": "Success",
+    "north-warning": "Warning",
     "north-ember": "Ember",
     "north-surface": "Surface",
     "north-hairline": "Hairline",
@@ -63,13 +69,28 @@ TOKENS = {
     "north-day-sun": "DaySun",
     "north-day-screen": "DayScreen",
     "north-day-now": "DayNow",
+    "north-day-water-text": "DayWaterText",
+    "north-day-food-text": "DayFoodText",
+    "north-day-fat-text": "DayFatText",
+    "north-day-sleep-text": "DaySleepText",
+    "north-day-move-text": "DayMoveText",
+    "north-day-now-text": "DayNowText",
     "north-body-idle": "BodyIdle",
     "north-body-shell": "BodyShell",
     "north-body-core": "BodyCore",
     "north-heat-low": "HeatLow",
+    "north-heat-high": "HeatHigh",
     "north-body-base": "BodyBase",
     "north-sore-low": "SoreLow",
     "north-sore-high": "SoreHigh",
+    "north-brand-teal": "BrandTeal",
+    "north-brand-blue": "BrandBlue",
+    "north-brand-violet": "BrandViolet",
+    "north-brand-coral": "BrandCoral",
+    "north-brand-orange": "BrandOrange",
+    "north-wash-teal": "WashTeal",
+    "north-wash-orange": "WashOrange",
+    "north-wash-violet": "WashViolet",
 }
 
 OKLCH = re.compile(r"oklch\(\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)\s*(?:/\s*([\d.]+)%)?\s*\)")

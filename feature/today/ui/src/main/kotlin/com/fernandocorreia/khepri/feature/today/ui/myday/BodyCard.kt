@@ -134,10 +134,10 @@ private fun Chip(modifier: Modifier = Modifier, content: @Composable ColumnScope
 @Composable
 private fun bmiColor(category: BmiCategory) =
     when (category) {
-        BmiCategory.Underweight -> KhepriTheme.colors.dayWater
-        BmiCategory.Healthy -> KhepriTheme.colors.dayFood
-        BmiCategory.Overweight -> KhepriTheme.colors.dayFat
-        BmiCategory.Obese -> KhepriTheme.colors.dayMove
+        BmiCategory.Underweight -> KhepriTheme.colors.dayWaterText
+        BmiCategory.Healthy -> KhepriTheme.colors.success
+        BmiCategory.Overweight -> KhepriTheme.colors.warning
+        BmiCategory.Obese -> KhepriTheme.colors.dayMoveText
         BmiCategory.Unknown -> KhepriTheme.colors.mutedForeground
     }
 

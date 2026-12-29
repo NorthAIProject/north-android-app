@@ -82,7 +82,7 @@ private fun Badge(set: LoggedSet) {
     val isWarmUp = set.kind == SetKind.WarmUp
     val colors = KhepriTheme.colors
     Box(
-        Modifier.background(if (isWarmUp) Color.Transparent else colors.signal.copy(alpha = BADGE_ALPHA), CircleShape)
+        Modifier.background(if (isWarmUp) Color.Transparent else colors.train.copy(alpha = BADGE_ALPHA), CircleShape)
             .border(1.dp, if (isWarmUp) colors.mutedForeground else Color.Transparent, CircleShape)
             .padding(horizontal = 6.dp, vertical = 4.dp)
             .defaultMinSize(minWidth = 16.dp),
@@ -96,7 +96,7 @@ private fun Badge(set: LoggedSet) {
             },
             style = MaterialTheme.typography.labelMedium,
             fontWeight = FontWeight.SemiBold,
-            color = if (isWarmUp) colors.mutedForeground else colors.signal,
+            color = if (isWarmUp) colors.mutedForeground else colors.trainText,
         )
     }
 }
@@ -113,4 +113,4 @@ private fun spokenSet(set: LoggedSet, load: String): String {
     return stringResource(R.string.x_x_7, kind, load) + reserve
 }
 
-private const val BADGE_ALPHA = 0.15f
+private const val BADGE_ALPHA = 0.12f

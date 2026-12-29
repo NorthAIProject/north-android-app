@@ -80,7 +80,7 @@ private fun TrendCard(trend: DayTrend, zone: ZoneId, modifier: Modifier = Modifi
                 stringResource(trendTitle(trend.key)),
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.SemiBold,
-                color = color,
+                color = KhepriTheme.colors.foreground,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.padding(end = 6.dp),

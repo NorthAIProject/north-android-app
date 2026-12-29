@@ -24,7 +24,7 @@ import com.fernandocorreia.khepri.core.ui.R
 /** What reading the file noticed about a row. */
 @Composable
 internal fun Flags(flags: List<String>?) {
-    flags?.forEach { IconLine(it, R.drawable.ic_warning, KhepriTheme.colors.ember) }
+    flags?.forEach { IconLine(it, R.drawable.ic_warning, KhepriTheme.colors.warning) }
 }
 
 /** Small print under or beside a row. */

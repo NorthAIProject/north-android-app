@@ -98,7 +98,7 @@ private fun Legend() {
         verticalArrangement = Arrangement.spacedBy(KhepriTheme.spacing.xs),
     ) {
         Key(stringResource(R.string.this_session)) {
-            Box(Modifier.size(16.dp, 6.dp).background(KhepriTheme.colors.signal, RoundedCornerShape(3.dp)))
+            Box(Modifier.size(16.dp, 6.dp).background(KhepriTheme.colors.train, RoundedCornerShape(3.dp)))
         }
         Key(stringResource(R.string.last_time)) {
             Box(Modifier.size(2.dp, 16.dp).background(KhepriTheme.colors.foreground))
@@ -157,7 +157,7 @@ private fun Figure(text: String, isGain: Boolean = false) {
     Text(
         text,
         style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = TABULAR),
-        color = if (isGain) KhepriTheme.colors.signal else KhepriTheme.colors.mutedForeground,
+        color = if (isGain) KhepriTheme.colors.trainText else KhepriTheme.colors.mutedForeground,
         textAlign = TextAlign.End,
     )
 }

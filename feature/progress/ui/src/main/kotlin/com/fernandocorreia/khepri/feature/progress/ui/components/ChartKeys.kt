@@ -26,7 +26,11 @@ import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
  * description names what it holds.
  */
 @Composable
-internal fun ChartKeys(keys: List<Pair<KeyMark, String>>, modifier: Modifier = Modifier) {
+internal fun ChartKeys(
+    keys: List<Pair<KeyMark, String>>,
+    modifier: Modifier = Modifier,
+    color: Color = KhepriTheme.colors.train,
+) {
     val spacing = KhepriTheme.spacing
     FlowRow(
         modifier.clearAndSetSemantics {},
@@ -38,7 +42,7 @@ internal fun ChartKeys(keys: List<Pair<KeyMark, String>>, modifier: Modifier = M
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                MarkSample(mark)
+                MarkSample(mark, color)
                 QuietText(label)
             }
         }
@@ -46,8 +50,7 @@ internal fun ChartKeys(keys: List<Pair<KeyMark, String>>, modifier: Modifier = M
 }
 
 @Composable
-private fun MarkSample(mark: KeyMark) {
-    val data = KhepriTheme.colors.signal
+private fun MarkSample(mark: KeyMark, data: Color) {
     val quiet = KhepriTheme.colors.mutedForeground
     val ink = KhepriTheme.colors.foreground
     Canvas(Modifier.size(14.dp)) {

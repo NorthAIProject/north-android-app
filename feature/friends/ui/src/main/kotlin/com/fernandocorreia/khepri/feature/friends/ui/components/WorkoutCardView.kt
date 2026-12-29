@@ -97,7 +97,7 @@ internal fun SignalChip(text: String, modifier: Modifier = Modifier) {
         text,
         modifier.background(signal.copy(alpha = 0.15f), CircleShape).padding(horizontal = 8.dp, vertical = 3.dp),
         style = MaterialTheme.typography.labelMedium,
-        color = signal,
+        color = KhepriTheme.colors.signalText,
     )
 }
 

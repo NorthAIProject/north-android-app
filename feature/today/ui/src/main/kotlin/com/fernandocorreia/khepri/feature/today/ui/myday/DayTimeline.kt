@@ -72,7 +72,7 @@ internal fun DayTimeline(day: Day, zone: ZoneId, onOpen: (String) -> Unit, modif
                 }
             TimelineRowLayout(
                 time = times[i],
-                timeColor = if (row.kind == TimelineRowKind.Now) KhepriTheme.colors.dayNow else muted(),
+                timeColor = if (row.kind == TimelineRowKind.Now) KhepriTheme.colors.dayNowText else muted(),
                 timeWidth = timeWidth,
                 stacked = stacked,
                 bands = row.bands,
@@ -107,7 +107,7 @@ private fun RowContent(row: TimelineRow, day: Day) {
                 bandLabel(kind.band, kind.starts, day),
                 style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.SemiBold,
-                color = bandColor(kind.band.kind),
+                color = bandTextColor(kind.band.kind),
                 modifier = Modifier.padding(vertical = 5.dp),
             )
     }

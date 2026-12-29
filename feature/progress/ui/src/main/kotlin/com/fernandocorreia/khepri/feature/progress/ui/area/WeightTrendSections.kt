@@ -94,7 +94,8 @@ private fun Weight(weight: WeightTrend, units: StatsUnits) {
                 listOf(
                     KeyMark.TrendLine to stringResource(R.string.trend),
                     KeyMark.FaintDot to stringResource(R.string.each_days_weight),
-                )
+                ),
+                color = KhepriTheme.colors.signal,
             )
         }
     }

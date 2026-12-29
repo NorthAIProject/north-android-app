@@ -120,7 +120,7 @@ private fun Records(records: List<LiftRecord>, units: StatsUnits) {
                         record.reps,
                         abbreviatedDate(record.date, locale),
                     ),
-                valueColor = KhepriTheme.colors.signal,
+                valueColor = KhepriTheme.colors.trainText,
             )
         }
     }
@@ -130,7 +130,7 @@ private fun Records(records: List<LiftRecord>, units: StatsUnits) {
 private fun WeeklyVolume(weeks: List<DatedAmount>, units: StatsUnits) {
     val title = stringResource(R.string.weekly_volume)
     GroupedSection(header = title) {
-        DatedBars(title, weeks, KhepriTheme.colors.signal, value = { units.weight(it) }) { units.volumeText(it) }
+        DatedBars(title, weeks, KhepriTheme.colors.train, value = { units.weight(it) }) { units.volumeText(it) }
     }
 }
 
@@ -169,6 +169,8 @@ private fun Muscles(muscles: List<MuscleSets>) {
     if (muscles.isEmpty()) return
     val most = muscles.maxOf { it.sets }.coerceAtLeast(1).toDouble()
     GroupedSection(Modifier.testTag("area-muscles"), header = stringResource(R.string.sets_per_muscle)) {
-        muscles.forEach { MeterRow(catalogWords(it.muscle), it.sets.toString(), it.sets / most) }
+        muscles.forEach {
+            MeterRow(catalogWords(it.muscle), it.sets.toString(), it.sets / most, color = KhepriTheme.colors.train)
+        }
     }
 }

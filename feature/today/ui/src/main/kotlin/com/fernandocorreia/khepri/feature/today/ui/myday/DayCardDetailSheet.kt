@@ -181,7 +181,7 @@ private fun FastPresets(starting: Int?, running: Boolean, onEvent: (TodayEvent) 
                 colors =
                     ButtonDefaults.outlinedButtonColors(
                         containerColor = KhepriTheme.colors.signal.copy(alpha = TINT_ALPHA),
-                        contentColor = KhepriTheme.colors.signal,
+                        contentColor = KhepriTheme.colors.signalText,
                     ),
                 border =
                     BorderStroke(

@@ -52,6 +52,7 @@ import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.fernandocorreia.khepri.core.designsystem.component.khepriWash
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 import com.fernandocorreia.khepri.core.ui.CollectEffects
 import com.fernandocorreia.khepri.core.ui.LocalReduceMotion
@@ -118,6 +119,7 @@ internal fun WizardContent(
         LaunchedEffect(covered) { if (covered) focus.clearFocus() }
         Column(
             Modifier.fillMaxSize()
+                .khepriWash(420.dp)
                 .windowInsetsPadding(
                     WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)
                 ),

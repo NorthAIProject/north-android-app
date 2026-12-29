@@ -95,7 +95,7 @@ private fun Trend(days: List<DatedAmount>, units: StatsUnits, note: String) {
         ChartRow(200.dp) { size ->
             SeriesLines(
                 labels,
-                listOf(ChartSeries(title, days.map { units.weight(it.value) }, KhepriTheme.colors.signal)),
+                listOf(ChartSeries(title, days.map { units.weight(it.value) }, KhepriTheme.colors.train)),
                 description = spoken,
                 valueLabel = { upToOneDecimal(it, locale) },
                 modifier = size,

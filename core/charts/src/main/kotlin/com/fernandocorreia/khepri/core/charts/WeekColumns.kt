@@ -38,7 +38,7 @@ public fun WeekColumns(
     description: String,
     modifier: Modifier = Modifier,
     rules: List<Float> = emptyList(),
-    color: Color = KhepriTheme.colors.signal,
+    color: Color = KhepriTheme.colors.train,
 ) {
     if (weeks.isEmpty()) {
         Box(modifier)

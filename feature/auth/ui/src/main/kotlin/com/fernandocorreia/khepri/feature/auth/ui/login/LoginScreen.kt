@@ -30,6 +30,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.fernandocorreia.khepri.core.designsystem.component.khepriWash
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.ui.CollectEffects
@@ -58,6 +59,7 @@ internal fun LoginContent(state: LoginUiState, onEvent: (LoginEvent) -> Unit, mo
             modifier
                 .fillMaxSize()
                 .background(KhepriTheme.colors.background)
+                .khepriWash(380.dp)
                 .safeDrawingPadding()
                 .imePadding()
                 .verticalScroll(rememberScrollState()),

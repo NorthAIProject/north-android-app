@@ -49,7 +49,7 @@ public fun LoadBars(
     description: String,
     valueLabel: (Double) -> String,
     modifier: Modifier = Modifier,
-    color: Color = KhepriTheme.colors.signal,
+    color: Color = KhepriTheme.colors.train,
     usualColor: Color = KhepriTheme.colors.foreground,
 ) {
     if (weeks.isEmpty()) {

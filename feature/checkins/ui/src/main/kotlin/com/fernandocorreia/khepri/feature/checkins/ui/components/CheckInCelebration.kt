@@ -27,6 +27,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.fernandocorreia.khepri.core.designsystem.component.KhepriEmblem
 import com.fernandocorreia.khepri.core.designsystem.component.SurfaceCard
+import com.fernandocorreia.khepri.core.designsystem.component.ribbonRing
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 import com.fernandocorreia.khepri.core.ui.LocalReduceMotion
 import com.fernandocorreia.khepri.feature.checkins.domain.model.CheckInMoment
@@ -53,7 +54,7 @@ fun CheckInCelebration(moment: CheckInMoment, modifier: Modifier = Modifier) {
             horizontalArrangement = Arrangement.spacedBy(KhepriTheme.spacing.md),
         ) {
             Box(
-                Modifier.size(44.dp).background(KhepriTheme.colors.muted, CircleShape),
+                Modifier.size(44.dp).background(KhepriTheme.colors.muted, CircleShape).ribbonRing(),
                 contentAlignment = Alignment.Center,
             ) {
                 KhepriEmblem(size = 30.dp)

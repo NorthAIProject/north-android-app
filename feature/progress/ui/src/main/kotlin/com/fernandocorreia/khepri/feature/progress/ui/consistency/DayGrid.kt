@@ -44,7 +44,7 @@ internal fun DayGrid(consistency: Consistency, modifier: Modifier = Modifier) {
 internal fun DayKeys(modifier: Modifier = Modifier) {
     SwatchKeys(
         listOf(
-            KhepriTheme.colors.signal to stringResource(R.string.trained),
+            KhepriTheme.colors.train to stringResource(R.string.trained),
             checkedInColor() to stringResource(R.string.checked_in),
         ),
         modifier,
@@ -54,12 +54,12 @@ internal fun DayKeys(modifier: Modifier = Modifier) {
 @Composable
 private fun ActiveDay.color(): Color =
     when {
-        trained -> KhepriTheme.colors.signal
+        trained -> KhepriTheme.colors.train
         checkedIn -> checkedInColor()
         else -> KhepriTheme.colors.muted
     }
 
-@Composable private fun checkedInColor(): Color = KhepriTheme.colors.signal.copy(alpha = CHECKED_IN_ALPHA)
+@Composable private fun checkedInColor(): Color = KhepriTheme.colors.train.copy(alpha = CHECKED_IN_ALPHA)
 
 private const val CHECKED_IN_ALPHA = 0.45f
 private val GAP = 4.dp

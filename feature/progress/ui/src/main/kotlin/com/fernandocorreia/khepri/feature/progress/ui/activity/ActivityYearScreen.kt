@@ -153,7 +153,7 @@ private fun Efficiency(months: List<DatedAmount>) {
         MonthLine(
             title,
             months,
-            KhepriTheme.colors.signal,
+            KhepriTheme.colors.train,
             axis = { twoDecimals(it, locale) },
             scale = twentieths(months),
         ) {

@@ -55,6 +55,7 @@ import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fernandocorreia.khepri.core.designsystem.component.Eyebrow
 import com.fernandocorreia.khepri.core.designsystem.component.ProminentButton
+import com.fernandocorreia.khepri.core.designsystem.component.khepriWash
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 import com.fernandocorreia.khepri.core.ui.Haptic
 import com.fernandocorreia.khepri.core.ui.LocalReduceMotion
@@ -111,7 +112,7 @@ internal fun Celebration(
         color = KhepriTheme.colors.background,
         contentColor = KhepriTheme.colors.foreground,
     ) {
-        Column(Modifier.safeDrawingPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(Modifier.khepriWash(460.dp).safeDrawingPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
             HorizontalPager(
                 pager,
                 Modifier.weight(1f).testTag("celebration-pages"),
