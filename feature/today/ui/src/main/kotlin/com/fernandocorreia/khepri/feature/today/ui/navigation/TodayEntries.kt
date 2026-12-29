@@ -10,6 +10,7 @@ import com.fernandocorreia.khepri.core.navigation.ui.EntryInstaller
 import com.fernandocorreia.khepri.core.navigation.ui.screen
 import com.fernandocorreia.khepri.core.ui.R
 import com.fernandocorreia.khepri.feature.today.ui.dailypost.DailyPostScreen
+import com.fernandocorreia.khepri.feature.today.ui.firstweek.FirstWeekReviewScreen
 import com.fernandocorreia.khepri.feature.today.ui.nudges.NudgesScreen
 import com.fernandocorreia.khepri.feature.today.ui.quickadd.QuickAddScreen
 import com.fernandocorreia.khepri.feature.today.ui.today.TodayScreen
@@ -20,7 +21,9 @@ import dagger.hilt.components.SingletonComponent
 import dagger.multibindings.IntoSet
 import javax.inject.Inject
 
-/** Draws the Today tab's root, with Quick Add and the nudges over it, and More › Daily Post. */
+/**
+ * Draws the Today tab's root, with Quick Add, the nudges and the first week's review over it, and More › Daily Post.
+ */
 class TodayEntries @Inject constructor() : EntryInstaller {
     override val roots: Map<AppTab, @Composable () -> Unit> = mapOf(AppTab.Today to { TodayScreen() })
 
@@ -29,6 +32,7 @@ class TodayEntries @Inject constructor() : EntryInstaller {
     override fun EntryProviderScope<Route>.install() {
         screen<Sheet.QuickAdd>(sheetTitle = R.string.add_to_your_day) { QuickAddScreen(hiltViewModel()) }
         screen<Sheet.Nudges>(sheetTitle = R.string.notifications) { NudgesScreen(hiltViewModel()) }
+        screen<Sheet.FirstWeekReview>(sheetTitle = R.string.your_first_week) { FirstWeekReviewScreen(hiltViewModel()) }
     }
 }
 
