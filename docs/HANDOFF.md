@@ -1,6 +1,6 @@
 # Handoff: Android
 
-> Written 2026-12-29, at `main` = `131eb061`. This file is a snapshot: check `git log` and `docs/parity-checklist.md` for what changed since, and update it when you hand over again. This repo is public, so nothing private goes in here.
+> Written 2026-12-29, at `main` = `f3e63761`. This file is a snapshot: check `git log` and `docs/parity-checklist.md` for what changed since, and update it when you hand over again. This repo is public, so nothing private goes in here.
 
 ## Goal
 
@@ -14,11 +14,11 @@ The Android app does everything the iOS app does, on the same backend. `docs/par
 - Phase 5 (3D figure and mascot) and Phase 6 (hardening, release) have not started.
 - The backend contract is current: `core/api/contract.sha` is the head of `north-client`'s `main`.
 
-Merged last: awards (#27), the Rumosol name and links (#28, #30), Today's live cards and the body sheet (#31), a midnight fix for those cards (#32), and the new colours (#33).
+Merged last: awards (#27), the Rumosol name and links (#28, #30), Today's live cards and the body sheet (#31), a midnight fix for those cards (#32), and the new colours (#33, #35).
 
 ### Tested, and not
 
-- CI passed on #31 and #32. **`main` is red since #33:** the new colours were merged before the screenshots were recorded again, so 284 tests fail, and detekt fails in `core/designsystem`. The fix was under way when this was written, on `feat/orbit-palette` or a branch beside it. Until `gh run list --branch main` shows a pass, a new branch starts red too.
+- CI is green on `main` at `f3e63761`, with everything up to #35, which recorded the screenshots in the new colours.
 - The whole Maestro suite last ran on 2026-12-29, Android 17 `debug`, before #28 to #33 reached the branch: 39 of 42 passed. The other three passed once `main` had the Rumosol name.
 - **Not run since:** the other flows, `minified`, and Android 9. No flow has run with the new colours or the midnight fix.
 - **Never done:** a real phone, TalkBack, and side by side with an iPhone.
@@ -43,7 +43,7 @@ Before starting, read `CLAUDE.md`, then `docs/feature-template.md`, then the mod
 
 ## Next steps
 
-First see that `main` is green again (above). Then, in this order. Each is its own session and branch, with a task-level plan in `docs/plans/` first.
+In this order. Each is its own session and branch, with a task-level plan in `docs/plans/` first.
 
 1. **Prove what is already built.** Many open rows in Root and shell, Deep links, Auth, Coach and Plan import have code and often a flow that taps through them. Add the missing assertion, run it, tick the row. For Awards, `awards.yaml` still has to assert `monthly-challenge`. No backend work needed.
 2. **Health Connect trial (S4), then the Fitness screen.** S4 in `docs/plans/phase-0-spikes.md` has no result in `docs/spikes/`, and Phase 4 health depends on it. Then the Fitness screen against a demo source (Lane C item 7), Health Connect behind it (Phase 4, Track H), and last the fitness-week card on Today, which opens it. The backend already accepts `health_connect`.
@@ -61,6 +61,10 @@ Read on the `main` branches on 2026-12-29; details in `docs/backend-prerequisite
 | B3, B4, health and check-in sources | Done | |
 | B5, `assetlinks.json` in `north-web-app` | Not there | Verified app links, passkeys |
 | B6 and the owner-only actions (Play Console, Firebase, Google and Apple ids) | Not checked | Google, Apple and passkey sign-in, push, release |
+
+## Compare with iOS 1.0.6
+
+`north-ios` #121 brought the new colours to iOS, with fixes Android has not been compared with: readable small and quiet text, the edge of the welcome screen's wash, the contrast of the tour's text, and the centred award page.
 
 ## Small things left on Today
 
@@ -82,6 +86,8 @@ Read on the `main` branches on 2026-12-29; details in `docs/backend-prerequisite
 - **"Device not connected" from Maestro** with a healthy emulator: another one is listed as `offline`. Keep the ports of the ones you do not use out with `ADB_LOCAL_TRANSPORT_MAX_PORT`, set before the adb server starts.
 - **Run one heavy thing at a time.** Gradle, an emulator and Xcode together run a laptop out of memory, and flows time out.
 - **An injected clock is not proven by a unit test** when only its qualifier is wrong (`Clock` against `@AccountClock`). Run the flow with the phone in another time zone.
+- **A branch that changes a screen** from before #35 first merges `main` and records its screenshots again, or they fail in the old colours.
+- **Wait for a pull request's check before merging.** #33 went in before its check ended and broke `main`.
 - **CI cancels a run on `main`** when a newer merge arrives. Cancelled is not failed.
 
 ## Ground rules
