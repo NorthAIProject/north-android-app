@@ -34,13 +34,14 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="khepri" />
             </intent-filter>
-            <!-- Verifies once kheprios.com serves assetlinks.json for the release signing key. -->
+            <!-- DeepLinkParser.webHosts. Verifies once both serve assetlinks.json for the release signing key. -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" />
                 <data android:host="kheprios.com" />
+                <data android:host="rumosol.com" />
                 <data android:path="/app" />
                 <data android:pathPrefix="/app/" />
                 <data android:pathPrefix="/i/" />
