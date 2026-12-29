@@ -47,7 +47,24 @@ class DeepLinkParserTest {
 
         @JvmStatic
         fun links(): List<Arguments> =
-            ios() + crews() + plan() + traps() + (1..5).map { row("khepri://check-ins?mood=$it", CheckIn(it)) }
+            ios() +
+                crews() +
+                plan() +
+                traps() +
+                newHost() +
+                (1..5).map { row("khepri://check-ins?mood=$it", CheckIn(it)) }
+
+        // iOS `AppRouter.webHosts`: the web app answers on both names.
+        private fun newHost() =
+            listOf(
+                row("https://rumosol.com", Tab(AppTab.Today)),
+                row("https://rumosol.com/app/training/abc", Tab(AppTab.Training)),
+                row("https://rumosol.com/app/progress", Section("progress-check")),
+                row("https://rumosol.com/i/k7m2p9qx4r", Invite("k7m2p9qx4r")),
+                row("https://rumosol.com/i/c/q8w3n5k2ht", CrewJoin("q8w3n5k2ht")),
+                row("https://rumosol.com.evil.example/i/k7m2p9qx4r", null),
+                row("https://notrumosol.com/i/k7m2p9qx4r", null),
+            )
 
         private fun ios() =
             listOf(

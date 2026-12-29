@@ -6,9 +6,9 @@ import java.net.URISyntaxException
 import java.net.URLDecoder
 
 /**
- * Maps `khepri://…` links, `https://kheprios.com/app/…` URLs and bare server paths onto a destination, line by line
- * after iOS `AppRouter.destination(for:)`. Returns null for links this build does not understand, so the caller can
- * open the browser instead.
+ * Maps `khepri://…` links, web URLs (`https://rumosol.com/app/…`, on any of [webHosts]) and bare server paths onto a
+ * destination, line by line after iOS `AppRouter.destination(for:)`. Returns null for links this build does not
+ * understand, so the caller can open the browser instead.
  */
 public object DeepLinkParser {
     /** More's sections, by the path the web uses for them. */
@@ -31,8 +31,10 @@ public object DeepLinkParser {
             "awards",
         )
 
+    /** The web app's hosts, each named in the manifest's link filter too. Links already sent out keep the first one. */
+    public val webHosts: Set<String> = setOf("kheprios.com", "rumosol.com")
+
     private const val SCHEME = "khepri"
-    private const val WEB_HOST = "kheprios.com"
     private const val PROGRESS_CHECK = "progress-check"
     private val moods = 1..5
     private val strava = listOf("fitness", "strava")
@@ -63,7 +65,7 @@ public object DeepLinkParser {
         return when {
             uri.isOpaque || segments == null -> null
             uri.scheme == SCHEME -> listOfNotNull(uri.authority) + segments
-            uri.scheme == null || uri.host == WEB_HOST -> segments.dropWhile { it == "app" }
+            uri.scheme == null || uri.host in webHosts -> segments.dropWhile { it == "app" }
             else -> null
         }
     }
