@@ -35,8 +35,9 @@ export, which is what a forecast is made from.
 (needs --consented and maestro/stub-ai.py, which answers with an exercise card).
 --reflection starts a reflection. --memories adds a pinned memory through the API and
 two proposals waiting for a verdict (proposals come only from the coach, so they are
-written to the database). --decision records one decision. --inbox saves something with
-the coach's suggestion for it (a worker makes suggestions, so it is written to the database).
+written to the database). --decision records one decision and writes its id to
+<password-file>.decision. --inbox saves something with the coach's suggestion for it
+(a worker makes suggestions, so it is written to the database).
 --nudges files three unread nudges in place of the account's own, the newest first: a missed check-in, a goal's deadline
 and a report. --daily-post files today's post and yesterday's; a post is the same for
 everyone, so a day that has one keeps it.
@@ -380,8 +381,11 @@ def main() -> None:
     if args.decision:
         decision = {"title": "Run three days a week", "rationale": "It fits around work."}
         call("POST", "/decisions", decision, token)
-        if not call("GET", "/decisions", None, token)["decisions"]:
+        kept = call("GET", "/decisions", None, token)["decisions"]
+        if not kept:
             sys.exit("the decision did not read back")
+        with open(args.password_file + ".decision", "w") as f:
+            f.write(kept[0]["id"])
     if args.private:
         call("PUT", "/social/sharing", {"training": False, "streaks": False, "goals": False}, token)
     if args.goals:

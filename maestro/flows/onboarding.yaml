@@ -1,7 +1,7 @@
 # The first-run wizard on an account that has not onboarded: each step, the
 # answers sent on leaving the goal, the two primers, and the system's own
-# notification question, then the three-step tour over the tabs. Needs
-# --not-onboarded --consented.
+# notification question, then the three-step tour over the tabs, and the tour
+# again from Settings. Needs --not-onboarded --consented.
 # Credentials come from the command line; see ../README.md.
 appId: ${APP_ID}
 ---
@@ -103,3 +103,22 @@ appId: ${APP_ID}
     timeout: 20000
 - assertNotVisible:
     id: "wizard-screen"
+# Show Me Around, in Settings, starts the tour again.
+- openLink: khepri://settings
+- extendedWaitUntil:
+    visible:
+      id: "settings-screen"
+    timeout: 10000
+- scrollUntilVisible:
+    element:
+      id: "show-me-around"
+    centerElement: true
+- tapOn:
+    id: "show-me-around"
+- extendedWaitUntil:
+    visible: "Your day, at a glance"
+    timeout: 10000
+- assertVisible:
+    id: "tour-callout"
+- takeScreenshot: again
+- runFlow: ../common/skip-tour.yaml

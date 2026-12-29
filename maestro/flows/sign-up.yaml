@@ -1,0 +1,119 @@
+# The signed-out screen: a wrong password is refused and the form kept, the reset sheet starts from the
+# address typed and says the link was sent, a sign-up is held back by a weak password and by two that
+# differ, and once both are right the new account lands in the wizard. The seeded account is the one
+# refused and reset; the one signed up is new-<its email>. See ../README.md.
+appId: ${APP_ID}
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow
+- extendedWaitUntil:
+    visible:
+      id: "login-email"
+    timeout: 30000
+# Refused: said above the form, which keeps what was typed.
+- tapOn:
+    id: "login-email"
+- inputText: ${EMAIL}
+- tapOn:
+    id: "login-password"
+- inputText: "not-the-password"
+- hideKeyboard
+- tapOn:
+    id: "login-submit"
+- extendedWaitUntil:
+    visible:
+      id: "login-banner"
+    timeout: 20000
+- assertVisible:
+    id: "login-email"
+    text: ${EMAIL}
+- takeScreenshot: refused
+# Forgot password, for the address already typed.
+- tapOn:
+    id: "forgot-password"
+- extendedWaitUntil:
+    visible:
+      id: "reset-email"
+      text: ${EMAIL}
+    timeout: 10000
+- takeScreenshot: reset
+- tapOn:
+    id: "reset-submit"
+- extendedWaitUntil:
+    notVisible:
+      id: "reset-submit"
+    timeout: 20000
+- assertVisible: "If that email is registered, password reset instructions have been sent."
+# Sign up: the switch clears the banner and keeps the address.
+- tapOn:
+    id: "mode-sign-up"
+- extendedWaitUntil:
+    visible:
+      id: "signup-name"
+    timeout: 10000
+- assertNotVisible:
+    id: "login-banner"
+- tapOn:
+    id: "signup-name"
+- inputText: "Ana"
+- tapOn:
+    id: "login-email"
+- eraseText: 100
+- inputText: "new-${EMAIL}"
+- hideKeyboard
+# Too weak, and too short to send.
+- tapOn:
+    id: "login-password"
+- inputText: "abc"
+- hideKeyboard
+- assertVisible: "Password Strength: (Very )?Weak"
+- scrollUntilVisible:
+    element:
+      id: "login-submit"
+- assertVisible:
+    id: "login-submit"
+    enabled: false
+- takeScreenshot: weak
+- tapOn:
+    id: "login-password"
+- eraseText: 10
+- inputText: ${PASSWORD}
+- hideKeyboard
+- assertVisible: "Password Strength: (Good|Strong)"
+# One character more than the password.
+- scrollUntilVisible:
+    element:
+      id: "signup-confirmation"
+    centerElement: true
+- tapOn:
+    id: "signup-confirmation"
+- inputText: "${PASSWORD}x"
+- hideKeyboard
+- extendedWaitUntil:
+    visible: "Passwords do not match"
+    timeout: 5000
+- takeScreenshot: mismatch
+- tapOn:
+    id: "signup-confirmation"
+- eraseText: 1
+- hideKeyboard
+- assertNotVisible: "Passwords do not match"
+- scrollUntilVisible:
+    element:
+      id: "login-submit"
+- tapOn:
+    id: "login-submit"
+# Signed in and new: the AI question, then the wizard.
+- extendedWaitUntil:
+    visible:
+      id: "ai-consent-allow"
+    timeout: 30000
+- tapOn:
+    id: "ai-consent-allow"
+- extendedWaitUntil:
+    visible:
+      id: "wizard-screen"
+    timeout: 20000
+- takeScreenshot: wizard
