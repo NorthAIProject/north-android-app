@@ -55,6 +55,7 @@ Five tabs: Today, Coach, Training, Progress, More. One saved back stack per tab 
 | `first-week/review` | FirstWeekReview; `first-week` alone → Today |
 | `exercises/<slug>` | Exercise |
 | `settings`, `weekly`, `horizon`, `more` | Settings, WeeklyReview, Horizon, More |
+| `reports/<uuid>` | Report (Android only; iOS opens the list) |
 | any section id | Section |
 
 Unknown links return nothing so the caller can open the browser. OAuth returns use `khepri://fitness/strava`, `khepri://friends/facebook`, and the new `khepri://auth/apple`.

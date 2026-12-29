@@ -23,6 +23,13 @@ Merged last: awards (#27), the Rumosol name and links (#28, #30), Today's live c
 - **Not run since:** the other flows, `minified`, and Android 9. No flow has run with the new colours or the midnight fix.
 - **Never done:** a real phone, TalkBack, and side by side with an iPhone.
 
+## In progress: prove what is already built
+
+Branch `test/prove-built-rows`, plan in `docs/plans/phase-3-prove-built-rows.md`. This is step 1 of the next steps below.
+
+- Done: the rows a unit test proves. The checklist is at 124 ticked, 93 open.
+- Written, not run on a device yet: the flows `sign-up` and `meal-import`, and new steps in `smoke-sign-in`, `decisions`, `coach-chat`, `awards` and `onboarding`. Their rows are not ticked.
+
 ## Set up a laptop
 
 The repos sit beside each other, and the paths in the docs rely on it:
@@ -92,6 +99,6 @@ Read on the `main` branches on 2026-12-29; details in `docs/backend-prerequisite
 
 ## Ground rules
 
-- Ask the owner before pushing, opening a pull request or merging. Merging the web app or the infrastructure repo deploys to production.
+- Your own branch and its draft pull request need no asking (`CLAUDE.md`, Handoff). Ask the owner before merging, releasing or deploying. Merging the web app or the infrastructure repo deploys to production.
 - Tests and flows use stub servers and throwaway accounts, never real keys, real accounts or production.
 - Blood pressure, sleep stages, health samples and trends are never written to disk, saved state included.

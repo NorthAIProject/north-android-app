@@ -52,7 +52,32 @@ class DeepLinkParserTest {
                 plan() +
                 traps() +
                 newHost() +
+                sections() +
                 (1..5).map { row("khepri://check-ins?mood=$it", CheckIn(it)) }
+
+        // Written out, not read from the parser: iOS `AppRouter.sections`.
+        private fun sections() =
+            listOf(
+                    "goals",
+                    "check-ins",
+                    "progress-check",
+                    "reports",
+                    "memories",
+                    "knowledge",
+                    "nutrition",
+                    "care",
+                    "mind",
+                    "decisions",
+                    "friends",
+                    "crews",
+                    "inbox",
+                    "daily",
+                    "awards",
+                )
+                .flatMap {
+                    listOf("khepri://$it", "/app/$it", "https://rumosol.com/app/$it").map { link -> link to it }
+                }
+                .map { (link, id) -> row(link, Section(id)) }
 
         // iOS `AppRouter.webHosts`: the web app answers on both names.
         private fun newHost() =

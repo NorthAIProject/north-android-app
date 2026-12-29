@@ -8,6 +8,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -65,6 +66,14 @@ class LoginScreenScreenshotTest {
         shots.appearance = Appearance.Dark
         screen = signIn.copy(banner = LoginBanner.ResetSent)
         shots.capture("login_reset_sent_dark")
+    }
+
+    @Test
+    fun `too many attempts are said in the server's words`() {
+        val message = "Too many attempts on this account. Wait a minute and try again."
+        screen = signIn.copy(banner = LoginBanner.Failed(AppError.Server(429, message, null)))
+        show()
+        compose.onNodeWithTag("login-banner").assertTextEquals(message)
     }
 
     @Test

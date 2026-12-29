@@ -10,10 +10,10 @@ Add a row when you find an iOS behaviour that is missing here; the Swift code is
 
 | ☐ | Behaviour | Ph | How |
 |---|---|---|---|
-| ☐ | Launching spinner, then the right phase | 1 | U |
+| ☑ | Launching spinner, then the right phase | 1 | U |
 | ☑ | Signed out shows login | 1 | M |
-| ☐ | Failed phase shows Try Again and Sign Out | 1 | U |
-| ☐ | Unreadable token shows a waiting screen and never signs out | 1 | U |
+| ☑ | Failed phase shows Try Again and Sign Out | 1 | U |
+| ☑ | Unreadable token shows a waiting screen and never signs out | 1 | U |
 | ☑ | Onboarding phase shows the wizard | 3 | M |
 | ☑ | AI consent gate covers everything until answered | 2 | M |
 | ☑ | Declined consent: Coach tab shows "AI is off", orb hidden | 3 | M |
@@ -21,21 +21,25 @@ Add a row when you find an iOS behaviour that is missing here; the Swift code is
 | ☐ | Re-selecting a tab pops to root and reloads | 1 | M |
 | ☐ | More tab badge shows crew unread count | 3 | M |
 | ☐ | Tab bar hidden in a coach thread and full-screen flows | 3 | S |
-| ☐ | 401 signs out; workout snapshot kept for the same account | 3 | U |
+| ☑ | 401 signs out; workout snapshot kept for the same account | 3 | U |
 | ☐ | Explicit sign-out clears everything and unregisters push | 4 | U |
 | ☐ | On foreground: sync health, refresh unread and awards, retry sets | 4 | D |
+
+Proved 2026-12-29 by tests: the phases and their screens by `SessionManagerTest` and `RootContentTest`; a rejected token by `SessionManagerTest`, and the workout it leaves for the same account by `DatabaseCleanerTest`, `RoomWorkoutStoreTest` and `WorkoutReturnTest`.
 
 ## Deep links and routing
 
 | ☐ | Behaviour | Ph | How |
 |---|---|---|---|
-| ☐ | Every row of the link table in `docs/navigation.md` | 1 | U |
+| ☑ | Every row of the link table in `docs/navigation.md` | 1 | U |
 | ☐ | `khepri://`, `https://kheprios.com/app/…` and `https://rumosol.com/app/…` open the app | 1 | D |
 | ☐ | `/i/<code>` and `/i/c/<code>` verified app links | 3 | D |
-| ☐ | Link while signed out is held and replayed after sign-in | 1 | U |
+| ☑ | Link while signed out is held and replayed after sign-in | 1 | U |
 | ☐ | Invite and crew-join codes survive sign-up and onboarding | 3 | M |
-| ☐ | Unknown link falls back to the browser | 1 | U |
+| ☑ | Unknown link falls back to the browser | 1 | U |
 | ☐ | Same crew push tapped twice still lands | 3 | U |
+
+Proved 2026-12-29 by `DeepLinkParserTest`, `NavigationStateTest`, `LinkIntentTest` and `QueuedNavigatorTest`. Open: a crew link tapped twice is routed twice (`QueuedNavigatorTest`, `NavPlannerTest`), but there is no crew space to land in before E4.
 
 ## Auth
 
@@ -50,8 +54,10 @@ Add a row when you find an iOS behaviour that is missing here; the Swift code is
 | ☐ | Passkey sign-in | 3 | D |
 | ☐ | Create account with a passkey | 3 | D |
 | ☐ | Sign in with Apple (web flow) for an iOS-created account | 3 | D |
-| ☐ | Rate-limit (429) message | 1 | U |
+| ☑ | Rate-limit (429) message | 1 | U |
 | ☐ | 3D emblem on login, flat fallback | 5 | D |
+
+The 429 is `AuthRepositoryImplTest` (read from the server) and `LoginScreenScreenshotTest` (said above the form).
 
 ## Onboarding and tour
 
