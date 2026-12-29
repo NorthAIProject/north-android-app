@@ -102,6 +102,11 @@ private constructor(
         }
     }
 
+    /** Refreshes only if the day has turned: an answer names no day, so the old day's cards must not take one. */
+    fun turnTo(today: LocalDate) {
+        if (day != null && today != day) refresh(today)
+    }
+
     fun markDone() {
         val week = known.firstWeek ?: return
         if (week.isUnderWay && !week.doneToday) send(TodayCard.FirstWeek, { markDay() }) { copy(firstWeek = it) }
