@@ -36,7 +36,7 @@ Five tabs: Today, Coach, Training, Progress, More. One saved back stack per tab 
 
 ### 8.4 Deep links
 
-`DeepLinkParser` ports `destination(for:)` as a pure function with the same test table (iOS tests: `MorePathTests`, `ShellTests`). It accepts `khepri://…`, `https://kheprios.com/app/…` and bare server paths.
+`DeepLinkParser` ports `destination(for:)` as a pure function with the same test table (iOS tests: `MorePathTests`, `ShellTests`). It accepts `khepri://…`, `https://kheprios.com/app/…`, `https://rumosol.com/app/…` and bare server paths.
 
 | Path | Destination |
 |---|---|

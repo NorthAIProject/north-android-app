@@ -30,7 +30,7 @@ Add a row when you find an iOS behaviour that is missing here; the Swift code is
 | ☐ | Behaviour | Ph | How |
 |---|---|---|---|
 | ☐ | Every row of the link table in `docs/navigation.md` | 1 | U |
-| ☐ | `khepri://` and `https://kheprios.com/app/…` open the app | 1 | D |
+| ☐ | `khepri://`, `https://kheprios.com/app/…` and `https://rumosol.com/app/…` open the app | 1 | D |
 | ☐ | `/i/<code>` and `/i/c/<code>` verified app links | 3 | D |
 | ☐ | Link while signed out is held and replayed after sign-in | 1 | U |
 | ☐ | Invite and crew-join codes survive sign-up and onboarding | 3 | M |

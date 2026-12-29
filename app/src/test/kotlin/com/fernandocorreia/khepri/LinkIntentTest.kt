@@ -1,10 +1,15 @@
 package com.fernandocorreia.khepri
 
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.fernandocorreia.khepri.core.navigation.DeepLinkParser
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -30,8 +35,28 @@ class LinkIntentTest {
         assertEquals("https", browser?.selector?.data?.scheme)
         assertNull(browser?.selector?.data?.host)
         assertEquals("https://kheprios.com/app/unknown", browser?.dataString)
+        assertEquals(
+            "https://rumosol.com/app/unknown",
+            LinkIntent.browser(view("https://rumosol.com/app/unknown"))?.dataString,
+        )
         assertNull(LinkIntent.browser(view("khepri://nowhere")))
+        assertNull(LinkIntent.browser(view("https://rumosol.com.evil.example/app")))
         assertNull(LinkIntent.browser(view("https://evil.example/app")))
+    }
+
+    @Test
+    fun `the manifest takes web links on every host the parser knows`() {
+        val packages = ApplicationProvider.getApplicationContext<Context>().packageManager
+        fun opens(link: String) =
+            packages.queryIntentActivities(view(link).addCategory(Intent.CATEGORY_BROWSABLE), 0).any {
+                it.activityInfo.name == MainActivity::class.java.name
+            }
+        DeepLinkParser.webHosts.forEach { host ->
+            assertTrue(host, opens("https://$host/app/training"))
+            assertTrue(host, opens("https://$host/i/k7m2p9qx4r"))
+            assertFalse(host, opens("https://$host/privacy"))
+        }
+        assertFalse(opens("https://evil.example/app"))
     }
 
     @Test
