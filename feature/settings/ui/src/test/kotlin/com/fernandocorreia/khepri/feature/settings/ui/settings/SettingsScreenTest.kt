@@ -117,7 +117,7 @@ class SettingsScreenTest {
     @Test
     fun `the open confirmation signs out or cancels`() {
         show(SettingsUiState(version = "0.1.0 (1)", confirmingSignOut = true))
-        compose.onNodeWithText("Sign out of Khepri?").assertExists()
+        compose.onNodeWithText("Sign out of Rumosol?").assertExists()
         compose.onNodeWithText("Cancel").performClick()
         compose.onNodeWithTag("sign-out-confirm").performClick()
         assertEquals(listOf(SettingsEvent.CancelSignOut, SettingsEvent.SignOut), events)
@@ -167,7 +167,7 @@ class SettingsScreenTest {
         compose
             .onNodeWithTag("ask-to-rate")
             .performScrollTo()
-            .assert(hasText("Ask me to rate Khepri"))
+            .assert(hasText("Ask me to rate Rumosol"))
             .assertIsOn()
             .performClick()
         assertEquals(listOf<SettingsEvent>(SettingsEvent.AskToRate(false)), events)

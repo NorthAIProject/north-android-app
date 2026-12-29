@@ -235,7 +235,7 @@ private fun ConnectSections(setup: AssistantSetup, onCreateKey: () -> Unit) {
                     R.string.text_1_open_settings_connectors,
                     R.string.text_2_choose_add_custom_connector,
                     R.string.text_3_paste_the_connector_url,
-                    R.string.text_4_sign_in_to_khepri_and_approve_no_key,
+                    R.string.text_4_sign_in_to_rumosol_and_approve_no_key,
                 )
                 .forEachIndexed { index, step ->
                     InfoLine(stringResource(step), muted = false, tag = "assistants-step-$index")

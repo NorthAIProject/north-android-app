@@ -186,7 +186,7 @@ sealed interface SettingsEvent {
     /** Replays the guided tour and leaves Settings for More's root (iOS restarts it and closes Settings). */
     data object ShowMeAround : SettingsEvent
 
-    /** "Ask me to rate Khepri" switched; kept on this device, as iOS. */
+    /** "Ask me to rate Rumosol" switched; kept on this device, as iOS. */
     data class AskToRate(val on: Boolean) : SettingsEvent
 
     data object OpenAppearance : SettingsEvent

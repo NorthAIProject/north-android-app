@@ -81,7 +81,7 @@ internal fun NoteRow(text: String, modifier: Modifier = Modifier) {
 @Composable
 internal fun ShareInviteRow(url: String, modifier: Modifier = Modifier) {
     val context = LocalContext.current
-    val message = stringResource(R.string.join_me_on_khepri)
+    val message = stringResource(R.string.join_me_on_rumosol)
     NavigationRow(
         stringResource(R.string.share_your_invite_link),
         onClick = { context.shareText("$message\n$url") },

@@ -39,7 +39,7 @@ constructor(private val store: ReviewStore, private val clock: Clock, @Applicati
     private val due = MutableStateFlow(false)
     private var pendingMilestone = false
 
-    /** Settings → "Ask me to rate Khepri". On by default. */
+    /** Settings → "Ask me to rate Rumosol". On by default. */
     public val enabled: Flow<Boolean> = store.record.map { it.enabled }.distinctUntilChanged()
 
     /** Set when a success or a milestone makes a prompt due; [didPrompt] and [skipPrompt] clear it. */

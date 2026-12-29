@@ -190,7 +190,7 @@ private fun AwardPage(
                 textAlign = TextAlign.Center,
             )
         }
-        award.rarity?.let { Quiet(stringResource(R.string.earned_by_x_of_khepri_members, it)) }
+        award.rarity?.let { Quiet(stringResource(R.string.earned_by_x_of_rumosol_members, it)) }
     }
 }
 

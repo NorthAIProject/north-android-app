@@ -102,7 +102,7 @@ internal fun AwardDetail(award: Award, zone: ZoneId, onDone: () -> Unit, modifie
             ProgressLine(award.fraction, Modifier.padding(horizontal = KhepriTheme.spacing.xxl))
             Muted(groupedText(R.string.x_of_x, award.progress, award.target))
         }
-        award.rarity?.let { Muted(stringResource(R.string.earned_by_x_of_khepri_members, it)) }
+        award.rarity?.let { Muted(stringResource(R.string.earned_by_x_of_rumosol_members, it)) }
         ProminentButton(stringResource(R.string.done), onDone, Modifier.testTag("award-done"))
     }
 }
