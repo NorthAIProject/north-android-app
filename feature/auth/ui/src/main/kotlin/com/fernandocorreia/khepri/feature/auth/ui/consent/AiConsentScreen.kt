@@ -12,6 +12,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -51,33 +52,31 @@ internal fun AiConsentContent(
     onEvent: (AiConsentEvent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(
-        modifier =
-            modifier
-                .fillMaxSize()
-                .background(KhepriTheme.colors.background)
-                .safeDrawingPadding()
-                .semantics { testTagsAsResourceId = true }
-                .testTag("ai-consent"),
-        horizontalAlignment = Alignment.CenterHorizontally,
+    // The surface gives the text its colour: without one it is black, unreadable in dark mode.
+    Surface(
+        modifier = modifier.fillMaxSize().semantics { testTagsAsResourceId = true }.testTag("ai-consent"),
+        color = KhepriTheme.colors.background,
+        contentColor = KhepriTheme.colors.foreground,
     ) {
-        Column(
-            modifier =
-                Modifier.weight(1f)
-                    .widthIn(max = 560.dp)
-                    .fillMaxWidth()
-                    .verticalScroll(rememberScrollState())
-                    .padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(20.dp),
-        ) {
-            Text(
-                stringResource(R.string.share_your_data_with_ai),
-                style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.SemiBold,
-            )
-            AiConsentDisclosure(state.recipients)
+        Column(modifier = Modifier.safeDrawingPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
+            Column(
+                modifier =
+                    Modifier.weight(1f)
+                        .widthIn(max = 560.dp)
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState())
+                        .padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(20.dp),
+            ) {
+                Text(
+                    stringResource(R.string.share_your_data_with_ai),
+                    style = MaterialTheme.typography.headlineMedium,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                AiConsentDisclosure(state.recipients)
+            }
+            Answers(state, onEvent)
         }
-        Answers(state, onEvent)
     }
 }
 
