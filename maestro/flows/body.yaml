@@ -1,0 +1,84 @@
+# The body sheet from My Day's card: a sore lower back logged, cleared and logged again, a target weight and a blood pressure
+# reading. All three are on the card once the sheet is closed.
+# Needs a new account that has consented, with its measurements; see ../README.md.
+appId: ${APP_ID}
+---
+- runFlow: ../common/sign-in.yaml
+- runFlow: ../common/skip-tour.yaml
+- scrollUntilVisible:
+    element:
+      id: "body-update"
+    centerElement: true
+    timeout: 60000
+- tapOn:
+    id: "body-update"
+- extendedWaitUntil:
+    visible:
+      id: "body-region"
+    timeout: 20000
+- tapOn:
+    id: "body-region"
+- tapOn:
+    text: "Lower back"
+- tapOn:
+    id: "body-severity-2"
+- extendedWaitUntil:
+    visible:
+      id: "body-clear-lower_back"
+    timeout: 20000
+- takeScreenshot: sore
+- tapOn:
+    id: "body-clear-lower_back"
+- extendedWaitUntil:
+    notVisible:
+      id: "body-clear-lower_back"
+    timeout: 20000
+- tapOn:
+    id: "body-severity-2"
+- extendedWaitUntil:
+    visible:
+      id: "body-clear-lower_back"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "body-target"
+    centerElement: true
+- tapOn:
+    id: "body-target"
+- inputText: "70"
+- pressKey: Enter
+- scrollUntilVisible:
+    element:
+      id: "body-save-target"
+    centerElement: true
+- tapOn:
+    id: "body-save-target"
+- scrollUntilVisible:
+    element:
+      id: "body-note-target"
+    centerElement: true
+- scrollUntilVisible:
+    element:
+      id: "body-save-pressure"
+    centerElement: true
+- tapOn:
+    id: "body-save-pressure"
+- scrollUntilVisible:
+    element:
+      id: "body-note-pressure"
+- takeScreenshot: saved
+- tapOn:
+    id: "body-done"
+- extendedWaitUntil:
+    notVisible:
+      id: "body-sheet"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      text: ".*Lower back · Sore.*"
+    centerElement: true
+- assertVisible:
+    text: ".*120/80.*"
+- assertVisible:
+    text: ".*to goal.*"
+- takeScreenshot: card

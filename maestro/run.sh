@@ -86,6 +86,9 @@ for flow in "$@"; do
     daily-post) seed=(--consented --daily-post) ;;
     awards) seed=(--consented --plan --biometrics --friend --unseen-award) ;;
     friends) seed=(--consented --social) ;;
+    first-week) seed=(--consented --first-week 7) ;;
+    today-cards) seed=(--consented --plan --missed-session --low-morning --news --goals) ;;
+    body) seed=(--consented --biometrics) ;;
     onboarding | onboarding-resume) seed=(--not-onboarded --consented) ;;
     *) seed=(--consented) ;;
     esac

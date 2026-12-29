@@ -13,7 +13,13 @@ fast's clock ticks from the app clock (`FastMath`). `DayFormat`, `FastMath` and 
 `DayMath` port. Under the body card, `DayTimeline` (iOS `DayTimeline`: entries, the day's rules, the now line and the
 sleep and fast bands, from `TimelineRows`; an entry with a link opens it through `TodayEvent.OpenLink`) and, once
 loaded with anything in it, `TrendsSection` (a `TrendLineChart` card per series, then `RecentFasts`). Trends load live
-in every refresh round (`TrendsHolder`), never stored; a failed load keeps what showed. The body sheet comes later.
+in every refresh round (`TrendsHolder`), never stored; a failed load keeps what showed. 
+
+The live cards (`today/LiveCards.kt`, drawn by `components/`) are kept by `CardsHolder`: they appear together, once all have
+answered or after 2 s, a failed read keeps a card, an answer cancels a read that began before it, and a card takes one
+answer at a time. `firstweek/` is the first week's review (`Sheet.FirstWeekReview`), which ends the week when it opens.
+`body/` is the body sheet (`Sheet.Body`): it reads and writes today, whatever day is on screen, one write at a time in a
+section.
 
 Spec: `docs/feature-specs/today.md`. iOS: `K/khepri/Features/Today/TodayScreen.swift`, `TodayView.swift`,
 `K/khepri/Features/Day/DayViews.swift`, `DayMath.swift`, `TrendsSection.swift`.
