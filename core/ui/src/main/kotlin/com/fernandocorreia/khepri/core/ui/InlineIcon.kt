@@ -1,4 +1,4 @@
-package com.fernandocorreia.khepri.feature.progress.ui.components
+package com.fernandocorreia.khepri.core.ui
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.size
@@ -13,7 +13,7 @@ import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 
 /** A quiet mark beside words that already say what it means. It grows with them. */
 @Composable
-internal fun InlineIcon(
+public fun InlineIcon(
     @DrawableRes icon: Int,
     modifier: Modifier = Modifier,
     tint: Color = KhepriTheme.colors.mutedForeground,

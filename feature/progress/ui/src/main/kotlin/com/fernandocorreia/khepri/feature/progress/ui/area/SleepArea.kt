@@ -12,7 +12,6 @@ import com.fernandocorreia.khepri.core.ui.durationText
 import com.fernandocorreia.khepri.feature.progress.domain.model.DatedAmount
 import com.fernandocorreia.khepri.feature.progress.domain.model.SleepPage
 import com.fernandocorreia.khepri.feature.progress.domain.model.SleepStage
-import com.fernandocorreia.khepri.feature.progress.ui.R as ProgressR
 import com.fernandocorreia.khepri.feature.progress.ui.components.DatedBars
 import com.fernandocorreia.khepri.feature.progress.ui.components.Figure
 import com.fernandocorreia.khepri.feature.progress.ui.components.FigureGrid
@@ -26,7 +25,7 @@ import kotlin.math.roundToInt
 internal fun SleepArea(page: SleepPage) {
     if (page.nights.isEmpty()) {
         NothingHere(
-            ProgressR.drawable.ic_sleep,
+            R.drawable.ic_sleep,
             stringResource(R.string.no_sleep_in_this_window),
             stringResource(R.string.sync_health_connect_or_log_a_night),
             Modifier.testTag("area-empty"),

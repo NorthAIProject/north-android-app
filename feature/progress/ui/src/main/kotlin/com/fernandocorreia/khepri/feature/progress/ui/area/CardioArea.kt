@@ -16,7 +16,6 @@ import com.fernandocorreia.khepri.feature.progress.domain.model.ActivityYear
 import com.fernandocorreia.khepri.feature.progress.domain.model.CardioPage
 import com.fernandocorreia.khepri.feature.progress.domain.model.CardioSession
 import com.fernandocorreia.khepri.feature.progress.domain.model.RunTotals
-import com.fernandocorreia.khepri.feature.progress.ui.R as ProgressR
 import com.fernandocorreia.khepri.feature.progress.ui.components.DatedBars
 import com.fernandocorreia.khepri.feature.progress.ui.components.Figure
 import com.fernandocorreia.khepri.feature.progress.ui.components.FigureGrid
@@ -36,7 +35,7 @@ import kotlin.math.roundToInt
 internal fun CardioArea(page: CardioPage, zone: ZoneId, open: (Route) -> Unit) {
     if (page.isEmpty) {
         NothingHere(
-            ProgressR.drawable.ic_exercise,
+            R.drawable.ic_exercise,
             stringResource(R.string.no_cardio_in_this_window),
             stringResource(R.string.cardio_shows_up_here),
             Modifier.testTag("area-empty"),

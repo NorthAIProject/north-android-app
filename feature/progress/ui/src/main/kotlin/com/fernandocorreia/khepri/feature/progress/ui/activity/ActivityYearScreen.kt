@@ -21,7 +21,6 @@ import com.fernandocorreia.khepri.core.ui.wholeNumber
 import com.fernandocorreia.khepri.feature.progress.domain.model.ActivityYear
 import com.fernandocorreia.khepri.feature.progress.domain.model.DatedAmount
 import com.fernandocorreia.khepri.feature.progress.domain.model.Rate
-import com.fernandocorreia.khepri.feature.progress.ui.R as ProgressR
 import com.fernandocorreia.khepri.feature.progress.ui.components.BodyText
 import com.fernandocorreia.khepri.feature.progress.ui.components.ChartRow
 import com.fernandocorreia.khepri.feature.progress.ui.components.Figure
@@ -58,7 +57,7 @@ internal fun ActivityYearContent(
     AnswerScreen(name, state, onEvent, "activity", modifier) { year ->
         if (year.sessions == 0) {
             NothingHere(
-                ProgressR.drawable.ic_exercise,
+                R.drawable.ic_exercise,
                 stringResource(R.string.nothing_this_year),
                 stringResource(R.string.no_x_in_the_last_twelve_months, name.lowercase(appLocale())),
             )

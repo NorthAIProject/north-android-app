@@ -23,7 +23,10 @@ import com.fernandocorreia.khepri.core.model.Recovery
 import com.fernandocorreia.khepri.core.model.RecoverySignal
 import com.fernandocorreia.khepri.core.ui.GroupedRow
 import com.fernandocorreia.khepri.core.ui.GroupedSection
+import com.fernandocorreia.khepri.core.ui.InlineIcon
 import com.fernandocorreia.khepri.core.ui.R
+import com.fernandocorreia.khepri.core.ui.UsualText
+import com.fernandocorreia.khepri.core.ui.healthIcon
 import com.fernandocorreia.khepri.core.ui.isLargeText
 import com.fernandocorreia.khepri.feature.progress.domain.model.HealthMetric
 import com.fernandocorreia.khepri.feature.progress.domain.model.InsightsSummary
@@ -32,12 +35,9 @@ import com.fernandocorreia.khepri.feature.progress.ui.block.StatsBlock
 import com.fernandocorreia.khepri.feature.progress.ui.components.BlockContent
 import com.fernandocorreia.khepri.feature.progress.ui.components.BodyText
 import com.fernandocorreia.khepri.feature.progress.ui.components.ChangeText
-import com.fernandocorreia.khepri.feature.progress.ui.components.InlineIcon
 import com.fernandocorreia.khepri.feature.progress.ui.components.LinkRow
 import com.fernandocorreia.khepri.feature.progress.ui.components.QuietText
 import com.fernandocorreia.khepri.feature.progress.ui.components.TABULAR
-import com.fernandocorreia.khepri.feature.progress.ui.components.UsualText
-import com.fernandocorreia.khepri.feature.progress.ui.components.healthIcon
 
 /** How many areas are on track, or that nothing is logged; nothing when no area could be judged. */
 @Composable
