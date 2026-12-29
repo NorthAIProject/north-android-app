@@ -57,10 +57,20 @@ appId: ${APP_ID}
 - eraseText: 60
 - inputText: "Winter meals"
 - hideKeyboard
-# A sheet does not say how the carbs are spread, and the plan cannot be saved until that is chosen.
-- assertVisible:
+# A sheet does not say how the carbs are spread: the server refuses the plan until that is chosen, and the
+# draft stays.
+- tapOn:
     id: "import-save"
-    enabled: false
+- extendedWaitUntil:
+    visible:
+      id: "import-problem"
+    timeout: 20000
+- takeScreenshot: refused
+- scrollUntilVisible:
+    element:
+      id: "import-carb-type"
+    centerElement: true
+- assertVisible: "Winter meals"
 - tapOn:
     id: "import-carb-type"
 - tapOn: "Mid carb"

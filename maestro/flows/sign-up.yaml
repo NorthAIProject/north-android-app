@@ -1,7 +1,7 @@
-# The signed-out screen: a wrong password is refused and the form kept, the reset sheet starts from the
-# address typed and says the link was sent, a sign-up is held back by a weak password and by two that
-# differ, and once both are right the new account lands in the wizard. The seeded account is the one
-# refused and reset; the one signed up is new-<its email>. See ../README.md.
+# The signed-out screen, with an address nobody has yet, new-<the seeded one>: signing in with it is refused
+# and the form kept, the reset sheet starts from it and says the link was sent, Sign Up keeps it, is held
+# back by a weak password and by two that differ, and once both are right the new account lands in the
+# wizard. See ../README.md.
 appId: ${APP_ID}
 ---
 - launchApp:
@@ -15,7 +15,7 @@ appId: ${APP_ID}
 # Refused: said above the form, which keeps what was typed.
 - tapOn:
     id: "login-email"
-- inputText: ${EMAIL}
+- inputText: "new-${EMAIL}"
 - tapOn:
     id: "login-password"
 - inputText: "not-the-password"
@@ -28,7 +28,7 @@ appId: ${APP_ID}
     timeout: 20000
 - assertVisible:
     id: "login-email"
-    text: ${EMAIL}
+    text: "new-${EMAIL}"
 - takeScreenshot: refused
 # Forgot password, for the address already typed.
 - tapOn:
@@ -36,7 +36,7 @@ appId: ${APP_ID}
 - extendedWaitUntil:
     visible:
       id: "reset-email"
-      text: ${EMAIL}
+      text: "new-${EMAIL}"
     timeout: 10000
 - takeScreenshot: reset
 - tapOn:
@@ -55,17 +55,16 @@ appId: ${APP_ID}
     timeout: 10000
 - assertNotVisible:
     id: "login-banner"
+- assertVisible:
+    id: "login-email"
+    text: "new-${EMAIL}"
 - tapOn:
     id: "signup-name"
 - inputText: "Ana"
-- tapOn:
-    id: "login-email"
-- eraseText: 100
-- inputText: "new-${EMAIL}"
-- hideKeyboard
-# Too weak, and too short to send.
+# Too weak, and too short to send. The password typed to sign in is still there, as on iOS.
 - tapOn:
     id: "login-password"
+- eraseText: 40
 - inputText: "abc"
 - hideKeyboard
 - assertVisible: "Password Strength: (Very )?Weak"
@@ -82,22 +81,26 @@ appId: ${APP_ID}
 - inputText: ${PASSWORD}
 - hideKeyboard
 - assertVisible: "Password Strength: (Good|Strong)"
-# One character more than the password.
+# Not the same twice.
 - scrollUntilVisible:
     element:
       id: "signup-confirmation"
     centerElement: true
 - tapOn:
     id: "signup-confirmation"
-- inputText: "${PASSWORD}x"
+- inputText: "abc"
 - hideKeyboard
 - extendedWaitUntil:
     visible: "Passwords do not match"
     timeout: 5000
+- assertVisible:
+    id: "login-submit"
+    enabled: false
 - takeScreenshot: mismatch
 - tapOn:
     id: "signup-confirmation"
-- eraseText: 1
+- eraseText: 10
+- inputText: ${PASSWORD}
 - hideKeyboard
 - assertNotVisible: "Passwords do not match"
 - scrollUntilVisible:
