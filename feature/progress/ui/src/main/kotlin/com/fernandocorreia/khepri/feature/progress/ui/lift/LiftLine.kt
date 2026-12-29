@@ -112,6 +112,7 @@ private fun StrengthChart(
             dateLabel = { dayAndMonth(it, locale) },
             valueLabel = { upToOneDecimal(it, locale) },
             modifier = Modifier.fillMaxWidth().height(220.dp),
+            color = KhepriTheme.colors.train,
             rules = planRules(revisions, points.first().date, points.last().date),
         )
     }

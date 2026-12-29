@@ -69,6 +69,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.fernandocorreia.khepri.core.designsystem.component.KhepriEmblem
+import com.fernandocorreia.khepri.core.designsystem.component.ribbonRing
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 import com.fernandocorreia.khepri.core.navigation.tour.TourStep
 import com.fernandocorreia.khepri.core.navigation.tour.tourAnchor
@@ -308,7 +309,7 @@ internal fun CoachAvatar(mood: CoachMood, size: Dp = AvatarSize) {
 
 /**
  * The ring around the mark, in the coach's colour. Working: an arc going round once every 1.4 s (a full ring under
- * reduced motion). Listening: a faint full ring. Celebrating: a full ring. Idle: none.
+ * reduced motion). Listening: a faint full ring. Celebrating: a full ring. Idle: the logo's ribbon.
  */
 @Composable
 private fun CoachRing(mood: CoachMood, modifier: Modifier = Modifier) {
@@ -316,7 +317,7 @@ private fun CoachRing(mood: CoachMood, modifier: Modifier = Modifier) {
     val agent = KhepriTheme.colors.agent
     Crossfade(targetState = mood, animationSpec = tween(if (reduceMotion) 0 else FADE_MS)) {
         when (it) {
-            CoachMood.Idle -> Unit
+            CoachMood.Idle -> Box(modifier.ribbonRing())
             CoachMood.Listening -> FullRing(agent.copy(alpha = LISTENING_ALPHA), modifier)
             CoachMood.Celebrating -> FullRing(agent, modifier)
             CoachMood.Working -> if (reduceMotion) FullRing(agent, modifier) else SpinningArc(agent, modifier)

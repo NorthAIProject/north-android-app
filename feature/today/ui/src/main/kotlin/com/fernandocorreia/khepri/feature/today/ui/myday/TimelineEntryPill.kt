@@ -68,11 +68,11 @@ internal fun EntryPill(entry: TimelineEntry, modifier: Modifier = Modifier) {
 internal fun kindColor(kind: String): Color {
     val colors = KhepriTheme.colors
     return when (kind) {
-        "food" -> colors.dayFood
+        "food",
+        "fasting" -> colors.dayFood
         "hydration" -> colors.dayWater
         "sleep" -> colors.daySleep
-        "activity",
-        "fasting" -> colors.dayFat
+        "activity" -> colors.train
         "checkin",
         "habit" -> colors.ember
         "journal" -> colors.agent
@@ -106,7 +106,15 @@ internal fun kindIcon(kind: String): Int =
 internal fun bandColor(kind: BandKind): Color =
     when (kind) {
         BandKind.Sleep -> KhepriTheme.colors.daySleep
-        BandKind.Fast -> KhepriTheme.colors.dayFat
+        BandKind.Fast -> KhepriTheme.colors.dayFood
+    }
+
+/** [bandColor] as small text. */
+@Composable
+internal fun bandTextColor(kind: BandKind): Color =
+    when (kind) {
+        BandKind.Sleep -> KhepriTheme.colors.daySleepText
+        BandKind.Fast -> KhepriTheme.colors.dayFoodText
     }
 
 private const val FILL_ALPHA = 0.12f

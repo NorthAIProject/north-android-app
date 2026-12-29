@@ -224,7 +224,7 @@ private fun CalloutText(step: TourStep, title: String, modifier: Modifier = Modi
         modifier.verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(KhepriTheme.spacing.sm),
     ) {
-        Eyebrow(stringResource(R.string.x_of_x, step.ordinal + 1, TourStep.entries.size), color = colors.signal)
+        Eyebrow(stringResource(R.string.x_of_x, step.ordinal + 1, TourStep.entries.size), color = colors.signalText)
         // Over the scaffold, not in it: nothing provides a content colour here.
         Text(
             title,

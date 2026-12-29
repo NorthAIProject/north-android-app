@@ -106,7 +106,7 @@ private fun InUse(settings: AiSettings, current: AiCurrent) {
         val (tools, color) =
             when (current.supportsTools) {
                 true -> stringResource(R.string.supported) to KhepriTheme.colors.mutedForeground
-                false -> stringResource(R.string.not_supported) to KhepriTheme.colors.ember
+                false -> stringResource(R.string.not_supported) to KhepriTheme.colors.warning
                 null -> stringResource(R.string.checking) to KhepriTheme.colors.mutedForeground
             }
         ValueRow(stringResource(R.string.coach_tools), tools, tag = "ai-coach-tools", color = color)

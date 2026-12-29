@@ -36,13 +36,31 @@ val DayCardKind.color: Color
     get() {
         val colors = KhepriTheme.colors
         return when (this) {
+            DayCardKind.Workouts -> colors.train
             DayCardKind.Fast,
-            DayCardKind.Workouts -> colors.dayFat
             DayCardKind.Food,
             DayCardKind.Nutrients -> colors.dayFood
             DayCardKind.Water -> colors.dayWater
             DayCardKind.Activity -> colors.dayMove
             DayCardKind.Sleep -> colors.daySleep
+            DayCardKind.Streak -> colors.ember
+        }
+    }
+
+/** [color] as small text: the marks are 3:1 on a card, these 4.5:1. */
+val DayCardKind.textColor: Color
+    @Composable
+    @ReadOnlyComposable
+    get() {
+        val colors = KhepriTheme.colors
+        return when (this) {
+            DayCardKind.Workouts -> colors.trainText
+            DayCardKind.Fast,
+            DayCardKind.Food,
+            DayCardKind.Nutrients -> colors.dayFoodText
+            DayCardKind.Water -> colors.dayWaterText
+            DayCardKind.Activity -> colors.dayMoveText
+            DayCardKind.Sleep -> colors.daySleepText
             DayCardKind.Streak -> colors.ember
         }
     }

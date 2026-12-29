@@ -104,7 +104,7 @@ private fun Number(number: String) {
     Text(
         number,
         style = MaterialTheme.typography.labelMedium.copy(fontFamily = GeistMonoFamily),
-        color = signal,
+        color = KhepriTheme.colors.signalText,
         modifier =
             Modifier.background(signal.copy(alpha = TINT), CircleShape).padding(horizontal = 7.dp, vertical = 2.dp),
     )

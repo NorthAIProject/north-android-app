@@ -95,7 +95,7 @@ private fun WaterTotal(water: Water) {
         }
         LinearProgressIndicator(
             progress = { filled.coerceIn(0f, 1f) },
-            color = KhepriTheme.colors.signal,
+            color = KhepriTheme.colors.dayWater,
             trackColor = KhepriTheme.colors.muted,
             gapSize = 0.dp,
             drawStopIndicator = {},

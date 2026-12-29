@@ -1,5 +1,6 @@
 package com.fernandocorreia.khepri.feature.today.ui.myday
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -52,7 +54,7 @@ private fun FastBody(day: Day) {
         return
     }
     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-        Ring(fast.fraction, KhepriTheme.colors.dayFat, lineWidth = 7.dp, modifier = Modifier.size(84.dp)) {
+        Ring(fast.fraction, KhepriTheme.colors.dayFood, lineWidth = 7.dp, modifier = Modifier.size(84.dp)) {
             ShrinkingText(
                 clock(fast.elapsedMinutes),
                 MaterialTheme.typography.titleMedium,
@@ -80,10 +82,18 @@ private fun FoodBody(day: Day) {
 @Composable
 private fun MacroLine(letter: String, grams: Double, color: Color) {
     Row(verticalAlignment = Alignment.CenterVertically) {
+        RingKey(color)
+        Spacer(Modifier.width(5.dp))
         Text(letter, style = MaterialTheme.typography.labelSmall, color = KhepriTheme.colors.mutedForeground)
-        Spacer(Modifier.width(4.dp))
-        ShrinkingText(wholeNumber(grams), MaterialTheme.typography.titleSmall, color = color)
+        Spacer(Modifier.width(5.dp))
+        ShrinkingText(wholeNumber(grams), MaterialTheme.typography.titleSmall)
     }
+}
+
+/** Ties a number to its ring. The number itself stays in the plain ink, which reads at any size. */
+@Composable
+internal fun RingKey(color: Color, modifier: Modifier = Modifier) {
+    Box(modifier.size(7.dp).background(color, CircleShape))
 }
 
 @Composable
@@ -112,7 +122,11 @@ private fun ActivityBody(day: Day) {
         Spacer(Modifier.weight(1f))
         Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp)) {
             listOf(activity.move, activity.exercise, activity.stand).zip(ringColors).forEach { (ring, color) ->
-                ShrinkingText(wholeNumber(ring.value), MaterialTheme.typography.titleSmall, color = color)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    RingKey(color)
+                    Spacer(Modifier.width(5.dp))
+                    ShrinkingText(wholeNumber(ring.value), MaterialTheme.typography.titleSmall)
+                }
             }
         }
     }
@@ -149,7 +163,7 @@ private fun NutrientsBody(day: Day) {
         Text(
             names.joinToString(", "),
             style = MaterialTheme.typography.bodySmall,
-            color = KhepriTheme.colors.dayFat,
+            color = KhepriTheme.colors.warning,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )

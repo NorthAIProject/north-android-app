@@ -459,6 +459,8 @@ Sheets are entries on the current stack, so back dismisses them. Full-screen flo
 
 - **Tokens:** generated from the web CSS by `K/scripts/sync-theme.py` into `K/NorthKit/Sources/NorthKit/Resources/Theme.xcassets`. Extend the script (or add a sibling) to emit Compose colours for light and dark. Core tokens: Background, Foreground, Signal/Accent, Agent, Ember, Destructive, Primary, PrimaryForeground, Hairline, Border, Ring, Card/Surface, Muted; day colours (Water, Food, Move, Sleep, Protein, Carb, Fat, Caffeine, Exercise, Stand, Sun, Screen, Now); body, heat and soreness ramps; sport colours.
 - **Material 3 dynamic colour is off.** The palette is the brand.
+- **Colour roles** (the orbit palette, `K/DESIGN.md`): `signal` (ocean) is for controls, links and selection; `train` (teal) for training data; `agent` (violet) for what the coach says; food, sleep, water and `ember` for their areas; `success` and `warning` for met and needs a look. A mark colour is 3:1; small text, and text on a tint of its own colour, takes the `...Text` step. Colour never carries meaning alone.
+- **Gradients only in brand moments** (`BrandMoments.kt`): `khepriWash` behind sign-in, onboarding, the top of Today and an award; `ribbonRing` and `ribbonLine` as one thin line. Never on a card, list, chart or button. The wash is off when the phone asks for more contrast.
 - **Radii:** 6, 10, 12, 16. **Spacing:** 4/8/12/16/20/24 (a convention in `K/DESIGN.md`; make it a token on Android).
 - **Fonts** (`K/NorthKit/Sources/NorthKit/Resources/Fonts/`): Geist (UI, scales with font size setting), Geist Mono (timers), Marcellus (brand moments only).
 - **Rules from `K/DESIGN.md`:** no shadows on cards, one prominent button per screen, no em dashes in copy.

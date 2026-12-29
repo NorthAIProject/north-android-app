@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.fernandocorreia.khepri.core.designsystem.component.KhepriEmblem
+import com.fernandocorreia.khepri.core.designsystem.component.ribbonLine
 import com.fernandocorreia.khepri.core.designsystem.theme.GeistFamily
 import com.fernandocorreia.khepri.core.designsystem.theme.MarcellusFamily
 
@@ -30,7 +31,7 @@ public val ShareCardSize: DpSize = DpSize(360.dp, 450.dp)
 public const val SHARE_CARD_SCALE: Int = 3
 
 /** Text on a shared picture. A picture looks the same on every screen, so nothing is taken from the theme round it. */
-public fun shareTextStyle(size: Int, weight: FontWeight = FontWeight.Normal, color: Color = ShareInk.Ivory): TextStyle =
+public fun shareTextStyle(size: Int, weight: FontWeight = FontWeight.Normal, color: Color = ShareInk.Ink): TextStyle =
     TextStyle(
         color = color,
         fontSize = size.sp,
@@ -55,7 +56,8 @@ public fun ShareCard(
         Column(
             modifier
                 .size(ShareCardSize)
-                .background(Brush.linearGradient(listOf(ShareInk.ArmorNavy, ShareInk.ObsidianNavy)))
+                .background(Brush.linearGradient(listOf(ShareInk.colors.secondary, ShareInk.colors.background)))
+                .ribbonLine(ShareInk.colors)
                 .padding(28.dp)
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -73,10 +75,10 @@ public fun ShareCard(
     }
 }
 
-private fun brandText(size: Int) = TextStyle(color = ShareInk.Ivory, fontSize = size.sp, fontFamily = MarcellusFamily)
+private fun brandText(size: Int) = TextStyle(color = ShareInk.Ink, fontSize = size.sp, fontFamily = MarcellusFamily)
 
 private const val BRAND = "Rumosol"
-private const val ADDRESS = "kheprios.com"
+private const val ADDRESS = "rumosol.com"
 private const val BRAND_SIZE = 17
 private const val HEADING_SIZE = 32
 private const val DETAIL_SIZE = 15

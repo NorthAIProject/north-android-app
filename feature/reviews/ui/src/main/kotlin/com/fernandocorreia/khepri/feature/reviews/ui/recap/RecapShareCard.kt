@@ -47,14 +47,14 @@ internal fun RecapShareCard(recap: Recap, range: RecapRange, modifier: Modifier 
     }
 }
 
-/** The one accent marks the habit the picture celebrates. */
+/** The app's own area colours, on the picture's dark ground. */
 private val colors =
     AreaColors(
-        training = ShareInk.Ivory,
-        food = ShareInk.Ivory.copy(alpha = 0.55f),
-        checkIn = ShareInk.Gold,
-        track = ShareInk.Ivory.copy(alpha = 0.14f),
-        label = ShareInk.Faint,
+        training = ShareInk.colors.train,
+        food = ShareInk.colors.dayFood,
+        checkIn = ShareInk.colors.ember,
+        track = ShareInk.Ink.copy(alpha = 0.14f),
+        label = ShareInk.Quiet,
     )
 
 @Composable

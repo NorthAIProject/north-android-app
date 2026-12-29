@@ -75,7 +75,7 @@ internal fun RecoverySection(recovery: Recovery, openMetric: (String) -> Unit) {
                 Text(
                     recovery.label,
                     style = MaterialTheme.typography.titleMedium,
-                    color = if (recovery.isStrained) KhepriTheme.colors.signal else KhepriTheme.colors.foreground,
+                    color = if (recovery.isStrained) KhepriTheme.colors.warning else KhepriTheme.colors.foreground,
                 )
             }
         }

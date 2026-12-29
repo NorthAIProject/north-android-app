@@ -138,7 +138,7 @@ private fun Totals(log: FoodLog, onSetGoal: () -> Unit) {
                         modifier = Modifier.alignByBaseline(),
                     )
                 }
-                if (goal != null) MacroGauge(log.totals.calories, goal.calories, KhepriTheme.colors.signal)
+                if (goal != null) MacroGauge(log.totals.calories, goal.calories, KhepriTheme.colors.dayFood)
                 Macros(log.totals, goal)
                 log.summary?.let {
                     Text(

@@ -72,7 +72,7 @@ internal fun DayCard(
                 Text(
                     stringResource(kind.title),
                     style = MaterialTheme.typography.titleSmall,
-                    color = kind.color,
+                    color = kind.textColor,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )

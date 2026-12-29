@@ -53,7 +53,7 @@ public fun BandBarChart(
     rows: List<BandBarRow>,
     modifier: Modifier = Modifier,
     scaleMax: Double? = null,
-    color: Color = KhepriTheme.colors.signal,
+    color: Color = KhepriTheme.colors.train,
 ) {
     val most = scaleMax ?: rows.maxOfOrNull { maxOf(it.value, it.band?.high ?: 0.0, it.previous ?: 0.0) } ?: 0.0
     val band = KhepriTheme.colors.mutedForeground.copy(alpha = BAND_ALPHA)
@@ -91,7 +91,7 @@ public fun PairedBars(
     second: PairedBar,
     description: String,
     modifier: Modifier = Modifier,
-    color: Color = KhepriTheme.colors.signal,
+    color: Color = KhepriTheme.colors.train,
 ) {
     val most = maxOf(first.value, second.value)
     val track = KhepriTheme.colors.muted

@@ -104,7 +104,7 @@ private fun DayMark(day: PlannedDay) {
     Icon(
         painterResource(if (day.isDone) R.drawable.ic_check_circle else R.drawable.ic_circle),
         contentDescription = null,
-        tint = if (day.isDone) KhepriTheme.colors.signal else KhepriTheme.colors.mutedForeground,
+        tint = if (day.isDone) KhepriTheme.colors.train else KhepriTheme.colors.mutedForeground,
         modifier = Modifier.size(20.dp),
     )
 }

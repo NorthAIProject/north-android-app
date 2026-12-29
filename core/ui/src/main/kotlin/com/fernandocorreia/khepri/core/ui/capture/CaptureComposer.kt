@@ -127,7 +127,7 @@ private fun ItemRow(
                     IconLine(
                         stringResource(R.string.not_sure_check_this),
                         R.drawable.ic_warning,
-                        KhepriTheme.colors.ember,
+                        KhepriTheme.colors.warning,
                     )
                 }
             } else {

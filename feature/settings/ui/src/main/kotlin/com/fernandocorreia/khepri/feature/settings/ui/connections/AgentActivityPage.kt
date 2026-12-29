@@ -87,7 +87,7 @@ private fun CallRow(call: AgentActivity, zone: ZoneId) {
                     Text(
                         outcome,
                         style = MaterialTheme.typography.bodySmall,
-                        color = if (call.outcome == ToolOutcome.Executed) muted else KhepriTheme.colors.ember,
+                        color = if (call.outcome == ToolOutcome.Executed) muted else KhepriTheme.colors.warning,
                     )
                 }
             }
