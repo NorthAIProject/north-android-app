@@ -37,6 +37,7 @@ import com.fernandocorreia.khepri.feature.today.domain.model.Hydration
 import com.fernandocorreia.khepri.feature.today.domain.model.SleepSummary
 import com.fernandocorreia.khepri.feature.today.domain.model.Today
 import com.fernandocorreia.khepri.feature.today.ui.components.DateToolbar
+import com.fernandocorreia.khepri.feature.today.ui.components.GoalsCard
 import com.fernandocorreia.khepri.feature.today.ui.components.NextStepCard
 import com.fernandocorreia.khepri.feature.today.ui.components.StalenessLine
 import com.fernandocorreia.khepri.feature.today.ui.components.StatGrid
@@ -145,9 +146,12 @@ private fun TodayColumn(today: Today, state: TodayUiState, onEvent: (TodayEvent)
                 modifier = Modifier.tourAnchor(TourStep.Today),
             )
         }
+        RecoveryPart(state.cards)
         CoachParts(state.cards, onEvent)
         state.week?.let { YourWeekCard(it, onOpen = { onEvent(TodayEvent.OpenRecap) }) }
         MyDaySection(state.day, state.sheet, onEvent, trends = state.trends)
+        GoalsCard(today.goals)
+        NewsPart(state.cards)
     }
 }
 

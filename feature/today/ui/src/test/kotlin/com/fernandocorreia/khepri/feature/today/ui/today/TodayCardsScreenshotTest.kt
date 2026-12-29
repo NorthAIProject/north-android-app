@@ -21,10 +21,15 @@ import com.fernandocorreia.khepri.core.designsystem.theme.Appearance
 import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.screenshot.ScreenshotHarness
 import com.fernandocorreia.khepri.feature.today.domain.model.LighterDay
+import com.fernandocorreia.khepri.feature.today.domain.model.TodayGoal
 import com.fernandocorreia.khepri.feature.today.ui.OFFLINE
+import com.fernandocorreia.khepri.feature.today.ui.activeGoals
+import com.fernandocorreia.khepri.feature.today.ui.components.GoalsCard
 import com.fernandocorreia.khepri.feature.today.ui.firstWeek
 import com.fernandocorreia.khepri.feature.today.ui.lighterOffer
+import com.fernandocorreia.khepri.feature.today.ui.lowRecovery
 import com.fernandocorreia.khepri.feature.today.ui.missedSession
+import com.fernandocorreia.khepri.feature.today.ui.someNews
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -40,6 +45,7 @@ class TodayCardsScreenshotTest {
 
     private val shots = ScreenshotHarness(compose)
     private var cards by mutableStateOf(CardsState())
+    private var goals by mutableStateOf<List<TodayGoal>?>(null)
     private val events = mutableListOf<TodayEvent>()
 
     private fun show() = shots.show {
@@ -49,6 +55,14 @@ class TodayCardsScreenshotTest {
         ) {
             FirstWeekPart(cards) { events += it }
             CoachParts(cards) { events += it }
+        }
+    }
+
+    private fun showReads() = shots.show {
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp)) {
+            RecoveryPart(cards)
+            goals?.let { GoalsCard(it) }
+            NewsPart(cards)
         }
     }
 
@@ -137,5 +151,35 @@ class TodayCardsScreenshotTest {
         // The plan was kept.
         cards = CardsState(lighterDay = taken.copy(lighter = false))
         compose.onNodeWithTag("lighter-day-card").assertDoesNotExist()
+    }
+
+    @Test
+    fun `recovery, strained and steady`() {
+        cards = CardsState(recovery = lowRecovery)
+        showReads()
+        captureAll("recovery_strained")
+        cards = CardsState(recovery = lowRecovery.copy(points = 82, label = "Recovered", isStrained = false))
+        shots.capture("recovery_steady")
+        cards = CardsState()
+        compose.onNodeWithTag("recovery-card").assertDoesNotExist()
+    }
+
+    @Test
+    fun `goals, some and none`() {
+        goals = activeGoals.map { if (it.id == "g1") it.copy(progress = 40) else it }
+        showReads()
+        captureAll("goals")
+        goals = emptyList()
+        shots.capture("goals_none")
+    }
+
+    @Test
+    fun `the news`() {
+        goals = null
+        cards = CardsState(news = someNews)
+        showReads()
+        captureAll("news")
+        cards = CardsState()
+        compose.onNodeWithTag("news-card").assertDoesNotExist()
     }
 }

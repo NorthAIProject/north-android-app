@@ -20,8 +20,10 @@ import com.fernandocorreia.khepri.feature.today.ui.day
 import com.fernandocorreia.khepri.feature.today.ui.emptyToday
 import com.fernandocorreia.khepri.feature.today.ui.firstWeek
 import com.fernandocorreia.khepri.feature.today.ui.lighterOffer
+import com.fernandocorreia.khepri.feature.today.ui.lowRecovery
 import com.fernandocorreia.khepri.feature.today.ui.missedSession
 import com.fernandocorreia.khepri.feature.today.ui.nudges.BellButton
+import com.fernandocorreia.khepri.feature.today.ui.someNews
 import com.fernandocorreia.khepri.feature.today.ui.today
 import java.time.Duration
 import java.util.TimeZone
@@ -69,14 +71,24 @@ class TodayScreenScreenshotTest {
     }
 
     @Test
-    @Config(qualifiers = "w360dp-h1600dp-xhdpi")
+    @Config(qualifiers = "w360dp-h2900dp-xhdpi")
     fun `the live cards sit in iOS's order`() {
-        screen = content.copy(cards = CardsState(firstWeek(), missedSession, lighterOffer))
+        screen = content.copy(cards = CardsState(firstWeek(), missedSession, lighterOffer, lowRecovery, someNews))
         show()
         val tops =
-            listOf("first-week-card", "next-step", "coach-outreach", "lighter-day-card", "your-week").map {
-                compose.onNodeWithTag(it).getUnclippedBoundsInRoot().top
-            }
+            listOf(
+                    "first-week-card",
+                    "next-step",
+                    "recovery-card",
+                    "coach-outreach",
+                    "lighter-day-card",
+                    "your-week",
+                    "goals-card",
+                    "news-card",
+                )
+                .map {
+                    compose.onNodeWithTag(it).getUnclippedBoundsInRoot().top
+                }
         assertEquals(tops.sorted(), tops)
         shots.capture("today_with_cards")
     }

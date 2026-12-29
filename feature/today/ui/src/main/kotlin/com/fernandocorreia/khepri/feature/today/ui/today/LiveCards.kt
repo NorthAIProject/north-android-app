@@ -3,7 +3,9 @@ package com.fernandocorreia.khepri.feature.today.ui.today
 import androidx.compose.runtime.Composable
 import com.fernandocorreia.khepri.feature.today.ui.components.FirstWeekCard
 import com.fernandocorreia.khepri.feature.today.ui.components.LighterDayCard
+import com.fernandocorreia.khepri.feature.today.ui.components.NewsCard
 import com.fernandocorreia.khepri.feature.today.ui.components.OutreachCard
+import com.fernandocorreia.khepri.feature.today.ui.components.RecoveryCard
 
 /** The first week's card, while there is one. */
 @Composable
@@ -40,4 +42,15 @@ internal fun CoachParts(cards: CardsState, onEvent: (TodayEvent) -> Unit) {
             onChoose = { onEvent(TodayEvent.ChooseLighter(it)) },
         )
     }
+}
+
+/** Today's recovery against the usual; nothing without readings. */
+@Composable
+internal fun RecoveryPart(cards: CardsState) {
+    cards.recovery?.let { RecoveryCard(it) }
+}
+
+@Composable
+internal fun NewsPart(cards: CardsState) {
+    if (cards.news.isNotEmpty()) NewsCard(cards.news)
 }

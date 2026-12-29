@@ -12,6 +12,7 @@ import com.fernandocorreia.khepri.feature.today.domain.model.FirstWeekDay
 import com.fernandocorreia.khepri.feature.today.domain.model.Headline
 import com.fernandocorreia.khepri.feature.today.domain.model.LighterDay
 import com.fernandocorreia.khepri.feature.today.domain.model.Outreach
+import com.fernandocorreia.khepri.feature.today.domain.model.TodayGoal
 import com.fernandocorreia.khepri.feature.today.domain.repository.TodayCardsRepository
 import com.fernandocorreia.khepri.feature.today.domain.usecase.AnswerOutreach
 import com.fernandocorreia.khepri.feature.today.domain.usecase.ChooseLighterDay
@@ -63,6 +64,19 @@ internal val lowRecovery =
                 RecoverySignal("resting-heart-rate", "Resting heart rate", "60bpm", UsualState.Above),
                 RecoverySignal("sleep", "Sleep", "7.6h", UsualState.Usual),
             ),
+    )
+
+internal val activeGoals =
+    listOf(
+        TodayGoal("g1", "Run 10 km", "fitness", progress = 0, milestonesDone = 0, milestonesTotal = 3),
+        TodayGoal("g2", "Finish the Portuguese course", "learning", null, milestonesDone = 1, milestonesTotal = 4),
+        TodayGoal("g3", "Call home every week", "family", null, milestonesDone = 0, milestonesTotal = 0),
+    )
+
+internal val someNews =
+    listOf(
+        Headline("Short naps help more than long ones, a study of 3,000 people finds", "BBC", "https://example.com/1"),
+        Headline("What zone 2 is for", "Guardian", "https://example.com/2"),
     )
 
 /** By default no card has anything to say. Reads and writes are recorded; a gate named after a read holds it back. */
