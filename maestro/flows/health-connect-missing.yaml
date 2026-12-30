@@ -1,0 +1,31 @@
+# Android 13 and earlier, without the Health Connect app: the page offers to install it, and coming back from the store
+# (or from nowhere, on a phone without one) leaves the page as it was. Needs a new account; see ../README.md.
+appId: ${APP_ID}
+---
+- runFlow: ../common/sign-in.yaml
+- runFlow: ../common/skip-tour.yaml
+- tapOn:
+    id: "tab-more"
+- scrollUntilVisible:
+    element:
+      id: "more-row-settings"
+    direction: DOWN
+- tapOn:
+    id: "more-row-settings"
+- tapOn:
+    id: "settings-row-health-connect"
+- extendedWaitUntil:
+    visible:
+      id: "health-connect-install"
+    timeout: 10000
+- takeScreenshot: health-connect-missing
+- assertNotVisible:
+    id: "health-connect-switch"
+- tapOn:
+    id: "health-connect-install"
+- launchApp:
+    stopApp: false
+- extendedWaitUntil:
+    visible:
+      id: "health-connect-install"
+    timeout: 10000
