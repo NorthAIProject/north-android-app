@@ -25,7 +25,7 @@ Merged last: awards (#27), the Rumosol name and links (#28, #30), Today's live c
 
 ## In review: the Health Connect trial
 
-Branch `spike/health-connect`, plan in `docs/plans/phase-4-s4-health-connect.md`, result in `docs/spikes/S4-health-connect.md`. It passed on emulators: 90 days are readable with the history permission, and a worker reads in the background. Throwaway code in `spikes/` and docs only. Track H can start from its decisions.
+Branch `spike/health-connect`, plan in `docs/plans/phase-4-s4-health-connect.md`, result in `docs/spikes/S4-health-connect.md`. It passed on emulators: 90 days are readable with the history permission, and a worker reads in the background. On Android 14 as first released there is no background read, and one returns nothing instead of failing, so a worker must check for the feature on every run. Throwaway code in `spikes/` and docs only. Track H can start from its decisions.
 
 ## Set up a laptop
 

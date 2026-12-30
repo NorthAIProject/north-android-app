@@ -31,7 +31,7 @@
 ### 11.3 Health Connect (`:core:health`; iOS: `K/khepri/Core/Health/`)
 
 - Read about 30 types (list in `K/khepri/Core/Permissions/Permissions.swift`): daily totals or averages, sleep nights and stages, blood pressure, workouts with heart rate, distance and climb. Port the payload shape and metric names from `HealthPayload.swift` and the activity mapping from `HealthActivityMapping.swift`.
-- Sync rules: first sync reads 30 days; later syncs start 2 days before the last; one-off 90-day backfill, 30 days without the history permission. Run on foreground, from Settings, and in the background (periodic WorkManager, where the feature is there and its permission given; a changes token per type only says whether there is anything new).
+- Sync rules: first sync reads 30 days; later syncs start 2 days before the last; one-off 90-day backfill, 30 days without the history permission. Run on foreground, from Settings, and in the background (periodic WorkManager, only after checking on every run that the feature is there and its permission given: without the feature Android 14 answers with nothing instead of an error; a changes token per type only says whether there is anything new).
 - Each daily total is keyed by its start of day, so re-sending replaces it. A day runs between two midnights on the phone, read with `aggregate`: `aggregateGroupByPeriod` goes by the time zone in each record.
 - Write finished strength workouts as exercise sessions.
 - The Fitness screen reads Health Connect directly.

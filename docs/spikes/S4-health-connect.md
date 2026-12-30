@@ -1,7 +1,7 @@
 # S4: Health Connect
 
 - **Date:** 2026-12-30
-- **Device / emulator, Android version:** emulators, Android 17 (API 37), @@A14@@ and Android 9 (API 28, status only). No phone yet.
+- **Device / emulator, Android version:** emulators, Android 17 (API 37), Android 14 (API 34, as first released: Health Connect module 340818080) and Android 9 (API 28, status only). No phone yet.
 - **Library versions used:** `androidx.health.connect:connect-client` 1.1.0 (the newest stable; 1.2.0 is an alpha), `androidx.work` 2.12.0. Two throwaway apps in `spikes/`, `health-seeder` and `health-reader`.
 
 ## Question
@@ -16,12 +16,14 @@ The plan and its checks are in `docs/plans/phase-4-s4-health-connect.md`.
 
 **Pass.** A worker read health data in a process the system had started in the background, and the table is below.
 
-| Check | Without | With |
+| Check, Android 17 | Without | With |
 |---|---|---|
 | History permission, data 5, 45 and 80 days old | Only the last 30 days: steps, sleep, workouts and HRV alike. No error, the older days are just missing | All of it |
 | Background permission, a periodic worker after Home and `am kill`, process importance 400 | Every read and every changes token refused with a `SecurityException` | All of it, and the token named the one new record |
 
-**Availability.** Android 17: there, with background, history and mindfulness. @@A14ROW@@ Android 9: `getSdkStatus` is 2, "install or update", and every call throws `IllegalStateException`.
+**Availability.** Android 17: there, with background, history and mindfulness. Android 14 as first released: there, with none of the three; a system update can bring them. Android 9: `getSdkStatus` is 2, "install or update", and every call throws `IllegalStateException`.
+
+**On Android 14 as first released a read in the background does not fail.** The same worker, at importance 400, got 0 steps, 0 nights and 0 HRV readings, and only the workout the app had written itself. With the app in front it got them all. Only the changes token was refused. A sync that believed this would send nothing, move its "last sync" on, and lose those days.
 
 **The system decides when the worker runs.** A job that was due waited more than two minutes, although nothing held it back but the system's habit of running such jobs together. It was then started through `cmd jobscheduler run -s`, which respects every condition. The run before that, without the permission, the system started on time by itself. After a killed process WorkManager may also start its own job again ("Application was force-stopped, rescheduling"). Once that left the work without a job, and the system froze the process half way; the work went on when the app was next opened. A sync has to be safe to stop anywhere and to run twice.
 
@@ -34,7 +36,9 @@ The plan and its checks are in `docs/plans/phase-4-s4-health-connect.md`.
 
 The first goes by the time zone in the record, the second by the phone's, as iOS does.
 
-**Totals leave out apps that are not on Health Connect's list.** @@PRIO@@
+**Totals leave out apps that are not on Health Connect's list.** On a new Android 17 emulator, with the writer allowed by `adb`, the raw records were all there and every total was empty. Allowing the writer on Health Connect's own screen, and changing nothing else, filled them. The app joins the list on that screen; a person can also take one off it. This hit steps, distance, climb and energy, not heart rate. Android 14 as first released added them up with the writer allowed by `adb` alone.
+
+**Totals and the history permission.** On Android 17 totals stop at 30 days without it, like records. On Android 14 as first released the totals went back 80 days, while records stopped at 30.
 
 **Changes token.** One per type. It says that something is new, not what the day adds up to. A made-up token comes back as expired, not as an error. With the permission for a type taken away, that type's token is refused and the others work.
 
@@ -44,7 +48,7 @@ The first goes by the time zone in the record, the second by the phone's, as iOS
 
 ## iOS metric → Health Connect
 
-From what `HealthPayload.swift` sends, not from what the app asks permission for. "Total" and "average" are Health Connect's own, which count a step once when two apps recorded it. "By hand" means there is no built-in figure in 1.1.0: read the records and work it out per day, as `HealthKitSource.swift` does for sleep.
+From what `HealthPayload.swift` sends, not from what the app asks permission for. "Total" and "average" are Health Connect's own, which, by its documentation, count a step once when two apps recorded it; that was not tried. "By hand" means there is no built-in figure in 1.1.0: read the records and work it out per day, as `HealthKitSource.swift` does for sleep.
 
 | Sent as | Health Connect | Decision |
 |---|---|---|
@@ -82,7 +86,7 @@ iOS also asks to read caffeine and body mass index, and sends neither. Android d
 1. **Library:** `connect-client` 1.1.0, with Guava raised, see below.
 2. **Sync** reads the window again and sends whole days, as iOS does: 30 days first, then from two days before the last sync. A changes token only answers "is there anything new?", so that a background run with nothing new stops there. An expired token means "yes".
 3. **A day** runs from midnight to midnight on the phone, with `aggregate` between the two instants, never `aggregateGroupByPeriod`.
-4. **Background:** a periodic worker, only where the feature is there and the permission given. Otherwise the app syncs when it is opened. The app never promises a time.
+4. **Background:** a periodic worker that checks, on every run, that the feature is there and the permission given, and does nothing otherwise: an empty answer in the background proves nothing. Without them the app syncs when it is opened. The app never promises a time.
 5. **90 days** only with the history permission. Without it the backfill is 30 days, and no error says so: the app asks `getGrantedPermissions`.
 6. **Refused types** are left out of a request before it is sent, because one missing permission fails the whole call.
 7. **No total although there are records:** open question for Track H, whether to add the records up by hand or to point to Health Connect's settings.

@@ -38,9 +38,9 @@ nothing, and the result says so.
 
 ## Tasks
 
-- [ ] The two apps, built against the stable library
-- [ ] Android 17, then Android 14, then the status on Android 9
-- [ ] The mapping table, from `HealthPayload.swift`
-- [ ] `docs/spikes/S4-health-connect.md`; `docs/design.md` 11.3 and `docs/platform-integrations.md` where they are wrong
-- [ ] The dependency check, and what it means for Track H
-- [ ] `docs/HANDOFF.md`: #38 is merged, and what comes next
+- [x] The two apps, built against the stable library
+- [x] Android 17, then Android 14, then the status on Android 9
+- [x] The mapping table, from `HealthPayload.swift`
+- [x] `docs/spikes/S4-health-connect.md`; `docs/design.md` 11.3 and `docs/platform-integrations.md` where they are wrong
+- [x] The dependency check, and what it means for Track H
+- [x] `docs/HANDOFF.md`: #38 is merged, and what comes next
