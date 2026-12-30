@@ -53,7 +53,7 @@ import kotlinx.coroutines.launch
  *     adb shell am start -n .../.SeederActivity --es run ask|all|yesterday|steps|workouts
  *
  * `yesterday` asks first, then writes one day with every kind the app reads (Track H1). `workouts` asks to read, then
- * says how many workouts the app named in `of` saved in the last quarter of an hour, as any other app would see them
+ * says how many workouts the app named in `of` saved in the last five minutes, as any other app would see them
  * (Track H3). The rest is what S4 tried.
  */
 class SeederActivity : ComponentActivity() {
@@ -117,7 +117,7 @@ class SeederActivity : ComponentActivity() {
     private fun count(app: String) {
         scope.launch {
             try {
-                val since = TimeRangeFilter.after(Instant.now().minus(Duration.ofMinutes(15)))
+                val since = TimeRangeFilter.after(Instant.now().minus(Duration.ofMinutes(5)))
                 val found = HealthConnectClient.getOrCreate(this@SeederActivity)
                     .readRecords(ReadRecordsRequest(ExerciseSessionRecord::class, since, setOf(DataOrigin(app))))
                     .records

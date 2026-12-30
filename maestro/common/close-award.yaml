@@ -1,11 +1,12 @@
 # An award just earned comes up over the app once nothing else holds the person. A step that earns
-# one is followed by this, so the celebration does not cover what the flow looks for next.
+# one is followed by this, so the celebration does not cover what the flow looks for next. The first health sync can earn
+# one too, and on a busy computer it takes half a minute.
 appId: ${APP_ID}
 ---
 - extendedWaitUntil:
     visible:
       id: "celebration-done"
-    timeout: 30000
+    timeout: 60000
 - tapOn:
     id: "celebration-done"
 - extendedWaitUntil:

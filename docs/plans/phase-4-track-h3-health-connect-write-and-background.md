@@ -79,11 +79,13 @@ reaches the coach without the app being opened.
 
 ### Task 4: Proof on a device, and closing
 
-- [ ] `workout-health`: a workout finished in the app is on Fitness as strength training, and once in Health Connect; the
+- [x] `workout-health`: a workout finished in the app is on Fitness as strength training, and once in Health Connect; the
   server holds it once, beside the two workouts of the seeded day.
-- [ ] The background: the app closed and its process ended, new data written, the worker run by the system, the rows on the
+- [x] The background: the app closed and its process ended, new data written, the worker run by the system, the rows on the
   server. On `minified` too. With the permission taken away: nothing sent.
-- [ ] The other health flows again: Health Connect's screen is two screens now.
+- [x] The other health flows again: Health Connect's screen is two screens now.
+- [x] A workout under way, Android 17 `debug`, by hand: after a kill the service comes back with it; after a restart of the
+  phone the hourly work leaves it alone, and opening the app picks it up.
 - [ ] `./gradlew check`, spec, parity rows, handoff, README; a fresh review and its fixes; CI green; ask before merging.
 
 ## For the owner
