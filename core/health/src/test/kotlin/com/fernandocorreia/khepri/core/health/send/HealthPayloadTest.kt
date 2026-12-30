@@ -77,9 +77,8 @@ class HealthPayloadTest {
     }
 
     @Test
-    fun `nothing left on foot is sent, to replace what was sent before the ride came in`() {
-        val sent = requests(HealthSnapshot(mapOf(DailyMetric.Distance to listOf(DailyAmount(day, 0.0)))))
-        assertEquals(listOf(0.0), sent.single().readings.orEmpty().map { it.value })
+    fun `a day with nothing left on foot has no distance, not a zero the averages would count`() {
+        assertTrue(requests(HealthSnapshot(mapOf(DailyMetric.Distance to listOf(DailyAmount(day, 0.0))))).isEmpty())
     }
 
     @Test

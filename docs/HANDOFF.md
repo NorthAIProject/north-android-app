@@ -8,7 +8,7 @@ The Android app does everything the iOS app does, on the same backend. `docs/par
 
 ## Where it stands
 
-- One pull request is open: `fix/health-connect-review`, what the review of #41 found. #41 was merged before those fixes were in it. Everything else is merged.
+- One pull request is open: #42 (`fix/health-connect-review`), what the review of #41 found. #41 was merged before those fixes were in it. Everything else is merged.
 - Phase 3 (features in the app) is done except **finding friends (E3)** and **Crews (E4, E5)**. The **Fitness screen (Lane C item 7)** is in, but reads nothing real until Track H connects it, see below.
 - Phase 4 (push, reminders, widgets, share, Health Connect, speech): Health Connect is under way, see below. The rest has not started: `core/notifications` and `core/speech` are empty, and so is `feature/crews`.
 - Phase 5 (3D figure and mascot) and Phase 6 (hardening, release) have not started.
@@ -18,7 +18,7 @@ Merged last: awards (#27), the Rumosol name and links (#28, #30), Today's live c
 
 ### Tested, and not
 
-- CI is green on `main` at `f3e63761`, with everything up to #35, which recorded the screenshots in the new colours.
+- CI is green on `main` at `f3e63761`, with everything up to #35 (look at `gh run list --branch main` for later ones), which recorded the screenshots in the new colours.
 - The whole Maestro suite last ran on 2026-12-29, Android 17 `debug`, before #28 to #33 reached the branch: 39 of 42 passed. The other three passed once `main` had the Rumosol name.
 - With the new colours and the midnight fix, only the eight flows of #38 have run: `sign-up`, `meal-import`, `smoke-sign-in`, `decisions`, `coach-chat`, `awards`, `onboarding` and `plan-import`, on `debug` and `minified`, Android 17, and `minified`, Android 9. **Not run since:** the other 36, on any build or Android version.
 - **Never done:** a real phone, TalkBack, and side by side with an iPhone.

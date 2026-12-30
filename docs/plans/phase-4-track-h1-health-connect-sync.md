@@ -64,7 +64,8 @@ delete.
 10. **Distance** is the day's total less what sessions on wheels, in water, on snow and on machines covered that day, never
     below zero. A session over midnight gives each day its part. What is taken off is asked of all apps, as the day is, so a
     ride that two apps recorded goes once. Without the workouts permission no distance is sent: a ride could be in it. A
-    day with nothing left on foot is sent as zero, or a ride that arrives late would stay counted as walked.
+    day with nothing left on foot sends nothing, as iOS: the server would count a zero as a day in every average. So a day
+    sent before its only ride arrived keeps the ride as walked.
 11. **A sync the person asked for says `DataScope.Day`,** so Today reloads. The one that runs when the app comes forward says
     nothing, as on iOS: Today is loading at that moment anyway. It says `Training` too, for the activity history, and Stop
     and Delete says `Day`.
@@ -158,15 +159,16 @@ delete.
 
 - [x] `spikes/health-seeder` also writes the kinds S4 never saw work: active energy, resting heart rate, VO2 max, water,
   food, blood pressure, floors, breathing, blood oxygen, mindfulness, weight.
-- [ ] New emulator `khepri37h` (Android 17), never `khepri37b`. The seeder is allowed on Health Connect's own screen. Flow
+- [x] New emulator `khepri37h` (Android 17), never `khepri37b`. The seeder is allowed on Health Connect's own screen. Flow
   `health-connect`: Settings, the switch, both system screens answered by their text, the last sync, then the rows in the
   server's database per metric and source; Sync Now twice leaves the same number of rows; Stop; on again; Stop and Delete
-  leaves none, and an `apple_health` row seeded beside them stays.
-- [ ] Android 9: the page offers the install and nothing crashes. `settings` and `smoke-sign-in` again, `debug` and
-  `minified`, both Androids.
-- [ ] If Maestro cannot drive the system screens reliably, the parity row stays open and the handoff says so.
-- [ ] `./gradlew check`, READMEs, spec, parity rows, handoff; a fresh review and its fixes; draft pull request, CI green, ask
-  before merging.
+  leaves none, and an `apple_health` row seeded beside them stays. (Android shows one screen, not two: the second is for the past and
+  the background, which H1 does not ask for.)
+- [x] Android 9: the page offers the install and nothing crashes. `settings` and `smoke-sign-in` again, `debug` and
+  `minified`, both Androids. (`settings` on `debug` cannot pass on an Android 9 emulator: `maestro/README.md`.)
+- [x] If Maestro cannot drive the system screens reliably, the parity row stays open and the handoff says so.
+- [x] `./gradlew check`, READMEs, spec, parity rows, handoff; a fresh review and its fixes; draft pull request, CI green, ask
+  before merging. (#41 was merged before the review's fixes; they are #42.)
 
 ## For the owner
 
