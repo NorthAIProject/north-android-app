@@ -15,11 +15,12 @@ import org.robolectric.Shadows.shadowOf
 @RunWith(AndroidJUnit4::class)
 class HealthManifestTest {
     @Test
-    fun `the manifest asks for exactly the kinds the app reads`() {
+    fun `the manifest asks for exactly what the app reads, saves and does in the background`() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val asked = context.packageManager.getPackageInfo(context.packageName, PackageManager.GET_PERMISSIONS)
         val health = asked.requestedPermissions.orEmpty().filter { it.startsWith("android.permission.health.") }
-        assertEquals(HealthKind.entries.map { it.permission }.toSet(), health.toSet())
+        val used = HealthKind.entries.map { it.permission } + HealthUse.entries.map { it.permission }
+        assertEquals(used.toSet(), health.toSet())
     }
 
     @Test

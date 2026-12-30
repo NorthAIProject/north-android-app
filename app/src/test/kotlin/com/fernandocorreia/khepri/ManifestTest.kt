@@ -37,4 +37,16 @@ class ManifestTest {
             service.foregroundServiceType,
         )
     }
+
+    /** Started by its own initializer it would not know Hilt's workers, and would open its database at every launch. */
+    @Test
+    fun `WorkManager waits to be asked`() {
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val provider =
+            context.packageManager.getProviderInfo(
+                android.content.ComponentName(context, "androidx.startup.InitializationProvider"),
+                PackageManager.GET_META_DATA,
+            )
+        assertFalse("androidx.work.WorkManagerInitializer" in provider.metaData.keySet())
+    }
 }

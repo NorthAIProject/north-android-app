@@ -16,6 +16,7 @@ import java.util.UUID
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -118,9 +119,12 @@ private constructor(
         if (state.value.isOver) return
         val now = clock.instant()
         over(WorkoutPhase.Finished(now), now) {
-            ports.finished.finished(state.value.startedAt, now)
-            uploads.finish()
-            end.tell(now)
+            coroutineScope {
+                // Beside the server's part, not before it: the server times the end to when it hears of it.
+                launch { ports.finished.finished(state.value.startedAt, now) }
+                uploads.finish()
+                end.tell(now)
+            }
         }
     }
 

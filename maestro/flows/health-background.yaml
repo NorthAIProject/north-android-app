@@ -1,0 +1,9 @@
+# Gets the app ready for maestro/background-sync.sh: a day written by another app, everything allowed on Android's own
+# screens, reading in the background too, and one sync. run.sh compares what the server holds, as after `health-connect`.
+# Android 14 with a current Health Connect, or later; the seeder installed; a new account; see ../README.md.
+appId: ${APP_ID}
+---
+- runFlow: ../common/health-seed.yaml
+- runFlow: ../common/health-connect-on.yaml
+- runFlow: ../common/close-award.yaml
+- runFlow: ../common/health-connect-synced.yaml

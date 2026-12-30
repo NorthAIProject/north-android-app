@@ -37,7 +37,7 @@ Track H is three pull requests; plan and decisions of the first in `docs/plans/p
 
 On `minified` these passed too: `onboarding`, `onboarding-resume`, `health-connect-missing`, `daily-loop` and `fitness` on Android 9; and on Android 17, now that Today shows the week card, `today-cards`, `first-week`, `body`, `my-day`, `quick-add`, `quick-coach`, `check-in-draft`, `offline-today`, `recap` and `smoke-sign-in`.
 
-**H3 is under way** on `feat/health-connect-write`; plan and decisions in `docs/plans/phase-4-track-h3-health-connect-write-and-background.md`. Its ticked boxes say how far it is.
+**H3 is under way** on `feat/health-connect-write`; plan and decisions in `docs/plans/phase-4-track-h3-health-connect-write-and-background.md`. Built, with unit tests: the write, the hourly worker and the new permissions. **Not run yet:** the full `check` and any device flow (`workout-health`, `health-background` with `maestro/background-sync.sh`, and the older health flows, whose Android screen has a second page now).
 
 Open: a real phone with a real watch's data, and how long the first read takes there (39 calls and more per workout; 2 s on an idle emulator, many times that on a busy one). Before a release: the health permissions declaration in Play Console.
 

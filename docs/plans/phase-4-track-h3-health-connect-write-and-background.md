@@ -52,22 +52,22 @@ reaches the coach without the app being opened.
 
 ### Task 1: The permissions
 
-- [ ] `WRITE_EXERCISE` and `READ_HEALTH_DATA_IN_BACKGROUND` in the manifest; `HealthManifestTest` holds them to the code.
-- [ ] `wanted()` names them, the background only where it exists. Neither counts as "anything allowed", and neither brings
+- [x] `WRITE_EXERCISE` and `READ_HEALTH_DATA_IN_BACKGROUND` in the manifest; `HealthManifestTest` holds them to the code.
+- [x] `wanted()` names them, the background only where it exists. Neither counts as "anything allowed", and neither brings
   the 30 days back.
-- [ ] The page's footer says that finished workouts are saved; "Allow New Health Data" says what it now is about. Four
+- [x] The page's footer says that finished workouts are saved; "Allow New Health Data" says what it now is about. Four
   languages, screenshots.
 
 ### Task 2: The write
 
-- [ ] `HealthWorkouts` in `:core:common`, its writer in `:core:health`, and `FinishedWorkouts` on it.
-- [ ] Tests: written once with the right times and id; nothing without the permission, without Health Connect, or for an end
+- [x] `HealthWorkouts` in `:core:common`, its writer in `:core:health`, and `FinishedWorkouts` on it.
+- [x] Tests: written once with the right times and id; nothing without the permission, without Health Connect, or for an end
   that is not after its start; a refusal and no answer are let go; the server is told while a write hangs.
 
 ### Task 3: The background sync
 
-- [ ] The one sync at a time moves out of `HealthSync` into a class of its own, which the worker shares.
-- [ ] The mark, the worker, the schedule and its cancelling. Tests for the review focus, and for decisions 8 to 11.
+- [x] The one sync at a time moves out of `HealthSync` into a class of its own, which the worker shares.
+- [x] The mark, the worker, the schedule and its cancelling. Tests for the review focus, and for decisions 8 to 11.
 
 ### Task 4: Proof on a device, and closing
 

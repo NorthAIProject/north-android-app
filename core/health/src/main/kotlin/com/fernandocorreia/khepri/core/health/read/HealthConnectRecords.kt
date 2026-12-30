@@ -1,7 +1,5 @@
 package com.fernandocorreia.khepri.core.health.read
 
-import android.content.Context
-import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.HealthConnectFeatures
 import androidx.health.connect.client.aggregate.AggregateMetric
 import androidx.health.connect.client.aggregate.AggregationResult
@@ -31,38 +29,24 @@ import androidx.health.connect.client.request.ReadRecordsRequest
 import androidx.health.connect.client.time.TimeRangeFilter
 import com.fernandocorreia.khepri.core.common.HealthAvailability
 import com.fernandocorreia.khepri.core.health.HealthKind
-import dagger.hilt.android.qualifiers.ApplicationContext
 import java.time.Instant
 import javax.inject.Inject
 import kotlin.reflect.KClass
-import kotlinx.coroutines.CancellationException
 
-/** The only class that names a Health Connect record. */
+/** Every record the app reads, and the only class that reads one. */
 @OptIn(ExperimentalMindfulnessSessionApi::class)
-internal class HealthConnectRecords @Inject constructor(@ApplicationContext private val context: Context) :
-    HealthRecords {
-    /** Not made before it is needed: without Health Connect on the phone it cannot be, and it is tried again. */
-    private val client by lazy { HealthConnectClient.getOrCreate(context) }
-
+internal class HealthConnectRecords @Inject constructor(private val phone: HealthConnectPhone) : HealthRecords {
     override val availability: HealthAvailability
-        get() =
-            when (HealthConnectClient.getSdkStatus(context)) {
-                HealthConnectClient.SDK_AVAILABLE -> HealthAvailability.Available
-                HealthConnectClient.SDK_UNAVAILABLE_PROVIDER_UPDATE_REQUIRED -> HealthAvailability.NeedsInstall
-                else -> HealthAvailability.Unavailable
-            }
+        get() = phone.availability
 
     override fun supported(): Set<HealthKind> {
-        val mindfulness =
-            availability == HealthAvailability.Available &&
-                client.features.getFeatureStatus(HealthConnectFeatures.FEATURE_MINDFULNESS_SESSION) ==
-                    HealthConnectFeatures.FEATURE_STATUS_AVAILABLE
+        val mindfulness = phone.can(HealthConnectFeatures.FEATURE_MINDFULNESS_SESSION)
         return HealthKind.entries.filter { it != HealthKind.Mindfulness || mindfulness }.toSet()
     }
 
-    override suspend fun granted(): Set<HealthKind> = reading {
-        val allowed = client.permissionController.getGrantedPermissions()
-        supported().filter { it.permission in allowed }.toSet()
+    override suspend fun granted(): Set<HealthKind> {
+        val allowed = phone.allowed()
+        return supported().filter { it.permission in allowed }.toSet()
     }
 
     override suspend fun totals(
@@ -70,15 +54,15 @@ internal class HealthConnectRecords @Inject constructor(@ApplicationContext priv
         from: Instant,
         to: Instant,
         app: String?,
-    ): Map<HealthTotal, Double> = reading {
+    ): Map<HealthTotal, Double> = phone.asking {
         val figures = totals.associateWith { it.figure() }
         val origins = setOfNotNull(app?.let(::DataOrigin))
         val metrics = figures.values.map { it.metric }.toSet()
-        val result = client.aggregate(AggregateRequest(metrics, TimeRangeFilter.between(from, to), origins))
+        val result = phone.client.aggregate(AggregateRequest(metrics, TimeRangeFilter.between(from, to), origins))
         figures.mapNotNull { (total, figure) -> figure.of(result)?.let { total to it } }.toMap()
     }
 
-    override suspend fun series(series: HealthSeries, from: Instant, to: Instant): List<HealthReading> = reading {
+    override suspend fun series(series: HealthSeries, from: Instant, to: Instant): List<HealthReading> = phone.asking {
         when (series) {
             HealthSeries.Vo2Max ->
                 all(Vo2MaxRecord::class, from, to).map { HealthReading(it.time, it.vo2MillilitersPerMinuteKilogram) }
@@ -95,18 +79,18 @@ internal class HealthConnectRecords @Inject constructor(@ApplicationContext priv
         }
     }
 
-    override suspend fun pressures(from: Instant, to: Instant): List<PressureReading> = reading {
+    override suspend fun pressures(from: Instant, to: Instant): List<PressureReading> = phone.asking {
         all(BloodPressureRecord::class, from, to).map {
             PressureReading(it.time, it.systolic.inMillimetersOfMercury, it.diastolic.inMillimetersOfMercury)
         }
     }
 
     /** Read one by one: the client has a total for them and then refuses to ask Android for it (1.1.0). */
-    override suspend fun mindful(from: Instant, to: Instant): List<Stretch> = reading {
+    override suspend fun mindful(from: Instant, to: Instant): List<Stretch> = phone.asking {
         all(MindfulnessSessionRecord::class, from, to).map { Stretch(it.startTime, it.endTime) }
     }
 
-    override suspend fun sleep(from: Instant, to: Instant): List<SleepRecord> = reading {
+    override suspend fun sleep(from: Instant, to: Instant): List<SleepRecord> = phone.asking {
         all(SleepSessionRecord::class, from, to).map { night ->
             SleepRecord(
                 app = night.metadata.dataOrigin.packageName,
@@ -117,10 +101,10 @@ internal class HealthConnectRecords @Inject constructor(@ApplicationContext priv
         }
     }
 
-    override suspend fun exercises(from: Instant, to: Instant): List<ExerciseRecord> = reading {
+    override suspend fun exercises(from: Instant, to: Instant): List<ExerciseRecord> = phone.asking {
         all(ExerciseSessionRecord::class, from, to).map {
             val app = it.metadata.dataOrigin.packageName
-            ExerciseRecord(it.metadata.id, app, it.exerciseType, it.startTime, it.endTime, app == context.packageName)
+            ExerciseRecord(it.metadata.id, app, it.exerciseType, it.startTime, it.endTime, app == phone.app)
         }
     }
 
@@ -128,21 +112,11 @@ internal class HealthConnectRecords @Inject constructor(@ApplicationContext priv
         var page: String? = null
         do {
             val answer =
-                client.readRecords(ReadRecordsRequest(type, TimeRangeFilter.between(from, to), pageToken = page))
+                phone.client.readRecords(ReadRecordsRequest(type, TimeRangeFilter.between(from, to), pageToken = page))
             addAll(answer.records)
             page = answer.pageToken
         } while (!page.isNullOrEmpty())
     }
-
-    /** The client throws security, remote, state and argument errors of its own; above this class they are one. */
-    private inline fun <T> reading(read: () -> T): T =
-        try {
-            read()
-        } catch (cancelled: CancellationException) {
-            throw cancelled
-        } catch (expected: Exception) {
-            throw HealthReadException(expected)
-        }
 
     private companion object {
         fun stage(type: Int): SleepStage =

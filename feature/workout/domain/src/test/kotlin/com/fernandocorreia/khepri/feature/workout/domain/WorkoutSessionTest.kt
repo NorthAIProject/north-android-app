@@ -14,6 +14,7 @@ import com.fernandocorreia.khepri.feature.workout.domain.model.WorkoutNotice
 import com.fernandocorreia.khepri.feature.workout.domain.model.WorkoutPhase
 import java.time.Duration
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -37,6 +38,14 @@ class WorkoutSessionTest {
         assertEquals(1, second.setNumber)
         assertTrue(second.isLastSet)
         assertEquals(now + seconds(90), second.restEndsAt)
+    }
+
+    @Test
+    fun `the server hears of the end at once, however long the phone's health record takes`() = gym {
+        onFinished = { awaitCancellation() }
+        begin().does { finish() }
+        assertEquals(1, finished.size)
+        assertEquals(listOf("start Monday", "stop s1"), timer.calls)
     }
 
     @Test

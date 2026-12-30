@@ -12,6 +12,9 @@ dependencies {
     implementation(project(":core:network"))
     implementation(libs.health.connect.client)
     implementation(libs.datastore.preferences)
+    implementation(libs.work.runtime)
+    implementation(libs.androidx.hilt.work)
+    ksp(libs.androidx.hilt.compiler)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.retrofit)
@@ -22,6 +25,7 @@ dependencies {
     testImplementation(libs.okhttp)
     testImplementation(libs.androidx.test.ext.junit)
     testImplementation(libs.robolectric)
+    testImplementation(libs.work.testing)
     testImplementation(libs.robolectric.shadows)
     testRuntimeOnly(libs.junit.vintage.engine)
 }

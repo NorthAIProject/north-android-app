@@ -76,6 +76,9 @@ internal class Gym(private val test: TestScope) {
     val alerts = FakeAlerts()
     val bus = FakeDataChangeBus()
     val finished = mutableListOf<Pair<Instant, Instant>>()
+
+    /** Runs as a finished workout is told to the phone's health record. */
+    var onFinished: suspend () -> Unit = {}
     private var slept = 0L
     val clock: Clock = SchedulerClock { test.testScheduler.currentTime + slept }
 
@@ -87,7 +90,10 @@ internal class Gym(private val test: TestScope) {
             store,
             presence,
             alerts,
-            { start, end -> finished += start to end },
+            { start, end ->
+                finished += start to end
+                onFinished()
+            },
             NoGrace,
             bus,
         )

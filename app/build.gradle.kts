@@ -112,6 +112,8 @@ dependencies {
     implementation(project(":core:health"))
     implementation(project(":core:navigation"))
     implementation(libs.datastore.preferences)
+    implementation(libs.work.runtime)
+    implementation(libs.androidx.hilt.work)
     implementation(project(":core:session"))
     implementation(project(":core:model"))
     implementation(project(":core:ui"))
