@@ -28,6 +28,7 @@ import androidx.health.connect.client.records.Vo2MaxRecord
 import androidx.health.connect.client.records.WeightRecord
 import androidx.health.connect.client.records.metadata.Device
 import androidx.health.connect.client.records.metadata.Metadata
+import androidx.health.connect.client.time.TimeRangeFilter
 import androidx.health.connect.client.units.Energy
 import androidx.health.connect.client.units.Length
 import androidx.health.connect.client.units.Mass
@@ -47,7 +48,7 @@ import kotlinx.coroutines.launch
  *
  *     adb shell am start -n .../.SeederActivity --es run ask|all|yesterday|steps
  *
- * `yesterday` is one day with every kind the app reads (Track H1); the rest is what S4 tried.
+ * `yesterday` asks first, then writes one day with every kind the app reads (Track H1); the rest is what S4 tried.
  */
 class SeederActivity : ComponentActivity() {
     private val scope = CoroutineScope(Dispatchers.Main)
@@ -56,7 +57,8 @@ class SeederActivity : ComponentActivity() {
 
     /** An app joins the list whose data is added up only when it is allowed on this screen, not by `pm grant`. */
     private val ask = registerForActivityResult(PermissionController.createRequestPermissionResultContract()) {
-        Log.i(TAG, "seeder ask: granted ${it.size}")
+        say("allowed ${it.size} of ${written.size}")
+        if (it.size == written.size && intent.getStringExtra("run") == "yesterday") seed("yesterday")
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -66,12 +68,16 @@ class SeederActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        setIntent(intent)
         run(intent)
     }
 
     private fun run(intent: Intent) {
         val what = intent.getStringExtra("run") ?: return
-        if (what == "ask") return ask.launch(written)
+        if (what == "ask" || what == "yesterday") ask.launch(written) else seed(what)
+    }
+
+    private fun seed(what: String) {
         scope.launch {
             try {
                 val today = LocalDate.now(zone)
@@ -80,12 +86,24 @@ class SeederActivity : ComponentActivity() {
                     "steps" -> listOf(steps(LocalDateTime.now(zone).minusMinutes(2), 1, 77))
                     else -> listOf(5L, 45L, 80L).flatMap { day(today.minusDays(it)) } + clocksChanged() + elsewhere(today.minusDays(3))
                 }
-                val saved = HealthConnectClient.getOrCreate(this@SeederActivity).insertRecords(records)
-                Log.i(TAG, "seeded $what: ${saved.recordIdsList.size} of ${records.size}")
+                val client = HealthConnectClient.getOrCreate(this@SeederActivity)
+                if (what == "yesterday") {
+                    // Run again it must leave one day, not two on top of each other. Only this app's own are deleted.
+                    val since = today.minusDays(2).atStartOfDay(zone).toInstant()
+                    kinds.forEach { client.deleteRecords(it, TimeRangeFilter.after(since)) }
+                }
+                val saved = client.insertRecords(records)
+                say("seeded $what: ${saved.recordIdsList.size} of ${records.size}")
             } catch (e: Exception) {
                 Log.e(TAG, "seed $what failed: ${e.javaClass.simpleName}: ${e.message}")
             }
         }
+    }
+
+    /** In the log, and as the title, where a flow reads it. */
+    private fun say(result: String) {
+        Log.i(TAG, result)
+        title = result
     }
 
     /** One day of someone with a watch: a night that ends that morning, steps, and a run. */
@@ -185,12 +203,13 @@ class SeederActivity : ComponentActivity() {
     private companion object {
         const val TAG = "S4"
         @OptIn(androidx.health.connect.client.feature.ExperimentalMindfulnessSessionApi::class)
-        val written = listOf(
+        val kinds = listOf(
             StepsRecord::class, SleepSessionRecord::class, ExerciseSessionRecord::class, HeartRateRecord::class,
             HeartRateVariabilityRmssdRecord::class, ActiveCaloriesBurnedRecord::class, DistanceRecord::class,
             ElevationGainedRecord::class, WeightRecord::class, FloorsClimbedRecord::class, RestingHeartRateRecord::class,
             Vo2MaxRecord::class, RespiratoryRateRecord::class, OxygenSaturationRecord::class, BloodPressureRecord::class,
             HydrationRecord::class, NutritionRecord::class, MindfulnessSessionRecord::class,
-        ).map { HealthPermission.getWritePermission(it) }.toSet()
+        )
+        val written = kinds.map { HealthPermission.getWritePermission(it) }.toSet()
     }
 }

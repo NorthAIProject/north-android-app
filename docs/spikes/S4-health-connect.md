@@ -50,7 +50,7 @@ The first goes by the time zone in the record, the second by the phone's. iOS us
 
 From what `HealthPayload.swift` sends, not from what the app asks permission for. "Total" and "average" are Health Connect's own, which, by its documentation, count a step once when two apps recorded it; that was not tried. "By hand" means there is no built-in figure in 1.1.0: read the records and work it out per day, as `HealthKitSource.swift` does for sleep.
 
-Only these ran on a device: steps, sleep, HRV, workouts, and a workout's heart rate, distance, climb and energy. The other rows come from the library's own records and totals, and Track H still has to see them work.
+In the trial only steps, sleep, HRV, workouts, and a workout's heart rate, distance, climb and energy ran on a device. Track H ran every row on Android 17 on 2026-12-30 (`maestro/flows/health-connect.yaml`). One was wrong: 1.1.0 names a total for mindfulness and then throws `Unsupported aggregation type` when Android is asked for it.
 
 | Sent as | Health Connect | Decision |
 |---|---|---|
@@ -69,7 +69,7 @@ Only these ran on a device: steps, sleep, HRV, workouts, and a workout's heart r
 | `body_mass` | `WeightRecord`, by hand | Send the day's last. The built-in figures are average, lowest and highest |
 | `distance_walking_running` | `DistanceRecord`, total | Send, **less** the distance of sessions on a bike, in water and the like. Health Connect keeps one distance for every sport |
 | `flights_climbed` | `FloorsClimbedRecord`, total | Send |
-| `mindful_minutes` | `MindfulnessSessionRecord`, total | Send where the feature is there |
+| `mindful_minutes` | `MindfulnessSessionRecord`, by hand | Send where the feature is there. Overlaps merged, on the day a session began |
 | `respiratory_rate` | `RespiratoryRateRecord`, average by hand | Send |
 | `spo2` | `OxygenSaturationRecord`, average by hand | Send. Already a percentage here; iOS multiplies a fraction |
 | `bp_systolic`, `bp_diastolic` | `BloodPressureRecord` | Send each reading at its instant |

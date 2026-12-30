@@ -1,0 +1,37 @@
+# From a clean install to the start of a first sync: signs in without the health permissions, which Maestro would otherwise grant
+# behind the app's back, opens Settings > Health Connect, switches it on and allows everything on Android's screen.
+appId: ${APP_ID}
+---
+- launchApp:
+    clearState: true
+    permissions:
+      android.permission.ACCESS_LOCAL_NETWORK: allow
+      notifications: allow
+- extendedWaitUntil:
+    visible:
+      id: "login-email"
+    timeout: 30000
+- runFlow: sign-in-form.yaml
+- runFlow: skip-tour.yaml
+- tapOn:
+    id: "tab-more"
+- scrollUntilVisible:
+    element:
+      id: "more-row-settings"
+    direction: DOWN
+- tapOn:
+    id: "more-row-settings"
+- tapOn:
+    id: "settings-row-health-connect"
+- extendedWaitUntil:
+    visible:
+      id: "health-connect-switch"
+      checked: false
+    timeout: 10000
+- tapOn:
+    id: "health-connect-switch"
+- extendedWaitUntil:
+    visible: "Allow all"
+    timeout: 15000
+- takeScreenshot: health-connect-asks
+- runFlow: health-allow.yaml

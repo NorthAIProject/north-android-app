@@ -38,6 +38,8 @@ They are not part of `./gradlew check`. Run every flow on both `debug` and `mini
 | `today-cards` | Today on a low morning: recovery, the coach's message about a missed session answered Let It Go, the day made lighter (which earns a badge) and put back, goals and news | New, `--consented --plan --missed-session --low-morning --news --goals`, the backend started with `FEEDS_BASE_URL` |
 | `body` | The body sheet from My Day: a sore lower back logged, cleared and logged again, a target weight and a blood pressure reading, all three on the card afterwards | New, `--consented --biometrics` |
 | `fitness` | The week of movement on Today opens Fitness: the week, a run with its pace, steps and VO2 max with About; then a new weight and a goal from its Weight card, both on the card afterwards. The movement is made up: the flow launches the app with `demo-health`, which only the two local builds know | New, `--consented --biometrics` |
+| `health-connect` | Settings, Health Connect: a day written by another app, everything allowed on Android's own screen, a first sync, Sync Now twice, stopped, on again without a second question, stopped. `run.sh` then compares every reading and workout on the server with `fixtures/health-connect.txt`. Android 14 or later, with the seeder installed, see below | New, `--consented` |
+| `health-connect-delete` | Cancel leaves the sync on; Stop and Delete Synced Data leaves nothing of Health Connect's but the workouts, and what an iPhone sent stays (`fixtures/health-connect-delete.txt`). As above | New, `--consented --history 3` |
 | `daily-post` | From More: kudos given to today's post and taken back, then a question to the coach with the post named in the composer | New, `--consented --daily-post` |
 | `friends` | From More: a friend's workout and goal in Recent, kudos given and still there on a new screen, the coin of an award they earned and the sheet it opens, the workout, the friend's profile and their awards, a handle nobody has, an invite link opened from outside that connects its sender, then the leaderboard joined | New, `--consented --social` (three accounts) |
 | `awards` | One earned elsewhere waits at sign-in, after the tour; it is there again after the app was stopped before Done, and gone after it. A first workout is celebrated once its summary is closed, View on Profile opens your own over Progress, whose card counts them, and `khepri://awards` lists them under this month's challenge | New, `--consented --plan --biometrics --friend --unseen-award` (two accounts) |
@@ -55,6 +57,8 @@ Steps several flows share are in `common/`. Every flow starts from a cleared app
 An award just earned comes up over the app and hides what is under it from Maestro. The seeds mark what they earned as seen (all but `--unseen-award`), and a flow whose step earns one runs `common/close-award.yaml` after it.
 
 A flow that opens a pushed file runs `common/pick-file.yaml`: on Android 9 the picker of a new emulator opens on Recent, which lists only media.
+
+The `health-connect` flows need the app that writes the made-up day: `cd spikes && ./gradlew :health-seeder:assembleDebug`, then install `health-seeder/build/outputs/apk/debug/health-seeder-debug.apk`. It deletes only what it wrote itself. Use an emulator with no other health data, or the readings will not match.
 
 ## Run them
 
