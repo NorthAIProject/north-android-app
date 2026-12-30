@@ -3,23 +3,26 @@ package com.fernandocorreia.khepri.core.health.sync
 import com.fernandocorreia.khepri.core.common.AccountScope
 import com.fernandocorreia.khepri.core.common.AccountWrites
 import com.fernandocorreia.khepri.core.common.DataChangeBus
-import com.fernandocorreia.khepri.core.common.HEALTH_UNREADABLE
 import com.fernandocorreia.khepri.core.common.HealthAccess
 import com.fernandocorreia.khepri.core.common.HealthAvailability
 import com.fernandocorreia.khepri.core.common.HealthConnection
 import com.fernandocorreia.khepri.core.common.HealthLink
 import com.fernandocorreia.khepri.core.common.HealthSyncEnd
 import com.fernandocorreia.khepri.core.common.HealthSyncReport
+import com.fernandocorreia.khepri.core.common.OnboardingGateway
 import com.fernandocorreia.khepri.core.common.SignedInState
+import com.fernandocorreia.khepri.core.health.HealthKind
 import com.fernandocorreia.khepri.core.health.permissions
-import com.fernandocorreia.khepri.core.health.read.HealthReadException
 import com.fernandocorreia.khepri.core.health.read.HealthRecords
+import com.fernandocorreia.khepri.core.health.read.answered
+import com.fernandocorreia.khepri.core.health.read.reading
 import com.fernandocorreia.khepri.core.health.send.HealthUploader
 import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.DataScope
 import com.fernandocorreia.khepri.core.model.Outcome
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -45,6 +48,7 @@ constructor(
     private val uploader: HealthUploader,
     private val store: HealthSyncStore,
     private val signedIn: SignedInState,
+    private val onboarding: OnboardingGateway,
     private val writes: AccountWrites,
     private val bus: DataChangeBus,
     @AccountScope private val scope: CoroutineScope,
@@ -58,6 +62,11 @@ constructor(
 
     @Suppress("AccountStateNeedsCleaner") // Joined only by its own account, and it ends with the account's scope.
     private var running: Run? = null
+
+    /** What the phone allowed when the wizard asked; null when that is not known. */
+    @Suppress("AccountStateNeedsCleaner") // The phone's, not an account's, and taken again each time the wizard asks.
+    @Volatile
+    private var allowedBefore: Set<HealthKind>? = null
 
     /** How many callers are halting it now. */
     @Suppress("AccountStateNeedsCleaner") // Back to where it was when each caller is done.
@@ -75,17 +84,36 @@ constructor(
     override suspend fun access(): Outcome<HealthAccess> = reading {
         val account = signedIn.account.value ?: return Outcome.Err(AppError.SignedOut)
         val asked = store.record(account).first().asked
-        Outcome.Ok(HealthAccess(records.granted().isNotEmpty(), hasNewKinds = !asked.containsAll(wanted())))
+        Outcome.Ok(HealthAccess(records.allowed().isNotEmpty(), hasNewKinds = !asked.containsAll(wanted())))
     }
 
     override fun wanted(): Set<String> = records.supported().permissions()
 
-    override suspend fun answered(): Outcome<Boolean> = writes.run {
+    override suspend fun answered(switchOn: Boolean): Outcome<Boolean> = writes.run {
         reading {
             val account = signedIn.account.value ?: return@run Outcome.Err(AppError.SignedOut)
-            val allowed = records.granted().isNotEmpty()
-            val saved = store.update(account) { it.copy(enabled = it.enabled || allowed, asked = it.asked + wanted()) }
+            val allowed = records.allowed().isNotEmpty()
+            val saved = store.update(account) { it.answered(wanted(), on = switchOn && allowed) }
             if (saved is Outcome.Err) saved else Outcome.Ok(allowed)
+        }
+    }
+
+    override suspend fun askInOnboarding(): Set<String> {
+        allowedBefore = (reading { Outcome.Ok(records.allowed()) } as? Outcome.Ok)?.value
+        return wanted()
+    }
+
+    override suspend fun answeredInOnboarding(userId: String): Outcome<Unit> = writes.run {
+        reading {
+            val before = allowedBefore
+            val isNew = before != null && (records.allowed() - before).isNotEmpty()
+            val saved =
+                store.update(userId, { onboarding.onboardingProfile()?.userId == userId }) {
+                    it.answered(wanted(), on = isNew)
+                }
+            // Sent back to the wizard while signed in: its end changes no account, so nothing else would begin a sync.
+            if (saved is Outcome.Ok && signedIn.account.value == userId) refresh()
+            saved
         }
     }
 
@@ -134,34 +162,28 @@ constructor(
             when {
                 account == null || halts > 0 -> null
                 current != null -> current.also { it.announce = it.announce || announce }.work
-                else -> begin(Run(account, announce))
+                else -> {
+                    val run = Run(account, announce)
+                    run.work =
+                        scope.async(start = CoroutineStart.LAZY) {
+                            val isFirst = store.record(account).first().last == null
+                            val end = reading { transfer.run(account) { synchronized(lock) { halts > 0 } } }
+                            // After this a new caller begins a new sync, so nobody joins one that will not announce for
+                            // them. The first one is always announced: the screens loaded before it had sent anything.
+                            val isAnnounced =
+                                synchronized(lock) {
+                                    if (running === run) running = null
+                                    run.announce || isFirst
+                                }
+                            if (isAnnounced && end == Outcome.Ok(HealthSyncEnd.Done)) bus.synced()
+                            end
+                        }
+                    running = run
+                    // Started before the lock is let go: not yet active, it would not be found, nor could be stopped.
+                    run.work.also { it.start() }
+                }
             }
         }
-    }
-
-    private fun begin(run: Run): Deferred<Outcome<HealthSyncEnd>> {
-        run.work =
-            scope.async(start = CoroutineStart.LAZY) {
-                finish(run, reading { transfer.run(run.account) { synchronized(lock) { halts > 0 } } })
-            }
-        running = run
-        // Started before the lock is let go: not yet active, it would not be found, and nothing could stop it.
-        run.work.start()
-        return run.work
-    }
-
-    /** After this a new caller begins a new sync, so nobody joins one that will not announce for them. */
-    private fun finish(run: Run, end: Outcome<HealthSyncEnd>): Outcome<HealthSyncEnd> {
-        val announce =
-            synchronized(lock) {
-                if (running === run) running = null
-                run.announce
-            }
-        if (announce && end == Outcome.Ok(HealthSyncEnd.Done)) {
-            bus.changed(DataScope.Day)
-            bus.changed(DataScope.Training)
-        }
-        return end
     }
 
     /** Runs [change] while no sync begins, and one under way sends no further batch. */
@@ -180,13 +202,18 @@ constructor(
     }
 }
 
-/** What Health Connect refused or could not answer, as an outcome. */
-private inline fun <T> reading(read: () -> Outcome<T>): Outcome<T> =
-    try {
-        read()
-    } catch (expected: HealthReadException) {
-        Outcome.Err(AppError.Refused(HEALTH_UNREADABLE, message = null))
-    }
+private val ANSWER_LIMIT = 10.seconds
+
+/** No data is read for it, and a button waits for it: the limit is far shorter than a read's. */
+private suspend fun HealthRecords.allowed(): Set<HealthKind> = answered(ANSWER_LIMIT) { granted() }
+
+private fun DataChangeBus.synced() {
+    changed(DataScope.Day)
+    changed(DataScope.Training)
+}
+
+private fun SyncRecord.answered(wanted: Set<String>, on: Boolean) =
+    copy(enabled = enabled || on, asked = asked + wanted)
 
 private fun SyncRecord.link() =
     HealthLink(enabled, last?.let { HealthSyncReport(it, readings = readings, workouts = workouts) })

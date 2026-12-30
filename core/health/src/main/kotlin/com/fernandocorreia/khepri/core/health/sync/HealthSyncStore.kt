@@ -52,10 +52,18 @@ internal class HealthSyncStore(
             .distinctUntilChanged()
 
     suspend fun update(account: String, change: (SyncRecord) -> SyncRecord): Outcome<Unit> =
+        update(account, { signedIn.get().account.value == account }, change)
+
+    /** For an account that [isHere] some other way than signed in. */
+    suspend fun update(
+        account: String,
+        isHere: () -> Boolean,
+        change: (SyncRecord) -> SyncRecord,
+    ): Outcome<Unit> =
         try {
             var stillHere = false
             file.edit {
-                stillHere = signedIn.get().account.value == account
+                stillHere = isHere()
                 if (stillHere) it[key(account)] = json.encodeToString(change(read(it, account)))
             }
             if (stillHere) Outcome.Ok(Unit) else Outcome.Err(AppError.SignedOut)

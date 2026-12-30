@@ -5,11 +5,8 @@ import com.fernandocorreia.khepri.core.health.send.ActivityCodes
 import com.fernandocorreia.khepri.core.model.DailyAmount
 import java.time.Clock
 import java.time.Duration
-import java.time.Instant
 import java.time.LocalDate
-import java.time.ZoneId
 import javax.inject.Inject
-import kotlin.math.max
 import kotlin.math.roundToLong
 
 /**
@@ -17,7 +14,9 @@ import kotlin.math.roundToLong
  * per day is Health Connect's own where it has one, asked for between two midnights: grouping by day goes by the time
  * zone in each record instead (S4).
  */
-internal class HealthReader @Inject constructor(private val records: HealthRecords, private val clock: Clock) {
+internal class HealthReader
+@Inject
+constructor(private val records: HealthRecords, private val dayTotals: DayTotals, private val clock: Clock) {
     /** Reads only what is [granted]. Throws [HealthReadException]. */
     suspend fun read(first: LocalDate, granted: Set<HealthKind>): HealthSnapshot {
         val days = Days(first, LocalDate.now(clock), clock.zone)
@@ -51,35 +50,11 @@ internal class HealthReader @Inject constructor(private val records: HealthRecor
         days: Days,
         granted: Set<HealthKind>,
         exercises: List<ExerciseRecord>,
-    ): Map<DailyMetric, List<DailyAmount>> {
-        // Without the workouts nobody can tell what was ridden from what was walked: no distance, not a wrong one.
-        val wanted = DAY_TOTALS.filterKeys {
-            it.kind in granted && (it != HealthTotal.Meters || HealthKind.Exercise in granted)
+    ): Map<DailyMetric, List<DailyAmount>> =
+        dayTotals.read(days, DAY_TOTALS.keys, granted, exercises).entries.associate { (total, amounts) ->
+            val metric = DAY_TOTALS.getValue(total)
+            metric to amounts.map { it.copy(value = metric.of(it.value)) }
         }
-        if (wanted.isEmpty()) return emptyMap()
-        val elsewhere =
-            exercises.filter { it.type in ActivityCodes.notOnFoot }.map { Stretch(it.start, it.end) }.joined()
-        val found = days.each { day, from, to ->
-            val figures = records.totals(wanted.keys, from, to).toMutableMap()
-            figures[HealthTotal.Meters]?.let { all ->
-                figures[HealthTotal.Meters] = max(0.0, all - metersOf(elsewhere, from, to))
-            }
-            wanted.mapNotNull { (total, metric) -> figures[total]?.let { metric to DailyAmount(day, metric.of(it)) } }
-        }
-        return found.flatten().groupBy({ it.first }, { it.second })
-    }
-
-    /**
-     * What was covered during [stretches], between two instants: a session over midnight gives each day its part. Asked
-     * of all apps, as the day's total is, so a ride that two of them recorded is taken off once.
-     */
-    private suspend fun metersOf(stretches: List<Stretch>, from: Instant, to: Instant): Double =
-        stretches
-            .filter { it.start < to && it.end > from }
-            .sumOf {
-                records.totals(setOf(HealthTotal.Meters), maxOf(it.start, from), minOf(it.end, to))[HealthTotal.Meters]
-                    ?: 0.0
-            }
 
     private suspend fun averages(days: Days, granted: Set<HealthKind>): Map<DailyMetric, List<DailyAmount>> =
         DAY_AVERAGES.filterKeys { it.kind in granted }
@@ -160,18 +135,4 @@ internal class HealthReader @Inject constructor(private val records: HealthRecor
                 HealthTotal.MetersClimbed,
             )
     }
-}
-
-/** The days from [first] to [last] in [zone]. One is 23 or 25 hours long when the clocks change. */
-private class Days(private val first: LocalDate, private val last: LocalDate, val zone: ZoneId) {
-    val start: Instant = first.atStartOfDay(zone).toInstant()
-    val end: Instant = last.plusDays(1).atStartOfDay(zone).toInstant()
-
-    fun dayOf(at: Instant): LocalDate = at.atZone(zone).toLocalDate()
-
-    suspend fun <T> each(read: suspend (day: LocalDate, from: Instant, to: Instant) -> T): List<T> =
-        generateSequence(first) { it.plusDays(1) }
-            .takeWhile { it <= last }
-            .toList()
-            .map { read(it, it.atStartOfDay(zone).toInstant(), it.plusDays(1).atStartOfDay(zone).toInstant()) }
 }

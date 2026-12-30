@@ -73,7 +73,7 @@ constructor(
     }
 
     private suspend fun answered(): Outcome<*> =
-        when (val allowed = health.answered()) {
+        when (val allowed = health.answered(switchOn = true)) {
             is Outcome.Err -> allowed
             is Outcome.Ok -> if (allowed.value) sync() else allowed.also { page.update { it.copy(refused = true) } }
         }

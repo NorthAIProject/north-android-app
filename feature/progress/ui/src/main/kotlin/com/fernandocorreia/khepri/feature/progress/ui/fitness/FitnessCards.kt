@@ -1,5 +1,6 @@
 package com.fernandocorreia.khepri.feature.progress.ui.fitness
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -9,7 +10,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -17,21 +22,28 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.fernandocorreia.khepri.core.designsystem.component.Eyebrow
+import com.fernandocorreia.khepri.core.designsystem.component.ProminentButton
 import com.fernandocorreia.khepri.core.designsystem.component.SurfaceCard
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
+import com.fernandocorreia.khepri.core.ui.InlineIcon
 import com.fernandocorreia.khepri.core.ui.R
 import com.fernandocorreia.khepri.core.ui.appLocale
 import com.fernandocorreia.khepri.core.ui.catalogWords
 import com.fernandocorreia.khepri.core.ui.groupedText
+import com.fernandocorreia.khepri.core.ui.relativeTime
 import com.fernandocorreia.khepri.core.ui.upToOneDecimal
 import com.fernandocorreia.khepri.feature.progress.domain.model.CalorieGoal
 import com.fernandocorreia.khepri.feature.progress.domain.model.FitnessBody
+import com.fernandocorreia.khepri.feature.progress.ui.R as ProgressR
 import com.fernandocorreia.khepri.feature.progress.ui.block.StatsBlock
 import com.fernandocorreia.khepri.feature.progress.ui.components.BlockContent
 import com.fernandocorreia.khepri.feature.progress.ui.components.BodyText
@@ -66,14 +78,85 @@ internal fun CardHeader(
     }
 }
 
-/** Why there is nothing from the phone. */
+/** iOS `ConnectHealthCard`: why there is nothing from the phone, and what the person can do about it. */
 @Composable
-internal fun HealthConnectCard(text: String, modifier: Modifier = Modifier) {
+internal fun HealthConnectCard(state: FitnessUiState, onEvent: (FitnessEvent) -> Unit, modifier: Modifier = Modifier) {
+    val sync = state.sync
     SurfaceCard(modifier.testTag("fitness-nothing")) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Eyebrow(stringResource(R.string.health_connect), Modifier.semantics { heading() })
-            BodyText(text, quiet = true)
+            BodyText(
+                stringResource(
+                    when {
+                        sync.canInstall -> R.string.install_health_connect_footer
+                        !state.isAvailable -> R.string.health_connect_is_not_available
+                        sync.refused -> R.string.health_connect_nothing_allowed
+                        else -> R.string.nothing_from_health_connect_yet
+                    }
+                ),
+                quiet = true,
+            )
+            when {
+                sync.canInstall ->
+                    ProminentButton(
+                        stringResource(R.string.install_health_connect),
+                        { onEvent(FitnessEvent.OpenHealthConnect) },
+                        Modifier.testTag("fitness-install"),
+                    )
+                !state.isAvailable -> Unit
+                // Settings has the way to Health Connect itself, the only place left to allow it.
+                sync.refused ->
+                    ProminentButton(
+                        stringResource(R.string.health_connect),
+                        { onEvent(FitnessEvent.OpenHealthConnect) },
+                        Modifier.testTag("fitness-allow"),
+                    )
+                else ->
+                    ProminentButton(
+                        stringResource(R.string.connect_health_connect),
+                        { onEvent(FitnessEvent.Connect) },
+                        Modifier.testTag("fitness-connect"),
+                        loading = sync.connecting,
+                    )
+            }
         }
+    }
+}
+
+/** iOS `HealthSyncRow`: when Health Connect was last sent, and the way to its settings. */
+@Composable
+internal fun SyncedRow(sync: FitnessSync, onOpen: () -> Unit, modifier: Modifier = Modifier) {
+    val text =
+        sync.last?.let {
+            stringResource(R.string.health_connect_synced_x, relativeTime(it.at, it.now, appLocale()))
+        } ?: stringResource(R.string.health_connect_not_synced_yet)
+    Row(
+        modifier
+            .fillMaxWidth()
+            .clickable(role = Role.Button, onClick = onOpen)
+            .heightIn(min = 48.dp)
+            .padding(horizontal = 4.dp)
+            .testTag("fitness-synced"),
+        Arrangement.spacedBy(8.dp),
+        Alignment.CenterVertically,
+    ) {
+        QuietText(text, Modifier.weight(1f))
+        InlineIcon(ProgressR.drawable.ic_chevron_right)
+    }
+}
+
+/** The bar's Sync, and a spinner in its place while it runs. */
+@Composable
+internal fun SyncAction(syncing: Boolean, onSync: () -> Unit, modifier: Modifier = Modifier) {
+    val label = stringResource(R.string.sync)
+    IconButton(onSync, modifier.testTag("fitness-sync"), enabled = !syncing) {
+        if (syncing) {
+            CircularProgressIndicator(
+                Modifier.size(20.dp).semantics { contentDescription = label },
+                color = KhepriTheme.colors.signal,
+                strokeWidth = 2.dp,
+            )
+        } else Icon(painterResource(ProgressR.drawable.ic_refresh), label)
     }
 }
 

@@ -1,0 +1,53 @@
+# Health Connect allowed in the wizard, on Android's own screen, by an account the phone has never had signed in: the
+# first sync begins by itself when the wizard ends. Then run.sh compares every reading on the server with
+# maestro/fixtures/health-connect.txt. Android 14 or later, with the seeder installed. Needs --not-onboarded
+# --consented; see ../README.md.
+appId: ${APP_ID}
+---
+- runFlow: ../common/health-seed.yaml
+# Without the health permissions, which Maestro would otherwise grant behind the app's back.
+- launchApp:
+    clearState: true
+    permissions:
+      android.permission.ACCESS_LOCAL_NETWORK: allow
+      notifications: allow
+- extendedWaitUntil:
+    visible:
+      id: "login-email"
+    timeout: 30000
+- runFlow: ../common/sign-in-form.yaml
+- runFlow: ../common/wizard-answers.yaml
+- tapOn:
+    id: "wizard-continue"
+- extendedWaitUntil:
+    visible: "Allow all"
+    timeout: 60000
+- takeScreenshot: onboarding-health-asks
+- runFlow: ../common/health-allow.yaml
+- extendedWaitUntil:
+    visible: "A nudge before it matters"
+    timeout: 10000
+- tapOn:
+    id: "wizard-continue"
+# Not skip-tour.yaml, which looks for the tabs next: the first workout an account has earns an award, the sync has sent
+# it, and it comes up as soon as the tour is gone.
+- extendedWaitUntil:
+    visible:
+      id: "tour-skip"
+    timeout: 30000
+- tapOn:
+    id: "tour-skip"
+- runFlow: ../common/close-award.yaml
+- assertVisible:
+    id: "tab-today"
+- tapOn:
+    id: "tab-more"
+- scrollUntilVisible:
+    element:
+      id: "more-row-settings"
+    direction: DOWN
+- tapOn:
+    id: "more-row-settings"
+- tapOn:
+    id: "settings-row-health-connect"
+- runFlow: ../common/health-connect-synced.yaml

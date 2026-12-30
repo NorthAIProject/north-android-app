@@ -28,7 +28,14 @@
 - The kinds in the Timeline's menu have no icons.
 - A donut's names are marked with their colours in the rows under it; iOS writes them twice.
 - Numbers, times and the habit's weekday follow the app's language; iOS writes some with a point whatever the language.
-- Sentences that name Apple Health name Health Connect. "Connect it in Settings → Connections" is true once Phase 4 adds that row.
+- Sentences that name Apple Health name Health Connect.
+
+## Where Fitness differs from iOS
+
+- Connect asks for permission and reads, as on iOS, and does not switch the sync on. Settings and the wizard do.
+- Once nothing was allowed, the card leads to Settings → Health Connect: Android may not show its screen a second time.
+- When Health Connect goes away while the screen is open, the card offers to install it.
+- A read that failed, or that the app made from the background, says so. iOS says nothing and leaves what was on screen.
 
 ## Where Goals differs from iOS
 

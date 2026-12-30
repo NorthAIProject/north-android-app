@@ -28,12 +28,17 @@ internal class FakeHealthConnection(private val now: Instant) : HealthConnection
 
     override fun wanted() = setOf("steps", "sleep")
 
-    override suspend fun answered(): Outcome<Boolean> {
+    override suspend fun answered(switchOn: Boolean): Outcome<Boolean> {
+        check(switchOn) { "the page says it syncs" }
         calls += "answered"
         newKinds = false
         if (allowed) link.update { it.copy(enabled = true) }
         return Outcome.Ok(allowed)
     }
+
+    override suspend fun askInOnboarding() = error("the wizard's to call")
+
+    override suspend fun answeredInOnboarding(userId: String) = error("the wizard's to call")
 
     override suspend fun sync(): Outcome<HealthSyncEnd> {
         calls += "sync"

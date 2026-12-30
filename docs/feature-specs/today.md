@@ -76,7 +76,7 @@
 - **Save Target waits until the target is changed**, so one that was not read yet is never cleared. iOS saves the field as it is.
 - **The region and the target survive process death; a blood pressure being entered does not,** because a reading is never written to disk.
 - **The body sheet is about the account's today**, the day the server files under, which can differ from the phone's while travelling. The rest of Today shows the phone's day, as iOS does.
-- **The fitness-week card** follows Your Week and opens Fitness. It is there whenever `FitnessSource` is available, empty until the first read, and never in a release build until Track H gives it Health Connect.
+- **The fitness-week card** follows Your Week and opens Fitness. It is there whenever the phone has Health Connect, and empty until the first read. A phone that still has to install it shows no card, as iOS without Health.
 - **Left out for now:** the 3D figure, the soreness strip and a tap on a muscle (Phase 5), and "Recently" (iOS shows it only while the day loads; here the stored day is there instead).
 
 ## Done when

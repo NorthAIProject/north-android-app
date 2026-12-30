@@ -7,6 +7,7 @@ import android.content.Intent
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.fernandocorreia.khepri.core.common.FitnessReader
+import com.fernandocorreia.khepri.core.common.FitnessSpan
 import com.fernandocorreia.khepri.core.model.Outcome
 import dagger.hilt.android.testing.HiltTestApplication
 import java.time.Clock
@@ -57,7 +58,7 @@ class DemoFitnessSourceTest {
 
     @Test
     fun `it covers the two weeks before today`() = runTest {
-        val reading = (FitnessReader(source, clock).read() as Outcome.Ok).value
+        val reading = (FitnessReader(source, clock).read(FitnessSpan.All) as Outcome.Ok).value
         assertEquals(14, reading.snapshot.steps.size)
         assertEquals(TODAY, reading.snapshot.steps.last().day)
         assertEquals(6_840.0, reading.snapshot.steps.last().value, 0.0)

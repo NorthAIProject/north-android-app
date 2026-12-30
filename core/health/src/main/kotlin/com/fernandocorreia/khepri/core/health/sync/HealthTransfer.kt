@@ -5,9 +5,9 @@ import com.fernandocorreia.khepri.core.common.HealthAvailability
 import com.fernandocorreia.khepri.core.common.HealthSyncEnd
 import com.fernandocorreia.khepri.core.health.HealthKind
 import com.fernandocorreia.khepri.core.health.permissions
-import com.fernandocorreia.khepri.core.health.read.HealthReadException
 import com.fernandocorreia.khepri.core.health.read.HealthReader
 import com.fernandocorreia.khepri.core.health.read.HealthRecords
+import com.fernandocorreia.khepri.core.health.read.answered
 import com.fernandocorreia.khepri.core.health.send.HealthPayload
 import com.fernandocorreia.khepri.core.health.send.HealthUploader
 import com.fernandocorreia.khepri.core.health.send.Sent
@@ -16,11 +16,8 @@ import com.fernandocorreia.khepri.core.model.map
 import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
-import java.util.concurrent.TimeoutException
 import javax.inject.Inject
-import kotlin.time.Duration.Companion.minutes
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.withTimeoutOrNull
 
 /** One sync from beginning to end: how far back it reads, and what makes it count. */
 internal class HealthTransfer
@@ -66,10 +63,6 @@ constructor(
         }
     }
 
-    /** A call that never returns would keep every later sync, and a delete, waiting for it. */
-    private suspend fun <T : Any> answered(read: suspend () -> T): T =
-        withTimeoutOrNull(PATIENCE) { read() } ?: throw HealthReadException(TimeoutException())
-
     private suspend fun keep(account: String, sent: Sent, granted: Set<HealthKind>, at: Instant) =
         store
             .update(account) {
@@ -109,6 +102,5 @@ constructor(
     private companion object {
         const val FIRST_DAYS = 30L
         const val OVERLAP_DAYS = 2L
-        val PATIENCE = 2.minutes
     }
 }

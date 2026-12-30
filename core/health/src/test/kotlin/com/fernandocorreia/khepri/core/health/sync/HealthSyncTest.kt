@@ -12,15 +12,18 @@ import com.fernandocorreia.khepri.core.common.HealthAvailability
 import com.fernandocorreia.khepri.core.common.HealthLink
 import com.fernandocorreia.khepri.core.common.HealthSyncEnd
 import com.fernandocorreia.khepri.core.common.HealthSyncReport
+import com.fernandocorreia.khepri.core.common.OnboardingGateway
 import com.fernandocorreia.khepri.core.common.SignOutReason
 import com.fernandocorreia.khepri.core.common.SignedInState
 import com.fernandocorreia.khepri.core.health.HealthKind
+import com.fernandocorreia.khepri.core.health.read.DayTotals
 import com.fernandocorreia.khepri.core.health.read.FakeHealthRecords
 import com.fernandocorreia.khepri.core.health.read.HealthReader
 import com.fernandocorreia.khepri.core.health.read.HealthTotal
 import com.fernandocorreia.khepri.core.health.read.PressureReading
 import com.fernandocorreia.khepri.core.health.read.Written
 import com.fernandocorreia.khepri.core.health.send.HealthUploader
+import com.fernandocorreia.khepri.core.model.AccountProfile
 import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.DataScope
 import com.fernandocorreia.khepri.core.model.Outcome
@@ -87,10 +90,18 @@ class HealthSyncTest {
         val sync =
             HealthSync(
                 records,
-                HealthTransfer(records, HealthReader(records, clock), HealthUploader(api), store, { inFront }, clock),
+                HealthTransfer(
+                    records,
+                    HealthReader(records, DayTotals(records), clock),
+                    HealthUploader(api),
+                    store,
+                    { inFront },
+                    clock,
+                ),
                 HealthUploader(api),
                 store,
                 signedIn,
+                wizard,
                 AccountWrites(scope),
                 bus,
                 scope,
@@ -98,6 +109,19 @@ class HealthSyncTest {
 
         suspend fun link() = sync.link.first()
     }
+
+    private val wizard =
+        object : OnboardingGateway {
+            var profile: AccountProfile? = null
+
+            override fun onboardingProfile() = profile
+
+            override fun answersKept(userId: String) = error("not used")
+
+            override suspend fun answersSaved(userId: String) = error("not used")
+
+            override suspend fun onboardingDone(userId: String) = error("not used")
+        }
 
     private fun walk(day: LocalDate = today) {
         val start = day.atTime(8, 0).toInstant(ZoneOffset.UTC)
@@ -107,7 +131,14 @@ class HealthSyncTest {
     /** The first day the last sync read. */
     private fun firstDay(): LocalDate = records.asked.minOf { it.first }.atZone(ZoneOffset.UTC).toLocalDate()
 
-    private suspend fun Phone.on() = assertEquals(Outcome.Ok(true), sync.answered())
+    /** The system's screen, on a phone where nothing was allowed before. */
+    private suspend fun Phone.askInWizard(allows: Set<HealthKind>) {
+        records.allowed = emptySet()
+        sync.askInOnboarding()
+        records.allowed = allows
+    }
+
+    private suspend fun Phone.on() = assertEquals(Outcome.Ok(true), sync.answered(switchOn = true))
 
     private fun test(body: suspend TestScope.(Phone) -> Unit) = runTest { body(Phone(this)) }
 
@@ -178,6 +209,9 @@ class HealthSyncTest {
     fun `coming forward syncs and tells no screen, unless a person is waiting for it too`() = test { phone ->
         walk()
         phone.on()
+        phone.sync.sync()
+        bus.emitted.clear()
+        api.sent.clear()
         phone.sync.refresh()
         testScheduler.advanceUntilIdle()
         assertEquals(1, api.sent.size)
@@ -236,7 +270,7 @@ class HealthSyncTest {
     @Test
     fun `nothing allowed keeps it off, and everything taken away later is not a sync`() = test { phone ->
         records.allowed = emptySet()
-        assertEquals(Outcome.Ok(false), phone.sync.answered())
+        assertEquals(Outcome.Ok(false), phone.sync.answered(switchOn = true))
         assertFalse(phone.link().enabled)
         records.allowed = setOf(HealthKind.Steps)
         phone.on()
@@ -314,6 +348,98 @@ class HealthSyncTest {
     }
 
     @Test
+    fun `allowed in the wizard, the first sync begins once the account is signed in`() = test { phone ->
+        walk()
+        signedIn.account.value = null
+        wizard.profile = AccountProfile("cleo", "Cleo")
+        phone.askInWizard(allows = HealthKind.entries.toSet())
+        assertEquals(Outcome.Ok(Unit), phone.sync.answeredInOnboarding("cleo"))
+        phone.sync.refresh()
+        runCurrent()
+        assertTrue(api.sent.isEmpty(), "nobody is signed in yet")
+        wizard.profile = null
+        signedIn.account.value = "cleo"
+        phone.sync.refresh()
+        runCurrent()
+        assertEquals(1, api.sent.size)
+        assertEquals(listOf(DataScope.Day, DataScope.Training), bus.emitted, "the screens loaded before it")
+        assertEquals(Outcome.Ok(HealthAccess(anythingAllowed = true, hasNewKinds = false)), phone.sync.access())
+    }
+
+    @Test
+    fun `what somebody else allowed on this phone is not the next account's yes`() = test { phone ->
+        signedIn.account.value = null
+        wizard.profile = AccountProfile("cleo", "Cleo")
+        // All of it: Android shows no screen. Part of it: the person closes the screen.
+        for (before in listOf(HealthKind.entries.toSet(), setOf(HealthKind.Steps))) {
+            records.allowed = before
+            assertEquals(phone.sync.wanted(), phone.sync.askInOnboarding())
+            assertEquals(Outcome.Ok(Unit), phone.sync.answeredInOnboarding("cleo"))
+            assertFalse(phone.store.record("cleo").first().enabled, "$before")
+        }
+        records.allowed += HealthKind.Sleep
+        phone.sync.answeredInOnboarding("cleo")
+        assertTrue(phone.store.record("cleo").first().enabled)
+    }
+
+    @Test
+    fun `sent back to the wizard while signed in, the sync begins with the answer`() = test { phone ->
+        walk()
+        wizard.profile = AccountProfile("ana", "Ana")
+        phone.askInWizard(allows = setOf(HealthKind.Steps))
+        phone.sync.answeredInOnboarding("ana")
+        testScheduler.advanceUntilIdle()
+        assertEquals(1, api.sent.size)
+    }
+
+    @Test
+    fun `Health Connect that does not say what is allowed keeps nobody waiting`() = test { phone ->
+        val silent = Outcome.Err(AppError.Refused(HEALTH_UNREADABLE, null))
+        records.onGranted = { awaitCancellation() }
+        assertEquals(silent, phone.sync.access())
+        assertEquals(silent, phone.sync.answered(switchOn = false))
+        wizard.profile = AccountProfile("ana", "Ana")
+        assertEquals(phone.sync.wanted(), phone.sync.askInOnboarding())
+        assertEquals(30_000, testScheduler.currentTime, "ten seconds for each of the three")
+        // Not known before, so not known to be new.
+        records.onGranted = {}
+        assertEquals(Outcome.Ok(Unit), phone.sync.answeredInOnboarding("ana"))
+        assertFalse(phone.link().enabled)
+        phone.askInWizard(allows = HealthKind.entries.toSet())
+        records.onGranted = { awaitCancellation() }
+        assertEquals(silent, phone.sync.answeredInOnboarding("ana"))
+        assertFalse(phone.link().enabled)
+    }
+
+    @Test
+    fun `nothing allowed in the wizard leaves the sync off, and an answer for somebody else is dropped`() =
+        test { phone ->
+            signedIn.account.value = null
+            wizard.profile = AccountProfile("cleo", "Cleo")
+            assertEquals(Outcome.Err(AppError.SignedOut), phone.sync.answeredInOnboarding("bea"))
+            phone.askInWizard(allows = emptySet())
+            assertEquals(Outcome.Ok(Unit), phone.sync.answeredInOnboarding("cleo"))
+            signedIn.account.value = "cleo"
+            assertEquals(HealthLink(), phone.link())
+            signedIn.account.value = "bea"
+            records.allowed = setOf(HealthKind.Steps)
+            assertEquals(Outcome.Ok(HealthAccess(anythingAllowed = true, hasNewKinds = true)), phone.sync.access())
+        }
+
+    @Test
+    fun `an answer to a screen that only reads is remembered, and sends nothing`() = test { phone ->
+        walk()
+        assertEquals(Outcome.Ok(true), phone.sync.answered(switchOn = false))
+        assertEquals(HealthLink(), phone.link())
+        assertEquals(Outcome.Ok(HealthAccess(anythingAllowed = true, hasNewKinds = false)), phone.sync.access())
+        assertEquals(Outcome.Ok(HealthSyncEnd.Off), phone.sync.sync())
+        assertTrue(api.sent.isEmpty())
+        phone.on()
+        phone.sync.answered(switchOn = false)
+        assertTrue(phone.link().enabled, "and switches nothing off")
+    }
+
+    @Test
     fun `Health Connect that never answers fails the sync, and the next one can begin`() = test { phone ->
         walk()
         phone.on()
@@ -380,7 +506,7 @@ class HealthSyncTest {
     fun `signed out, nothing answers`() = test { phone ->
         signedIn.account.value = null
         assertEquals(HealthLink(), phone.link())
-        assertEquals(Outcome.Err(AppError.SignedOut), phone.sync.answered())
+        assertEquals(Outcome.Err(AppError.SignedOut), phone.sync.answered(switchOn = true))
         assertEquals(Outcome.Err(AppError.SignedOut), phone.sync.stopAndDelete())
         assertEquals(Outcome.Ok(HealthSyncEnd.Off), phone.sync.sync())
         assertEquals(0, api.deletes)

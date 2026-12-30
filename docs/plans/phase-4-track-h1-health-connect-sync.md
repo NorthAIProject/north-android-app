@@ -67,7 +67,7 @@ delete.
     day with nothing left on foot sends nothing, as iOS: the server would count a zero as a day in every average. So a day
     sent before its only ride arrived keeps the ride as walked.
 11. **A sync the person asked for says `DataScope.Day`,** so Today reloads. The one that runs when the app comes forward says
-    nothing, as on iOS: Today is loading at that moment anyway. It says `Training` too, for the activity history, and Stop
+    nothing, as on iOS: Today is loading at that moment anyway. (Changed by H2: an account's first one does.) It says `Training` too, for the activity history, and Stop
     and Delete says `Day`.
 12. **The page's footer leaves out what is not true yet:** "Workouts you finish are saved to Health Connect" until H3, and
     HRV until the server reads `hrv_rmssd`. Neither

@@ -763,5 +763,23 @@
     "es": "Health Connect no respondió. Inténtalo de nuevo en un momento.",
     "pt-PT": "O Health Connect não respondeu. Tenta novamente daqui a pouco.",
     "pt-BR": "O Health Connect não respondeu. Tente de novo daqui a pouco."
+  },
+  "connect_health_connect": {
+    "en": "Connect Health Connect",
+    "es": "Conectar Health Connect",
+    "pt-PT": "Ligar o Health Connect",
+    "pt-BR": "Conectar o Health Connect"
+  },
+  "health_connect_not_synced_yet": {
+    "en": "Health Connect · not synced yet",
+    "es": "Health Connect · aún sin sincronizar",
+    "pt-PT": "Health Connect · ainda não sincronizado",
+    "pt-BR": "Health Connect · ainda não sincronizado"
+  },
+  "health_connect_synced_x": {
+    "en": "Health Connect · synced %1$s",
+    "es": "Health Connect · sincronizado %1$s",
+    "pt-PT": "Health Connect · sincronizado %1$s",
+    "pt-BR": "Health Connect · sincronizado %1$s"
   }
 }

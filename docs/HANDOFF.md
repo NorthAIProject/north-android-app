@@ -8,13 +8,13 @@ The Android app does everything the iOS app does, on the same backend. `docs/par
 
 ## Where it stands
 
-- One pull request is open: #42 (`fix/health-connect-review`), what the review of #41 found. #41 was merged before those fixes were in it. Everything else is merged.
-- Phase 3 (features in the app) is done except **finding friends (E3)** and **Crews (E4, E5)**. The **Fitness screen (Lane C item 7)** is in, but reads nothing real until Track H connects it, see below.
+- One pull request is open: #43 (`feat/health-connect-fitness`), the second step of Health Connect. Everything else is merged.
+- Phase 3 (features in the app) is done except **finding friends (E3)** and **Crews (E4, E5)**. The **Fitness screen (Lane C item 7)** is in, and reads Health Connect with #43, see below.
 - Phase 4 (push, reminders, widgets, share, Health Connect, speech): Health Connect is under way, see below. The rest has not started: `core/notifications` and `core/speech` are empty, and so is `feature/crews`.
 - Phase 5 (3D figure and mascot) and Phase 6 (hardening, release) have not started.
 - The backend contract is current: `core/api/contract.sha` is the head of `north-client`'s `main`.
 
-Merged last: awards (#27), the Rumosol name and links (#28, #30), Today's live cards and the body sheet (#31), a midnight fix for those cards (#32), the new colours (#33, #35), the Fitness screen (#40), and the Health Connect sync (#41).
+Merged last: awards (#27), the Rumosol name and links (#28, #30), Today's live cards and the body sheet (#31), a midnight fix for those cards (#32), the new colours (#33, #35), the Fitness screen (#40), and the Health Connect sync (#41, #42).
 
 ### Tested, and not
 
@@ -25,15 +25,19 @@ Merged last: awards (#27), the Rumosol name and links (#28, #30), Today's live c
 
 ## The Fitness screen (merged with #40, 2026-12-30)
 
-Plan and decisions in `docs/plans/phase-3-lane-c7-fitness.md`. Built: the week card on Today, and the screen it opens. Both read `FitnessSource` (`:core:common`). `debug` and `minified` have made-up movement, only when launched with `demo-health`; `release` has no source yet, so it shows neither the card nor the screen until Track H binds Health Connect there.
+Plan and decisions in `docs/plans/phase-3-lane-c7-fitness.md`. Built: the week card on Today, and the screen it opens. Both read `FitnessSource` (`:core:common`). `debug` and `minified` have made-up movement, only when launched with `demo-health`; `release` had no source then; H2, below, binds Health Connect in every build.
 
 Proved by `fitness` and `daily-loop` on `debug` and `minified`, Android 17 and 9. The release APK was searched for the made-up movement: none, and `verifyReleaseManifest` now fails if its provider gets in. Not done: TalkBack on a real phone, and side by side with an iPhone.
 
-**What Track H has to connect:** bind `FitnessSource` to Health Connect in `app/src/release` (and beside the made-up one in the local builds), and add what the screen leaves out until then: the Connect and Sync buttons and the "synced" row. Pulling down reads again already.
+## Health Connect, the sync (merged with #41 and #42, 2026-12-30)
 
-## Health Connect, the sync (merged with #41, 2026-12-30; its review fixes on `fix/health-connect-review`)
+Track H is three pull requests; plan and decisions of the first in `docs/plans/phase-4-track-h1-health-connect-sync.md`: `:core:health`, the sync and Settings → Health Connect. H2 connects the Fitness screen, Today's card and the wizard; H3 writes finished workouts and syncs in the background. **State:** the first is built: `:core:health` reads, sends and syncs, `SessionLifecycle` calls it, and Settings → Health Connect switches it on and off. The full `./gradlew check` passed on 2026-12-30, and `health-connect`, `health-connect-delete`, `settings` and `smoke-sign-in` on `debug` and `minified`, Android 17, with what the server holds compared value by value. On Android 9 `health-connect-missing` and `smoke-sign-in` passed on both and `settings` on `minified`; on `debug` it cannot there (`maestro/README.md`). A review followed, and its fixes (distance without the workouts permission, a ride two apps recorded, a read that never ends) have tests, but for one: two syncs that begin at once, whose window is too small to hit. The device flows and `check` passed again after them. The flows found that connect-client 1.1.0 cannot add up mindfulness, which had stopped every sync; it is fixed.
 
-Track H is three pull requests; plan and decisions of the first in `docs/plans/phase-4-track-h1-health-connect-sync.md`: `:core:health`, the sync and Settings → Health Connect. H2 connects the Fitness screen, Today's card and the wizard; H3 writes finished workouts and syncs in the background. **State:** the first is built: `:core:health` reads, sends and syncs, `SessionLifecycle` calls it, and Settings → Health Connect switches it on and off. The full `./gradlew check` passed on 2026-12-30, and `health-connect`, `health-connect-delete`, `settings` and `smoke-sign-in` on `debug` and `minified`, Android 17, with what the server holds compared value by value. On Android 9 `health-connect-missing` and `smoke-sign-in` passed on both and `settings` on `minified`; on `debug` it cannot there (`maestro/README.md`). A review followed, and its fixes (distance without the workouts permission, a ride two apps recorded, a second sync nothing could stop, a read that never ends) have tests; the device flows and `check` run again after them. The flows found that connect-client 1.1.0 cannot add up mindfulness, which had stopped every sync; it is fixed.
+**H2 is under way** on `feat/health-connect-fitness` (#43); plan and decisions in `docs/plans/phase-4-track-h2-health-connect-screens.md`. Built: the source, bound in every build (the local ones use the made-up movement only when launched with `demo-health`); Connect, Sync and the synced row on Fitness; and the wizard, which asks on Android's own screen and switches the sync on only for a new yes. A review found six small things, all fixed (`e2a6f41f`), and the new tests fail without the fixes. On that code the full `./gradlew check` and CI passed, and so did `fitness-health-connect`, `onboarding-health`, `health-connect`, `fitness`, `daily-loop`, `onboarding` and `onboarding-resume` on `debug` and `minified`, Android 17, with what the server holds compared.
+
+On `minified` these passed too: `onboarding`, `onboarding-resume`, `health-connect-missing`, `daily-loop` and `fitness` on Android 9; and on Android 17, now that Today shows the week card, `today-cards`, `first-week`, `body`, `my-day`, `quick-add`, `quick-coach`, `check-in-draft`, `offline-today`, `recap` and `smoke-sign-in`.
+
+**Left before #43 is merged:** the owner's yes. After it: H3, in a pull request of its own.
 
 Open: a real phone with a real watch's data, and how long the first read takes there (39 calls and more per workout; 2 s on an idle emulator, many times that on a busy one). Before a release: the health permissions declaration in Play Console.
 

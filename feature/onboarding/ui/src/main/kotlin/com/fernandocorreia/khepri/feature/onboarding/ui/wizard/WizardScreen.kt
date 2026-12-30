@@ -58,6 +58,7 @@ import com.fernandocorreia.khepri.core.ui.CollectEffects
 import com.fernandocorreia.khepri.core.ui.LocalReduceMotion
 import com.fernandocorreia.khepri.core.ui.R
 import com.fernandocorreia.khepri.core.ui.description
+import com.fernandocorreia.khepri.core.ui.rememberHealthAsk
 import com.fernandocorreia.khepri.feature.onboarding.domain.model.WizardStep
 import com.fernandocorreia.khepri.feature.onboarding.ui.R as OnboardingR
 import com.fernandocorreia.khepri.feature.onboarding.ui.wizard.steps.FocusStep
@@ -87,8 +88,10 @@ fun WizardScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val askNotifications = rememberNotificationAsk { viewModel.onEvent(WizardEvent.NotificationsAnswered) }
+    val askHealth = rememberHealthAsk { viewModel.onEvent(WizardEvent.HealthAnswered) }
     CollectEffects(viewModel.effects) { effect ->
         when (effect) {
+            is WizardEffect.AskHealth -> askHealth(effect.permissions)
             WizardEffect.AskNotifications -> askNotifications()
         }
     }
@@ -235,7 +238,7 @@ private fun StepContent(shown: WizardUiState, autoFocus: Boolean, send: (WizardE
                 onGoal = { send(WizardEvent.Goal(it)) },
                 onContinue = next,
             )
-        WizardStep.Health -> HealthStep(next)
+        WizardStep.Health -> HealthStep(working = shown.asking, onContinue = next)
         WizardStep.Notifications -> NotificationsStep(working = shown.asking, onContinue = next)
     }
 }
