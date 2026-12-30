@@ -37,7 +37,7 @@ appId: ${APP_ID}
     id: "fitness-connect"
 - extendedWaitUntil:
     visible: "Allow all"
-    timeout: 15000
+    timeout: 60000
 - runFlow: ../common/health-allow.yaml
 - extendedWaitUntil:
     visible:

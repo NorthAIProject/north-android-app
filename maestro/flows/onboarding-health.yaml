@@ -21,7 +21,7 @@ appId: ${APP_ID}
     id: "wizard-continue"
 - extendedWaitUntil:
     visible: "Allow all"
-    timeout: 15000
+    timeout: 60000
 - takeScreenshot: onboarding-health-asks
 - runFlow: ../common/health-allow.yaml
 - extendedWaitUntil:

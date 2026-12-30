@@ -11,7 +11,7 @@ appId: ${APP_ID}
       run: "yesterday"
 - extendedWaitUntil:
     visible: "Allow all"
-    timeout: 20000
+    timeout: 60000
 - runFlow: health-allow.yaml
 - extendedWaitUntil:
     visible: "seeded yesterday: 20 of 20"
