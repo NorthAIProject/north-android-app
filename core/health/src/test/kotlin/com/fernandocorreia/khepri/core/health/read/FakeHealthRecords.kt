@@ -20,6 +20,7 @@ internal class FakeHealthRecords(
     val written: MutableList<Written> = mutableListOf(),
     val readings: MutableMap<HealthSeries, List<HealthReading>> = mutableMapOf(),
     var bloodPressure: List<PressureReading> = emptyList(),
+    var meditations: List<Stretch> = emptyList(),
     var nights: List<SleepRecord> = emptyList(),
     var workouts: List<ExerciseRecord> = emptyList(),
 ) : HealthRecords {
@@ -64,6 +65,11 @@ internal class FakeHealthRecords(
     override suspend fun pressures(from: Instant, to: Instant): List<PressureReading> {
         call(listOf(HealthKind.BloodPressure))
         return bloodPressure.filter { it.at >= from && it.at < to }
+    }
+
+    override suspend fun mindful(from: Instant, to: Instant): List<Stretch> {
+        call(listOf(HealthKind.Mindfulness))
+        return meditations.filter { it.start < to && it.end > from }
     }
 
     override suspend fun sleep(from: Instant, to: Instant): List<SleepRecord> {

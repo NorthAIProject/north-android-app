@@ -65,6 +65,21 @@ class HealthReaderTest {
     }
 
     @Test
+    fun `two apps that logged one sit count it once, on the day it began`() = runTest {
+        val yesterday = today.minusDays(1)
+        records.meditations =
+            listOf(
+                Stretch(at(yesterday, 23, 50), at(today, 0, 5)),
+                Stretch(at(today, 0), at(today, 0, 10)),
+                Stretch(at(today, 8), at(today, 8, 10)),
+                Stretch(at(today, 8, 5), at(today, 8, 12)),
+            )
+        val both = listOf(DailyAmount(yesterday, 20.0), DailyAmount(today, 12.0))
+        assertEquals(both, read(first = yesterday).daily[DailyMetric.Mindful])
+        assertEquals(both.takeLast(1), read().daily[DailyMetric.Mindful], "one that began before the first day")
+    }
+
+    @Test
     fun `a ride's distance is not walked, and a run's is`() = runTest {
         records.written += Written(HealthTotal.Meters, 3_000.0, at(today, 7), at(today, 8), app = "phone")
         records.written += Written(HealthTotal.Meters, 20_000.0, at(today, 9), at(today, 10))

@@ -2,11 +2,8 @@ package com.fernandocorreia.khepri.core.health.read
 
 import com.fernandocorreia.khepri.core.model.DailyAmount
 import java.time.Duration
-import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
-
-private data class Stretch(val start: Instant, val end: Instant)
 
 /**
  * iOS `SleepNights` and `SleepStages`. A night belongs to the day it ends. Health Connect has a record per night, so
@@ -23,9 +20,7 @@ internal class Nights(records: List<SleepRecord>, private val zone: ZoneId) {
     fun minutesAsleep(): List<DailyAmount> =
         byDay
             .map { (day, records) ->
-                val asleep =
-                    joined(records.flatMap { it.asleep() }).sumOf { Duration.between(it.start, it.end).seconds }
-                DailyAmount(day, (asleep / SECONDS_PER_MINUTE).toTenths())
+                DailyAmount(day, records.flatMap { it.asleep() }.joined().minutes().toTenths())
             }
             .filter { it.value > 0 }
 
@@ -51,16 +46,6 @@ internal class Nights(records: List<SleepRecord>, private val zone: ZoneId) {
 
     private fun SleepRecord.staged() = stages.filter { it.stage in STAGED && it.end > it.start }
 
-    private fun joined(stretches: List<Stretch>): List<Stretch> =
-        stretches
-            .sortedBy { it.start }
-            .fold(emptyList()) { done, next ->
-                val last = done.lastOrNull()
-                if (last != null && next.start <= last.end)
-                    done.dropLast(1) + last.copy(end = maxOf(last.end, next.end))
-                else done + next
-            }
-
     private fun touching(blocks: List<StageBlock>): List<StageBlock> =
         blocks
             .sortedBy { it.start }
@@ -72,8 +57,21 @@ internal class Nights(records: List<SleepRecord>, private val zone: ZoneId) {
             }
 
     private companion object {
-        const val SECONDS_PER_MINUTE = 60.0
         val NOT_ASLEEP = setOf(SleepStage.Awake, SleepStage.OutOfBed)
         val STAGED = setOf(SleepStage.Deep, SleepStage.Rem, SleepStage.Light, SleepStage.Awake)
     }
 }
+
+/** Two apps that recorded the same minutes overlap: what they share becomes one stretch. */
+internal fun List<Stretch>.joined(): List<Stretch> = sortedBy {
+    it.start
+}
+    .fold(emptyList()) { done, next ->
+        val last = done.lastOrNull()
+        if (last != null && next.start <= last.end) done.dropLast(1) + last.copy(end = maxOf(last.end, next.end))
+        else done + next
+    }
+
+internal fun List<Stretch>.minutes(): Double = sumOf { Duration.between(it.start, it.end).seconds } / SECONDS_PER_MINUTE
+
+private const val SECONDS_PER_MINUTE = 60.0

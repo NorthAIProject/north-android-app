@@ -15,7 +15,6 @@ internal enum class HealthTotal(val kind: HealthKind) {
     AverageHeartRate(HealthKind.HeartRate),
     HighestHeartRate(HealthKind.HeartRate),
     RestingHeartRate(HealthKind.RestingHeartRate),
-    MindfulMinutes(HealthKind.Mindfulness),
     WaterMilliliters(HealthKind.Hydration),
     FoodKilocalories(HealthKind.Nutrition),
     ProteinGrams(HealthKind.Nutrition),
@@ -36,6 +35,9 @@ internal enum class HealthSeries(val kind: HealthKind) {
 }
 
 internal data class HealthReading(val at: Instant, val value: Double)
+
+/** From [start] to [end]. */
+internal data class Stretch(val start: Instant, val end: Instant)
 
 internal data class PressureReading(val at: Instant, val systolic: Double, val diastolic: Double)
 
@@ -100,6 +102,9 @@ internal interface HealthRecords {
     suspend fun series(series: HealthSeries, from: Instant, to: Instant): List<HealthReading>
 
     suspend fun pressures(from: Instant, to: Instant): List<PressureReading>
+
+    /** Every session of mindfulness, by any app. */
+    suspend fun mindful(from: Instant, to: Instant): List<Stretch>
 
     suspend fun sleep(from: Instant, to: Instant): List<SleepRecord>
 

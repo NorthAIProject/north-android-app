@@ -32,7 +32,6 @@ import androidx.health.connect.client.time.TimeRangeFilter
 import com.fernandocorreia.khepri.core.common.HealthAvailability
 import com.fernandocorreia.khepri.core.health.HealthKind
 import dagger.hilt.android.qualifiers.ApplicationContext
-import java.time.Duration
 import java.time.Instant
 import javax.inject.Inject
 import kotlin.reflect.KClass
@@ -102,6 +101,11 @@ internal class HealthConnectRecords @Inject constructor(@ApplicationContext priv
         }
     }
 
+    /** Read one by one: the client has a total for them and then refuses to ask Android for it (1.1.0). */
+    override suspend fun mindful(from: Instant, to: Instant): List<Stretch> = reading {
+        all(MindfulnessSessionRecord::class, from, to).map { Stretch(it.startTime, it.endTime) }
+    }
+
     override suspend fun sleep(from: Instant, to: Instant): List<SleepRecord> = reading {
         all(SleepSessionRecord::class, from, to).map { night ->
             SleepRecord(
@@ -159,7 +163,6 @@ private class Figure<T : Any>(val metric: AggregateMetric<T>, private val inUnit
     fun of(result: AggregationResult): Double? = result[metric]?.let(inUnit)
 }
 
-@OptIn(ExperimentalMindfulnessSessionApi::class)
 private fun HealthTotal.figure(): Figure<*> =
     when (this) {
         HealthTotal.Steps -> Figure(StepsRecord.COUNT_TOTAL) { it.toDouble() }
@@ -170,8 +173,6 @@ private fun HealthTotal.figure(): Figure<*> =
         HealthTotal.AverageHeartRate -> Figure(HeartRateRecord.BPM_AVG) { it.toDouble() }
         HealthTotal.HighestHeartRate -> Figure(HeartRateRecord.BPM_MAX) { it.toDouble() }
         HealthTotal.RestingHeartRate -> Figure(RestingHeartRateRecord.BPM_AVG) { it.toDouble() }
-        HealthTotal.MindfulMinutes ->
-            Figure(MindfulnessSessionRecord.MINDFULNESS_DURATION_TOTAL) { it.seconds.toDouble() / SECONDS_PER_MINUTE }
         HealthTotal.WaterMilliliters -> Figure(HydrationRecord.VOLUME_TOTAL) { it.inMilliliters }
         HealthTotal.FoodKilocalories -> Figure(NutritionRecord.ENERGY_TOTAL) { it.inKilocalories }
         HealthTotal.ProteinGrams -> Figure(NutritionRecord.PROTEIN_TOTAL) { it.inGrams }
@@ -181,5 +182,3 @@ private fun HealthTotal.figure(): Figure<*> =
         HealthTotal.VitaminCMilligrams -> Figure(NutritionRecord.VITAMIN_C_TOTAL) { it.inMilligrams }
         HealthTotal.VitaminDMicrograms -> Figure(NutritionRecord.VITAMIN_D_TOTAL) { it.inMicrograms }
     }
-
-private val SECONDS_PER_MINUTE = Duration.ofMinutes(1).seconds

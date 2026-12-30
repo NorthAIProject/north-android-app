@@ -10,6 +10,7 @@ import java.time.LocalDate
 import java.time.ZoneId
 import javax.inject.Inject
 import kotlin.math.max
+import kotlin.math.roundToLong
 
 /**
  * iOS `HealthKitSource`: reads the days from one to today, by the phone's midnights, into a [HealthSnapshot]. A figure
@@ -34,6 +35,7 @@ internal class HealthReader @Inject constructor(private val records: HealthRecor
             putAll(totals(days, granted, exercises))
             putAll(averages(days, granted))
             nights?.let { put(DailyMetric.Asleep, it.minutesAsleep()) }
+            if (HealthKind.Mindfulness in granted) put(DailyMetric.Mindful, mindfulMinutes(days))
         }
         return HealthSnapshot(
             daily = daily,
@@ -88,6 +90,15 @@ internal class HealthReader @Inject constructor(private val records: HealthRecor
             .toSortedMap()
             .map { (day, weighings) -> DailyAmount(day, weighings.maxBy { it.at }.value.toTenths()) }
 
+    /** iOS `MindfulDays`: a session over midnight belongs to the day it began. */
+    private suspend fun mindfulMinutes(days: Days): List<DailyAmount> =
+        records
+            .mindful(days.start.minus(A_DAY), days.end)
+            .joined()
+            .filter { it.start >= days.start }
+            .groupBy { days.dayOf(it.start) }
+            .map { (day, sessions) -> DailyAmount(day, sessions.minutes().roundToLong().toDouble()) }
+
     private suspend fun measured(exercises: List<ExerciseRecord>, granted: Set<HealthKind>): List<MeasuredExercise> {
         val wanted = EXERCISE_TOTALS.filter { it.kind in granted }.toSet()
         return exercises
@@ -117,7 +128,6 @@ internal class HealthReader @Inject constructor(private val records: HealthRecor
                 HealthTotal.Floors to DailyMetric.Floors,
                 HealthTotal.ActiveKilocalories to DailyMetric.ActiveCalories,
                 HealthTotal.RestingHeartRate to DailyMetric.RestingHeartRate,
-                HealthTotal.MindfulMinutes to DailyMetric.Mindful,
                 HealthTotal.WaterMilliliters to DailyMetric.Water,
                 HealthTotal.FoodKilocalories to DailyMetric.FoodEnergy,
                 HealthTotal.ProteinGrams to DailyMetric.Protein,
