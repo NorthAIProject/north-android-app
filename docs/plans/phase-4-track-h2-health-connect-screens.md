@@ -56,7 +56,7 @@ synced; Connect and Sync work from Fitness; a new account is asked in the wizard
 
 ### Task 3: The wizard
 
-- [ ] The step asks, records for the profile's id and goes on; tests for each way out in decision 10.
+- [x] The step asks, records for the profile's id and goes on; tests for each way out in decision 10.
 
 ### Task 4: Proof on a device, and closing
 

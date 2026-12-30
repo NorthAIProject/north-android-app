@@ -1,6 +1,9 @@
 package com.fernandocorreia.khepri.feature.onboarding.ui.wizard
 
 import com.fernandocorreia.khepri.core.common.DispatcherProvider
+import com.fernandocorreia.khepri.core.common.HealthAvailability
+import com.fernandocorreia.khepri.core.common.HealthConnection
+import com.fernandocorreia.khepri.core.common.HealthLink
 import com.fernandocorreia.khepri.core.common.OnboardingGateway
 import com.fernandocorreia.khepri.core.model.AccountProfile
 import com.fernandocorreia.khepri.core.model.AppError
@@ -22,6 +25,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import org.junit.jupiter.api.AfterEach
@@ -86,8 +90,38 @@ class WizardViewModelTest {
         }
     }
 
+    /** No Health Connect, unless a test says so: the health step then only leads on. */
+    private class Phone : HealthConnection {
+        override var availability = HealthAvailability.Unavailable
+        override val link = flowOf(HealthLink())
+        var answer: Outcome<Unit> = Outcome.Ok(Unit)
+        var gate: CompletableDeferred<Unit>? = null
+        val answered = mutableListOf<String>()
+
+        override fun wanted() = setOf("steps", "sleep")
+
+        override suspend fun answeredInOnboarding(userId: String): Outcome<Unit> {
+            answered += userId
+            gate?.await()
+            return answer
+        }
+
+        override suspend fun access() = error("not the wizard's to call")
+
+        override suspend fun answered(switchOn: Boolean) = error("nobody is signed in yet")
+
+        override suspend fun sync() = error("nobody is signed in yet")
+
+        override fun refresh() = error("nobody is signed in yet")
+
+        override suspend fun stop() = error("not the wizard's to call")
+
+        override suspend fun stopAndDelete() = error("not the wizard's to call")
+    }
+
     private val repository = FakeRepository()
     private val gateway = FakeGateway()
+    private val health = Phone()
     private val effects = mutableListOf<WizardEffect>()
     private val watching = CoroutineScope(SupervisorJob())
 
@@ -101,6 +135,7 @@ class WizardViewModelTest {
                 SaveWizardDraft(repository),
                 SubmitOnboarding(repository, FakeDataChangeBus(), gateway, immediateAccountWrites()),
                 FinishOnboarding(repository, gateway),
+                health,
                 object : DispatcherProvider {
                     override val main: CoroutineDispatcher = this@WizardViewModelTest.main.dispatcher
                     override val io: CoroutineDispatcher = io
@@ -358,6 +393,66 @@ class WizardViewModelTest {
         repository.draftGate?.complete(Unit)
         assertEquals(listOf("saved:u1", "done:u1"), gateway.journal)
         assertTrue(model.state.value.loaded)
+    }
+
+    private fun atHealth() {
+        repository.drafts["u1"] = WizardDraft(step = WizardStep.Health, submitted = true)
+        gateway.journal += "saved:u1"
+        health.availability = HealthAvailability.Available
+    }
+
+    @Test
+    fun `the health step asks once, keeps the answer for its account, and goes on`() {
+        atHealth()
+        val model = model()
+        model.next()
+        model.next()
+        assertEquals(listOf<WizardEffect>(WizardEffect.AskHealth(setOf("steps", "sleep"))), effects)
+        assertTrue(model.state.value.asking)
+        assertEquals(WizardStep.Health, model.state.value.step)
+        health.gate = CompletableDeferred()
+        model.onEvent(WizardEvent.HealthAnswered)
+        model.onEvent(WizardEvent.HealthAnswered)
+        assertEquals(WizardStep.Health, model.state.value.step)
+        health.gate?.complete(Unit)
+        assertEquals(listOf("u1"), health.answered)
+        assertEquals(WizardStep.Notifications, model.state.value.step)
+        assertTrue(model.state.value.canContinue)
+        assertEquals(WizardStep.Notifications, repository.drafts["u1"]?.step)
+    }
+
+    @Test
+    fun `an answer that could not be kept does not stop the wizard`() {
+        atHealth()
+        health.answer = Outcome.Err(AppError.Storage)
+        val model = model()
+        model.next()
+        model.onEvent(WizardEvent.HealthAnswered)
+        assertEquals(WizardStep.Notifications, model.state.value.step)
+    }
+
+    @Test
+    fun `without Health Connect the health step only leads on`() {
+        HealthAvailability.entries.minus(HealthAvailability.Available).forEach {
+            atHealth()
+            health.availability = it
+            val model = model()
+            model.next()
+            assertEquals(WizardStep.Notifications, model.state.value.step)
+        }
+        assertTrue(effects.isEmpty() && health.answered.isEmpty())
+    }
+
+    @Test
+    fun `a health answer that arrives before the draft is read still counts, and finishes nothing`() {
+        atHealth()
+        repository.draftGate = CompletableDeferred()
+        val model = model()
+        model.onEvent(WizardEvent.HealthAnswered)
+        repository.draftGate?.complete(Unit)
+        assertEquals(listOf("u1"), health.answered)
+        assertEquals(WizardStep.Notifications, model.state.value.step)
+        assertFalse("done:u1" in gateway.journal)
     }
 
     @Test

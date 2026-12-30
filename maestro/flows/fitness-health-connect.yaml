@@ -1,0 +1,101 @@
+# Fitness on what Health Connect really holds: Today's card is empty, Connect asks on Android's own screen, and the
+# seeded day shows on Fitness and on Today. Sync with the sync off reads again and no more. Then run.sh looks on the
+# server, which must hold nothing: allowing Rumosol to read is not switching the sync on. Android 14 or later, with the
+# seeder installed; needs a new account; see ../README.md.
+appId: ${APP_ID}
+---
+- runFlow: ../common/health-seed.yaml
+# Without the health permissions, which Maestro would otherwise grant behind the app's back.
+- launchApp:
+    clearState: true
+    permissions:
+      android.permission.ACCESS_LOCAL_NETWORK: allow
+      notifications: allow
+- extendedWaitUntil:
+    visible:
+      id: "login-email"
+    timeout: 30000
+- runFlow: ../common/sign-in-form.yaml
+- runFlow: ../common/skip-tour.yaml
+- scrollUntilVisible:
+    element:
+      id: "fitness-week"
+    centerElement: true
+    timeout: 30000
+- tapOn:
+    id: "fitness-week"
+- extendedWaitUntil:
+    visible:
+      id: "fitness-connect"
+    timeout: 20000
+- takeScreenshot: fitness-connect
+- tapOn:
+    id: "fitness-connect"
+- extendedWaitUntil:
+    visible: "Allow all"
+    timeout: 15000
+- runFlow: ../common/health-allow.yaml
+- extendedWaitUntil:
+    visible:
+      text: ".*20 km.*"
+    timeout: 20000
+- assertVisible:
+    text: ".* · 5 km · .*/km.*"
+- assertNotVisible:
+    id: "fitness-nothing"
+- assertVisible: "Health Connect · not synced yet"
+- takeScreenshot: fitness-connected
+- tapOn:
+    id: "fitness-sync"
+- extendedWaitUntil:
+    visible:
+      id: "fitness-sync"
+      enabled: true
+    timeout: 20000
+- assertVisible: "Health Connect · not synced yet"
+- assertNotVisible:
+    id: "fitness-sync-refresh-error"
+- scrollUntilVisible:
+    element:
+      id: "fitness-vo2"
+    timeout: 20000
+- assertVisible:
+    text: ".*41.5.*"
+- takeScreenshot: fitness-connected-trends
+- scrollUntilVisible:
+    element:
+      id: "fitness-synced"
+    direction: UP
+    centerElement: true
+    timeout: 20000
+- tapOn:
+    id: "fitness-synced"
+- extendedWaitUntil:
+    visible:
+      id: "health-connect-switch"
+      checked: false
+    timeout: 10000
+- pressKey: Back
+- extendedWaitUntil:
+    visible:
+      id: "fitness-synced"
+    timeout: 10000
+# Back on Today the card has read the same day. On a Sunday yesterday was last week's, in the phone's English week.
+- tapOn:
+    id: "tab-today"
+- scrollUntilVisible:
+    element:
+      id: "fitness-week"
+    centerElement: true
+    timeout: 20000
+- runFlow:
+    when:
+      true: ${new Date().getDay() != 0}
+    commands:
+      - extendedWaitUntil:
+          visible:
+            text: "1k"
+            childOf:
+              id: "fitness-week"
+          timeout: 20000
+- takeScreenshot: fitness-connected-today

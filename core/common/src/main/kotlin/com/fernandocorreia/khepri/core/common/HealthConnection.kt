@@ -66,6 +66,12 @@ public interface HealthConnection {
      */
     public suspend fun answered(switchOn: Boolean): Outcome<Boolean>
 
+    /**
+     * [answered] in the onboarding wizard, for the account being onboarded: it is not signed in yet, so nothing is
+     * sent. The first sync begins when the wizard ends.
+     */
+    public suspend fun answeredInOnboarding(userId: String): Outcome<Unit>
+
     /** Sends what is new. A sync already running is joined, not repeated, and it outlives the caller. */
     public suspend fun sync(): Outcome<HealthSyncEnd>
 

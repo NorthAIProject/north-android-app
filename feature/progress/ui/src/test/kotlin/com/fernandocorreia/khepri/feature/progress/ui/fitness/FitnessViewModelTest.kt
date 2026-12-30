@@ -78,6 +78,8 @@ class FitnessViewModelTest {
             return Outcome.Ok(allows)
         }
 
+        override suspend fun answeredInOnboarding(userId: String) = error("the wizard's to call")
+
         override suspend fun sync(): Outcome<HealthSyncEnd> {
             syncs++
             gate?.await()

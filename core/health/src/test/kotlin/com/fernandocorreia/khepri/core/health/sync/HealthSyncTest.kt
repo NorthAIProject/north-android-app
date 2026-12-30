@@ -12,6 +12,7 @@ import com.fernandocorreia.khepri.core.common.HealthAvailability
 import com.fernandocorreia.khepri.core.common.HealthLink
 import com.fernandocorreia.khepri.core.common.HealthSyncEnd
 import com.fernandocorreia.khepri.core.common.HealthSyncReport
+import com.fernandocorreia.khepri.core.common.OnboardingGateway
 import com.fernandocorreia.khepri.core.common.SignOutReason
 import com.fernandocorreia.khepri.core.common.SignedInState
 import com.fernandocorreia.khepri.core.health.HealthKind
@@ -22,6 +23,7 @@ import com.fernandocorreia.khepri.core.health.read.HealthTotal
 import com.fernandocorreia.khepri.core.health.read.PressureReading
 import com.fernandocorreia.khepri.core.health.read.Written
 import com.fernandocorreia.khepri.core.health.send.HealthUploader
+import com.fernandocorreia.khepri.core.model.AccountProfile
 import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.DataScope
 import com.fernandocorreia.khepri.core.model.Outcome
@@ -99,6 +101,7 @@ class HealthSyncTest {
                 HealthUploader(api),
                 store,
                 signedIn,
+                wizard,
                 AccountWrites(scope),
                 bus,
                 scope,
@@ -106,6 +109,19 @@ class HealthSyncTest {
 
         suspend fun link() = sync.link.first()
     }
+
+    private val wizard =
+        object : OnboardingGateway {
+            var profile: AccountProfile? = null
+
+            override fun onboardingProfile() = profile
+
+            override fun answersKept(userId: String) = error("not used")
+
+            override suspend fun answersSaved(userId: String) = error("not used")
+
+            override suspend fun onboardingDone(userId: String) = error("not used")
+        }
 
     private fun walk(day: LocalDate = today) {
         val start = day.atTime(8, 0).toInstant(ZoneOffset.UTC)
@@ -320,6 +336,38 @@ class HealthSyncTest {
         assertEquals(Outcome.Ok(Unit), delete.await())
         assertEquals(1, api.sent.size, "of two")
     }
+
+    @Test
+    fun `allowed in the wizard, the first sync begins once the account is signed in`() = test { phone ->
+        walk()
+        signedIn.account.value = null
+        wizard.profile = AccountProfile("cleo", "Cleo")
+        assertEquals(Outcome.Ok(Unit), phone.sync.answeredInOnboarding("cleo"))
+        phone.sync.refresh()
+        runCurrent()
+        assertTrue(api.sent.isEmpty(), "nobody is signed in yet")
+        wizard.profile = null
+        signedIn.account.value = "cleo"
+        phone.sync.refresh()
+        runCurrent()
+        assertEquals(1, api.sent.size)
+        assertEquals(Outcome.Ok(HealthAccess(anythingAllowed = true, hasNewKinds = false)), phone.sync.access())
+    }
+
+    @Test
+    fun `nothing allowed in the wizard leaves the sync off, and an answer for somebody else is dropped`() =
+        test { phone ->
+            signedIn.account.value = null
+            wizard.profile = AccountProfile("cleo", "Cleo")
+            assertEquals(Outcome.Err(AppError.SignedOut), phone.sync.answeredInOnboarding("bea"))
+            records.allowed = emptySet()
+            assertEquals(Outcome.Ok(Unit), phone.sync.answeredInOnboarding("cleo"))
+            signedIn.account.value = "cleo"
+            assertEquals(HealthLink(), phone.link())
+            signedIn.account.value = "bea"
+            records.allowed = setOf(HealthKind.Steps)
+            assertEquals(Outcome.Ok(HealthAccess(anythingAllowed = true, hasNewKinds = true)), phone.sync.access())
+        }
 
     @Test
     fun `an answer to a screen that only reads is remembered, and sends nothing`() = test { phone ->

@@ -3,6 +3,8 @@ package com.fernandocorreia.khepri.feature.onboarding.ui.wizard
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.fernandocorreia.khepri.core.common.DispatcherProvider
+import com.fernandocorreia.khepri.core.common.HealthAvailability
+import com.fernandocorreia.khepri.core.common.HealthConnection
 import com.fernandocorreia.khepri.core.common.OnboardingGateway
 import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.Outcome
@@ -42,6 +44,7 @@ constructor(
     private val save: SaveWizardDraft,
     private val submit: SubmitOnboarding,
     private val finish: FinishOnboarding,
+    private val health: HealthConnection,
     private val dispatchers: DispatcherProvider,
 ) : ViewModel() {
     private val profile = gateway.onboardingProfile()
@@ -56,8 +59,8 @@ constructor(
     private val unsaved = MutableStateFlow<WizardDraft?>(null)
     private var writer: Job? = null
 
-    /** The permission was answered before the draft was read (the activity was recreated while the dialog was up). */
-    @Volatile private var earlyAnswer = false
+    /** A permission was answered before the draft was read (the activity was recreated while the system asked). */
+    @Volatile private var earlyAnswer: WizardStep? = null
 
     init {
         // No profile: the phase is already leaving onboarding (a sign-out began); draw nothing.
@@ -70,7 +73,7 @@ constructor(
                 }
                 mutable.update { it.copy(loaded = true, draft = draft) }
                 // Checked after `loaded` is published, so an answer arriving now is either seen here or taken normally.
-                if (earlyAnswer && draft.step == WizardStep.Notifications) finishWizard(profile.userId)
+                if (earlyAnswer == draft.step) answered(draft.step, profile.userId)
             }
         }
     }
@@ -90,7 +93,11 @@ constructor(
     fun onEvent(event: WizardEvent) {
         if (profile == null) return
         // Set before `loaded` is read, as the opening reads them the other way round: one of the two sees the answer.
-        if (event == WizardEvent.NotificationsAnswered) earlyAnswer = true
+        when (event) {
+            WizardEvent.HealthAnswered -> earlyAnswer = WizardStep.Health
+            WizardEvent.NotificationsAnswered -> earlyAnswer = WizardStep.Notifications
+            else -> Unit
+        }
         if (!mutable.value.loaded) return
         when (event) {
             is WizardEvent.Continue -> if (event.step == mutable.value.step) proceed(profile.userId)
@@ -100,7 +107,20 @@ constructor(
             is WizardEvent.Choose -> edit("coaching_style") { it.copy(coachingStyle = event.style) }
             is WizardEvent.CustomStyle -> edit("coaching_style") { it.copy(customStyle = event.text) }
             is WizardEvent.Goal -> edit("goal_title") { it.copy(goal = event.text) }
-            WizardEvent.NotificationsAnswered -> finishWizard(profile.userId)
+            WizardEvent.HealthAnswered -> answered(WizardStep.Health, profile.userId)
+            WizardEvent.NotificationsAnswered -> answered(WizardStep.Notifications, profile.userId)
+        }
+    }
+
+    private fun answered(step: WizardStep, userId: String) {
+        if (!claim(step)) return
+        viewModelScope.launch {
+            if (step == WizardStep.Health) {
+                // Goes on even if the answer could not be kept: Settings asks for the same.
+                health.answeredInOnboarding(userId)
+                mutable.update { it.copy(working = false) }
+                edit("") { it.copy(step = WizardStep.Notifications) }
+            } else finishWizard(userId)
         }
     }
 
@@ -109,16 +129,28 @@ constructor(
         if (!state.canContinue) return
         when {
             state.step == WizardStep.FirstGoal && !state.draft.submitted -> send(userId, state.draft)
-            state.step == WizardStep.Notifications -> askNotifications()
+            state.step == WizardStep.Health && health.availability == HealthAvailability.Available ->
+                ask(WizardEffect.AskHealth(health.wanted()))
+            state.step == WizardStep.Notifications -> ask(WizardEffect.AskNotifications)
             else -> state.draft.next?.let { next -> edit("") { it.copy(step = next) } }
         }
     }
 
-    /** Once per answer: a second tap while the system dialog opens does not ask again. */
-    private fun askNotifications() {
+    /** Once per answer: a second tap while the system's screen opens does not ask again. */
+    private fun ask(question: WizardEffect) {
         if (mutable.value.asking) return
         mutable.update { it.copy(asking = true) }
-        effectChannel.trySend(WizardEffect.AskNotifications)
+        effectChannel.trySend(question)
+    }
+
+    /** One answer goes on from [step]: the opening (on IO) and the event (on Main) may both get here. */
+    private fun claim(step: WizardStep): Boolean {
+        var claimed = false
+        mutable.update {
+            claimed = !it.working && it.step == step
+            it.copy(asking = false, working = it.working || claimed)
+        }
+        return claimed
     }
 
     private fun send(userId: String, draft: WizardDraft) {
@@ -156,21 +188,12 @@ constructor(
         persist()
     }
 
-    private fun finishWizard(userId: String) {
-        // Claimed in one update: the opening (on IO) and the answer (on Main) may both get here.
-        var claimed = false
-        mutable.update {
-            claimed = !it.working && it.step == WizardStep.Notifications
-            it.copy(asking = false, working = it.working || claimed)
-        }
-        if (!claimed) return
-        viewModelScope.launch {
-            // The last write lands before the draft is cleared, never after it.
-            writer?.cancelAndJoin()
-            finish(userId)
-            // Still here: the session dropped the call (it left onboarding some other way); let the person try again.
-            if (gateway.onboardingProfile()?.userId == userId) mutable.update { it.copy(working = false) }
-        }
+    private suspend fun finishWizard(userId: String) {
+        // The last write lands before the draft is cleared, never after it.
+        writer?.cancelAndJoin()
+        finish(userId)
+        // Still here: the session dropped the call (it left onboarding some other way); let the person try again.
+        if (gateway.onboardingProfile()?.userId == userId) mutable.update { it.copy(working = false) }
     }
 
     /** Applies [change], clears the error of the field it answers, and saves the draft. */

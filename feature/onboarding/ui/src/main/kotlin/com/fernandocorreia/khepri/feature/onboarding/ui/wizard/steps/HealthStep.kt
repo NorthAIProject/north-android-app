@@ -25,16 +25,17 @@ private val healthPrimers =
     )
 
 /**
- * iOS `HealthStep`. One Continue and no way to skip, as App Review requires of a primer (5.1.1(iv)). It leads to the
- * notifications primer until Phase 4 wires the Health Connect request behind it.
+ * iOS `HealthStep`. One Continue and no way to skip, as App Review requires of a primer (5.1.1(iv)). It opens Health
+ * Connect's own screen where the phone has it, and the wizard goes on whatever is answered there.
  */
 @Composable
-internal fun HealthStep(onContinue: () -> Unit, modifier: Modifier = Modifier) {
+internal fun HealthStep(working: Boolean, onContinue: () -> Unit, modifier: Modifier = Modifier) {
     WizardChrome(
         headline = stringResource(R.string.wizard_health_title),
         subhead = stringResource(R.string.your_coach_sees_workouts_sleep_and_heart),
         primary = stringResource(R.string.continue_text),
         onPrimary = onContinue,
+        working = working,
         modifier = modifier,
     ) {
         PrimerList(healthPrimers)

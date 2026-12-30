@@ -18,11 +18,17 @@ sealed interface WizardEvent {
 
     data class Goal(val text: String) : WizardEvent
 
+    /** Health Connect's permission screen closed, whatever was allowed. */
+    data object HealthAnswered : WizardEvent
+
     /** The notification permission was answered, whatever the answer (or there was nothing to ask). */
     data object NotificationsAnswered : WizardEvent
 }
 
 sealed interface WizardEffect {
+    /** Open Health Connect's screen for [permissions], then send [WizardEvent.HealthAnswered]. */
+    data class AskHealth(val permissions: Set<String>) : WizardEffect
+
     /** Ask for the notification permission, then send [WizardEvent.NotificationsAnswered]. */
     data object AskNotifications : WizardEffect
 }

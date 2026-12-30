@@ -68,8 +68,12 @@ index() {
 # What the server holds of an account after a health flow, against the fixture of that name: source, name, value, unit and
 # the hours from yesterday's midnight on the device to its start. health-connect: the seeder's one day, so nothing is
 # there twice after four syncs, and all of it is still there after Stop Syncing. health-connect-delete: the workouts,
-# which stay as on the iPhone, and what an iPhone had sent (--history).
+# which stay as on the iPhone, and what an iPhone had sent (--history). fitness-health-connect: nothing.
 health() {
+    case $1 in
+    onboarding-health) fixture=health-connect ;;
+    *) fixture=$1 ;;
+    esac
     rows="$out/$variant-$1.rows"
     zone=$("$adb" shell getprop persist.sys.timezone | tr -d '\r')
     docker exec "${KHEPRI_DB_CONTAINER:-north-client-pinned-postgres-1}" psql -U north -d north -v ON_ERROR_STOP=1 -tA -F ' ' -c "
@@ -82,7 +86,7 @@ health() {
             round(extract(epoch FROM started_at - (date_trunc('day', now() AT TIME ZONE '$zone') - interval '1 day')
                 AT TIME ZONE '$zone') / 3600, 1) AS hours
         FROM sent WHERE user_id = (SELECT id FROM users WHERE email = '$2') ORDER BY 1, 2, 5" > "$rows" || return 1
-    diff "maestro/fixtures/$1.txt" "$rows"
+    diff "maestro/fixtures/$fixture.txt" "$rows"
 }
 
 for flow in "$@"; do
@@ -110,7 +114,7 @@ for flow in "$@"; do
     today-cards) seed=(--consented --plan --missed-session --low-morning --news --goals) ;;
     body | fitness) seed=(--consented --biometrics) ;;
     health-connect-delete) seed=(--consented --history 3) ;;
-    onboarding | onboarding-resume) seed=(--not-onboarded --consented) ;;
+    onboarding | onboarding-resume | onboarding-health) seed=(--not-onboarded --consented) ;;
     *) seed=(--consented) ;;
     esac
     # Flows that kill the app must see it start again, or they passed on a warm app.
@@ -209,7 +213,7 @@ for flow in "$@"; do
     [ "$code" -eq 0 ] || verdict="FAIL (maestro exit $code, see $out/$variant-$flow.log)"
     [ "$bad" -eq 0 ] || verdict="FAIL ($bad StrictMode, crash or ANR lines)"
     case $flow in
-    health-connect | health-connect-delete)
+    health-connect | health-connect-delete | fitness-health-connect | onboarding-health)
         [ "$code" -ne 0 ] || health "$flow" "$email" || verdict="FAIL (what the server holds is not what was seeded, see above)"
         ;;
     esac

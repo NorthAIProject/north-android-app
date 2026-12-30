@@ -17,41 +17,7 @@ appId: ${APP_ID}
       id: "login-email"
     timeout: 30000
 - runFlow: ../common/sign-in-form.yaml
-- extendedWaitUntil:
-    visible: "Welcome, Alex"
-    timeout: 20000
-- tapOn:
-    id: "wizard-continue"
-- extendedWaitUntil:
-    visible:
-      id: "focus-fitness"
-    timeout: 10000
-- tapOn:
-    id: "focus-fitness"
-- tapOn:
-    id: "wizard-continue"
-- extendedWaitUntil:
-    visible:
-      id: "style-direct"
-    timeout: 10000
-- tapOn:
-    id: "style-direct"
-- tapOn:
-    id: "wizard-continue"
-- extendedWaitUntil:
-    visible:
-      id: "goal-text"
-    timeout: 10000
-- tapOn:
-    id: "goal-text"
-- inputText: "Run a half marathon"
-- hideKeyboard
-- tapOn:
-    id: "wizard-continue"
-# The answers are with the server: the Health primer, with no way back to them.
-- extendedWaitUntil:
-    visible: "Bring in Health Connect"
-    timeout: 20000
+- runFlow: ../common/wizard-answers.yaml
 - tapOn:
     id: "wizard-continue"
 - extendedWaitUntil:

@@ -36,6 +36,8 @@ internal class FakeHealthConnection(private val now: Instant) : HealthConnection
         return Outcome.Ok(allowed)
     }
 
+    override suspend fun answeredInOnboarding(userId: String) = error("the wizard's to call")
+
     override suspend fun sync(): Outcome<HealthSyncEnd> {
         calls += "sync"
         gate?.await()

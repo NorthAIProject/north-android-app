@@ -9,6 +9,7 @@ import com.fernandocorreia.khepri.core.common.HealthConnection
 import com.fernandocorreia.khepri.core.common.HealthLink
 import com.fernandocorreia.khepri.core.common.HealthSyncEnd
 import com.fernandocorreia.khepri.core.common.HealthSyncReport
+import com.fernandocorreia.khepri.core.common.OnboardingGateway
 import com.fernandocorreia.khepri.core.common.SignedInState
 import com.fernandocorreia.khepri.core.health.permissions
 import com.fernandocorreia.khepri.core.health.read.HealthRecords
@@ -44,6 +45,7 @@ constructor(
     private val uploader: HealthUploader,
     private val store: HealthSyncStore,
     private val signedIn: SignedInState,
+    private val onboarding: OnboardingGateway,
     private val writes: AccountWrites,
     private val bus: DataChangeBus,
     @AccountScope private val scope: CoroutineScope,
@@ -83,11 +85,17 @@ constructor(
         reading {
             val account = signedIn.account.value ?: return@run Outcome.Err(AppError.SignedOut)
             val allowed = records.granted().isNotEmpty()
-            val saved =
-                store.update(account) {
-                    it.copy(enabled = it.enabled || (switchOn && allowed), asked = it.asked + wanted())
-                }
+            val saved = store.update(account) { it.answered(wanted(), on = switchOn && allowed) }
             if (saved is Outcome.Err) saved else Outcome.Ok(allowed)
+        }
+    }
+
+    override suspend fun answeredInOnboarding(userId: String): Outcome<Unit> = writes.run {
+        reading {
+            val allowed = records.granted().isNotEmpty()
+            store.update(userId, { onboarding.onboardingProfile()?.userId == userId }) {
+                it.answered(wanted(), on = allowed)
+            }
         }
     }
 
@@ -136,20 +144,18 @@ constructor(
             when {
                 account == null || halts > 0 -> null
                 current != null -> current.also { it.announce = it.announce || announce }.work
-                else -> begin(Run(account, announce))
+                else -> {
+                    val run = Run(account, announce)
+                    run.work =
+                        scope.async(start = CoroutineStart.LAZY) {
+                            finish(run, reading { transfer.run(account) { synchronized(lock) { halts > 0 } } })
+                        }
+                    running = run
+                    // Started before the lock is let go: not yet active, it would not be found, nor could be stopped.
+                    run.work.also { it.start() }
+                }
             }
         }
-    }
-
-    private fun begin(run: Run): Deferred<Outcome<HealthSyncEnd>> {
-        run.work =
-            scope.async(start = CoroutineStart.LAZY) {
-                finish(run, reading { transfer.run(run.account) { synchronized(lock) { halts > 0 } } })
-            }
-        running = run
-        // Started before the lock is let go: not yet active, it would not be found, and nothing could stop it.
-        run.work.start()
-        return run.work
     }
 
     /** After this a new caller begins a new sync, so nobody joins one that will not announce for them. */
@@ -181,6 +187,9 @@ constructor(
         }
     }
 }
+
+private fun SyncRecord.answered(wanted: Set<String>, on: Boolean) =
+    copy(enabled = enabled || on, asked = asked + wanted)
 
 private fun SyncRecord.link() =
     HealthLink(enabled, last?.let { HealthSyncReport(it, readings = readings, workouts = workouts) })
