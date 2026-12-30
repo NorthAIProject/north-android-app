@@ -34,8 +34,8 @@ reaches the coach without the app being opened.
 9. **Only the worker begins a read in the background.** `refresh()` stays for an app in front. A read begun in front may now end after the person has left, if the background is allowed.
 10. **The work is there only while it can do something:** each sync that begins keeps it when the sync is on and the
     background is allowed, and otherwise cancels it. Stop, Stop and Delete, and any sign-out cancel it. A worker that
-    finds the sync off, nothing allowed any more, or nobody signed in cancels itself; the next sync in front keeps it
-    again.
+    finds the sync off or nothing allowed any more cancels itself; the next sync in front keeps it again. One that finds
+    no account only skips its hour: a session that cannot be read yet looks the same as nobody signed in.
 11. **A process the system started has no account yet.** The worker waits up to 30 s for the session to be read.
     It is also the first process nobody opened: a workout left under way, the awards and the photo leftovers now wait
     in `SessionLifecycle` until the app is first in front. Otherwise the hourly work would put an abandoned workout's
@@ -84,7 +84,7 @@ reaches the coach without the app being opened.
 - [x] The background: the app closed and its process ended, new data written, the worker run by the system, the rows on the
   server. On `minified` too. With the permission taken away: nothing sent.
 - [x] The other health flows again: Health Connect's screen is two screens now.
-- [x] A workout under way, Android 17 `debug`, by hand: after a kill the service comes back with it; after a restart of the
+- [x] A workout under way, `workout-return.sh`: after a kill the service comes back with it; after a restart of the
   phone the hourly work leaves it alone, and opening the app picks it up.
 - [ ] `./gradlew check`, spec, parity rows, handoff, README; a fresh review and its fixes; CI green; ask before merging.
 

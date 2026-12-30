@@ -98,7 +98,7 @@ internal abstract class SyncHarness {
             )
 
         /** What the worker runs. */
-        val background = BackgroundSync(signedIn, runs, work)
+        val background = BackgroundSync(signedIn, runs)
 
         suspend fun link() = sync.link.first()
     }

@@ -195,7 +195,7 @@ internal class BackgroundSyncTest : SyncHarness() {
         signedIn.account.value = null
         phone.background.run()
         assertEquals(1, api.sent.size)
-        assertFalse(work.isKept, "nobody is signed in")
+        assertTrue(work.isKept, "a session that cannot be read yet looks the same as nobody signed in")
     }
 
     @Test

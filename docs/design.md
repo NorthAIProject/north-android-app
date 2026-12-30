@@ -288,6 +288,7 @@ iOS bumps `AppRouter.dataVersion` after any local write and every screen showing
 - `DataChangeBus` is a `SharedFlow<DataScope>` (no replay) with coarse scopes: `Day`, `Training`, `Nutrition`, `Social`, `Goals`, `Profile`.
 - Every write use case emits its scope on success. Repositories for that scope refetch. Cached resources update the screen through the DAO `Flow`; uncached ones through an in-memory `StateFlow`.
 - Widgets, notification actions and shortcuts run in the app process and emit on the same bus. After any write, widgets are asked to refresh (iOS does this too).
+- **The system also starts the process with nobody in front:** every hour and after a restart of the phone for the health sync, and for the workout's service after a kill. `Application.onCreate` therefore only reads the session. What a launch does for a person (picking up a workout, awards, clearing leftovers) begins when the app is first in front, in `SessionLifecycle`. Widgets and push need the same care.
 
 ### 6.5 What Room stores
 
@@ -541,7 +542,7 @@ Read `WorkoutSession.swift` in full before starting; it is the specification.
 - **Phases:** ready, working, resting(until), finished; plus paused. Rest is measured by the clock, so a rest that ran out while the app was dead is over on resume.
 - **Screen (full-screen):** animated exercise art, "exercise N of M", timer, "Done · Set N" → set entry sheet (weight stepper, reps, set kind, RIR picker, suggestion from Horizon's next sets, last time's numbers). Rest countdown with +15 s and Skip; heavy haptic when rest ends. Pause/resume. End offers Finish and Save, Discard, Keep Going. Recap with a chart.
 - **Sets:** a warm-up is logged but does not advance the plan. Exercises use this week's prescription and skip those with zero sets. Weight ≥ 0, reps ≥ 1, RIR 0–10.
-- **Finish:** stop the service, cancel the rest alert, clear the snapshot, refresh widgets, write the workout to Health Connect, wait for the server session, resend failed sets, then stop the session. Sets the server refused are counted as "unsaved" in the summary.
+- **Finish:** stop the service, cancel the rest alert, clear the snapshot, refresh widgets, wait for the server session, resend failed sets, then stop the session. The workout is also written to Health Connect; nothing waits for that. Sets the server refused are counted as "unsaved" in the summary.
 - **Discard:** delete the saved sets on the server and cancel the session.
 - **Restore after process death:** resume from the snapshot, re-attach the ongoing notification, rejoin the open server session (never start a new one: it would time the workout from the wrong moment), keep last time's numbers as they were, resend pending and failed sets.
 - **Ongoing notification / foreground service** with exercise, set x of y, a system-run rest countdown and moving time; leftovers cleaned at launch.
