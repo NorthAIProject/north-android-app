@@ -30,14 +30,24 @@ synced; Connect and Sync work from Fitness; a new account is asked in the wizard
 7. **"Health Connect, synced ..." leads to Settings → Health Connect,** pushed on the same tab, so Back returns to Fitness.
    So does the card once nothing was allowed: Android may not show its screen a second time.
 8. **A phone that could install Health Connect** (Android 9 to 13) shows the card with a way to that page, which offers the
-   install. Today shows no week card there, as on iOS without Health.
+   install. Today shows no week card there, as on iOS without Health, and that card is the only way to Fitness: so the
+   install is met only when Health Connect goes away while Fitness is open. Otherwise Settings offers it.
 9. **The wizard records the answer for its own user id.** `SignedInState.account` is null in an onboarding reached at
    launch, so nothing that goes by the account can keep it. The record is written under the id of the onboarding profile;
    when the wizard ends the account is set, and `SessionLifecycle` already begins a sync then. iOS sends during the
-   wizard; here it follows a moment later.
+   wizard; here it follows a moment later. Someone sent back to the wizard while signed in changes no account by
+   finishing it, so there the answer itself begins the sync.
 10. **The wizard never stops at the health step.** No Health Connect on the phone, a refusal, or an answer that cannot be
     stored: it goes on. One Continue, no skip (5.1.1(iv)). An answer that arrives before the draft is read (the activity
-    was recreated behind the system's screen) is kept, as the notification step does.
+    was recreated behind the system's screen) is kept, as the notification step does. If Android ends the whole process
+    behind that screen the answer is lost: the answers were sent already, so the app opens on its tabs, with the sync off
+    until Settings switches it on.
+11. **In the wizard only a new yes counts.** Permissions belong to the app, not to an account: after somebody else used
+    this phone they are still there, and with all of them allowed Android shows no screen. iOS switches the sync on all
+    the same. Here it goes on only if something was allowed on that screen; otherwise it stays off, and Settings has the
+    switch.
+12. **An account's first sync tells the screens,** whoever began it. Today has loaded before it has sent anything. Later
+    ones that begin as the app comes forward stay silent (H1's decision 11).
 
 ## Tasks
 
@@ -62,7 +72,7 @@ synced; Connect and Sync work from Fitness; a new account is asked in the wizard
 
 - [ ] Flow `fitness-health-connect`: the seeder's day, Connect, the figures on Fitness and on Today, and **no row on the
   server**, since Connect alone sends nothing; then on in Settings, Sync, and the rows.
-- [ ] `onboarding` and `onboarding-resume` on Android 17 (they meet the system's screen now) and Android 9 (they must
-  not). A new account from a cold start allows, finishes, and its readings are on the server.
+- [ ] `onboarding` and `onboarding-resume` on Android 17 (everything is allowed beforehand there, so no screen and no
+  sync) and Android 9 (no Health Connect). A new account from a cold start allows, finishes, and its readings are on the server.
 - [ ] `debug` and `minified`, `./gradlew check`, spec, parity row "Fitness screen from Health Connect", handoff; a fresh
   review and its fixes; CI green; ask before merging.

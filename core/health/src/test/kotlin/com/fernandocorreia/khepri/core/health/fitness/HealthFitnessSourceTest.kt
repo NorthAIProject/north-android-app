@@ -115,6 +115,9 @@ class HealthFitnessSourceTest {
         assertEquals(unreadable, source.read(today))
         records.onCall = { inFront = false }
         assertEquals(unreadable, source.read(today))
+        // Begun in the background, though the person is back before it ends.
+        records.onCall = { inFront = true }
+        assertEquals(unreadable, source.read(today))
     }
 
     @Test

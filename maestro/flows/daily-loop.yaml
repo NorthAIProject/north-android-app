@@ -86,11 +86,23 @@ appId: ${APP_ID}
     childOf:
       id: "stat-check-in"
 - takeScreenshot: today-checked-in
-# This launch asked for no made-up movement, so there is no week of it under Your week.
+# The week of movement is under Your week where the phone has Health Connect (Android 14 on), and nowhere else.
 - scrollUntilVisible:
     element:
       id: "your-week"
     centerElement: true
     timeout: 20000
-- assertNotVisible:
-    id: "fitness-week"
+- runFlow:
+    when:
+      true: ${SDK >= 34}
+    commands:
+      - scrollUntilVisible:
+          element:
+            id: "fitness-week"
+          timeout: 20000
+- runFlow:
+    when:
+      true: ${SDK < 34}
+    commands:
+      - assertNotVisible:
+          id: "fitness-week"

@@ -66,9 +66,13 @@ public interface HealthConnection {
      */
     public suspend fun answered(switchOn: Boolean): Outcome<Boolean>
 
+    /** The onboarding wizard is about to open the system's screen: what to ask for. */
+    public suspend fun askInOnboarding(): Set<String>
+
     /**
-     * [answered] in the onboarding wizard, for the account being onboarded: it is not signed in yet, so nothing is
-     * sent. The first sync begins when the wizard ends.
+     * [answered] in the onboarding wizard, for the account being onboarded. Switches the sync on only if something was
+     * allowed since [askInOnboarding]: what the phone allowed before was somebody else's yes, and with all of it
+     * allowed Android shows no screen at all. The first sync begins when the wizard ends.
      */
     public suspend fun answeredInOnboarding(userId: String): Outcome<Unit>
 

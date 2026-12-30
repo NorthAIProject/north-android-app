@@ -78,6 +78,8 @@ class FitnessViewModelTest {
             return Outcome.Ok(allows)
         }
 
+        override suspend fun askInOnboarding() = error("the wizard's to call")
+
         override suspend fun answeredInOnboarding(userId: String) = error("the wizard's to call")
 
         override suspend fun sync(): Outcome<HealthSyncEnd> {
@@ -287,6 +289,29 @@ class FitnessViewModelTest {
         assertTrue(shown.sync.refused)
         send(FitnessEvent.Connect)
         assertFalse(shown.sync.refused)
+    }
+
+    @Test
+    fun `allowed in Health Connect itself, the card stops saying that nothing is`() {
+        health.allows = false
+        watch()
+        send(FitnessEvent.Connect)
+        send(FitnessEvent.Answered)
+        send(FitnessEvent.Reload)
+        assertTrue(shown.sync.refused)
+        health.allows = true
+        send(FitnessEvent.Reload)
+        assertFalse(shown.sync.refused)
+    }
+
+    @Test
+    fun `a failed sync is not said again on coming back`() {
+        watch()
+        health.end = Outcome.Err(failed)
+        send(FitnessEvent.Sync)
+        assertEquals(failed, shown.sync.error)
+        send(FitnessEvent.Reload)
+        assertNull(shown.sync.error)
     }
 
     @Test

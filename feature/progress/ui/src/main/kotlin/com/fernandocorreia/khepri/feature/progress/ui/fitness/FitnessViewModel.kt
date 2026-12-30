@@ -140,6 +140,7 @@ constructor(
         when (event) {
             FitnessEvent.Reload -> {
                 page.update(::look)
+                askIfStillRefused()
                 loads.load()
             }
             FitnessEvent.Refresh -> sync(pulled = true)
@@ -155,12 +156,24 @@ constructor(
         }
     }
 
-    /** Health Connect can be installed, or removed, while the app is away. */
+    /**
+     * Health Connect can be installed, or removed, while the app is away. A failed sync is not said again on return:
+     * the app's own may have ended well since.
+     */
     private fun look(page: FitnessUiState) =
         page.copy(
             isAvailable = reader.isAvailable,
-            sync = page.sync.copy(canInstall = health.availability == HealthAvailability.NeedsInstall),
+            sync = page.sync.copy(canInstall = health.availability == HealthAvailability.NeedsInstall, error = null),
         )
+
+    /** Allowed in Health Connect itself meanwhile, the card must not go on saying that nothing is. */
+    private fun askIfStillRefused() {
+        if (!page.value.sync.refused) return
+        viewModelScope.launch {
+            val isAllowed = (health.access() as? Outcome.Ok)?.value?.anythingAllowed == true
+            if (isAllowed) page.update { it.copy(sync = it.sync.copy(refused = false)) }
+        }
+    }
 
     /** Someone who syncs already is asked, once, for the kinds of data added since. */
     private fun askForNewKinds() {

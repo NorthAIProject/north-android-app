@@ -36,9 +36,10 @@ constructor(
         get() = records.availability == HealthAvailability.Available
 
     override suspend fun read(today: LocalDate): Outcome<FitnessSnapshot> = reading {
-        val snapshot = answered { snapshot(today, records.granted()) }
         // Read from the background it may be empty without a word, which is not the same as nothing recorded.
-        if (inFront.now()) Outcome.Ok(snapshot) else Outcome.Err(AppError.Refused(HEALTH_UNREADABLE, message = null))
+        val snapshot = if (inFront.now()) answered { snapshot(today, records.granted()) } else null
+        if (snapshot != null && inFront.now()) Outcome.Ok(snapshot)
+        else Outcome.Err(AppError.Refused(HEALTH_UNREADABLE, message = null))
     }
 
     private suspend fun snapshot(today: LocalDate, granted: Set<HealthKind>): FitnessSnapshot {

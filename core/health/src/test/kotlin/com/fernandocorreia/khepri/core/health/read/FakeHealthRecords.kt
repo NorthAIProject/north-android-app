@@ -31,13 +31,19 @@ internal class FakeHealthRecords(
     var onCall: suspend () -> Unit = {}
     var fails: Exception? = null
 
+    /** Runs as it is asked what is allowed. */
+    var onGranted: suspend () -> Unit = {}
+
     /** The ranges totals were asked for, over all apps. */
     val asked = mutableListOf<Pair<Instant, Instant>>()
     var calls = 0
 
     override fun supported() = phoneHas
 
-    override suspend fun granted(): Set<HealthKind> = allowed intersect phoneHas
+    override suspend fun granted(): Set<HealthKind> {
+        onGranted()
+        return allowed intersect phoneHas
+    }
 
     override suspend fun totals(
         totals: Set<HealthTotal>,

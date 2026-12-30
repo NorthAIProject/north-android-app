@@ -130,17 +130,17 @@ constructor(
         when {
             state.step == WizardStep.FirstGoal && !state.draft.submitted -> send(userId, state.draft)
             state.step == WizardStep.Health && health.availability == HealthAvailability.Available ->
-                ask(WizardEffect.AskHealth(health.wanted()))
-            state.step == WizardStep.Notifications -> ask(WizardEffect.AskNotifications)
+                ask { WizardEffect.AskHealth(health.askInOnboarding()) }
+            state.step == WizardStep.Notifications -> ask { WizardEffect.AskNotifications }
             else -> state.draft.next?.let { next -> edit("") { it.copy(step = next) } }
         }
     }
 
     /** Once per answer: a second tap while the system's screen opens does not ask again. */
-    private fun ask(question: WizardEffect) {
+    private fun ask(question: suspend () -> WizardEffect) {
         if (mutable.value.asking) return
         mutable.update { it.copy(asking = true) }
-        effectChannel.trySend(question)
+        viewModelScope.launch { effectChannel.send(question()) }
     }
 
     /** One answer goes on from [step]: the opening (on IO) and the event (on Main) may both get here. */

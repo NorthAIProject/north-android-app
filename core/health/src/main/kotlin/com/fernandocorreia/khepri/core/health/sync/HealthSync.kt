@@ -11,8 +11,10 @@ import com.fernandocorreia.khepri.core.common.HealthSyncEnd
 import com.fernandocorreia.khepri.core.common.HealthSyncReport
 import com.fernandocorreia.khepri.core.common.OnboardingGateway
 import com.fernandocorreia.khepri.core.common.SignedInState
+import com.fernandocorreia.khepri.core.health.HealthKind
 import com.fernandocorreia.khepri.core.health.permissions
 import com.fernandocorreia.khepri.core.health.read.HealthRecords
+import com.fernandocorreia.khepri.core.health.read.answered
 import com.fernandocorreia.khepri.core.health.read.reading
 import com.fernandocorreia.khepri.core.health.send.HealthUploader
 import com.fernandocorreia.khepri.core.model.AppError
@@ -20,6 +22,7 @@ import com.fernandocorreia.khepri.core.model.DataScope
 import com.fernandocorreia.khepri.core.model.Outcome
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -60,6 +63,11 @@ constructor(
     @Suppress("AccountStateNeedsCleaner") // Joined only by its own account, and it ends with the account's scope.
     private var running: Run? = null
 
+    /** What the phone allowed when the wizard asked; null when that is not known. */
+    @Suppress("AccountStateNeedsCleaner") // The phone's, not an account's, and taken again each time the wizard asks.
+    @Volatile
+    private var allowedBefore: Set<HealthKind>? = null
+
     /** How many callers are halting it now. */
     @Suppress("AccountStateNeedsCleaner") // Back to where it was when each caller is done.
     private var halts = 0
@@ -76,7 +84,7 @@ constructor(
     override suspend fun access(): Outcome<HealthAccess> = reading {
         val account = signedIn.account.value ?: return Outcome.Err(AppError.SignedOut)
         val asked = store.record(account).first().asked
-        Outcome.Ok(HealthAccess(records.granted().isNotEmpty(), hasNewKinds = !asked.containsAll(wanted())))
+        Outcome.Ok(HealthAccess(records.allowed().isNotEmpty(), hasNewKinds = !asked.containsAll(wanted())))
     }
 
     override fun wanted(): Set<String> = records.supported().permissions()
@@ -84,18 +92,28 @@ constructor(
     override suspend fun answered(switchOn: Boolean): Outcome<Boolean> = writes.run {
         reading {
             val account = signedIn.account.value ?: return@run Outcome.Err(AppError.SignedOut)
-            val allowed = records.granted().isNotEmpty()
+            val allowed = records.allowed().isNotEmpty()
             val saved = store.update(account) { it.answered(wanted(), on = switchOn && allowed) }
             if (saved is Outcome.Err) saved else Outcome.Ok(allowed)
         }
     }
 
+    override suspend fun askInOnboarding(): Set<String> {
+        allowedBefore = (reading { Outcome.Ok(records.allowed()) } as? Outcome.Ok)?.value
+        return wanted()
+    }
+
     override suspend fun answeredInOnboarding(userId: String): Outcome<Unit> = writes.run {
         reading {
-            val allowed = records.granted().isNotEmpty()
-            store.update(userId, { onboarding.onboardingProfile()?.userId == userId }) {
-                it.answered(wanted(), on = allowed)
-            }
+            val before = allowedBefore
+            val isNew = before != null && (records.allowed() - before).isNotEmpty()
+            val saved =
+                store.update(userId, { onboarding.onboardingProfile()?.userId == userId }) {
+                    it.answered(wanted(), on = isNew)
+                }
+            // Sent back to the wizard while signed in: its end changes no account, so nothing else would begin a sync.
+            if (saved is Outcome.Ok && signedIn.account.value == userId) refresh()
+            saved
         }
     }
 
@@ -148,7 +166,17 @@ constructor(
                     val run = Run(account, announce)
                     run.work =
                         scope.async(start = CoroutineStart.LAZY) {
-                            finish(run, reading { transfer.run(account) { synchronized(lock) { halts > 0 } } })
+                            val isFirst = store.record(account).first().last == null
+                            val end = reading { transfer.run(account) { synchronized(lock) { halts > 0 } } }
+                            // After this a new caller begins a new sync, so nobody joins one that will not announce for
+                            // them. The first one is always announced: the screens loaded before it had sent anything.
+                            val isAnnounced =
+                                synchronized(lock) {
+                                    if (running === run) running = null
+                                    run.announce || isFirst
+                                }
+                            if (isAnnounced && end == Outcome.Ok(HealthSyncEnd.Done)) bus.synced()
+                            end
                         }
                     running = run
                     // Started before the lock is let go: not yet active, it would not be found, nor could be stopped.
@@ -156,20 +184,6 @@ constructor(
                 }
             }
         }
-    }
-
-    /** After this a new caller begins a new sync, so nobody joins one that will not announce for them. */
-    private fun finish(run: Run, end: Outcome<HealthSyncEnd>): Outcome<HealthSyncEnd> {
-        val announce =
-            synchronized(lock) {
-                if (running === run) running = null
-                run.announce
-            }
-        if (announce && end == Outcome.Ok(HealthSyncEnd.Done)) {
-            bus.changed(DataScope.Day)
-            bus.changed(DataScope.Training)
-        }
-        return end
     }
 
     /** Runs [change] while no sync begins, and one under way sends no further batch. */
@@ -186,6 +200,16 @@ constructor(
             synchronized(lock) { halts-- }
         }
     }
+}
+
+private val ANSWER_LIMIT = 10.seconds
+
+/** No data is read for it, and a button waits for it: the limit is far shorter than a read's. */
+private suspend fun HealthRecords.allowed(): Set<HealthKind> = answered(ANSWER_LIMIT) { granted() }
+
+private fun DataChangeBus.synced() {
+    changed(DataScope.Day)
+    changed(DataScope.Training)
 }
 
 private fun SyncRecord.answered(wanted: Set<String>, on: Boolean) =

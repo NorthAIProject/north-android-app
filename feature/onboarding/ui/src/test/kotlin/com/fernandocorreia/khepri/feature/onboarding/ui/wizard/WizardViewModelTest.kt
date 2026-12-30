@@ -98,7 +98,9 @@ class WizardViewModelTest {
         var gate: CompletableDeferred<Unit>? = null
         val answered = mutableListOf<String>()
 
-        override fun wanted() = setOf("steps", "sleep")
+        override fun wanted() = error("askInOnboarding says it")
+
+        override suspend fun askInOnboarding() = setOf("steps", "sleep")
 
         override suspend fun answeredInOnboarding(userId: String): Outcome<Unit> {
             answered += userId
