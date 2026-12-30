@@ -2,6 +2,7 @@ package com.fernandocorreia.khepri.feature.today.ui.today
 
 import com.fernandocorreia.khepri.core.common.FitnessReader
 import com.fernandocorreia.khepri.core.common.FitnessReading
+import com.fernandocorreia.khepri.core.common.FitnessSpan
 import com.fernandocorreia.khepri.core.model.Outcome
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -24,6 +25,6 @@ internal class FitnessHolder(private val reader: FitnessReader, private val scop
         if (!reader.isAvailable) return
         mutable.compareAndSet(null, reader.nothing)
         reading?.cancel()
-        reading = scope.launch { (reader.read() as? Outcome.Ok)?.let { mutable.value = it.value } }
+        reading = scope.launch { (reader.read(FitnessSpan.Week) as? Outcome.Ok)?.let { mutable.value = it.value } }
     }
 }

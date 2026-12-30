@@ -48,6 +48,9 @@ synced; Connect and Sync work from Fitness; a new account is asked in the wizard
     switch.
 12. **An account's first sync tells the screens,** whoever began it. Today has loaded before it has sent anything. Later
     ones that begin as the app comes forward stay silent (H1's decision 11).
+13. **Today reads one week, Fitness everything** (`FitnessSpan`). Each day, ride and workout is a question of its own to
+    Health Connect, which limits how many an app may ask, and Today asks on every refresh.
+14. **New kinds allowed from Fitness are sent at once** when the sync is on, as from Settings.
 
 ## Tasks
 
@@ -56,12 +59,13 @@ synced; Connect and Sync work from Fitness; a new account is asked in the wizard
 - [x] `HealthReader` gives steps, on-foot distance, workouts with their own distance, and VO2 max for given windows.
 - [x] Health Connect's workout types to `WorkoutKind`; an unknown one is `Other`, and is shown, though it is not sent.
 - [x] `FitnessSource` on it; `release` and local bindings; tests with `FakeHealthRecords`: a ride taken off, nothing
-  allowed, one kind allowed, a refusal, no answer, a day of 23 hours.
+  allowed, one kind allowed, a refusal, no answer. The day of 23 hours is in `HealthReaderTest`, on the same totals.
 
 ### Task 2: Fitness and Today
 
 - [x] `answered(switchOn)`; the Connect card, the synced row, Sync in the bar; asking for new kinds.
-- [x] Previews, screenshots (content, empty, no Health Connect, syncing, dark, 2.0, pt-PT), view model tests.
+- [x] Previews, screenshots (content, empty, no Health Connect, nothing allowed while it syncs, dark, 2.0, pt-PT), view
+  model tests.
 - [ ] Today's card on the real source: shown when Health Connect is there, read again when the app comes forward.
 
 ### Task 3: The wizard

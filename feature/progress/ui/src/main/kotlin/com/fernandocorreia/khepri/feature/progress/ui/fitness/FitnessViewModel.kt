@@ -1,11 +1,13 @@
 package com.fernandocorreia.khepri.feature.progress.ui.fitness
 
 import androidx.compose.runtime.Immutable
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.fernandocorreia.khepri.core.common.DataChangeBus
 import com.fernandocorreia.khepri.core.common.FitnessReader
 import com.fernandocorreia.khepri.core.common.FitnessReading
+import com.fernandocorreia.khepri.core.common.FitnessSpan
 import com.fernandocorreia.khepri.core.common.HealthAvailability
 import com.fernandocorreia.khepri.core.common.HealthConnection
 import com.fernandocorreia.khepri.core.common.HealthSyncEnd
@@ -26,12 +28,14 @@ import java.time.Instant
 import java.time.LocalDate
 import javax.inject.Inject
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
@@ -108,25 +112,33 @@ constructor(
     loadBody: LoadFitnessBody,
     private val navigator: Navigator,
     private val clock: Clock,
+    private val saved: SavedStateHandle,
     bus: DataChangeBus,
 ) : ViewModel() {
     private val page = MutableStateFlow(look(FitnessUiState(reader.isAvailable, reader.today)))
     private val movement =
         BlockLoader(viewModelScope) {
             page.update { it.copy(today = reader.today) }
-            reader.read()
+            reader.read(FitnessSpan.All)
         }
     private val body = BlockLoader(viewModelScope) { loadBody() }
     private val loads =
         PageLoads(viewModelScope, bus) { if (reader.isAvailable) listOf(movement, body) else listOf(body) }
     private val asks = Channel<Set<String>>(Channel.BUFFERED)
-    private var askedForNew = false
+
+    /** How long ago the last sync was moves on while the page stays open. */
+    private val minutes: Flow<Unit> = flow {
+        while (true) {
+            emit(Unit)
+            delay(MINUTE_MS - clock.millis() % MINUTE_MS)
+        }
+    }
 
     /** Permissions for the system's screen to ask for. */
     val effects: Flow<Set<String>> = asks.receiveAsFlow()
 
     val state: StateFlow<FitnessUiState> =
-        combine(page, movement.state, body.state, health.link) { page, movement, body, link ->
+        combine(page, movement.state, body.state, health.link, minutes) { page, movement, body, link, _ ->
                 val last = link.lastSync?.let { LastSync(it.at, clock.instant()) }
                 page.copy(movement = movement, body = body, sync = page.sync.copy(last = last))
             }
@@ -175,10 +187,13 @@ constructor(
         }
     }
 
-    /** Someone who syncs already is asked, once, for the kinds of data added since. */
+    /**
+     * Someone who syncs already is asked, once, for the kinds of data added since. Not again when the activity was
+     * recreated behind the system's screen, whose answer may not be recorded yet.
+     */
     private fun askForNewKinds() {
-        if (askedForNew || !reader.isAvailable) return
-        askedForNew = true
+        if (saved.get<Boolean>(ASKED_FOR_NEW) == true || !reader.isAvailable) return
+        saved[ASKED_FOR_NEW] = true
         viewModelScope.launch {
             val isNew = health.link.first().enabled && (health.access() as? Outcome.Ok)?.value?.hasNewKinds == true
             if (isNew) asks.trySend(health.wanted())
@@ -195,13 +210,18 @@ constructor(
         viewModelScope.launch {
             val allowed = (health.answered(switchOn = false) as? Outcome.Ok)?.value
             page.update { it.copy(sync = it.sync.copy(connecting = false, refused = allowed == false)) }
-            loads.load(restart = true)
+            val sends = allowed == true && health.link.first().enabled && !page.value.sync.syncing
+            if (sends) sync(pulled = false) else loads.load(restart = true)
         }
     }
 
     /** Sends what is new if the sync is on, then reads again: a sync that sent something has the page do that. */
     private fun sync(pulled: Boolean) {
-        if (page.value.sync.syncing) return
+        if (page.value.sync.syncing) {
+            // The gesture shows it is heard, and ends with the sync under way.
+            if (pulled) page.update { it.copy(pulling = true) }
+            return
+        }
         page.update { it.copy(pulling = pulled, sync = it.sync.copy(syncing = true, error = null)) }
         viewModelScope.launch {
             val end = if (reader.isAvailable) health.sync() else Outcome.Ok(HealthSyncEnd.Off)
@@ -210,5 +230,10 @@ constructor(
             if (end != Outcome.Ok(HealthSyncEnd.Done)) loads.load().joinAll()
             page.update { it.copy(pulling = false, sync = it.sync.copy(syncing = false)) }
         }
+    }
+
+    private companion object {
+        const val ASKED_FOR_NEW = "asked-for-new"
+        const val MINUTE_MS = 60_000L
     }
 }

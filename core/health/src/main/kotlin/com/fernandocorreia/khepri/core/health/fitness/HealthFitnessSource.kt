@@ -1,6 +1,7 @@
 package com.fernandocorreia.khepri.core.health.fitness
 
 import com.fernandocorreia.khepri.core.common.FitnessSource
+import com.fernandocorreia.khepri.core.common.FitnessSpan
 import com.fernandocorreia.khepri.core.common.HEALTH_UNREADABLE
 import com.fernandocorreia.khepri.core.common.HealthAvailability
 import com.fernandocorreia.khepri.core.health.HealthKind
@@ -35,21 +36,23 @@ constructor(
     override val isAvailable: Boolean
         get() = records.availability == HealthAvailability.Available
 
-    override suspend fun read(today: LocalDate): Outcome<FitnessSnapshot> = reading {
+    override suspend fun read(today: LocalDate, span: FitnessSpan): Outcome<FitnessSnapshot> = reading {
         // Read from the background it may be empty without a word, which is not the same as nothing recorded.
-        val snapshot = if (inFront.now()) answered { snapshot(today, records.granted()) } else null
+        val snapshot =
+            if (inFront.now()) answered { snapshot(today, records.granted(), span == FitnessSpan.Week) } else null
         if (snapshot != null && inFront.now()) Outcome.Ok(snapshot)
         else Outcome.Err(AppError.Refused(HEALTH_UNREADABLE, message = null))
     }
 
-    private suspend fun snapshot(today: LocalDate, granted: Set<HealthKind>): FitnessSnapshot {
-        val month = Days(today.minusDays(WORKOUT_DAYS), today, clock.zone)
+    private suspend fun snapshot(today: LocalDate, granted: Set<HealthKind>, isWeek: Boolean): FitnessSnapshot {
+        val sessions = Days(today.minusDays(if (isWeek) WEEK_DAYS else WORKOUT_DAYS), today, clock.zone)
         val exercises =
-            if (HealthKind.Exercise in granted) records.exercises(month.start, month.end).filter { it.end > it.start }
+            if (HealthKind.Exercise in granted)
+                records.exercises(sessions.start, sessions.end).filter { it.end > it.start }
             else emptyList()
         val daily =
             dayTotals.read(
-                Days(today.minusDays(DAILY_DAYS - 1), today, clock.zone),
+                Days(today.minusDays((if (isWeek) WEEK_DAYS else DAILY_DAYS) - 1), today, clock.zone),
                 setOf(HealthTotal.Steps, HealthTotal.Meters),
                 granted,
                 exercises,
@@ -57,14 +60,17 @@ constructor(
         return FitnessSnapshot(
             steps = daily[HealthTotal.Steps].withValue(),
             distanceKm = daily[HealthTotal.Meters].withValue().map { it.copy(value = it.value / METERS_PER_KM) },
-            workouts = exercises.sortedByDescending { it.start }.map { it.workout(granted) },
-            vo2Max = if (HealthKind.Vo2Max in granted) vo2Max(today) else emptyList(),
+            workouts =
+                exercises
+                    .sortedByDescending { it.start }
+                    .map { it.workout(readsMeters = !isWeek && HealthKind.Distance in granted) },
+            vo2Max = if (!isWeek && HealthKind.Vo2Max in granted) vo2Max(today) else emptyList(),
         )
     }
 
-    private suspend fun ExerciseRecord.workout(granted: Set<HealthKind>): FitnessWorkout {
+    private suspend fun ExerciseRecord.workout(readsMeters: Boolean): FitnessWorkout {
         val meters =
-            if (HealthKind.Distance in granted) {
+            if (readsMeters) {
                 records.totals(setOf(HealthTotal.Meters), start, end, app)[HealthTotal.Meters]
             } else null
         return FitnessWorkout(id, workoutKind(type), start, Duration.between(start, end), meters?.takeIf { it > 0 })
@@ -84,6 +90,7 @@ constructor(
     private companion object {
         /** Whole days with today. A week never begins earlier. */
         const val DAILY_DAYS = 14L
+        const val WEEK_DAYS = 7L
         const val WORKOUT_DAYS = 30L
         const val VO2_MAX_DAYS = 90L
         const val METERS_PER_KM = 1000.0

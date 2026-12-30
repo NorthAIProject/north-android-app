@@ -1,6 +1,7 @@
 package com.fernandocorreia.khepri.di
 
 import com.fernandocorreia.khepri.core.common.FitnessSource
+import com.fernandocorreia.khepri.core.common.FitnessSpan
 import com.fernandocorreia.khepri.core.health.FromHealthConnect
 import com.fernandocorreia.khepri.core.model.FitnessSnapshot
 import com.fernandocorreia.khepri.core.model.Outcome
@@ -25,6 +26,7 @@ internal object FitnessBindings {
             override val isAvailable
                 get() = source.isAvailable
 
-            override suspend fun read(today: LocalDate): Outcome<FitnessSnapshot> = source.read(today)
+            override suspend fun read(today: LocalDate, span: FitnessSpan): Outcome<FitnessSnapshot> =
+                source.read(today, span)
         }
 }

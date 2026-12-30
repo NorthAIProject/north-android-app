@@ -18,7 +18,7 @@ class FitnessReaderTest {
         object : FitnessSource {
             override val isAvailable = true
 
-            override suspend fun read(today: LocalDate): Outcome<FitnessSnapshot> {
+            override suspend fun read(today: LocalDate, span: FitnessSpan): Outcome<FitnessSnapshot> {
                 asked += today
                 return answer
             }
@@ -29,15 +29,15 @@ class FitnessReaderTest {
 
     @Test
     fun `reads by the day of the clock's zone and says in which`() = runTest {
-        val lisbon = reader("Europe/Lisbon").read() as Outcome.Ok
+        val lisbon = reader("Europe/Lisbon").read(FitnessSpan.All) as Outcome.Ok
         assertEquals(ZoneId.of("Europe/Lisbon"), lisbon.value.zone)
-        reader("Asia/Tokyo").read()
+        reader("Asia/Tokyo").read(FitnessSpan.Week)
         assertEquals(listOf(LocalDate.of(2026, 12, 30), LocalDate.of(2026, 12, 31)), asked)
     }
 
     @Test
     fun `a failure is passed on`() = runTest {
         answer = Outcome.Err(AppError.Storage)
-        assertEquals(answer, reader("UTC").read())
+        assertEquals(answer, reader("UTC").read(FitnessSpan.All))
     }
 }

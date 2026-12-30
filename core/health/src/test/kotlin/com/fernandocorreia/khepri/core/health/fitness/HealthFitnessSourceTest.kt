@@ -1,6 +1,7 @@
 package com.fernandocorreia.khepri.core.health.fitness
 
 import androidx.health.connect.client.records.ExerciseSessionRecord
+import com.fernandocorreia.khepri.core.common.FitnessSpan
 import com.fernandocorreia.khepri.core.common.HEALTH_UNREADABLE
 import com.fernandocorreia.khepri.core.common.HealthAvailability
 import com.fernandocorreia.khepri.core.health.HealthKind
@@ -40,7 +41,7 @@ class HealthFitnessSourceTest {
 
     private fun at(day: LocalDate, hour: Int): Instant = day.atTime(hour, 0).atZone(lisbon).toInstant()
 
-    private suspend fun snapshot(): FitnessSnapshot = (source.read(today) as Outcome.Ok).value
+    private suspend fun snapshot(): FitnessSnapshot = (source.read(today, FitnessSpan.All) as Outcome.Ok).value
 
     private fun wrote(total: HealthTotal, amount: Double, day: LocalDate, from: Int, to: Int, app: String = "watch") {
         records.written += Written(total, amount, at(day, from), at(day, to), app)
@@ -62,6 +63,26 @@ class HealthFitnessSourceTest {
         assertEquals(listOf(DailyAmount(today.minusDays(13), 1_013.0), DailyAmount(today, 1_000.0)), read.steps)
         assertEquals(listOf("0", "30"), read.workouts.map { it.id }, "newest first")
         assertEquals(listOf(DailyAmount(today.minusDays(90), 130.0), DailyAmount(today, 40.0)), read.vo2Max)
+    }
+
+    @Test
+    fun `Today's week is seven days, asked for with as little as it takes`() = runTest {
+        listOf(0L, 6L, 7L).forEach { wrote(HealthTotal.Steps, 1_000.0 + it, today.minusDays(it), 8, 9) }
+        wrote(HealthTotal.Meters, 5_000.0, today, 7, 8)
+        wrote(HealthTotal.Meters, 20_000.0, today, 9, 10)
+        records.workouts =
+            listOf(
+                exercise("ride", ExerciseSessionRecord.EXERCISE_TYPE_BIKING, today, 9, 10),
+                exercise("run", ExerciseSessionRecord.EXERCISE_TYPE_RUNNING, today, 7, 8),
+                exercise("old", ExerciseSessionRecord.EXERCISE_TYPE_RUNNING, today.minusDays(8), 7, 8),
+            )
+        records.readings[HealthSeries.Vo2Max] = listOf(HealthReading(at(today, 7), 40.0))
+        val read = (source.read(today, FitnessSpan.Week) as Outcome.Ok).value
+        assertEquals(listOf(DailyAmount(today.minusDays(6), 1_006.0), DailyAmount(today, 1_000.0)), read.steps)
+        assertEquals(listOf(DailyAmount(today, 5.0)), read.distanceKm, "the ride is still taken off")
+        assertEquals(listOf("ride" to null, "run" to null), read.workouts.map { it.id to it.meters })
+        assertTrue(read.vo2Max.isEmpty())
+        assertEquals(8, records.asked.size, "a day each, and the ride")
     }
 
     @Test
@@ -109,15 +130,15 @@ class HealthFitnessSourceTest {
     @Test
     fun `a refusal, silence and an answer in the background are errors, not an empty screen`() = runTest {
         records.fails = IllegalStateException("gone")
-        assertEquals(unreadable, source.read(today))
+        assertEquals(unreadable, source.read(today, FitnessSpan.All))
         records.fails = null
         records.onCall = { awaitCancellation() }
-        assertEquals(unreadable, source.read(today))
+        assertEquals(unreadable, source.read(today, FitnessSpan.All))
         records.onCall = { inFront = false }
-        assertEquals(unreadable, source.read(today))
+        assertEquals(unreadable, source.read(today, FitnessSpan.All))
         // Begun in the background, though the person is back before it ends.
         records.onCall = { inFront = true }
-        assertEquals(unreadable, source.read(today))
+        assertEquals(unreadable, source.read(today, FitnessSpan.All))
     }
 
     @Test

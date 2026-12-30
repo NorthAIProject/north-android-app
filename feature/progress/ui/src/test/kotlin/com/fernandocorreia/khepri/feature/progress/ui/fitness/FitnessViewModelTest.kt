@@ -1,7 +1,9 @@
 package com.fernandocorreia.khepri.feature.progress.ui.fitness
 
+import androidx.lifecycle.SavedStateHandle
 import com.fernandocorreia.khepri.core.common.FitnessReader
 import com.fernandocorreia.khepri.core.common.FitnessSource
+import com.fernandocorreia.khepri.core.common.FitnessSpan
 import com.fernandocorreia.khepri.core.common.HealthAccess
 import com.fernandocorreia.khepri.core.common.HealthAvailability
 import com.fernandocorreia.khepri.core.common.HealthConnection
@@ -23,6 +25,7 @@ import com.fernandocorreia.khepri.feature.progress.domain.usecase.LoadFitnessBod
 import com.fernandocorreia.khepri.feature.progress.ui.FakeNavigator
 import com.fernandocorreia.khepri.feature.progress.ui.block.StatsBlock
 import java.time.Clock
+import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -51,7 +54,8 @@ class FitnessViewModelTest {
         var gate: CompletableDeferred<Unit>? = null
         val asked = mutableListOf<LocalDate>()
 
-        override suspend fun read(today: LocalDate): Outcome<FitnessSnapshot> {
+        override suspend fun read(today: LocalDate, span: FitnessSpan): Outcome<FitnessSnapshot> {
+            check(span == FitnessSpan.All) { "the screen shows more than a week" }
             asked += today
             gate?.await()
             return answer
@@ -115,19 +119,22 @@ class FitnessViewModelTest {
     private val navigator = FakeNavigator()
     private val bus = FakeDataChangeBus()
     private val watching = CoroutineScope(SupervisorJob())
-    private val model by lazy {
-        FitnessViewModel(FitnessReader(phone, clock), health, LoadFitnessBody(server), navigator, clock, bus)
-    }
+    private val saved = SavedStateHandle()
+    private val model by lazy { model() }
+
+    private fun model() =
+        FitnessViewModel(FitnessReader(phone, clock), health, LoadFitnessBody(server), navigator, clock, saved, bus)
 
     /** Eight in the evening of [day]. */
     private inner class Evening : Clock() {
         var day: LocalDate = today
+        var later: Duration = Duration.ZERO
 
         override fun getZone(): ZoneId = ZoneOffset.UTC
 
         override fun withZone(zone: ZoneId): Clock = this
 
-        override fun instant(): Instant = day.atTime(20, 0).toInstant(ZoneOffset.UTC)
+        override fun instant(): Instant = day.atTime(20, 0).toInstant(ZoneOffset.UTC) + later
     }
 
     private val shown
@@ -325,6 +332,55 @@ class FitnessViewModelTest {
     }
 
     @Test
+    fun `made again behind the system's screen, it does not ask a second time`() {
+        health.isNew = true
+        health.link.value = HealthLink(enabled = true)
+        watch()
+        assertEquals(1, asks().size)
+        val again = model()
+        val asks = mutableListOf<Set<String>>()
+        watching.launch(main.dispatcher) { again.effects.collect { asks += it } }
+        watching.launch(main.dispatcher) { again.state.collect {} }
+        settle()
+        assertTrue(asks.isEmpty())
+    }
+
+    @Test
+    fun `new kinds allowed while the sync is on are sent at once`() {
+        health.link.value = HealthLink(enabled = true)
+        watch()
+        send(FitnessEvent.Answered)
+        assertEquals(1, health.syncs)
+        health.allows = false
+        send(FitnessEvent.Answered)
+        assertEquals(1, health.syncs)
+    }
+
+    @Test
+    fun `pulled down while Sync runs, it spins until that ends`() {
+        watch()
+        health.gate = CompletableDeferred()
+        send(FitnessEvent.Sync)
+        assertFalse(shown.pulling)
+        send(FitnessEvent.Refresh)
+        assertTrue(shown.pulling)
+        health.gate?.complete(Unit)
+        settle()
+        assertFalse(shown.pulling || shown.sync.syncing)
+        assertEquals(1, health.syncs)
+    }
+
+    @Test
+    fun `how long ago the last sync was moves on while the page is open`() {
+        val at = clock.instant()
+        health.link.value = HealthLink(true, HealthSyncReport(at, readings = 3, workouts = 0))
+        watch()
+        clock.later = Duration.ofMinutes(1)
+        main.dispatcher.scheduler.advanceTimeBy(60_001)
+        assertEquals(LastSync(at, at + Duration.ofMinutes(1)), shown.sync.last)
+    }
+
+    @Test
     fun `with the sync off nobody is asked on opening`() {
         health.isNew = true
         watch()
@@ -348,6 +404,7 @@ class FitnessViewModelTest {
         health.onSync = {
             health.link.value = HealthLink(true, HealthSyncReport(at, readings = 3, workouts = 0))
             bus.changed(DataScope.Day)
+            bus.changed(DataScope.Training)
         }
         health.gate = CompletableDeferred()
         send(FitnessEvent.Sync)

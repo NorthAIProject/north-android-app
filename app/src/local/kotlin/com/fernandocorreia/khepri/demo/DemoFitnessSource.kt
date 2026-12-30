@@ -1,6 +1,7 @@
 package com.fernandocorreia.khepri.demo
 
 import com.fernandocorreia.khepri.core.common.FitnessSource
+import com.fernandocorreia.khepri.core.common.FitnessSpan
 import com.fernandocorreia.khepri.core.model.DailyAmount
 import com.fernandocorreia.khepri.core.model.FitnessSnapshot
 import com.fernandocorreia.khepri.core.model.FitnessWorkout
@@ -18,7 +19,7 @@ internal class DemoFitnessSource @Inject constructor(private val clock: Clock) :
     override val isAvailable: Boolean
         get() = DemoHealth.isOn
 
-    override suspend fun read(today: LocalDate): Outcome<FitnessSnapshot> {
+    override suspend fun read(today: LocalDate, span: FitnessSpan): Outcome<FitnessSnapshot> {
         fun workout(kind: WorkoutKind, ago: Long, minutes: Long, meters: Double? = null) =
             FitnessWorkout(
                 id = "demo-$ago",

@@ -22,6 +22,10 @@ appId: ${APP_ID}
       id: "fitness-week"
     centerElement: true
     timeout: 30000
+- assertNotVisible:
+    text: "1k"
+    childOf:
+      id: "fitness-week"
 - tapOn:
     id: "fitness-week"
 - extendedWaitUntil:
