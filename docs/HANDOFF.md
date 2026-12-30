@@ -9,7 +9,7 @@ The Android app does everything the iOS app does, on the same backend. `docs/par
 ## Where it stands
 
 - One pull request is open: #43 (`feat/health-connect-fitness`), the second step of Health Connect. Everything else is merged.
-- Phase 3 (features in the app) is done except **finding friends (E3)** and **Crews (E4, E5)**. The **Fitness screen (Lane C item 7)** is in, but reads nothing real until Track H connects it, see below.
+- Phase 3 (features in the app) is done except **finding friends (E3)** and **Crews (E4, E5)**. The **Fitness screen (Lane C item 7)** is in, and reads Health Connect with #43, see below.
 - Phase 4 (push, reminders, widgets, share, Health Connect, speech): Health Connect is under way, see below. The rest has not started: `core/notifications` and `core/speech` are empty, and so is `feature/crews`.
 - Phase 5 (3D figure and mascot) and Phase 6 (hardening, release) have not started.
 - The backend contract is current: `core/api/contract.sha` is the head of `north-client`'s `main`.
@@ -35,7 +35,9 @@ Track H is three pull requests; plan and decisions of the first in `docs/plans/p
 
 **H2 is under way** on `feat/health-connect-fitness` (#43); plan and decisions in `docs/plans/phase-4-track-h2-health-connect-screens.md`. Built: the source, bound in every build (the local ones use the made-up movement only when launched with `demo-health`); Connect, Sync and the synced row on Fitness; and the wizard, which asks on Android's own screen and switches the sync on only for a new yes. A review found six small things, all fixed (`e2a6f41f`), and the new tests fail without the fixes. On that code the full `./gradlew check` and CI passed, and so did `fitness-health-connect`, `onboarding-health`, `health-connect`, `fitness`, `daily-loop`, `onboarding` and `onboarding-resume` on `debug` and `minified`, Android 17, with what the server holds compared.
 
-**Left before #43 is merged:** `onboarding`, `onboarding-resume` and `health-connect-missing` on Android 9, on `minified` (**not run on this branch**), then the owner's yes. After it: H3, in a pull request of its own. Not run since Today shows the week card: the other flows that scroll Today.
+On `minified` these passed too: `onboarding`, `onboarding-resume`, `health-connect-missing`, `daily-loop` and `fitness` on Android 9; and on Android 17, now that Today shows the week card, `today-cards`, `first-week`, `body`, `my-day`, `quick-add`, `quick-coach`, `check-in-draft`, `offline-today`, `recap` and `smoke-sign-in`.
+
+**Left before #43 is merged:** the owner's yes. After it: H3, in a pull request of its own.
 
 Open: a real phone with a real watch's data, and how long the first read takes there (39 calls and more per workout; 2 s on an idle emulator, many times that on a busy one). Before a release: the health permissions declaration in Play Console.
 
