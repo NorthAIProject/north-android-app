@@ -33,7 +33,7 @@ Proved by `fitness` and `daily-loop` on `debug` and `minified`, Android 17 and 9
 
 ## Health Connect, the sync (branch `feat/health-connect-sync`, stacked on `feat/fitness-screen`)
 
-Track H is three pull requests; plan and decisions of the first in `docs/plans/phase-4-track-h1-health-connect-sync.md`: `:core:health`, the sync and Settings → Health Connect. H2 connects the Fitness screen, Today's card and the wizard; H3 writes finished workouts and syncs in the background. **State:** `:core:health` reads, sends and syncs, with its tests (plan Tasks 1 to 4), and `SessionLifecycle` calls it. The app has no way to switch it on yet: the Settings page (Task 5) and the device proof (Task 6) are open. Nothing has read a real Health Connect store since the trial apps.
+Track H is three pull requests; plan and decisions of the first in `docs/plans/phase-4-track-h1-health-connect-sync.md`: `:core:health`, the sync and Settings → Health Connect. H2 connects the Fitness screen, Today's card and the wizard; H3 writes finished workouts and syncs in the background. **State:** `:core:health` reads, sends and syncs, with its tests, `SessionLifecycle` calls it, and Settings → Health Connect switches it on and off (plan Tasks 1 to 5; the settings page's own tests and screenshots pass, the full `./gradlew check` has not run on it yet). The device proof (Task 6) is open: `spikes/health-seeder` has the missing kinds, but nothing has read a real Health Connect store since the trial apps.
 
 ## The Health Connect trial
 

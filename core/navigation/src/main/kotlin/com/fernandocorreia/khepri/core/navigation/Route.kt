@@ -139,6 +139,7 @@ public enum class SettingsPageId {
     AssistantActivity,
     Telegram,
     Calendar,
+    HealthConnect,
     Strava,
     Language,
     Notifications,

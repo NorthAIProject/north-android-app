@@ -138,11 +138,11 @@ delete.
 **Files:** `Route.kt` (`SettingsPageId.HealthConnect`), `SettingsScreen.kt`, `SettingsEntries.kt`,
 `connections/{HealthConnectPage,HealthConnectViewModel}.kt`, icon, strings.
 
-- [ ] First under Connections, as iOS. The switch, last sync, Sync Now, the footer; Allow New Health Data; Choose What
+- [x] First under Connections, as iOS. The switch, last sync, Sync Now, the footer; Allow New Health Data; Choose What
   Rumosol Reads, which opens Health Connect; on Android 9 to 13 without the app, Install Health Connect; where there is
   none, one line. On, but with nothing allowed any more: the line that says where to allow it.
-- [ ] Switching off asks: Stop Syncing, Stop and Delete Synced Data, Cancel. A failed delete leaves it on and says why.
-- [ ] ViewModel tests; screenshots for on, off, new data, nothing allowed, not installed, unavailable, failed; dark, font
+- [x] Switching off asks: Stop Syncing, Stop and Delete Synced Data, Cancel. A failed delete leaves it on and says why.
+- [x] ViewModel tests; screenshots for on, off, new data, nothing allowed, not installed, unavailable, failed; dark, font
   scale 2.0, pt-PT.
 
 ### Task 6: Proof on a device, and closing

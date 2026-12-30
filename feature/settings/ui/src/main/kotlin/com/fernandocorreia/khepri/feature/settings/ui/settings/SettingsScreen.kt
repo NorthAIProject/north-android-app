@@ -134,10 +134,11 @@ private fun CoachSection(onOpen: (Route) -> Unit) {
     }
 }
 
-/** iOS lists Apple Health first; Health Connect's row arrives with Phase 4. */
+/** Health Connect stands where iOS has Apple Health. */
 @Composable
 private fun ConnectionsSection(onOpen: (Route) -> Unit) {
     GroupedSection(header = stringResource(R.string.connections)) {
+        Page(SettingsPageId.HealthConnect, R.string.health_connect, R.drawable.ic_health, onOpen)
         Page(SettingsPageId.Strava, R.string.strava, SettingsR.drawable.ic_strava, onOpen)
         NavigationRow(
             label = stringResource(R.string.connect_your_ai_assistant),

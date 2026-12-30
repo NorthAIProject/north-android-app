@@ -8,20 +8,32 @@ import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.PermissionController
 import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.records.ActiveCaloriesBurnedRecord
+import androidx.health.connect.client.records.BloodPressureRecord
 import androidx.health.connect.client.records.DistanceRecord
 import androidx.health.connect.client.records.ElevationGainedRecord
 import androidx.health.connect.client.records.ExerciseSessionRecord
+import androidx.health.connect.client.records.FloorsClimbedRecord
 import androidx.health.connect.client.records.HeartRateRecord
 import androidx.health.connect.client.records.HeartRateVariabilityRmssdRecord
+import androidx.health.connect.client.records.HydrationRecord
+import androidx.health.connect.client.records.MindfulnessSessionRecord
+import androidx.health.connect.client.records.NutritionRecord
+import androidx.health.connect.client.records.OxygenSaturationRecord
 import androidx.health.connect.client.records.Record
+import androidx.health.connect.client.records.RespiratoryRateRecord
+import androidx.health.connect.client.records.RestingHeartRateRecord
 import androidx.health.connect.client.records.SleepSessionRecord
 import androidx.health.connect.client.records.StepsRecord
+import androidx.health.connect.client.records.Vo2MaxRecord
 import androidx.health.connect.client.records.WeightRecord
 import androidx.health.connect.client.records.metadata.Device
 import androidx.health.connect.client.records.metadata.Metadata
 import androidx.health.connect.client.units.Energy
 import androidx.health.connect.client.units.Length
 import androidx.health.connect.client.units.Mass
+import androidx.health.connect.client.units.Percentage
+import androidx.health.connect.client.units.Pressure
+import androidx.health.connect.client.units.Volume
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -33,7 +45,9 @@ import kotlinx.coroutines.launch
 /**
  * Writes made-up health data, as a watch's app would.
  *
- *     adb shell am start -n .../.SeederActivity --es run ask|all|steps
+ *     adb shell am start -n .../.SeederActivity --es run ask|all|yesterday|steps
+ *
+ * `yesterday` is one day with every kind the app reads (Track H1); the rest is what S4 tried.
  */
 class SeederActivity : ComponentActivity() {
     private val scope = CoroutineScope(Dispatchers.Main)
@@ -62,6 +76,7 @@ class SeederActivity : ComponentActivity() {
             try {
                 val today = LocalDate.now(zone)
                 val records = when (what) {
+                    "yesterday" -> day(today.minusDays(1)) + therest(today.minusDays(1))
                     "steps" -> listOf(steps(LocalDateTime.now(zone).minusMinutes(2), 1, 77))
                     else -> listOf(5L, 45L, 80L).flatMap { day(today.minusDays(it)) } + clocksChanged() + elsewhere(today.minusDays(3))
                 }
@@ -111,6 +126,38 @@ class SeederActivity : ComponentActivity() {
         )
     }
 
+    /** The kinds S4 never saw work, and a ride whose distance is not walked. */
+    @OptIn(androidx.health.connect.client.feature.ExperimentalMindfulnessSessionApi::class)
+    private fun therest(day: LocalDate): List<Record> {
+        val eight = day.atTime(8, 0)
+        val nine = day.atTime(9, 0)
+        val ten = day.atTime(10, 0)
+        fun auto() = Metadata.autoRecorded(watch)
+        return listOf(
+            FloorsClimbedRecord(at(eight), offset(eight), at(nine), offset(nine), 12.0, auto()),
+            RestingHeartRateRecord(at(eight), offset(eight), 52, auto()),
+            Vo2MaxRecord(at(eight), offset(eight), auto(), 41.5, Vo2MaxRecord.MEASUREMENT_METHOD_OTHER),
+            RespiratoryRateRecord(at(eight), offset(eight), 14.2, auto()),
+            OxygenSaturationRecord(at(eight), offset(eight), Percentage(97.0), auto()),
+            BloodPressureRecord(at(eight), offset(eight), auto(), Pressure.millimetersOfMercury(121.0), Pressure.millimetersOfMercury(79.0)),
+            HydrationRecord(at(eight), offset(eight), at(nine), offset(nine), Volume.milliliters(1500.0), auto()),
+            NutritionRecord(
+                startTime = at(eight), startZoneOffset = offset(eight), endTime = at(nine), endZoneOffset = offset(nine), metadata = auto(),
+                energy = Energy.kilocalories(2000.0), protein = Mass.grams(120.0), totalCarbohydrate = Mass.grams(210.0), totalFat = Mass.grams(70.0),
+                vitaminA = Mass.micrograms(900.0), vitaminC = Mass.milligrams(90.0), vitaminD = Mass.micrograms(20.0),
+            ),
+            MindfulnessSessionRecord(
+                startTime = at(eight), startZoneOffset = offset(eight), endTime = at(eight.plusMinutes(10)), endZoneOffset = offset(eight), metadata = auto(),
+                mindfulnessSessionType = MindfulnessSessionRecord.MINDFULNESS_SESSION_TYPE_MEDITATION,
+            ),
+            ExerciseSessionRecord(
+                startTime = at(nine), startZoneOffset = offset(nine), endTime = at(ten), endZoneOffset = offset(ten),
+                metadata = Metadata.activelyRecorded(watch), exerciseType = ExerciseSessionRecord.EXERCISE_TYPE_BIKING,
+            ),
+            DistanceRecord(at(nine), offset(nine), at(ten), offset(ten), Length.meters(20_000.0), Metadata.activelyRecorded(watch)),
+        )
+    }
+
     /** Half an hour into the 25-hour day in Europe, half an hour before its end, and just after it. */
     private fun clocksChanged(): List<Record> {
         val day = LocalDate.of(2026, 10, 25)
@@ -137,10 +184,13 @@ class SeederActivity : ComponentActivity() {
 
     private companion object {
         const val TAG = "S4"
+        @OptIn(androidx.health.connect.client.feature.ExperimentalMindfulnessSessionApi::class)
         val written = listOf(
             StepsRecord::class, SleepSessionRecord::class, ExerciseSessionRecord::class, HeartRateRecord::class,
             HeartRateVariabilityRmssdRecord::class, ActiveCaloriesBurnedRecord::class, DistanceRecord::class,
-            ElevationGainedRecord::class, WeightRecord::class,
+            ElevationGainedRecord::class, WeightRecord::class, FloorsClimbedRecord::class, RestingHeartRateRecord::class,
+            Vo2MaxRecord::class, RespiratoryRateRecord::class, OxygenSaturationRecord::class, BloodPressureRecord::class,
+            HydrationRecord::class, NutritionRecord::class, MindfulnessSessionRecord::class,
         ).map { HealthPermission.getWritePermission(it) }.toSet()
     }
 }
