@@ -98,7 +98,7 @@ Five pull requests: C1 Insights (items 1 and 2, `phase-3-lane-c1-insights.md`, b
 4. Horizon sheet with slider and range bars; lift detail; share card (Compose to bitmap, 4:5, always dark, FileProvider). Flat figure until Phase 5.
 5. Progress check: photos (camera and picker), measurements, estimate and compare on the generation client, cadence, delete.
 6. Weekly review flow (sheet). Recap (sheet) with share card and post to friends. Reports with markdown blocks, helpful, archive.
-7. Fitness screen: build against an interface with a demo source; the Health Connect source arrives in Phase 4. Plan: `phase-3-lane-c7-fitness.md`, with the week card on Today that opens it.
+7. Fitness screen: build against an interface with a demo source; the Health Connect source arrives in Phase 4. Plan: `phase-3-lane-c7-fitness.md`, with the week card on Today that opens it. **Built 2026-12-30** with made-up movement in the local builds.
 
 ## Lane D: nutrition, check-ins (rest), wellbeing, settings
 
@@ -111,7 +111,7 @@ Five pull requests: C1 Insights (items 1 and 2, `phase-3-lane-c1-insights.md`, b
 6. Settings sheet: account, coach (style, tone, AI provider and key sheet, AI data sharing), connections (Strava via Custom Tab returning to `khepri://fitness/strava`, agents with one-time token sheet, Telegram, calendar; the Health row is wired in Phase 4), app (language through the per-app locale API, appearance with pending-upload flag, notification settings, units, diets, export zip to the share sheet, acknowledgements), sign out, delete account.
 7. Review prompt rules (port `ReviewPrompter` and its tests; Play In-App Review call). **Rules and the Settings switch done 2026-12-20** (D1, PR #7); the Play call waits for the owner's approval of the dependency.
 8. Nudges bell and Daily Post. **Done 2026-12-24** (PR #18; plan `phase-3-lane-d-nudges-daily-post.md`).
-9. Today's live cards (first week and its review, recovery, outreach, lighter day, goals, news) and the body sheet. **Done 2026-12-29** (plan `phase-3-lane-d-today-cards.md`). Left open: the fitness-week card, which opens the Fitness screen (Lane C item 7) and reads Health Connect (Phase 4).
+9. Today's live cards (first week and its review, recovery, outreach, lighter day, goals, news) and the body sheet. **Done 2026-12-29** (plan `phase-3-lane-d-today-cards.md`). The fitness-week card came with the Fitness screen (Lane C item 7).
 
 ## Lane E: friends, crews
 

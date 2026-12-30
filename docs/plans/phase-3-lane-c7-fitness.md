@@ -1,6 +1,6 @@
 # Phase 3, Lane C7: The Fitness Screen Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** The Fitness screen and the week card on Today that opens it, at iOS parity, behind an interface that Health Connect fills in Phase 4. Until then only the local builds have data for it, made up and only when asked.
 
@@ -56,7 +56,7 @@ Branch `feat/fitness-screen`, from `main`.
 - `StepDay(day, steps, change: Double?)`; `List<DailyAmount>.recentSteps(limit: Int = 5)`
 - `interface FitnessSource { val isAvailable: Boolean; suspend fun read(today: LocalDate): Outcome<FitnessSnapshot> }`: steps and distance for 14 days, workouts for 30, VO2 max for 90
 
-- [ ] Port `FitnessWeekTests`, `StepDayTests` and the pace cases of `FitnessFormatTests`; add `a workout counts on the phone's day` and `a week across the clock change has seven days`. See them fail, implement, see them pass. Commit.
+- [x] Port `FitnessWeekTests`, `StepDayTests` and the pace cases of `FitnessFormatTests`; add `a workout counts on the phone's day` and `a week across the clock change has seven days`. See them fail, implement, see them pass. Commit.
 
 ### Task 2: The card, the numbers and the chart
 
@@ -70,36 +70,36 @@ Branch `feat/fitness-screen`, from `main`.
 - `compactNumber(value: Double, locale: Locale): String` ("325", "6.5k", "10k"), `signedNumber(value, locale)` ("+2.8k", "-1.6k", "0")
 - `AreaTrendChart(points: List<TrendPoint>, description: String, modifier, color, fromZero: Boolean = true)`: straight lines, a soft fill, a dot on the last value
 
-- [ ] Port the rest of `FitnessFormatTests` (en-US and pt-PT).
-- [ ] The card: "This week", steps with "X / day" under them (not when compact), min active, km; a bar a day in `train` on a day with a workout and grey on the others, a thin track where there are no steps, two letters under each, a dot under today. TalkBack hears the three figures and one sentence for the bars: "Friday 3,000 steps, workout; ...", future days left out. The three figures stack at large text.
-- [ ] Screenshots: full, compact, empty week; dark, font scale 2.0, pt-PT. Module gates; commit.
+- [x] Port the rest of `FitnessFormatTests` (en-US and pt-PT).
+- [x] The card: "This week", steps with "X / day" under them (not when compact), min active, km; a bar a day in `train` on a day with a workout and grey on the others, a thin track where there are no steps, two letters under each, a dot under today. TalkBack hears the three figures and one sentence for the bars: "Friday 3,000 steps, workout; ...", future days left out. The three figures stack at large text.
+- [x] Screenshots: full, compact, empty week; dark, font scale 2.0, pt-PT. Module gates; commit.
 
 ### Task 3: The screen
 
 **Files:**
-- Create: `feature/progress/domain` `model/{FitnessBody,Vo2Rating}.kt`, `repository/FitnessBodyRepository.kt`, `usecase/FitnessReads.kt`; `data` `remote/FitnessBodyMappers.kt`, `repository/FitnessBodyRepositoryImpl.kt`; `ui` `fitness/{FitnessScreen,FitnessViewModel,FitnessCards,WorkoutRows}.kt` and the workout icons
+- Create: `feature/progress/domain` `model/{FitnessBody,Vo2Rating}.kt`, `repository/FitnessBodyRepository.kt`, `usecase/LoadFitnessBody.kt`; `data` `remote/FitnessBodyMappers.kt`, `repository/FitnessBodyRepositoryImpl.kt`; `ui` `fitness/{FitnessScreen,FitnessViewModel,FitnessCards,TrendCards,WorkoutRows}.kt` and the workout icons
 - Modify: `Route.kt` (`Route.Fitness`), `ProgressEntries.kt`, `ProgressDataModule.kt`, `SharedApiModule.kt`, `NutritionDataModule.kt`
-- Test: domain `Vo2RatingTest.kt`; data `FitnessBodyRepositoryTest.kt`; ui `FitnessViewModelTest.kt`, `FitnessScreenshotTest.kt`
+- Test: domain `Vo2RatingTest.kt`; data `FitnessBodyRepositoryImplTest.kt`; ui `FitnessViewModelTest.kt`, `FitnessScreenshotTest.kt`
 
 **Interfaces produced:**
-- `FitnessBody(weightKg: Double?, born: LocalDate?, sex: String?, goal: DailyGoal?)`, `DailyGoal(kind: String, calories: Double, proteinG: Double)`
+- `FitnessBody(weightKg: Double?, born: LocalDate?, sex: String?, goal: CalorieGoal?)`, `CalorieGoal(kind: String, calories: Double, proteinG: Double)`
 - `enum class Vo2Rating { Poor, Fair, Good, Excellent }` with `vo2Rating(value: Double, age: Int?, sex: String?)`
-- `LoadFitness(today)`, `LoadFitnessBody()`
+- `LoadFitnessBody()`; movement is read through `FitnessReader` (`:core:common`), which Today uses too
 
-- [ ] Port `VO2RatingTests` and `FitnessStoreTests`, less its sync test. Add: `a failed first read shows the error and still the weight`; `a failed later read keeps what is shown`; `a failed weight read keeps the last one`; `coming back reads again`; `a new weight is read when its write ends`; `past midnight the week moves on`; `an unavailable source says so`; `signed out shows nothing`.
-- [ ] The screen (`fitness-screen`), in iOS's order: the empty card, the week, Recent with "2 this week" and See all → `Route.ActivityHistory` (five workouts at most), Weight and Goal → `Route.BodyAndGoal`, Steps with its chart and the last five days against the day before, VO2 max with its rating, chart and an About note that names no Apple Watch.
-- [ ] Screenshots: full, empty, unavailable, failed, no weight and no goal; dark, font scale 2.0, pt-PT. Module gates; commit.
+- [x] Port `VO2RatingTests` and `FitnessStoreTests`, less its sync test. Add: `a failed first read shows the error and still the weight`; `a failed later read keeps what is shown`; `a failed weight read keeps the last one`; `coming back reads again`; `a new weight is read when its write ends`; `past midnight the week moves on`; `an unavailable source says so`; `signed out shows nothing`.
+- [x] The screen (`fitness-screen`), in iOS's order: the empty card, the week, Recent with "2 this week" and See all → `Route.ActivityHistory` (five workouts at most), Weight and Goal → `Route.BodyAndGoal`, Steps with its chart and the last five days against the day before, VO2 max with its rating, chart and an About note that names no Apple Watch.
+- [x] Screenshots: full, empty, unavailable, failed, no weight and no goal; dark, font scale 2.0, pt-PT. Module gates; commit.
 
 ### Task 4: Today's card
 
 **Files:**
 - Modify: `feature/today/ui` `today/{TodayViewModel,TodayUiState,TodayEvent,TodayScreen}.kt`, `Fakes.kt`
 - Create: `feature/today/ui` `today/FitnessHolder.kt`
-- Test: `TodayViewModelTest.kt`, `FitnessHolderTest.kt`, `TodayScreenScreenshotTest.kt`
+- Test: `TodayLiveCardsTest.kt`
 
-- [ ] Failing tests: `an unavailable source shows no card and is never read`; `the card opens Fitness`; `a failed read keeps the week`; `the page does not wait for it`; `a pull is over however long it takes`.
-- [ ] The compact card (`fitness-week`) after Your Week and before My Day, as iOS; an available source with nothing read yet shows an empty week. The existing Today goldens do not change.
-- [ ] Module gate; commit.
+- [x] Failing tests: `an unavailable source shows no card and is never read`; `the card opens Fitness`; `a failed read keeps the week`; `the page does not wait for it`; `a pull is over however long it takes`.
+- [x] The compact card (`fitness-week`) after Your Week and before My Day, as iOS; an available source with nothing read yet shows an empty week. The existing Today goldens do not change.
+- [x] Module gate; commit.
 
 ### Task 5: The two sources, the flow, and closing
 
@@ -108,8 +108,8 @@ Branch `feat/fitness-screen`, from `main`.
 - Modify: `app/build.gradle.kts` (`src/local/kotlin` in `debug` and `minified`), the two local manifests, `maestro/README.md`, `maestro/run.sh`
 - Test: `app/src/testDebug/kotlin/.../demo/DemoFitnessSourceTest.kt`
 
-- [ ] `DemoFitnessSource` is iOS's data plus a few VO2 max readings, which iOS's demo lacks and the card needs. `DemoHealthProvider` is a content provider that is not exported and serves nothing: it is how a local build hears of the first activity's extras without a line in `main`.
-- [ ] `./gradlew check :app:assembleRelease`, then look for `DemoFitness` and `demo-health` in the release APK: none.
-- [ ] The flow `fitness` (`--consented --biometrics`): Today's card, the screen, a workout, See all and back, Log weight and back, the steps and VO2 max. Then `daily-loop`, which asks for no demo data: no `fitness-week` on Today. Both on `debug` and `minified`, API 37 and 28.
-- [ ] READMEs of the modules touched, the spec's "where Android differs", `docs/navigation.md`. Tick "Fitness-week card opens Fitness"; "Fitness screen from Health Connect" stays open, since demo data is not Health Connect. In the handoff: the trial is merged, the order of step 2, what Track H has to connect (decision 8).
+- [x] `DemoFitnessSource` is iOS's data plus a few VO2 max readings, which iOS's demo lacks and the card needs. `DemoHealthProvider` is a content provider that is not exported and serves nothing: it is how a local build hears of the first activity's extras without a line in `main`.
+- [x] `./gradlew check :app:assembleRelease`, then look for `DemoFitness` and `demo-health` in the release APK: none.
+- [x] The flow `fitness` (`--consented --biometrics`): Today's card, the screen, a workout, See all and back, Log weight and back, the steps and VO2 max. Then `daily-loop`, which asks for no demo data: no `fitness-week` on Today. Both on `debug` and `minified`, API 37 and 28.
+- [x] READMEs of the modules touched, the spec's "where Android differs", `docs/navigation.md`. Tick "Fitness-week card opens Fitness"; "Fitness screen from Health Connect" stays open, since demo data is not Health Connect. In the handoff: the trial is merged, the order of step 2, what Track H has to connect (decision 8).
 - [ ] A review by a fresh reviewer and its fixes; push, open the draft pull request, CI green, then ask before merging.
