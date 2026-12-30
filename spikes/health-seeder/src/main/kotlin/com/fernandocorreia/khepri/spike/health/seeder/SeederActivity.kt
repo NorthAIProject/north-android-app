@@ -5,6 +5,8 @@ import android.os.Bundle
 import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.health.connect.client.HealthConnectClient
+import androidx.health.connect.client.PermissionController
+import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.records.ActiveCaloriesBurnedRecord
 import androidx.health.connect.client.records.DistanceRecord
 import androidx.health.connect.client.records.ElevationGainedRecord
@@ -31,12 +33,17 @@ import kotlinx.coroutines.launch
 /**
  * Writes made-up health data, as a watch's app would.
  *
- *     adb shell am start -n .../.SeederActivity --es run all|steps
+ *     adb shell am start -n .../.SeederActivity --es run ask|all|steps
  */
 class SeederActivity : ComponentActivity() {
     private val scope = CoroutineScope(Dispatchers.Main)
     private val zone: ZoneId get() = ZoneId.systemDefault()
     private val watch = Device(type = Device.TYPE_WATCH, manufacturer = "Spike", model = "S4")
+
+    /** An app joins the list whose data is added up only when it is allowed on this screen, not by `pm grant`. */
+    private val ask = registerForActivityResult(PermissionController.createRequestPermissionResultContract()) {
+        Log.i(TAG, "seeder ask: granted ${it.size}")
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -50,6 +57,7 @@ class SeederActivity : ComponentActivity() {
 
     private fun run(intent: Intent) {
         val what = intent.getStringExtra("run") ?: return
+        if (what == "ask") return ask.launch(written)
         scope.launch {
             try {
                 val today = LocalDate.now(zone)
@@ -129,5 +137,10 @@ class SeederActivity : ComponentActivity() {
 
     private companion object {
         const val TAG = "S4"
+        val written = listOf(
+            StepsRecord::class, SleepSessionRecord::class, ExerciseSessionRecord::class, HeartRateRecord::class,
+            HeartRateVariabilityRmssdRecord::class, ActiveCaloriesBurnedRecord::class, DistanceRecord::class,
+            ElevationGainedRecord::class, WeightRecord::class,
+        ).map { HealthPermission.getWritePermission(it) }.toSet()
     }
 }

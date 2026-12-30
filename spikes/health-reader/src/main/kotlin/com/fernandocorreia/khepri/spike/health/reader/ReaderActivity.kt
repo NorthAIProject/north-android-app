@@ -38,8 +38,10 @@ class ReaderActivity : ComponentActivity() {
         when (val what = intent.getStringExtra("run") ?: return) {
             "ask" -> ask.launch(Checks.permissions)
             "schedule" -> {
-                val work = PeriodicWorkRequest.Builder(ReadWorker::class.java, 15, TimeUnit.MINUTES).build()
-                WorkManager.getInstance(this).enqueueUniquePeriodicWork("s4", ExistingPeriodicWorkPolicy.UPDATE, work)
+                val work = PeriodicWorkRequest.Builder(ReadWorker::class.java, 15, TimeUnit.MINUTES)
+                    // Long enough to leave the app and end its process first.
+                    .setInitialDelay(20, TimeUnit.SECONDS).build()
+                WorkManager.getInstance(this).enqueueUniquePeriodicWork("s4", ExistingPeriodicWorkPolicy.CANCEL_AND_REENQUEUE, work)
                 Log.i(TAG, "schedule: done")
             }
             else -> scope.launch { Checks(this@ReaderActivity).run(what) }

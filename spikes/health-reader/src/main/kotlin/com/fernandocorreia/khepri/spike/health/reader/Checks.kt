@@ -48,7 +48,7 @@ class Checks(private val context: Context) {
             "workout" -> workout()
             "token" -> tokenTypes.forEach { type -> say("token ${type.simpleName}") { newToken(type); "stored" } }
             "changes" -> tokenTypes.forEach { changes(it) }
-            "badtoken" -> say("bad token") { "changes ${client.getChanges("not-a-token").changes.size}" }
+            "badtoken" -> say("bad token") { client.getChanges("not-a-token").let { "changes ${it.changes.size}, expired ${it.changesTokenExpired}" } }
             "write" -> write()
         }
     }

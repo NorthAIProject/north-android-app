@@ -653,11 +653,11 @@ Read `WorkoutSession.swift` in full before starting; it is the specification.
 ### 11.3 Health Connect (`:core:health`; iOS: `K/khepri/Core/Health/`)
 
 - Read about 30 types (list in `K/khepri/Core/Permissions/Permissions.swift`): daily totals or averages, sleep nights and stages, blood pressure, workouts with heart rate, distance and climb. Port the payload shape and metric names from `HealthPayload.swift` and the activity mapping from `HealthActivityMapping.swift`.
-- Sync rules: first sync reads 30 days; later syncs start 2 days before the last; one-off 90-day backfill. Run on foreground, from Settings, and in the background (periodic WorkManager with change tokens).
-- Each daily total is keyed by its start of day, so re-sending replaces it.
+- Sync rules: first sync reads 30 days; later syncs start 2 days before the last; one-off 90-day backfill, 30 days without the history permission. Run on foreground, from Settings, and in the background (periodic WorkManager, where the feature is there and its permission given; a changes token per type only says whether there is anything new).
+- Each daily total is keyed by its start of day, so re-sending replaces it. A day runs between two midnights on the phone, read with `aggregate`: `aggregateGroupByPeriod` goes by the time zone in each record.
 - Write finished strength workouts as exercise sessions.
 - The Fitness screen reads Health Connect directly.
-- Known mismatches to settle in the spike: HRV is RMSSD in Health Connect (iOS sends SDNN); stand hours, exercise minutes, time in daylight and walking heart rate average have no match.
+- Every metric and what becomes of it: `docs/spikes/S4-health-connect.md`. HRV is RMSSD here and SDNN on iOS, so it is sent as `hrv_rmssd`, which the backend does not read yet; stand hours, exercise minutes, time in daylight and walking heart rate average have no match and are dropped.
 
 ### 11.4 Widgets, share target, shortcuts
 
