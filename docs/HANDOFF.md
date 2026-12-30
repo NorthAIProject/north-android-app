@@ -4,7 +4,7 @@
 
 ## Goal
 
-The Android app does everything the iOS app does, on the same backend. `docs/parity-checklist.md` is the measure: 116 rows ticked, 101 open. A row is ticked only when a flow or test asserts it, so an open row is often built and unproven.
+The Android app does everything the iOS app does, on the same backend. `docs/parity-checklist.md` is the measure: 135 rows ticked, 82 open once #38 is merged. A row is ticked only when a flow or test asserts it, so an open row is often built and unproven.
 
 ## Where it stands
 
@@ -20,8 +20,16 @@ Merged last: awards (#27), the Rumosol name and links (#28, #30), Today's live c
 
 - CI is green on `main` at `f3e63761`, with everything up to #35, which recorded the screenshots in the new colours.
 - The whole Maestro suite last ran on 2026-12-29, Android 17 `debug`, before #28 to #33 reached the branch: 39 of 42 passed. The other three passed once `main` had the Rumosol name.
-- **Not run since:** the other flows, `minified`, and Android 9. No flow has run with the new colours or the midnight fix.
+- With the new colours and the midnight fix, only the eight flows of #38 have run, see below. **Not run since:** the other 36, on any build or Android version.
 - **Never done:** a real phone, TalkBack, and side by side with an iPhone.
+
+## In review: prove what is already built
+
+Branch `test/prove-built-rows`, pull request #38, plan in `docs/plans/phase-3-prove-built-rows.md`. Tests, flows and docs only; no app code. The checklist goes from 116 to 135 ticked, 82 open.
+
+- Eight rows by unit tests, eleven by flows. `sign-up` and `meal-import` are new; `smoke-sign-in`, `decisions`, `coach-chat`, `awards` and `onboarding` have new steps.
+- Those seven and `plan-import` passed on 2026-12-29 on `debug` and `minified`, Android 17, and `minified`, Android 9, on a build with the new colours. The other flows were not run again.
+- Left open on purpose: the camera and the photo picker for a plan (`stub-ai.py` cannot read a photo of a plan), and a crew link tapped twice, which needs the crew space (E4).
 
 ## Set up a laptop
 
@@ -45,7 +53,7 @@ Before starting, read `CLAUDE.md`, then `docs/feature-template.md`, then the mod
 
 In this order. Each is its own session and branch, with a task-level plan in `docs/plans/` first.
 
-1. **Prove what is already built.** Many open rows in Root and shell, Deep links, Auth, Coach and Plan import have code and often a flow that taps through them. Add the missing assertion, run it, tick the row. For Awards, `awards.yaml` still has to assert `monthly-challenge`. No backend work needed.
+1. **Prove what is already built.** In review, see above. What it leaves needs a real device, an iPhone beside it, or a feature that is not built.
 2. **Health Connect trial (S4), then the Fitness screen.** S4 in `docs/plans/phase-0-spikes.md` has no result in `docs/spikes/`, and Phase 4 health depends on it. Then the Fitness screen against a demo source (Lane C item 7), Health Connect behind it (Phase 4, Track H), and last the fitness-week card on Today, which opens it. The backend already accepts `health_connect`.
 3. **Crews (E4, then E5).** The largest feature still missing. It can be built and tested on an emulator; `--crew` seeds one with two members. Push for crew messages waits for step 4.
 4. **Push, reminders, widgets, share.** Push is blocked, see below. Reminders, widgets, the share target and shortcuts are not, but S6 (alarms) and S10 (check-in notification) also have no result yet.
@@ -65,6 +73,8 @@ Read on the `main` branches on 2026-12-29; details in `docs/backend-prerequisite
 ## Compare with iOS 1.0.6
 
 `north-ios` #121 brought the new colours to iOS, with fixes Android has not been compared with: readable small and quiet text, the edge of the welcome screen's wash, the contrast of the tour's text, and the centred award page.
+
+Found on 2026-12-29 by reading the code, not fixed: iOS draws the selected Sign In / Sign Up label in `signalText` (`LoginScreen.swift`), Android in `foreground` (`ModeSwitch.kt`), and iOS puts an icon in front of the sign-in banner's text, which `Banner.kt` does not. Fixing them records the login screenshots again. The other uses of `signalText` in `khepri/` match, except the crew messages, which Android does not have, and `CheckInPresentation.swift`, not looked at.
 
 ## Small things left on Today
 
@@ -92,6 +102,6 @@ Read on the `main` branches on 2026-12-29; details in `docs/backend-prerequisite
 
 ## Ground rules
 
-- Ask the owner before pushing, opening a pull request or merging. Merging the web app or the infrastructure repo deploys to production.
+- Your own branch and its draft pull request need no asking (`CLAUDE.md`, Handoff). Ask the owner before merging, releasing or deploying. Merging the web app or the infrastructure repo deploys to production.
 - Tests and flows use stub servers and throwaway accounts, never real keys, real accounts or production.
 - Blood pressure, sleep stages, health samples and trends are never written to disk, saved state included.

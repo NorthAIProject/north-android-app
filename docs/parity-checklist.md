@@ -10,48 +10,54 @@ Add a row when you find an iOS behaviour that is missing here; the Swift code is
 
 | ☐ | Behaviour | Ph | How |
 |---|---|---|---|
-| ☐ | Launching spinner, then the right phase | 1 | U |
+| ☑ | Launching spinner, then the right phase | 1 | U |
 | ☑ | Signed out shows login | 1 | M |
-| ☐ | Failed phase shows Try Again and Sign Out | 1 | U |
-| ☐ | Unreadable token shows a waiting screen and never signs out | 1 | U |
+| ☑ | Failed phase shows Try Again and Sign Out | 1 | U |
+| ☑ | Unreadable token shows a waiting screen and never signs out | 1 | U |
 | ☑ | Onboarding phase shows the wizard | 3 | M |
 | ☑ | AI consent gate covers everything until answered | 2 | M |
 | ☑ | Declined consent: Coach tab shows "AI is off", orb hidden | 3 | M |
-| ☐ | Five tabs, each keeps its own stack | 1 | M |
-| ☐ | Re-selecting a tab pops to root and reloads | 1 | M |
+| ☑ | Five tabs, each keeps its own stack | 1 | M |
+| ☑ | Re-selecting a tab pops to root and reloads | 1 | M |
 | ☐ | More tab badge shows crew unread count | 3 | M |
 | ☐ | Tab bar hidden in a coach thread and full-screen flows | 3 | S |
-| ☐ | 401 signs out; workout snapshot kept for the same account | 3 | U |
+| ☑ | 401 signs out; workout snapshot kept for the same account | 3 | U |
 | ☐ | Explicit sign-out clears everything and unregisters push | 4 | U |
 | ☐ | On foreground: sync health, refresh unread and awards, retry sets | 4 | D |
+
+Proved 2026-12-29 by tests: the phases and their screens by `SessionManagerTest` and `RootContentTest`; a rejected token by `SessionManagerTest`, and the workout it leaves for the same account by `DatabaseCleanerTest`, `RoomWorkoutStoreTest` and `WorkoutReturnTest`. The tabs by `smoke-sign-in` on `debug` and `minified`, Android 17, and `minified`, Android 9: Goals left open under More is there on return, and More again goes to its root. The reload is `TabHostTest`.
 
 ## Deep links and routing
 
 | ☐ | Behaviour | Ph | How |
 |---|---|---|---|
-| ☐ | Every row of the link table in `docs/navigation.md` | 1 | U |
+| ☑ | Every row of the link table in `docs/navigation.md` | 1 | U |
 | ☐ | `khepri://`, `https://kheprios.com/app/…` and `https://rumosol.com/app/…` open the app | 1 | D |
 | ☐ | `/i/<code>` and `/i/c/<code>` verified app links | 3 | D |
-| ☐ | Link while signed out is held and replayed after sign-in | 1 | U |
+| ☑ | Link while signed out is held and replayed after sign-in | 1 | U |
 | ☐ | Invite and crew-join codes survive sign-up and onboarding | 3 | M |
-| ☐ | Unknown link falls back to the browser | 1 | U |
+| ☑ | Unknown link falls back to the browser | 1 | U |
 | ☐ | Same crew push tapped twice still lands | 3 | U |
+
+Proved 2026-12-29 by `DeepLinkParserTest`, `NavigationStateTest`, `LinkIntentTest` and `QueuedNavigatorTest`. Open: a crew link tapped twice is routed twice (`QueuedNavigatorTest`, `NavPlannerTest`), but there is no crew space to land in before E4.
 
 ## Auth
 
 | ☐ | Behaviour | Ph | How |
 |---|---|---|---|
-| ☐ | Email sign-in | 1 | M |
-| ☐ | Email sign-up with strength meter and mismatch error | 1 | M |
+| ☑ | Email sign-in | 1 | M |
+| ☑ | Email sign-up with strength meter and mismatch error | 1 | M |
 | ☐ | Sign In / Sign Up switch animates, respects reduce motion | 1 | S |
 | ☐ | Error banner announced, error haptic | 1 | S |
-| ☐ | Forgot password sheet | 1 | M |
+| ☑ | Forgot password sheet | 1 | M |
 | ☐ | Google sign-in | 3 | D |
 | ☐ | Passkey sign-in | 3 | D |
 | ☐ | Create account with a passkey | 3 | D |
 | ☐ | Sign in with Apple (web flow) for an iOS-created account | 3 | D |
-| ☐ | Rate-limit (429) message | 1 | U |
+| ☑ | Rate-limit (429) message | 1 | U |
 | ☐ | 3D emblem on login, flat fallback | 5 | D |
+
+Proved 2026-12-29 by `smoke-sign-in` and `sign-up` on `debug` and `minified`, Android 17, and `minified`, Android 9: a refused sign-in, the reset sheet and what it says once sent, a weak password, two that differ, and a new account in the wizard. The local backend sends no real email. The 429 is `AuthRepositoryImplTest` (read from the server) and `LoginScreenScreenshotTest` (said above the form).
 
 ## Onboarding and tour
 
@@ -64,9 +70,9 @@ Add a row when you find an iOS behaviour that is missing here; the Swift code is
 | ☐ | Notification primer leads to the permission request | 3 | D |
 | ☐ | 3D mascot on welcome, flat fallback | 5 | D |
 | ☐ | Three-step tour with spotlight | 3 | S |
-| ☐ | "Show Me Around" restarts the tour | 3 | M |
+| ☑ | "Show Me Around" restarts the tour | 3 | M |
 
-Proved 2026-12-12 by `onboarding` and `onboarding-resume` on `debug` and `minified`. Open: the notification primer needs a real device (the emulator dialog and the Robolectric cases pass); Health waits for Phase 4's Health Connect request; the 3D mascot for Phase 5 and the owner's art gate; the tour needs its side-by-side check with iOS; "Show Me Around" needs Lane D's Settings row (`GuidedTour.restart()` is tested). Invite and crew-join codes are Lane E.
+Proved 2026-12-12 by `onboarding` and `onboarding-resume` on `debug` and `minified`. Open: the notification primer needs a real device (the emulator dialog and the Robolectric cases pass); Health waits for Phase 4's Health Connect request; the 3D mascot for Phase 5 and the owner's art gate; the tour needs its side-by-side check with iOS. "Show Me Around" was proved 2026-12-29 by `onboarding`, from Settings. Invite and crew-join codes are Lane E.
 
 ## Today and My Day
 
@@ -103,7 +109,7 @@ Today's live cards and the body sheet proved 2026-12-29 by `first-week`, `today-
 
 | ☐ | Behaviour | Ph | How |
 |---|---|---|---|
-| ☐ | Conversation list, reflection threads, swipe delete, empty state | 3 | M |
+| ☑ | Conversation list, reflection threads, swipe delete, empty state | 3 | M |
 | ☐ | Header ring states | 3 | S |
 | ☑ | Reply streams token by token; stop button | 3 | M |
 | ☑ | Inline exercise cards open the exercise sheet | 3 | M |
@@ -115,10 +121,10 @@ Today's live cards and the body sheet proved 2026-12-29 by `first-week`, `today-
 | ☑ | Coach orb: tap opens Coach | 3 | M |
 | ☐ | Coach orb: hold to dictate, spoken reply, "Open in chat" | 4 | D |
 | ☑ | Memories: keep, discard, pin, exclude, edit, forget, add | 3 | M |
-| ☐ | Decisions: list, new, outcome, single-decision link | 3 | M |
+| ☑ | Decisions: list, new, outcome, single-decision link | 3 | M |
 | ☑ | "Ask the coach about this" opens a draft, unsent | 3 | M |
 
-Proved 2026-12-16 by `coach-chat`, `coach-approval`, `coach-attach`, `ai-off`, `quick-coach` and `memories` on `debug` and `minified`. Open: the list's flow covers swipe delete, Undo and the empty state, but a reflection is started only by `CoachViewModelTest`; a decision link (`khepri://decisions/<id>`) is covered by `DeepLinkParserTest` and `NavPlannerTest` and opens the same screen the `decisions` flow drives, but no flow opens one; a reply that goes on while the app is away passes in `coach-chat` on the emulator and still needs a real device; the header ring and the ended reflection need their side-by-side check with iOS; the orb's voice is Phase 4; "Ask the coach about this" lives on the Daily Post and was proved with it, 2026-12-24. Attachments are Photo Library and Files: Take Photo waits for a `FileProvider` (see `docs/feature-specs/coach.md`).
+Proved 2026-12-16 by `coach-chat`, `coach-approval`, `coach-attach`, `ai-off`, `quick-coach` and `memories` on `debug` and `minified`. Proved 2026-12-29: a reflection started from the header's menu and listed (`coach-chat`), and a link to one decision (`decisions`). Open: a reply that goes on while the app is away passes in `coach-chat` on the emulator and still needs a real device; the header ring and the ended reflection need their side-by-side check with iOS; the orb's voice is Phase 4; "Ask the coach about this" lives on the Daily Post and was proved with it, 2026-12-24. Attachments are Photo Library and Files: Take Photo waits for a `FileProvider` (see `docs/feature-specs/coach.md`).
 
 ## Training
 
@@ -168,13 +174,13 @@ Built 2026-12-23. `workout` passes on `debug` and `minified`, Android 17 and 9, 
 
 ## Plan import
 
-Built 2026-12-22 except the last two rows. `plan-import` passes on `debug` and `minified` (2026-12-23) with a workout plan from a file; the rows wait for the camera, the photo picker and a meal plan on a device. Build with AI is the `nutrition` flow.
+Built 2026-12-22 except the last two rows. `plan-import` passes on `debug` and `minified` (2026-12-23) with a workout plan from a file, reviewed and saved, and `meal-import` (2026-12-29) with a meal plan: refused until it has a carb type, added up again after a weight changed, and saved. The first row waits for the camera and the photo picker on a device. Build with AI is the `nutrition` flow.
 
 | ☐ | Behaviour | Ph | How |
 |---|---|---|---|
 | ☐ | Import a workout plan from camera, photo, file | 3 | M |
-| ☐ | Draft review and commit | 3 | M |
-| ☐ | Import a meal plan; preview; commit | 3 | M |
+| ☑ | Draft review and commit | 3 | M |
+| ☑ | Import a meal plan; preview; commit | 3 | M |
 | ☐ | Partial import message (Hevy lift import only, not a plan import) | 3 | M |
 | ☑ | Build a meal plan with AI | 3 | M |
 
@@ -254,12 +260,12 @@ The `nutrition` flow. Say a Meal takes typed text there; speaking it is Phase 4.
 | ☐ | Phone number verification (when configured) | 3 | S |
 | ☐ | Facebook friends (when configured) | 3 | S |
 | ☑ | Other people's profile, workouts, awards | 3 | M |
-| ☐ | Awards screen, detail, monthly challenge | 3 | M |
+| ☑ | Awards screen, detail, monthly challenge | 3 | M |
 | ☐ | Unlock celebration with coin flip | 3 | S |
 
 Friends, the leaderboard and invite links proved 2026-12-26 by `friends` on `debug` and `minified`, Android 17 and 9: kudos kept by the server, a friend's workout and profile, a handle nobody has, an invite link tapped outside the app, and a board joined from the board. Sharing refusals, late answers and double taps are covered by the ViewModel tests. Crew-join codes wait for E4. Open: the side-by-side check with iOS.
 
-Awards proved 2026-12-28 by `awards` and `friends` on `debug` and `minified`, Android 17, and `minified`, Android 9: one waiting at sign-in, there again after the app was stopped before Done and gone after it; a first workout celebrated once its summary is closed; View on Profile, the card on Progress, the awards screen and a sheet; a friend's coin in the feed and their whole list. Open: a step in `awards` that looks for the monthly challenge (unit tests and goldens cover it), and the celebration's coin flip, which no flow can see, beside iOS.
+Awards proved 2026-12-28 by `awards` and `friends` on `debug` and `minified`, Android 17, and `minified`, Android 9: one waiting at sign-in, there again after the app was stopped before Done and gone after it; a first workout celebrated once its summary is closed; View on Profile, the card on Progress, the awards screen and a sheet; a friend's coin in the feed and their whole list. The monthly challenge on the awards screen was added to `awards` 2026-12-29. Open: the celebration's coin flip, which no flow can see, beside iOS.
 
 ## Crews
 

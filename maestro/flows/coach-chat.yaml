@@ -141,3 +141,20 @@ appId: ${APP_ID}
       id: "conversation-row"
     timeout: 15000
 - takeScreenshot: list
+# A reflection, from the menu under New Chat: a conversation of its own.
+- longPressOn:
+    id: "new-conversation"
+- tapOn: "New Reflection"
+- extendedWaitUntil:
+    visible:
+      id: "composer"
+    timeout: 15000
+- takeScreenshot: reflection
+- tapOn:
+    id: "coach-leading"
+- extendedWaitUntil:
+    visible:
+      id: "conversation-row"
+      index: 1
+    timeout: 15000
+- takeScreenshot: list-with-reflection

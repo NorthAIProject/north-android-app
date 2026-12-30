@@ -1,4 +1,4 @@
-# Sign in, visit every tab, follow a link, sign out. Credentials come from the
+# Sign in, visit every tab, leave a page open under one and find it again, follow a link, sign out. Credentials come from the
 # command line (-e EMAIL=… -e PASSWORD=…); never write them here. See ../README.md.
 appId: ${APP_ID}
 ---
@@ -33,6 +33,42 @@ appId: ${APP_ID}
     id: "tab-more"
 - assertVisible:
     id: "more-screen"
+# Each tab keeps its own stack: Goals, left open under More, is there on return. More again goes back to
+# its root.
+- scrollUntilVisible:
+    element:
+      id: "more-row-goals"
+    centerElement: true
+- tapOn:
+    id: "more-row-goals"
+- extendedWaitUntil:
+    visible:
+      id: "goals-new"
+    timeout: 10000
+- tapOn:
+    id: "tab-today"
+- assertVisible:
+    id: "today-screen"
+- assertNotVisible:
+    id: "goals-new"
+- tapOn:
+    id: "tab-progress"
+- assertVisible:
+    id: "insights-screen"
+- tapOn:
+    id: "tab-more"
+- extendedWaitUntil:
+    visible:
+      id: "goals-new"
+    timeout: 10000
+- tapOn:
+    id: "tab-more"
+- extendedWaitUntil:
+    visible:
+      id: "more-screen"
+    timeout: 10000
+- assertNotVisible:
+    id: "goals-new"
 - tapOn:
     id: "tab-today"
 - assertVisible:

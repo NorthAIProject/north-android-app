@@ -23,7 +23,7 @@ Five tabs: Today, Coach, Training, Progress, More. One saved back stack per tab 
 | `StartWorkout(day)` | Training, that day, workout started |
 | `NextWorkout(start)` | Training, next session resolved once the plan loads |
 | `Section(id)` | More section by web name: goals, check-ins, progress-check, reports, memories, knowledge, nutrition, care, mind, decisions, friends, crews, inbox, daily, awards |
-| `Decision(id)`, `Goal(id)` | More → list → that item |
+| `Decision(id)`, `Goal(id)`, `Report(id)` | More → list → that item (`Report` is Android only) |
 | `CheckIn(mood)` | More → Check-ins with the mood preset |
 | `CheckInFlow`, `WeeklyReview`, `Horizon`, `FirstWeekReview` | Sheet over the current tab; one already open under a page it opened closes that page |
 | `Invite(code)`, `CrewJoin(code)` | Code persisted, redeemed once signed in; opens Friends or Crews |
@@ -55,6 +55,7 @@ Five tabs: Today, Coach, Training, Progress, More. One saved back stack per tab 
 | `first-week/review` | FirstWeekReview; `first-week` alone → Today |
 | `exercises/<slug>` | Exercise |
 | `settings`, `weekly`, `horizon`, `more` | Settings, WeeklyReview, Horizon, More |
+| `reports/<uuid>` | Report (Android only; iOS opens the list) |
 | any section id | Section |
 
 Unknown links return nothing so the caller can open the browser. OAuth returns use `khepri://fitness/strava`, `khepri://friends/facebook`, and the new `khepri://auth/apple`.

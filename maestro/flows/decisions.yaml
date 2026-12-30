@@ -1,8 +1,8 @@
 # Decisions, from the More section link: a decision opens on its own screen,
 # where how it turned out and whether it held are saved and the list and its
 # calibration line show them; a new one comes from the sheet; a swipe deletes
-# one and Undo brings it back. Needs a new account with --decision; see
-# ../README.md.
+# one and Undo brings it back; last, a link to the first one opens it over the
+# list. Needs a new account with --decision; see ../README.md.
 appId: ${APP_ID}
 ---
 - runFlow: ../common/sign-in.yaml
@@ -71,3 +71,18 @@ appId: ${APP_ID}
 - extendedWaitUntil:
     visible: "Morning or evening runs"
     timeout: 5000
+# A link to one decision, as a nudge sends: its screen, and Back leads to the list.
+- openLink: khepri://decisions/${DECISION}
+- extendedWaitUntil:
+    visible:
+      id: "decision-outcome"
+      text: "Three days held all month."
+    timeout: 20000
+- takeScreenshot: linked
+- back
+- extendedWaitUntil:
+    visible:
+      id: "decision-row"
+    timeout: 10000
+- assertNotVisible:
+    id: "decision-screen"

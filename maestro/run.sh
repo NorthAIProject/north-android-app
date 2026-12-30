@@ -80,7 +80,7 @@ for flow in "$@"; do
     reports) seed=(--consented --reports) ;;
     weekly-review) seed=(--consented --reports --goals) ;;
     recap) seed=(--consented --history 14 --past-days 4 --checked-in --private) ;;
-    nutrition) seed=(--consented --biometrics) ;;
+    nutrition | meal-import) seed=(--consented --biometrics) ;;
     check-ins) seed=(--consented --past-days 2 --inbox) ;;
     nudges) seed=(--consented --nudges) ;;
     daily-post) seed=(--consented --daily-post) ;;
@@ -147,6 +147,15 @@ for flow in "$@"; do
             continue
         }
     fi
+    if [ "$flow" = meal-import ]; then
+        "$adb" push maestro/fixtures/khepri-import-meals.csv /sdcard/Download/ > /dev/null &&
+            "$adb" shell touch /sdcard/Download/khepri-import-meals.csv &&
+            index /sdcard/Download/khepri-import-meals.csv || {
+            echo "$flow ($variant): pushing the file failed"
+            failed=1
+            continue
+        }
+    fi
     if [ "$flow" = knowledge ]; then
         "$adb" push maestro/fixtures/khepri-knee-plan.md /sdcard/Download/ > /dev/null &&
             "$adb" shell touch /sdcard/Download/khepri-knee-plan.md &&
@@ -162,6 +171,7 @@ for flow in "$@"; do
     MAESTRO_CLI_NO_ANALYTICS=1 "$maestro" --device "$serial" test \
         -e APP_ID="$app" -e SDK="$sdk" -e EMAIL="$email" -e PASSWORD="$(cat "$secrets/$flow")" \
         -e INVITE="$(cat "$secrets/$flow.invite" 2> /dev/null)" \
+        -e DECISION="$(cat "$secrets/$flow.decision" 2> /dev/null)" \
         --test-output-dir "$out/$variant-$flow" \
         "maestro/flows/$flow.yaml" > "$out/$variant-$flow.log" 2>&1
     code=$?

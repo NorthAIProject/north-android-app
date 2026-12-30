@@ -68,6 +68,20 @@ class SessionManagerTest {
     }
 
     @Test
+    fun `the app is launching until the server says who is signed in`() = runTest {
+        val gate = CompletableDeferred<Unit>().also { remote.meGate = it }
+        val manager = manager()
+        assertEquals(AppPhase.Launching, manager.phase.value)
+        backgroundScope.launch { manager.start() }
+        runCurrent()
+        assertEquals(listOf("me"), journal.entries)
+        assertEquals(AppPhase.Launching, manager.phase.value)
+        gate.complete(Unit)
+        runCurrent()
+        assertEquals(AppPhase.SignedIn, manager.phase.value)
+    }
+
+    @Test
     fun `a network error on me is Failed and retry recovers`() = runTest {
         remote.me = Outcome.Err(AppError.Network(interrupted = false))
         val manager = manager()

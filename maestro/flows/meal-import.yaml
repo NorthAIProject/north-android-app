@@ -1,0 +1,120 @@
+# A meal plan imported from Nutrition: a CSV from Files is read (the backend needs no model for a sheet),
+# its foods are matched and its day added up against the goal, a weight is changed and the day adds up
+# again, it is renamed and saved, and the list and the plan itself show it. run.sh pushes the file in
+# maestro/fixtures/ first. Needs a new account that has consented and has its measurements; see ../README.md.
+appId: ${APP_ID}
+---
+- runFlow: ../common/sign-in.yaml
+- runFlow: ../common/skip-tour.yaml
+- openLink: khepri://nutrition
+- extendedWaitUntil:
+    visible:
+      id: "nutrition-plans"
+    timeout: 20000
+# A plan is held to the daily goal, so that is worked out first.
+- scrollUntilVisible:
+    element:
+      id: "set-goal"
+- tapOn:
+    id: "set-goal"
+- extendedWaitUntil:
+    visible:
+      id: "body-weight"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "work-out-goal"
+    centerElement: true
+- tapOn:
+    id: "work-out-goal"
+- scrollUntilVisible:
+    element:
+      id: "macro-goal"
+    timeout: 20000
+- pressKey: Back
+- tapOn:
+    id: "nutrition-plans"
+- scrollUntilVisible:
+    element:
+      id: "import-meal-plan"
+    centerElement: true
+- tapOn:
+    id: "import-meal-plan"
+- tapOn:
+    id: "import-choose"
+- tapOn:
+    id: "import-files"
+- runFlow:
+    file: ../common/pick-file.yaml
+    env:
+      FILE: "khepri-import-meals.csv"
+- extendedWaitUntil:
+    visible:
+      id: "import-plan-name"
+    timeout: 30000
+- tapOn:
+    id: "import-plan-name"
+- eraseText: 60
+- inputText: "Winter meals"
+- hideKeyboard
+# A sheet does not say how the carbs are spread: the server refuses the plan until that is chosen, and the
+# draft stays.
+- tapOn:
+    id: "import-save"
+- extendedWaitUntil:
+    visible:
+      id: "import-problem"
+    timeout: 20000
+- takeScreenshot: refused
+- scrollUntilVisible:
+    element:
+      id: "import-carb-type"
+    centerElement: true
+- assertVisible: "Winter meals"
+- tapOn:
+    id: "import-carb-type"
+- tapOn: "Mid carb"
+- scrollUntilVisible:
+    element:
+      id: "import-totals-0"
+    centerElement: true
+- assertVisible: ".*91 P · 63 C · 10 F.*"
+- takeScreenshot: review
+# 200 g of chicken in place of 150: the server adds the day up again.
+- scrollUntilVisible:
+    element:
+      id: "import-grams"
+      index: 0
+    centerElement: true
+- tapOn:
+    id: "import-grams"
+    index: 0
+- eraseText: 10
+- inputText: "200"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      text: ".*107 P · 63 C · 12 F.*"
+    direction: UP
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "import-save"
+      enabled: true
+    timeout: 10000
+- tapOn:
+    id: "import-save"
+- extendedWaitUntil:
+    notVisible:
+      id: "plan-import-sheet"
+    timeout: 20000
+- extendedWaitUntil:
+    visible: "Winter meals.*"
+    timeout: 20000
+- takeScreenshot: saved
+- tapOn: "Winter meals.*"
+- scrollUntilVisible:
+    element:
+      text: "Chicken breast.*200 g.*"
+    timeout: 20000
+- takeScreenshot: plan
