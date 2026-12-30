@@ -31,6 +31,8 @@ internal data class SyncRecord(
     val lastAt: Long? = null,
     val readings: Int = 0,
     val workouts: Int = 0,
+    /** Health Connect's own mark at the last sync, to ask what changed since. */
+    val mark: String? = null,
 ) {
     val last: Instant?
         get() = lastAt?.let(Instant::ofEpochMilli)

@@ -717,10 +717,10 @@
     "pt-BR": "Sincronizar o Health Connect"
   },
   "health_connect_footer": {
-    "en": "Workouts, steps, active energy, resting heart rate and sleep. Your coach sees them beside what you tell it.",
-    "es": "Entrenos, pasos, energía activa, frecuencia cardíaca en reposo y sueño. Tu entrenador los ve junto a lo que le cuentas.",
-    "pt-PT": "Treinos, passos, energia ativa, frequência cardíaca em repouso e sono. O teu treinador vê-os ao lado do que lhe contas.",
-    "pt-BR": "Treinos, passos, energia ativa, frequência cardíaca em repouso e sono. Seu treinador vê esses dados ao lado do que você conta a ele."
+    "en": "Workouts, steps, active energy, resting heart rate and sleep. Your coach sees them beside what you tell it. Workouts you finish in Rumosol can be saved to Health Connect too.",
+    "es": "Entrenos, pasos, energía activa, frecuencia cardíaca en reposo y sueño. Tu entrenador los ve junto a lo que le cuentas. Los entrenos que terminas en Rumosol también se pueden guardar en Health Connect.",
+    "pt-PT": "Treinos, passos, energia ativa, frequência cardíaca em repouso e sono. O teu treinador vê-os ao lado do que lhe contas. Os treinos que terminas no Rumosol também podem ser guardados no Health Connect.",
+    "pt-BR": "Treinos, passos, energia ativa, frequência cardíaca em repouso e sono. Seu treinador vê esses dados ao lado do que você conta a ele. Os treinos que você termina no Rumosol também podem ser salvos no Health Connect."
   },
   "stop_syncing_health_connect": {
     "en": "Stop syncing Health Connect?",
@@ -728,11 +728,17 @@
     "pt-PT": "Parar a sincronização com o Health Connect?",
     "pt-BR": "Parar de sincronizar o Health Connect?"
   },
+  "sync_with_rumosol_closed": {
+    "en": "Sync with Rumosol Closed",
+    "es": "Sincronizar con Rumosol cerrado",
+    "pt-PT": "Sincronizar com o Rumosol fechado",
+    "pt-BR": "Sincronizar com o Rumosol fechado"
+  },
   "allow_new_health_data_footer": {
-    "en": "Rumosol can now read more kinds of data from Health Connect, to compare each with your usual.",
-    "es": "Rumosol ahora puede leer más tipos de datos de Health Connect, para comparar cada uno con tus valores habituales.",
-    "pt-PT": "O Rumosol agora pode ler mais tipos de dados do Health Connect, para comparar cada um com os teus valores habituais.",
-    "pt-BR": "O Rumosol agora pode ler mais tipos de dados do Health Connect, para comparar cada um com seus valores habituais."
+    "en": "Rumosol can now do more with Health Connect. Health Connect lists what is new, and you choose what to allow.",
+    "es": "Rumosol ahora puede hacer más con Health Connect. Health Connect muestra lo nuevo y tú eliges qué permitir.",
+    "pt-PT": "O Rumosol agora pode fazer mais com o Health Connect. O Health Connect mostra o que há de novo e tu escolhes o que permitir.",
+    "pt-BR": "O Rumosol agora pode fazer mais com o Health Connect. O Health Connect mostra o que há de novo, e você escolhe o que permitir."
   },
   "in_health_connect_app_permissions": {
     "en": "In Health Connect: App permissions → Rumosol.",

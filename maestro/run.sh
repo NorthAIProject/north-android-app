@@ -71,7 +71,7 @@ index() {
 # which stay as on the iPhone, and what an iPhone had sent (--history). fitness-health-connect: nothing.
 health() {
     case $1 in
-    onboarding-health) fixture=health-connect ;;
+    onboarding-health | health-background) fixture=health-connect ;;
     *) fixture=$1 ;;
     esac
     rows="$out/$variant-$1.rows"
@@ -89,6 +89,13 @@ health() {
     diff "maestro/fixtures/$fixture.txt" "$rows"
 }
 
+# How many sessions the server holds of an account, and how many of them came through Health Connect.
+sessions() {
+    docker exec "${KHEPRI_DB_CONTAINER:-north-client-pinned-postgres-1}" psql -U north -d north -v ON_ERROR_STOP=1 -tA -F ' ' -c "
+        SELECT count(*), count(*) FILTER (WHERE source = 'health_connect') FROM activity_sessions
+        WHERE user_id = (SELECT id FROM users WHERE email = '$1')"
+}
+
 for flow in "$@"; do
     case $flow in
     daily-loop) seed=(--past-days 6 --briefing) ;;
@@ -97,7 +104,7 @@ for flow in "$@"; do
     ai-off) seed=(--declined) ;;
     memories) seed=(--consented --memories) ;;
     decisions) seed=(--consented --decision) ;;
-    training | workout) seed=(--consented --plan --biometrics) ;;
+    training | workout | workout-health) seed=(--consented --plan --biometrics) ;;
     insights) seed=(--consented --history 14 --past-days 6 --checked-in --plan --biometrics) ;;
     horizon) seed=(--consented --history 25 --lifts 10 --plan) ;;
     progress-check) seed=(--consented --progress-check) ;;
@@ -213,10 +220,14 @@ for flow in "$@"; do
     [ "$code" -eq 0 ] || verdict="FAIL (maestro exit $code, see $out/$variant-$flow.log)"
     [ "$bad" -eq 0 ] || verdict="FAIL ($bad StrictMode, crash or ANR lines)"
     case $flow in
-    health-connect | health-connect-delete | fitness-health-connect | onboarding-health)
+    health-connect | health-connect-delete | fitness-health-connect | onboarding-health | health-background)
         [ "$code" -ne 0 ] || health "$flow" "$email" || verdict="FAIL (what the server holds is not what was seeded, see above)"
         ;;
     esac
+    if [ "$flow" = workout-health ] && [ "$code" -eq 0 ]; then
+        held=$(sessions "$email")
+        [ "$held" = "3 2" ] || verdict="FAIL (the server holds '$held' sessions, all and from Health Connect, expected '3 2')"
+    fi
     if [ "$flow" = export ]; then
         "$adb" pull /sdcard/Download/khepri-export.zip "$out/$variant-export.zip" > /dev/null 2>&1
         python3 -m zipfile -t "$out/$variant-export.zip" > /dev/null 2>&1 ||

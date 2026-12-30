@@ -78,5 +78,5 @@ synced; Connect and Sync work from Fitness; a new account is asked in the wizard
   server**, since Connect alone sends nothing. The rows after a sync are `health-connect`'s and `onboarding-health`'s.
 - [x] `onboarding` and `onboarding-resume` on Android 17 (everything is allowed beforehand there, so no screen and no
   sync): done. Android 9 (no Health Connect): done. `onboarding-health`, done: a new account from a cold start allows, finishes, and its readings are on the server.
-- [ ] `debug` and `minified`, `./gradlew check`, spec, parity row "Fitness screen from Health Connect", handoff; a fresh
+- [x] `debug` and `minified`, `./gradlew check`, spec, parity row "Fitness screen from Health Connect", handoff; a fresh
   review and its fixes; CI green; ask before merging.

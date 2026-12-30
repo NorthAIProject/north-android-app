@@ -118,10 +118,12 @@ private constructor(
         if (state.value.isOver) return
         val now = clock.instant()
         over(WorkoutPhase.Finished(now), now) {
-            ports.finished.finished(state.value.startedAt, now)
             uploads.finish()
             end.tell(now)
         }
+        // On its own: neither the server, which times the end to when it hears of it, nor the next workout waits for
+        // it.
+        scope.launch { ports.grace.run(GraceNames.WORKOUT) { ports.finished.finished(state.value.startedAt, now) } }
     }
 
     /** Throws the workout away, here and on the server. */

@@ -26,8 +26,10 @@ import androidx.health.connect.client.records.SleepSessionRecord
 import androidx.health.connect.client.records.StepsRecord
 import androidx.health.connect.client.records.Vo2MaxRecord
 import androidx.health.connect.client.records.WeightRecord
+import androidx.health.connect.client.records.metadata.DataOrigin
 import androidx.health.connect.client.records.metadata.Device
 import androidx.health.connect.client.records.metadata.Metadata
+import androidx.health.connect.client.request.ReadRecordsRequest
 import androidx.health.connect.client.time.TimeRangeFilter
 import androidx.health.connect.client.units.Energy
 import androidx.health.connect.client.units.Length
@@ -35,6 +37,8 @@ import androidx.health.connect.client.units.Mass
 import androidx.health.connect.client.units.Percentage
 import androidx.health.connect.client.units.Pressure
 import androidx.health.connect.client.units.Volume
+import java.time.Duration
+import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -46,9 +50,11 @@ import kotlinx.coroutines.launch
 /**
  * Writes made-up health data, as a watch's app would.
  *
- *     adb shell am start -n .../.SeederActivity --es run ask|all|yesterday|steps
+ *     adb shell am start -n .../.SeederActivity --es run ask|all|yesterday|steps|workouts
  *
- * `yesterday` asks first, then writes one day with every kind the app reads (Track H1); the rest is what S4 tried.
+ * `yesterday` asks first, then writes one day with every kind the app reads (Track H1). `workouts` asks to read, then
+ * says how many workouts the app named in `of` saved in the last five minutes, as any other app would see them
+ * (Track H3). The rest is what S4 tried.
  */
 class SeederActivity : ComponentActivity() {
     private val scope = CoroutineScope(Dispatchers.Main)
@@ -59,6 +65,10 @@ class SeederActivity : ComponentActivity() {
     private val ask = registerForActivityResult(PermissionController.createRequestPermissionResultContract()) {
         say("allowed ${it.size} of ${written.size}")
         if (it.size == written.size && intent.getStringExtra("run") == "yesterday") seed("yesterday")
+    }
+
+    private val askToRead = registerForActivityResult(PermissionController.createRequestPermissionResultContract()) {
+        count(intent.getStringExtra("of").orEmpty())
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -74,7 +84,11 @@ class SeederActivity : ComponentActivity() {
 
     private fun run(intent: Intent) {
         val what = intent.getStringExtra("run") ?: return
-        if (what == "ask" || what == "yesterday") ask.launch(written) else seed(what)
+        when (what) {
+            "ask", "yesterday" -> ask.launch(written)
+            "workouts" -> askToRead.launch(setOf(HealthPermission.getReadPermission(ExerciseSessionRecord::class)))
+            else -> seed(what)
+        }
     }
 
     private fun seed(what: String) {
@@ -96,6 +110,20 @@ class SeederActivity : ComponentActivity() {
                 say("seeded $what: ${saved.recordIdsList.size} of ${records.size}")
             } catch (e: Exception) {
                 Log.e(TAG, "seed $what failed: ${e.javaClass.simpleName}: ${e.message}")
+            }
+        }
+    }
+
+    private fun count(app: String) {
+        scope.launch {
+            try {
+                val since = TimeRangeFilter.after(Instant.now().minus(Duration.ofMinutes(5)))
+                val found = HealthConnectClient.getOrCreate(this@SeederActivity)
+                    .readRecords(ReadRecordsRequest(ExerciseSessionRecord::class, since, setOf(DataOrigin(app))))
+                    .records
+                say("saved: ${found.size}, strength ${found.count { it.exerciseType == ExerciseSessionRecord.EXERCISE_TYPE_STRENGTH_TRAINING }}")
+            } catch (e: Exception) {
+                Log.e(TAG, "count failed: ${e.javaClass.simpleName}: ${e.message}")
             }
         }
     }

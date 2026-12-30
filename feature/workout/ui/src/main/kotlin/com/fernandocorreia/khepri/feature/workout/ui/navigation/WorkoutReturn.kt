@@ -14,7 +14,8 @@ import kotlinx.coroutines.launch
 
 /**
  * Each time someone is signed in, launch included, the workout a killed app left under way opens over whatever shows
- * (iOS `WorkoutSession.restored`).
+ * (iOS `WorkoutSession.restored`). Built when the app is first in front, or by the workout's service when Android
+ * starts that again after a kill; not by a process that only syncs.
  */
 @Singleton
 class WorkoutReturn

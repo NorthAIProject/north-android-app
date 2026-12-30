@@ -51,6 +51,17 @@
             android:name=".background.GraceService"
             android:exported="false"
             android:foregroundServiceType="shortService" />
+        <!-- KhepriApplication configures WorkManager, so it must not start by itself first. -->
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="${applicationId}.androidx-startup"
+            android:exported="false"
+            tools:node="merge">
+            <meta-data
+                android:name="androidx.work.WorkManagerInitializer"
+                android:value="androidx.startup"
+                tools:node="remove" />
+        </provider>
         <!-- Below API 33 AppCompat keeps the app's language itself. -->
         <service
             android:name="androidx.appcompat.app.AppLocalesMetadataHolderService"

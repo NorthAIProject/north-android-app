@@ -15,7 +15,7 @@ class HealthManifestTest {
     private val context = ApplicationProvider.getApplicationContext<Context>()
 
     @Test
-    fun `the app reads these kinds of health data, writes none and does not read in the background`() {
+    fun `the app reads these kinds of health data, in the background too, and writes workouts only`() {
         val asked = context.packageManager.getPackageInfo(context.packageName, PackageManager.GET_PERMISSIONS)
         val health =
             asked.requestedPermissions.orEmpty().filter { it.startsWith(PREFIX) }.map { it.removePrefix(PREFIX) }
@@ -39,6 +39,8 @@ class HealthManifestTest {
                 "READ_HYDRATION",
                 "READ_NUTRITION",
                 "READ_WEIGHT",
+                "WRITE_EXERCISE",
+                "READ_HEALTH_DATA_IN_BACKGROUND",
             ),
             health.toSet(),
         )

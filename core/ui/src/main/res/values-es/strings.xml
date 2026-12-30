@@ -98,7 +98,7 @@
     <string name="allow_ai_data_sharing">Permitir compartir datos con la IA</string>
     <string name="allow_contacts_for_rumosol_in_settings">Permite el acceso a Contactos para Rumosol en Ajustes para ver quién ya está aquí.</string>
     <string name="allow_new_health_data">Permitir nuevos datos de salud</string>
-    <string name="allow_new_health_data_footer">Rumosol ahora puede leer más tipos de datos de Health Connect, para comparar cada uno con tus valores habituales.</string>
+    <string name="allow_new_health_data_footer">Rumosol ahora puede hacer más con Health Connect. Health Connect muestra lo nuevo y tú eliges qué permitir.</string>
     <string name="allow_the_microphone_and_speech_2">Permite el micrófono y el reconocimiento de voz para Rumosol en Ajustes para dictar.</string>
     <string name="allowing">Permitiendo</string>
     <string name="already_checked_in_today">Ya te registraste hoy</string>
@@ -696,7 +696,7 @@
     <string name="health_and_fitness_workouts_sleep_weight">Salud y forma física: entrenamientos, sueño, peso, medidas, nutrición, medicación y los datos que compartes desde Apple Salud</string>
     <string name="health_connect">Health Connect</string>
     <string name="health_connect_did_not_answer">Health Connect no respondió. Inténtalo de nuevo en un momento.</string>
-    <string name="health_connect_footer">Entrenos, pasos, energía activa, frecuencia cardíaca en reposo y sueño. Tu entrenador los ve junto a lo que le cuentas.</string>
+    <string name="health_connect_footer">Entrenos, pasos, energía activa, frecuencia cardíaca en reposo y sueño. Tu entrenador los ve junto a lo que le cuentas. Los entrenos que terminas en Rumosol también se pueden guardar en Health Connect.</string>
     <string name="health_connect_is_not_available">Health Connect no está disponible en este teléfono.</string>
     <string name="health_connect_not_synced_yet">Health Connect · aún sin sincronizar</string>
     <string name="health_connect_nothing_allowed">Rumosol aún no puede leer nada de Health Connect. Permítelo en «Elige qué lee Rumosol».</string>
@@ -1651,6 +1651,7 @@
     <string name="sync_health_connect">Sincronizar Health Connect</string>
     <string name="sync_health_connect_or_log_a_night">Sincroniza Health Connect o registra una noche en Mi día.</string>
     <string name="sync_now">Sincronizar ahora</string>
+    <string name="sync_with_rumosol_closed">Sincronizar con Rumosol cerrado</string>
     <string name="syncing">Sincronizando…</string>
     <string name="system">Sistema</string>
     <string name="systolic">Sistólica</string>

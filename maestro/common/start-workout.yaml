@@ -1,0 +1,17 @@
+# Starts the day that `workout-health` left open on Training.
+appId: ${APP_ID}
+---
+- launchApp:
+    stopApp: false
+- tapOn:
+    id: "tab-training"
+- extendedWaitUntil:
+    visible:
+      id: "start-workout"
+    timeout: 20000
+- tapOn:
+    id: "start-workout"
+- extendedWaitUntil:
+    visible:
+      id: "workout-exercise"
+    timeout: 20000

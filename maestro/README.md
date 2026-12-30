@@ -42,6 +42,8 @@ They are not part of `./gradlew check`. Run every flow on both `debug` and `mini
 | `health-connect-delete` | Cancel leaves the sync on; Stop and Delete Synced Data leaves nothing of Health Connect's but the workouts, and what an iPhone sent stays (`fixtures/health-connect-delete.txt`). As above | New, `--consented --history 3` |
 | `fitness-health-connect` | Connect on Fitness asks on Android's own screen, and the seeded day shows; Sync with the sync off only reads. `run.sh` then checks that the server holds nothing. As `health-connect` | New, `--consented` |
 | `onboarding-health` | Allowed in the wizard by a new account, the first sync begins by itself when it ends; compared as `health-connect` is. As `health-connect` | New, `--not-onboarded --consented` |
+| `workout-health` | A workout finished in the app is in Health Connect: another app reads it back, once; it shows on Fitness; and after a sync the server holds it once, beside the two workouts of the seeded day. As `health-connect` | New, `--consented --plan --biometrics` |
+| `health-background` | Leaves the app ready for `background-sync.sh`, see below; compared as `health-connect` is. As `health-connect` | New, `--consented` |
 | `health-connect-missing` | Android 13 or earlier without the Health Connect app: the page offers to install it, there is no switch, and the button does not crash a phone that has no store either | New, `--consented` |
 | `daily-post` | From More: kudos given to today's post and taken back, then a question to the coach with the post named in the composer | New, `--consented --daily-post` |
 | `friends` | From More: a friend's workout and goal in Recent, kudos given and still there on a new screen, the coin of an award they earned and the sheet it opens, the workout, the friend's profile and their awards, a handle nobody has, an invite link opened from outside that connects its sender, then the leaderboard joined | New, `--consented --social` (three accounts) |
@@ -61,7 +63,11 @@ An award just earned comes up over the app and hides what is under it from Maest
 
 A flow that opens a pushed file runs `common/pick-file.yaml`: on Android 9 the picker of a new emulator opens on Recent, which lists only media.
 
-The `health-connect` flows need the app that writes the made-up day: `cd spikes && ./gradlew :health-seeder:assembleDebug`, then install `health-seeder/build/outputs/apk/debug/health-seeder-debug.apk`. It deletes only what it wrote itself. Use an emulator with no other health data, or the readings will not match.
+The `health-connect` flows need the app that writes the made-up day: `cd spikes && ./gradlew :health-seeder:assembleDebug`, then install `health-seeder/build/outputs/apk/debug/health-seeder-debug.apk`. It deletes only what it wrote itself. Use an emulator with no other health data, or the readings will not match. `workout-health` and `workout` leave theirs there: on Fitness they push the seeded day down, and to the other variant they are another app's. Before `fitness-health-connect` and before changing variant, delete them with `python3 maestro/clear-health.py`, or on Health Connect's own page of the app.
+
+`maestro/background-sync.sh <debug|minified>` checks the sync with the app closed, which no flow can: right after `health-background` has passed it ends the app's process, has the seeder write some steps, moves the device's clock on by an hour, and has the system run the work. The steps must reach the server without the app being opened. With `refused` as its second word the background permission is taken away first, and nothing may arrive. It needs a device whose clock can be set, such as an emulator.
+
+`maestro/workout-return.sh <debug|minified>` checks what becomes of a workout under way when the system starts the app's process and nobody opens the app: right after `workout-health` it starts a workout, crashes the app, restarts the emulator and runs the hourly work. The workout's service must bring the workout back; the hourly work must not; opening the app must.
 
 `settings` cannot pass on `debug` on an Android 9 emulator: that emulator shares its clipboard with the computer, its system writes to disk while the app copies a token, and StrictMode ends the debug build for it (`HostClipboardMonitor` in the log). Run `minified` there. Phones do not have that code.
 

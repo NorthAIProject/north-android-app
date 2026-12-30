@@ -23,3 +23,12 @@ internal enum class HealthKind(val permission: String) {
 }
 
 internal fun Set<HealthKind>.permissions(): Set<String> = map { it.permission }.toSet()
+
+/**
+ * What else the app asks Health Connect for. Not a [HealthKind]: neither lets it read anything by itself, so neither
+ * switches the sync on, nor brings the first days back when it is allowed later.
+ */
+internal enum class HealthUse(val permission: String) {
+    SaveWorkouts("android.permission.health.WRITE_EXERCISE"),
+    ReadInBackground("android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND"),
+}

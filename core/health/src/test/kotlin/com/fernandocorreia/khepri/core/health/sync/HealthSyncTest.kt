@@ -1,147 +1,36 @@
 package com.fernandocorreia.khepri.core.health.sync
 
-import androidx.datastore.preferences.core.PreferenceDataStoreFactory
-import com.fernandocorreia.khepri.core.api.endpoint.HealthApi
-import com.fernandocorreia.khepri.core.api.model.BloodPressureInputDto
-import com.fernandocorreia.khepri.core.api.model.HealthSyncRequestDto
-import com.fernandocorreia.khepri.core.api.model.HealthSyncResultDto
-import com.fernandocorreia.khepri.core.common.AccountWrites
 import com.fernandocorreia.khepri.core.common.HEALTH_UNREADABLE
 import com.fernandocorreia.khepri.core.common.HealthAccess
 import com.fernandocorreia.khepri.core.common.HealthAvailability
 import com.fernandocorreia.khepri.core.common.HealthLink
 import com.fernandocorreia.khepri.core.common.HealthSyncEnd
 import com.fernandocorreia.khepri.core.common.HealthSyncReport
-import com.fernandocorreia.khepri.core.common.OnboardingGateway
 import com.fernandocorreia.khepri.core.common.SignOutReason
-import com.fernandocorreia.khepri.core.common.SignedInState
 import com.fernandocorreia.khepri.core.health.HealthKind
-import com.fernandocorreia.khepri.core.health.read.DayTotals
-import com.fernandocorreia.khepri.core.health.read.FakeHealthRecords
-import com.fernandocorreia.khepri.core.health.read.HealthReader
-import com.fernandocorreia.khepri.core.health.read.HealthTotal
 import com.fernandocorreia.khepri.core.health.read.PressureReading
-import com.fernandocorreia.khepri.core.health.read.Written
-import com.fernandocorreia.khepri.core.health.send.HealthUploader
 import com.fernandocorreia.khepri.core.model.AccountProfile
 import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.DataScope
 import com.fernandocorreia.khepri.core.model.Outcome
-import com.fernandocorreia.khepri.core.testing.FakeDataChangeBus
-import java.io.File
-import java.time.Clock
 import java.time.Duration
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneId
 import java.time.ZoneOffset
 import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancelChildren
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
-import kotlinx.coroutines.test.runTest
-import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
-import org.junit.jupiter.api.io.TempDir
-import retrofit2.Response
 
 /** iOS `HealthSyncTests`, and what a phone that changes hands or leaves the app half way adds. */
-class HealthSyncTest {
-    @TempDir lateinit var dir: File
-    private val today = LocalDate.of(2026, 9, 20)
-    private val noon: Instant = today.atTime(12, 0).toInstant(ZoneOffset.UTC)
-    private var now = noon
-    private val records = FakeHealthRecords()
-    private val api = FakeHealthApi()
-    private val bus = FakeDataChangeBus()
-    private var inFront = true
-    private val signedIn =
-        object : SignedInState {
-            override val account = MutableStateFlow<String?>("ana")
-        }
-
-    private inner class Phone(test: TestScope) {
-        val scope = CoroutineScope(test.coroutineContext + SupervisorJob(test.backgroundScope.coroutineContext.job))
-        val store =
-            HealthSyncStore(
-                PreferenceDataStoreFactory.create(scope = test.backgroundScope) { File(dir, "h.preferences_pb") }
-            ) {
-                signedIn
-            }
-        private val clock =
-            object : Clock() {
-                override fun instant() = now
-
-                override fun getZone(): ZoneId = ZoneOffset.UTC
-
-                override fun withZone(zone: ZoneId): Clock = error("not used")
-            }
-        val sync =
-            HealthSync(
-                records,
-                HealthTransfer(
-                    records,
-                    HealthReader(records, DayTotals(records), clock),
-                    HealthUploader(api),
-                    store,
-                    { inFront },
-                    clock,
-                ),
-                HealthUploader(api),
-                store,
-                signedIn,
-                wizard,
-                AccountWrites(scope),
-                bus,
-                scope,
-            )
-
-        suspend fun link() = sync.link.first()
-    }
-
-    private val wizard =
-        object : OnboardingGateway {
-            var profile: AccountProfile? = null
-
-            override fun onboardingProfile() = profile
-
-            override fun answersKept(userId: String) = error("not used")
-
-            override suspend fun answersSaved(userId: String) = error("not used")
-
-            override suspend fun onboardingDone(userId: String) = error("not used")
-        }
-
-    private fun walk(day: LocalDate = today) {
-        val start = day.atTime(8, 0).toInstant(ZoneOffset.UTC)
-        records.written += Written(HealthTotal.Steps, 1000.0, start, start.plus(Duration.ofHours(1)))
-    }
-
-    /** The first day the last sync read. */
-    private fun firstDay(): LocalDate = records.asked.minOf { it.first }.atZone(ZoneOffset.UTC).toLocalDate()
-
-    /** The system's screen, on a phone where nothing was allowed before. */
-    private suspend fun Phone.askInWizard(allows: Set<HealthKind>) {
-        records.allowed = emptySet()
-        sync.askInOnboarding()
-        records.allowed = allows
-    }
-
-    private suspend fun Phone.on() = assertEquals(Outcome.Ok(true), sync.answered(switchOn = true))
-
-    private fun test(body: suspend TestScope.(Phone) -> Unit) = runTest { body(Phone(this)) }
-
+internal class HealthSyncTest : SyncHarness() {
     @Test
     fun `the first sync reads thirty whole days, and each later one from two days before the last`() = test { phone ->
         phone.on()
@@ -280,6 +169,16 @@ class HealthSyncTest {
         now = noon.plus(Duration.ofDays(1))
         assertEquals(Outcome.Ok(HealthSyncEnd.NothingAllowed), phone.sync.sync())
         assertEquals(before, phone.link())
+    }
+
+    @Test
+    fun `the page hears whether the background is allowed, and nothing about it where it cannot be`() = test { phone ->
+        suspend fun background() = (phone.sync.access() as Outcome.Ok).value.inBackground
+        assertNull(background())
+        changes.canRead = true
+        assertEquals(false, background())
+        changes.allowed = true
+        assertEquals(true, background())
     }
 
     @Test
@@ -427,6 +326,29 @@ class HealthSyncTest {
         }
 
     @Test
+    fun `asked for saving and the background too, which are new to somebody who connected before them`() =
+        test { phone ->
+            val before = HealthKind.entries.map { it.permission }.toSet()
+            assertEquals(before + WRITE, phone.sync.wanted(), "this phone cannot be read in the background")
+            phone.store.update("ana") { it.copy(enabled = true, asked = before + WRITE) }
+            assertEquals(Outcome.Ok(HealthAccess(anythingAllowed = true, hasNewKinds = false)), phone.sync.access())
+            changes.canRead = true
+            assertEquals(before + WRITE + BACKGROUND, phone.sync.wanted())
+            val access = HealthAccess(anythingAllowed = true, hasNewKinds = true, inBackground = false)
+            assertEquals(Outcome.Ok(access), phone.sync.access())
+        }
+
+    @Test
+    fun `only saving and the background allowed leaves the sync off`() = test { phone ->
+        records.allowed = emptySet()
+        changes.canRead = true
+        changes.allowed = true
+        assertEquals(Outcome.Ok(false), phone.sync.answered(switchOn = true))
+        assertFalse(phone.link().enabled)
+        assertFalse(work.isKept)
+    }
+
+    @Test
     fun `an answer to a screen that only reads is remembered, and sends nothing`() = test { phone ->
         walk()
         assertEquals(Outcome.Ok(true), phone.sync.answered(switchOn = false))
@@ -511,35 +433,9 @@ class HealthSyncTest {
         assertEquals(Outcome.Ok(HealthSyncEnd.Off), phone.sync.sync())
         assertEquals(0, api.deletes)
     }
-}
 
-private class FakeHealthApi : HealthApi {
-    val sent = mutableListOf<HealthSyncRequestDto>()
-    var deletes = 0
-    var failure: Int? = null
-    var onSend: suspend () -> Unit = {}
-
-    override suspend fun syncHealth(healthSyncRequestDto: HealthSyncRequestDto): Response<HealthSyncResultDto> {
-        failure?.let {
-            return Response.error(it, "".toResponseBody())
-        }
-        sent += healthSyncRequestDto
-        onSend()
-        return Response.success(
-            HealthSyncResultDto(
-                healthSyncRequestDto.readings.orEmpty().size,
-                healthSyncRequestDto.workouts.orEmpty().size,
-            )
-        )
+    private companion object {
+        const val WRITE = "android.permission.health.WRITE_EXERCISE"
+        const val BACKGROUND = "android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND"
     }
-
-    override suspend fun forgetHealth(source: HealthApi.SourceForgetHealth?): Response<Unit> {
-        failure?.let {
-            return Response.error(it, "".toResponseBody())
-        }
-        deletes++
-        return Response.success(204, Unit)
-    }
-
-    override suspend fun recordBloodPressure(bloodPressureInputDto: BloodPressureInputDto) = error("not used")
 }

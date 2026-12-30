@@ -34,4 +34,4 @@ appId: ${APP_ID}
     visible: "Allow all"
     timeout: 15000
 - takeScreenshot: health-connect-asks
-- runFlow: health-allow.yaml
+- runFlow: health-allow-app.yaml

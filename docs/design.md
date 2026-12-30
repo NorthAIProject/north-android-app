@@ -288,6 +288,7 @@ iOS bumps `AppRouter.dataVersion` after any local write and every screen showing
 - `DataChangeBus` is a `SharedFlow<DataScope>` (no replay) with coarse scopes: `Day`, `Training`, `Nutrition`, `Social`, `Goals`, `Profile`.
 - Every write use case emits its scope on success. Repositories for that scope refetch. Cached resources update the screen through the DAO `Flow`; uncached ones through an in-memory `StateFlow`.
 - Widgets, notification actions and shortcuts run in the app process and emit on the same bus. After any write, widgets are asked to refresh (iOS does this too).
+- **The system also starts the process with nobody in front:** every hour and after a restart of the phone for the health sync, and for the workout's service after a kill. `Application.onCreate` therefore only reads the session. What a launch does for a person (picking up a workout, awards, clearing leftovers) begins when the app is first in front, in `SessionLifecycle`. Widgets and push need the same care.
 
 ### 6.5 What Room stores
 
@@ -541,7 +542,7 @@ Read `WorkoutSession.swift` in full before starting; it is the specification.
 - **Phases:** ready, working, resting(until), finished; plus paused. Rest is measured by the clock, so a rest that ran out while the app was dead is over on resume.
 - **Screen (full-screen):** animated exercise art, "exercise N of M", timer, "Done · Set N" → set entry sheet (weight stepper, reps, set kind, RIR picker, suggestion from Horizon's next sets, last time's numbers). Rest countdown with +15 s and Skip; heavy haptic when rest ends. Pause/resume. End offers Finish and Save, Discard, Keep Going. Recap with a chart.
 - **Sets:** a warm-up is logged but does not advance the plan. Exercises use this week's prescription and skip those with zero sets. Weight ≥ 0, reps ≥ 1, RIR 0–10.
-- **Finish:** stop the service, cancel the rest alert, clear the snapshot, refresh widgets, write the workout to Health Connect, wait for the server session, resend failed sets, then stop the session. Sets the server refused are counted as "unsaved" in the summary.
+- **Finish:** stop the service, cancel the rest alert, clear the snapshot, refresh widgets, wait for the server session, resend failed sets, then stop the session. The workout is also written to Health Connect; nothing waits for that. Sets the server refused are counted as "unsaved" in the summary.
 - **Discard:** delete the saved sets on the server and cancel the session.
 - **Restore after process death:** resume from the snapshot, re-attach the ongoing notification, rejoin the open server session (never start a new one: it would time the workout from the wrong moment), keep last time's numbers as they were, resend pending and failed sets.
 - **Ongoing notification / foreground service** with exercise, set x of y, a system-run rest countdown and moving time; leftovers cleaned at launch.
@@ -656,7 +657,7 @@ Read `WorkoutSession.swift` in full before starting; it is the specification.
 - Read the types in the table of `docs/spikes/S4-health-connect.md`: daily totals or averages, sleep nights and stages, blood pressure, workouts with heart rate, distance and climb. Port the payload shape and metric names from `HealthPayload.swift` and the activity mapping from `HealthActivityMapping.swift`.
 - Sync rules: first sync reads 30 days; later syncs start 2 days before the last; one-off 90-day backfill, 30 days without the history permission. Run on foreground, from Settings, and in the background (periodic WorkManager, only after checking on every run that the feature is there and its permission given: without the feature an early Android 14 answers with nothing instead of an error; a changes token per type only says whether there is anything new).
 - Each daily total is keyed by its start of day, so re-sending replaces it. A day runs between two midnights on the phone, read with `aggregate`: `aggregateGroupByPeriod` goes by the time zone in each record.
-- Write finished strength workouts as exercise sessions.
+- Write finished strength workouts as exercise sessions, whether or not the sync is on. The server's end does not wait for it. How the write and the hourly background sync work: `docs/plans/phase-4-track-h3-health-connect-write-and-background.md`.
 - The Fitness screen reads Health Connect directly.
 - Every metric and what becomes of it: `docs/spikes/S4-health-connect.md`. HRV is RMSSD here and SDNN on iOS, so it is sent as `hrv_rmssd`, which the backend does not read yet; stand hours, exercise minutes, time in daylight and walking heart rate average have no match and are dropped.
 

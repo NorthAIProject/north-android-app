@@ -91,6 +91,8 @@ Lane D2:
   - Without Health Connect on the phone (Android 13 and earlier) the page offers to install it; where there can be none it says so.
   - The first sync reads 30 days with today; iOS begins one day earlier. Health Connect stops 30 days before the first permission, in the middle of a day.
   - Distance needs the workouts permission too, since Health Connect keeps one distance for every sport and a ride must be taken off it.
+  - The sync also runs about once an hour with the app closed, if the person allowed that; iOS is woken by Apple Health. The system decides when, so the page promises no time, only whether it is allowed ("Sync with Rumosol Closed"), which iOS has no need to say.
+  - "Allow New Health Data" is about more than reading: saving workouts and the background are asked for with the kinds.
   - A failed read says that Health Connect did not answer. iOS shows the system's own words.
 - **Not yet:** dictation in Coaching Style and the "On this iPhone" workout reminders in Notifications (see the plan's "Not done").
 

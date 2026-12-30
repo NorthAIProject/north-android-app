@@ -1,6 +1,7 @@
 package com.fernandocorreia.khepri.feature.workout.data.di
 
 import com.fernandocorreia.khepri.core.api.endpoint.LiftsApi
+import com.fernandocorreia.khepri.core.common.HealthWorkouts
 import com.fernandocorreia.khepri.core.common.SignOutCleaner
 import com.fernandocorreia.khepri.core.network.di.ApiServices
 import com.fernandocorreia.khepri.feature.workout.data.local.RoomOwedEnds
@@ -40,7 +41,9 @@ internal abstract class WorkoutDataModule {
     internal companion object {
         @Provides internal fun liftsApi(services: ApiServices): LiftsApi = services.create()
 
-        /** Health Connect arrives in Phase 4. */
-        @Provides internal fun finished(): FinishedWorkouts = FinishedWorkouts { _, _ -> }
+        @Provides
+        internal fun finished(health: HealthWorkouts): FinishedWorkouts = FinishedWorkouts { start, end ->
+            health.save(start, end)
+        }
     }
 }

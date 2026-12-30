@@ -4,7 +4,10 @@ import com.fernandocorreia.khepri.core.api.model.HealthSyncRequestDto
 import com.fernandocorreia.khepri.core.common.HealthAvailability
 import com.fernandocorreia.khepri.core.common.HealthSyncEnd
 import com.fernandocorreia.khepri.core.health.HealthKind
+import com.fernandocorreia.khepri.core.health.background.HealthChanges
+import com.fernandocorreia.khepri.core.health.background.HealthWork
 import com.fernandocorreia.khepri.core.health.permissions
+import com.fernandocorreia.khepri.core.health.read.HealthReadException
 import com.fernandocorreia.khepri.core.health.read.HealthReader
 import com.fernandocorreia.khepri.core.health.read.HealthRecords
 import com.fernandocorreia.khepri.core.health.read.answered
@@ -14,7 +17,6 @@ import com.fernandocorreia.khepri.core.health.send.Sent
 import com.fernandocorreia.khepri.core.model.Outcome
 import com.fernandocorreia.khepri.core.model.map
 import java.time.Clock
-import java.time.Instant
 import java.time.LocalDate
 import javax.inject.Inject
 import kotlinx.coroutines.flow.first
@@ -28,23 +30,57 @@ constructor(
     private val uploader: HealthUploader,
     private val store: HealthSyncStore,
     private val inFront: InFront,
+    private val changes: HealthChanges,
+    private val work: HealthWork,
     private val clock: Clock,
 ) {
     /**
      * Throws `HealthReadException`. Once [halted] says so, sends no further batch and leaves the last sync as it was.
+     * [inBackground], it may begin without the app in front, if the person allowed that, and ends early when nothing is
+     * new. It also keeps the hourly work while that can do something, and cancels it once it cannot.
      */
-    suspend fun run(account: String, halted: () -> Boolean): Outcome<HealthSyncEnd> {
+    suspend fun run(account: String, inBackground: Boolean, halted: () -> Boolean): Outcome<HealthSyncEnd> {
         val before = store.record(account).first()
-        return when {
-            !before.enabled || records.availability != HealthAvailability.Available -> Outcome.Ok(HealthSyncEnd.Off)
-            !inFront.now() -> Outcome.Ok(HealthSyncEnd.Interrupted)
-            else -> {
-                val granted = answered { records.granted() }
-                if (granted.isEmpty()) Outcome.Ok(HealthSyncEnd.NothingAllowed)
-                else readAndSend(account, before, granted, halted)
-            }
+        return if (!before.enabled || records.availability != HealthAvailability.Available) {
+            if (inBackground) work.cancel()
+            Outcome.Ok(HealthSyncEnd.Off)
+        } else {
+            begin(account, before, inBackground, halted)
         }
     }
+
+    private suspend fun begin(
+        account: String,
+        before: SyncRecord,
+        inBackground: Boolean,
+        halted: () -> Boolean,
+    ): Outcome<HealthSyncEnd> {
+        val mayLeave = answered { changes.mayRead() }
+        val mayRead = inFront.now() || (inBackground && mayLeave)
+        val granted = if (mayRead) answered { records.granted() } else null
+        if (mayLeave && granted?.isEmpty() != true) work.keep() else work.cancel()
+        val began = clock.instant()
+        return when {
+            granted == null -> Outcome.Ok(HealthSyncEnd.Interrupted)
+            granted.isEmpty() -> Outcome.Ok(HealthSyncEnd.NothingAllowed)
+            inBackground && !isAnythingNew(before, granted) ->
+                store.update(account) { it.copy(lastAt = began.toEpochMilli()) }.map { HealthSyncEnd.Done }
+            else -> readAndSend(account, before, granted, halted)
+        }
+    }
+
+    /**
+     * One call instead of the days read again. Something allowed since is new, whatever the mark says, and a question
+     * without an answer is a yes: the mark is replaced only by a sync that reads.
+     */
+    private suspend fun isAnythingNew(before: SyncRecord, granted: Set<HealthKind>): Boolean =
+        before.mark == null ||
+            before.synced != granted.permissions() ||
+            try {
+                answered { changes.anySince(before.mark) }
+            } catch (expected: HealthReadException) {
+                true
+            }
 
     private suspend fun readAndSend(
         account: String,
@@ -54,26 +90,38 @@ constructor(
     ): Outcome<HealthSyncEnd> {
         val began = clock.instant()
         val zone = clock.zone
+        // Before the read: what is written during it is new the next time.
+        val mark = markAt(granted)
         val first = firstDay(before, granted, began.atZone(zone).toLocalDate())
         val snapshot = answered { reader.read(first, granted) }
-        if (!inFront.now()) return Outcome.Ok(HealthSyncEnd.Interrupted)
+        // Asked again: either can end during the read, and what came after it may be missing without a word.
+        if (!inFront.now() && !answered { changes.mayRead() }) return Outcome.Ok(HealthSyncEnd.Interrupted)
         return when (val sent = send(HealthPayload.requests(snapshot, zone), halted)) {
             is Outcome.Err -> sent
-            is Outcome.Ok -> sent.value?.let { keep(account, it, granted, began) } ?: Outcome.Ok(HealthSyncEnd.Off)
+            is Outcome.Ok ->
+                sent.value?.let { done ->
+                    store
+                        .update(account) {
+                            it.copy(
+                                synced = granted.permissions(),
+                                lastAt = began.toEpochMilli(),
+                                readings = done.readings,
+                                workouts = done.workouts,
+                                mark = mark,
+                            )
+                        }
+                        .map { HealthSyncEnd.Done }
+                } ?: Outcome.Ok(HealthSyncEnd.Off)
         }
     }
 
-    private suspend fun keep(account: String, sent: Sent, granted: Set<HealthKind>, at: Instant) =
-        store
-            .update(account) {
-                it.copy(
-                    synced = granted.permissions(),
-                    lastAt = at.toEpochMilli(),
-                    readings = sent.readings,
-                    workouts = sent.workouts,
-                )
-            }
-            .map { HealthSyncEnd.Done }
+    /** Null without one: only the next background run asks for it, and then reads. */
+    private suspend fun markAt(granted: Set<HealthKind>): String? =
+        try {
+            answered { changes.mark(granted) }
+        } catch (expected: HealthReadException) {
+            null
+        }
 
     /** What the server took, or null when it was [halted] on the way. */
     private suspend fun send(requests: List<HealthSyncRequestDto>, halted: () -> Boolean): Outcome<Sent?> =

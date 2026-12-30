@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Merges into the app. The permissions are the ones HealthKind lists, no more: HealthManifestTest holds the two together. -->
+<!-- Merges into the app. The permissions are the ones HealthKind and HealthUse list, no more: HealthManifestTest holds them together. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.health.READ_STEPS" />
     <uses-permission android:name="android.permission.health.READ_DISTANCE" />
@@ -19,6 +19,9 @@
     <uses-permission android:name="android.permission.health.READ_HYDRATION" />
     <uses-permission android:name="android.permission.health.READ_NUTRITION" />
     <uses-permission android:name="android.permission.health.READ_WEIGHT" />
+    <!-- A workout finished in the app, and the sync while nobody has the app open. -->
+    <uses-permission android:name="android.permission.health.WRITE_EXERCISE" />
+    <uses-permission android:name="android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND" />
 
     <!-- Up to Android 13 Health Connect is an app of its own, which Android 11+ hides unless asked for. -->
     <queries>

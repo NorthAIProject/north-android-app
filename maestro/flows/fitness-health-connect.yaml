@@ -38,7 +38,7 @@ appId: ${APP_ID}
 - extendedWaitUntil:
     visible: "Allow all"
     timeout: 60000
-- runFlow: ../common/health-allow.yaml
+- runFlow: ../common/health-allow-app.yaml
 - extendedWaitUntil:
     visible:
       text: ".*20\\.0 km.*"

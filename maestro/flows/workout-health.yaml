@@ -1,0 +1,103 @@
+# A workout finished in the app, in Health Connect: everything allowed on Android's own screens, a workout with one set,
+# and then another app on the phone reads it back, once. It shows on Fitness, and after a sync the server still holds it
+# once (run.sh looks) beside the two another app wrote: what this app wrote is not sent back. Android 14 or later, with the
+# seeder installed; needs a new account that has consented, follows a plan and has its measurements; see ../README.md.
+appId: ${APP_ID}
+---
+- runFlow: ../common/health-seed.yaml
+- runFlow: ../common/health-connect-on.yaml
+- runFlow: ../common/close-award.yaml
+- runFlow: ../common/health-connect-synced.yaml
+- assertVisible:
+    id: "health-connect-background"
+- tapOn:
+    id: "tab-training"
+- extendedWaitUntil:
+    visible:
+      id: "plan-name"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "plan-day-1"
+    centerElement: true
+- tapOn:
+    id: "plan-day-1"
+- extendedWaitUntil:
+    visible:
+      id: "start-workout"
+    timeout: 20000
+- tapOn:
+    id: "start-workout"
+- extendedWaitUntil:
+    visible:
+      id: "workout-exercise"
+    timeout: 20000
+- tapOn:
+    id: "set-done"
+- extendedWaitUntil:
+    visible:
+      id: "set-entry-sheet"
+    timeout: 10000
+- tapOn:
+    id: "set-weight"
+- inputText: "20"
+# Done on the keyboard: hideKeyboard is a Back, which can close the sheet.
+- pressKey: Enter
+- tapOn:
+    id: "log-set"
+- extendedWaitUntil:
+    notVisible:
+      id: "set-entry-sheet"
+    timeout: 10000
+- tapOn:
+    id: "workout-end"
+- tapOn:
+    id: "end-finish"
+- extendedWaitUntil:
+    visible:
+      text: "Saved to your activity.*"
+    timeout: 60000
+- tapOn:
+    id: "summary-done"
+- launchApp:
+    appId: com.fernandocorreia.khepri.spike.health.seeder
+    permissions:
+      all: unset
+    arguments:
+      run: "workouts"
+      of: ${APP_ID}
+- extendedWaitUntil:
+    visible: "Allow all"
+    timeout: 60000
+- runFlow: ../common/health-allow.yaml
+- extendedWaitUntil:
+    visible: "saved: 1, strength 1"
+    timeout: 20000
+- takeScreenshot: workout-seen-by-another-app
+# Back in the app, which syncs by itself; then once more by hand.
+- launchApp:
+    stopApp: false
+- tapOn:
+    id: "tab-today"
+- scrollUntilVisible:
+    element:
+      id: "fitness-week"
+    centerElement: true
+    timeout: 30000
+- tapOn:
+    id: "fitness-week"
+- scrollUntilVisible:
+    element:
+      text: ".*Strength.*"
+    centerElement: true
+    timeout: 30000
+- takeScreenshot: workout-on-fitness
+- tapOn:
+    id: "fitness-sync"
+- extendedWaitUntil:
+    visible:
+      id: "fitness-sync"
+      enabled: true
+    timeout: 40000
+- assertNotVisible:
+    id: "fitness-sync-refresh-error"

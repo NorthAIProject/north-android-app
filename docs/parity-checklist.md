@@ -169,7 +169,7 @@ Built 2026-12-23. `workout` passes on `debug` and `minified`, Android 17 and 9, 
 | ☑ | Snapshot discarded after 12 hours | 3 | U |
 | ☑ | Ongoing notification with set x of y and countdown | 3 | D |
 | ☑ | Rest-over alert when the app is in the background | 3 | D |
-| ☐ | Finished workout written to Health Connect | 4 | D |
+| ☑ | Finished workout written to Health Connect | 4 | D |
 | ☐ | Widgets refresh after finish | 4 | D |
 
 ## Plan import
@@ -342,10 +342,12 @@ The bell and the Daily Post proved 2026-12-24 by `nudges` and `daily-post` on `d
 | ☑ | First sync 30 days; later 2-day overlap | 4 | U |
 | ☐ | 90-day backfill once (on iOS only for installs older than it; left out here unless the owner wants it) | 4 | U |
 | ☑ | Re-sending a day replaces it | 4 | M |
-| ☐ | Background sync | 4 | D |
+| ☑ | Background sync | 4 | D |
 | ☐ | Dictation in all seven places | 4 | D |
 | ☐ | Primer before the microphone prompt | 4 | D |
 | ☐ | Coach replies read aloud; other audio ducks; mute | 4 | D |
+
+The background sync proved 2026-12-30 by `maestro/background-sync.sh` after `health-background`, on `debug` and `minified`, Android 17: with the app's process ended, steps another app wrote reached the server without the app being opened, and without the background permission nothing was sent and the work took itself off the schedule. A finished workout proved the same day by `workout-health`, on both: another app reads it back from Health Connect as strength training, once, it shows on Fitness, and the server holds it once after a sync. Open: a real phone, where the system decides when the hourly work runs; Android 14 to 16; and side by side with an iPhone.
 
 How far back a sync reads is asserted by `HealthSyncTest` ("the first sync reads thirty whole days, and each later one from two days before the last"). A day sent again replaces itself because it is always sent from its own midnight (`HealthPayloadTest`), the server's key; `health-connect` syncs one day four times and finds each reading once.
 
