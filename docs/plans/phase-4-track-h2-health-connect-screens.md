@@ -66,7 +66,7 @@ synced; Connect and Sync work from Fitness; a new account is asked in the wizard
 - [x] `answered(switchOn)`; the Connect card, the synced row, Sync in the bar; asking for new kinds.
 - [x] Previews, screenshots (content, empty, no Health Connect, nothing allowed while it syncs, dark, 2.0, pt-PT), view
   model tests.
-- [ ] Today's card on the real source: shown when Health Connect is there, read again when the app comes forward.
+- [x] Today's card on the real source: shown when Health Connect is there, read again when the app comes forward.
 
 ### Task 3: The wizard
 
@@ -74,9 +74,9 @@ synced; Connect and Sync work from Fitness; a new account is asked in the wizard
 
 ### Task 4: Proof on a device, and closing
 
-- [ ] Flow `fitness-health-connect`: the seeder's day, Connect, the figures on Fitness and on Today, and **no row on the
-  server**, since Connect alone sends nothing; then on in Settings, Sync, and the rows.
+- [x] Flow `fitness-health-connect`: the seeder's day, Connect, the figures on Fitness and on Today, and **no row on the
+  server**, since Connect alone sends nothing. The rows after a sync are `health-connect`'s and `onboarding-health`'s.
 - [ ] `onboarding` and `onboarding-resume` on Android 17 (everything is allowed beforehand there, so no screen and no
-  sync) and Android 9 (no Health Connect). A new account from a cold start allows, finishes, and its readings are on the server.
+  sync): done. Android 9 (no Health Connect): not run. `onboarding-health`, done: a new account from a cold start allows, finishes, and its readings are on the server.
 - [ ] `debug` and `minified`, `./gradlew check`, spec, parity row "Fitness screen from Health Connect", handoff; a fresh
   review and its fixes; CI green; ask before merging.

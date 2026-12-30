@@ -72,7 +72,7 @@ Proved 2026-12-29 by `smoke-sign-in` and `sign-up` on `debug` and `minified`, An
 | ☐ | Three-step tour with spotlight | 3 | S |
 | ☑ | "Show Me Around" restarts the tour | 3 | M |
 
-Proved 2026-12-12 by `onboarding` and `onboarding-resume` on `debug` and `minified`. Open: the notification primer needs a real device (the emulator dialog and the Robolectric cases pass); Health waits for Phase 4's Health Connect request; the 3D mascot for Phase 5 and the owner's art gate; the tour needs its side-by-side check with iOS. "Show Me Around" was proved 2026-12-29 by `onboarding`, from Settings. Invite and crew-join codes are Lane E.
+Proved 2026-12-12 by `onboarding` and `onboarding-resume` on `debug` and `minified`. Open: the notification primer needs a real device (the emulator dialog and the Robolectric cases pass); the Health step was proved 2026-12-30 by `onboarding-health` on `debug` and `minified`, Android 17: allowed on Android's own screen, and every reading on the server once the wizard ended; the 3D mascot for Phase 5 and the owner's art gate; the tour needs its side-by-side check with iOS. "Show Me Around" was proved 2026-12-29 by `onboarding`, from Settings. Invite and crew-join codes are Lane E.
 
 ## Today and My Day
 
@@ -223,7 +223,7 @@ The `nutrition` flow. Say a Meal takes typed text there; speaking it is Phase 4.
 | ☑ | Lifting sections and exercise detail | 3 | M |
 | ☑ | Training stats: what changed, plan and done, strength with a page per lift, sets, balance, weight and measurements | 3 | M |
 | ☑ | Awards card | 3 | M |
-| ☐ | Fitness screen from Health Connect | 4 | D |
+| ☑ | Fitness screen from Health Connect | 4 | D |
 | ☑ | Horizon: slider, range bars, what-ifs | 3 | M |
 | ☐ | Horizon: body figure follows the slider | 5 | D |
 | ☑ | Horizon lift detail | 3 | M |
@@ -306,6 +306,8 @@ Awards proved 2026-12-28 by `awards` and `friends` on `debug` and `minified`, An
 | ☑ | Daily post with kudos | 3 | M |
 
 Sign-out proved 2026-12-19 by `smoke-sign-in` and `ai-consent` on `debug` and `minified` (Settings › Sign Out, through `maestro/common/sign-out.yaml`). More's rows are in iOS `MoreScreen` order with its icons, and Settings' root in iOS `SettingsScreen` order (Health waits for Phase 4); both wait for the side-by-side check. The More tab badge needs Lane E's crew unread count.
+
+The Fitness screen and Today's week card on Health Connect proved 2026-12-30 by `fitness-health-connect` on `debug` and `minified`, Android 17, which also shows that Connect alone sends nothing.
 
 Health Connect proved 2026-12-30 by `health-connect` and `health-connect-delete` on `debug` and `minified`, Android 17: a day written by another app, everything allowed on Android's own screen, and what the server holds compared value by value after repeated syncs, after Stop Syncing and after Stop and Delete. The kinds added since need an app update to see on a device: `HealthSyncTest` ("new data is what the person was never asked about, not what they refused") and `HealthConnectViewModelTest`. Open: a real phone with a real watch's data.
 
