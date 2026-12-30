@@ -63,6 +63,7 @@ abstract class VerifyReleaseManifest : DefaultTask() {
     fun verify() {
         val text = manifest.get().asFile.readText()
         check("android.permission.ACCESS_LOCAL_NETWORK" !in text) { "release must not ask for ACCESS_LOCAL_NETWORK" }
+        check("DemoHealth" !in text) { "release must not have made-up movement" }
         check("usesCleartextTraffic=\"true\"" !in text) { "release must not allow cleartext" }
         // What a provider hands out is reached through one grant at a time, never by asking.
         Regex("<provider[^>]*>")

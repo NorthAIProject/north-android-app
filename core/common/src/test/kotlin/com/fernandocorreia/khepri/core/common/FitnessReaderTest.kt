@@ -28,9 +28,9 @@ class FitnessReaderTest {
         FitnessReader(source, Clock.fixed(Instant.parse("2026-12-30T23:30:00Z"), ZoneId.of(zone)))
 
     @Test
-    fun `reads by the day of the clock's zone and says which`() = runTest {
+    fun `reads by the day of the clock's zone and says in which`() = runTest {
         val lisbon = reader("Europe/Lisbon").read() as Outcome.Ok
-        assertEquals(LocalDate.of(2026, 12, 30), lisbon.value.today)
+        assertEquals(ZoneId.of("Europe/Lisbon"), lisbon.value.zone)
         reader("Asia/Tokyo").read()
         assertEquals(listOf(LocalDate.of(2026, 12, 30), LocalDate.of(2026, 12, 31)), asked)
     }

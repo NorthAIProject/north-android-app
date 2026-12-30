@@ -22,9 +22,10 @@ public interface FitnessSource {
     public suspend fun read(today: LocalDate): Outcome<FitnessSnapshot>
 }
 
-/** [snapshot] as it was read on [today], in the [zone] the phone was in. */
-public data class FitnessReading(val snapshot: FitnessSnapshot, val today: LocalDate, val zone: ZoneId) {
-    public fun week(firstDay: DayOfWeek): FitnessWeek = snapshot.week(today, zone, firstDay)
+/** [snapshot] with the [zone] the phone was in when it was read. */
+public data class FitnessReading(val snapshot: FitnessSnapshot, val zone: ZoneId) {
+    /** The week of [today], which may be a later day than the one it was read on. */
+    public fun week(today: LocalDate, firstDay: DayOfWeek): FitnessWeek = snapshot.week(today, zone, firstDay)
 }
 
 /** Reads the [source] by the phone's day, not the account's: its days are the phone's midnights. */
@@ -32,11 +33,18 @@ public class FitnessReader @Inject constructor(private val source: FitnessSource
     public val isAvailable: Boolean
         get() = source.isAvailable
 
+    /** The phone's day now. */
+    public val today: LocalDate
+        get() = LocalDate.now(clock)
+
+    /** What there is before the first answer. */
+    public val nothing: FitnessReading
+        get() = FitnessReading(FitnessSnapshot(), clock.zone)
+
     public suspend fun read(): Outcome<FitnessReading> {
         val zone = clock.zone
-        val today = clock.instant().atZone(zone).toLocalDate()
         return when (val answer = source.read(today)) {
-            is Outcome.Ok -> Outcome.Ok(FitnessReading(answer.value, today, zone))
+            is Outcome.Ok -> Outcome.Ok(FitnessReading(answer.value, zone))
             is Outcome.Err -> answer
         }
     }

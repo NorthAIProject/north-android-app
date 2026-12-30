@@ -1,6 +1,8 @@
 package com.fernandocorreia.khepri.demo
 
 import android.app.Activity
+import android.content.ComponentName
+import android.content.Context
 import android.content.Intent
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -10,6 +12,7 @@ import dagger.hilt.android.testing.HiltTestApplication
 import java.time.Clock
 import java.time.DayOfWeek
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneOffset
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -45,14 +48,26 @@ class DemoFitnessSourceTest {
     }
 
     @Test
+    fun `the build starts the provider that sees the launch, and only for itself`() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val provider = context.packageManager.getProviderInfo(ComponentName(context, DemoHealthProvider::class.java), 0)
+        assertFalse(provider.exported)
+        assertTrue(provider.enabled)
+    }
+
+    @Test
     fun `it covers the two weeks before today`() = runTest {
         val reading = (FitnessReader(source, clock).read() as Outcome.Ok).value
         assertEquals(14, reading.snapshot.steps.size)
-        assertEquals(reading.today, reading.snapshot.steps.last().day)
+        assertEquals(TODAY, reading.snapshot.steps.last().day)
         assertEquals(6_840.0, reading.snapshot.steps.last().value, 0.0)
-        val week = reading.week(DayOfWeek.MONDAY)
+        val week = reading.week(TODAY, DayOfWeek.MONDAY)
         assertEquals(27_420.0, week.steps, 0.0)
         assertEquals(1, week.workouts)
         assertEquals(38, week.activeMinutes)
+    }
+
+    private companion object {
+        val TODAY: LocalDate = LocalDate.of(2026, 12, 30)
     }
 }

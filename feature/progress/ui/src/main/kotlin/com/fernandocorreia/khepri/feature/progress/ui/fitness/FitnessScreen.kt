@@ -83,7 +83,7 @@ private fun ColumnScope.Cards(state: FitnessUiState, onEvent: (FitnessEvent) -> 
             state.movement.refreshError?.let { RefreshError(it, "fitness") }
             if (reading.snapshot.isEmpty) HealthConnectCard(stringResource(R.string.nothing_from_health_connect_yet))
             val firstDay = calendarWeek(appLocale()).first()
-            val week = remember(reading, firstDay) { reading.week(firstDay) }
+            val week = remember(reading, state.today, firstDay) { reading.week(state.today, firstDay) }
             FitnessWeekCard(week)
             RecentWorkouts(
                 reading.snapshot.workouts,
@@ -96,12 +96,14 @@ private fun ColumnScope.Cards(state: FitnessUiState, onEvent: (FitnessEvent) -> 
     WeightAndGoal(state.body, { onEvent(FitnessEvent.OpenBodyAndGoal) }, { onEvent(FitnessEvent.RetryBody) })
     if (reading != null) {
         StepsCard(reading)
-        Vo2MaxCard(reading, state.body.value)
+        Vo2MaxCard(reading, state.body.value, state.today)
     }
 }
 
+internal val previewToday: LocalDate = LocalDate.of(2026, 11, 26)
+
 internal val previewReading = run {
-    val today = LocalDate.of(2026, 11, 26)
+    val today = previewToday
     fun days(vararg values: Double, every: Long = 1) = values.mapIndexed { index, value ->
         DailyAmount(today.minusDays((values.size - 1 - index) * every), value)
     }
@@ -126,7 +128,6 @@ internal val previewReading = run {
                 ),
             vo2Max = days(40.8, 41.2, 41.1, 41.9, every = 12),
         ),
-        today,
         ZoneOffset.UTC,
     )
 }
@@ -140,11 +141,17 @@ internal val previewBody =
     )
 
 internal val previewFitness =
-    FitnessUiState(true, StatsBlock(Loadable.Content(previewReading)), StatsBlock(Loadable.Content(previewBody)))
+    FitnessUiState(
+        true,
+        previewToday,
+        StatsBlock(Loadable.Content(previewReading)),
+        StatsBlock(Loadable.Content(previewBody)),
+    )
 
 internal val previewFitnessEmpty =
     FitnessUiState(
         true,
+        previewToday,
         StatsBlock(Loadable.Content(previewReading.copy(snapshot = FitnessSnapshot()))),
         StatsBlock(Loadable.Content(FitnessBody())),
     )
@@ -164,12 +171,14 @@ private fun FitnessEmptyPreview() {
 @Preview
 @Composable
 private fun FitnessLoadingPreview() {
-    KhepriTheme { FitnessContent(FitnessUiState(isAvailable = true), onEvent = {}) }
+    KhepriTheme { FitnessContent(FitnessUiState(isAvailable = true, previewToday), onEvent = {}) }
 }
 
 @Preview
 @Composable
 private fun FitnessFailedPreview() {
     val failed = Loadable.Failed(AppError.Storage)
-    KhepriTheme { FitnessContent(FitnessUiState(true, StatsBlock(failed), StatsBlock(failed)), onEvent = {}) }
+    KhepriTheme {
+        FitnessContent(FitnessUiState(true, previewToday, StatsBlock(failed), StatsBlock(failed)), onEvent = {})
+    }
 }

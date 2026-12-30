@@ -31,6 +31,18 @@ appId: ${APP_ID}
 - assertVisible:
     text: ".*38m · 6.2 km · 6:08/km.*"
 - takeScreenshot: fitness-top
+- tapOn:
+    id: "fitness-see-all"
+- extendedWaitUntil:
+    notVisible:
+      id: "fitness-recent"
+    timeout: 20000
+- takeScreenshot: fitness-see-all
+- pressKey: Back
+- extendedWaitUntil:
+    visible:
+      id: "fitness-recent"
+    timeout: 20000
 - scrollUntilVisible:
     element:
       id: "fitness-goal"
@@ -72,13 +84,7 @@ appId: ${APP_ID}
 - eraseText: 8
 - inputText: "70"
 - hideKeyboard
-- scrollUntilVisible:
-    element:
-      id: "save-measurements"
-    centerElement: true
-    timeout: 20000
-- tapOn:
-    id: "save-measurements"
+# Working out the goal saves the weight typed above first.
 - scrollUntilVisible:
     element:
       id: "work-out-goal"
@@ -95,8 +101,8 @@ appId: ${APP_ID}
     visible:
       text: "70 kg"
     timeout: 20000
-- extendedWaitUntil:
-    visible:
+- scrollUntilVisible:
+    element:
       text: ".*kcal a day.*protein"
     timeout: 20000
 - takeScreenshot: fitness-new-weight

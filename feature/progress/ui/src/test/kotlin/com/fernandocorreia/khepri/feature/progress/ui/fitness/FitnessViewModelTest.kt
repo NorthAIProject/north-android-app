@@ -14,8 +14,11 @@ import com.fernandocorreia.khepri.feature.progress.domain.model.FitnessBody
 import com.fernandocorreia.khepri.feature.progress.domain.repository.FitnessBodyRepository
 import com.fernandocorreia.khepri.feature.progress.domain.usecase.LoadFitnessBody
 import com.fernandocorreia.khepri.feature.progress.ui.FakeNavigator
+import com.fernandocorreia.khepri.feature.progress.ui.block.StatsBlock
 import java.time.Clock
+import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 import java.time.ZoneOffset
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -59,15 +62,27 @@ class FitnessViewModelTest {
 
     private val today = LocalDate.of(2026, 11, 26)
     private val failed = AppError.Storage
+    private val clock = Evening()
     private val phone = Phone()
     private val server = Server()
     private val navigator = FakeNavigator()
     private val bus = FakeDataChangeBus()
     private val watching = CoroutineScope(SupervisorJob())
     private val model by lazy {
-        val clock = Clock.fixed(today.atTime(20, 0).toInstant(ZoneOffset.UTC), ZoneOffset.UTC)
         FitnessViewModel(FitnessReader(phone, clock), LoadFitnessBody(server), navigator, bus)
     }
+
+    /** Eight in the evening of [day]. */
+    private inner class Evening : Clock() {
+        var day: LocalDate = today
+
+        override fun getZone(): ZoneId = ZoneOffset.UTC
+
+        override fun withZone(zone: ZoneId): Clock = this
+
+        override fun instant(): Instant = day.atTime(20, 0).toInstant(ZoneOffset.UTC)
+    }
+
     private val shown
         get() = model.state.value
 
@@ -139,6 +154,46 @@ class FitnessViewModelTest {
         bus.changed(DataScope.Nutrition)
         settle()
         assertEquals(70.0, shown.body.value?.weightKg)
+    }
+
+    @Test
+    fun `coming back reads both again, and joins a read still running`() {
+        watch()
+        send(FitnessEvent.Reload)
+        assertEquals(2, phone.asked.size)
+        assertEquals(2, server.reads)
+        phone.gate = CompletableDeferred()
+        send(FitnessEvent.Reload)
+        send(FitnessEvent.Reload)
+        assertEquals(3, phone.asked.size)
+    }
+
+    @Test
+    fun `past midnight the week moves on, even when the read fails`() {
+        watch()
+        assertEquals(today, shown.today)
+        clock.day = today.plusDays(1)
+        phone.answer = Outcome.Err(failed)
+        send(FitnessEvent.Reload)
+        assertEquals(today.plusDays(1), phone.asked.last())
+        assertEquals(today.plusDays(1), shown.today)
+        assertEquals(previewReading, shown.movement.value)
+    }
+
+    @Test
+    fun `a failed weight read keeps the last one and says so`() {
+        watch()
+        server.answer = Outcome.Err(failed)
+        send(FitnessEvent.Reload)
+        assertEquals(previewBody, shown.body.value)
+        assertEquals(failed, shown.body.refreshError)
+    }
+
+    @Test
+    fun `a sign-out says nothing`() {
+        server.answer = Outcome.Err(AppError.SignedOut)
+        watch()
+        assertEquals(StatsBlock<FitnessBody>(), shown.body)
     }
 
     @Test

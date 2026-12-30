@@ -27,7 +27,7 @@ data class TodayUiState(
     val trends: Loadable<DayTrends> = Loadable.Loading,
     /** The last seven days in small; null until they are read. */
     val week: YourWeek? = null,
-    /** What the phone's health store has; null until it is read, and where there is none. */
+    /** What the phone's health store has, empty until it is read; null where there is none. */
     val fitness: FitnessReading? = null,
     /** The first week, the coach's message, the lighter day, recovery and the news. None is stored. */
     val cards: CardsState = CardsState(),

@@ -15,6 +15,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -35,9 +36,11 @@ import com.fernandocorreia.khepri.core.ui.timeOfDay
 import com.fernandocorreia.khepri.feature.progress.ui.R as ProgressR
 import com.fernandocorreia.khepri.feature.progress.ui.components.BodyText
 import com.fernandocorreia.khepri.feature.progress.ui.components.QuietText
-import com.fernandocorreia.khepri.feature.progress.ui.components.clockText
 import com.fernandocorreia.khepri.feature.progress.ui.components.kmText
+import java.time.Duration
 import java.time.ZoneId
+import java.util.Locale
+import kotlin.math.roundToInt
 
 /** iOS `RecentWorkouts`: the last five of the month, and the way to the app's own list. */
 @Composable
@@ -94,12 +97,28 @@ private fun WorkoutRow(workout: FitnessWorkout, zone: ZoneId) {
     }
 }
 
+/** "1h 51m", "50m", or "1h" on the hour, to the nearest minute, as iOS. */
+@Composable
+@ReadOnlyComposable
+internal fun workoutTime(duration: Duration): String {
+    val minutes = (duration.seconds / SECONDS_PER_MINUTE).roundToInt()
+    val hours = minutes / MINUTES_PER_HOUR
+    return if (hours > 0 && minutes % MINUTES_PER_HOUR == 0) stringResource(R.string.x_h_3, hours)
+    else durationText(minutes)
+}
+
+/** "6:08", in minutes however slow. */
+internal fun paceClock(secondsPerKm: Double): String {
+    val whole = secondsPerKm.roundToInt()
+    return String.format(Locale.ROOT, "%d:%02d", whole / SECONDS_PER_MINUTE.toInt(), whole % SECONDS_PER_MINUTE.toInt())
+}
+
 /** "38m · 6.2 km · 6:08/km", with what there is. */
 @Composable
 private fun FitnessWorkout.detail(): String {
     val distance = km?.takeIf { it >= SHORTEST_KM }?.let { kmText(it) }
-    val pace = paceSecondsPerKm?.let { stringResource(R.string.x_km_2, clockText(it)) }
-    return listOfNotNull(durationText(duration.toMinutes().toInt()), distance, pace).joinToString(" · ")
+    val pace = paceSecondsPerKm?.let { stringResource(R.string.x_km_2, paceClock(it)) }
+    return listOfNotNull(workoutTime(duration), distance, pace).joinToString(" · ")
 }
 
 @Composable
@@ -149,4 +168,6 @@ private fun WorkoutKind.icon(): Int =
     }
 
 private const val SHOWN = 5
+private const val SECONDS_PER_MINUTE = 60.0
+private const val MINUTES_PER_HOUR = 60
 private const val SHORTEST_KM = 0.05

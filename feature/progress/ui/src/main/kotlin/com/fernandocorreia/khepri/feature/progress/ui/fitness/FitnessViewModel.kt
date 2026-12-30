@@ -15,6 +15,7 @@ import com.fernandocorreia.khepri.feature.progress.ui.block.StatsBlock
 import com.fernandocorreia.khepri.feature.progress.ui.page.PageLoads
 import com.fernandocorreia.khepri.feature.progress.ui.page.STOP_TIMEOUT_MS
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.time.LocalDate
 import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -26,6 +27,8 @@ import kotlinx.coroutines.flow.stateIn
 @Immutable
 data class FitnessUiState(
     val isAvailable: Boolean,
+    /** The phone's day now: what was read earlier still counts from it. */
+    val today: LocalDate,
     val movement: StatsBlock<FitnessReading> = StatsBlock(),
     val body: StatsBlock<FitnessBody> = StatsBlock(),
     val pulling: Boolean = false,
@@ -66,13 +69,13 @@ constructor(
 
     val state: StateFlow<FitnessUiState> =
         combine(movement.state, body.state, loads.pulling) { movement, body, pulling ->
-                FitnessUiState(reader.isAvailable, movement, body, pulling)
+                FitnessUiState(reader.isAvailable, reader.today, movement, body, pulling)
             }
             .onStart { loads.load() }
             .stateIn(
                 viewModelScope,
                 SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
-                FitnessUiState(reader.isAvailable),
+                FitnessUiState(reader.isAvailable, reader.today),
             )
 
     fun onEvent(event: FitnessEvent) {

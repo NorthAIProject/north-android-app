@@ -54,6 +54,7 @@ import com.fernandocorreia.khepri.feature.progress.domain.model.age
 import com.fernandocorreia.khepri.feature.progress.domain.model.vo2Rating
 import com.fernandocorreia.khepri.feature.progress.ui.components.BodyText
 import com.fernandocorreia.khepri.feature.progress.ui.components.QuietText
+import java.time.LocalDate
 import java.time.ZoneId
 
 /** iOS `StepsCard`: the last day, the two weeks, and the last five days against the day before each. */
@@ -116,11 +117,11 @@ private fun StepRow(day: StepDay) {
 
 /** iOS `Vo2MaxCard`, rated by the age and sex the server knows, or without them by the middle. */
 @Composable
-internal fun Vo2MaxCard(reading: FitnessReading, body: FitnessBody?, modifier: Modifier = Modifier) {
+internal fun Vo2MaxCard(reading: FitnessReading, body: FitnessBody?, today: LocalDate, modifier: Modifier = Modifier) {
     val series = reading.snapshot.vo2Max
     val latest = series.lastOrNull() ?: return
     val locale = appLocale()
-    val rating = vo2Rating(latest.value, body?.age(reading.today), body?.sex)
+    val rating = vo2Rating(latest.value, body?.age(today), body?.sex)
     SurfaceCard(modifier.testTag("fitness-vo2")) {
         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {

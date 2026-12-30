@@ -166,7 +166,7 @@ private fun TodayColumn(today: Today, state: TodayUiState, onEvent: (TodayEvent)
         RecoveryPart(state.cards)
         CoachParts(state.cards, onEvent)
         state.week?.let { YourWeekCard(it, onOpen = { onEvent(TodayEvent.OpenRecap) }) }
-        state.fitness?.let { FitnessWeekPart(it, onOpen = { onEvent(TodayEvent.OpenFitness) }) }
+        state.fitness?.let { FitnessWeekPart(it, state.calendarDay, onOpen = { onEvent(TodayEvent.OpenFitness) }) }
         MyDaySection(state.day, state.sheet, onEvent, trends = state.trends)
         GoalsCard(today.goals)
         NewsPart(state.cards)
@@ -174,9 +174,9 @@ private fun TodayColumn(today: Today, state: TodayUiState, onEvent: (TodayEvent)
 }
 
 @Composable
-private fun FitnessWeekPart(reading: FitnessReading, onOpen: () -> Unit) {
+private fun FitnessWeekPart(reading: FitnessReading, today: LocalDate, onOpen: () -> Unit) {
     val firstDay = calendarWeek(appLocale()).first()
-    FitnessWeekCard(remember(reading, firstDay) { reading.week(firstDay) }, onOpen = onOpen)
+    FitnessWeekCard(remember(reading, today, firstDay) { reading.week(today, firstDay) }, onOpen = onOpen)
 }
 
 @Preview

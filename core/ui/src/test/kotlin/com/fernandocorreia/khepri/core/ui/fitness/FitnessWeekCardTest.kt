@@ -5,10 +5,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertHasNoClickAction
 import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
@@ -90,10 +90,15 @@ class FitnessWeekCardTest {
     }
 
     @Test
-    fun `the small one opens`() {
+    fun `the small one opens, and is read as one button with its totals`() {
         var opened = 0
         shots.show { FitnessWeekCard(week, onOpen = { opened++ }) }
-        assertEquals(1, compose.onAllNodesWithTag("fitness-week").fetchSemanticsNodes().size)
+        val whole = compose.onNodeWithTag("fitness-week").fetchSemanticsNode()
+        assertEquals(emptyList<Any>(), whole.children)
+        assertEquals(
+            listOf("18.3k", "steps", "38", "min active", "13.5", "km"),
+            whole.config[SemanticsProperties.Text].map { it.text }.drop(1),
+        )
         compose.onNodeWithTag("fitness-week").assertHasClickAction().performClick()
         assertEquals(1, opened)
     }

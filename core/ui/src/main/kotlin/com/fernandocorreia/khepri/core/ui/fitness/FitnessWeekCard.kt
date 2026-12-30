@@ -39,6 +39,7 @@ import com.fernandocorreia.khepri.core.model.FitnessDay
 import com.fernandocorreia.khepri.core.model.FitnessWeek
 import com.fernandocorreia.khepri.core.ui.InlineIcon
 import com.fernandocorreia.khepri.core.ui.R
+import com.fernandocorreia.khepri.core.ui.ShrinkingText
 import com.fernandocorreia.khepri.core.ui.appLocale
 import com.fernandocorreia.khepri.core.ui.isLargeText
 import com.fernandocorreia.khepri.core.ui.oneDecimal
@@ -106,12 +107,12 @@ private class Figure(val value: String, val caption: String, val detail: String?
 private fun FigureText(figure: Figure, compact: Boolean, modifier: Modifier = Modifier) {
     val type = MaterialTheme.typography
     val quiet = if (compact) type.bodySmall else type.bodyMedium
-    Column(modifier.semantics(mergeDescendants = true) {}, horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(
+    // The small card is one button and reads its figures itself.
+    val read = if (compact) modifier else modifier.semantics(mergeDescendants = true) {}
+    Column(read, horizontalAlignment = Alignment.CenterHorizontally) {
+        ShrinkingText(
             figure.value,
-            style = (if (compact) type.titleLarge else type.headlineMedium).copy(fontFeatureSettings = "tnum"),
-            fontWeight = FontWeight.SemiBold,
-            maxLines = 1,
+            (if (compact) type.titleLarge else type.headlineMedium).copy(fontFeatureSettings = "tnum"),
         )
         figure.detail?.let { Text(it, style = quiet, color = KhepriTheme.colors.mutedForeground) }
         Text(

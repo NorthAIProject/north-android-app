@@ -86,3 +86,11 @@ appId: ${APP_ID}
     childOf:
       id: "stat-check-in"
 - takeScreenshot: today-checked-in
+# This launch asked for no made-up movement, so there is no week of it under Your week.
+- scrollUntilVisible:
+    element:
+      id: "your-week"
+    centerElement: true
+    timeout: 20000
+- assertNotVisible:
+    id: "fitness-week"

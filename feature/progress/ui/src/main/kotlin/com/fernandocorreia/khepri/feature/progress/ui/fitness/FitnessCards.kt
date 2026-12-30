@@ -28,6 +28,7 @@ import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 import com.fernandocorreia.khepri.core.ui.R
 import com.fernandocorreia.khepri.core.ui.appLocale
 import com.fernandocorreia.khepri.core.ui.catalogWords
+import com.fernandocorreia.khepri.core.ui.groupedText
 import com.fernandocorreia.khepri.core.ui.upToOneDecimal
 import com.fernandocorreia.khepri.feature.progress.domain.model.CalorieGoal
 import com.fernandocorreia.khepri.feature.progress.domain.model.FitnessBody
@@ -35,6 +36,7 @@ import com.fernandocorreia.khepri.feature.progress.ui.block.StatsBlock
 import com.fernandocorreia.khepri.feature.progress.ui.components.BlockContent
 import com.fernandocorreia.khepri.feature.progress.ui.components.BodyText
 import com.fernandocorreia.khepri.feature.progress.ui.components.QuietText
+import com.fernandocorreia.khepri.feature.progress.ui.components.RefreshError
 import kotlin.math.roundToInt
 
 /** The name of a card, a quiet [detail] and what it opens. */
@@ -90,6 +92,7 @@ internal fun WeightAndGoal(
             onAction = onOpen,
             tag = "fitness-log-weight",
         )
+        body.refreshError?.let { RefreshError(it, "fitness-body") }
         BlockContent(body, "fitness-body", onRetry) { known ->
             Column {
                 val weight = known.weightKg
@@ -116,7 +119,7 @@ private fun ColumnScope.Goal(goal: CalorieGoal?, onOpen: () -> Unit) {
     }
     Text(goalName(goal.kind), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
     BodyText(
-        stringResource(R.string.x_kcal_a_day_x_g_protein, goal.calories.roundToInt(), goal.proteinG.roundToInt()),
+        groupedText(R.string.x_kcal_a_day_x_g_protein, goal.calories.roundToInt(), goal.proteinG.roundToInt()),
         quiet = true,
     )
 }

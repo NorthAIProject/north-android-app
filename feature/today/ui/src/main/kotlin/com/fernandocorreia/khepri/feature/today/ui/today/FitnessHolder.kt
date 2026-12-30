@@ -11,8 +11,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 /**
- * The movement the fitness week card draws, held by the screen only: null until it is read, and always where there is
- * nothing to read from. A failed read keeps it, and no refresh waits for it.
+ * The movement the fitness week card draws, held by the screen only. Null where there is nothing to read from;
+ * otherwise empty until it is read, since the card is the way to Fitness, which says why a read failed. A failed read
+ * keeps what is there, and no refresh waits for one.
  */
 internal class FitnessHolder(private val reader: FitnessReader, private val scope: CoroutineScope) {
     private val mutable = MutableStateFlow<FitnessReading?>(null)
@@ -21,6 +22,7 @@ internal class FitnessHolder(private val reader: FitnessReader, private val scop
 
     fun refresh() {
         if (!reader.isAvailable) return
+        mutable.compareAndSet(null, reader.nothing)
         reading?.cancel()
         reading = scope.launch { (reader.read() as? Outcome.Ok)?.let { mutable.value = it.value } }
     }

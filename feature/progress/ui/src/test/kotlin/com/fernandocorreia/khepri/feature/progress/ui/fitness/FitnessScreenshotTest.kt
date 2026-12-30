@@ -49,11 +49,18 @@ class FitnessScreenshotTest {
         var state by mutableStateOf(previewFitnessEmpty)
         shots.show { FitnessContent(state, onEvent = {}) }
         shots.capture("fitness_empty")
-        state = FitnessUiState(isAvailable = true)
+        state = FitnessUiState(isAvailable = true, previewToday)
         shots.capture("fitness_loading")
         val failed = Loadable.Failed(AppError.Network(interrupted = false))
-        state = FitnessUiState(true, StatsBlock(failed), StatsBlock(failed))
+        state = FitnessUiState(true, previewToday, StatsBlock(failed), StatsBlock(failed))
         shots.capture("fitness_failed")
+        val stale = AppError.Network(interrupted = false)
+        state =
+            previewFitness.copy(
+                movement = previewFitness.movement.copy(refreshError = stale),
+                body = previewFitness.body.copy(refreshError = stale),
+            )
+        shots.capture("fitness_stale")
         state = previewFitness.copy(isAvailable = false, movement = StatsBlock())
         shots.capture("fitness_unavailable")
     }

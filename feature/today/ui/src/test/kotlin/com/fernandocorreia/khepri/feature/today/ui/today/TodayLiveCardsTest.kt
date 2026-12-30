@@ -184,7 +184,7 @@ class TodayLiveCardsTest {
         fitness.isAvailable = true
         fitness.answer = Outcome.Ok(movement)
         watch()
-        assertEquals(FitnessReading(movement, TODAY, ZONE), state.fitness)
+        assertEquals(FitnessReading(movement, ZONE), state.fitness)
         fitness.answer = Outcome.Err(AppError.Storage)
         model.onEvent(TodayEvent.Refresh)
         settle()
@@ -192,5 +192,29 @@ class TodayLiveCardsTest {
         assertEquals(movement, state.fitness?.snapshot)
         model.onEvent(TodayEvent.OpenFitness)
         assertEquals(listOf<Any>(Route.Fitness), navigator.opened)
+    }
+
+    @Test
+    fun `the fitness week is there from the start, empty, also when the first read fails`() {
+        val empty = FitnessReading(FitnessSnapshot(), ZONE)
+        fitness.isAvailable = true
+        fitness.gate = CompletableDeferred()
+        fitness.answer = Outcome.Err(AppError.Storage)
+        watch()
+        assertEquals(empty, state.fitness)
+        fitness.gate?.complete(Unit)
+        settle()
+        assertEquals(empty, state.fitness)
+    }
+
+    @Test
+    fun `a pull does not wait for the phone's health store`() {
+        fitness.isAvailable = true
+        watch()
+        fitness.gate = CompletableDeferred()
+        model.onEvent(TodayEvent.Refresh)
+        settle()
+        assertEquals(2, fitness.asked.size)
+        assertEquals(Loadable.Content(todayFixture), state.today)
     }
 }
