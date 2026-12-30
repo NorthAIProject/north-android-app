@@ -37,10 +37,10 @@ appId: ${APP_ID}
 - runFlow: ../common/health-allow.yaml
 - extendedWaitUntil:
     visible:
-      text: ".*20 km.*"
+      text: ".*20\\.0 km.*"
     timeout: 20000
 - assertVisible:
-    text: ".* · 5 km · .*/km.*"
+    text: ".* · 5\\.0 km · .*/km.*"
 - assertNotVisible:
     id: "fitness-nothing"
 - assertVisible: "Health Connect · not synced yet"

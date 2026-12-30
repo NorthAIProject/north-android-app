@@ -29,9 +29,17 @@ appId: ${APP_ID}
     timeout: 10000
 - tapOn:
     id: "wizard-continue"
-- runFlow: ../common/skip-tour.yaml
-# The first workout an account has earns an award: the sync has sent it.
+# Not skip-tour.yaml, which looks for the tabs next: the first workout an account has earns an award, the sync has sent
+# it, and it comes up as soon as the tour is gone.
+- extendedWaitUntil:
+    visible:
+      id: "tour-skip"
+    timeout: 30000
+- tapOn:
+    id: "tour-skip"
 - runFlow: ../common/close-award.yaml
+- assertVisible:
+    id: "tab-today"
 - tapOn:
     id: "tab-more"
 - scrollUntilVisible:
