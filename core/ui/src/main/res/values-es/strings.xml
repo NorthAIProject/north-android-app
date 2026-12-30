@@ -347,6 +347,7 @@
     <string name="connect_an_agent">Conectar un agente</string>
     <string name="connect_apple_health">Conectar Apple Health</string>
     <string name="connect_facebook">Conectar Facebook</string>
+    <string name="connect_health_connect">Conectar Health Connect</string>
     <string name="connect_strava">Conectar Strava</string>
     <string name="connect_your_ai_assistant">Conecta tu asistente de IA</string>
     <string name="connected">Conectado</string>
@@ -697,7 +698,9 @@
     <string name="health_connect_did_not_answer">Health Connect no respondió. Inténtalo de nuevo en un momento.</string>
     <string name="health_connect_footer">Entrenos, pasos, energía activa, frecuencia cardíaca en reposo y sueño. Tu entrenador los ve junto a lo que le cuentas.</string>
     <string name="health_connect_is_not_available">Health Connect no está disponible en este teléfono.</string>
+    <string name="health_connect_not_synced_yet">Health Connect · aún sin sincronizar</string>
     <string name="health_connect_nothing_allowed">Rumosol aún no puede leer nada de Health Connect. Permítelo en «Elige qué lee Rumosol».</string>
+    <string name="health_connect_synced_x">Health Connect · sincronizado %1$s</string>
     <string name="healthy">Saludable</string>
     <string name="heart">Corazón</string>
     <string name="heaviest_set">Serie más pesada</string>

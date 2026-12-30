@@ -60,10 +60,11 @@ public interface HealthConnection {
     public fun wanted(): Set<String>
 
     /**
-     * The person has been through the system's permission screen. Remembers what they were asked, and switches the sync
-     * on if anything is allowed; false when nothing is.
+     * The person has been through the system's permission screen. Remembers what they were asked, and with [switchOn]
+     * switches the sync on if anything is allowed; false when nothing is. Reading on the phone is not consent to send:
+     * only a screen that says it syncs switches it on.
      */
-    public suspend fun answered(): Outcome<Boolean>
+    public suspend fun answered(switchOn: Boolean): Outcome<Boolean>
 
     /** Sends what is new. A sync already running is joined, not repeated, and it outlives the caller. */
     public suspend fun sync(): Outcome<HealthSyncEnd>

@@ -2,11 +2,18 @@ package com.fernandocorreia.khepri.feature.progress.ui.fitness
 
 import com.fernandocorreia.khepri.core.common.FitnessReader
 import com.fernandocorreia.khepri.core.common.FitnessSource
+import com.fernandocorreia.khepri.core.common.HealthAccess
+import com.fernandocorreia.khepri.core.common.HealthAvailability
+import com.fernandocorreia.khepri.core.common.HealthConnection
+import com.fernandocorreia.khepri.core.common.HealthLink
+import com.fernandocorreia.khepri.core.common.HealthSyncEnd
+import com.fernandocorreia.khepri.core.common.HealthSyncReport
 import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.DataScope
 import com.fernandocorreia.khepri.core.model.FitnessSnapshot
 import com.fernandocorreia.khepri.core.model.Outcome
 import com.fernandocorreia.khepri.core.navigation.Route
+import com.fernandocorreia.khepri.core.navigation.SettingsPageId
 import com.fernandocorreia.khepri.core.testing.FakeDataChangeBus
 import com.fernandocorreia.khepri.core.testing.MainDispatcherExtension
 import com.fernandocorreia.khepri.core.ui.Loadable
@@ -24,6 +31,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import org.junit.jupiter.api.AfterEach
@@ -50,6 +58,40 @@ class FitnessViewModelTest {
         }
     }
 
+    private class Health : HealthConnection {
+        override var availability = HealthAvailability.Available
+        override val link = MutableStateFlow(HealthLink())
+        var allows = true
+        var isNew = false
+        var end: Outcome<HealthSyncEnd> = Outcome.Ok(HealthSyncEnd.Off)
+        var gate: CompletableDeferred<Unit>? = null
+        var onSync = {}
+        val answers = mutableListOf<Boolean>()
+        var syncs = 0
+
+        override suspend fun access() = Outcome.Ok(HealthAccess(allows, isNew))
+
+        override fun wanted() = setOf("steps")
+
+        override suspend fun answered(switchOn: Boolean): Outcome<Boolean> {
+            answers += switchOn
+            return Outcome.Ok(allows)
+        }
+
+        override suspend fun sync(): Outcome<HealthSyncEnd> {
+            syncs++
+            gate?.await()
+            onSync()
+            return end
+        }
+
+        override fun refresh() = error("not the screen's to call")
+
+        override suspend fun stop() = error("not the screen's to call")
+
+        override suspend fun stopAndDelete() = error("not the screen's to call")
+    }
+
     private class Server : FitnessBodyRepository {
         var answer: Outcome<FitnessBody> = Outcome.Ok(previewBody)
         var reads = 0
@@ -65,11 +107,12 @@ class FitnessViewModelTest {
     private val clock = Evening()
     private val phone = Phone()
     private val server = Server()
+    private val health = Health()
     private val navigator = FakeNavigator()
     private val bus = FakeDataChangeBus()
     private val watching = CoroutineScope(SupervisorJob())
     private val model by lazy {
-        FitnessViewModel(FitnessReader(phone, clock), LoadFitnessBody(server), navigator, bus)
+        FitnessViewModel(FitnessReader(phone, clock), health, LoadFitnessBody(server), navigator, clock, bus)
     }
 
     /** Eight in the evening of [day]. */
@@ -91,6 +134,13 @@ class FitnessViewModelTest {
     private fun watch() {
         watching.launch(main.dispatcher) { model.state.collect {} }
         settle()
+    }
+
+    private fun asks(): List<Set<String>> {
+        val asks = mutableListOf<Set<String>>()
+        watching.launch(main.dispatcher) { model.effects.collect { asks += it } }
+        settle()
+        return asks
     }
 
     private fun send(event: FitnessEvent) {
@@ -210,11 +260,115 @@ class FitnessViewModelTest {
     }
 
     @Test
+    fun `Connect asks once, reads what was allowed, and does not switch the sync on`() {
+        phone.answer = Outcome.Ok(FitnessSnapshot())
+        watch()
+        val asks = asks()
+        send(FitnessEvent.Connect)
+        send(FitnessEvent.Connect)
+        assertEquals(listOf(setOf("steps")), asks)
+        assertTrue(shown.sync.connecting)
+        phone.answer = Outcome.Ok(previewReading.snapshot)
+        send(FitnessEvent.Answered)
+        assertEquals(listOf(false), health.answers)
+        assertEquals(previewReading, shown.movement.value)
+        assertFalse(shown.sync.connecting || shown.sync.refused)
+        assertEquals(0, health.syncs)
+    }
+
+    @Test
+    fun `nothing allowed leads elsewhere, until asked again`() {
+        health.allows = false
+        watch()
+        send(FitnessEvent.Connect)
+        send(FitnessEvent.Answered)
+        assertTrue(shown.sync.refused)
+        send(FitnessEvent.Connect)
+        assertFalse(shown.sync.refused)
+    }
+
+    @Test
+    fun `someone who syncs is asked once for kinds of data added since, and nobody else`() {
+        health.isNew = true
+        health.link.value = HealthLink(enabled = true)
+        watch()
+        val asks = asks()
+        send(FitnessEvent.Reload)
+        assertEquals(1, asks.size)
+    }
+
+    @Test
+    fun `with the sync off nobody is asked on opening`() {
+        health.isNew = true
+        watch()
+        assertTrue(asks().isEmpty())
+    }
+
+    @Test
+    fun `Sync that is off only reads again`() {
+        watch()
+        send(FitnessEvent.Sync)
+        assertEquals(1, health.syncs)
+        assertEquals(2, phone.asked.size)
+        assertFalse(shown.sync.syncing || shown.pulling)
+    }
+
+    @Test
+    fun `Sync that sent something reads once, as the change is heard, and says when it was`() {
+        watch()
+        val at = clock.instant()
+        health.end = Outcome.Ok(HealthSyncEnd.Done)
+        health.onSync = {
+            health.link.value = HealthLink(true, HealthSyncReport(at, readings = 3, workouts = 0))
+            bus.changed(DataScope.Day)
+        }
+        health.gate = CompletableDeferred()
+        send(FitnessEvent.Sync)
+        send(FitnessEvent.Sync)
+        assertTrue(shown.sync.syncing)
+        health.gate?.complete(Unit)
+        settle()
+        assertEquals(1, health.syncs)
+        assertEquals(2, phone.asked.size)
+        assertEquals(LastSync(at, at), shown.sync.last)
+        assertFalse(shown.sync.syncing)
+    }
+
+    @Test
+    fun `a failed sync says so, reads again, and the next one clears it`() {
+        watch()
+        health.end = Outcome.Err(failed)
+        send(FitnessEvent.Sync)
+        assertEquals(failed, shown.sync.error)
+        assertEquals(2, phone.asked.size)
+        health.end = Outcome.Err(AppError.SignedOut)
+        send(FitnessEvent.Sync)
+        assertNull(shown.sync.error)
+    }
+
+    @Test
+    fun `Health Connect installed meanwhile is there on coming back`() {
+        phone.isAvailable = false
+        health.availability = HealthAvailability.NeedsInstall
+        watch()
+        assertTrue(shown.sync.canInstall && !shown.isAvailable)
+        phone.isAvailable = true
+        health.availability = HealthAvailability.Available
+        send(FitnessEvent.Reload)
+        assertTrue(shown.isAvailable && !shown.sync.canInstall)
+        assertEquals(previewReading, shown.movement.value)
+    }
+
+    @Test
     fun `the rows open the app's own pages, and Back closes`() {
         send(FitnessEvent.OpenHistory)
         send(FitnessEvent.OpenBodyAndGoal)
+        send(FitnessEvent.OpenHealthConnect)
         send(FitnessEvent.Back)
-        assertEquals(listOf(Route.ActivityHistory, Route.BodyAndGoal), navigator.pushed)
+        assertEquals(
+            listOf(Route.ActivityHistory, Route.BodyAndGoal, Route.SettingsPage(SettingsPageId.HealthConnect)),
+            navigator.pushed,
+        )
         assertEquals(listOf<Route>(Route.Fitness), navigator.closed)
     }
 }

@@ -25,11 +25,13 @@ import com.fernandocorreia.khepri.core.model.DailyAmount
 import com.fernandocorreia.khepri.core.model.FitnessSnapshot
 import com.fernandocorreia.khepri.core.model.FitnessWorkout
 import com.fernandocorreia.khepri.core.model.WorkoutKind
+import com.fernandocorreia.khepri.core.ui.CollectEffects
 import com.fernandocorreia.khepri.core.ui.Loadable
 import com.fernandocorreia.khepri.core.ui.R
 import com.fernandocorreia.khepri.core.ui.appLocale
 import com.fernandocorreia.khepri.core.ui.calendarWeek
 import com.fernandocorreia.khepri.core.ui.fitness.FitnessWeekCard
+import com.fernandocorreia.khepri.core.ui.rememberHealthAsk
 import com.fernandocorreia.khepri.feature.progress.domain.model.CalorieGoal
 import com.fernandocorreia.khepri.feature.progress.domain.model.FitnessBody
 import com.fernandocorreia.khepri.feature.progress.ui.block.StatsBlock
@@ -49,6 +51,8 @@ import java.time.ZoneOffset
 @Composable
 fun FitnessScreen(viewModel: FitnessViewModel, modifier: Modifier = Modifier) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val ask = rememberHealthAsk { viewModel.onEvent(FitnessEvent.Answered) }
+    CollectEffects(viewModel.effects) { ask(it) }
     ReloadOnStart { viewModel.onEvent(FitnessEvent.Reload) }
     FitnessContent(state, viewModel::onEvent, modifier)
 }
@@ -56,7 +60,13 @@ fun FitnessScreen(viewModel: FitnessViewModel, modifier: Modifier = Modifier) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun FitnessContent(state: FitnessUiState, onEvent: (FitnessEvent) -> Unit, modifier: Modifier = Modifier) {
-    PushedPage(stringResource(R.string.fitness), { onEvent(FitnessEvent.Back) }, "fitness", modifier) { inner ->
+    PushedPage(
+        stringResource(R.string.fitness),
+        { onEvent(FitnessEvent.Back) },
+        "fitness",
+        modifier,
+        actions = { if (state.isAvailable) SyncAction(state.sync.syncing, { onEvent(FitnessEvent.Sync) }) },
+    ) { inner ->
         PullToRefreshBox(state.pulling, { onEvent(FitnessEvent.Refresh) }, inner.fillMaxSize()) {
             Column(
                 Modifier.fillMaxSize()
@@ -76,15 +86,17 @@ internal fun FitnessContent(state: FitnessUiState, onEvent: (FitnessEvent) -> Un
 private fun ColumnScope.Cards(state: FitnessUiState, onEvent: (FitnessEvent) -> Unit) {
     val reading = state.movement.value
     when {
-        !state.isAvailable -> HealthConnectCard(stringResource(R.string.health_connect_is_not_available))
+        !state.isAvailable -> HealthConnectCard(state, onEvent)
         reading == null ->
             SurfaceCard { BlockContent(state.movement, "fitness-movement", { onEvent(FitnessEvent.RetryMovement) }) {} }
         else -> {
             state.movement.refreshError?.let { RefreshError(it, "fitness") }
-            if (reading.snapshot.isEmpty) HealthConnectCard(stringResource(R.string.nothing_from_health_connect_yet))
+            state.sync.error?.let { RefreshError(it, "fitness-sync") }
+            if (reading.snapshot.isEmpty) HealthConnectCard(state, onEvent)
             val firstDay = calendarWeek(appLocale()).first()
             val week = remember(reading, state.today, firstDay) { reading.week(state.today, firstDay) }
             FitnessWeekCard(week)
+            SyncedRow(state.sync, { onEvent(FitnessEvent.OpenHealthConnect) })
             RecentWorkouts(
                 reading.snapshot.workouts,
                 week.workouts,
@@ -101,6 +113,7 @@ private fun ColumnScope.Cards(state: FitnessUiState, onEvent: (FitnessEvent) -> 
 }
 
 internal val previewToday: LocalDate = LocalDate.of(2026, 11, 26)
+private val previewNow = previewToday.atTime(LocalTime.NOON).toInstant(ZoneOffset.UTC)
 
 internal val previewReading = run {
     val today = previewToday
@@ -146,6 +159,7 @@ internal val previewFitness =
         previewToday,
         StatsBlock(Loadable.Content(previewReading)),
         StatsBlock(Loadable.Content(previewBody)),
+        sync = FitnessSync(last = LastSync(previewNow.minus(Duration.ofHours(2)), previewNow)),
     )
 
 internal val previewFitnessEmpty =

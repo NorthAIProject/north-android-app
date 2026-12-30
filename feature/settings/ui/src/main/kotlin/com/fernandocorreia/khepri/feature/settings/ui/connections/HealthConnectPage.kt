@@ -9,13 +9,11 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.fernandocorreia.khepri.core.common.HEALTH_UNREADABLE
 import com.fernandocorreia.khepri.core.common.HealthAccess
 import com.fernandocorreia.khepri.core.common.HealthAvailability
 import com.fernandocorreia.khepri.core.common.HealthLink
 import com.fernandocorreia.khepri.core.common.HealthSyncReport
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
-import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.ui.CollectEffects
 import com.fernandocorreia.khepri.core.ui.DialogAnswer
 import com.fernandocorreia.khepri.core.ui.GroupedSection
@@ -99,7 +97,7 @@ internal fun HealthConnectContent(
                     )
                 }
         }
-        state.page.error?.let { Failure(it) }
+        state.page.error?.let { ErrorRow(it) }
     }
     // A confirmation brought back after process death waits for the switch it is about.
     if (state.page.confirming && link?.enabled == true) StopDialog(onEvent)
@@ -167,13 +165,6 @@ private fun Available(
             modifier = Modifier.testTag("health-connect-choose"),
         )
     }
-}
-
-@Composable
-private fun Failure(error: AppError) {
-    if (error is AppError.Refused && error.code == HEALTH_UNREADABLE) {
-        ErrorRow(stringResource(R.string.health_connect_did_not_answer), key = error)
-    } else ErrorRow(error)
 }
 
 @Composable

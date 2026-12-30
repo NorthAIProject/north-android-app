@@ -27,7 +27,8 @@ synced; Connect and Sync work from Fitness; a new account is asked in the wizard
    asked is remembered whatever the answer.
 6. **Sync on Fitness** sends if the sync is on and then reads again; off, it only reads, as iOS `syncIfEnabled`. A sync
    says `Day` and `Training` on the bus, which already reloads this page, so the page must not read twice.
-7. **"Health Connect, synced ..." leads to Settings → Health Connect** through `Navigator.open`.
+7. **"Health Connect, synced ..." leads to Settings → Health Connect,** pushed on the same tab, so Back returns to Fitness.
+   So does the card once nothing was allowed: Android may not show its screen a second time.
 8. **A phone that could install Health Connect** (Android 9 to 13) shows the card with a way to that page, which offers the
    install. Today shows no week card there, as on iOS without Health.
 9. **The wizard records the answer for its own user id.** `SignedInState.account` is null in an onboarding reached at
@@ -49,8 +50,8 @@ synced; Connect and Sync work from Fitness; a new account is asked in the wizard
 
 ### Task 2: Fitness and Today
 
-- [ ] `answered(switchOn)`; the Connect card, the synced row, Sync in the bar; asking for new kinds.
-- [ ] Previews, screenshots (content, empty, no Health Connect, syncing, dark, 2.0, pt-PT), view model tests.
+- [x] `answered(switchOn)`; the Connect card, the synced row, Sync in the bar; asking for new kinds.
+- [x] Previews, screenshots (content, empty, no Health Connect, syncing, dark, 2.0, pt-PT), view model tests.
 - [ ] Today's card on the real source: shown when Health Connect is there, read again when the app comes forward.
 
 ### Task 3: The wizard

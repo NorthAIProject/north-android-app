@@ -4,6 +4,7 @@ import android.content.res.Resources
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.platform.LocalResources
+import com.fernandocorreia.khepri.core.common.HEALTH_UNREADABLE
 import com.fernandocorreia.khepri.core.model.AppError
 
 /**
@@ -24,7 +25,10 @@ public fun AppError.description(resources: Resources): String {
         is AppError.Server ->
             message?.takeIf { it.isNotBlank() }
                 ?: resources.getString(R.string.request_failed_with_status_code_x, status)
-        is AppError.Refused -> message.or(R.string.error_generic_body)
+        is AppError.Refused ->
+            message.or(
+                if (code == HEALTH_UNREADABLE) R.string.health_connect_did_not_answer else R.string.error_generic_body
+            )
         is AppError.Network -> text(R.string.error_offline_body)
         AppError.Locked -> text(R.string.unlock_your_phone_to_continue)
         AppError.InvalidResponse -> text(R.string.invalid_server_response)

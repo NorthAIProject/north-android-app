@@ -115,7 +115,7 @@ class HealthSyncTest {
     /** The first day the last sync read. */
     private fun firstDay(): LocalDate = records.asked.minOf { it.first }.atZone(ZoneOffset.UTC).toLocalDate()
 
-    private suspend fun Phone.on() = assertEquals(Outcome.Ok(true), sync.answered())
+    private suspend fun Phone.on() = assertEquals(Outcome.Ok(true), sync.answered(switchOn = true))
 
     private fun test(body: suspend TestScope.(Phone) -> Unit) = runTest { body(Phone(this)) }
 
@@ -244,7 +244,7 @@ class HealthSyncTest {
     @Test
     fun `nothing allowed keeps it off, and everything taken away later is not a sync`() = test { phone ->
         records.allowed = emptySet()
-        assertEquals(Outcome.Ok(false), phone.sync.answered())
+        assertEquals(Outcome.Ok(false), phone.sync.answered(switchOn = true))
         assertFalse(phone.link().enabled)
         records.allowed = setOf(HealthKind.Steps)
         phone.on()
@@ -322,6 +322,19 @@ class HealthSyncTest {
     }
 
     @Test
+    fun `an answer to a screen that only reads is remembered, and sends nothing`() = test { phone ->
+        walk()
+        assertEquals(Outcome.Ok(true), phone.sync.answered(switchOn = false))
+        assertEquals(HealthLink(), phone.link())
+        assertEquals(Outcome.Ok(HealthAccess(anythingAllowed = true, hasNewKinds = false)), phone.sync.access())
+        assertEquals(Outcome.Ok(HealthSyncEnd.Off), phone.sync.sync())
+        assertTrue(api.sent.isEmpty())
+        phone.on()
+        phone.sync.answered(switchOn = false)
+        assertTrue(phone.link().enabled, "and switches nothing off")
+    }
+
+    @Test
     fun `Health Connect that never answers fails the sync, and the next one can begin`() = test { phone ->
         walk()
         phone.on()
@@ -388,7 +401,7 @@ class HealthSyncTest {
     fun `signed out, nothing answers`() = test { phone ->
         signedIn.account.value = null
         assertEquals(HealthLink(), phone.link())
-        assertEquals(Outcome.Err(AppError.SignedOut), phone.sync.answered())
+        assertEquals(Outcome.Err(AppError.SignedOut), phone.sync.answered(switchOn = true))
         assertEquals(Outcome.Err(AppError.SignedOut), phone.sync.stopAndDelete())
         assertEquals(Outcome.Ok(HealthSyncEnd.Off), phone.sync.sync())
         assertEquals(0, api.deletes)

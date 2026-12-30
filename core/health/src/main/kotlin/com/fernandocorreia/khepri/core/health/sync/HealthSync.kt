@@ -79,11 +79,14 @@ constructor(
 
     override fun wanted(): Set<String> = records.supported().permissions()
 
-    override suspend fun answered(): Outcome<Boolean> = writes.run {
+    override suspend fun answered(switchOn: Boolean): Outcome<Boolean> = writes.run {
         reading {
             val account = signedIn.account.value ?: return@run Outcome.Err(AppError.SignedOut)
             val allowed = records.granted().isNotEmpty()
-            val saved = store.update(account) { it.copy(enabled = it.enabled || allowed, asked = it.asked + wanted()) }
+            val saved =
+                store.update(account) {
+                    it.copy(enabled = it.enabled || (switchOn && allowed), asked = it.asked + wanted())
+                }
             if (saved is Outcome.Err) saved else Outcome.Ok(allowed)
         }
     }
