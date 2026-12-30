@@ -8,13 +8,13 @@ The Android app does everything the iOS app does, on the same backend. `docs/par
 
 ## Where it stands
 
-- One pull request is open: the third and last step of Health Connect (`feat/health-connect-write`), see below. Everything else is merged.
+- Crews (E4) is under way on `feat/crews`, see Next steps. Everything else is merged.
 - Phase 3 (features in the app) is done except **finding friends (E3)** and **Crews (E4, E5)**. The **Fitness screen (Lane C item 7)** is in, and reads Health Connect, see below.
-- Phase 4 (push, reminders, widgets, share, Health Connect, speech): Health Connect is under way, see below. The rest has not started: `core/notifications` and `core/speech` are empty, and so is `feature/crews`.
+- Phase 4 (push, reminders, widgets, share, Health Connect, speech): Health Connect is done, see below. The rest has not started: `core/notifications` and `core/speech` are empty, and so is `feature/crews`.
 - Phase 5 (3D figure and mascot) and Phase 6 (hardening, release) have not started.
 - The backend contract is current: `core/api/contract.sha` is the head of `north-client`'s `main`.
 
-Merged last: awards (#27), the Rumosol name and links (#28, #30), Today's live cards and the body sheet (#31), a midnight fix for those cards (#32), the new colours (#33, #35), the Fitness screen (#40), the Health Connect sync (#41, #42), and Health Connect on Fitness, Today and in the wizard (#43).
+Merged last: awards (#27), the Rumosol name and links (#28, #30), Today's live cards and the body sheet (#31), a midnight fix for those cards (#32), the new colours (#33, #35), the Fitness screen (#40), the Health Connect sync (#41, #42), Health Connect on Fitness, Today and in the wizard (#43), and finished workouts to Health Connect with the background sync (#44).
 
 ### Tested, and not
 
@@ -29,7 +29,7 @@ Plan and decisions in `docs/plans/phase-3-lane-c7-fitness.md`. Built: the week c
 
 Proved by `fitness` and `daily-loop` on `debug` and `minified`, Android 17 and 9. The release APK was searched for the made-up movement: none, and `verifyReleaseManifest` now fails if its provider gets in. Not done: TalkBack on a real phone, and side by side with an iPhone.
 
-## Health Connect (Track H; H1 and H2 merged 2026-12-30, H3 under way)
+## Health Connect (Track H; H1, H2 and H3 merged 2026-12-30)
 
 Track H is three pull requests; plan and decisions of the first in `docs/plans/phase-4-track-h1-health-connect-sync.md`: `:core:health`, the sync and Settings → Health Connect. H2 connects the Fitness screen, Today's card and the wizard; H3 writes finished workouts and syncs in the background. **State:** the first is built: `:core:health` reads, sends and syncs, `SessionLifecycle` calls it, and Settings → Health Connect switches it on and off. The full `./gradlew check` passed on 2026-12-30, and `health-connect`, `health-connect-delete`, `settings` and `smoke-sign-in` on `debug` and `minified`, Android 17, with what the server holds compared value by value. On Android 9 `health-connect-missing` and `smoke-sign-in` passed on both and `settings` on `minified`; on `debug` it cannot there (`maestro/README.md`). A review followed, and its fixes (distance without the workouts permission, a ride two apps recorded, a read that never ends) have tests, but for one: two syncs that begin at once, whose window is too small to hit. The device flows and `check` passed again after them. The flows found that connect-client 1.1.0 cannot add up mindfulness, which had stopped every sync; it is fixed.
 
@@ -37,9 +37,9 @@ Track H is three pull requests; plan and decisions of the first in `docs/plans/p
 
 On `minified` these passed too: `onboarding`, `onboarding-resume`, `health-connect-missing`, `daily-loop` and `fitness` on Android 9; and on Android 17, now that Today shows the week card, `today-cards`, `first-week`, `body`, `my-day`, `quick-add`, `quick-coach`, `check-in-draft`, `offline-today`, `recap` and `smoke-sign-in`.
 
-**H3 is under way** on `feat/health-connect-write`; plan and decisions in `docs/plans/phase-4-track-h3-health-connect-write-and-background.md`. Built: the write, the hourly worker, the new permissions, and a row in Settings that says whether it also syncs with the app closed. The system now starts the process with nobody in front, hourly and after a restart of the phone; `docs/design.md` says what that asks of `SessionLifecycle`, and widgets and push will meet it next. A review followed and its fixes are in; they were not reviewed again. Passed: the full `./gradlew check` at `3cb2cf23`, and the tests, lint and builds the one later change touches; on `debug` and `minified`, Android 17, `workout-health`, `health-background` with `maestro/background-sync.sh` (also `refused`), `maestro/workout-return.sh`, `health-connect`, `health-connect-delete`, `fitness-health-connect`, `onboarding-health`, `workout`, `onboarding` and `smoke-sign-in`; and on Android 9 `health-connect-missing`, `workout`, `onboarding` and `smoke-sign-in`. Not done: a real phone, Android 14 to 16, TalkBack, side by side with an iPhone. Merging needs the owner's yes.
+**H3 is merged** (#44, 2026-12-30); plan and decisions in `docs/plans/phase-4-track-h3-health-connect-write-and-background.md`. Built: the write, the hourly worker, the new permissions, and a row in Settings that says whether it also syncs with the app closed. The system now starts the process with nobody in front, hourly and after a restart of the phone; `docs/design.md` says what that asks of `SessionLifecycle`, and widgets and push will meet it next. A review followed and its fixes are in; they were not reviewed again. Passed: the full `./gradlew check` at `3cb2cf23`, and the tests, lint and builds the one later change touches; on `debug` and `minified`, Android 17, `workout-health`, `health-background` with `maestro/background-sync.sh` (also `refused`), `maestro/workout-return.sh`, `health-connect`, `health-connect-delete`, `fitness-health-connect`, `onboarding-health`, `workout`, `onboarding` and `smoke-sign-in`; and on Android 9 `health-connect-missing`, `workout`, `onboarding` and `smoke-sign-in`. Not done: a real phone, Android 14 to 16, TalkBack, side by side with an iPhone.
 
-Open: a real phone with a real watch's data, and how long the first read takes there (39 calls and more per workout; 2 s on an idle emulator, many times that on a busy one). Before a release: the health permissions declaration in Play Console.
+Open: a real phone with a real watch's data, and how long the first read takes there (39 calls and more per workout; 2 s on an idle emulator, many times that on a busy one). Before a release: the health permissions declaration in Play Console, which must also name saving workouts and reading in the background.
 
 ## The Health Connect trial
 
@@ -68,7 +68,7 @@ Before starting, read `CLAUDE.md`, then `docs/feature-template.md`, then the mod
 In this order. Each is its own session and branch, with a task-level plan in `docs/plans/` first.
 
 1. **Prove what is already built.** Done with #38, merged 2026-12-30. What it leaves needs a real device, an iPhone beside it, or a feature that is not built: the camera and the photo picker for a plan (`stub-ai.py` cannot read a photo of a plan), and a crew link tapped twice, which needs the crew space (E4).
-2. **Health Connect behind the Fitness screen.** The trial (S4) and the screen are done, see above. Next is Track H of Phase 4 in `core/health`, which the week card on Today and the screen then read from. The backend accepts `health_connect`, but does not read `hrv_rmssd` yet: a small pull request in `north-client`.
+2. **Health Connect behind the Fitness screen.** Done (Track H), see above. What is left: the backend accepts `health_connect`, but does not read `hrv_rmssd` yet: a small pull request in `north-client`.
 3. **Crews (E4, then E5).** The largest feature still missing. It can be built and tested on an emulator; `--crew` seeds one with two members. Push for crew messages waits for step 4.
 4. **Push, reminders, widgets, share.** Push is blocked, see below. Reminders, widgets, the share target and shortcuts are not, but S6 (alarms) and S10 (check-in notification) also have no result yet.
 
