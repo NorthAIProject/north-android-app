@@ -17,3 +17,5 @@ rootProject.name = "khepri-spikes"
 
 include(":client")
 include(":nav3")
+include(":health-seeder")
+include(":health-reader")

@@ -30,6 +30,7 @@ A separate track with its own PRs. The Android app cannot be finished without th
 - `internal/awards/db/queries.sql` counts only `apple_health`; include `health_connect` so Android data earns the same awards.
 - The activity-session source constraint is already relaxed (`migrations/20260815170000_relax_activity_session_source.sql`).
 - Done when: an Android sync stores samples under `health_connect` and re-sending a day replaces it (no duplicates), as iOS relies on.
+- **Not done:** Android sends heart rate variability as `hrv_rmssd`, because Health Connect measures it differently from Apple (`docs/spikes/S4-health-connect.md`). Read it wherever `hrv_sdnn` is read, without mixing the two in one baseline.
 
 ### B4. Check-in source (`north-client`)
 

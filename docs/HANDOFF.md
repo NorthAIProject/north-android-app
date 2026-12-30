@@ -4,7 +4,7 @@
 
 ## Goal
 
-The Android app does everything the iOS app does, on the same backend. `docs/parity-checklist.md` is the measure: 135 rows ticked, 82 open once #38 is merged. A row is ticked only when a flow or test asserts it, so an open row is often built and unproven.
+The Android app does everything the iOS app does, on the same backend. `docs/parity-checklist.md` is the measure: 135 rows ticked, 82 open. A row is ticked only when a flow or test asserts it, so an open row is often built and unproven.
 
 ## Where it stands
 
@@ -20,16 +20,12 @@ Merged last: awards (#27), the Rumosol name and links (#28, #30), Today's live c
 
 - CI is green on `main` at `f3e63761`, with everything up to #35, which recorded the screenshots in the new colours.
 - The whole Maestro suite last ran on 2026-12-29, Android 17 `debug`, before #28 to #33 reached the branch: 39 of 42 passed. The other three passed once `main` had the Rumosol name.
-- With the new colours and the midnight fix, only the eight flows of #38 have run, see below. **Not run since:** the other 36, on any build or Android version.
+- With the new colours and the midnight fix, only the eight flows of #38 have run: `sign-up`, `meal-import`, `smoke-sign-in`, `decisions`, `coach-chat`, `awards`, `onboarding` and `plan-import`, on `debug` and `minified`, Android 17, and `minified`, Android 9. **Not run since:** the other 36, on any build or Android version.
 - **Never done:** a real phone, TalkBack, and side by side with an iPhone.
 
-## In review: prove what is already built
+## In review: the Health Connect trial
 
-Branch `test/prove-built-rows`, pull request #38, plan in `docs/plans/phase-3-prove-built-rows.md`. Tests, flows and docs only; no app code. The checklist goes from 116 to 135 ticked, 82 open.
-
-- Eight rows by unit tests, eleven by flows. `sign-up` and `meal-import` are new; `smoke-sign-in`, `decisions`, `coach-chat`, `awards` and `onboarding` have new steps.
-- Those seven and `plan-import` passed on 2026-12-29 on `debug` and `minified`, Android 17, and `minified`, Android 9, on a build with the new colours. The other flows were not run again.
-- Left open on purpose: the camera and the photo picker for a plan (`stub-ai.py` cannot read a photo of a plan), and a crew link tapped twice, which needs the crew space (E4).
+Branch `spike/health-connect`, plan in `docs/plans/phase-4-s4-health-connect.md`, result in `docs/spikes/S4-health-connect.md`. It passed on emulators: 90 days are readable with the history permission, and a worker reads in the background. On an early Android 14 there is no background read, and one returns nothing instead of failing, so a worker must check for the feature on every run. Throwaway code in `spikes/` and docs only. Track H can start from its decisions.
 
 ## Set up a laptop
 
@@ -53,8 +49,8 @@ Before starting, read `CLAUDE.md`, then `docs/feature-template.md`, then the mod
 
 In this order. Each is its own session and branch, with a task-level plan in `docs/plans/` first.
 
-1. **Prove what is already built.** In review, see above. What it leaves needs a real device, an iPhone beside it, or a feature that is not built.
-2. **Health Connect trial (S4), then the Fitness screen.** S4 in `docs/plans/phase-0-spikes.md` has no result in `docs/spikes/`, and Phase 4 health depends on it. Then the Fitness screen against a demo source (Lane C item 7), Health Connect behind it (Phase 4, Track H), and last the fitness-week card on Today, which opens it. The backend already accepts `health_connect`.
+1. **Prove what is already built.** Done with #38, merged 2026-12-30. What it leaves needs a real device, an iPhone beside it, or a feature that is not built: the camera and the photo picker for a plan (`stub-ai.py` cannot read a photo of a plan), and a crew link tapped twice, which needs the crew space (E4).
+2. **The Fitness screen, then Health Connect behind it.** The trial (S4) is in review, see above. The screen against a demo source (Lane C item 7) needs nothing from it. Then Track H of Phase 4 in `core/health`, and last the fitness-week card on Today, which opens the screen. The backend accepts `health_connect`, but does not read `hrv_rmssd` yet: a small pull request in `north-client`.
 3. **Crews (E4, then E5).** The largest feature still missing. It can be built and tested on an emulator; `--crew` seeds one with two members. Push for crew messages waits for step 4.
 4. **Push, reminders, widgets, share.** Push is blocked, see below. Reminders, widgets, the share target and shortcuts are not, but S6 (alarms) and S10 (check-in notification) also have no result yet.
 
@@ -67,6 +63,7 @@ Read on the `main` branches on 2026-12-29; details in `docs/backend-prerequisite
 | B1, FCM push in `north-client` | Not there: only `/devices/apns` | All push |
 | B2, Apple's web sign-in in `north-client` | Not there: only Google's | Sign in with Apple |
 | B3, B4, health and check-in sources | Done | |
+| B3, reading `hrv_rmssd` beside `hrv_sdnn` in `north-client` | Not there | Heart rate variability from Health Connect on any screen |
 | B5, `assetlinks.json` in `north-web-app` | Not there | Verified app links, passkeys |
 | B6 and the owner-only actions (Play Console, Firebase, Google and Apple ids) | Not checked | Google, Apple and passkey sign-in, push, release |
 
@@ -95,6 +92,8 @@ Found on 2026-12-29 by reading the code, not fixed: iOS draws the selected Sign 
 - **"System UI isn't responding" covers the app** on a loaded machine: `adb shell settings put global hide_error_dialogs 1`. `run.sh` still reads the log for the app's own ANRs.
 - **"Device not connected" from Maestro** with a healthy emulator: another one is listed as `offline`. Keep the ports of the ones you do not use out with `ADB_LOCAL_TRANSPORT_MAX_PORT`, set before the adb server starts.
 - **Run one heavy thing at a time.** Gradle, an emulator and Xcode together run a laptop out of memory, and flows time out.
+- **Health Connect totals are empty in a test** when the app that wrote the records was allowed by `adb shell pm grant`: allow it on Health Connect's own screen, on a new emulator. Records stay after their app is uninstalled, and so may its place on the list.
+- **`khepri37b` still holds the trial's made-up health records** and both trial apps. Delete them before a flow that reads Health Connect.
 - **An injected clock is not proven by a unit test** when only its qualifier is wrong (`Clock` against `@AccountClock`). Run the flow with the phone in another time zone.
 - **A branch that changes a screen** from before #35 first merges `main` and records its screenshots again, or they fail in the old colours.
 - **Wait for a pull request's check before merging.** #33 went in before its check ended and broke `main`.
