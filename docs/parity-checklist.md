@@ -89,7 +89,7 @@ Proved 2026-12-12 by `onboarding` and `onboarding-resume` on `debug` and `minifi
 | ☑ | Outreach card with answer buttons | 3 | M |
 | ☑ | Lighter-day card: lighter or keep | 3 | M |
 | ☑ | Your-week card opens Recap | 3 | M |
-| ☐ | Fitness-week card opens Fitness | 3 | M |
+| ☑ | Fitness-week card opens Fitness | 3 | M |
 | ☑ | Goals card | 3 | S |
 | ☑ | News section only when the ticker is on | 3 | S |
 | ☑ | Previous / next day and Today button | 2 | M |
@@ -103,7 +103,7 @@ Proved 2026-12-12 by `onboarding` and `onboarding-resume` on `debug` and `minifi
 | ☑ | Quick Add: capture, water, caffeine, supplements, screen time, trackers | 3 | M |
 | ☑ | Offline: cached Today with "Offline, showing HH:mm" (Android only) | 2 | M |
 
-Today's live cards and the body sheet proved 2026-12-29 by `first-week`, `today-cards` and `body` on `debug` and `minified`, Android 17 and 9: the last day marked done, the review read and the week over; the coach's message answered and what that did; the day made lighter and put back; recovery, goals and headlines on the page; soreness, a target and a reading saved and on the card. The cards coming in together, a failed read, a double tap, an answer given elsewhere, midnight and the review rotated are covered by the ViewModel tests, so "Cards appear together" stays open for the side-by-side check. The fitness-week card waits for the Fitness screen (Lane C) and Health Connect (Phase 4).
+Today's live cards and the body sheet proved 2026-12-29 by `first-week`, `today-cards` and `body` on `debug` and `minified`, Android 17 and 9: the last day marked done, the review read and the week over; the coach's message answered and what that did; the day made lighter and put back; recovery, goals and headlines on the page; soreness, a target and a reading saved and on the card. The cards coming in together, a failed read, a double tap, an answer given elsewhere, midnight and the review rotated are covered by the ViewModel tests, so "Cards appear together" stays open for the side-by-side check. The fitness-week card proved 2026-12-30 by `fitness` on `debug` and `minified`, Android 17 and 9, with made-up movement: it opens Fitness, whose workouts, See all, steps, VO2 max and its note, and a new weight and goal are on the page. In a release build the card stays away until Health Connect is wired, so "Fitness screen from Health Connect" stays open.
 
 ## Coach
 

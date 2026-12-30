@@ -6,4 +6,12 @@
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
+
+    <application>
+        <!-- Made-up movement for a launch that asks for it (src/local). -->
+        <provider
+            android:name=".demo.DemoHealthProvider"
+            android:authorities="${applicationId}.demo-health"
+            android:exported="false" />
+    </application>
 </manifest>

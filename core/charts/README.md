@@ -37,6 +37,9 @@ a reversed axis nor a donut):
 - `SeriesLines(labels, series, description, valueLabel, modifier, scale, dots, reversed)`: a monotone line that a null
   value breaks, so a day with nothing logged is a gap and never a zero. `reversed` puts less on top, for a pace.
 - `DonutChart(slices, description, modifier)`: parts of a whole. The caller lists the names beside marks of the colours.
+- `AreaTrendChart(points, description, modifier, color, fromZero)`: a straight line over a fading area with a dot on
+  the last value, on a true day axis, from zero or around its values, and only the dot for one value. Fitness's steps
+  and VO2 max.
 - `Sparkline(values, modifier, color, scale, dots)`: a small line beside its number, silent to accessibility services.
 
 - `AreaBars(days, description, height, modifier)`: a day's training, food and check-in as stacked blocks, present or not,

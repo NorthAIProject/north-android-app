@@ -5,12 +5,15 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.fernandocorreia.khepri.core.common.Cached
 import com.fernandocorreia.khepri.core.common.DataChangeBus
+import com.fernandocorreia.khepri.core.common.FitnessReader
+import com.fernandocorreia.khepri.core.common.FitnessReading
 import com.fernandocorreia.khepri.core.common.reloads
 import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.DataScope
 import com.fernandocorreia.khepri.core.model.Outcome
 import com.fernandocorreia.khepri.core.navigation.AppDestination
 import com.fernandocorreia.khepri.core.navigation.Navigator
+import com.fernandocorreia.khepri.core.navigation.Route
 import com.fernandocorreia.khepri.core.navigation.Sheet
 import com.fernandocorreia.khepri.core.ui.Loadable
 import com.fernandocorreia.khepri.feature.today.domain.model.Day
@@ -72,6 +75,7 @@ constructor(
     loadTrends: LoadDayTrends,
     loadWeek: LoadYourWeek,
     cardsHolder: CardsHolder.Factory,
+    fitnessReader: FitnessReader,
     private val navigator: Navigator,
     private val clock: Clock,
     bus: DataChangeBus,
@@ -99,6 +103,7 @@ constructor(
 
     /** As iOS: one that does not load leaves the card as it was, or away. */
     private val week = WeekHolder(loadWeek, viewModelScope)
+    private val fitness = FitnessHolder(fitnessReader, viewModelScope)
     private val cards = cardsHolder.create(viewModelScope)
 
     private val date: Flow<LocalDate> =
@@ -135,8 +140,9 @@ constructor(
             trends.state,
             week.state,
             cards.state,
-        ) { inputs, trends, week, cards ->
-            inputs.copy(trends = trends, week = week, cards = cards)
+            fitness.state,
+        ) { inputs, trends, week, cards, fitness ->
+            inputs.copy(trends = trends, week = week, cards = cards, fitness = fitness)
         }
 
     val state: StateFlow<TodayUiState> =
@@ -177,6 +183,7 @@ constructor(
             }
             TodayEvent.OpenQuickAdd -> navigator.push(Sheet.QuickAdd)
             TodayEvent.OpenBody -> navigator.push(Sheet.Body)
+            TodayEvent.OpenFitness -> navigator.push(Route.Fitness)
             TodayEvent.OpenRecap -> navigator.push(Sheet.Recap)
             TodayEvent.MarkFirstWeekDone -> cards.markDone()
             TodayEvent.OpenFirstWeekReview -> navigator.push(Sheet.FirstWeekReview)
@@ -237,6 +244,7 @@ constructor(
                 val today = launch { loadToday() }
                 val trend = launch { trends.refresh() }
                 week.refresh()
+                fitness.refresh()
                 cards.refresh(today())
                 loadDay(date)
                 today.join()
@@ -297,6 +305,7 @@ constructor(
             day = if (ready) day else Loadable.Loading,
             trends = if (ready) inputs.trends else Loadable.Loading,
             week = inputs.week,
+            fitness = inputs.fitness,
             cards = inputs.cards,
             date = inputs.date,
             calendarDay = now,
@@ -314,6 +323,7 @@ constructor(
         val pulling: Boolean,
         val trends: Loadable<DayTrends> = Loadable.Loading,
         val week: YourWeek? = null,
+        val fitness: FitnessReading? = null,
         val cards: CardsState = CardsState(),
     )
 

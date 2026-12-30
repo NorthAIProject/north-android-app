@@ -22,6 +22,7 @@ import com.fernandocorreia.khepri.feature.today.domain.usecase.RefreshDay
 import com.fernandocorreia.khepri.feature.today.domain.usecase.RefreshToday
 import com.fernandocorreia.khepri.feature.today.domain.usecase.StartFast
 import com.fernandocorreia.khepri.feature.today.domain.usecase.StopFast
+import com.fernandocorreia.khepri.feature.today.ui.FakeFitness
 import com.fernandocorreia.khepri.feature.today.ui.FakeNavigator
 import com.fernandocorreia.khepri.feature.today.ui.FakeTodayCards
 import com.fernandocorreia.khepri.feature.today.ui.FakeTodayRepository
@@ -81,6 +82,7 @@ class TodayViewModelTest {
                 weekResult
             },
             FakeTodayCards().holder(bus),
+            FakeFitness().reader(clock),
             navigator,
             clock,
             bus,

@@ -27,6 +27,8 @@ sealed interface TodayEvent {
 
     data object OpenRecap : TodayEvent
 
+    data object OpenFitness : TodayEvent
+
     /** The first week's small thing is done today. */
     data object MarkFirstWeekDone : TodayEvent
 

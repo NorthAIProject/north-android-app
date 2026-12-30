@@ -6,12 +6,14 @@ import com.fernandocorreia.khepri.core.api.endpoint.TrainingStatsApi
 import com.fernandocorreia.khepri.core.network.di.ApiServices
 import com.fernandocorreia.khepri.feature.progress.data.remote.ProgressUploadApi
 import com.fernandocorreia.khepri.feature.progress.data.repository.AreaPageRepositoryImpl
+import com.fernandocorreia.khepri.feature.progress.data.repository.FitnessBodyRepositoryImpl
 import com.fernandocorreia.khepri.feature.progress.data.repository.GoalRepositoryImpl
 import com.fernandocorreia.khepri.feature.progress.data.repository.HorizonRepositoryImpl
 import com.fernandocorreia.khepri.feature.progress.data.repository.InsightsRepositoryImpl
 import com.fernandocorreia.khepri.feature.progress.data.repository.ProgressCheckRepositoryImpl
 import com.fernandocorreia.khepri.feature.progress.data.repository.TrainingStatsRepositoryImpl
 import com.fernandocorreia.khepri.feature.progress.domain.repository.AreaPageRepository
+import com.fernandocorreia.khepri.feature.progress.domain.repository.FitnessBodyRepository
 import com.fernandocorreia.khepri.feature.progress.domain.repository.GoalRepository
 import com.fernandocorreia.khepri.feature.progress.domain.repository.HorizonRepository
 import com.fernandocorreia.khepri.feature.progress.domain.repository.InsightsRepository
@@ -37,6 +39,8 @@ internal abstract class ProgressDataModule {
     @Binds internal abstract fun horizon(impl: HorizonRepositoryImpl): HorizonRepository
 
     @Binds internal abstract fun progressChecks(impl: ProgressCheckRepositoryImpl): ProgressCheckRepository
+
+    @Binds internal abstract fun fitnessBody(impl: FitnessBodyRepositoryImpl): FitnessBodyRepository
 
     internal companion object {
         @Provides internal fun trainingStatsApi(services: ApiServices): TrainingStatsApi = services.create()

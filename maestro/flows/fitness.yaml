@@ -1,0 +1,108 @@
+# The week of movement on Today opens Fitness: the week, the workouts, the weight and goal, the steps and VO2 max. A goal
+# and a new weight made from there show when Body & Goal closes.
+# The movement is made up (launch extra demo-health, local builds only) and the same on every day.
+# Needs a new account with a weight and no goal; see ../README.md.
+appId: ${APP_ID}
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow
+    arguments:
+      demo-health: true
+- extendedWaitUntil:
+    visible:
+      id: "login-email"
+    timeout: 30000
+- runFlow: ../common/sign-in-form.yaml
+- runFlow: ../common/skip-tour.yaml
+- scrollUntilVisible:
+    element:
+      id: "fitness-week"
+    centerElement: true
+    timeout: 30000
+- takeScreenshot: fitness-today
+- tapOn:
+    id: "fitness-week"
+- extendedWaitUntil:
+    visible:
+      id: "fitness-recent"
+    timeout: 20000
+- assertVisible:
+    text: ".*38m · 6.2 km · 6:08/km.*"
+- takeScreenshot: fitness-top
+- tapOn:
+    id: "fitness-see-all"
+- extendedWaitUntil:
+    notVisible:
+      id: "fitness-recent"
+    timeout: 20000
+- takeScreenshot: fitness-see-all
+- pressKey: Back
+- extendedWaitUntil:
+    visible:
+      id: "fitness-recent"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "fitness-goal"
+    centerElement: true
+    timeout: 20000
+- takeScreenshot: fitness-weight
+- scrollUntilVisible:
+    element:
+      id: "fitness-steps"
+    centerElement: true
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "fitness-vo2-about"
+    centerElement: true
+    timeout: 20000
+- takeScreenshot: fitness-trends
+- tapOn:
+    id: "fitness-vo2-about"
+- extendedWaitUntil:
+    visible:
+      text: ".*VO2 max.*watch.*"
+    timeout: 5000
+- back
+- scrollUntilVisible:
+    element:
+      id: "fitness-log-weight"
+    direction: UP
+    centerElement: true
+    timeout: 20000
+- tapOn:
+    id: "fitness-log-weight"
+- extendedWaitUntil:
+    visible:
+      id: "body-weight"
+    timeout: 20000
+- tapOn:
+    id: "body-weight"
+- eraseText: 8
+- inputText: "70"
+- hideKeyboard
+# Working out the goal saves the weight typed above first.
+- scrollUntilVisible:
+    element:
+      id: "work-out-goal"
+    centerElement: true
+    timeout: 20000
+- tapOn:
+    id: "work-out-goal"
+- scrollUntilVisible:
+    element:
+      id: "macro-goal"
+    timeout: 20000
+- pressKey: Back
+- extendedWaitUntil:
+    visible:
+      text: "70 kg"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      text: ".*kcal a day.*protein"
+    timeout: 20000
+- takeScreenshot: fitness-new-weight

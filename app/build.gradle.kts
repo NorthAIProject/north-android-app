@@ -41,6 +41,11 @@ android {
             buildConfigField("String", "API_BASE_URL", "\"http://10.0.2.2:$localApiPort\"")
         }
     }
+    // What only the two local builds have: made-up movement for the flows. Release never compiles it.
+    sourceSets {
+        getByName("debug").kotlin.directories.add("src/local/kotlin")
+        getByName("minified").kotlin.directories.add("src/local/kotlin")
+    }
 }
 
 /**
@@ -58,6 +63,7 @@ abstract class VerifyReleaseManifest : DefaultTask() {
     fun verify() {
         val text = manifest.get().asFile.readText()
         check("android.permission.ACCESS_LOCAL_NETWORK" !in text) { "release must not ask for ACCESS_LOCAL_NETWORK" }
+        check("DemoHealth" !in text) { "release must not have made-up movement" }
         check("usesCleartextTraffic=\"true\"" !in text) { "release must not allow cleartext" }
         // What a provider hands out is reached through one grant at a time, never by asking.
         Regex("<provider[^>]*>")

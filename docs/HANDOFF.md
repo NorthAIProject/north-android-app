@@ -4,12 +4,12 @@
 
 ## Goal
 
-The Android app does everything the iOS app does, on the same backend. `docs/parity-checklist.md` is the measure: 135 rows ticked, 82 open. A row is ticked only when a flow or test asserts it, so an open row is often built and unproven.
+The Android app does everything the iOS app does, on the same backend. `docs/parity-checklist.md` is the measure: 136 rows ticked, 81 open. A row is ticked only when a flow or test asserts it, so an open row is often built and unproven.
 
 ## Where it stands
 
 - Every branch is merged. No pull request is open and there are no stashes.
-- Phase 3 (features in the app) is done except **finding friends (E3)**, **Crews (E4, E5)** and the **Fitness screen (Lane C item 7)**.
+- Phase 3 (features in the app) is done except **finding friends (E3)** and **Crews (E4, E5)**. The **Fitness screen (Lane C item 7)** is on its branch, see below.
 - Phase 4 (push, reminders, widgets, share, Health Connect, speech) has not started: `core/health`, `core/notifications` and `core/speech` are empty, and so is `feature/crews`.
 - Phase 5 (3D figure and mascot) and Phase 6 (hardening, release) have not started.
 - The backend contract is current: `core/api/contract.sha` is the head of `north-client`'s `main`.
@@ -23,9 +23,17 @@ Merged last: awards (#27), the Rumosol name and links (#28, #30), Today's live c
 - With the new colours and the midnight fix, only the eight flows of #38 have run: `sign-up`, `meal-import`, `smoke-sign-in`, `decisions`, `coach-chat`, `awards`, `onboarding` and `plan-import`, on `debug` and `minified`, Android 17, and `minified`, Android 9. **Not run since:** the other 36, on any build or Android version.
 - **Never done:** a real phone, TalkBack, and side by side with an iPhone.
 
-## In review: the Health Connect trial
+## The Fitness screen (branch `feat/fitness-screen`)
 
-Branch `spike/health-connect`, plan in `docs/plans/phase-4-s4-health-connect.md`, result in `docs/spikes/S4-health-connect.md`. It passed on emulators: 90 days are readable with the history permission, and a worker reads in the background. On an early Android 14 there is no background read, and one returns nothing instead of failing, so a worker must check for the feature on every run. Throwaway code in `spikes/` and docs only. Track H can start from its decisions.
+Plan and decisions in `docs/plans/phase-3-lane-c7-fitness.md`. Built: the week card on Today, and the screen it opens. Both read `FitnessSource` (`:core:common`). `debug` and `minified` have made-up movement, only when launched with `demo-health`; `release` has no source yet, so it shows neither the card nor the screen until Track H binds Health Connect there.
+
+Proved by `fitness` and `daily-loop` on `debug` and `minified`, Android 17 and 9. The release APK was searched for the made-up movement: none, and `verifyReleaseManifest` now fails if its provider gets in. Not done: TalkBack on a real phone, and side by side with an iPhone.
+
+**What Track H has to connect:** bind `FitnessSource` to Health Connect in `app/src/release` (and beside the made-up one in the local builds), and add what the screen leaves out until then: the Connect and Sync buttons and the "synced" row. Pulling down reads again already.
+
+## The Health Connect trial
+
+Merged 2026-12-30 (#39). Plan in `docs/plans/phase-4-s4-health-connect.md`, result in `docs/spikes/S4-health-connect.md`. It passed on emulators: 90 days are readable with the history permission, and a worker reads in the background. On an early Android 14 there is no background read, and one returns nothing instead of failing, so a worker must check for the feature on every run. Throwaway code in `spikes/` and docs only. Track H can start from its decisions.
 
 ## Set up a laptop
 
@@ -50,7 +58,7 @@ Before starting, read `CLAUDE.md`, then `docs/feature-template.md`, then the mod
 In this order. Each is its own session and branch, with a task-level plan in `docs/plans/` first.
 
 1. **Prove what is already built.** Done with #38, merged 2026-12-30. What it leaves needs a real device, an iPhone beside it, or a feature that is not built: the camera and the photo picker for a plan (`stub-ai.py` cannot read a photo of a plan), and a crew link tapped twice, which needs the crew space (E4).
-2. **The Fitness screen, then Health Connect behind it.** The trial (S4) is in review, see above. The screen against a demo source (Lane C item 7) needs nothing from it. Then Track H of Phase 4 in `core/health`, and last the fitness-week card on Today, which opens the screen. The backend accepts `health_connect`, but does not read `hrv_rmssd` yet: a small pull request in `north-client`.
+2. **Health Connect behind the Fitness screen.** The trial (S4) and the screen are done, see above. Next is Track H of Phase 4 in `core/health`, which the week card on Today and the screen then read from. The backend accepts `health_connect`, but does not read `hrv_rmssd` yet: a small pull request in `north-client`.
 3. **Crews (E4, then E5).** The largest feature still missing. It can be built and tested on an emulator; `--crew` seeds one with two members. Push for crew messages waits for step 4.
 4. **Push, reminders, widgets, share.** Push is blocked, see below. Reminders, widgets, the share target and shortcuts are not, but S6 (alarms) and S10 (check-in notification) also have no result yet.
 

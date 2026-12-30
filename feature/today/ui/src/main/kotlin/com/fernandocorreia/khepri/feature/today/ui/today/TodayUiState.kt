@@ -1,5 +1,6 @@
 package com.fernandocorreia.khepri.feature.today.ui.today
 
+import com.fernandocorreia.khepri.core.common.FitnessReading
 import com.fernandocorreia.khepri.core.ui.ActionState
 import com.fernandocorreia.khepri.core.ui.Loadable
 import com.fernandocorreia.khepri.feature.today.domain.model.Day
@@ -26,6 +27,8 @@ data class TodayUiState(
     val trends: Loadable<DayTrends> = Loadable.Loading,
     /** The last seven days in small; null until they are read. */
     val week: YourWeek? = null,
+    /** What the phone's health store has, empty until it is read; null where there is none. */
+    val fitness: FitnessReading? = null,
     /** The first week, the coach's message, the lighter day, recovery and the news. None is stored. */
     val cards: CardsState = CardsState(),
     val date: LocalDate,

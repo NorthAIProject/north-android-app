@@ -88,7 +88,7 @@ for flow in "$@"; do
     friends) seed=(--consented --social) ;;
     first-week) seed=(--consented --first-week 7) ;;
     today-cards) seed=(--consented --plan --missed-session --low-morning --news --goals) ;;
-    body) seed=(--consented --biometrics) ;;
+    body | fitness) seed=(--consented --biometrics) ;;
     onboarding | onboarding-resume) seed=(--not-onboarded --consented) ;;
     *) seed=(--consented) ;;
     esac
