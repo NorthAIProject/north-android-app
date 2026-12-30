@@ -23,7 +23,7 @@ appId: ${APP_ID}
     visible: "Allow all"
     timeout: 60000
 - takeScreenshot: onboarding-health-asks
-- runFlow: ../common/health-allow.yaml
+- runFlow: ../common/health-allow-app.yaml
 - extendedWaitUntil:
     visible: "A nudge before it matters"
     timeout: 10000

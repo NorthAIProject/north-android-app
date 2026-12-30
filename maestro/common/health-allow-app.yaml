@@ -1,0 +1,8 @@
+# health-allow, and the second screen Health Connect has for an app that also reads in the background.
+appId: ${APP_ID}
+---
+- runFlow: health-allow.yaml
+- extendedWaitUntil:
+    visible: ".*access data in the background.*"
+    timeout: 15000
+- tapOn: "Allow"

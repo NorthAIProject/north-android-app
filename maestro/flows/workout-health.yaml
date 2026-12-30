@@ -30,6 +30,15 @@ appId: ${APP_ID}
     timeout: 20000
 - tapOn:
     id: "set-done"
+- extendedWaitUntil:
+    visible:
+      id: "set-entry-sheet"
+    timeout: 10000
+- tapOn:
+    id: "set-weight"
+- inputText: "20"
+# Done on the keyboard: hideKeyboard is a Back, which can close the sheet.
+- pressKey: Enter
 - tapOn:
     id: "log-set"
 - extendedWaitUntil:
