@@ -25,7 +25,7 @@ Merged last: awards (#27), the Rumosol name and links (#28, #30), Today's live c
 
 ## In review: the Health Connect trial
 
-Branch `spike/health-connect`, plan in `docs/plans/phase-4-s4-health-connect.md`, result in `docs/spikes/S4-health-connect.md`. It passed on emulators: 90 days are readable with the history permission, and a worker reads in the background. On Android 14 as first released there is no background read, and one returns nothing instead of failing, so a worker must check for the feature on every run. Throwaway code in `spikes/` and docs only. Track H can start from its decisions.
+Branch `spike/health-connect`, plan in `docs/plans/phase-4-s4-health-connect.md`, result in `docs/spikes/S4-health-connect.md`. It passed on emulators: 90 days are readable with the history permission, and a worker reads in the background. On an early Android 14 there is no background read, and one returns nothing instead of failing, so a worker must check for the feature on every run. Throwaway code in `spikes/` and docs only. Track H can start from its decisions.
 
 ## Set up a laptop
 
@@ -63,6 +63,7 @@ Read on the `main` branches on 2026-12-29; details in `docs/backend-prerequisite
 | B1, FCM push in `north-client` | Not there: only `/devices/apns` | All push |
 | B2, Apple's web sign-in in `north-client` | Not there: only Google's | Sign in with Apple |
 | B3, B4, health and check-in sources | Done | |
+| B3, reading `hrv_rmssd` beside `hrv_sdnn` in `north-client` | Not there | Heart rate variability from Health Connect on any screen |
 | B5, `assetlinks.json` in `north-web-app` | Not there | Verified app links, passkeys |
 | B6 and the owner-only actions (Play Console, Firebase, Google and Apple ids) | Not checked | Google, Apple and passkey sign-in, push, release |
 
@@ -91,6 +92,8 @@ Found on 2026-12-29 by reading the code, not fixed: iOS draws the selected Sign 
 - **"System UI isn't responding" covers the app** on a loaded machine: `adb shell settings put global hide_error_dialogs 1`. `run.sh` still reads the log for the app's own ANRs.
 - **"Device not connected" from Maestro** with a healthy emulator: another one is listed as `offline`. Keep the ports of the ones you do not use out with `ADB_LOCAL_TRANSPORT_MAX_PORT`, set before the adb server starts.
 - **Run one heavy thing at a time.** Gradle, an emulator and Xcode together run a laptop out of memory, and flows time out.
+- **Health Connect totals are empty in a test** when the app that wrote the records was allowed by `adb shell pm grant`: allow it on Health Connect's own screen, on a new emulator. Records stay after their app is uninstalled, and so may its place on the list.
+- **`khepri37b` still holds the trial's made-up health records** and both trial apps. Delete them before a flow that reads Health Connect.
 - **An injected clock is not proven by a unit test** when only its qualifier is wrong (`Clock` against `@AccountClock`). Run the flow with the phone in another time zone.
 - **A branch that changes a screen** from before #35 first merges `main` and records its screenshots again, or they fail in the old colours.
 - **Wait for a pull request's check before merging.** #33 went in before its check ended and broke `main`.
