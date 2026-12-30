@@ -23,10 +23,15 @@ steps() {
 space=androidx.work.systemjobscheduler
 job() { "$adb" shell dumpsys jobscheduler | tr -d '\r' | sed -nE "s/^ *JOB $space:u0a[0-9]+\/([0-9]+): .*@$app\/androidx.*/\1/p" | head -1; }
 
+# However it ends, the device's clock goes back to now.
+trap '"$adb" shell cmd alarm set-time $(($(date +%s) * 1000)) > /dev/null' EXIT
+
 before=$(steps)
+[[ $before =~ ^[0-9]+$ ]] || { echo "FAIL (the database did not answer)"; exit 1; }
 "$adb" shell input keyevent HOME
 if [ "$refused" = refused ]; then
-    "$adb" shell pm revoke "$app" android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND
+    "$adb" shell pm revoke "$app" android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND ||
+        { echo "FAIL (the permission could not be taken away)"; exit 1; }
 fi
 "$adb" shell am start -S -n "$seeder/.SeederActivity" --es run steps > /dev/null
 sleep 4
@@ -49,8 +54,9 @@ done
 sleep 2
 ran=$("$adb" logcat -d | grep -c "Worker result SUCCESS.*HealthSyncWorker")
 opened=$("$adb" logcat -d | grep -c "START u0.*$app/")
-"$adb" shell cmd alarm set-time $(($(date +%s) * 1000)) > /dev/null
-echo "steps on the server: $before, then $after; worker runs that ended: $ran; app opened: $opened"
+crashed=$("$adb" logcat -d | grep -cE "FATAL EXCEPTION|StrictMode.*khepri")
+echo "steps on the server: $before, then $after; worker runs that ended: $ran; app opened: $opened; crashes: $crashed"
+[ "$crashed" = 0 ] || { echo FAIL; exit 1; }
 if [ "$refused" = refused ]; then
     # It can do nothing any more, so it takes itself off the schedule.
     [ "$after" = "$before" ] && [ "$opened" = 0 ] && [ -z "$(job)" ]

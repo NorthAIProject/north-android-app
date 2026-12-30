@@ -6,6 +6,7 @@ import com.fernandocorreia.khepri.core.health.HealthKind
 import com.fernandocorreia.khepri.core.model.Outcome
 import java.time.Duration
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runCurrent
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -81,6 +82,58 @@ internal class BackgroundSyncTest : SyncHarness() {
     }
 
     @Test
+    fun `a question Health Connect refuses is a yes`() = test { phone ->
+        phone.away()
+        changes.isNew = false
+        changes.refuses = true
+        phone.background.run()
+        assertEquals(1, api.sent.size)
+        assertEquals(now, phone.link().lastSync?.at)
+    }
+
+    @Test
+    fun `with every kind taken away the work goes too, and one allowed again brings it back`() = test { phone ->
+        phone.away()
+        val before = records.allowed
+        records.allowed = emptySet()
+        phone.background.run()
+        assertFalse(work.isKept)
+        assertTrue(api.sent.isEmpty())
+
+        records.allowed = before
+        inFront = true
+        phone.sync.sync()
+        assertTrue(work.isKept)
+    }
+
+    @Test
+    fun `a worker that comes during a delete that fails stays on the schedule`() = test { phone ->
+        phone.away()
+        api.onForget = { phone.background.run() }
+        api.failure = 500
+        assertTrue(phone.sync.stopAndDelete() is Outcome.Err)
+        assertTrue(phone.link().enabled)
+        assertTrue(work.isKept)
+        assertTrue(api.sent.isEmpty())
+    }
+
+    @Test
+    fun `signed out while the worker reads, nothing is sent or kept`() = test { phone ->
+        phone.away()
+        records.onCall = {
+            signedIn.account.value = null
+            awaitCancellation()
+        }
+        val run = launch { phone.background.run() }
+        runCurrent()
+        phone.scope.coroutineContext.cancelChildren()
+        run.join()
+        assertTrue(api.sent.isEmpty())
+        signedIn.account.value = "ana"
+        assertEquals(noon, phone.link().lastSync?.at)
+    }
+
+    @Test
     fun `without the permission, or on a phone that cannot, nothing is read and the last sync stays`() = test { phone ->
         phone.away()
         changes.allowed = false
@@ -138,9 +191,11 @@ internal class BackgroundSyncTest : SyncHarness() {
         run.join()
         assertEquals(1, api.sent.size)
 
+        assertTrue(work.isKept)
         signedIn.account.value = null
         phone.background.run()
         assertEquals(1, api.sent.size)
+        assertFalse(work.isKept, "nobody is signed in")
     }
 
     @Test

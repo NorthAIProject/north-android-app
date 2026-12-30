@@ -25,6 +25,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runCurrent
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
@@ -168,6 +169,16 @@ internal class HealthSyncTest : SyncHarness() {
         now = noon.plus(Duration.ofDays(1))
         assertEquals(Outcome.Ok(HealthSyncEnd.NothingAllowed), phone.sync.sync())
         assertEquals(before, phone.link())
+    }
+
+    @Test
+    fun `the page hears whether the background is allowed, and nothing about it where it cannot be`() = test { phone ->
+        suspend fun background() = (phone.sync.access() as Outcome.Ok).value.inBackground
+        assertNull(background())
+        changes.canRead = true
+        assertEquals(false, background())
+        changes.allowed = true
+        assertEquals(true, background())
     }
 
     @Test
@@ -323,7 +334,8 @@ internal class HealthSyncTest : SyncHarness() {
             assertEquals(Outcome.Ok(HealthAccess(anythingAllowed = true, hasNewKinds = false)), phone.sync.access())
             changes.canRead = true
             assertEquals(before + WRITE + BACKGROUND, phone.sync.wanted())
-            assertEquals(Outcome.Ok(HealthAccess(anythingAllowed = true, hasNewKinds = true)), phone.sync.access())
+            val access = HealthAccess(anythingAllowed = true, hasNewKinds = true, inBackground = false)
+            assertEquals(Outcome.Ok(access), phone.sync.access())
         }
 
     @Test

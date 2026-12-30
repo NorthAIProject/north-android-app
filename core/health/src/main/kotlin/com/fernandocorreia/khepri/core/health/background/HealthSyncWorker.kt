@@ -34,11 +34,12 @@ internal class BackgroundSync
 constructor(private val signedIn: SignedInState, private val runs: SyncRuns, private val work: HealthWork) {
     suspend fun run() {
         // The system may have started the process for this, and the session is only now being read.
-        withTimeoutOrNull(SESSION_LIMIT) { signedIn.account.first { it != null } } ?: return
-        var end = runs.sync(inBackground = true)
-        // The one it joined was begun for an app in front, as every start of the process does, and it is not in front.
-        if (end == Outcome.Ok(HealthSyncEnd.Interrupted)) end = runs.sync(inBackground = true)
-        if (end == Outcome.Ok(HealthSyncEnd.Off)) work.cancel()
+        val account = withTimeoutOrNull(SESSION_LIMIT) { signedIn.account.first { it != null } }
+        // Nobody is signed in, or it cannot be told: the next sync with the app in front keeps the work again.
+        if (account == null) return work.cancel()
+        val end = runs.sync(inBackground = true)
+        // The one it joined was begun with the app in front, and the person has left since.
+        if (end == Outcome.Ok(HealthSyncEnd.Interrupted)) runs.sync(inBackground = true)
     }
 
     private companion object {

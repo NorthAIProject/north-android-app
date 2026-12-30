@@ -65,7 +65,13 @@ constructor(
     override suspend fun access(): Outcome<HealthAccess> = reading {
         val account = signedIn.account.value ?: return Outcome.Err(AppError.SignedOut)
         val asked = store.record(account).first().asked
-        Outcome.Ok(HealthAccess(records.allowed().isNotEmpty(), hasNewKinds = !asked.containsAll(wanted())))
+        Outcome.Ok(
+            HealthAccess(
+                anythingAllowed = records.allowed().isNotEmpty(),
+                hasNewKinds = !asked.containsAll(wanted()),
+                inBackground = if (changes.canRead) answered(ANSWER_LIMIT) { changes.mayRead() } else null,
+            )
+        )
     }
 
     override fun wanted(): Set<String> = buildSet {

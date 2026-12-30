@@ -22,16 +22,19 @@ import kotlinx.coroutines.launch
  * Starts the session at launch, and while it is `Locked` retries each time the app comes forward, the way iOS retries
  * when protected data becomes available. (The app is not direct-boot aware, so it never runs before the first unlock.)
  *
- * It also builds [WorkoutReturn], so a workout left under way opens as soon as its account is signed in, and
- * [PendingInvite], so a friend's link tapped before there was an account counts; it has [AwardsCenter] ask what was
- * earned at sign-in, after a write and each time the app comes forward; it has [HealthConnection] send what is new at
- * sign-in and each time the app comes forward; and it clears the photos an earlier process left in the cache.
+ * It also builds [PendingInvite], so a friend's link tapped before there was an account counts.
+ *
+ * The rest waits until the app is first in front, because the system also starts the process by itself, for the health
+ * sync: it builds [WorkoutReturn], so a workout left under way opens as soon as its account is signed in; it has
+ * [AwardsCenter] ask what was earned at sign-in, after a write and each time the app comes forward; it has
+ * [HealthConnection] send what is new at sign-in and each time the app comes forward; and it clears the photos an
+ * earlier process left in the cache.
  */
 class SessionLifecycle
 @Inject
 constructor(
     private val manager: SessionManager,
-    private val workouts: WorkoutReturn,
+    private val workouts: Provider<WorkoutReturn>,
     private val invites: PendingInvite,
     private val awards: AwardsCenter,
     private val health: HealthConnection,
@@ -41,22 +44,29 @@ constructor(
 ) {
     fun install() {
         scope.launch { manager.start() }
-        scope.launch { leftovers.get().clear() }
-        scope.launch { awards.watch() }
-        scope.launch { signedIn.account.filterNotNull().collect { health.refresh() } }
         ProcessLifecycleOwner.get()
             .lifecycle
             .addObserver(
                 object : DefaultLifecycleObserver {
+                    private var isOpened = false
+
                     override fun onStart(owner: LifecycleOwner) {
+                        if (!isOpened) opened()
+                        isOpened = true
                         retryIfLocked()
-                        workouts.onForeground()
+                        workouts.get().onForeground()
                         invites.redeem()
                         awards.refresh()
                         health.refresh()
                     }
                 }
             )
+    }
+
+    private fun opened() {
+        scope.launch { leftovers.get().clear() }
+        scope.launch { awards.watch() }
+        scope.launch { signedIn.account.filterNotNull().collect { health.refresh() } }
     }
 
     private fun retryIfLocked() {

@@ -26,8 +26,10 @@ public data class HealthLink(val enabled: Boolean = false, val lastSync: HealthS
 public data class HealthAccess(
     /** At least one kind of data may be read. */
     val anythingAllowed: Boolean,
-    /** This version reads kinds of data the person was never asked about. */
+    /** This version uses something of Health Connect the person was never asked about. */
     val hasNewKinds: Boolean,
+    /** Whether it may also sync while the app is closed; null on a phone that cannot. */
+    val inBackground: Boolean? = null,
 )
 
 /** How a sync ended, when nothing failed. */

@@ -14,7 +14,7 @@ import javax.inject.Inject
 
 /** The hourly sync the system runs while the app is closed. */
 internal interface HealthWork {
-    /** Has it run from now on; one that is there already stays as it is. */
+    /** Has it run from now on; one that is there already stays as it is, so another interval needs another name. */
     fun keep()
 
     fun cancel()

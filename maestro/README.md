@@ -42,7 +42,7 @@ They are not part of `./gradlew check`. Run every flow on both `debug` and `mini
 | `health-connect-delete` | Cancel leaves the sync on; Stop and Delete Synced Data leaves nothing of Health Connect's but the workouts, and what an iPhone sent stays (`fixtures/health-connect-delete.txt`). As above | New, `--consented --history 3` |
 | `fitness-health-connect` | Connect on Fitness asks on Android's own screen, and the seeded day shows; Sync with the sync off only reads. `run.sh` then checks that the server holds nothing. As `health-connect` | New, `--consented` |
 | `onboarding-health` | Allowed in the wizard by a new account, the first sync begins by itself when it ends; compared as `health-connect` is. As `health-connect` | New, `--not-onboarded --consented` |
-| `workout-health` | A workout finished in the app is in Health Connect: another app reads it back, once; it shows on Fitness; and after a sync the server still holds one session, not two. As `health-connect` | New, `--consented --plan --biometrics` |
+| `workout-health` | A workout finished in the app is in Health Connect: another app reads it back, once; it shows on Fitness; and after a sync the server holds it once, beside the two workouts of the seeded day. As `health-connect` | New, `--consented --plan --biometrics` |
 | `health-background` | Leaves the app ready for `background-sync.sh`, see below; compared as `health-connect` is. As `health-connect` | New, `--consented` |
 | `health-connect-missing` | Android 13 or earlier without the Health Connect app: the page offers to install it, there is no switch, and the button does not crash a phone that has no store either | New, `--consented` |
 | `daily-post` | From More: kudos given to today's post and taken back, then a question to the coach with the post named in the composer | New, `--consented --daily-post` |
@@ -63,7 +63,7 @@ An award just earned comes up over the app and hides what is under it from Maest
 
 A flow that opens a pushed file runs `common/pick-file.yaml`: on Android 9 the picker of a new emulator opens on Recent, which lists only media.
 
-The `health-connect` flows need the app that writes the made-up day: `cd spikes && ./gradlew :health-seeder:assembleDebug`, then install `health-seeder/build/outputs/apk/debug/health-seeder-debug.apk`. It deletes only what it wrote itself. Use an emulator with no other health data, or the readings will not match.
+The `health-connect` flows need the app that writes the made-up day: `cd spikes && ./gradlew :health-seeder:assembleDebug`, then install `health-seeder/build/outputs/apk/debug/health-seeder-debug.apk`. It deletes only what it wrote itself. Use an emulator with no other health data, or the readings will not match. `workout-health` leaves its workout there, and to the other variant that is another app's: before changing variant, delete it in Health Connect (the app's page, See app data, the bin, Select all).
 
 `maestro/background-sync.sh <debug|minified>` checks the sync with the app closed, which no flow can: right after `health-background` has passed it ends the app's process, has the seeder write some steps, moves the device's clock on by an hour, and has the system run the work. The steps must reach the server without the app being opened. With `refused` as its second word the background permission is taken away first, and nothing may arrive. It needs a device whose clock can be set, such as an emulator.
 

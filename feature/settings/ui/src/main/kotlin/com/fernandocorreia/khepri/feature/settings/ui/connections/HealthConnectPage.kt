@@ -129,6 +129,13 @@ private fun Available(
                     tag = "health-connect-last-sync",
                 )
             }
+            page.access?.inBackground?.let { isAllowed ->
+                ValueRow(
+                    stringResource(R.string.sync_with_rumosol_closed),
+                    stringResource(if (isAllowed) R.string.on else R.string.off),
+                    tag = "health-connect-background",
+                )
+            }
             NavigationRow(
                 stringResource(R.string.sync_now),
                 onClick = { onEvent(HealthConnectEvent.Sync) },
@@ -199,7 +206,10 @@ private fun StopDialog(onEvent: (HealthConnectEvent) -> Unit) {
 internal val previewHealth =
     HealthConnectUiState(
         HealthLink(enabled = true, HealthSyncReport(Instant.parse("2026-12-20T09:00:00Z"), 240, 3)),
-        HealthPageState(HealthAvailability.Available, HealthAccess(anythingAllowed = true, hasNewKinds = false)),
+        HealthPageState(
+            HealthAvailability.Available,
+            HealthAccess(anythingAllowed = true, hasNewKinds = false, inBackground = true),
+        ),
         now = Instant.parse("2026-12-20T10:00:00Z"),
     )
 

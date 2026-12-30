@@ -148,6 +148,9 @@ internal class FakeHealthChanges : HealthChanges {
     var isNew = true
     var fails = false
 
+    /** Health Connect refuses the question, whatever the mark. */
+    var refuses = false
+
     /** The marks taken, by the kinds they are for. */
     val marks = mutableListOf<Set<HealthKind>>()
 
@@ -164,6 +167,7 @@ internal class FakeHealthChanges : HealthChanges {
 
     override suspend fun anySince(mark: String): Boolean {
         askedFrom += mark
+        if (refuses) throw HealthReadException(IllegalStateException())
         return isNew
     }
 }
@@ -185,6 +189,7 @@ internal class FakeHealthApi : HealthApi {
     var deletes = 0
     var failure: Int? = null
     var onSend: suspend () -> Unit = {}
+    var onForget: suspend () -> Unit = {}
 
     override suspend fun syncHealth(healthSyncRequestDto: HealthSyncRequestDto): Response<HealthSyncResultDto> {
         failure?.let {
@@ -201,6 +206,7 @@ internal class FakeHealthApi : HealthApi {
     }
 
     override suspend fun forgetHealth(source: HealthApi.SourceForgetHealth?): Response<Unit> {
+        onForget()
         failure?.let {
             return Response.error(it, "".toResponseBody())
         }

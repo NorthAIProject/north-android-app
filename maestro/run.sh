@@ -226,7 +226,7 @@ for flow in "$@"; do
     esac
     if [ "$flow" = workout-health ] && [ "$code" -eq 0 ]; then
         held=$(sessions "$email")
-        [ "$held" = "1 0" ] || verdict="FAIL (the server holds '$held' sessions, all and from Health Connect, expected '1 0')"
+        [ "$held" = "3 2" ] || verdict="FAIL (the server holds '$held' sessions, all and from Health Connect, expected '3 2')"
     fi
     if [ "$flow" = export ]; then
         "$adb" pull /sdcard/Download/khepri-export.zip "$out/$variant-export.zip" > /dev/null 2>&1

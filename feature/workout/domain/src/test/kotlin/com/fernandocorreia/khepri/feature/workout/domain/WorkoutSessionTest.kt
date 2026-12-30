@@ -41,11 +41,12 @@ class WorkoutSessionTest {
     }
 
     @Test
-    fun `the server hears of the end at once, however long the phone's health record takes`() = gym {
+    fun `the end does not wait for the phone's health record, on the server or in the app`() = gym {
         onFinished = { awaitCancellation() }
         begin().does { finish() }
         assertEquals(1, finished.size)
         assertEquals(listOf("start Monday", "stop s1"), timer.calls)
+        assertEquals(listOf(DataScope.Training), bus.emitted)
     }
 
     @Test

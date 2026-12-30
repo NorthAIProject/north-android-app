@@ -37,11 +37,12 @@ constructor(
     /**
      * Throws `HealthReadException`. Once [halted] says so, sends no further batch and leaves the last sync as it was.
      * [inBackground], it may begin without the app in front, if the person allowed that, and ends early when nothing is
-     * new.
+     * new. It also keeps the hourly work while that can do something, and cancels it once it cannot.
      */
     suspend fun run(account: String, inBackground: Boolean, halted: () -> Boolean): Outcome<HealthSyncEnd> {
         val before = store.record(account).first()
         return if (!before.enabled || records.availability != HealthAvailability.Available) {
+            if (inBackground) work.cancel()
             Outcome.Ok(HealthSyncEnd.Off)
         } else {
             begin(account, before, inBackground, halted)
@@ -55,9 +56,9 @@ constructor(
         halted: () -> Boolean,
     ): Outcome<HealthSyncEnd> {
         val mayLeave = answered { changes.mayRead() }
-        if (mayLeave) work.keep() else work.cancel()
         val mayRead = inFront.now() || (inBackground && mayLeave)
         val granted = if (mayRead) answered { records.granted() } else null
+        if (mayLeave && granted?.isEmpty() != true) work.keep() else work.cancel()
         val began = clock.instant()
         return when {
             granted == null -> Outcome.Ok(HealthSyncEnd.Interrupted)
@@ -68,9 +69,18 @@ constructor(
         }
     }
 
-    /** One call instead of the days read again. Something allowed since is new, whatever the mark says. */
+    /**
+     * One call instead of the days read again. Something allowed since is new, whatever the mark says, and a question
+     * without an answer is a yes: the mark is replaced only by a sync that reads.
+     */
     private suspend fun isAnythingNew(before: SyncRecord, granted: Set<HealthKind>): Boolean =
-        before.mark == null || before.synced != granted.permissions() || answered { changes.anySince(before.mark) }
+        before.mark == null ||
+            before.synced != granted.permissions() ||
+            try {
+                answered { changes.anySince(before.mark) }
+            } catch (expected: HealthReadException) {
+                true
+            }
 
     private suspend fun readAndSend(
         account: String,

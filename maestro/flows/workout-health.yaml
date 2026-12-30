@@ -1,11 +1,15 @@
 # A workout finished in the app, in Health Connect: everything allowed on Android's own screens, a workout with one set,
 # and then another app on the phone reads it back, once. It shows on Fitness, and after a sync the server still holds it
-# once (run.sh looks): what this app wrote is not sent back. Android 14 or later, with the seeder installed; needs a new
-# account that has consented, follows a plan and has its measurements; see ../README.md.
+# once (run.sh looks) beside the two another app wrote: what this app wrote is not sent back. Android 14 or later, with the
+# seeder installed; needs a new account that has consented, follows a plan and has its measurements; see ../README.md.
 appId: ${APP_ID}
 ---
+- runFlow: ../common/health-seed.yaml
 - runFlow: ../common/health-connect-on.yaml
+- runFlow: ../common/close-award.yaml
 - runFlow: ../common/health-connect-synced.yaml
+- assertVisible:
+    id: "health-connect-background"
 - tapOn:
     id: "tab-training"
 - extendedWaitUntil:
@@ -55,7 +59,6 @@ appId: ${APP_ID}
     timeout: 60000
 - tapOn:
     id: "summary-done"
-- runFlow: ../common/close-award.yaml
 - launchApp:
     appId: com.fernandocorreia.khepri.spike.health.seeder
     permissions:

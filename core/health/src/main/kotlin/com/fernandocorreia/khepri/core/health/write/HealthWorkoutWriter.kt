@@ -45,18 +45,21 @@ internal class HealthWorkoutWriter @Inject constructor(private val records: Work
 
 internal class HealthConnectWorkouts @Inject constructor(private val phone: HealthConnectPhone) : WorkoutRecords {
     override suspend fun mayWrite(): Boolean =
-        phone.availability == HealthAvailability.Available && HealthUse.SaveWorkouts.permission in phone.allowed()
+        phone.asking { phone.availability } == HealthAvailability.Available &&
+            HealthUse.SaveWorkouts.permission in phone.allowed()
 
     override suspend fun write(id: String, start: Instant, end: Instant, zone: ZoneId) {
-        val workout =
-            ExerciseSessionRecord(
-                startTime = start,
-                startZoneOffset = zone.rules.getOffset(start),
-                endTime = end,
-                endZoneOffset = zone.rules.getOffset(end),
-                metadata = Metadata.activelyRecorded(Device(type = Device.TYPE_PHONE), clientRecordId = id),
-                exerciseType = ExerciseSessionRecord.EXERCISE_TYPE_STRENGTH_TRAINING,
-            )
-        phone.asking { phone.client.insertRecords(listOf(workout)) }
+        phone.asking {
+            val workout =
+                ExerciseSessionRecord(
+                    startTime = start,
+                    startZoneOffset = zone.rules.getOffset(start),
+                    endTime = end,
+                    endZoneOffset = zone.rules.getOffset(end),
+                    metadata = Metadata.activelyRecorded(Device(type = Device.TYPE_PHONE), clientRecordId = id),
+                    exerciseType = ExerciseSessionRecord.EXERCISE_TYPE_STRENGTH_TRAINING,
+                )
+            phone.client.insertRecords(listOf(workout))
+        }
     }
 }

@@ -73,6 +73,7 @@ class HealthConnectPageTest {
         compose.onNodeWithTag("health-connect-last-sync").assert(hasText("1 hour ago"))
         compose.onNodeWithTag("health-connect-nothing-allowed").assertDoesNotExist()
         compose.onNodeWithTag("health-connect-allow-new").assertDoesNotExist()
+        compose.onNodeWithTag("health-connect-background").assert(hasText("On"))
         shots.appearance = Appearance.Dark
         shots.capture("health_connect_dark")
         shots.appearance = Appearance.Light
@@ -95,6 +96,9 @@ class HealthConnectPageTest {
         compose.onNodeWithTag("health-connect-sync").assertIsNotEnabled()
         compose.onNodeWithTag("health-connect-switch").assertIsNotEnabled()
         page { copy(access = HealthAccess(anythingAllowed = true, hasNewKinds = true)) }
+        compose.onNodeWithTag("health-connect-background").assertDoesNotExist()
+        page { copy(access = HealthAccess(anythingAllowed = true, hasNewKinds = true, inBackground = false)) }
+        compose.onNodeWithTag("health-connect-background").assert(hasText("Off"))
         shots.capture("health_connect_new_data")
         compose.onNodeWithTag("health-connect-allow-new").assertIsDisplayed()
         page { copy(access = HealthAccess(anythingAllowed = false, hasNewKinds = true)) }
