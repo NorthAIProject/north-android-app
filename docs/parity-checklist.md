@@ -334,7 +334,8 @@ The bell and the Daily Post proved 2026-12-24 by `nudges` and `daily-post` on `d
 
 | ☐ | Behaviour | Ph | How |
 |---|---|---|---|
-| ☐ | First sync 30 days; later 2-day overlap; 90-day backfill once | 4 | U |
+| ☐ | First sync 30 days; later 2-day overlap | 4 | U |
+| ☐ | 90-day backfill once (on iOS only for installs older than it; left out here unless the owner wants it) | 4 | U |
 | ☐ | Re-sending a day replaces it | 4 | U |
 | ☐ | Background sync | 4 | D |
 | ☐ | Dictation in all seven places | 4 | D |

@@ -31,6 +31,10 @@ Proved by `fitness` and `daily-loop` on `debug` and `minified`, Android 17 and 9
 
 **What Track H has to connect:** bind `FitnessSource` to Health Connect in `app/src/release` (and beside the made-up one in the local builds), and add what the screen leaves out until then: the Connect and Sync buttons and the "synced" row. Pulling down reads again already.
 
+## Health Connect, the sync (branch `feat/health-connect-sync`, stacked on `feat/fitness-screen`)
+
+Track H is three pull requests; plan and decisions of the first in `docs/plans/phase-4-track-h1-health-connect-sync.md`: `:core:health`, the sync and Settings → Health Connect. H2 connects the Fitness screen, Today's card and the wizard; H3 writes finished workouts and syncs in the background. **State:** the plan is written, no code yet.
+
 ## The Health Connect trial
 
 Merged 2026-12-30 (#39). Plan in `docs/plans/phase-4-s4-health-connect.md`, result in `docs/spikes/S4-health-connect.md`. It passed on emulators: 90 days are readable with the history permission, and a worker reads in the background. On an early Android 14 there is no background read, and one returns nothing instead of failing, so a worker must check for the feature on every run. Throwaway code in `spikes/` and docs only. Track H can start from its decisions.

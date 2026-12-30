@@ -44,7 +44,7 @@
 1. Permission request from onboarding and Settings; "allow new data types"; stop, or stop and delete (`DELETE /health/samples`).
 2. Source: read the record types decided in S4; build the payload to match `K/khepri/Core/Health/HealthPayload.swift` (metric names, daily totals keyed by start of day, sleep nights and stages, workouts with heart rate, distance, climb).
 3. Activity mapping from `K/khepri/Core/Health/HealthActivityMapping.swift`.
-4. Sync rules: first sync 30 days; later syncs from 2 days before the last; one-off 90-day backfill; on foreground, from Settings, and periodic background work. The decisions in `docs/spikes/S4-health-connect.md` hold: check for the background feature and permission on every run, use a changes token only to see whether there is anything new, read a day between two midnights on the phone. Upload with source `health_connect`.
+4. Sync rules: first sync 30 days; later syncs from 2 days before the last; no 90-day backfill (on iOS it is for older installs, see `phase-4-track-h1-health-connect-sync.md`); on foreground, from Settings, and periodic background work. The decisions in `docs/spikes/S4-health-connect.md` hold: check for the background feature and permission on every run, use a changes token only to see whether there is anything new, read a day between two midnights on the phone. Upload with source `health_connect`.
 5. Write finished strength workouts as exercise sessions; avoid re-uploading the app's own writes.
 6. Fitness screen switches from the demo source to Health Connect.
 7. Play health-permission declaration: submit as soon as the flow is testable. Port the iOS health tests.
