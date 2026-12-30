@@ -697,6 +697,8 @@
     <string name="hate">Hate</string>
     <string name="health">Health</string>
     <string name="health_and_fitness_workouts_sleep_weight">Health and fitness: workouts, sleep, weight, measurements, nutrition, medications and data you share from Apple Health</string>
+    <string name="health_connect">Health Connect</string>
+    <string name="health_connect_is_not_available">Health Connect is not available on this phone.</string>
     <string name="healthy">Healthy</string>
     <string name="heart">Heart</string>
     <string name="heaviest_set">Heaviest set</string>
@@ -1133,6 +1135,7 @@
     <string name="nothing_from_apple_health_yet_allow_2">Nothing from Apple Health yet. Allow Rumosol to read steps, workouts and VO2 max to fill this in.</string>
     <string name="nothing_from_health_connect_in_window">Nothing from Health Connect for this window. Connect it in Settings → Connections, and allow this kind of data.</string>
     <string name="nothing_from_health_connect_lately">Nothing from Health Connect in the last two weeks.</string>
+    <string name="nothing_from_health_connect_yet">Nothing from Health Connect yet. Allow Rumosol to read steps, workouts and VO2 max to fill this in.</string>
     <string name="nothing_generated_in_this_window">Nothing generated in this window.</string>
     <string name="nothing_in_that_could_be_logged">Nothing in that could be logged.</string>
     <string name="nothing_in_the_last_x_days">Nothing in the last %1$d days</string>
@@ -1876,6 +1879,7 @@
     <string name="vitamin_e">Vitamin E</string>
     <string name="vitamin_k">Vitamin K</string>
     <string name="vo2_max">VO2 max</string>
+    <string name="vo2_max_from_your_watch">VO2 max is how much oxygen your body can use during hard exercise. A watch estimates it from outdoor walks, runs and hikes.</string>
     <string name="vo2_max_is_how_much_oxygen_your_body_can">VO2 max is how much oxygen your body can use during hard exercise. Apple Watch estimates it from outdoor walks, runs and hikes.</string>
     <string name="volume">Volume</string>
     <string name="volume_kg">Volume (kg)</string>

@@ -23,6 +23,12 @@ Merged last: awards (#27), the Rumosol name and links (#28, #30), Today's live c
 - With the new colours and the midnight fix, only the eight flows of #38 have run: `sign-up`, `meal-import`, `smoke-sign-in`, `decisions`, `coach-chat`, `awards`, `onboarding` and `plan-import`, on `debug` and `minified`, Android 17, and `minified`, Android 9. **Not run since:** the other 36, on any build or Android version.
 - **Never done:** a real phone, TalkBack, and side by side with an iPhone.
 
+## The Fitness screen (branch `feat/fitness-screen`)
+
+Plan and decisions in `docs/plans/phase-3-lane-c7-fitness.md`. Built: the week card on Today, and the screen it opens. Both read `FitnessSource` (`:core:common`). `debug` and `minified` have made-up movement, only when launched with `demo-health`; `release` has no source yet, so it shows neither the card nor the screen until Track H binds Health Connect there.
+
+**Unfinished:** the `fitness` flow has not run on a device yet, nor the full `./gradlew check`.
+
 ## The Health Connect trial
 
 Merged 2026-12-30 (#39). Plan in `docs/plans/phase-4-s4-health-connect.md`, result in `docs/spikes/S4-health-connect.md`. It passed on emulators: 90 days are readable with the history permission, and a worker reads in the background. On an early Android 14 there is no background read, and one returns nothing instead of failing, so a worker must check for the feature on every run. Throwaway code in `spikes/` and docs only. Track H can start from its decisions.

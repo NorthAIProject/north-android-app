@@ -2,8 +2,13 @@ package com.fernandocorreia.khepri.feature.today.ui.today
 
 import androidx.lifecycle.SavedStateHandle
 import com.fernandocorreia.khepri.core.common.Cached
+import com.fernandocorreia.khepri.core.common.FitnessReading
+import com.fernandocorreia.khepri.core.model.AppError
+import com.fernandocorreia.khepri.core.model.DailyAmount
 import com.fernandocorreia.khepri.core.model.DataScope
+import com.fernandocorreia.khepri.core.model.FitnessSnapshot
 import com.fernandocorreia.khepri.core.model.Outcome
+import com.fernandocorreia.khepri.core.navigation.Route
 import com.fernandocorreia.khepri.core.navigation.Sheet
 import com.fernandocorreia.khepri.core.testing.FakeDataChangeBus
 import com.fernandocorreia.khepri.core.testing.MainDispatcherExtension
@@ -17,6 +22,7 @@ import com.fernandocorreia.khepri.feature.today.domain.usecase.RefreshDay
 import com.fernandocorreia.khepri.feature.today.domain.usecase.RefreshToday
 import com.fernandocorreia.khepri.feature.today.domain.usecase.StartFast
 import com.fernandocorreia.khepri.feature.today.domain.usecase.StopFast
+import com.fernandocorreia.khepri.feature.today.ui.FakeFitness
 import com.fernandocorreia.khepri.feature.today.ui.FakeNavigator
 import com.fernandocorreia.khepri.feature.today.ui.FakeTodayCards
 import com.fernandocorreia.khepri.feature.today.ui.FakeTodayRepository
@@ -38,6 +44,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.RegisterExtension
 
@@ -50,6 +58,7 @@ class TodayLiveCardsTest {
             today.value = Cached(todayFixture, NOW)
             day(TODAY).value = Cached(dayFixture(), NOW)
         }
+    private val fitness = FakeFitness()
     private val navigator = FakeNavigator()
     private val bus = FakeDataChangeBus()
     private val cards = FakeTodayCards()
@@ -67,6 +76,7 @@ class TodayLiveCardsTest {
             LoadDayTrends(repository),
             LoadYourWeek { Outcome.Ok(previewWeek) },
             cards.holder(bus),
+            fitness.reader(clock),
             navigator,
             clock,
             bus,
@@ -159,5 +169,28 @@ class TodayLiveCardsTest {
     fun `Update body pushes the body sheet`() {
         model.onEvent(TodayEvent.OpenBody)
         assertEquals(listOf<Any>(Sheet.Body), navigator.opened)
+    }
+
+    @Test
+    fun `where nothing can be read there is no fitness week, and nothing is asked`() {
+        watch()
+        assertNull(state.fitness)
+        assertTrue(fitness.asked.isEmpty())
+    }
+
+    @Test
+    fun `the fitness week comes when it is read, stays when a read fails, and opens Fitness`() {
+        val movement = FitnessSnapshot(steps = listOf(DailyAmount(TODAY, 4_200.0)))
+        fitness.isAvailable = true
+        fitness.answer = Outcome.Ok(movement)
+        watch()
+        assertEquals(FitnessReading(movement, TODAY, ZONE), state.fitness)
+        fitness.answer = Outcome.Err(AppError.Storage)
+        model.onEvent(TodayEvent.Refresh)
+        settle()
+        assertEquals(listOf(TODAY, TODAY), fitness.asked)
+        assertEquals(movement, state.fitness?.snapshot)
+        model.onEvent(TodayEvent.OpenFitness)
+        assertEquals(listOf<Any>(Route.Fitness), navigator.opened)
     }
 }

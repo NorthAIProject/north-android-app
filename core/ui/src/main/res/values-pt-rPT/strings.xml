@@ -692,6 +692,8 @@
     <string name="hate">Ódio</string>
     <string name="health">Saúde</string>
     <string name="health_and_fitness_workouts_sleep_weight">Saúde e condição física: treinos, sono, peso, medidas, nutrição, medicação e os dados que partilhas da app Saúde da Apple</string>
+    <string name="health_connect">Health Connect</string>
+    <string name="health_connect_is_not_available">O Health Connect não está disponível neste telemóvel.</string>
     <string name="healthy">Saudável</string>
     <string name="heart">Coração</string>
     <string name="heaviest_set">Série mais pesada</string>
@@ -1127,6 +1129,7 @@
     <string name="nothing_from_apple_health_yet_allow_2">Ainda nada do Apple Health. Permite que o Rumosol leia passos, treinos e VO2 máx. para preencher isto.</string>
     <string name="nothing_from_health_connect_in_window">Nada do Health Connect neste período. Liga-o em Definições → Ligações e permite este tipo de dados.</string>
     <string name="nothing_from_health_connect_lately">Nada do Health Connect nas últimas duas semanas.</string>
+    <string name="nothing_from_health_connect_yet">Ainda nada do Health Connect. Permite que o Rumosol leia passos, treinos e VO2 máx. para preencher isto.</string>
     <string name="nothing_generated_in_this_window">Nada gerado neste período.</string>
     <string name="nothing_in_that_could_be_logged">Não foi possível registar nada disso.</string>
     <string name="nothing_in_the_last_x_days">Nada nos últimos %1$d dias</string>
@@ -1865,6 +1868,7 @@
     <string name="vitamin_e">Vitamina E</string>
     <string name="vitamin_k">Vitamina K</string>
     <string name="vo2_max">VO2 máx.</string>
+    <string name="vo2_max_from_your_watch">O VO2 máx. é a quantidade de oxigénio que o teu corpo consegue usar durante exercício intenso. Um relógio estima-o a partir de caminhadas, corridas e trilhos ao ar livre.</string>
     <string name="vo2_max_is_how_much_oxygen_your_body_can">O VO2 máx. é a quantidade de oxigénio que o teu corpo consegue usar durante exercício intenso. O Apple Watch estima-o a partir de caminhadas, corridas e trilhos ao ar livre.</string>
     <string name="volume">Volume</string>
     <string name="volume_kg">Volume (kg)</string>

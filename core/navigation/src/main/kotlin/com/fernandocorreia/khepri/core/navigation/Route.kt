@@ -79,6 +79,9 @@ public sealed interface Route : NavKey {
     /** One document of the library the coach searches. [title] titles the page before anything loads. */
     @Serializable public data class KnowledgeDocument(val id: String, val title: String) : Route
 
+    /** Movement from the phone's health store, from the week card on Today. */
+    @Serializable public data object Fitness : Route
+
     /** Training Stats, over Progress. */
     @Serializable public data object TrainingStats : Route
 

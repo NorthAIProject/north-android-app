@@ -41,6 +41,11 @@ android {
             buildConfigField("String", "API_BASE_URL", "\"http://10.0.2.2:$localApiPort\"")
         }
     }
+    // What only the two local builds have: made-up movement for the flows. Release never compiles it.
+    sourceSets {
+        getByName("debug").kotlin.directories.add("src/local/kotlin")
+        getByName("minified").kotlin.directories.add("src/local/kotlin")
+    }
 }
 
 /**

@@ -71,7 +71,7 @@ Branch `feat/fitness-screen`, from `main`.
 - `AreaTrendChart(points: List<TrendPoint>, description: String, modifier, color, fromZero: Boolean = true)`: straight lines, a soft fill, a dot on the last value
 
 - [ ] Port the rest of `FitnessFormatTests` (en-US and pt-PT).
-- [ ] The card: "This week", steps with "X / day" under them (not when compact), min active, km; a bar a day in `train` on a day with a workout and grey on the others, a thin track where there are no steps, two letters under each, a dot under today. TalkBack hears the three figures and one sentence for the bars: "Fr 3k steps, workout; ...", future days left out. The three figures stack at large text.
+- [ ] The card: "This week", steps with "X / day" under them (not when compact), min active, km; a bar a day in `train` on a day with a workout and grey on the others, a thin track where there are no steps, two letters under each, a dot under today. TalkBack hears the three figures and one sentence for the bars: "Friday 3,000 steps, workout; ...", future days left out. The three figures stack at large text.
 - [ ] Screenshots: full, compact, empty week; dark, font scale 2.0, pt-PT. Module gates; commit.
 
 ### Task 3: The screen

@@ -21,6 +21,8 @@ import com.fernandocorreia.khepri.feature.progress.ui.check.form.NewCheckScreen
 import com.fernandocorreia.khepri.feature.progress.ui.check.form.NewCheckViewModel
 import com.fernandocorreia.khepri.feature.progress.ui.consistency.ConsistencyScreen
 import com.fernandocorreia.khepri.feature.progress.ui.consistency.ConsistencyViewModel
+import com.fernandocorreia.khepri.feature.progress.ui.fitness.FitnessScreen
+import com.fernandocorreia.khepri.feature.progress.ui.fitness.FitnessViewModel
 import com.fernandocorreia.khepri.feature.progress.ui.goals.GoalsScreen
 import com.fernandocorreia.khepri.feature.progress.ui.goals.GoalsViewModel
 import com.fernandocorreia.khepri.feature.progress.ui.goals.detail.GoalScreen
@@ -93,6 +95,7 @@ internal constructor(
         screen<Route.LiftedExercise> { route -> LiftedExerciseScreen(viewModel = pages.exercise(route)) }
         screen<Route.InsightMetric> { route -> MetricScreen(viewModel = pages.metric(route)) }
         screen<Route.InsightsAreas> { AreasByWeekScreen(viewModel = pages.areas()) }
+        screen<Route.Fitness> { FitnessScreen(viewModel = pages.fitness()) }
         screen<Route.Consistency> { ConsistencyScreen(viewModel = pages.consistency()) }
         screen<Route.InsightsTimeline> { route -> TimelineScreen(viewModel = pages.timeline(route)) }
         screen<Sheet.Horizon>(sheetTitle = R.string.horizon) { HorizonScreen(viewModel = horizon.sheet()) }
@@ -125,6 +128,7 @@ internal class InsightsPages(
     },
     val areas: @Composable () -> AreasByWeekViewModel = { hiltViewModel() },
     val consistency: @Composable () -> ConsistencyViewModel = { hiltViewModel() },
+    val fitness: @Composable () -> FitnessViewModel = { hiltViewModel() },
     val timeline: @Composable (Route.InsightsTimeline) -> TimelineViewModel = { route ->
         hiltViewModel<TimelineViewModel, TimelineViewModel.Factory>(creationCallback = { it.create(route) })
     },

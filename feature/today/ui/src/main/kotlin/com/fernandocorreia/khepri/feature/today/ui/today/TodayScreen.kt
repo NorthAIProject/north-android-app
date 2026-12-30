@@ -18,6 +18,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -28,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.fernandocorreia.khepri.core.common.FitnessReading
 import com.fernandocorreia.khepri.core.designsystem.component.khepriWash
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 import com.fernandocorreia.khepri.core.model.AppError
@@ -40,6 +42,9 @@ import com.fernandocorreia.khepri.core.navigation.ui.FloatClearance
 import com.fernandocorreia.khepri.core.ui.ErrorState
 import com.fernandocorreia.khepri.core.ui.Loadable
 import com.fernandocorreia.khepri.core.ui.LocalReduceMotion
+import com.fernandocorreia.khepri.core.ui.appLocale
+import com.fernandocorreia.khepri.core.ui.calendarWeek
+import com.fernandocorreia.khepri.core.ui.fitness.FitnessWeekCard
 import com.fernandocorreia.khepri.feature.today.domain.model.Hydration
 import com.fernandocorreia.khepri.feature.today.domain.model.SleepSummary
 import com.fernandocorreia.khepri.feature.today.domain.model.Today
@@ -161,10 +166,17 @@ private fun TodayColumn(today: Today, state: TodayUiState, onEvent: (TodayEvent)
         RecoveryPart(state.cards)
         CoachParts(state.cards, onEvent)
         state.week?.let { YourWeekCard(it, onOpen = { onEvent(TodayEvent.OpenRecap) }) }
+        state.fitness?.let { FitnessWeekPart(it, onOpen = { onEvent(TodayEvent.OpenFitness) }) }
         MyDaySection(state.day, state.sheet, onEvent, trends = state.trends)
         GoalsCard(today.goals)
         NewsPart(state.cards)
     }
+}
+
+@Composable
+private fun FitnessWeekPart(reading: FitnessReading, onOpen: () -> Unit) {
+    val firstDay = calendarWeek(appLocale()).first()
+    FitnessWeekCard(remember(reading, firstDay) { reading.week(firstDay) }, onOpen = onOpen)
 }
 
 @Preview
