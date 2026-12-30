@@ -290,7 +290,8 @@ Awards proved 2026-12-28 by `awards` and `friends` on `debug` and `minified`, An
 | ☑ | Coaching style and tone | 3 | M |
 | ☑ | AI provider and own key | 3 | M |
 | ☑ | AI data sharing | 3 | M |
-| ☐ | Health Connect: toggle, sync now, new types, stop, stop and delete | 4 | D |
+| ☑ | Health Connect: toggle, sync now, stop, stop and delete | 4 | M |
+| ☑ | Health Connect: kinds of data added since the person was asked | 4 | U |
 | ☑ | Strava connect, sync, disconnect | 3 | D |
 | ☑ | Agents: create with one-time token, revoke, activity | 3 | M |
 | ☑ | Telegram link; calendar | 3 | M |
@@ -305,6 +306,8 @@ Awards proved 2026-12-28 by `awards` and `friends` on `debug` and `minified`, An
 | ☑ | Daily post with kudos | 3 | M |
 
 Sign-out proved 2026-12-19 by `smoke-sign-in` and `ai-consent` on `debug` and `minified` (Settings › Sign Out, through `maestro/common/sign-out.yaml`). More's rows are in iOS `MoreScreen` order with its icons, and Settings' root in iOS `SettingsScreen` order (Health waits for Phase 4); both wait for the side-by-side check. The More tab badge needs Lane E's crew unread count.
+
+Health Connect proved 2026-12-30 by `health-connect` and `health-connect-delete` on `debug` and `minified`, Android 17: a day written by another app, everything allowed on Android's own screen, and what the server holds compared value by value after repeated syncs, after Stop Syncing and after Stop and Delete. The kinds added since need an app update to see on a device: `HealthSyncTest` ("new data is what the person was never asked about, not what they refused") and `HealthConnectViewModelTest`. Open: a real phone with a real watch's data.
 
 Lane D1 proved 2026-12-20 by `settings` on `debug` and `minified`: from More, Coaching Style saves Socratic and Warm and reads both back from the server, the rating switch keeps its choice, and Delete Account takes the email typed back and signs out. Account, Notifications, Units and Diets are covered by their ViewModel and screen tests, including a refusal and a reload under unsaved edits. The review prompt's rules are iOS `ReviewPrompterTests`, all 16, in `ReviewPrompterTest`; the presenter that asks Play waits for the owner's approval of Play In-App Review (Lane D3), so nothing asks yet and the "Rate Khepri" link stays hidden, as iOS without a store ID.
 
@@ -334,13 +337,15 @@ The bell and the Daily Post proved 2026-12-24 by `nudges` and `daily-post` on `d
 
 | ☐ | Behaviour | Ph | How |
 |---|---|---|---|
-| ☐ | First sync 30 days; later 2-day overlap | 4 | U |
+| ☑ | First sync 30 days; later 2-day overlap | 4 | U |
 | ☐ | 90-day backfill once (on iOS only for installs older than it; left out here unless the owner wants it) | 4 | U |
-| ☐ | Re-sending a day replaces it | 4 | U |
+| ☑ | Re-sending a day replaces it | 4 | M |
 | ☐ | Background sync | 4 | D |
 | ☐ | Dictation in all seven places | 4 | D |
 | ☐ | Primer before the microphone prompt | 4 | D |
 | ☐ | Coach replies read aloud; other audio ducks; mute | 4 | D |
+
+How far back a sync reads is asserted by `HealthSyncTest` ("the first sync reads thirty whole days, and each later one from two days before the last"). A day sent again replaces itself because it is always sent from its own midnight (`HealthPayloadTest`), the server's key; `health-connect` syncs one day four times and finds each reading once.
 
 ## Cross-cutting
 

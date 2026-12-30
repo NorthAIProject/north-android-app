@@ -61,6 +61,8 @@ A flow that opens a pushed file runs `common/pick-file.yaml`: on Android 9 the p
 
 The `health-connect` flows need the app that writes the made-up day: `cd spikes && ./gradlew :health-seeder:assembleDebug`, then install `health-seeder/build/outputs/apk/debug/health-seeder-debug.apk`. It deletes only what it wrote itself. Use an emulator with no other health data, or the readings will not match.
 
+`settings` cannot pass on `debug` on an Android 9 emulator: that emulator shares its clipboard with the computer, its system writes to disk while the app copies a token, and StrictMode ends the debug build for it (`HostClipboardMonitor` in the log). Run `minified` there. Phones do not have that code.
+
 ## Run them
 
 `maestro/run.sh <debug|minified> <flow>...` does steps 2 and 4 for each flow once the backend runs and the build is installed: it seeds a new account with the right options, runs the flow, and fails it on a StrictMode line, a crash or an ANR, or, for the flows that restart it (`check-in-draft`, `offline-today`, `onboarding-resume`, `settings`, `language`), when the app did not start a second time (the flow passed on a warm app). It refuses any build but the two local ones. `ADB`, `MAESTRO` and `MAESTRO_OUT` override the tools and the output folder (`build/maestro`).
