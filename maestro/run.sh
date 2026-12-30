@@ -65,6 +65,19 @@ index() {
     return 1
 }
 
+# What the server holds of an account after a health flow, against the fixture of that name. health-connect: the seeder's
+# one day, value by value, so nothing is there twice after four syncs, and all of it is still there after Stop Syncing.
+# health-connect-delete: the workouts, which stay as on the iPhone, and what an iPhone had sent (--history).
+health() {
+    docker exec "${KHEPRI_DB_CONTAINER:-north-client-pinned-postgres-1}" psql -U north -d north -v ON_ERROR_STOP=1 -tA -F ' ' -c "
+        WITH me AS (SELECT id FROM users WHERE email = '$2')
+        SELECT source, metric, round(value::numeric, 1), unit FROM health_metrics WHERE user_id = (SELECT id FROM me)
+        UNION ALL
+        SELECT source, activity_code, round((distance_m / 1000)::numeric, 1), 'workout' FROM activity_sessions
+        WHERE user_id = (SELECT id FROM me) ORDER BY 1, 2, 3" > "$out/$1.rows" || return 1
+    diff "maestro/fixtures/$1.txt" "$out/$1.rows"
+}
+
 for flow in "$@"; do
     case $flow in
     daily-loop) seed=(--past-days 6 --briefing) ;;
@@ -89,6 +102,7 @@ for flow in "$@"; do
     first-week) seed=(--consented --first-week 7) ;;
     today-cards) seed=(--consented --plan --missed-session --low-morning --news --goals) ;;
     body | fitness) seed=(--consented --biometrics) ;;
+    health-connect-delete) seed=(--consented --history 3) ;;
     onboarding | onboarding-resume) seed=(--not-onboarded --consented) ;;
     *) seed=(--consented) ;;
     esac
@@ -187,6 +201,11 @@ for flow in "$@"; do
     [ "$started" -ge "$starts" ] || verdict="FAIL (the app started $started times, expected $starts or more)"
     [ "$code" -eq 0 ] || verdict="FAIL (maestro exit $code, see $out/$variant-$flow.log)"
     [ "$bad" -eq 0 ] || verdict="FAIL ($bad StrictMode, crash or ANR lines)"
+    case $flow in
+    health-connect | health-connect-delete)
+        [ "$code" -ne 0 ] || health "$flow" "$email" || verdict="FAIL (what the server holds is not what was seeded, see above)"
+        ;;
+    esac
     if [ "$flow" = export ]; then
         "$adb" pull /sdcard/Download/khepri-export.zip "$out/$variant-export.zip" > /dev/null 2>&1
         python3 -m zipfile -t "$out/$variant-export.zip" > /dev/null 2>&1 ||

@@ -86,7 +86,12 @@ Lane D2:
   - The place is picked first (Android's own file picker, "khepri-export.zip") and the zip is streamed straight there; the row then says it is saved. iOS prepares a temporary file, then offers the share sheet.
   - It goes on when Settings is left; signing out ends it. An export that does not end well deletes the document it was given, so no empty file or half archive is left (a provider that does not say a new document is empty may keep it); one picked to replace an earlier export leaves that as it was until the new archive arrives.
   - A dropped connection is not retried: each request counts against the export limit. Leaving Settings and coming back shows the row as new while an export runs, as iOS.
-- **Not yet:** Health Connect (Phase 4); dictation in Coaching Style and the "On this iPhone" workout reminders in Notifications (see the plan's "Not done").
+- **Health Connect** (iOS Apple Health):
+  - Switching it on opens Health Connect's own screen, and it goes on only if something was allowed there. iOS cannot know what was allowed and goes on either way. If everything is taken away later the page says where to allow it again.
+  - Without Health Connect on the phone (Android 13 and earlier) the page offers to install it; where there can be none it says so.
+  - The first sync reads 30 days with today; iOS begins one day earlier. Health Connect stops 30 days before the first permission, in the middle of a day.
+  - A failed read says that Health Connect did not answer. iOS shows the system's own words.
+- **Not yet:** dictation in Coaching Style and the "On this iPhone" workout reminders in Notifications (see the plan's "Not done").
 
 ## Done when
 

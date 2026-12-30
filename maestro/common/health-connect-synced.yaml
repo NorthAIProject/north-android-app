@@ -1,0 +1,17 @@
+# A sync has ended, without an error.
+appId: ${APP_ID}
+---
+- extendedWaitUntil:
+    visible:
+      id: "health-connect-last-sync"
+    timeout: 40000
+- extendedWaitUntil:
+    visible:
+      id: "health-connect-sync"
+      enabled: true
+    timeout: 40000
+- assertVisible:
+    id: "health-connect-switch"
+    checked: true
+- assertNotVisible:
+    id: "settings-error"

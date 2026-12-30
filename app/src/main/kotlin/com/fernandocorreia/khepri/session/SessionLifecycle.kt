@@ -4,6 +4,8 @@ import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
 import com.fernandocorreia.khepri.core.common.ApplicationScope
+import com.fernandocorreia.khepri.core.common.HealthConnection
+import com.fernandocorreia.khepri.core.common.SignedInState
 import com.fernandocorreia.khepri.core.network.multipart.PhotoLeftovers
 import com.fernandocorreia.khepri.core.session.AppPhase
 import com.fernandocorreia.khepri.core.session.SessionManager
@@ -13,6 +15,7 @@ import com.fernandocorreia.khepri.feature.workout.ui.navigation.WorkoutReturn
 import javax.inject.Inject
 import javax.inject.Provider
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
 
 /**
@@ -21,8 +24,8 @@ import kotlinx.coroutines.launch
  *
  * It also builds [WorkoutReturn], so a workout left under way opens as soon as its account is signed in, and
  * [PendingInvite], so a friend's link tapped before there was an account counts; it has [AwardsCenter] ask what was
- * earned at sign-in, after a write and each time the app comes forward; and it clears the photos an earlier process
- * left in the cache.
+ * earned at sign-in, after a write and each time the app comes forward; it has [HealthConnection] send what is new at
+ * sign-in and each time the app comes forward; and it clears the photos an earlier process left in the cache.
  */
 class SessionLifecycle
 @Inject
@@ -31,6 +34,8 @@ constructor(
     private val workouts: WorkoutReturn,
     private val invites: PendingInvite,
     private val awards: AwardsCenter,
+    private val health: HealthConnection,
+    private val signedIn: SignedInState,
     private val leftovers: Provider<PhotoLeftovers>,
     @ApplicationScope private val scope: CoroutineScope,
 ) {
@@ -38,6 +43,7 @@ constructor(
         scope.launch { manager.start() }
         scope.launch { leftovers.get().clear() }
         scope.launch { awards.watch() }
+        scope.launch { signedIn.account.filterNotNull().collect { health.refresh() } }
         ProcessLifecycleOwner.get()
             .lifecycle
             .addObserver(
@@ -47,6 +53,7 @@ constructor(
                         workouts.onForeground()
                         invites.redeem()
                         awards.refresh()
+                        health.refresh()
                     }
                 }
             )

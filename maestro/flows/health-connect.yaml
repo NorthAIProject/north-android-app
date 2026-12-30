@@ -1,0 +1,41 @@
+# Health Connect, from the switch to the server: a day written by another app, everything allowed on Android's own
+# screen, a first sync, Sync Now twice, Stop Syncing, on again without a second question, and off again. Then run.sh
+# compares every reading on the server with maestro/fixtures/health-connect.txt. Android 14 or later, with the seeder
+# installed; needs a new account; see ../README.md.
+appId: ${APP_ID}
+---
+- runFlow: ../common/health-seed.yaml
+- runFlow: ../common/health-connect-on.yaml
+# The first workout an account has earns an award, and one from a watch is no different.
+- runFlow: ../common/close-award.yaml
+- runFlow: ../common/health-connect-synced.yaml
+- takeScreenshot: health-connect
+- repeat:
+    times: 2
+    commands:
+      - tapOn:
+          id: "health-connect-sync"
+      - runFlow: ../common/health-connect-synced.yaml
+- tapOn:
+    id: "health-connect-switch"
+- tapOn:
+    id: "health-connect-stop"
+- extendedWaitUntil:
+    visible:
+      id: "health-connect-switch"
+      checked: false
+    timeout: 10000
+- assertNotVisible:
+    id: "health-connect-sync"
+- tapOn:
+    id: "health-connect-switch"
+- runFlow: ../common/health-connect-synced.yaml
+- tapOn:
+    id: "health-connect-switch"
+- tapOn:
+    id: "health-connect-stop"
+- extendedWaitUntil:
+    visible:
+      id: "health-connect-switch"
+      checked: false
+    timeout: 10000

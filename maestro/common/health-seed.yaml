@@ -1,0 +1,18 @@
+# Yesterday in Health Connect, as a watch would write it, by the seeder app (spikes/health-seeder, which must be
+# installed). Its permissions are taken away first and given on Health Connect's own screen: what an app allowed any
+# other way wrote is not added up. Its title says what it did.
+appId: ${APP_ID}
+---
+- launchApp:
+    appId: com.fernandocorreia.khepri.spike.health.seeder
+    permissions:
+      all: unset
+    arguments:
+      run: "yesterday"
+- extendedWaitUntil:
+    visible: "Allow all"
+    timeout: 20000
+- runFlow: health-allow.yaml
+- extendedWaitUntil:
+    visible: "seeded yesterday: 20 of 20"
+    timeout: 20000

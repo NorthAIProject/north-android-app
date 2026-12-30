@@ -98,6 +98,7 @@
     <string name="allow_ai_data_sharing">Allow AI data sharing</string>
     <string name="allow_contacts_for_rumosol_in_settings">Allow Contacts for Rumosol in Settings to see who is already here.</string>
     <string name="allow_new_health_data">Allow New Health Data</string>
+    <string name="allow_new_health_data_footer">Rumosol can now read more kinds of data from Health Connect, to compare each with your usual.</string>
     <string name="allow_the_microphone_and_speech_2">Allow the microphone and speech recognition for Rumosol in Settings to dictate.</string>
     <string name="allowing">Allowing</string>
     <string name="already_checked_in_today">Already checked in today</string>
@@ -698,7 +699,10 @@
     <string name="health">Health</string>
     <string name="health_and_fitness_workouts_sleep_weight">Health and fitness: workouts, sleep, weight, measurements, nutrition, medications and data you share from Apple Health</string>
     <string name="health_connect">Health Connect</string>
+    <string name="health_connect_did_not_answer">Health Connect did not answer. Try again in a moment.</string>
+    <string name="health_connect_footer">Workouts, steps, active energy, resting heart rate, HRV and sleep. Your coach sees them beside what you tell it.</string>
     <string name="health_connect_is_not_available">Health Connect is not available on this phone.</string>
+    <string name="health_connect_nothing_allowed">Rumosol may not read anything from Health Connect yet. Allow it under Choose What Rumosol Reads.</string>
     <string name="healthy">Healthy</string>
     <string name="heart">Heart</string>
     <string name="heaviest_set">Heaviest set</string>
@@ -763,6 +767,7 @@
     <string name="import_meal_plan">Import Meal Plan</string>
     <string name="import_plan">Import Plan</string>
     <string name="in_bed">In bed</string>
+    <string name="in_health_connect_app_permissions">In Health Connect: App permissions → Rumosol.</string>
     <string name="in_the_health_app_sharing_apps_rumosol">In the Health app: Sharing → Apps → Rumosol.</string>
     <string name="in_x_days_x">In %1$d days, %2$s</string>
     <string name="in_x_weeks_between_x_and_x_x">In %1$d weeks: between %2$s and %3$s %4$s.</string>
@@ -775,6 +780,8 @@
     <string name="ingredient_macros_spoken">%1$d kcal, %2$d g protein, %3$d g fat, %4$d g carbs per 100 g</string>
     <string name="ingredients">Ingredients</string>
     <string name="injuries_limits_preferences">Injuries, limits, preferences</string>
+    <string name="install_health_connect">Install Health Connect</string>
+    <string name="install_health_connect_footer">Your phone needs the Health Connect app, or a newer version of it, before Rumosol can read your health data.</string>
     <string name="invalid_apple_authorization_credential">Invalid Apple authorization credential.</string>
     <string name="invalid_passkey_challenge_from_the">Invalid passkey challenge from the server.</string>
     <string name="invalid_server_response">Invalid server response.</string>
@@ -1614,6 +1621,7 @@
     <string name="stop_reading_replies_aloud">Stop reading replies aloud</string>
     <string name="stop_syncing">Stop Syncing</string>
     <string name="stop_syncing_apple_health">Stop syncing Apple Health?</string>
+    <string name="stop_syncing_health_connect">Stop syncing Health Connect?</string>
     <string name="strava">Strava</string>
     <string name="strava_did_not_connect_try_again_in_a">Strava did not connect. Try again in a moment.</string>
     <string name="strava_import_footer">Activities import every few hours. A run that Health Connect also recorded is counted once.</string>
@@ -1644,6 +1652,7 @@
     <string name="sync">Sync</string>
     <string name="sync_apple_health">Sync Apple Health</string>
     <string name="sync_apple_health_or_log_a_night_on_my">Sync Apple Health, or log a night on My Day.</string>
+    <string name="sync_health_connect">Sync Health Connect</string>
     <string name="sync_health_connect_or_log_a_night">Sync Health Connect, or log a night on My Day.</string>
     <string name="sync_now">Sync Now</string>
     <string name="syncing">Syncing…</string>

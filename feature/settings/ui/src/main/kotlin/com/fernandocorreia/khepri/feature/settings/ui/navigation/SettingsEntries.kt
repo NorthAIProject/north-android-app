@@ -19,6 +19,7 @@ import com.fernandocorreia.khepri.feature.settings.ui.coaching.CoachingStylePage
 import com.fernandocorreia.khepri.feature.settings.ui.connections.AgentActivityPage
 import com.fernandocorreia.khepri.feature.settings.ui.connections.AssistantsPage
 import com.fernandocorreia.khepri.feature.settings.ui.connections.CalendarPage
+import com.fernandocorreia.khepri.feature.settings.ui.connections.HealthConnectPage
 import com.fernandocorreia.khepri.feature.settings.ui.connections.NewAgentSheet
 import com.fernandocorreia.khepri.feature.settings.ui.connections.StravaPage
 import com.fernandocorreia.khepri.feature.settings.ui.connections.TelegramPage
@@ -66,6 +67,7 @@ internal constructor(private val navigator: Navigator, private val settings: @Co
             SettingsPageId.AssistantActivity to { AgentActivityPage(onBack = navigator::pop) },
             SettingsPageId.Telegram to { TelegramPage(onBack = navigator::pop) },
             SettingsPageId.Calendar to { CalendarPage(onBack = navigator::pop) },
+            SettingsPageId.HealthConnect to { HealthConnectPage(onBack = navigator::pop) },
             SettingsPageId.Strava to { StravaPage(onBack = navigator::pop) },
             SettingsPageId.Language to { LanguagePage(onBack = navigator::pop) },
             SettingsPageId.Notifications to { NotificationsPage(onBack = navigator::pop) },

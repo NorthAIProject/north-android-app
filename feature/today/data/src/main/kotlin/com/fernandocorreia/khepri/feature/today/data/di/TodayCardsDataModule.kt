@@ -1,7 +1,6 @@
 package com.fernandocorreia.khepri.feature.today.data.di
 
 import com.fernandocorreia.khepri.core.api.endpoint.FirstWeekApi
-import com.fernandocorreia.khepri.core.api.endpoint.HealthApi
 import com.fernandocorreia.khepri.core.api.endpoint.NewsApi
 import com.fernandocorreia.khepri.core.api.endpoint.OutreachApi
 import com.fernandocorreia.khepri.core.api.endpoint.SorenessApi
@@ -32,7 +31,5 @@ internal abstract class TodayCardsDataModule {
         @Provides internal fun newsApi(services: ApiServices): NewsApi = services.create()
 
         @Provides internal fun sorenessApi(services: ApiServices): SorenessApi = services.create()
-
-        @Provides internal fun healthApi(services: ApiServices): HealthApi = services.create()
     }
 }

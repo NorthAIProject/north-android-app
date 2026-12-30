@@ -98,6 +98,7 @@
     <string name="allow_ai_data_sharing">Permitir compartilhamento de dados com a IA</string>
     <string name="allow_contacts_for_rumosol_in_settings">Permita o acesso aos Contatos para o Rumosol nos Ajustes para ver quem já está aqui.</string>
     <string name="allow_new_health_data">Permitir novos dados de saúde</string>
+    <string name="allow_new_health_data_footer">O Rumosol agora pode ler mais tipos de dados do Health Connect, para comparar cada um com seus valores habituais.</string>
     <string name="allow_the_microphone_and_speech_2">Permita o microfone e o reconhecimento de fala para o Rumosol nos Ajustes para ditar.</string>
     <string name="allowing">Permitindo</string>
     <string name="already_checked_in_today">Você já fez o registro hoje</string>
@@ -693,7 +694,10 @@
     <string name="health">Saúde</string>
     <string name="health_and_fitness_workouts_sleep_weight">Saúde e condicionamento físico: treinos, sono, peso, medidas, nutrição, medicamentos e os dados que você compartilha do app Saúde da Apple</string>
     <string name="health_connect">Health Connect</string>
+    <string name="health_connect_did_not_answer">O Health Connect não respondeu. Tente de novo daqui a pouco.</string>
+    <string name="health_connect_footer">Treinos, passos, energia ativa, frequência cardíaca em repouso, VFC e sono. Seu treinador vê esses dados ao lado do que você conta a ele.</string>
     <string name="health_connect_is_not_available">O Health Connect não está disponível neste celular.</string>
+    <string name="health_connect_nothing_allowed">O Rumosol ainda não pode ler nada do Health Connect. Permita em \"Escolha o que o Rumosol lê\".</string>
     <string name="healthy">Saudável</string>
     <string name="heart">Coração</string>
     <string name="heaviest_set">Série mais pesada</string>
@@ -757,6 +761,7 @@
     <string name="import_meal_plan">Importar plano alimentar</string>
     <string name="import_plan">Importar plano</string>
     <string name="in_bed">Na cama</string>
+    <string name="in_health_connect_app_permissions">No Health Connect: Permissões do app → Rumosol.</string>
     <string name="in_the_health_app_sharing_apps_rumosol">No app Saúde: Compartilhamento → Apps → Rumosol.</string>
     <string name="in_x_days_x">Daqui a %1$d dias, %2$s</string>
     <string name="in_x_weeks_between_x_and_x_x">Em %1$d semanas: entre %2$s e %3$s %4$s.</string>
@@ -769,6 +774,8 @@
     <string name="ingredient_macros_spoken">%1$d kcal, %2$d g de proteína, %3$d g de gordura, %4$d g de carboidratos por 100 g</string>
     <string name="ingredients">Ingredientes</string>
     <string name="injuries_limits_preferences">Lesões, limites, preferências</string>
+    <string name="install_health_connect">Instalar o Health Connect</string>
+    <string name="install_health_connect_footer">Seu celular precisa do app Health Connect, ou de uma versão mais recente, para o Rumosol poder ler seus dados de saúde.</string>
     <string name="invalid_apple_authorization_credential">Credencial de autorização da Apple inválida.</string>
     <string name="invalid_passkey_challenge_from_the">Desafio de chave de acesso inválido do servidor.</string>
     <string name="invalid_server_response">Resposta do servidor inválida.</string>
@@ -1607,6 +1614,7 @@
     <string name="stop_reading_replies_aloud">Parar de ler as respostas em voz alta</string>
     <string name="stop_syncing">Parar de sincronizar</string>
     <string name="stop_syncing_apple_health">Parar de sincronizar o Apple Health?</string>
+    <string name="stop_syncing_health_connect">Parar de sincronizar o Health Connect?</string>
     <string name="strava">Strava</string>
     <string name="strava_did_not_connect_try_again_in_a">O Strava não conectou. Tente novamente em instantes.</string>
     <string name="strava_import_footer">As atividades são importadas a cada poucas horas. Uma corrida que o Health Connect também registrou conta só uma vez.</string>
@@ -1637,6 +1645,7 @@
     <string name="sync">Sincronizar</string>
     <string name="sync_apple_health">Sincronizar Apple Health</string>
     <string name="sync_apple_health_or_log_a_night_on_my">Sincronize o Apple Health ou registre uma noite em Meu dia.</string>
+    <string name="sync_health_connect">Sincronizar o Health Connect</string>
     <string name="sync_health_connect_or_log_a_night">Sincronize o Health Connect ou registre uma noite em Meu dia.</string>
     <string name="sync_now">Sincronizar agora</string>
     <string name="syncing">Sincronizando…</string>

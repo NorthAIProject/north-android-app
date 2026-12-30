@@ -1,0 +1,5 @@
+# Everything asked for, on Health Connect's own screen (Android's words, not the app's).
+appId: ${APP_ID}
+---
+- tapOn: "Allow all"
+- tapOn: "Allow"

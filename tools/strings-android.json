@@ -709,5 +709,59 @@
     "es": "El VO2 máx. es la cantidad de oxígeno que tu cuerpo puede usar durante el ejercicio intenso. Un reloj lo estima a partir de caminatas, carreras y excursiones al aire libre.",
     "pt-PT": "O VO2 máx. é a quantidade de oxigénio que o teu corpo consegue usar durante exercício intenso. Um relógio estima-o a partir de caminhadas, corridas e trilhos ao ar livre.",
     "pt-BR": "O VO2 máx. é a quantidade de oxigênio que seu corpo consegue usar durante exercícios intensos. Um relógio estima esse valor a partir de caminhadas, corridas e trilhas ao ar livre."
+  },
+  "sync_health_connect": {
+    "en": "Sync Health Connect",
+    "es": "Sincronizar Health Connect",
+    "pt-PT": "Sincronizar o Health Connect",
+    "pt-BR": "Sincronizar o Health Connect"
+  },
+  "health_connect_footer": {
+    "en": "Workouts, steps, active energy, resting heart rate, HRV and sleep. Your coach sees them beside what you tell it.",
+    "es": "Entrenos, pasos, energía activa, frecuencia cardíaca en reposo, VFC y sueño. Tu entrenador los ve junto a lo que le cuentas.",
+    "pt-PT": "Treinos, passos, energia ativa, frequência cardíaca em repouso, VFC e sono. O teu treinador vê-os ao lado do que lhe contas.",
+    "pt-BR": "Treinos, passos, energia ativa, frequência cardíaca em repouso, VFC e sono. Seu treinador vê esses dados ao lado do que você conta a ele."
+  },
+  "stop_syncing_health_connect": {
+    "en": "Stop syncing Health Connect?",
+    "es": "¿Dejar de sincronizar Health Connect?",
+    "pt-PT": "Parar a sincronização com o Health Connect?",
+    "pt-BR": "Parar de sincronizar o Health Connect?"
+  },
+  "allow_new_health_data_footer": {
+    "en": "Rumosol can now read more kinds of data from Health Connect, to compare each with your usual.",
+    "es": "Rumosol ahora puede leer más tipos de datos de Health Connect, para comparar cada uno con tus valores habituales.",
+    "pt-PT": "O Rumosol agora pode ler mais tipos de dados do Health Connect, para comparar cada um com os teus valores habituais.",
+    "pt-BR": "O Rumosol agora pode ler mais tipos de dados do Health Connect, para comparar cada um com seus valores habituais."
+  },
+  "in_health_connect_app_permissions": {
+    "en": "In Health Connect: App permissions → Rumosol.",
+    "es": "En Health Connect: Permisos de aplicaciones → Rumosol.",
+    "pt-PT": "No Health Connect: Autorizações das apps → Rumosol.",
+    "pt-BR": "No Health Connect: Permissões do app → Rumosol."
+  },
+  "health_connect_nothing_allowed": {
+    "en": "Rumosol may not read anything from Health Connect yet. Allow it under Choose What Rumosol Reads.",
+    "es": "Rumosol aún no puede leer nada de Health Connect. Permítelo en «Elige qué lee Rumosol».",
+    "pt-PT": "O Rumosol ainda não pode ler nada do Health Connect. Autoriza-o em «Escolhe o que o Rumosol lê».",
+    "pt-BR": "O Rumosol ainda não pode ler nada do Health Connect. Permita em \"Escolha o que o Rumosol lê\"."
+  },
+  "install_health_connect": {
+    "en": "Install Health Connect",
+    "es": "Instalar Health Connect",
+    "pt-PT": "Instalar o Health Connect",
+    "pt-BR": "Instalar o Health Connect"
+  },
+  "install_health_connect_footer": {
+    "en": "Your phone needs the Health Connect app, or a newer version of it, before Rumosol can read your health data.",
+    "es": "Tu teléfono necesita la aplicación Health Connect, o una versión más reciente, para que Rumosol pueda leer tus datos de salud.",
+    "pt-PT": "O teu telemóvel precisa da app Health Connect, ou de uma versão mais recente, para o Rumosol poder ler os teus dados de saúde.",
+    "pt-BR": "Seu celular precisa do app Health Connect, ou de uma versão mais recente, para o Rumosol poder ler seus dados de saúde."
+  },
+  "health_connect_did_not_answer": {
+    "en": "Health Connect did not answer. Try again in a moment.",
+    "es": "Health Connect no respondió. Inténtalo de nuevo en un momento.",
+    "pt-PT": "O Health Connect não respondeu. Tenta novamente daqui a pouco.",
+    "pt-BR": "O Health Connect não respondeu. Tente de novo daqui a pouco."
   }
 }

@@ -1,0 +1,24 @@
+# Stop and Delete Synced Data: Cancel leaves it on, then what Health Connect sent is deleted. run.sh checks that no
+# reading of it is left on the server and that an iPhone's are. As health-connect.yaml otherwise.
+appId: ${APP_ID}
+---
+- runFlow: ../common/health-seed.yaml
+- runFlow: ../common/health-connect-on.yaml
+- runFlow: ../common/health-connect-synced.yaml
+- tapOn:
+    id: "health-connect-switch"
+- takeScreenshot: health-connect-stop
+- tapOn:
+    id: "health-connect-stop-cancel"
+- assertVisible:
+    id: "health-connect-switch"
+    checked: true
+- tapOn:
+    id: "health-connect-switch"
+- tapOn:
+    id: "health-connect-stop-delete"
+- extendedWaitUntil:
+    visible:
+      id: "health-connect-switch"
+      checked: false
+    timeout: 20000
