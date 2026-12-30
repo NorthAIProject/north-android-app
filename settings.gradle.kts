@@ -27,6 +27,7 @@ include(
     ":core:datastore",
     ":core:database",
     ":core:session",
+    ":core:health",
 )
 
 include(":core:designsystem", ":core:ui", ":core:testing", ":core:screenshot", ":core:navigation", ":core:charts")

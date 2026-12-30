@@ -1,0 +1,82 @@
+package com.fernandocorreia.khepri.core.common
+
+import com.fernandocorreia.khepri.core.model.Outcome
+import java.time.Instant
+import kotlinx.coroutines.flow.Flow
+
+/** Whether this phone can read Health Connect at all. */
+public enum class HealthAvailability {
+    Available,
+
+    /** Android 13 and below, without the Health Connect app or with one that is too old. */
+    NeedsInstall,
+    Unavailable,
+}
+
+/** The code of the `AppError.Refused` that says Health Connect itself failed or refused to answer. */
+public const val HEALTH_UNREADABLE: String = "health_connect_unreadable"
+
+/** What the last sync that ended well sent. */
+public data class HealthSyncReport(val at: Instant, val readings: Int, val workouts: Int)
+
+/** Health Connect for the signed-in account: whether it syncs, and when it last did. */
+public data class HealthLink(val enabled: Boolean = false, val lastSync: HealthSyncReport? = null)
+
+/** What the person allows now, which they can change in Health Connect at any time. */
+public data class HealthAccess(
+    /** At least one kind of data may be read. */
+    val anythingAllowed: Boolean,
+    /** This version reads kinds of data the person was never asked about. */
+    val hasNewKinds: Boolean,
+)
+
+/** How a sync ended, when nothing failed. */
+public enum class HealthSyncEnd {
+    Done,
+
+    /** It is switched off, nobody is signed in, or this phone has no Health Connect. */
+    Off,
+
+    /** On, but everything was taken away in Health Connect. The last sync stays where it was. */
+    NothingAllowed,
+
+    /** The person left the app while it read. Nothing was sent, and the next one reads the same days. */
+    Interrupted,
+}
+
+/**
+ * Health Connect as the app's screens see it. The system's own permission screen is opened with `rememberHealthAsk`
+ * (`:core:ui`), for the permissions [wanted] names; its end goes to [answered].
+ */
+public interface HealthConnection {
+    /** Asked again each time: the person may install Health Connect while the app is open. */
+    public val availability: HealthAvailability
+
+    public val link: Flow<HealthLink>
+
+    public suspend fun access(): Outcome<HealthAccess>
+
+    /** Every permission this version uses on this phone. */
+    public fun wanted(): Set<String>
+
+    /**
+     * The person has been through the system's permission screen. Remembers what they were asked, and switches the sync
+     * on if anything is allowed; false when nothing is.
+     */
+    public suspend fun answered(): Outcome<Boolean>
+
+    /** Sends what is new. A sync already running is joined, not repeated, and it outlives the caller. */
+    public suspend fun sync(): Outcome<HealthSyncEnd>
+
+    /**
+     * The app came forward, or somebody signed in: sends what is new, if it is on. Returns at once, and tells no
+     * screen, since they are loading at that moment anyway.
+     */
+    public fun refresh()
+
+    /** Stops syncing. What was sent stays on the server. */
+    public suspend fun stop(): Outcome<Unit>
+
+    /** Deletes every reading Health Connect sent, then stops. Workouts stay in the activity history. */
+    public suspend fun stopAndDelete(): Outcome<Unit>
+}

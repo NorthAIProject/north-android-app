@@ -43,7 +43,8 @@ delete.
    showing the request after two refusals.
 4. **"New data" is what this build reads and this account was never asked for,** as HealthKit's own answer. A refused kind
    is not new.
-5. **How far back a sync reads:** 30 days the first time, then from two days before the last. A kind of data allowed since
+5. **How far back a sync reads:** 30 days the first time, today being one of them, then from two days before the last. iOS
+   goes one day further; Health Connect stops 30 days before the moment it was allowed, so that day would arrive cut short. A kind of data allowed since
    the last sync brings the 30 days back, or its past would never arrive; iOS has that gap. **No 90 days:** on iOS they are
    for installs older than the workouts' heart rate, and a new iPhone never reads them. Android has no such installs, so
    the history permission is not asked for either. The owner may still want the longer past.
@@ -83,30 +84,31 @@ delete.
 ### Task 1: The library, the permissions and the ports
 
 **Files:** `gradle/libs.versions.toml`, `core/health/build.gradle.kts` and its manifest, `settings.gradle.kts`,
-`core/ui/build.gradle.kts`; `core/common/.../HealthConnection.kt`; `core/health/.../HealthKinds.kt`,
+`core/ui/build.gradle.kts`; `core/common/.../HealthConnection.kt`; `core/health/.../HealthKind.kt`,
 `HealthPrivacyActivity.kt`; `core/ui/.../HealthAsk.kt`.
 
 **Produces:**
 - `enum HealthAvailability { Available, NeedsInstall, Unavailable }`, `HealthSyncReport(at, readings, workouts)`,
-  `HealthConnectionState(enabled, report)`
-- `interface HealthConnection`: `availability`, `state: Flow<HealthConnectionState>`, `suspend wanted(): Set<String>`,
-  `suspend hasNewKinds()`, `suspend connect(): Boolean`, `suspend allowNewKinds()`, `suspend sync(): Outcome<Unit>`,
-  `suspend stop()`, `suspend stopAndDelete(): Outcome<Unit>`. `wanted()` leaves mindfulness out on a phone without it
-- `rememberHealthAsk(onAnswer): (Set<String>) -> Unit`, `rememberHealthSettings(): () -> Unit`,
+  `HealthLink(enabled, lastSync)`, `HealthAccess(anythingAllowed, hasNewKinds)`,
+  `enum HealthSyncEnd { Done, Off, NothingAllowed, Interrupted }`
+- `interface HealthConnection`: `availability`, `link: Flow<HealthLink>`, `suspend access()`, `wanted(): Set<String>`,
+  `suspend answered(): Outcome<Boolean>`, `suspend sync(): Outcome<HealthSyncEnd>`, `refresh()`, `suspend stop()`,
+  `suspend stopAndDelete()`. `wanted()` leaves mindfulness out on a phone without it
+- `rememberHealthAsk(onAnswer: () -> Unit): (Set<String>) -> Unit`, `rememberHealthSettings(): () -> Unit`,
   `rememberHealthInstall(): () -> Unit`; each does nothing when no app can open it
 
-- [ ] Test first: the merged manifest declares exactly the health permissions `HealthKinds` lists, and the two ways to the
+- [x] Test first: the merged manifest declares exactly the health permissions `HealthKind` lists, and the two ways to the
   privacy policy resolve.
-- [ ] `:app:dependencies`: Guava is 33.8.0 on the release classpath; the vulnerability check on the app's own list.
+- [x] `:app:dependencies`: Guava is 33.8.0 on the release classpath; the vulnerability check on the app's own list.
 
 ### Task 2: From records to a snapshot
 
-**Files:** `core/health/.../read/{HealthRecords,HealthConnectRecords,HealthReader,HealthSnapshot,SleepNights,SleepStages}.kt`
+**Files:** `core/health/.../read/{HealthRecords,HealthConnectRecords,HealthReader,HealthSnapshot,Nights}.kt`
 
 `HealthRecords` is an internal interface over the client, in plain types, so everything above it is tested without Android.
 `HealthConnectRecords` is the only class that names a Health Connect record.
 
-- [ ] Port `SleepNightsTests` and the stage cases of `MyDayHealthTests`. Add: `a 25-hour day is read from midnight to
+- [x] Port `SleepNightsTests` and the stage cases of `MyDayHealthTests`. Add: `a 25-hour day is read from midnight to
   midnight`, `a session with no stages counts whole`, `a ride's distance is not walked`, `a ride over midnight leaves each
   day its part`, `only what was granted is asked for`, `the app's own workout is left out`, `the day's last weighing wins`.
 - [ ] On the emulator: how many calls 30 days take, and how long. A sync is all or nothing, so if it is more than two
@@ -116,20 +118,20 @@ delete.
 
 **Files:** `core/health/.../send/{HealthPayload,ActivityCodes,HealthUploader}.kt`
 
-- [ ] Port `HealthPayloadTests`, `HealthActivityMappingTests` and `MyDayHealthPhaseTwoTests`. HRV goes as `hrv_rmssd`, and a
+- [x] Port `HealthPayloadTests`, `HealthActivityMappingTests` and `MyDayHealthPhaseTwoTests`. HRV goes as `hrv_rmssd`, and a
   test says `hrv_sdnn` never does. Blood oxygen is a percentage already.
-- [ ] Against a stub server: every batch of a 2,010-reading sync carries `"source":"health_connect"`; the delete is
+- [x] Against a stub server: every batch of a 2,010-reading sync carries `"source":"health_connect"`; the delete is
   `DELETE /health/samples?source=health_connect`; nothing to send makes no request.
 
 ### Task 4: The sync
 
-**Files:** `core/health/.../sync/{HealthSync,HealthSyncStore,InFront}.kt`, `di/HealthModule.kt`; `SessionLifecycle.kt`
+**Files:** `core/health/.../sync/{HealthSync,HealthTransfer,HealthSyncStore,InFront}.kt`, `di/HealthModule.kt`; `SessionLifecycle.kt`
 
-- [ ] Port `HealthSyncTests`. Add: `a second sync joins the first`, `leaving the app during the read sends nothing and does
+- [x] Port `HealthSyncTests`. Add: `a second sync joins the first`, `leaving the app during the read sends nothing and does
   not move the last sync`, `a failed upload does not move it`, `a kind allowed later brings its 30 days`, `another account
   starts from nothing`, `signing out clears it, an expired session does not`, `a sync that outlives its account writes
   nothing`, `nothing allowed keeps it off`, `everything taken away in Health Connect is not a sync`.
-- [ ] `SessionLifecycle.onStart` syncs, and so does a sign-in, when it is on.
+- [x] `SessionLifecycle.onStart` syncs, and so does a sign-in, when it is on.
 
 ### Task 5: Settings → Health Connect
 
