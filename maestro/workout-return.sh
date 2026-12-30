@@ -44,8 +44,13 @@ for _ in $(seq 1 60); do
     [ "$("$adb" shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break
     sleep 2
 done
-sleep 15
-id=$("$adb" shell dumpsys jobscheduler | tr -d '\r' | sed -nE "s/^ *JOB $space:u0a[0-9]+\/([0-9]+): .*@$app\/androidx.*/\1/p" | head -1)
+# WorkManager puts its work back on the system's schedule once the start is over.
+for _ in $(seq 1 45); do
+    id=$("$adb" shell dumpsys jobscheduler | tr -d '\r' | sed -nE "s/^ *JOB $space:u0a[0-9]+\/([0-9]+): .*@$app\/androidx.*/\1/p" | head -1)
+    [ -n "$id" ] && break
+    sleep 2
+done
+expect "the hourly work is back on the schedule" "$([ -n "$id" ] && echo yes)" yes
 "$adb" logcat -c
 "$adb" shell cmd alarm set-time $((($(date +%s) + 10800) * 1000)) > /dev/null
 "$adb" shell cmd jobscheduler run -f -n "$space" "$app" "${id:-none}" > /dev/null

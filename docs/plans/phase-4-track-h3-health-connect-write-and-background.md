@@ -86,7 +86,8 @@ reaches the coach without the app being opened.
 - [x] The other health flows again: Health Connect's screen is two screens now.
 - [x] A workout under way, `workout-return.sh`: after a kill the service comes back with it; after a restart of the
   phone the hourly work leaves it alone, and opening the app picks it up.
-- [ ] `./gradlew check`, spec, parity rows, handoff, README; a fresh review and its fixes; CI green; ask before merging.
+- [x] `./gradlew check`, spec, parity rows, handoff, README; a fresh review and its fixes.
+- [ ] CI green on the last commit; the owner's yes to merge.
 
 ## For the owner
 

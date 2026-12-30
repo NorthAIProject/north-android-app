@@ -22,7 +22,9 @@ def shell(*words: str) -> str:
 def find(label: str) -> tuple[int, int] | None:
     """The middle of the element that reads as `label`."""
     shell("uiautomator", "dump", "/sdcard/window.xml")
-    for node in re.findall(r"<node [^>]*>", shell("cat", "/sdcard/window.xml")):
+    # Health Connect writes its own name with a space that does not break.
+    screen = shell("cat", "/sdcard/window.xml").replace("\u00a0", " ")
+    for node in re.findall(r"<node [^>]*>", screen):
         if f' text="{label}"' in node or f' content-desc="{label}"' in node:
             left, top, right, bottom = map(int, re.findall(r"\d+", node.split('bounds="')[1])[:4])
             if bottom > top:
