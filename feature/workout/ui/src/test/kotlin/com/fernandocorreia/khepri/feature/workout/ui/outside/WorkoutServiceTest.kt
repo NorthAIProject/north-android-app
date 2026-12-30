@@ -5,7 +5,11 @@ import android.content.Context
 import android.content.Intent
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.fernandocorreia.khepri.feature.workout.domain.model.Workout
 import com.fernandocorreia.khepri.feature.workout.ui.Gym
+import com.fernandocorreia.khepri.feature.workout.ui.fullBody
+import com.fernandocorreia.khepri.feature.workout.ui.navigation.WorkoutReturn
+import javax.inject.Provider
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -16,6 +20,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -31,12 +36,18 @@ class WorkoutServiceTest {
     private val gym = Gym(scope, dispatcher)
     private val words = OngoingWorkout(context)
 
+    private val returned by lazy {
+        val background = scope.backgroundScope
+        WorkoutReturn(gym.holder, gym.navigator, gym.presence, gym.signedIn, background, background)
+    }
+
     // Not created: that is where Hilt would fill it in.
     private val service =
         Robolectric.buildService(WorkoutService::class.java).get().apply {
             holder = gym.holder
             ongoing = words
             presence = ServicePresence(context, WorkoutNotifications(context, words))
+            workouts = Provider { returned }
         }
 
     /** What Android was handed with the last start. It shows it late, over anything posted meanwhile. */
@@ -56,6 +67,16 @@ class WorkoutServiceTest {
     private fun press(action: String) {
         service.onStartCommand(Intent(action), 0, 1)
         scope.runCurrent()
+    }
+
+    @Test
+    fun `started again after a kill, with nobody in front, it picks the workout up`() = scope.runTest {
+        val left = Workout(fullBody, gym.clock.instant())
+        gym.store.saved = left
+        service.onStartCommand(null, 0, 1)
+        scope.runCurrent()
+        assertEquals(left.startedAt, gym.holder.session.value?.workout?.value?.startedAt)
+        assertFalse(shadowOf(service).isStoppedBySelf)
     }
 
     @Test

@@ -4,6 +4,8 @@
 #
 #   maestro/background-sync.sh <debug|minified> [refused]
 #
+# With `refused` only after a run without it.
+#
 # Ends the app's process, has the seeder write 77 steps, moves the device's clock on by an hour, which is when the work is
 # due, and lets the system run it. The server must then hold those steps, and the app must never have been opened. With
 # `refused` the background permission is taken away first: the server must hold what it held, and the work must be gone.
@@ -43,7 +45,9 @@ id=$(job)
 [ -n "$id" ] || { echo "FAIL (no work is scheduled)"; exit 1; }
 "$adb" logcat -c
 now=$("$adb" shell date +%s | tr -d '\r')
-"$adb" shell cmd alarm set-time $(((now + 3720) * 1000)) > /dev/null
+# WorkManager puts off what comes before its hour, and a run of this script before this one already moved that on by one.
+if [ "$refused" = refused ]; then ahead=7500; else ahead=3720; fi
+"$adb" shell cmd alarm set-time $(((now + ahead) * 1000)) > /dev/null
 "$adb" shell cmd jobscheduler run -f -n "$space" "$app" "$id" > /dev/null
 after=$before
 for _ in $(seq 1 25); do

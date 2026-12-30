@@ -40,6 +40,8 @@ reaches the coach without the app being opened.
     It is also the first process nobody opened: a workout left under way, the awards and the photo leftovers now wait
     in `SessionLifecycle` until the app is first in front. Otherwise the hourly work would put an abandoned workout's
     notification back in the shade.
+    Android also starts the process for the workout's service alone after a kill; there the service picks the workout up
+    itself, so its rest still ends out loud.
 12. **No retry after a failed run:** the next hour is one.
 13. **`hilt-work` and WorkManager on demand.** The worker gets its parts injected. WorkManager starts when it is first
     needed, not at every launch.
