@@ -15,6 +15,7 @@ import com.fernandocorreia.khepri.core.common.HealthSyncReport
 import com.fernandocorreia.khepri.core.common.SignOutReason
 import com.fernandocorreia.khepri.core.common.SignedInState
 import com.fernandocorreia.khepri.core.health.HealthKind
+import com.fernandocorreia.khepri.core.health.read.DayTotals
 import com.fernandocorreia.khepri.core.health.read.FakeHealthRecords
 import com.fernandocorreia.khepri.core.health.read.HealthReader
 import com.fernandocorreia.khepri.core.health.read.HealthTotal
@@ -87,7 +88,14 @@ class HealthSyncTest {
         val sync =
             HealthSync(
                 records,
-                HealthTransfer(records, HealthReader(records, clock), HealthUploader(api), store, { inFront }, clock),
+                HealthTransfer(
+                    records,
+                    HealthReader(records, DayTotals(records), clock),
+                    HealthUploader(api),
+                    store,
+                    { inFront },
+                    clock,
+                ),
                 HealthUploader(api),
                 store,
                 signedIn,

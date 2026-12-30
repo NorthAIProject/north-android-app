@@ -6,9 +6,12 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.preferencesDataStoreFile
 import com.fernandocorreia.khepri.core.common.ApplicationScope
+import com.fernandocorreia.khepri.core.common.FitnessSource
 import com.fernandocorreia.khepri.core.common.HealthConnection
 import com.fernandocorreia.khepri.core.common.SignOutCleaner
 import com.fernandocorreia.khepri.core.common.SignedInState
+import com.fernandocorreia.khepri.core.health.FromHealthConnect
+import com.fernandocorreia.khepri.core.health.fitness.HealthFitnessSource
 import com.fernandocorreia.khepri.core.health.read.HealthConnectRecords
 import com.fernandocorreia.khepri.core.health.read.HealthRecords
 import com.fernandocorreia.khepri.core.health.sync.HealthSync
@@ -36,6 +39,8 @@ internal abstract class HealthModule {
     @Binds internal abstract fun inFront(impl: ProcessInFront): InFront
 
     @Binds internal abstract fun connection(sync: HealthSync): HealthConnection
+
+    @Binds @FromHealthConnect internal abstract fun fitness(source: HealthFitnessSource): FitnessSource
 
     @Binds @IntoSet internal abstract fun cleaner(store: HealthSyncStore): SignOutCleaner
 

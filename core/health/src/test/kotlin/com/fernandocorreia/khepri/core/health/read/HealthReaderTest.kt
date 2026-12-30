@@ -25,7 +25,7 @@ class HealthReaderTest {
         first: LocalDate = today,
         now: Instant = at(today, 12),
         granted: Set<HealthKind> = records.allowed,
-    ) = HealthReader(records, Clock.fixed(now, lisbon)).read(first, granted)
+    ) = HealthReader(records, DayTotals(records), Clock.fixed(now, lisbon)).read(first, granted)
 
     @Test
     fun `each day is read from midnight to midnight, today to its end`() = runTest {

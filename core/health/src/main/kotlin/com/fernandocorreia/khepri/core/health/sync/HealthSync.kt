@@ -3,7 +3,6 @@ package com.fernandocorreia.khepri.core.health.sync
 import com.fernandocorreia.khepri.core.common.AccountScope
 import com.fernandocorreia.khepri.core.common.AccountWrites
 import com.fernandocorreia.khepri.core.common.DataChangeBus
-import com.fernandocorreia.khepri.core.common.HEALTH_UNREADABLE
 import com.fernandocorreia.khepri.core.common.HealthAccess
 import com.fernandocorreia.khepri.core.common.HealthAvailability
 import com.fernandocorreia.khepri.core.common.HealthConnection
@@ -12,8 +11,8 @@ import com.fernandocorreia.khepri.core.common.HealthSyncEnd
 import com.fernandocorreia.khepri.core.common.HealthSyncReport
 import com.fernandocorreia.khepri.core.common.SignedInState
 import com.fernandocorreia.khepri.core.health.permissions
-import com.fernandocorreia.khepri.core.health.read.HealthReadException
 import com.fernandocorreia.khepri.core.health.read.HealthRecords
+import com.fernandocorreia.khepri.core.health.read.reading
 import com.fernandocorreia.khepri.core.health.send.HealthUploader
 import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.DataScope
@@ -179,14 +178,6 @@ constructor(
         }
     }
 }
-
-/** What Health Connect refused or could not answer, as an outcome. */
-private inline fun <T> reading(read: () -> Outcome<T>): Outcome<T> =
-    try {
-        read()
-    } catch (expected: HealthReadException) {
-        Outcome.Err(AppError.Refused(HEALTH_UNREADABLE, message = null))
-    }
 
 private fun SyncRecord.link() =
     HealthLink(enabled, last?.let { HealthSyncReport(it, readings = readings, workouts = workouts) })

@@ -17,8 +17,8 @@ synced; Connect and Sync work from Fitness; a new account is asked in the wizard
    made-up one when a launch asked for it (`demo-health`), and Health Connect otherwise. Bound in `release` only, no
    device flow and no R8 run would ever touch it, since `maestro/run.sh` takes local builds alone.
 2. **One rule for what was walked.** The source reads its days through `HealthReader`'s own totals, so the screen and the
-   server cannot disagree on a day with a ride. Windows are iOS's: 14 days of steps and distance (or from the start of
-   the week, if earlier), 30 days of workouts, 90 days of VO2 max.
+   server cannot disagree on a day with a ride. Windows are iOS's: 14 days of steps and distance,
+   30 days of workouts, 90 days of VO2 max.
 3. **Only what is allowed is asked for,** and the read has the sync's two-minute limit. Nothing allowed is an empty
    snapshot, as on iOS; a refusal or no answer is an error, and what is on screen stays.
 4. **Connect on Fitness asks and reads. It does not switch the sync on,** as on iOS: reading on the phone is not consent
@@ -42,9 +42,9 @@ synced; Connect and Sync work from Fitness; a new account is asked in the wizard
 
 ### Task 1: The source
 
-- [ ] `HealthReader` gives steps, on-foot distance, workouts with their own distance, and VO2 max for given windows.
-- [ ] Health Connect's workout types to `WorkoutKind`; an unknown one is `Other`, and is shown, though it is not sent.
-- [ ] `FitnessSource` on it; `release` and local bindings; tests with `FakeHealthRecords`: a ride taken off, nothing
+- [x] `HealthReader` gives steps, on-foot distance, workouts with their own distance, and VO2 max for given windows.
+- [x] Health Connect's workout types to `WorkoutKind`; an unknown one is `Other`, and is shown, though it is not sent.
+- [x] `FitnessSource` on it; `release` and local bindings; tests with `FakeHealthRecords`: a ride taken off, nothing
   allowed, one kind allowed, a refusal, no answer, a day of 23 hours.
 
 ### Task 2: Fitness and Today
