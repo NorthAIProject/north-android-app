@@ -171,9 +171,10 @@ class FitnessViewModelTest {
     @Test
     fun `past midnight the week moves on, even when the read fails`() {
         watch()
+        phone.answer = Outcome.Err(failed)
+        send(FitnessEvent.Reload)
         assertEquals(today, shown.today)
         clock.day = today.plusDays(1)
-        phone.answer = Outcome.Err(failed)
         send(FitnessEvent.Reload)
         assertEquals(today.plusDays(1), phone.asked.last())
         assertEquals(today.plusDays(1), shown.today)

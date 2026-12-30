@@ -40,6 +40,7 @@ import com.fernandocorreia.khepri.feature.progress.ui.components.kmText
 import java.time.Duration
 import java.time.ZoneId
 import java.util.Locale
+import kotlin.math.round
 import kotlin.math.roundToInt
 
 /** iOS `RecentWorkouts`: the last five of the month, and the way to the app's own list. */
@@ -97,11 +98,11 @@ private fun WorkoutRow(workout: FitnessWorkout, zone: ZoneId) {
     }
 }
 
-/** "1h 51m", "50m", or "1h" on the hour, to the nearest minute, as iOS. */
+/** "1h 51m", "50m", or "1h" on the hour, to the nearest minute and from a half to the even one, as iOS. */
 @Composable
 @ReadOnlyComposable
 internal fun workoutTime(duration: Duration): String {
-    val minutes = (duration.seconds / SECONDS_PER_MINUTE).roundToInt()
+    val minutes = round(duration.seconds / SECONDS_PER_MINUTE).toInt()
     val hours = minutes / MINUTES_PER_HOUR
     return if (hours > 0 && minutes % MINUTES_PER_HOUR == 0) stringResource(R.string.x_h_3, hours)
     else durationText(minutes)

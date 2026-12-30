@@ -112,4 +112,4 @@ Branch `feat/fitness-screen`, from `main`.
 - [x] `./gradlew check :app:assembleRelease`, then look for `DemoFitness` and `demo-health` in the release APK: none.
 - [x] The flow `fitness` (`--consented --biometrics`): Today's card, the screen, a workout, See all and back, Log weight and back, the steps and VO2 max. Then `daily-loop`, which asks for no demo data: no `fitness-week` on Today. Both on `debug` and `minified`, API 37 and 28.
 - [x] READMEs of the modules touched, the spec's "where Android differs", `docs/navigation.md`. Tick "Fitness-week card opens Fitness"; "Fitness screen from Health Connect" stays open, since demo data is not Health Connect. In the handoff: the trial is merged, the order of step 2, what Track H has to connect (decision 8).
-- [ ] A review by a fresh reviewer and its fixes; push, open the draft pull request, CI green, then ask before merging.
+- [x] A review by a fresh reviewer and its fixes; push, open the draft pull request, CI green, then ask before merging.

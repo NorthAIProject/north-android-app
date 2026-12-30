@@ -14,11 +14,11 @@ class WorkoutWordsTest {
 
     @Test
     fun `a time is to the nearest minute, without minutes on the hour`() {
-        val times = listOf(38 * 60, 45 * 60 + 40, 60 * 60, 59 * 60 + 45, 111 * 60, 0)
+        val times = listOf(38 * 60, 45 * 60 + 40, 46 * 60 + 30, 60 * 60, 59 * 60 + 45, 111 * 60, 0)
         var texts = emptyList<String>()
         compose.setContent { texts = times.map { workoutTime(Duration.ofSeconds(it.toLong())) } }
         compose.waitForIdle()
-        assertEquals(listOf("38m", "46m", "1h", "1h", "1h 51m", "0m"), texts)
+        assertEquals(listOf("38m", "46m", "46m", "1h", "1h", "1h 51m", "0m"), texts)
     }
 
     @Test

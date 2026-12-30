@@ -17,6 +17,7 @@ import com.fernandocorreia.khepri.feature.progress.ui.page.STOP_TIMEOUT_MS
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.LocalDate
 import javax.inject.Inject
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -62,14 +63,19 @@ constructor(
     private val navigator: Navigator,
     bus: DataChangeBus,
 ) : ViewModel() {
-    private val movement = BlockLoader(viewModelScope) { reader.read() }
+    private val today = MutableStateFlow(reader.today)
+    private val movement =
+        BlockLoader(viewModelScope) {
+            today.value = reader.today
+            reader.read()
+        }
     private val body = BlockLoader(viewModelScope) { loadBody() }
     private val loads =
         PageLoads(viewModelScope, bus) { if (reader.isAvailable) listOf(movement, body) else listOf(body) }
 
     val state: StateFlow<FitnessUiState> =
-        combine(movement.state, body.state, loads.pulling) { movement, body, pulling ->
-                FitnessUiState(reader.isAvailable, reader.today, movement, body, pulling)
+        combine(today, movement.state, body.state, loads.pulling) { today, movement, body, pulling ->
+                FitnessUiState(reader.isAvailable, today, movement, body, pulling)
             }
             .onStart { loads.load() }
             .stateIn(
