@@ -65,17 +65,24 @@ index() {
     return 1
 }
 
-# What the server holds of an account after a health flow, against the fixture of that name. health-connect: the seeder's
-# one day, value by value, so nothing is there twice after four syncs, and all of it is still there after Stop Syncing.
-# health-connect-delete: the workouts, which stay as on the iPhone, and what an iPhone had sent (--history).
+# What the server holds of an account after a health flow, against the fixture of that name: source, name, value, unit and
+# the hours from yesterday's midnight on the device to its start. health-connect: the seeder's one day, so nothing is
+# there twice after four syncs, and all of it is still there after Stop Syncing. health-connect-delete: the workouts,
+# which stay as on the iPhone, and what an iPhone had sent (--history).
 health() {
+    rows="$out/$variant-$1.rows"
+    zone=$("$adb" shell getprop persist.sys.timezone | tr -d '\r')
     docker exec "${KHEPRI_DB_CONTAINER:-north-client-pinned-postgres-1}" psql -U north -d north -v ON_ERROR_STOP=1 -tA -F ' ' -c "
-        WITH me AS (SELECT id FROM users WHERE email = '$2')
-        SELECT source, metric, round(value::numeric, 1), unit FROM health_metrics WHERE user_id = (SELECT id FROM me)
-        UNION ALL
-        SELECT source, activity_code, round((distance_m / 1000)::numeric, 1), 'workout' FROM activity_sessions
-        WHERE user_id = (SELECT id FROM me) ORDER BY 1, 2, 3" > "$out/$1.rows" || return 1
-    diff "maestro/fixtures/$1.txt" "$out/$1.rows"
+        WITH sent AS (
+            SELECT user_id, source, metric AS name, value, unit, started_at FROM health_metrics
+            UNION ALL
+            SELECT user_id, source, activity_code, distance_m / 1000, 'workout', started_at FROM activity_sessions
+        )
+        SELECT source, name, round(value::numeric, 1), unit,
+            round(extract(epoch FROM started_at - (date_trunc('day', now() AT TIME ZONE '$zone') - interval '1 day')
+                AT TIME ZONE '$zone') / 3600, 1) AS hours
+        FROM sent WHERE user_id = (SELECT id FROM users WHERE email = '$2') ORDER BY 1, 2, 5" > "$rows" || return 1
+    diff "maestro/fixtures/$1.txt" "$rows"
 }
 
 for flow in "$@"; do

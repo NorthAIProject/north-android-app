@@ -90,6 +90,7 @@ Lane D2:
   - Switching it on opens Health Connect's own screen, and it goes on only if something was allowed there. iOS cannot know what was allowed and goes on either way. If everything is taken away later the page says where to allow it again.
   - Without Health Connect on the phone (Android 13 and earlier) the page offers to install it; where there can be none it says so.
   - The first sync reads 30 days with today; iOS begins one day earlier. Health Connect stops 30 days before the first permission, in the middle of a day.
+  - Distance needs the workouts permission too, since Health Connect keeps one distance for every sport and a ride must be taken off it.
   - A failed read says that Health Connect did not answer. iOS shows the system's own words.
 - **Not yet:** dictation in Coaching Style and the "On this iPhone" workout reminders in Notifications (see the plan's "Not done").
 

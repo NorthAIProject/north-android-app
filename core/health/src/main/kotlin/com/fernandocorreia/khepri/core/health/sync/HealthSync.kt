@@ -118,24 +118,25 @@ constructor(
             under?.join()
             val deleted = uploader.forget()
             // A failed delete leaves it on, for another try.
-            if (deleted is Outcome.Err) deleted else store.update(account) { SyncRecord(asked = it.asked) }
+            if (deleted is Outcome.Err) deleted
+            else {
+                bus.changed(DataScope.Day)
+                store.update(account) { SyncRecord(asked = it.asked) }
+            }
         }
     }
 
     /** The sync for the account signed in: the one under way, or a new one. None signed out or while it is halted. */
     private fun start(announce: Boolean): Deferred<Outcome<HealthSyncEnd>>? {
         val account = signedIn.account.value
-        val work =
-            synchronized(lock) {
-                val current = running?.takeIf { it.account == account && it.work.isActive }
-                when {
-                    account == null || halts > 0 -> null
-                    current != null -> current.also { it.announce = it.announce || announce }.work
-                    else -> begin(Run(account, announce))
-                }
+        return synchronized(lock) {
+            val current = running?.takeIf { it.account == account && it.work.isActive }
+            when {
+                account == null || halts > 0 -> null
+                current != null -> current.also { it.announce = it.announce || announce }.work
+                else -> begin(Run(account, announce))
             }
-        work?.start()
-        return work
+        }
     }
 
     private fun begin(run: Run): Deferred<Outcome<HealthSyncEnd>> {
@@ -144,6 +145,8 @@ constructor(
                 finish(run, reading { transfer.run(run.account) { synchronized(lock) { halts > 0 } } })
             }
         running = run
+        // Started before the lock is let go: not yet active, it would not be found, and nothing could stop it.
+        run.work.start()
         return run.work
     }
 
@@ -154,7 +157,10 @@ constructor(
                 if (running === run) running = null
                 run.announce
             }
-        if (announce && end == Outcome.Ok(HealthSyncEnd.Done)) bus.changed(DataScope.Day)
+        if (announce && end == Outcome.Ok(HealthSyncEnd.Done)) {
+            bus.changed(DataScope.Day)
+            bus.changed(DataScope.Training)
+        }
         return end
     }
 

@@ -18,6 +18,7 @@ import com.fernandocorreia.khepri.core.health.HealthKind
 import com.fernandocorreia.khepri.core.health.read.FakeHealthRecords
 import com.fernandocorreia.khepri.core.health.read.HealthReader
 import com.fernandocorreia.khepri.core.health.read.HealthTotal
+import com.fernandocorreia.khepri.core.health.read.PressureReading
 import com.fernandocorreia.khepri.core.health.read.Written
 import com.fernandocorreia.khepri.core.health.send.HealthUploader
 import com.fernandocorreia.khepri.core.model.AppError
@@ -35,6 +36,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
@@ -161,7 +163,7 @@ class HealthSyncTest {
         phone.sync.sync()
         assertEquals(30, api.sent.sumOf { it.readings.orEmpty().size })
         assertEquals(HealthLink(enabled = true, HealthSyncReport(noon, readings = 30, workouts = 0)), phone.link())
-        assertEquals(listOf(DataScope.Day), bus.emitted)
+        assertEquals(listOf(DataScope.Day, DataScope.Training), bus.emitted)
     }
 
     @Test
@@ -189,7 +191,7 @@ class HealthSyncTest {
         runCurrent()
         hold.complete(Unit)
         assertEquals(Outcome.Ok(HealthSyncEnd.Done), person.await())
-        assertEquals(listOf(DataScope.Day), bus.emitted)
+        assertEquals(listOf(DataScope.Day, DataScope.Training), bus.emitted)
         assertEquals(2, api.sent.size, "joined, not repeated")
     }
 
@@ -205,7 +207,7 @@ class HealthSyncTest {
         hold.complete(Unit)
         testScheduler.advanceUntilIdle()
         assertEquals(noon, phone.link().lastSync?.at)
-        assertEquals(listOf(DataScope.Day), bus.emitted)
+        assertEquals(listOf(DataScope.Day, DataScope.Training), bus.emitted)
     }
 
     @Test
@@ -291,6 +293,34 @@ class HealthSyncTest {
         assertEquals(Outcome.Ok(Unit), delete.await())
         assertEquals(1, api.deletes)
         assertEquals(HealthLink(), phone.link())
+        assertEquals(DataScope.Day, bus.emitted.last(), "screens let go of what was deleted")
+    }
+
+    @Test
+    fun `a sync in batches sends no further one once it is told to stop`() = test { phone ->
+        val morning = today.atTime(8, 0).toInstant(ZoneOffset.UTC)
+        records.bloodPressure = List(1_001) { PressureReading(morning.plusSeconds(it.toLong()), 120.0, 80.0) }
+        phone.on()
+        val hold = CompletableDeferred<Unit>()
+        api.onSend = { hold.await() }
+        val under = async { phone.sync.sync() }
+        runCurrent()
+        val delete = async { phone.sync.stopAndDelete() }
+        runCurrent()
+        hold.complete(Unit)
+        assertEquals(Outcome.Ok(HealthSyncEnd.Off), under.await())
+        assertEquals(Outcome.Ok(Unit), delete.await())
+        assertEquals(1, api.sent.size, "of two")
+    }
+
+    @Test
+    fun `Health Connect that never answers fails the sync, and the next one can begin`() = test { phone ->
+        walk()
+        phone.on()
+        records.onCall = { awaitCancellation() }
+        assertEquals(Outcome.Err(AppError.Refused(HEALTH_UNREADABLE, null)), phone.sync.sync())
+        records.onCall = {}
+        assertEquals(Outcome.Ok(HealthSyncEnd.Done), phone.sync.sync())
     }
 
     @Test

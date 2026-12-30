@@ -1,9 +1,9 @@
-apple_health body_mass 72.1 kg
-apple_health body_mass 72.1 kg
-apple_health body_mass 72.2 kg
-apple_health running_9_8kmh 6.0 workout
-apple_health steps 8000.0 count
-apple_health steps 9000.0 count
-apple_health steps 10000.0 count
-health_connect cycling_vigorous 20.0 workout
-health_connect running_9_8kmh 5.0 workout
+apple_health body_mass 72.2 kg -41.0
+apple_health body_mass 72.1 kg -17.0
+apple_health body_mass 72.1 kg 7.0
+apple_health running_9_8kmh 6.0 workout -6.0
+apple_health steps 10000.0 count -41.0
+apple_health steps 9000.0 count -17.0
+apple_health steps 8000.0 count 7.0
+health_connect cycling_vigorous 20.0 workout 9.0
+health_connect running_9_8kmh 5.0 workout 18.0

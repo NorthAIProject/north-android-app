@@ -52,9 +52,13 @@ internal class HealthReader @Inject constructor(private val records: HealthRecor
         granted: Set<HealthKind>,
         exercises: List<ExerciseRecord>,
     ): Map<DailyMetric, List<DailyAmount>> {
-        val wanted = DAY_TOTALS.filterKeys { it.kind in granted }
+        // Without the workouts nobody can tell what was ridden from what was walked: no distance, not a wrong one.
+        val wanted = DAY_TOTALS.filterKeys {
+            it.kind in granted && (it != HealthTotal.Meters || HealthKind.Exercise in granted)
+        }
         if (wanted.isEmpty()) return emptyMap()
-        val elsewhere = exercises.filter { it.type in ActivityCodes.notOnFoot }
+        val elsewhere =
+            exercises.filter { it.type in ActivityCodes.notOnFoot }.map { Stretch(it.start, it.end) }.joined()
         val found = days.each { day, from, to ->
             val figures = records.totals(wanted.keys, from, to).toMutableMap()
             figures[HealthTotal.Meters]?.let { all ->
@@ -65,13 +69,16 @@ internal class HealthReader @Inject constructor(private val records: HealthRecor
         return found.flatten().groupBy({ it.first }, { it.second })
     }
 
-    /** What these sessions covered between two instants: a session over midnight gives each day its part. */
-    private suspend fun metersOf(exercises: List<ExerciseRecord>, from: Instant, to: Instant): Double =
-        exercises
+    /**
+     * What was covered during [stretches], between two instants: a session over midnight gives each day its part. Asked
+     * of all apps, as the day's total is, so a ride that two of them recorded is taken off once.
+     */
+    private suspend fun metersOf(stretches: List<Stretch>, from: Instant, to: Instant): Double =
+        stretches
             .filter { it.start < to && it.end > from }
             .sumOf {
-                val part = records.totals(setOf(HealthTotal.Meters), maxOf(it.start, from), minOf(it.end, to), it.app)
-                part[HealthTotal.Meters] ?: 0.0
+                records.totals(setOf(HealthTotal.Meters), maxOf(it.start, from), minOf(it.end, to))[HealthTotal.Meters]
+                    ?: 0.0
             }
 
     private suspend fun averages(days: Days, granted: Set<HealthKind>): Map<DailyMetric, List<DailyAmount>> =

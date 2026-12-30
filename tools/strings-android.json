@@ -717,10 +717,10 @@
     "pt-BR": "Sincronizar o Health Connect"
   },
   "health_connect_footer": {
-    "en": "Workouts, steps, active energy, resting heart rate, HRV and sleep. Your coach sees them beside what you tell it.",
-    "es": "Entrenos, pasos, energía activa, frecuencia cardíaca en reposo, VFC y sueño. Tu entrenador los ve junto a lo que le cuentas.",
-    "pt-PT": "Treinos, passos, energia ativa, frequência cardíaca em repouso, VFC e sono. O teu treinador vê-os ao lado do que lhe contas.",
-    "pt-BR": "Treinos, passos, energia ativa, frequência cardíaca em repouso, VFC e sono. Seu treinador vê esses dados ao lado do que você conta a ele."
+    "en": "Workouts, steps, active energy, resting heart rate and sleep. Your coach sees them beside what you tell it.",
+    "es": "Entrenos, pasos, energía activa, frecuencia cardíaca en reposo y sueño. Tu entrenador los ve junto a lo que le cuentas.",
+    "pt-PT": "Treinos, passos, energia ativa, frequência cardíaca em repouso e sono. O teu treinador vê-os ao lado do que lhe contas.",
+    "pt-BR": "Treinos, passos, energia ativa, frequência cardíaca em repouso e sono. Seu treinador vê esses dados ao lado do que você conta a ele."
   },
   "stop_syncing_health_connect": {
     "en": "Stop syncing Health Connect?",
