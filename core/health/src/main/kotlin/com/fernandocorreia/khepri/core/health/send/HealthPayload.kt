@@ -49,6 +49,7 @@ internal object HealthPayload {
     private fun request(readings: List<HealthReadingDto>, workouts: List<HealthWorkoutDto>) =
         HealthSyncRequestDto(HealthSyncRequestDto.Source.HEALTH_CONNECT, readings, workouts)
 
+    /** A zero is a day without data. The server would count it as a day, and lower every average. */
     private fun DailyAmount.reading(metric: DailyMetric, zone: ZoneId): HealthReadingDto? =
         if (value > 0) {
             HealthReadingDto(metric.wire, value, metric.unit, day.midnight(zone), day.plusDays(1).midnight(zone))

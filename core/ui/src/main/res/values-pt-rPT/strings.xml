@@ -695,7 +695,7 @@
     <string name="health_and_fitness_workouts_sleep_weight">Saúde e condição física: treinos, sono, peso, medidas, nutrição, medicação e os dados que partilhas da app Saúde da Apple</string>
     <string name="health_connect">Health Connect</string>
     <string name="health_connect_did_not_answer">O Health Connect não respondeu. Tenta novamente daqui a pouco.</string>
-    <string name="health_connect_footer">Treinos, passos, energia ativa, frequência cardíaca em repouso, VFC e sono. O teu treinador vê-os ao lado do que lhe contas.</string>
+    <string name="health_connect_footer">Treinos, passos, energia ativa, frequência cardíaca em repouso e sono. O teu treinador vê-os ao lado do que lhe contas.</string>
     <string name="health_connect_is_not_available">O Health Connect não está disponível neste telemóvel.</string>
     <string name="health_connect_nothing_allowed">O Rumosol ainda não pode ler nada do Health Connect. Autoriza-o em «Escolhe o que o Rumosol lê».</string>
     <string name="healthy">Saudável</string>

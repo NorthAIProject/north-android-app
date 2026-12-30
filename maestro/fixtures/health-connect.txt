@@ -1,28 +1,28 @@
-health_connect active_calories 300.0 kcal
-health_connect body_mass 70.0 kg
-health_connect bp_diastolic 79.0 mmHg
-health_connect bp_systolic 121.0 mmHg
-health_connect cycling_vigorous 20.0 workout
-health_connect dietary_carbs 210.0 g
-health_connect dietary_energy 2000.0 kcal
-health_connect dietary_fat 70.0 g
-health_connect dietary_protein 120.0 g
-health_connect dietary_vitamin_a 900.0 mcg
-health_connect dietary_vitamin_c 90.0 mg
-health_connect dietary_vitamin_d 20.0 mcg
-health_connect dietary_water 1500.0 ml
-health_connect distance_walking_running 5.0 km
-health_connect flights_climbed 12.0 count
-health_connect hrv_rmssd 42.0 ms
-health_connect mindful_minutes 10.0 min
-health_connect respiratory_rate 14.2 count/min
-health_connect resting_heart_rate 52.0 count/min
-health_connect running_9_8kmh 5.0 workout
-health_connect sleep_asleep 420.0 min
-health_connect sleep_awake 60.0 min
-health_connect sleep_core 180.0 min
-health_connect sleep_deep 120.0 min
-health_connect sleep_rem 120.0 min
-health_connect spo2 97.0 %
-health_connect steps 1000.0 count
-health_connect vo2max 41.5 ml/kg/min
+health_connect active_calories 300.0 kcal 0.0
+health_connect body_mass 70.0 kg 0.0
+health_connect bp_diastolic 79.0 mmHg 8.0
+health_connect bp_systolic 121.0 mmHg 8.0
+health_connect cycling_vigorous 20.0 workout 9.0
+health_connect dietary_carbs 210.0 g 0.0
+health_connect dietary_energy 2000.0 kcal 0.0
+health_connect dietary_fat 70.0 g 0.0
+health_connect dietary_protein 120.0 g 0.0
+health_connect dietary_vitamin_a 900.0 mcg 0.0
+health_connect dietary_vitamin_c 90.0 mg 0.0
+health_connect dietary_vitamin_d 20.0 mcg 0.0
+health_connect dietary_water 1500.0 ml 0.0
+health_connect distance_walking_running 5.0 km 0.0
+health_connect flights_climbed 12.0 count 0.0
+health_connect hrv_rmssd 42.0 ms 0.0
+health_connect mindful_minutes 10.0 min 0.0
+health_connect respiratory_rate 14.2 count/min 0.0
+health_connect resting_heart_rate 52.0 count/min 0.0
+health_connect running_9_8kmh 5.0 workout 18.0
+health_connect sleep_asleep 420.0 min 0.0
+health_connect sleep_awake 60.0 min 4.0
+health_connect sleep_core 180.0 min -1.0
+health_connect sleep_deep 120.0 min 2.0
+health_connect sleep_rem 120.0 min 5.0
+health_connect spo2 97.0 % 0.0
+health_connect steps 1000.0 count 0.0
+health_connect vo2max 41.5 ml/kg/min 0.0

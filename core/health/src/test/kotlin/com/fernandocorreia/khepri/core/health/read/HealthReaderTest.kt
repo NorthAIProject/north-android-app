@@ -126,6 +126,26 @@ class HealthReaderTest {
     }
 
     @Test
+    fun `a ride two apps recorded is taken off once`() = runTest {
+        // Health Connect counts it once in the day: the fake holds what is left after that.
+        records.written += Written(HealthTotal.Meters, 3_000.0, at(today, 7), at(today, 8), app = "phone")
+        records.written += Written(HealthTotal.Meters, 20_000.0, at(today, 9), at(today, 10))
+        records.workouts =
+            listOf("watch", "phone").map {
+                ExerciseRecord(it, it, ExerciseSessionRecord.EXERCISE_TYPE_BIKING, at(today, 9), at(today, 10))
+            }
+        assertEquals(listOf(DailyAmount(today, 3.0)), read().daily[DailyMetric.Distance])
+    }
+
+    @Test
+    fun `without the workouts no distance is read, since a ride could be in it`() = runTest {
+        records.allowed = setOf(HealthKind.Distance, HealthKind.Steps)
+        records.written += Written(HealthTotal.Meters, 40_000.0, at(today, 9), at(today, 11))
+        records.written += Written(HealthTotal.Steps, 100.0, at(today, 8), at(today, 9))
+        assertEquals(setOf(DailyMetric.Steps), read().daily.keys)
+    }
+
+    @Test
     fun `only what was granted is asked for`() = runTest {
         records.allowed = setOf(HealthKind.Steps, HealthKind.Exercise)
         records.written += Written(HealthTotal.Steps, 100.0, at(today, 8), at(today, 9))

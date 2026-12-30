@@ -51,19 +51,26 @@ delete.
 6. **A read counts only if the app was in front from its first call to its last.** In the background an early Android 14
    answers with nothing instead of failing (S4). A reading the app left half way is thrown away: nothing is sent and the
    last sync does not move. "In front" is the process's importance, which S4 measured, asked before and after the read:
-   `ProcessLifecycleOwner` says "stopped" 700 ms late. H3 adds "or allowed in the background".
+   `ProcessLifecycleOwner` says "stopped" 700 ms late. Someone who leaves and is back before the read ends is not
+   noticed; on an early Android 14 what was asked in between stays empty until those days are read again. H3 adds "or allowed in the background".
 7. **A refused or unreadable kind never fails the others:** only what was granted is asked for. A read that throws ends the
    sync with an error, and the last sync does not move.
 8. **A sync with nothing to send still counts as a sync,** without a request: the page then says it was just now. With
    everything taken away in Health Connect it does not: the last sync stays where it was and the page says where to allow it.
-9. **Totals are Health Connect's own, never added up by hand** (S4's decision 7). Adding records up counts a step twice when
+9. **Totals are Health Connect's own, never added up by hand** (S4's decision 7), but for mindfulness, which the library
+   cannot ask for. Adding records up counts a step twice when
    a phone and a watch both recorded it. The likely cause of the empty totals S4 saw is a writer allowed by `adb`; that is
    not proven, so it is one of the pull request's decisions to look at.
 10. **Distance** is the day's total less what sessions on wheels, in water, on snow and on machines covered that day, never
-    below zero. A session over midnight gives each day its part.
+    below zero. A session over midnight gives each day its part. What is taken off is asked of all apps, as the day is, so a
+    ride that two apps recorded goes once. Without the workouts permission no distance is sent: a ride could be in it. A
+    day with nothing left on foot sends nothing, as iOS: the server would count a zero as a day in every average. So a day
+    sent before its only ride arrived keeps the ride as walked.
 11. **A sync the person asked for says `DataScope.Day`,** so Today reloads. The one that runs when the app comes forward says
-    nothing, as on iOS: Today is loading at that moment anyway.
-12. **The page's footer leaves out "Workouts you finish are saved to Health Connect"** until H3 makes it true, and neither
+    nothing, as on iOS: Today is loading at that moment anyway. It says `Training` too, for the activity history, and Stop
+    and Delete says `Day`.
+12. **The page's footer leaves out what is not true yet:** "Workouts you finish are saved to Health Connect" until H3, and
+    HRV until the server reads `hrv_rmssd`. Neither
     the write nor the background permission is in the manifest before H3.
 13. **The sync runs on `@AccountScope`,** whoever asked for it, and only while somebody is signed in: iOS hangs it on the
     tabs, not on the process.
@@ -152,15 +159,16 @@ delete.
 
 - [x] `spikes/health-seeder` also writes the kinds S4 never saw work: active energy, resting heart rate, VO2 max, water,
   food, blood pressure, floors, breathing, blood oxygen, mindfulness, weight.
-- [ ] New emulator `khepri37h` (Android 17), never `khepri37b`. The seeder is allowed on Health Connect's own screen. Flow
+- [x] New emulator `khepri37h` (Android 17), never `khepri37b`. The seeder is allowed on Health Connect's own screen. Flow
   `health-connect`: Settings, the switch, both system screens answered by their text, the last sync, then the rows in the
   server's database per metric and source; Sync Now twice leaves the same number of rows; Stop; on again; Stop and Delete
-  leaves none, and an `apple_health` row seeded beside them stays.
-- [ ] Android 9: the page offers the install and nothing crashes. `settings` and `smoke-sign-in` again, `debug` and
-  `minified`, both Androids.
-- [ ] If Maestro cannot drive the system screens reliably, the parity row stays open and the handoff says so.
-- [ ] `./gradlew check`, READMEs, spec, parity rows, handoff; a fresh review and its fixes; draft pull request, CI green, ask
-  before merging.
+  leaves none, and an `apple_health` row seeded beside them stays. (Android shows one screen, not two: the second is for the past and
+  the background, which H1 does not ask for.)
+- [x] Android 9: the page offers the install and nothing crashes. `settings` and `smoke-sign-in` again, `debug` and
+  `minified`, both Androids. (`settings` on `debug` cannot pass on an Android 9 emulator: `maestro/README.md`.)
+- [x] If Maestro cannot drive the system screens reliably, the parity row stays open and the handoff says so.
+- [x] `./gradlew check`, READMEs, spec, parity rows, handoff; a fresh review and its fixes; draft pull request, CI green, ask
+  before merging. (#41 was merged before the review's fixes; they are #42.)
 
 ## For the owner
 

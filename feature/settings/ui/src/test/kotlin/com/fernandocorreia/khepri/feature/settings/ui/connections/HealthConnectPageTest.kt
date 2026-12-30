@@ -111,6 +111,7 @@ class HealthConnectPageTest {
         page { copy(availability = null) }
         show()
         compose.onNodeWithTag("health-connect-page-loading").assertIsDisplayed()
+        shots.capture("health_connect_loading")
         page { copy(availability = HealthAvailability.NeedsInstall) }
         shots.capture("health_connect_install")
         compose.onNodeWithTag("health-connect-install").performClick()

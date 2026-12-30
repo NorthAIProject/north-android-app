@@ -77,6 +77,11 @@ class HealthPayloadTest {
     }
 
     @Test
+    fun `a day with nothing left on foot has no distance, not a zero the averages would count`() {
+        assertTrue(requests(HealthSnapshot(mapOf(DailyMetric.Distance to listOf(DailyAmount(day, 0.0))))).isEmpty())
+    }
+
+    @Test
     fun `many readings are batched, with the workouts in the first`() {
         val days = (0L until HealthPayload.BATCH_SIZE + 10).map { DailyAmount(day.minusDays(it), 100.0) }
         val sent = requests(HealthSnapshot(mapOf(DailyMetric.Steps to days), exercises = listOf(run())))
