@@ -98,7 +98,7 @@ Five pull requests: C1 Insights (items 1 and 2, `phase-3-lane-c1-insights.md`, b
 4. Horizon sheet with slider and range bars; lift detail; share card (Compose to bitmap, 4:5, always dark, FileProvider). Flat figure until Phase 5.
 5. Progress check: photos (camera and picker), measurements, estimate and compare on the generation client, cadence, delete.
 6. Weekly review flow (sheet). Recap (sheet) with share card and post to friends. Reports with markdown blocks, helpful, archive.
-7. Fitness screen: build against an interface with a demo source; the Health Connect source arrives in Phase 4.
+7. Fitness screen: build against an interface with a demo source; the Health Connect source arrives in Phase 4. Plan: `phase-3-lane-c7-fitness.md`, with the week card on Today that opens it.
 
 ## Lane D: nutrition, check-ins (rest), wellbeing, settings
 

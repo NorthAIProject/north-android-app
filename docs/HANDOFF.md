@@ -23,9 +23,9 @@ Merged last: awards (#27), the Rumosol name and links (#28, #30), Today's live c
 - With the new colours and the midnight fix, only the eight flows of #38 have run: `sign-up`, `meal-import`, `smoke-sign-in`, `decisions`, `coach-chat`, `awards`, `onboarding` and `plan-import`, on `debug` and `minified`, Android 17, and `minified`, Android 9. **Not run since:** the other 36, on any build or Android version.
 - **Never done:** a real phone, TalkBack, and side by side with an iPhone.
 
-## In review: the Health Connect trial
+## The Health Connect trial
 
-Branch `spike/health-connect`, plan in `docs/plans/phase-4-s4-health-connect.md`, result in `docs/spikes/S4-health-connect.md`. It passed on emulators: 90 days are readable with the history permission, and a worker reads in the background. On an early Android 14 there is no background read, and one returns nothing instead of failing, so a worker must check for the feature on every run. Throwaway code in `spikes/` and docs only. Track H can start from its decisions.
+Merged 2026-12-30 (#39). Plan in `docs/plans/phase-4-s4-health-connect.md`, result in `docs/spikes/S4-health-connect.md`. It passed on emulators: 90 days are readable with the history permission, and a worker reads in the background. On an early Android 14 there is no background read, and one returns nothing instead of failing, so a worker must check for the feature on every run. Throwaway code in `spikes/` and docs only. Track H can start from its decisions.
 
 ## Set up a laptop
 
@@ -50,7 +50,7 @@ Before starting, read `CLAUDE.md`, then `docs/feature-template.md`, then the mod
 In this order. Each is its own session and branch, with a task-level plan in `docs/plans/` first.
 
 1. **Prove what is already built.** Done with #38, merged 2026-12-30. What it leaves needs a real device, an iPhone beside it, or a feature that is not built: the camera and the photo picker for a plan (`stub-ai.py` cannot read a photo of a plan), and a crew link tapped twice, which needs the crew space (E4).
-2. **The Fitness screen, then Health Connect behind it.** The trial (S4) is in review, see above. The screen against a demo source (Lane C item 7) needs nothing from it. Then Track H of Phase 4 in `core/health`, and last the fitness-week card on Today, which opens the screen. The backend accepts `health_connect`, but does not read `hrv_rmssd` yet: a small pull request in `north-client`.
+2. **The Fitness screen, then Health Connect behind it.** The trial (S4) is done, see above. The screen against a demo source (Lane C item 7) needs nothing from it. Then Track H of Phase 4 in `core/health`, and last the fitness-week card on Today, which opens the screen. The backend accepts `health_connect`, but does not read `hrv_rmssd` yet: a small pull request in `north-client`.
 3. **Crews (E4, then E5).** The largest feature still missing. It can be built and tested on an emulator; `--crew` seeds one with two members. Push for crew messages waits for step 4.
 4. **Push, reminders, widgets, share.** Push is blocked, see below. Reminders, widgets, the share target and shortcuts are not, but S6 (alarms) and S10 (check-in notification) also have no result yet.
 
