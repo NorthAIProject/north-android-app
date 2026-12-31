@@ -63,6 +63,18 @@ JDK 21 and the Android SDK are in the README. `./gradlew check` needs only this 
 
 Before starting, read `CLAUDE.md`, then `docs/feature-template.md`, then the module's file in `docs/feature-specs/`.
 
+## Start here (2026-12-31)
+
+Newer than the rest of this file. Parity: 146 rows ticked, 73 open.
+
+- **Taken:** crew chat (E5), draft #46 on `feat/crew-chat`. Do not start it a second time.
+- **Done since:** heart rate variability from Health Connect (`north-client` #205, #47, #48), so ignore what step 2 below says is left.
+- **Next: reminders.** Begin with trial S6 in `docs/plans/phase-0-spikes.md`: an exact alarm at a time in another time zone, after a reboot, after a change of zone, and without the exact-alarm permission. Write the result in `docs/spikes/S6-alarms.md` from `TEMPLATE.md`, then a task plan for Track R in `docs/plans/phase-4-system-integrations.md`. iOS: `K/khepri/Core/Notifications/WorkoutReminders.swift`. It closes the three reminder rows of the checklist, which also need a real phone.
+- **Free as well, each needs a task plan first:** widgets, share target and shortcuts (Track W), and finding friends (E3).
+- **Not yet:** push waits for B1, below.
+
+The health seeder changed in #48: build and install it again on any emulator that has it. Two accounts that share a computer sign debug builds with different keys, so one cannot update the other's app on an emulator; use an emulator of your own.
+
 ## Next steps
 
 In this order. Each is its own session and branch, with a task-level plan in `docs/plans/` first.
