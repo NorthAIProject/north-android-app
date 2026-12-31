@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import com.fernandocorreia.khepri.core.navigation.ui.SheetsUnderQuestion
 import com.fernandocorreia.khepri.core.session.AppPhase
 import com.fernandocorreia.khepri.core.ui.LocalReduceMotion
 import com.fernandocorreia.khepri.shell.FailedScreen
@@ -44,7 +45,7 @@ internal fun RootContent(
     Box(modifier) {
         // While gated, TalkBack must not reach what the question covers.
         Box(if (gated) Modifier.clearAndSetSemantics {} else Modifier) {
-            Phases(phase, onRetry, onSignOut, signedOut, signedIn, onboarding)
+            SheetsUnderQuestion(gated) { Phases(phase, onRetry, onSignOut, signedOut, signedIn, onboarding) }
         }
         if (gated) ConsentCover(consent)
     }

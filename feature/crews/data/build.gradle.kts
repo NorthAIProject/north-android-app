@@ -6,7 +6,6 @@ android {
 }
 
 dependencies {
-    implementation(project(":core:common"))
     testImplementation(libs.mockwebserver)
     testImplementation(libs.kotlinx.coroutines.test)
 }

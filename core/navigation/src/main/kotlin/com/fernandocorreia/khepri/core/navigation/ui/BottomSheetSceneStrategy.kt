@@ -10,6 +10,7 @@ import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -34,7 +35,8 @@ import kotlin.coroutines.cancellation.CancellationException
  * window. It names itself to TalkBack with the entry's pane title, in place of Material's "Bottom sheet". Popped by
  * state (a Done button, a saved form), it slides away before it leaves, even when a drag, a scrim tap or Back takes it
  * on the way; Back and swipe-down hide it first and then pop. Once it is leaving, a dismiss pops nothing more, and the
- * same sheet opened again while it slides comes back up. Its content can keep it from being dismissed ([HoldSheet]).
+ * same sheet opened again while it slides comes back up. Its content can keep it from being dismissed ([HoldSheet]),
+ * and it waits undrawn under a question that covers the app ([SheetsUnderQuestion]).
  */
 public class BottomSheetSceneStrategy<T : Any> : SceneStrategy<T> {
     override fun SceneStrategyScope<T>.calculateScene(entries: List<NavEntry<T>>): Scene<T>? {
@@ -79,12 +81,19 @@ private class BottomSheetScene<T : Any>(
      */
     private var returns by mutableIntStateOf(0)
 
-    override val content: @Composable () -> Unit = {
+    override val content: @Composable () -> Unit = { if (!LocalSheetsWait.current) Sheet() }
+
+    @Composable
+    private fun Sheet() {
         val hold = remember { mutableStateOf(false) }
         // A swipe already under way when the hold begins comes back up.
         val veto = remember { { value: SheetValue -> value != SheetValue.Hidden || removing || !hold.value } }
         val state = rememberModalBottomSheetState(skipPartiallyExpanded = true, confirmValueChange = veto)
-        sheetState = state
+        DisposableEffect(state) {
+            sheetState = state
+            // Gone from the screen, it has nothing to slide away.
+            onDispose { sheetState = null }
+        }
         LaunchedEffect(returns) { if (returns > 0) state.show() }
         val title = BottomSheetSceneStrategy.paneTitle(entry.metadata)?.let { stringResource(it) }
         ModalBottomSheet(
