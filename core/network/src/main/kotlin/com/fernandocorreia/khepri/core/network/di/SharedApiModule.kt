@@ -1,5 +1,6 @@
 package com.fernandocorreia.khepri.core.network.di
 
+import com.fernandocorreia.khepri.core.api.endpoint.BlocksApi
 import com.fernandocorreia.khepri.core.api.endpoint.CalculatorApi
 import com.fernandocorreia.khepri.core.api.endpoint.CaptureApi
 import com.fernandocorreia.khepri.core.api.endpoint.CareApi
@@ -17,9 +18,12 @@ import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 
 /** Interfaces more than one feature calls: each feature providing its own would be a duplicate binding. */
+@Suppress("TooManyFunctions") // One line for each interface.
 @Module
 @InstallIn(SingletonComponent::class)
 internal object SharedApiModule {
+    @Provides fun blocksApi(services: ApiServices): BlocksApi = services.create()
+
     @Provides fun calculatorApi(services: ApiServices): CalculatorApi = services.create()
 
     @Provides fun captureApi(services: ApiServices): CaptureApi = services.create()

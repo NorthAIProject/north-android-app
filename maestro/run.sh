@@ -117,6 +117,8 @@ for flow in "$@"; do
     daily-post) seed=(--consented --daily-post) ;;
     awards) seed=(--consented --plan --biometrics --friend --unseen-award) ;;
     friends) seed=(--consented --social) ;;
+    crews) seed=(--consented --crew --links) ;;
+    waiting-links | waiting-link-consent) seed=(--links) ;;
     first-week) seed=(--consented --first-week 7) ;;
     today-cards) seed=(--consented --plan --missed-session --low-morning --news --goals) ;;
     body | fitness) seed=(--consented --biometrics) ;;
@@ -126,7 +128,7 @@ for flow in "$@"; do
     esac
     # Flows that kill the app must see it start again, or they passed on a warm app.
     case $flow in
-    check-in-draft | offline-today | onboarding-resume | settings | language | workout) starts=2 ;;
+    check-in-draft | offline-today | onboarding-resume | settings | language | waiting-links | workout) starts=2 ;;
     training | awards) starts=3 ;;
     *) starts=1 ;;
     esac
@@ -203,6 +205,7 @@ for flow in "$@"; do
     MAESTRO_CLI_NO_ANALYTICS=1 "$maestro" --device "$serial" test \
         -e APP_ID="$app" -e SDK="$sdk" -e EMAIL="$email" -e PASSWORD="$(cat "$secrets/$flow")" \
         -e INVITE="$(cat "$secrets/$flow.invite" 2> /dev/null)" \
+        -e CREW="$(cat "$secrets/$flow.crew" 2> /dev/null)" \
         -e DECISION="$(cat "$secrets/$flow.decision" 2> /dev/null)" \
         --test-output-dir "$out/$variant-$flow" \
         "maestro/flows/$flow.yaml" > "$out/$variant-$flow.log" 2>&1

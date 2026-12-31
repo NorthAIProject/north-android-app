@@ -35,3 +35,21 @@ public sealed interface AppError {
      */
     public data object SignedOut : AppError
 }
+
+/** Whether sending the same thing again could not change the answer. */
+public val AppError.isFinal: Boolean
+    get() =
+        when (this) {
+            is AppError.NotFound,
+            is AppError.Conflict,
+            is AppError.FieldValidation,
+            is AppError.Refused,
+            AppError.InvalidResponse -> true
+            is AppError.Server -> status in REFUSALS && status !in WORTH_ANOTHER_TRY
+            else -> false
+        }
+
+private val REFUSALS = 400..499
+
+/** A timeout, and too many requests. */
+private val WORTH_ANOTHER_TRY = setOf(408, 429)

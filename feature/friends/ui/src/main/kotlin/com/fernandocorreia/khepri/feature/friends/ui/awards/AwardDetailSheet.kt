@@ -33,11 +33,11 @@ import androidx.compose.ui.unit.dp
 import com.fernandocorreia.khepri.core.designsystem.component.ProminentButton
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 import com.fernandocorreia.khepri.core.navigation.ui.hideFully
+import com.fernandocorreia.khepri.core.ui.ProgressLine
 import com.fernandocorreia.khepri.core.ui.R
 import com.fernandocorreia.khepri.core.ui.abbreviatedDate
 import com.fernandocorreia.khepri.core.ui.groupedText
 import com.fernandocorreia.khepri.feature.friends.domain.model.Award
-import com.fernandocorreia.khepri.feature.friends.ui.components.ProgressLine
 import java.time.ZoneId
 import java.time.ZoneOffset
 

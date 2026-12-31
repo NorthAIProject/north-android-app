@@ -1,0 +1,180 @@
+# Crews: a crew's link tapped before signing in asks once there is a session, joins, and tapped again finds the crew
+# already open; then leaving it, a crew of your own with its challenge set by you, a member blocked and taken out, and a
+# new crew.
+# Needs a new account that owns a crew its friend is in, and the join code of somebody else's; see ../README.md.
+appId: ${APP_ID}
+---
+- launchApp:
+    clearState: true
+    # Local builds reach the backend on 10.0.2.2 only with ACCESS_LOCAL_NETWORK (API 37+).
+    permissions:
+      all: allow
+- extendedWaitUntil:
+    visible:
+      id: "login-email"
+    timeout: 30000
+- openLink: khepri://i/c/${CREW}
+- extendedWaitUntil:
+    visible:
+      id: "login-email"
+    timeout: 20000
+- runFlow: ../common/sign-in-form.yaml
+# The question. A swipe is no answer.
+- extendedWaitUntil:
+    visible: "Evening lifters.*"
+    timeout: 30000
+- assertVisible: "1 person"
+- takeScreenshot: question
+- tapOn:
+    id: "join-crew-join"
+- extendedWaitUntil:
+    visible:
+      id: "invite-to-crew"
+    timeout: 20000
+- assertVisible: "Kai.*"
+- assertVisible: "You.*"
+- takeScreenshot: joined
+# Tapped twice more: a member is not asked, and there is still one space.
+- openLink: khepri://i/c/${CREW}
+- extendedWaitUntil:
+    visible:
+      id: "invite-to-crew"
+    timeout: 20000
+- openLink: khepri://i/c/${CREW}
+- waitForAnimationToEnd
+- assertNotVisible:
+    id: "join-crew"
+- assertVisible: "Evening lifters"
+- back
+- extendedWaitUntil:
+    visible:
+      id: "new-crew"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "crew-.*"
+      containsDescendants:
+        - text: "Evening lifters"
+        - text: "2 people"
+    timeout: 20000
+- takeScreenshot: list
+# Out of it again.
+- tapOn: "Evening lifters.*"
+- scrollUntilVisible:
+    element:
+      id: "leave-crew"
+    timeout: 30000
+- tapOn:
+    id: "leave-crew"
+- extendedWaitUntil:
+    visible: "Leave this crew\\?"
+    timeout: 10000
+- tapOn:
+    id: "crew-yes"
+- extendedWaitUntil:
+    visible:
+      id: "new-crew"
+    timeout: 20000
+- extendedWaitUntil:
+    notVisible: "Evening lifters.*"
+    timeout: 20000
+- assertNotVisible:
+    id: "crew-gone"
+# The crew this account owns: a challenge, then Sam blocked and taken out.
+- tapOn: "Morning runners.*"
+- extendedWaitUntil:
+    visible: "No challenge this week."
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "set-challenge"
+    centerElement: true
+    timeout: 30000
+- tapOn:
+    id: "challenge-kind"
+- tapOn: "Workouts"
+- extendedWaitUntil:
+    visible:
+      id: "challenge-target"
+    timeout: 10000
+- scrollUntilVisible:
+    element:
+      id: "set-challenge"
+    centerElement: true
+    timeout: 30000
+- tapOn:
+    id: "set-challenge"
+- scrollUntilVisible:
+    element:
+      text: "3 workouts each, Monday to Sunday."
+    direction: UP
+    timeout: 30000
+- takeScreenshot: challenge
+- tapOn:
+    id: "member-.*-options"
+- tapOn:
+    id: "member-block"
+- extendedWaitUntil:
+    visible: "Block Sam\\?.*"
+    timeout: 10000
+- takeScreenshot: block
+- tapOn:
+    id: "crew-yes"
+- extendedWaitUntil:
+    notVisible:
+      id: "crew-yes"
+    timeout: 10000
+- extendedWaitUntil:
+    visible:
+      id: "member-.*-options"
+      enabled: true
+    timeout: 20000
+- assertNotVisible:
+    id: "member-error"
+- tapOn:
+    id: "member-.*-options"
+- tapOn:
+    id: "member-remove"
+- extendedWaitUntil:
+    notVisible: "Sam.*"
+    timeout: 20000
+# Taken out of the crew, still blocked: the server kept that too.
+- openLink: khepri://friends
+- scrollUntilVisible:
+    element:
+      id: "unblock-.*"
+    centerElement: true
+    timeout: 60000
+- assertVisible: "Sam.*"
+- openLink: khepri://crews
+# A new one, opened as soon as it is made, with its maker in it.
+- extendedWaitUntil:
+    visible:
+      id: "crew-.*"
+      containsDescendants:
+        - text: "Morning runners"
+        - text: "1 person"
+    timeout: 20000
+- tapOn:
+    id: "new-crew"
+- extendedWaitUntil:
+    visible:
+      id: "new-crew-name"
+    timeout: 10000
+- inputText: "Leg day"
+- takeScreenshot: new
+- tapOn:
+    id: "new-crew-create"
+- extendedWaitUntil:
+    visible:
+      id: "invite-to-crew"
+    timeout: 20000
+- assertVisible: "Leg day"
+- back
+- extendedWaitUntil:
+    visible:
+      id: "crew-.*"
+      containsDescendants:
+        - text: "Leg day"
+        - text: "1 person"
+    timeout: 20000

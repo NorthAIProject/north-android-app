@@ -59,6 +59,29 @@ class QueuedNavigatorTest {
     }
 
     @Test
+    fun `asking again finds the link tapped just before it, still on its way to the disk`() = runTest {
+        links.kept += AppDestination.CrewJoin("older")
+        links.gate = CompletableDeferred()
+        val navigator = navigator()
+        val tapped = AppDestination.CrewJoin("newer")
+        navigator.open(tapped)
+        navigator.askAgain()
+        runCurrent()
+        links.gate?.complete(Unit)
+        runCurrent()
+        assertEquals(listOf(NavCommand.Open(tapped), NavCommand.AskAgain(tapped)), navigator.takeAll())
+    }
+
+    @Test
+    fun `with no crew's link on disk, asking again queues nothing`() = runTest {
+        links.kept += AppDestination.Invite("abc123xyz9")
+        val navigator = navigator()
+        navigator.askAgain()
+        runCurrent()
+        assertTrue(navigator.takeAll().isEmpty())
+    }
+
+    @Test
     fun `a disk failure still queues the command`() = runTest {
         links.failure = IOException("disk")
         val navigator = navigator()

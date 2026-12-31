@@ -1,12 +1,15 @@
 package com.fernandocorreia.khepri.shell
 
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
@@ -17,11 +20,13 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.fernandocorreia.khepri.RootContent
 import com.fernandocorreia.khepri.core.common.SignedInState
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 import com.fernandocorreia.khepri.core.navigation.AppDestination
@@ -35,6 +40,7 @@ import com.fernandocorreia.khepri.core.navigation.Sheet
 import com.fernandocorreia.khepri.core.navigation.tour.GuidedTour
 import com.fernandocorreia.khepri.core.navigation.ui.EntryInstaller
 import com.fernandocorreia.khepri.core.navigation.ui.screen
+import com.fernandocorreia.khepri.core.session.AppPhase
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -91,7 +97,10 @@ class MainTabsTest {
                 mapOf(AppTab.Today to { Text("root Today") }, AppTab.Coach to { Text("root Coach") })
 
             override fun EntryProviderScope<Route>.install() {
-                screen<Sheet.Exercise> { Text("sheet " + it.slug) }
+                screen<Sheet.Exercise> {
+                    var taps by rememberSaveable { mutableIntStateOf(0) }
+                    Text("sheet ${it.slug} $taps", Modifier.clickable { taps++ })
+                }
                 screen<Route.Workout> { Text("workout") }
             }
 
@@ -162,6 +171,37 @@ class MainTabsTest {
         assertEquals(true, free())
         covered = true
         assertEquals(false, free())
+    }
+
+    @Test
+    fun `a sheet waits under the consent question, which its own window would cover, and keeps what it held`() {
+        var asks by mutableStateOf(false)
+        compose.setContent {
+            KhepriTheme {
+                RootContent(
+                    phase = AppPhase.SignedIn,
+                    onRetry = {},
+                    onSignOut = {},
+                    signedOut = {},
+                    signedIn = { MainTabs(state, setOf(installer), tour, covered = asks) },
+                    onboarding = {},
+                    asksConsent = asks,
+                    consent = { Text("consent") },
+                )
+            }
+        }
+        compose.runOnIdle { navigator.open(AppDestination.Exercise("squat")) }
+        compose.onNodeWithText("sheet squat 0").performClick()
+        compose.onNodeWithText("sheet squat 1").assertIsDisplayed()
+
+        asks = true
+        compose.waitForIdle()
+        compose.onNodeWithText("consent").assertIsDisplayed()
+        compose.onNodeWithText("sheet squat", substring = true).assertDoesNotExist()
+
+        asks = false
+        compose.waitForIdle()
+        compose.onNodeWithText("sheet squat 1").assertIsDisplayed()
     }
 
     @Test

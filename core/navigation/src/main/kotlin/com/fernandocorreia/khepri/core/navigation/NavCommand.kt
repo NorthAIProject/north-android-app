@@ -4,6 +4,12 @@ package com.fernandocorreia.khepri.core.navigation
 public sealed interface NavCommand {
     public data class Open(val destination: AppDestination) : NavCommand
 
+    /**
+     * The question a crew's link left unanswered. Nobody tapped anything just now, so it never takes the place of a
+     * form or a secret that More holds: it then waits for the next time.
+     */
+    public data class AskAgain(val link: AppDestination.CrewJoin) : NavCommand
+
     public data class Push(val route: Route) : NavCommand
 
     /** Back inside the selected tab; does nothing at its root. */
@@ -13,7 +19,8 @@ public sealed interface NavCommand {
 
     /**
      * Pops [route] if it is the selected tab's top screen, and does nothing otherwise: a sheet's Done tapped twice, or
-     * Done then Back, closes the sheet once and never the screen under it.
+     * Done then Back, closes the sheet once and never the screen under it. A crew's space is one opening of its own, so
+     * it goes wherever it sits: you can leave a crew from another tab by the time the server answers.
      */
     public data class Close(val route: Route) : NavCommand
 
@@ -46,9 +53,6 @@ public sealed interface ScreenAsk {
 
     /** For Friends: an invite link was kept in `PendingLinks`; redeem it. */
     public data object RedeemInvite : ScreenAsk
-
-    /** For More's root: a crew join link was kept in `PendingLinks`; join it and open the crew. */
-    public data object JoinCrew : ScreenAsk
 
     /** For the open space of [crewId]: move to [channelId] (its default when null) and to Chat. */
     public data class SwitchChannel(val crewId: String, val channelId: String?) : ScreenAsk

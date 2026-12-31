@@ -9,6 +9,7 @@ import com.fernandocorreia.khepri.core.common.SignedInState
 import com.fernandocorreia.khepri.core.network.multipart.PhotoLeftovers
 import com.fernandocorreia.khepri.core.session.AppPhase
 import com.fernandocorreia.khepri.core.session.SessionManager
+import com.fernandocorreia.khepri.feature.crews.ui.navigation.WaitingCrewLink
 import com.fernandocorreia.khepri.feature.friends.domain.AwardsCenter
 import com.fernandocorreia.khepri.feature.friends.ui.navigation.PendingInvite
 import com.fernandocorreia.khepri.feature.workout.ui.navigation.WorkoutReturn
@@ -27,8 +28,8 @@ import kotlinx.coroutines.launch
  * The rest waits until the app is first in front, because the system also starts the process by itself, for the health
  * sync: it builds [WorkoutReturn], so a workout left under way opens as soon as its account is signed in; it has
  * [AwardsCenter] ask what was earned at sign-in, after a write and each time the app comes forward; it has
- * [HealthConnection] send what is new at sign-in and each time the app comes forward; and it clears the photos an
- * earlier process left in the cache.
+ * [HealthConnection] send what is new at sign-in and each time the app comes forward; it has [WaitingCrewLink] ask
+ * again about a crew's link nobody answered; and it clears the photos an earlier process left in the cache.
  */
 class SessionLifecycle
 @Inject
@@ -38,6 +39,7 @@ constructor(
     private val invites: PendingInvite,
     private val awards: AwardsCenter,
     private val health: HealthConnection,
+    private val crewLink: WaitingCrewLink,
     private val signedIn: SignedInState,
     private val leftovers: Provider<PhotoLeftovers>,
     @ApplicationScope private val scope: CoroutineScope,
@@ -66,6 +68,7 @@ constructor(
     private fun opened() {
         scope.launch { leftovers.get().clear() }
         scope.launch { awards.watch() }
+        scope.launch { crewLink.watch() }
         scope.launch { signedIn.account.filterNotNull().collect { health.refresh() } }
     }
 

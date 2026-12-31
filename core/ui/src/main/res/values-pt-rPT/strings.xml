@@ -401,6 +401,7 @@
     <string name="crew_options">Opções do grupo</string>
     <string name="crew_rules">Regras do grupo</string>
     <string name="crews">Grupos</string>
+    <string name="crews_did_not_load">Não foi possível carregar os grupos</string>
     <string name="current_streak">Sequência atual</string>
     <string name="custom">Personalizado</string>
     <string name="cutting">Perder gordura</string>
@@ -801,6 +802,7 @@
     <string name="its_photos_are_deleted_too_this_cannot">As fotografias também são apagadas. Não dá para desfazer.</string>
     <string name="its_x_meals_go_with_it">As %1$d refeições também serão eliminadas.</string>
     <string name="its_x_other_options_go_with_it">As outras %1$d opções também serão eliminadas.</string>
+    <string name="join">Entrar</string>
     <string name="join_a_crew">Entrar num grupo</string>
     <string name="join_me_on_rumosol">Junta-te a mim no Rumosol</string>
     <string name="join_us_on_discord">Junta-te a nós no Discord</string>
@@ -1202,6 +1204,7 @@
     <string name="on_target">Dentro do objetivo</string>
     <string name="on_the_plate">No prato</string>
     <string name="on_this_iphone">Neste iPhone</string>
+    <string name="once_a_week">Uma vez por semana</string>
     <string name="once_an_evening_a_check_in_if_you_havent">Uma vez à noite: um registo se ainda não o fizeste, senão uma linha no teu diário.</string>
     <string name="once_connected_ask_it_things_like">Depois de ligado, pergunta-lhe coisas como:</string>
     <string name="one_extra_set_on_each_days_first_two">Uma série extra nos dois primeiros exercícios de cada dia.</string>
@@ -1678,7 +1681,9 @@
     <string name="text">Texto</string>
     <string name="text_12_wk">12 sem</string>
     <string name="text_15s">+15 s</string>
+    <string name="text_1_check_in_each">1 registo cada um, de segunda a domingo.</string>
     <string name="text_1_day">1 dia</string>
+    <string name="text_1_day_check_in_streak">Sequência de 1 dia de registos</string>
     <string name="text_1_day_in_a_row">1 dia seguido</string>
     <string name="text_1_day_streak">Sequência de 1 dia</string>
     <string name="text_1_is_drained_5_is_full">1 é esgotado, 5 é em cheio.</string>
@@ -1687,12 +1692,14 @@
     <string name="text_1_minute">1 minuto</string>
     <string name="text_1_open_settings_connectors">1. Abre Definições → Conectores.</string>
     <string name="text_1_other_option">Mais 1 opção</string>
+    <string name="text_1_person">1 pessoa</string>
     <string name="text_1_person_joined_through_your_links">1 pessoa entrou através dos teus links.</string>
     <string name="text_1_rest_day">1 dia de descanso</string>
     <string name="text_1_rest_day_in_hand">1 dia de descanso disponível</string>
     <string name="text_1_set">1 série</string>
     <string name="text_1_thing_to_fix">1 coisa a corrigir</string>
     <string name="text_1_workout">1 treino</string>
+    <string name="text_1_workout_each">1 treino cada um, de segunda a domingo.</string>
     <string name="text_200_g_chicken_breast_100_g_rice_and_two">200 g de peito de frango, 100 g de arroz e dois ovos</string>
     <string name="text_250_ml">250 ml</string>
     <string name="text_2_choose_add_custom_connector">2. Escolhe Adicionar conector personalizado.</string>
@@ -1750,6 +1757,7 @@
     <string name="this_can_take_up_to_a_minute">Pode demorar até um minuto.</string>
     <string name="this_clip_could_not_be_analysed">Não foi possível analisar este vídeo.</string>
     <string name="this_clip_is_too_long_to_send_trim_it_to">Este vídeo é demasiado longo para enviar. Corta-o para a série e tenta de novo.</string>
+    <string name="this_crew_did_not_load">Não foi possível carregar este grupo</string>
     <string name="this_day_has_left">Este dia já não existe</string>
     <string name="this_day_is_no_longer_in_the_plan">Este dia já não está no plano</string>
     <string name="this_did_not_load">Não foi possível carregar</string>
@@ -1761,6 +1769,7 @@
     <string name="this_is_a_meal_plan_once_saved_its_in">É um plano alimentar. Depois de guardado, fica em Nutrição.</string>
     <string name="this_is_a_workout_plan_once_saved_its_in">É um plano de treino. Depois de guardado, fica em Treino.</string>
     <string name="this_is_what_was_read_from_your_file">Isto é o que foi lido do teu ficheiro. Os campos vazios não estavam lá. Atribui um dia da semana a cada dia, corrige o que estiver errado e guarda.</string>
+    <string name="this_link_leads_to_no_crew">Este link não leva a nenhum grupo. Pede um novo a quem to enviou.</string>
     <string name="this_message_isnt_available">Esta mensagem não está disponível.</string>
     <string name="this_message_was_deleted">Esta mensagem foi apagada.</string>
     <string name="this_month">Este mês</string>
@@ -1944,6 +1953,7 @@
     <string name="what_next">E agora?</string>
     <string name="what_should_your_coach_keep_in_view">O que deve o teu treinador ter em conta?</string>
     <string name="what_should_your_coach_know">O que deve o teu treinador saber?</string>
+    <string name="what_the_crew_will_see">O grupo vai ver o teu nome, se hoje fizeste o registo e treinaste, a tua sequência de registos e como vais no desafio da semana.</string>
     <string name="what_tipped_it">O que fez pender a balança</string>
     <string name="what_to_fix">O que corrigir</string>
     <string name="what_would_you_like_to_log">O que queres registar?</string>

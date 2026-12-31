@@ -25,8 +25,15 @@ public sealed interface Route : NavKey {
 
     /**
      * One crew's space over Crews. [opening] is new for every opening, so the same crew opened again is a new screen.
+     * [name], when it is known, heads the page before anything loads.
      */
-    @Serializable public data class CrewSpace(val crewId: String, val channelId: String?, val opening: String) : Route
+    @Serializable
+    public data class CrewSpace(
+        val crewId: String,
+        val channelId: String?,
+        val opening: String,
+        val name: String = "",
+    ) : Route
 
     /** You and your friends ranked, and your own XP, over Friends. */
     @Serializable public data object Leaderboard : Route
@@ -418,6 +425,12 @@ public sealed interface Sheet : Route {
     @Serializable public data class Exercise(val slug: String) : Sheet
 
     @Serializable public data class Muscle(val id: String) : Sheet
+
+    /**
+     * Whether to join the crew behind a link's [code]. Not restored after process death: the code stays on disk until
+     * it is answered, and asks again.
+     */
+    @Serializable public data class JoinCrew(val code: String) : Sheet
 
     /** Settings' Delete Account: the typed confirmation survives process death. */
     @Serializable

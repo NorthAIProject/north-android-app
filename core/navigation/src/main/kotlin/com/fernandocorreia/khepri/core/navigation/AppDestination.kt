@@ -45,11 +45,16 @@ public sealed interface AppDestination {
     /** Somebody's invite link (`/i/<code>`): kept, redeemed once there is a session, then Friends opens. */
     public data class Invite(val code: String) : AppDestination
 
-    /** A crew's join link (`/i/c/<code>`): kept, joined once there is a session, then the crew opens. */
+    /**
+     * A crew's join link (`/i/c/<code>`): kept until the person has answered whether to join, once there is a session.
+     */
     public data class CrewJoin(val code: String) : AppDestination
 
-    /** One crew's space, on one channel or its default one. Ids are lower-cased. */
-    public data class CrewChannel(val crewId: String, val channelId: String?) : AppDestination
+    /**
+     * One crew's space, on one channel or its default one. Ids are lower-cased. [name] heads it until it has loaded,
+     * when whoever opens it knows it.
+     */
+    public data class CrewChannel(val crewId: String, val channelId: String?, val name: String = "") : AppDestination
 
     public data class Exercise(val slug: String) : AppDestination
 

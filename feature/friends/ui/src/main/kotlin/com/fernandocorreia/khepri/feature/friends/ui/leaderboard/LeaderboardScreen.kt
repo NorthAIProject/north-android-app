@@ -20,6 +20,7 @@ import com.fernandocorreia.khepri.core.ui.ErrorLine
 import com.fernandocorreia.khepri.core.ui.GroupedRow
 import com.fernandocorreia.khepri.core.ui.GroupedSection
 import com.fernandocorreia.khepri.core.ui.NavigationRow
+import com.fernandocorreia.khepri.core.ui.ProgressLine
 import com.fernandocorreia.khepri.core.ui.R
 import com.fernandocorreia.khepri.core.ui.SectionPage
 import com.fernandocorreia.khepri.core.ui.Segment
@@ -28,7 +29,6 @@ import com.fernandocorreia.khepri.core.ui.groupedText
 import com.fernandocorreia.khepri.feature.friends.domain.model.Board
 import com.fernandocorreia.khepri.feature.friends.domain.model.XpSummary
 import com.fernandocorreia.khepri.feature.friends.ui.components.NoteRow
-import com.fernandocorreia.khepri.feature.friends.ui.components.ProgressLine
 
 /** Your level and what earned this week's XP, then you and your friends on four boards. */
 @Composable

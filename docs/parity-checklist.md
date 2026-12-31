@@ -35,11 +35,11 @@ Proved 2026-12-29 by tests: the phases and their screens by `SessionManagerTest`
 | ☐ | `khepri://`, `https://kheprios.com/app/…` and `https://rumosol.com/app/…` open the app | 1 | D |
 | ☐ | `/i/<code>` and `/i/c/<code>` verified app links | 3 | D |
 | ☑ | Link while signed out is held and replayed after sign-in | 1 | U |
-| ☐ | Invite and crew-join codes survive sign-up and onboarding | 3 | M |
+| ☑ | Invite and crew-join codes survive sign-up and onboarding | 3 | M |
 | ☑ | Unknown link falls back to the browser | 1 | U |
 | ☐ | Same crew push tapped twice still lands | 3 | U |
 
-Proved 2026-12-29 by `DeepLinkParserTest`, `NavigationStateTest`, `LinkIntentTest` and `QueuedNavigatorTest`. Open: a crew link tapped twice is routed twice (`QueuedNavigatorTest`, `NavPlannerTest`), but there is no crew space to land in before E4.
+Proved 2026-12-29 by `DeepLinkParserTest`, `NavigationStateTest`, `LinkIntentTest` and `QueuedNavigatorTest`. Codes that survive sign-up and onboarding proved 2026-12-31 by `waiting-links` on `debug` and `minified`, Android 17 and 9. Open: a crew link tapped twice opens one space, which reads itself again (`CrewsNavigationTest`), but a push lands in a channel, which comes with E5.
 
 ## Auth
 
@@ -271,15 +271,17 @@ Awards proved 2026-12-28 by `awards` and `friends` on `debug` and `minified`, An
 
 | ☐ | Behaviour | Ph | How |
 |---|---|---|---|
-| ☐ | Crews list, new crew, join by link | 3 | M |
+| ☑ | Crews list, new crew, join by link | 3 | M |
 | ☐ | Rules must be agreed before the first post | 3 | M |
 | ☐ | Channels, messages, replies, reactions, edits, pins, mentions | 3 | M |
 | ☐ | Report and mute | 3 | M |
 | ☐ | Live updates; reconnect after a drop | 3 | D |
 | ☐ | Pending message: retry or discard; no duplicates | 3 | U |
-| ☐ | Challenge board; remove or block a member; leave | 3 | M |
+| ☑ | Challenge board; remove or block a member; leave | 3 | M |
 | ☐ | Unread badges | 3 | M |
 | ☐ | Offline: cached messages (Android only) | 3 | M |
+
+The list, joining and the board proved 2026-12-31 by `crews` on `debug` and `minified`, Android 17 and 9: a link tapped before signing in asks, joins, and finds the crew open when tapped again; leaving; a challenge set by the owner; a member blocked, taken out, and still blocked in Friends; a new crew. Android asks before it joins; iOS joins at once. Open: side by side with an iPhone, and TalkBack.
 
 ## Settings and More
 

@@ -329,8 +329,8 @@ constructor(
 
     internal companion object {
         const val PATIENCE_MS = 2_000L
-        /** The day draws from everything but the library and the reports. */
-        val SHOWN = DataScope.entries - setOf(DataScope.Knowledge, DataScope.Reports)
+        /** The day draws from everything but the crews, the library and the reports. */
+        val SHOWN = DataScope.entries - setOf(DataScope.Crews, DataScope.Knowledge, DataScope.Reports)
         const val STOP_TIMEOUT_MS = 5_000L
         const val CHECK_IN = "check_in"
         const val SELECTED_DAY = "selected-day"

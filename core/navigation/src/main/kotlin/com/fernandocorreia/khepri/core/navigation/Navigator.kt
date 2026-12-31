@@ -28,7 +28,10 @@ public interface Navigator {
 
     public fun pop()
 
-    /** Closes [route] if it is on top of the selected tab, as a sheet's Done; never pops what is under it. */
+    /**
+     * Closes [route] if it is on top of the selected tab, as a sheet's Done; never pops what is under it. A crew's
+     * space closes wherever it sits.
+     */
     public fun close(route: Route)
 
     public fun popToRoot()
@@ -69,8 +72,9 @@ constructor(private val pendingLinks: PendingLinks, @ApplicationScope scope: Cor
         scope.launch {
             for (stamped in intake) {
                 if (stamped.generation != generation.get()) continue
-                keep(stamped.command)
-                queue.update { if (stamped.generation == generation.get()) it + stamped.command else it }
+                val command = stamped.command ?: pendingLinks.unanswered()
+                if (command != null) pendingLinks.keep(command)
+                queue.update { if (stamped.generation == generation.get()) it + listOfNotNull(command) else it }
             }
         }
     }
@@ -101,6 +105,14 @@ constructor(private val pendingLinks: PendingLinks, @ApplicationScope scope: Cor
         send(NavCommand.Select(tab))
     }
 
+    /**
+     * Asks once more about the crew's link still on disk, if there is one. It is read in the queue's own order, so a
+     * link tapped before this is the one it finds, and one tapped after it comes on top.
+     */
+    public fun askAgain() {
+        send(null)
+    }
+
     /** Takes every queued command at once, in order. */
     public fun takeAll(): List<NavCommand> = queue.getAndUpdate { emptyList() }
 
@@ -110,22 +122,26 @@ constructor(private val pendingLinks: PendingLinks, @ApplicationScope scope: Cor
         queue.value = emptyList()
     }
 
-    private fun send(command: NavCommand) {
+    private fun send(command: NavCommand?) {
         intake.trySend(Stamped(generation.get(), command))
     }
 
-    private data class Stamped(val generation: Long, val command: NavCommand)
+    /** [command] is null for [askAgain]: what it asks is on disk. */
+    private data class Stamped(val generation: Long, val command: NavCommand?)
+}
 
-    @Suppress("TooGenericExceptionCaught")
-    private suspend fun keep(command: NavCommand) {
-        val destination = (command as? NavCommand.Open)?.destination
-        if (destination !is AppDestination.Invite && destination !is AppDestination.CrewJoin) return
-        try {
-            pendingLinks.put(destination)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (expected: Exception) {
-            return
-        }
+@Suppress("TooGenericExceptionCaught")
+private suspend fun PendingLinks.keep(command: NavCommand) {
+    val destination = (command as? NavCommand.Open)?.destination
+    if (destination !is AppDestination.Invite && destination !is AppDestination.CrewJoin) return
+    try {
+        put(destination)
+    } catch (e: CancellationException) {
+        throw e
+    } catch (expected: Exception) {
+        return
     }
 }
+
+private suspend fun PendingLinks.unanswered(): NavCommand? =
+    waiting().filterIsInstance<AppDestination.CrewJoin>().lastOrNull()?.let(NavCommand::AskAgain)

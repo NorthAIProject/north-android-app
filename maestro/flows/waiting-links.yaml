@@ -1,0 +1,91 @@
+# A crew's link and a friend's, both tapped before there is an account: they outlive signing up, the app stopped before
+# the first question is answered, and the wizard. Then the crew asks, and the friend is there.
+# Signs up as new-<the seeded address>, and needs somebody else's codes; see ../README.md.
+appId: ${APP_ID}
+---
+- launchApp:
+    clearState: true
+    # Local builds reach the backend on 10.0.2.2 only with ACCESS_LOCAL_NETWORK (API 37+).
+    permissions:
+      all: allow
+- extendedWaitUntil:
+    visible:
+      id: "login-email"
+    timeout: 30000
+- openLink: khepri://i/c/${CREW}
+- openLink: khepri://i/${INVITE}
+- extendedWaitUntil:
+    visible:
+      id: "mode-sign-up"
+    timeout: 20000
+- tapOn:
+    id: "mode-sign-up"
+- extendedWaitUntil:
+    visible:
+      id: "signup-name"
+    timeout: 10000
+- tapOn:
+    id: "signup-name"
+- inputText: "Alex"
+- tapOn:
+    id: "login-email"
+- inputText: "new-${EMAIL}"
+- tapOn:
+    id: "login-password"
+- inputText: ${PASSWORD}
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: "signup-confirmation"
+    centerElement: true
+- tapOn:
+    id: "signup-confirmation"
+- inputText: ${PASSWORD}
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: "login-submit"
+- tapOn:
+    id: "login-submit"
+- extendedWaitUntil:
+    visible:
+      id: "ai-consent-allow"
+    timeout: 30000
+# A new process: only what is on disk can still ask.
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: "ai-consent-allow"
+    timeout: 30000
+- assertNotVisible:
+    id: "join-crew"
+- tapOn:
+    id: "ai-consent-allow"
+- runFlow: ../common/wizard-answers.yaml
+- tapOn:
+    id: "wizard-continue"
+- extendedWaitUntil:
+    visible: "A nudge before it matters"
+    timeout: 10000
+- tapOn:
+    id: "wizard-continue"
+- extendedWaitUntil:
+    visible: "Evening lifters.*"
+    timeout: 30000
+- takeScreenshot: question
+- tapOn:
+    id: "join-crew-join"
+- extendedWaitUntil:
+    visible: "Kai.*"
+    timeout: 20000
+- openLink: khepri://friends
+- extendedWaitUntil:
+    visible:
+      id: "friends-connected"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      text: "Kai.*"
+    centerElement: true
+    timeout: 60000

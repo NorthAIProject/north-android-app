@@ -1,0 +1,38 @@
+# A crew's link tapped before signing in, by an account that has not answered the AI question: that comes first with
+# nothing over it, and the crew asks once it is answered.
+# Needs a new account that has not answered, and the join code of somebody else's crew; see ../README.md.
+appId: ${APP_ID}
+---
+- launchApp:
+    clearState: true
+    # Local builds reach the backend on 10.0.2.2 only with ACCESS_LOCAL_NETWORK (API 37+).
+    permissions:
+      all: allow
+- extendedWaitUntil:
+    visible:
+      id: "login-email"
+    timeout: 30000
+- openLink: khepri://i/c/${CREW}
+- extendedWaitUntil:
+    visible:
+      id: "login-email"
+    timeout: 20000
+- runFlow: ../common/sign-in-form.yaml
+- extendedWaitUntil:
+    visible:
+      id: "ai-consent-allow"
+    timeout: 30000
+- waitForAnimationToEnd
+- assertNotVisible:
+    id: "join-crew"
+- assertVisible:
+    id: "ai-consent-allow"
+- takeScreenshot: consent
+- tapOn:
+    id: "ai-consent-allow"
+- extendedWaitUntil:
+    visible: "Evening lifters.*"
+    timeout: 20000
+- assertVisible:
+    id: "join-crew-join"
+- takeScreenshot: question

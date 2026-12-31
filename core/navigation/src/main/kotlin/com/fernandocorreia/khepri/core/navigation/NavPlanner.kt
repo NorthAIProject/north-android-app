@@ -7,6 +7,8 @@ public data class TabStacks(val selected: AppTab, val stacks: Map<AppTab, List<R
     internal fun with(tab: AppTab, stack: List<Route>, select: Boolean = true): TabStacks =
         TabStacks(if (select) tab else selected, stacks + (tab to stack))
 
+    internal fun without(page: Route): TabStacks = copy(stacks = stacks.mapValues { (_, stack) -> stack - page })
+
     public companion object {
         public val Roots: TabStacks =
             TabStacks(AppTab.Today, AppTab.entries.associateWith { listOf(Route.TabRoot(it)) })
@@ -38,12 +40,15 @@ internal object NavPlanner {
     private fun plain(state: TabStacks, command: NavCommand, newOpening: () -> String): NavPlan =
         when (command) {
             is NavCommand.Open -> open(state, command.destination, newOpening)
+            is NavCommand.AskAgain ->
+                if (state.stack(AppTab.More).holdsForm()) NavPlan(state) else open(state, command.link, newOpening)
             is NavCommand.Push -> NavPlan(push(state, state.selected, command.route))
             NavCommand.Pop ->
                 NavPlan(state.with(state.selected, state.stack(state.selected).let { it.take(maxOf(1, it.size - 1)) }))
             NavCommand.PopToRoot -> NavPlan(state.with(state.selected, root(state.selected)))
             is NavCommand.Close ->
-                if (state.stack(state.selected).last() == command.route) plain(state, NavCommand.Pop, newOpening)
+                if (command.route is Route.CrewSpace) NavPlan(state.without(command.route))
+                else if (state.stack(state.selected).last() == command.route) plain(state, NavCommand.Pop, newOpening)
                 else NavPlan(state)
             is NavCommand.Select ->
                 if (command.tab == state.selected) {
@@ -90,7 +95,8 @@ internal object NavPlanner {
                 NavPlan(overMore(state, Route.Section("check-ins")), listOf(ScreenAsk.CheckInMood(destination.mood)))
             is AppDestination.Invite ->
                 NavPlan(overMore(state, Route.Section("friends")), listOf(ScreenAsk.RedeemInvite))
-            is AppDestination.CrewJoin -> NavPlan(overMore(state, Route.Section("crews")), listOf(ScreenAsk.JoinCrew))
+            is AppDestination.CrewJoin ->
+                NavPlan(push(overMore(state, Route.Section("crews")), AppTab.More, Sheet.JoinCrew(destination.code)))
             is AppDestination.CrewChannel -> crewChannel(state, destination, newOpening)
             is AppDestination.AskCoach ->
                 NavPlan(state.with(AppTab.Coach, root(AppTab.Coach)), listOf(ScreenAsk.CoachDraft(destination.draft)))
@@ -147,7 +153,7 @@ internal object NavPlanner {
         val stack = state.stack(AppTab.More)
         val opened =
             when {
-                (stack.last() as? Sheet)?.staysOnItsTab == true -> stack
+                stack.holdsForm() -> stack
                 page in stack -> stack.take(stack.lastIndexOf(page) + 1)
                 else -> root(AppTab.More) + Route.Settings + page
             }
@@ -166,9 +172,11 @@ internal object NavPlanner {
         return if (open?.crewId.equals(link.crewId, ignoreCase = true)) {
             NavPlan(state.copy(selected = AppTab.More), listOf(ScreenAsk.SwitchChannel(link.crewId, link.channelId)))
         } else {
-            NavPlan(more(state, "crews", Route.CrewSpace(link.crewId, link.channelId, newOpening())))
+            NavPlan(more(state, "crews", Route.CrewSpace(link.crewId, link.channelId, newOpening(), link.name)))
         }
     }
 
     private fun root(tab: AppTab): List<Route> = listOf(Route.TabRoot(tab))
 }
+
+private fun List<Route>.holdsForm() = (last() as? Sheet)?.staysOnItsTab == true

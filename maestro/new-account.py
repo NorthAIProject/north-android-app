@@ -5,7 +5,7 @@
                          [--not-onboarded] [--friend] [--crew] [--plan] [--biometrics] [--history N]
                          [--declined] [--conversation] [--reflection] [--memories] [--decision] [--inbox]
                          [--nudges] [--daily-post] [--lifts N] [--progress-check]
-                         [--reports] [--goals] [--private] [--social]
+                         [--reports] [--goals] [--private] [--social] [--links]
                          [--first-week N] [--missed-session] [--low-morning] [--news]
                          [--db-container NAME] [--base URL]
 
@@ -48,6 +48,8 @@ so they are written to the database). --goals adds two goals to the one onboardi
 --social implies --friend, who shares a finished workout with two exercises and an achieved goal, and whom the account
 follows without sharing its XP. It also signs up Zoe ("+zoe", nobody's friend yet) and writes her invite code to
 <password-file>.invite.
+--links signs up Kai ("+kai", nobody's friend yet), who starts a crew, and writes the crew's join code to
+<password-file>.crew and Kai's invite code to <password-file>.invite.
 
 --first-week N (1 to 7) is a first week on its day N, with the days before it done.
 --missed-session files the coach's message about yesterday's session. --low-morning sends 28 usual days of heart rate
@@ -229,6 +231,7 @@ def main() -> None:
     parser.add_argument("--reports", action="store_true", help="the last two weekly reports")
     parser.add_argument("--goals", action="store_true", help="two goals beside the one onboarding made")
     parser.add_argument("--social", action="store_true", help="a friend with something to show, and an invite link")
+    parser.add_argument("--links", action="store_true", help="somebody else's crew and invite, as links to open")
     parser.add_argument("--private", action="store_true", help="nothing shared with friends")
     parser.add_argument("--unseen-award", action="store_true", help="one award no device has celebrated")
     parser.add_argument("--first-week", type=int, choices=range(1, 8), help="a first week on its day N")
@@ -336,6 +339,17 @@ def main() -> None:
     if args.crew and friend:
         crew = call("POST", "/crews", {"name": "Morning runners"}, token)
         call("POST", "/crews/join/" + crew["joinUrl"].rstrip("/").rsplit("/", 1)[-1], None, friend)
+    if args.links:
+        kai = signup("{0}+kai@{1}".format(*args.email.split("@", 1)), "Kai", onboard=True)
+        links = {
+            "crew": call("POST", "/crews", {"name": "Evening lifters"}, kai)["joinUrl"].rstrip("/").rsplit("/", 1)[-1],
+            "invite": call("GET", "/social", None, kai)["invite"]["code"],
+        }
+        if call("GET", "/crews/join/" + links["crew"], None, token)["name"] != "Evening lifters":
+            sys.exit("the crew's link did not read back")
+        for name, code in links.items():
+            with open(f"{args.password_file}.{name}", "w") as f:
+                f.write(code)
     if args.plan:
         call("POST", "/training/import", plan(today), token)
     if args.biometrics or args.history:
