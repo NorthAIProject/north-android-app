@@ -790,13 +790,13 @@
   },
   "join": {
     "en": "Join",
-    "es": "Unirme",
+    "es": "Unirte",
     "pt-PT": "Entrar",
     "pt-BR": "Entrar"
   },
   "what_the_crew_will_see": {
     "en": "The crew will see your name, whether you checked in and trained today, your check-in streak and how far you are in the week's challenge.",
-    "es": "El grupo verá tu nombre, si hoy te registraste y entrenaste, tu racha de registros diarios y cómo vas en el reto de la semana.",
+    "es": "El grupo verá tu nombre, si hoy hiciste tu registro diario y entrenaste, tu racha de registros diarios y cómo vas en el reto de la semana.",
     "pt-PT": "O grupo vai ver o teu nome, se hoje fizeste o registo e treinaste, a tua sequência de registos e como vais no desafio da semana.",
     "pt-BR": "O grupo vai ver seu nome, se hoje você fez o registro e treinou, sua sequência de registros e como você vai no desafio da semana."
   },

@@ -52,7 +52,7 @@ class CrewsViewModelTest : CrewsModelTest() {
         model.send(CrewsEvent.Name("Leg day"), CrewsEvent.Create, CrewsEvent.Create)
         // What is being made cannot be renamed or dropped.
         model.send(CrewsEvent.Name("Other"), CrewsEvent.CloseNew)
-        assertEquals(NewCrew("Leg day", creating = true), model.naming)
+        assertEquals(NewCrew("Leg day", creating = true, crewsBefore = setOf("c1")), model.naming)
         server.gate?.complete(Unit)
         settle()
         assertEquals(listOf("create Leg day"), server.asked)
@@ -73,6 +73,41 @@ class CrewsViewModelTest : CrewsModelTest() {
         assertEquals(2, server.reads)
         model.send(CrewsEvent.Name("Leg days"))
         assertNull(model.naming?.error)
+    }
+
+    @Test
+    fun `a crew made although its answer was lost opens, and is not made twice`() {
+        val model = model()
+        server.refusal = offline
+        server.makesAnyway = true
+        model.send(CrewsEvent.New, CrewsEvent.Name("Morning runners"), CrewsEvent.Create)
+        assertNull(model.naming)
+        assertEquals(listOf(AppDestination.CrewChannel("c9", null, "Morning runners")), navigator.opened)
+        assertEquals(1, server.asked.size)
+    }
+
+    @Test
+    fun `sent again after a lost answer, or by a new process, it looks for the crew first`() {
+        val model = model()
+        server.refusal = offline
+        model.send(CrewsEvent.New, CrewsEvent.Name("Leg day"))
+        server.crews = Outcome.Err(offline)
+        model.send(CrewsEvent.Create)
+        assertEquals(offline, model.naming?.error)
+        val saved = SavedStateHandle(saved.keys().associateWith { saved[it] })
+        // Still no way to know.
+        model.send(CrewsEvent.Create)
+        assertEquals(listOf("create Leg day"), server.asked)
+        server.refusal = null
+        server.crews = Outcome.Ok(listOf(previewCrew, previewCrew.copy(id = "c9", name = "Leg day")))
+        model(saved).send(CrewsEvent.Create)
+        assertEquals(listOf("create Leg day"), server.asked)
+        assertEquals(listOf(AppDestination.CrewChannel("c9", null, "Leg day")), navigator.opened)
+        // It was not made: now it is.
+        server.crews = Outcome.Ok(listOf(previewCrew))
+        model.send(CrewsEvent.Create)
+        assertEquals(listOf("create Leg day", "create Leg day"), server.asked)
+        assertNull(model.naming)
     }
 
     @Test

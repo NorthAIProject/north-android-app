@@ -74,7 +74,19 @@ class JoinCrewViewModelTest : CrewsModelTest() {
         model
         assertEquals(emptyList<String>(), server.asked)
         assertEquals(listOf<AppDestination>(space), navigator.opened)
+        assertEquals(listOf<Route>(route), navigator.closed)
         assertFalse(link in links.kept)
+    }
+
+    @Test
+    fun `cancel before the crew is known opens nothing when it comes`() {
+        server.crews = Outcome.Ok(listOf(previewCrew))
+        server.readGate = CompletableDeferred()
+        send(JoinCrewEvent.Close)
+        server.readGate?.complete(Unit)
+        settle()
+        assertEquals(listOf<Route>(route), navigator.closed)
+        assertEquals(emptyList<AppDestination>(), navigator.opened)
     }
 
     @Test

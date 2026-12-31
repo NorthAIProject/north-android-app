@@ -802,7 +802,7 @@
     <string name="its_photos_are_deleted_too_this_cannot">Sus fotos también se eliminan. No se puede deshacer.</string>
     <string name="its_x_meals_go_with_it">Sus %1$d comidas también se eliminarán.</string>
     <string name="its_x_other_options_go_with_it">Sus otras %1$d opciones también se eliminarán.</string>
-    <string name="join">Unirme</string>
+    <string name="join">Unirte</string>
     <string name="join_a_crew">Unirte a un grupo</string>
     <string name="join_me_on_rumosol">Únete a mí en Rumosol</string>
     <string name="join_us_on_discord">Únete a nosotros en Discord</string>
@@ -1953,7 +1953,7 @@
     <string name="what_next">¿Y ahora qué?</string>
     <string name="what_should_your_coach_keep_in_view">¿Qué debería tener presente tu entrenador?</string>
     <string name="what_should_your_coach_know">¿Qué debería saber tu entrenador?</string>
-    <string name="what_the_crew_will_see">El grupo verá tu nombre, si hoy te registraste y entrenaste, tu racha de registros diarios y cómo vas en el reto de la semana.</string>
+    <string name="what_the_crew_will_see">El grupo verá tu nombre, si hoy hiciste tu registro diario y entrenaste, tu racha de registros diarios y cómo vas en el reto de la semana.</string>
     <string name="what_tipped_it">Lo que inclinó la balanza</string>
     <string name="what_to_fix">Qué corregir</string>
     <string name="what_would_you_like_to_log">¿Qué quieres registrar?</string>

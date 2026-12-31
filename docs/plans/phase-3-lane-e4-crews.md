@@ -34,19 +34,23 @@ on its board.
 - **The code stays on disk until the question is answered:** joined, already in, refused for good, or Cancel (Back says
   the same; a swipe does not close the sheet, so nothing closes it unanswered but the app). `WaitingCrewLink` opens the
   sheet for a code still waiting at sign-in, launch included, so a killed app does not lose it. Not each time the app
-  comes forward: it would take the place of a sheet being filled in. A question another link pushed aside waits for the
-  next launch.
+  comes forward: it would take the place of a sheet being filled in. At launch it does not
+  cover a form More came back with. A question pushed aside by a link to another tab waits for the next launch; a second
+  crew's link takes the first one's place for good, as one code of each kind is kept.
 - **A crew opens through `AppDestination.CrewChannel`,** from the list too, so a double tap opens one space. The route
   gains the name, when it is known, which heads the page before anything loads, as on iOS. A link for the crew already
   open reads its board again; in E5 it will also change the channel.
 - **Not in the crew (any more)** says so once and closes the page, as the iOS space does; the board's own 404 on iOS is a
   bare error.
 - **A name being typed** stays in its dialog when the server refuses it, with the reason. iOS closes the alert and loses
-  it. The field takes 40 characters at most, since the server's reason is in English only.
+  it. When the answer is lost instead, sending again could make a second crew: the list is read first, and a crew of that
+  name that was not there before is the one it made. The field takes 40 characters at most, since the server's reason is in English only.
 - **Leaving does not trip the page's own "no longer in this crew":** the page closes before it hears its own write.
+  `Navigator.close` takes a crew's space away wherever it sits, so leaving also works from another tab, and under a
+  link's question.
 - **A crew of one reads "1 person".** iOS says "1 people".
-- **Remove is the swipe and a menu row** and does not ask, as on iOS. **Block is a menu row** and asks, with the iOS
-  words. **Leave** asks.
+- **Remove is the swipe and a menu row** and does not ask, as on iOS. **Block is a menu row**, and the swipe on the rows of a
+  crew you do not own, and asks, with the iOS words. **Leave** asks.
 - **Nothing is stored on disk:** it is what other people did today. Offline messages come with E5.
 - **`DataScope.Crews`** is what these writes emit; blocking emits `Social`, which the board hears too. Today shows
   nothing of a crew and ignores it.

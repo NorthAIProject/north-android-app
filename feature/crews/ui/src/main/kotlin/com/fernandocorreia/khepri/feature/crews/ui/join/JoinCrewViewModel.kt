@@ -91,6 +91,8 @@ constructor(
 
     private fun close() {
         if (own.value.joining) return
+        // A look that comes back now must not open the crew after all.
+        asking?.cancel()
         viewModelScope.launch {
             forget()
             navigator.close(route)

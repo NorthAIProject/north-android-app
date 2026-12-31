@@ -12,6 +12,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -68,14 +70,15 @@ internal fun MemberRow(
 }
 
 @Composable
-private fun Detail(text: String) {
-    Text(text, style = MaterialTheme.typography.bodySmall, color = KhepriTheme.colors.mutedForeground)
+private fun Detail(text: String, modifier: Modifier = Modifier) {
+    Text(text, modifier, style = MaterialTheme.typography.bodySmall, color = KhepriTheme.colors.mutedForeground)
 }
 
 @Composable
 private fun Week(done: Int, target: Int) {
     ProgressLine(done.coerceAtMost(target).toFloat() / target)
-    Detail("$done/$target")
+    val spoken = stringResource(R.string.x_of_x, done, target)
+    Detail("$done/$target", Modifier.semantics { contentDescription = spoken })
 }
 
 @Composable

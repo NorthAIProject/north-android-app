@@ -138,8 +138,16 @@ appId: ${APP_ID}
 - extendedWaitUntil:
     notVisible: "Sam.*"
     timeout: 20000
+# Taken out of the crew, still blocked: the server kept that too.
+- openLink: khepri://friends
+- scrollUntilVisible:
+    element:
+      id: "unblock-.*"
+    centerElement: true
+    timeout: 60000
+- assertVisible: "Sam.*"
+- openLink: khepri://crews
 # A new one, opened as soon as it is made, with its maker in it.
-- back
 - extendedWaitUntil:
     visible:
       id: "crew-.*"

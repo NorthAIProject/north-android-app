@@ -234,6 +234,29 @@ class NavPlannerTest {
     }
 
     @Test
+    fun `asked again at launch, a crew's link opens as if tapped, but not over a form More holds`() {
+        val link = AppDestination.CrewJoin("abc123xyz9")
+        assertEquals(open(link).state, plan(TabStacks.Roots, NavCommand.AskAgain(link)).state)
+        val form = TabStacks.Roots.with(More, listOf(root(More), Route.Section("care"), Sheet.CheckInFlow), false)
+        assertEquals(form, plan(form, NavCommand.AskAgain(link)).state)
+    }
+
+    @Test
+    fun `a crew's space closes wherever it sits, and no other opening of it does`() {
+        val state = open(AppDestination.CrewChannel(crew, null)).state
+        val space = state.stack(More).last()
+        val asked = open(AppDestination.CrewJoin("abc123xyz9"), state).state
+        assertEquals(
+            listOf(root(More), Route.Section("crews"), Sheet.JoinCrew("abc123xyz9")),
+            plan(asked, NavCommand.Close(space)).state.stack(More),
+        )
+        val away = plan(state.copy(selected = Today), NavCommand.Close(space)).state
+        assertEquals(Today, away.selected)
+        assertEquals(listOf(root(More), Route.Section("crews")), away.stack(More))
+        assertEquals(state, plan(state, NavCommand.Close(Route.CrewSpace(crew, null, "other"))).state)
+    }
+
+    @Test
     fun `a conversation with a draft asks its thread to show it, and one without asks nothing`() {
         val plan = open(AppDestination.Conversation("t9", "About my knee: "))
         assertEquals(listOf(root(Coach), Route.CoachThread("t9")), plan.state.stack(Coach))

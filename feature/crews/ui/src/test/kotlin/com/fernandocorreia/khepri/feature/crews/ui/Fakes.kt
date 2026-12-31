@@ -44,7 +44,9 @@ class FakeLinks(vararg waiting: AppDestination) : PendingLinks {
     val kept = waiting.toMutableList()
 
     override suspend fun put(destination: AppDestination) {
-        if (destination !in kept) kept += destination
+        // One of each kind, as the real store.
+        kept.removeAll { it::class == destination::class }
+        kept += destination
     }
 
     override suspend fun waiting(): List<AppDestination> = kept.toList()
@@ -64,7 +66,13 @@ class FakeCrews : CrewsRepository {
     var behind: Outcome<Crew> = Outcome.Ok(previewCrew)
     var board: Outcome<CrewBoard> = Outcome.Ok(previewBoard)
     var refusal: AppError? = null
+
+    /** A new crew is made even when its answer is [refusal]: the answer was lost. */
+    var makesAnyway = false
     var gate: CompletableDeferred<Unit>? = null
+
+    /** Holds back what is behind a link. */
+    var readGate: CompletableDeferred<Unit>? = null
     val asked = mutableListOf<String>()
     var reads = 0
 
@@ -76,9 +84,15 @@ class FakeCrews : CrewsRepository {
 
     override suspend fun crews() = crews.also { reads++ }
 
-    override suspend fun create(name: String) = change("create $name", previewCrew.copy(name = name))
+    override suspend fun create(name: String) =
+        change("create $name", previewCrew.copy(name = name)).also {
+            if (makesAnyway) crews = Outcome.Ok(listOf(previewCrew, previewCrew.copy(id = "c9", name = name)))
+        }
 
-    override suspend fun preview(code: String) = behind
+    override suspend fun preview(code: String): Outcome<Crew> {
+        readGate?.await()
+        return behind
+    }
 
     override suspend fun join(code: String) = change("join $code", previewCrew)
 

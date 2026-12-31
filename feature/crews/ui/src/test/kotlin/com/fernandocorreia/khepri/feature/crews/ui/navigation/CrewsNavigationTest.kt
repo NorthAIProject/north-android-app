@@ -11,6 +11,7 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.fernandocorreia.khepri.core.model.AppError
+import com.fernandocorreia.khepri.core.model.DataScope
 import com.fernandocorreia.khepri.core.model.Outcome
 import com.fernandocorreia.khepri.core.navigation.AppDestination
 import com.fernandocorreia.khepri.core.navigation.AppTab
@@ -42,6 +43,7 @@ import com.fernandocorreia.khepri.feature.crews.ui.space.CrewSpaceViewModel
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneOffset
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import org.junit.Assert.assertEquals
@@ -166,6 +168,31 @@ class CrewsNavigationTest {
         assertEquals(listOf(Route.TabRoot(AppTab.More), crews), stack)
         compose.onNodeWithTag("crew-gone").assertDoesNotExist()
         compose.onNodeWithTag("crews-empty").assertIsDisplayed()
+    }
+
+    @Test
+    fun `left from another tab by the time the server answers, the crew is gone from More`() {
+        open(AppDestination.CrewChannel("c1", null))
+        server.gate = CompletableDeferred()
+        tap("leave-crew")
+        tap("crew-yes")
+        compose.runOnIdle { host.select(AppTab.Today) }
+        server.gate?.complete(Unit)
+        compose.waitForIdle()
+        assertEquals(AppTab.Today, host.selected)
+        assertEquals(listOf(Route.TabRoot(AppTab.More), crews), stack)
+    }
+
+    @Test
+    fun `taken out of a crew under a link's question, you are told once and the question stays`() {
+        open(AppDestination.CrewChannel("c1", null))
+        again(link)
+        server.board = Outcome.Err(AppError.NotFound(null))
+        compose.runOnIdle { bus.changed(DataScope.Crews) }
+        compose.waitForIdle()
+        tap("crew-gone")
+        compose.onNodeWithTag("crew-gone").assertDoesNotExist()
+        assertEquals(listOf(Route.TabRoot(AppTab.More), crews, Sheet.JoinCrew("q8w3n5k2ht")), stack)
     }
 
     private companion object {
