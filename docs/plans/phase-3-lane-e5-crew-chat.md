@@ -52,7 +52,7 @@ appear while it is open; and the More tab, the Crews row and each crew show what
 
 ## Tasks
 
-- [ ] **1. Data:** space, messages, writes, terms, unread; `SseClient` says it opened; the live stream with its
+- [x] **1. Data:** space, messages, writes, terms; `SseClient` says it opened; the live stream with its
   reconnects. The contract's goldens are the fixtures.
 - [ ] **2. `ChannelStore`,** with the iOS store's tests, and the rules of the message menu, mentions and length.
 - [ ] **3. The page:** the switch, the channel bar, rows, composer, and the rules, report, pins and notification sheets.

@@ -6,6 +6,11 @@ android {
 }
 
 dependencies {
+    implementation(project(":core:common"))
+    implementation(libs.okhttp)
+    implementation(libs.kotlinx.coroutines.core)
+    implementation(libs.kotlinx.serialization.json)
+
     testImplementation(libs.mockwebserver)
     testImplementation(libs.kotlinx.coroutines.test)
 }
