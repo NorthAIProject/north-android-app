@@ -65,7 +65,7 @@ on its board.
 - [x] **4. Crews list,** with New Crew.
 - [x] **5. Join sheet** and `WaitingCrewLink`.
 - [x] **6. The board:** members, challenge, its editor, invite, remove, block, leave, not in the crew.
-- [ ] **7. Flow `crews`:** a link tapped before signing in, the question, the board, a challenge set by its owner, a
+- [x] **7. Flow `crews`:** a link tapped before signing in, the question, the board, a challenge set by its owner, a
   member blocked and removed, a crew started, a crew left, the same link twice; and a link tapped by somebody who then
   goes through onboarding. Seeds, `debug` and `minified`, Android 17 and 9.
-- [ ] **8. Docs, parity rows, `check`, review.**
+- [x] **8. Docs, parity rows, `check`, review.**
