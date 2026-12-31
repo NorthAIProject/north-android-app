@@ -102,8 +102,9 @@ class SeederActivity : ComponentActivity() {
                 }
                 val client = HealthConnectClient.getOrCreate(this@SeederActivity)
                 if (what == "yesterday") {
-                    // Run again it must leave one day, not two on top of each other. Only this app's own are deleted.
-                    val since = today.minusDays(2).atStartOfDay(zone).toInstant()
+                    // Run again, that day or a later one, it must leave one day: a first sync reads the last 30, and a
+                    // night starts the evening before. Only this app's own are deleted.
+                    val since = today.minusDays(32).atStartOfDay(zone).toInstant()
                     kinds.forEach { client.deleteRecords(it, TimeRangeFilter.after(since)) }
                 }
                 val saved = client.insertRecords(records)

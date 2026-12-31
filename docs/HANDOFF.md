@@ -64,6 +64,12 @@ JDK 21 and the Android SDK are in the README. `./gradlew check` needs only this 
 
 Before starting, read `CLAUDE.md`, then `docs/feature-template.md`, then the module's file in `docs/feature-specs/`.
 
+## Start here (2026-12-31)
+
+**`docs/BACKLOG.md` lists what is left, what is taken and what comes next.** It is newer than the steps below. Next is workout reminders, beginning with trial S6; crew chat is taken (#46). Heart rate variability is done, so ignore what step 2 says is left.
+
+The health seeder changed in #48: build and install it again on any emulator that has it. Two accounts that share a computer sign debug builds with different keys, so one cannot update the other's app on an emulator; use an emulator of your own.
+
 ## Next steps
 
 In this order. Each is its own session and branch, with a task-level plan in `docs/plans/` first.
@@ -82,7 +88,7 @@ Read on the `main` branches on 2026-12-29; details in `docs/backend-prerequisite
 | B1, FCM push in `north-client` | Not there: only `/devices/apns` | All push |
 | B2, Apple's web sign-in in `north-client` | Not there: only Google's | Sign in with Apple |
 | B3, B4, health and check-in sources | Done | |
-| B3, reading `hrv_rmssd` beside `hrv_sdnn` in `north-client` | Not there | Heart rate variability from Health Connect on any screen |
+| B3, reading `hrv_rmssd` beside `hrv_sdnn` in `north-client` | Done (`north-client` #205), proved 2026-12-31 by `health-connect` on `debug` and `minified`, Android 17. Not done: a real phone or watch | |
 | B5, `assetlinks.json` in `north-web-app` | Not there | Verified app links, passkeys |
 | B6 and the owner-only actions (Play Console, Firebase, Google and Apple ids) | Not checked | Google, Apple and passkey sign-in, push, release |
 
