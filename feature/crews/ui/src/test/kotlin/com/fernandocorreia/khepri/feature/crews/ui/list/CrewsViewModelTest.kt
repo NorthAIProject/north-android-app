@@ -111,6 +111,17 @@ class CrewsViewModelTest : CrewsModelTest() {
     }
 
     @Test
+    fun `an older crew of the same name is not taken for the new one when the list never loaded`() {
+        server.crews = Outcome.Err(offline)
+        val model = model()
+        server.crews = Outcome.Ok(listOf(previewCrew))
+        server.refusal = offline
+        model.send(CrewsEvent.New, CrewsEvent.Name("Morning runners"), CrewsEvent.Create)
+        assertEquals(emptyList<AppDestination>(), navigator.opened)
+        assertEquals(offline, model.naming?.error)
+    }
+
+    @Test
     fun `a name is at most forty characters, and outlives the process`() {
         model().send(CrewsEvent.New, CrewsEvent.Name("a".repeat(50)))
         assertEquals("a".repeat(40), model(SavedStateHandle(saved.keys().associateWith { saved[it] })).naming?.name)

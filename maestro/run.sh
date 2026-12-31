@@ -118,7 +118,7 @@ for flow in "$@"; do
     awards) seed=(--consented --plan --biometrics --friend --unseen-award) ;;
     friends) seed=(--consented --social) ;;
     crews) seed=(--consented --crew --links) ;;
-    waiting-links) seed=(--links) ;;
+    waiting-links | waiting-link-consent) seed=(--links) ;;
     first-week) seed=(--consented --first-week 7) ;;
     today-cards) seed=(--consented --plan --missed-session --low-morning --news --goals) ;;
     body | fitness) seed=(--consented --biometrics) ;;

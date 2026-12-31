@@ -23,6 +23,7 @@
    | A, D | this morning's briefing | SQL (worker output) | `--briefing` | `/today` |
    | E | a friend who follows back | API as a second account (`+friend`, same password), handles, `/follows` both ways | `--friend` | `/social` followers and following |
    | E | a crew with two members | API, `/crews` then `/crews/join/{code}` as the friend | `--crew` (implies `--friend`) | `/crews` `memberCount: 2` |
+   | E | somebody else's crew and invite, as links to open | API, a second account `Kai` with `/crews`; codes written beside the password file | `--links` | `/crews/join/{code}` names the crew |
    | B | an active training plan with a session today | API, `/training/import` with a draft (no model), days today, +2, +4 | `--plan` | `/training/plans` `active: true` |
    | C, B | weeks of weight and steps | API, `/health/samples` readings with past `startedAt` | `--history N` | `/insights/health`, `/day?date=` body |
    | C, B | past runs | API, `/calculator/biometrics` (calories), then `/health/samples` workouts (`endedAt`, an `externalId` unique across all accounts), as the iPhone syncs them | `--history N` | `/activity`, `/day?date=` workouts |

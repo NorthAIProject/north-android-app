@@ -122,7 +122,7 @@ constructor(
             new.copy(
                 creating = true,
                 error = null,
-                crewsBefore = new.crewsBefore ?: page.value.orEmpty().map(Crew::id).toSet(),
+                crewsBefore = new.crewsBefore ?: page.value?.map(Crew::id)?.toSet(),
             )
         name(sent)
         viewModelScope.launch {
@@ -147,15 +147,18 @@ constructor(
         return if (isLost) made(sent) as? Outcome.Ok ?: answer else answer
     }
 
-    /** The crew [sent] made although its answer never came; null when there is none. */
-    private suspend fun made(sent: NewCrew): Outcome<Crew>? =
-        when (val crews = load()) {
+    /**
+     * The crew [sent] made although its answer never came; null when there is none. Nor can anyone tell when your crews
+     * were never read before it was sent: one of that name may be an older one.
+     */
+    private suspend fun made(sent: NewCrew): Outcome<Crew>? {
+        val before = sent.crewsBefore ?: return null
+        return when (val crews = load()) {
             is Outcome.Ok ->
-                crews.value
-                    .find { it.name == sent.name.trim() && it.id !in sent.crewsBefore.orEmpty() }
-                    ?.let { Outcome.Ok(it) }
+                crews.value.find { it.name == sent.name.trim() && it.id !in before }?.let { Outcome.Ok(it) }
             is Outcome.Err -> crews
         }
+    }
 
     private companion object {
         const val NAME = "new-crew-name"
