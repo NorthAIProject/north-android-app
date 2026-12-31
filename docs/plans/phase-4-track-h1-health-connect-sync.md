@@ -19,7 +19,7 @@ delete.
 - A batch with no readings and no workouts is a 422. A batch is 1 MiB at most; it is stored whole or not at all.
 - A reading replaces the same source's reading of the same metric and `startedAt`. A workout is known by its
   `externalId`, and one that Strava sent already is recognised by its time.
-- Readings are free text by metric: an unknown name is stored and not shown. `hrv_rmssd` is one until the backend reads it.
+- Readings are free text by metric: an unknown name is stored and not shown. `hrv_rmssd` was one until `north-client` #205.
 
 ## Global constraints
 
@@ -70,7 +70,7 @@ delete.
     nothing, as on iOS: Today is loading at that moment anyway. (Changed by H2: an account's first one does.) It says `Training` too, for the activity history, and Stop
     and Delete says `Day`.
 12. **The page's footer leaves out what is not true yet:** "Workouts you finish are saved to Health Connect" until H3, and
-    HRV until the server reads `hrv_rmssd`. Neither
+    HRV until the server reads `hrv_rmssd` (it does since `north-client` #205, and the footer names it). Neither
     the write nor the background permission is in the manifest before H3.
 13. **The sync runs on `@AccountScope`,** whoever asked for it, and only while somebody is signed in: iOS hangs it on the
     tabs, not on the process.
@@ -173,4 +173,4 @@ delete.
 ## For the owner
 
 - Play Console: the health permissions declaration, with every type in the manifest, before any release that has them.
-- Backend: `hrv_rmssd` is stored and not shown until `north-client` reads it.
+- Backend: done, `north-client` #205 reads `hrv_rmssd`.

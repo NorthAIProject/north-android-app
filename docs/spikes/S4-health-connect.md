@@ -79,7 +79,7 @@ In the trial only steps, sleep, HRV, workouts, and a workout's heart rate, dista
 
 iOS also asks to read caffeine and body mass index, and sends neither. Android does not ask for them.
 
-**HRV.** Apple records SDNN, Health Connect RMSSD: two measures in the same unit that cannot be compared. The backend only ever sets HRV against the person's own usual, but it reads by metric and not by source, so one name for both would mix the two scales for anyone who has used an iPhone and an Android phone. Until the backend reads `hrv_rmssd`, HRV sent from Android is stored and not shown.
+**HRV.** Apple records SDNN, Health Connect RMSSD: two measures in the same unit that cannot be compared. The backend only ever sets HRV against the person's own usual, but it reads by metric and not by source, so one name for both would mix the two scales for anyone who has used an iPhone and an Android phone. The backend reads both since `north-client` #205 and never mixes them: after a change of phone, a chart shows the new phone's days only, and there is no usual until it has enough of them.
 
 **Activities** that `HealthActivityMapping.swift` knows and Health Connect has no type for: jump rope, kickboxing, step and water aerobics, horse riding, cross-country skiing (it has one type for all skiing). The other way round, types North has no code for are left out, as on iOS: badminton, squash, rugby, skating and the like.
 
@@ -103,6 +103,6 @@ iOS also asks to read caffeine and body mass index, and sends neither. Android d
 
 ## Follow-ups
 
-- **Backend, its own pull request:** read `hrv_rmssd` wherever `hrv_sdnn` is read: `internal/day/service.go`, `internal/health/summary.go`, `internal/insights/metric.go`, `internal/stats/service.go`.
+- **Backend, its own pull request (done, `north-client` #205):** read `hrv_rmssd` wherever `hrv_sdnn` is read: `internal/day/service.go`, `internal/health/summary.go`, `internal/insights/metric.go`, `internal/stats/service.go`.
 - **Before Track H adds the library to the app:** it asks for Guava 31.1, which has known vulnerabilities (the dependency checker rates the worst one 8.2). The trial apps build and run with 33.8.0 forced. With that, no package the reader app resolves to has a known vulnerability. The checker also names CVE-2026-135284 (8.1) below 1.1.0; it is in none of them, so it can only sit in an older version that is replaced. Ask again with the app's own list.
 - **Track H:** the health permissions, `health-reader`'s `VIEW_PERMISSION_USAGE` alias (from Android 14 the request is refused without it) and a privacy policy page behind it.

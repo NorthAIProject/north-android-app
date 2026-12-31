@@ -35,7 +35,7 @@
 - Each daily total is keyed by its start of day, so re-sending replaces it. A day runs between two midnights on the phone, read with `aggregate`: `aggregateGroupByPeriod` goes by the time zone in each record.
 - Write finished strength workouts as exercise sessions, whether or not the sync is on. The server's end does not wait for it. How the write and the hourly background sync work: `docs/plans/phase-4-track-h3-health-connect-write-and-background.md`.
 - The Fitness screen reads Health Connect directly.
-- Every metric and what becomes of it: `docs/spikes/S4-health-connect.md`. HRV is RMSSD here and SDNN on iOS, so it is sent as `hrv_rmssd`, which the backend does not read yet; stand hours, exercise minutes, time in daylight and walking heart rate average have no match and are dropped.
+- Every metric and what becomes of it: `docs/spikes/S4-health-connect.md`. HRV is RMSSD here and SDNN on iOS, so it is sent as `hrv_rmssd`, which the backend reads without mixing the two; stand hours, exercise minutes, time in daylight and walking heart rate average have no match and are dropped.
 
 ### 11.4 Widgets, share target, shortcuts
 

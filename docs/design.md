@@ -136,7 +136,7 @@ A separate track with its own PRs. The Android app cannot be finished without th
 - `internal/awards/db/queries.sql` counts only `apple_health`; include `health_connect` so Android data earns the same awards.
 - The activity-session source constraint is already relaxed (`migrations/20260815170000_relax_activity_session_source.sql`).
 - Done when: an Android sync stores samples under `health_connect` and re-sending a day replaces it (no duplicates), as iOS relies on.
-- **Not done:** Android sends heart rate variability as `hrv_rmssd`, because Health Connect measures it differently from Apple (`docs/spikes/S4-health-connect.md`). Read it wherever `hrv_sdnn` is read, without mixing the two in one baseline.
+- Android sends heart rate variability as `hrv_rmssd`, because Health Connect measures it differently from Apple (`docs/spikes/S4-health-connect.md`). The backend reads it wherever it reads `hrv_sdnn` (`north-client` #205), one of the two per window: the one with the newest reading.
 
 ### B4. Check-in source (`north-client`)
 
@@ -659,7 +659,7 @@ Read `WorkoutSession.swift` in full before starting; it is the specification.
 - Each daily total is keyed by its start of day, so re-sending replaces it. A day runs between two midnights on the phone, read with `aggregate`: `aggregateGroupByPeriod` goes by the time zone in each record.
 - Write finished strength workouts as exercise sessions, whether or not the sync is on. The server's end does not wait for it. How the write and the hourly background sync work: `docs/plans/phase-4-track-h3-health-connect-write-and-background.md`.
 - The Fitness screen reads Health Connect directly.
-- Every metric and what becomes of it: `docs/spikes/S4-health-connect.md`. HRV is RMSSD here and SDNN on iOS, so it is sent as `hrv_rmssd`, which the backend does not read yet; stand hours, exercise minutes, time in daylight and walking heart rate average have no match and are dropped.
+- Every metric and what becomes of it: `docs/spikes/S4-health-connect.md`. HRV is RMSSD here and SDNN on iOS, so it is sent as `hrv_rmssd`, which the backend reads without mixing the two; stand hours, exercise minutes, time in daylight and walking heart rate average have no match and are dropped.
 
 ### 11.4 Widgets, share target, shortcuts
 
