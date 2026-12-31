@@ -81,7 +81,7 @@ Read on the `main` branches on 2026-12-29; details in `docs/backend-prerequisite
 | B1, FCM push in `north-client` | Not there: only `/devices/apns` | All push |
 | B2, Apple's web sign-in in `north-client` | Not there: only Google's | Sign in with Apple |
 | B3, B4, health and check-in sources | Done | |
-| B3, reading `hrv_rmssd` beside `hrv_sdnn` in `north-client` | Done (`north-client` #205). Not seen on a device yet: `health-connect` should check it on Insights | |
+| B3, reading `hrv_rmssd` beside `hrv_sdnn` in `north-client` | Done (`north-client` #205), proved 2026-12-31 by `health-connect` on `debug` and `minified`, Android 17. Not done: a real phone or watch | |
 | B5, `assetlinks.json` in `north-web-app` | Not there | Verified app links, passkeys |
 | B6 and the owner-only actions (Play Console, Firebase, Google and Apple ids) | Not checked | Google, Apple and passkey sign-in, push, release |
 
