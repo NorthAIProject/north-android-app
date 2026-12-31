@@ -65,7 +65,7 @@ appear while it is open; and the More tab, the Crews row and each crew show what
 - [x] **3. The page:** the switch, the channel bar, rows, composer, and the rules, report, pins and notification sheets.
 - [x] **4. Unread** on the tab, More's row and each crew.
 - [x] **5. Offline.**
-- [ ] **6. Flows:** `crew-chat` (rules before the first post, a second channel, reply, react, edit, pin, report, block,
+- [x] **6. Flows:** `crew-chat` (rules before the first post, a second channel, reply, react, edit, pin, report, block,
   mute, badges), a message posted while the channel is open, one posted while the network is off, and the cached page
   offline. The three E4 flows change: a crew now opens on its chat. `debug` and `minified`, Android 17 and 9.
-- [ ] **7. Docs, parity rows, `check`, review.**
+- [x] **7. Docs, parity rows, `check`, review.**

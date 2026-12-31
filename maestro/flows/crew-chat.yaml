@@ -163,12 +163,25 @@ onFlowComplete:
     timeout: 10000
 - tapOn:
     id: "notify-mentions"
+- tapOn: "For an hour"
 - tapOn:
     id: "sheet-save"
 - extendedWaitUntil:
     notVisible:
       id: "notify-mentions"
     timeout: 20000
+- waitForAnimationToEnd
+- tapOn:
+    id: "crew-options"
+- tapOn:
+    id: "crew-notifications"
+- extendedWaitUntil:
+    visible: "Muted until .*"
+    timeout: 10000
+- takeScreenshot: muted
+- tapOn:
+    id: "sheet-cancel"
+- waitForAnimationToEnd
 - tapOn:
     id: "channels"
 - tapOn: ".*general.*"

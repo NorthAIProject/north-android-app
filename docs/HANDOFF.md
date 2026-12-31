@@ -8,9 +8,9 @@ The Android app does everything the iOS app does, on the same backend. `docs/par
 
 ## Where it stands
 
-- **Crew chat (E5) is built** on `feat/crew-chat` (#46); plan and decisions in `docs/plans/phase-3-lane-e5-crew-chat.md`. In: the data, the live stream, the page with its sheets, the unread badges on the More tab, its row and each crew, and what was read staying readable with no connection. The full `check` passed in CI at `abde3757`, and on that code `crews`, `waiting-links` and `waiting-link-consent` passed on `debug` and `minified`, Android 17. `crew-chat` ran up to its last step, which failed because what you had just sent was not kept for later without a connection. A review of the whole lane found seven more things; all are fixed with tests, and the fixes were not reviewed again. **Not yet run with the fixes:** any flow, on any build. Left: `crew-chat` on both builds, all four flows on Android 9, and the parity rows. Known and left: turning the phone connects the stream again and reads the page once more.
+- **Crew chat (E5) is built and proved** on `feat/crew-chat` (#46) and waits for the owner's word to merge; plan and decisions in `docs/plans/phase-3-lane-e5-crew-chat.md`. In: the data, the live stream, the page with its sheets, the unread badges on the More tab, its row and each crew, and what was read staying readable with no connection. The full `check` passed in CI at `edd26c06`, and on that code `crew-chat`, `crews`, `waiting-links` and `waiting-link-consent` passed on `debug` and `minified`, Android 17 and 9. A review of the whole lane found seven things; all are fixed with tests, and the fixes were not reviewed again. Not done: a real phone, TalkBack, side by side with an iPhone. Known and left: turning the phone connects the stream again and reads the page once more. Push for crew messages, and no banner for the channel on screen, wait for B1.
 - Crews (E4) is merged (#45, 2026-12-31); plan and decisions in `docs/plans/phase-3-lane-e4-crews.md`. In: the list, a new crew, joining from a link, and the board with its weekly challenge. A review of the whole lane followed and its fixes are in; they were not reviewed again. Passed on 2026-12-31 with the fixes: the full `./gradlew check` and CI; `crews` and `waiting-links` on `debug` and `minified`, Android 17 and 9; `friends` on both builds, Android 17, and on `minified`, Android 9; `smoke-sign-in` on `minified` and `ai-consent` on `debug`, Android 17. After one more small change to New Crew, `crews` again and the new `waiting-link-consent` on both builds, and `check-in-draft`, `awards` and `daily-loop` on `minified`, all Android 17. Not done: a real phone, TalkBack, side by side with an iPhone. The join question's wording and "1 person" are Android's own and wait for the owner's word. Known: if the server's answer to a join could not be read, the app would show an error although it joined; and an account that never answered the AI question may see a link's sheet for a moment at sign-in, until the server says so. Everything else is merged.
-- Phase 3 (features in the app) is done except **finding friends (E3)** and the **crew chat (E5)**. The **Fitness screen (Lane C item 7)** is in, and reads Health Connect, see below.
+- Phase 3 (features in the app) is done except **finding friends (E3)**. The **Fitness screen (Lane C item 7)** is in, and reads Health Connect, see below.
 - Phase 4 (push, reminders, widgets, share, Health Connect, speech): Health Connect is done, see below. The rest has not started: `core/notifications` and `core/speech` are empty.
 - Phase 5 (3D figure and mascot) and Phase 6 (hardening, release) have not started.
 - The backend contract is current: `core/api/contract.sha` is the head of `north-client`'s `main`.
@@ -66,7 +66,7 @@ Before starting, read `CLAUDE.md`, then `docs/feature-template.md`, then the mod
 
 ## Start here (2026-12-31)
 
-**`docs/BACKLOG.md` lists what is left, what is taken and what comes next.** It is newer than the steps below. Next is workout reminders, beginning with trial S6; crew chat is taken (#46). Heart rate variability is done, so ignore what step 2 says is left.
+**`docs/BACKLOG.md` lists what is left, what is taken and what comes next.** It is newer than the steps below. Next is workout reminders, beginning with trial S6. Heart rate variability is done, so ignore what step 2 says is left.
 
 The health seeder changed in #48: build and install it again on any emulator that has it. Two accounts that share a computer sign debug builds with different keys, so one cannot update the other's app on an emulator; use an emulator of your own.
 
@@ -76,7 +76,7 @@ In this order. Each is its own session and branch, with a task-level plan in `do
 
 1. **Prove what is already built.** Done with #38, merged 2026-12-30. What it leaves needs a real device, an iPhone beside it, or a feature that is not built: the camera and the photo picker for a plan (`stub-ai.py` cannot read a photo of a plan).
 2. **Health Connect behind the Fitness screen.** Done (Track H), see above. What is left: the backend accepts `health_connect`, but does not read `hrv_rmssd` yet: a small pull request in `north-client`.
-3. **Crews: E5,** the chat, its live stream and the unread badges, on `feat/crew-chat`. E4 is merged, see above. It can be built and tested on an emulator; `--crew` seeds a crew with two members, `--links` somebody else's. Push for crew messages waits for step 4.
+3. **Crews: E5,** the chat, its live stream and the unread badges. Done with #46, see above. Push for crew messages waits for step 4.
 4. **Push, reminders, widgets, share.** Push is blocked, see below. Reminders, widgets, the share target and shortcuts are not, but S6 (alarms) and S10 (check-in notification) also have no result yet.
 
 ### Blocked outside this repo
