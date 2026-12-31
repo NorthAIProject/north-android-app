@@ -94,7 +94,8 @@ appId: ${APP_ID}
     id: "challenge-kind"
 - tapOn: "Workouts"
 - extendedWaitUntil:
-    visible: "3 times a week"
+    visible:
+      id: "challenge-target"
     timeout: 10000
 - scrollUntilVisible:
     element:
