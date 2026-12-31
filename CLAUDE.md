@@ -35,7 +35,7 @@ Kotlin + Jetpack Compose port of the iOS app in `../north-ios-app/khepri` (abbre
 
 Any laptop or session must be able to continue from GitHub alone. Nothing may depend on resuming an old chat.
 
-**When you start:** run `git fetch`, read `docs/HANDOFF.md`, then look for work that is not on `main` yet: `gh pr list` (drafts are included) and `git branch -r --sort=-committerdate | head`. For work on a branch, that branch's `docs/HANDOFF.md` is newer than the one on `main`.
+**When you start:** run `git fetch`, read `docs/BACKLOG.md` (what is left, taken and next) and `docs/HANDOFF.md`, then look for work that is not on `main` yet: `gh pr list` (drafts are included) and `git branch -r --sort=-committerdate | head`. For work on a branch, that branch's `docs/HANDOFF.md` is newer than the one on `main`.
 
 **While you work:**
 
