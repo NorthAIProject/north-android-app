@@ -406,6 +406,7 @@
     <string name="crew_options">Crew Options</string>
     <string name="crew_rules">Crew rules</string>
     <string name="crews">Crews</string>
+    <string name="crews_did_not_load">Crews did not load</string>
     <string name="current_streak">Current Streak</string>
     <string name="custom">Custom</string>
     <string name="cutting">Cutting</string>
@@ -807,6 +808,7 @@
     <string name="its_photos_are_deleted_too_this_cannot">Its photos are deleted too. This cannot be undone.</string>
     <string name="its_x_meals_go_with_it">Its %1$d meals go with it.</string>
     <string name="its_x_other_options_go_with_it">Its %1$d other options go with it.</string>
+    <string name="join">Join</string>
     <string name="join_a_crew">Join a crew</string>
     <string name="join_me_on_rumosol">Join me on Rumosol</string>
     <string name="join_us_on_discord">Join us on Discord</string>
@@ -1208,6 +1210,7 @@
     <string name="on_target">On target</string>
     <string name="on_the_plate">On the plate</string>
     <string name="on_this_iphone">On this iPhone</string>
+    <string name="once_a_week">Once a week</string>
     <string name="once_an_evening_a_check_in_if_you_havent">Once an evening: a check-in if you haven\'t done one, otherwise a line in your journal.</string>
     <string name="once_connected_ask_it_things_like">Once connected, ask it things like:</string>
     <string name="one_extra_set_on_each_days_first_two">One extra set on each day\'s first two exercises.</string>
@@ -1685,7 +1688,9 @@
     <string name="text">Text</string>
     <string name="text_12_wk">12 wk</string>
     <string name="text_15s">+15s</string>
+    <string name="text_1_check_in_each">1 check-in each, Monday to Sunday.</string>
     <string name="text_1_day">1 day</string>
+    <string name="text_1_day_check_in_streak">1-day check-in streak</string>
     <string name="text_1_day_in_a_row">1 day in a row</string>
     <string name="text_1_day_streak">1-day streak</string>
     <string name="text_1_is_drained_5_is_full">1 is drained, 5 is full.</string>
@@ -1694,12 +1699,14 @@
     <string name="text_1_minute">1 minute</string>
     <string name="text_1_open_settings_connectors">1. Open Settings → Connectors.</string>
     <string name="text_1_other_option">1 other option</string>
+    <string name="text_1_person">1 person</string>
     <string name="text_1_person_joined_through_your_links">1 person joined through your links.</string>
     <string name="text_1_rest_day">1 rest day</string>
     <string name="text_1_rest_day_in_hand">1 rest day in hand</string>
     <string name="text_1_set">1 set</string>
     <string name="text_1_thing_to_fix">1 thing to fix</string>
     <string name="text_1_workout">1 workout</string>
+    <string name="text_1_workout_each">1 workout each, Monday to Sunday.</string>
     <string name="text_200_g_chicken_breast_100_g_rice_and_two">200 g chicken breast, 100 g rice and two eggs</string>
     <string name="text_250_ml">250 ml</string>
     <string name="text_2_choose_add_custom_connector">2. Choose Add custom connector.</string>
@@ -1757,6 +1764,7 @@
     <string name="this_can_take_up_to_a_minute">This can take up to a minute.</string>
     <string name="this_clip_could_not_be_analysed">This clip could not be analysed.</string>
     <string name="this_clip_is_too_long_to_send_trim_it_to">This clip is too long to send. Trim it to the working set and try again.</string>
+    <string name="this_crew_did_not_load">This crew did not load</string>
     <string name="this_day_has_left">This day has left</string>
     <string name="this_day_is_no_longer_in_the_plan">This day is no longer in the plan</string>
     <string name="this_did_not_load">This did not load</string>
@@ -1768,6 +1776,7 @@
     <string name="this_is_a_meal_plan_once_saved_its_in">This is a meal plan. Once saved, it\'s in Nutrition.</string>
     <string name="this_is_a_workout_plan_once_saved_its_in">This is a workout plan. Once saved, it\'s in Training.</string>
     <string name="this_is_what_was_read_from_your_file">This is what was read from your file. Blank fields weren\'t in it. Give each day a day of the week, fix anything wrong, then save.</string>
+    <string name="this_link_leads_to_no_crew">This link does not lead to a crew. Ask whoever sent it for a new one.</string>
     <string name="this_message_isnt_available">This message isn\'t available.</string>
     <string name="this_message_was_deleted">This message was deleted.</string>
     <string name="this_month">This Month</string>
@@ -1955,6 +1964,7 @@
     <string name="what_next">What next?</string>
     <string name="what_should_your_coach_keep_in_view">What should your coach keep in view?</string>
     <string name="what_should_your_coach_know">What should your coach know?</string>
+    <string name="what_the_crew_will_see">The crew will see your name, whether you checked in and trained today, your check-in streak and how far you are in the week\'s challenge.</string>
     <string name="what_tipped_it">What tipped it</string>
     <string name="what_to_fix">What to Fix</string>
     <string name="what_would_you_like_to_log">What would you like to log?</string>

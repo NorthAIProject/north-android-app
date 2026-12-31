@@ -8,7 +8,7 @@ The Android app does everything the iOS app does, on the same backend. `docs/par
 
 ## Where it stands
 
-- Crews (E4) is under way on `feat/crews` (draft #45), plan in `docs/plans/phase-3-lane-e4-crews.md`. Done: tasks 1 to 3 (navigation, shared pieces, domain and data, with their unit tests). Not started: every screen, the flow, the full `check`. Everything else is merged.
+- Crews (E4) is under way on `feat/crews` (draft #45), plan in `docs/plans/phase-3-lane-e4-crews.md`. Done: tasks 1 to 6 (list, join question, challenge board), with unit, navigation and screenshot tests. Not started: the device flow, the full `check`, the parity rows. The join question's wording is Android's own and waits for the owner's word. Everything else is merged.
 - Phase 3 (features in the app) is done except **finding friends (E3)** and **Crews (E4, E5)**. The **Fitness screen (Lane C item 7)** is in, and reads Health Connect, see below.
 - Phase 4 (push, reminders, widgets, share, Health Connect, speech): Health Connect is done, see below. The rest has not started: `core/notifications` and `core/speech` are empty.
 - Phase 5 (3D figure and mascot) and Phase 6 (hardening, release) have not started.

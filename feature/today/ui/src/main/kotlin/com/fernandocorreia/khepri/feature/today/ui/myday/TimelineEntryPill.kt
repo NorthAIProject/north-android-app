@@ -23,6 +23,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
+import com.fernandocorreia.khepri.core.ui.R
 import com.fernandocorreia.khepri.feature.today.domain.model.TimelineEntry
 import com.fernandocorreia.khepri.feature.today.ui.R as TodayR
 
@@ -89,7 +90,7 @@ internal fun kindIcon(kind: String): Int =
         "food" -> TodayR.drawable.ic_food
         "hydration" -> TodayR.drawable.ic_water
         "sleep" -> TodayR.drawable.ic_sleep
-        "activity" -> TodayR.drawable.ic_run
+        "activity" -> R.drawable.ic_run
         "checkin" -> TodayR.drawable.ic_mood
         "habit" -> TodayR.drawable.ic_check_in_done
         "journal" -> TodayR.drawable.ic_journal

@@ -3,8 +3,8 @@ package com.fernandocorreia.khepri.feature.friends.ui.navigation
 import com.fernandocorreia.khepri.core.common.AccountScope
 import com.fernandocorreia.khepri.core.common.ApplicationScope
 import com.fernandocorreia.khepri.core.common.SignedInState
-import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.Outcome
+import com.fernandocorreia.khepri.core.model.isFinal
 import com.fernandocorreia.khepri.core.navigation.AppDestination
 import com.fernandocorreia.khepri.core.navigation.PendingLinks
 import com.fernandocorreia.khepri.feature.friends.domain.usecase.RedeemInvite
@@ -65,27 +65,9 @@ constructor(
                 sending.invite = invite
                 val answer = redeemInvite(invite.code)
                 sending.invite = null
-                if (answer.isFinal()) links.remove(invite)
+                if ((answer as? Outcome.Err)?.error?.isFinal != false) links.remove(invite)
                 if (answer == Outcome.Ok(true)) news.value = true
             }
         }
     }
 }
-
-/** Whether sending it again could not change the answer. */
-private fun Outcome<Boolean>.isFinal(): Boolean =
-    when (val error = (this as? Outcome.Err)?.error) {
-        null,
-        is AppError.NotFound,
-        is AppError.Conflict,
-        is AppError.FieldValidation,
-        is AppError.Refused,
-        AppError.InvalidResponse -> true
-        is AppError.Server -> error.status in REFUSALS && error.status !in WORTH_ANOTHER_TRY
-        else -> false
-    }
-
-private val REFUSALS = 400..499
-
-/** A timeout, and too many requests. */
-private val WORTH_ANOTHER_TRY = setOf(408, 429)

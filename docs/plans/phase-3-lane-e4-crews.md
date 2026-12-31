@@ -33,8 +33,9 @@ on its board.
   question. `ScreenAsk.JoinCrew` goes: nothing would consume it.
 - **The code stays on disk until the question is answered:** joined, already in, refused for good, or Cancel (Back says
   the same; a swipe does not close the sheet, so nothing closes it unanswered but the app). `WaitingCrewLink` opens the
-  sheet for a code still waiting at sign-in and each time the app comes forward, so a killed app, a dropped connection or
-  another link does not lose it.
+  sheet for a code still waiting at sign-in, launch included, so a killed app does not lose it. Not each time the app
+  comes forward: it would take the place of a sheet being filled in. A question another link pushed aside waits for the
+  next launch.
 - **A crew opens through `AppDestination.CrewChannel`,** from the list too, so a double tap opens one space. The route
   gains the name, when it is known, which heads the page before anything loads, as on iOS. A link for the crew already
   open reads its board again; in E5 it will also change the channel.
@@ -57,9 +58,9 @@ on its board.
 - [x] **2. Shared pieces moved:** `BlocksApi`, `ProgressLine`; `DataScope.Crews`.
 - [x] **3. Domain and data:** crews, preview, join, create, board, remove and leave, challenge, block. Request tests pin
   every path and body; the contract's goldens are the fixtures.
-- [ ] **4. Crews list,** with New Crew.
-- [ ] **5. Join sheet** and `WaitingCrewLink`.
-- [ ] **6. The board:** members, challenge, its editor, invite, remove, block, leave, not in the crew.
+- [x] **4. Crews list,** with New Crew.
+- [x] **5. Join sheet** and `WaitingCrewLink`.
+- [x] **6. The board:** members, challenge, its editor, invite, remove, block, leave, not in the crew.
 - [ ] **7. Flow `crews`:** a link tapped before signing in, the question, the board, a challenge set by its owner, a
   member blocked and removed, a crew started, a crew left, the same link twice; and a link tapped by somebody who then
   goes through onboarding. Seeds, `debug` and `minified`, Android 17 and 9.

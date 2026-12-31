@@ -787,5 +787,65 @@
     "es": "Health Connect · sincronizado %1$s",
     "pt-PT": "Health Connect · sincronizado %1$s",
     "pt-BR": "Health Connect · sincronizado %1$s"
+  },
+  "join": {
+    "en": "Join",
+    "es": "Unirme",
+    "pt-PT": "Entrar",
+    "pt-BR": "Entrar"
+  },
+  "what_the_crew_will_see": {
+    "en": "The crew will see your name, whether you checked in and trained today, your check-in streak and how far you are in the week's challenge.",
+    "es": "El grupo verá tu nombre, si hoy te registraste y entrenaste, tu racha de registros diarios y cómo vas en el reto de la semana.",
+    "pt-PT": "O grupo vai ver o teu nome, se hoje fizeste o registo e treinaste, a tua sequência de registos e como vais no desafio da semana.",
+    "pt-BR": "O grupo vai ver seu nome, se hoje você fez o registro e treinou, sua sequência de registros e como você vai no desafio da semana."
+  },
+  "this_link_leads_to_no_crew": {
+    "en": "This link does not lead to a crew. Ask whoever sent it for a new one.",
+    "es": "Este enlace no lleva a ningún grupo. Pide uno nuevo a quien te lo envió.",
+    "pt-PT": "Este link não leva a nenhum grupo. Pede um novo a quem to enviou.",
+    "pt-BR": "Este link não leva a nenhum grupo. Peça um novo a quem enviou."
+  },
+  "crews_did_not_load": {
+    "en": "Crews did not load",
+    "es": "No se pudieron cargar los grupos",
+    "pt-PT": "Não foi possível carregar os grupos",
+    "pt-BR": "Não foi possível carregar os grupos"
+  },
+  "this_crew_did_not_load": {
+    "en": "This crew did not load",
+    "es": "No se pudo cargar este grupo",
+    "pt-PT": "Não foi possível carregar este grupo",
+    "pt-BR": "Não foi possível carregar este grupo"
+  },
+  "text_1_person": {
+    "en": "1 person",
+    "es": "1 persona",
+    "pt-PT": "1 pessoa",
+    "pt-BR": "1 pessoa"
+  },
+  "text_1_day_check_in_streak": {
+    "en": "1-day check-in streak",
+    "es": "Racha de 1 día de registro diario",
+    "pt-PT": "Sequência de 1 dia de registos",
+    "pt-BR": "Sequência de 1 dia de registros"
+  },
+  "text_1_check_in_each": {
+    "en": "1 check-in each, Monday to Sunday.",
+    "es": "1 registro diario cada uno, de lunes a domingo.",
+    "pt-PT": "1 registo cada um, de segunda a domingo.",
+    "pt-BR": "1 registro cada um, de segunda a domingo."
+  },
+  "text_1_workout_each": {
+    "en": "1 workout each, Monday to Sunday.",
+    "es": "1 entrenamiento cada uno, de lunes a domingo.",
+    "pt-PT": "1 treino cada um, de segunda a domingo.",
+    "pt-BR": "1 treino cada um, de segunda a domingo."
+  },
+  "once_a_week": {
+    "en": "Once a week",
+    "es": "Una vez a la semana",
+    "pt-PT": "Uma vez por semana",
+    "pt-BR": "Uma vez por semana"
   }
 }
