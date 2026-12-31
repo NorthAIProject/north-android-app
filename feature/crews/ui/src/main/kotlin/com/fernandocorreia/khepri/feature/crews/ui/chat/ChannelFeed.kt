@@ -140,7 +140,8 @@ internal class ChannelFeed(private val place: ChannelPlace, private val read: Re
 
 private fun FeedState.covers(message: CrewMessage): Boolean {
     if (messages.any { it.id == message.id }) return true
-    return isLoaded && (!hasOlder || message.seq >= messages.minOf(CrewMessage::seq))
+    val oldest = messages.firstOrNull()?.seq ?: reached
+    return isLoaded && (!hasOlder || message.seq >= oldest)
 }
 
 /** Somebody reading history keeps their place: the pages before the newest are read too, as far as [oldest]. */

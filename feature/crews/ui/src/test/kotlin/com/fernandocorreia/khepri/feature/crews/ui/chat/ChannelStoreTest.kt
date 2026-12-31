@@ -218,8 +218,19 @@ class ChannelStoreTest : CrewsModelTest() {
         chat.asked.clear()
         live(CrewLiveEvent.Connected)
         assertEquals(listOf("newest"), chat.asked)
-        send(ChannelEvent.LoadOlder, ChannelEvent.LoadOlder)
+        send(ChannelEvent.LoadOlder)
         assertEquals(listOf("1", "2", "3", "4"), bodies)
+    }
+
+    @Test
+    fun `a change to an old message is no trouble where everything read is gone`() {
+        repeat(5) { chat.seed("$it") }
+        chat.pageSize = 2
+        store
+        chat.hide("m4", "m5")
+        live(CrewLiveEvent.Changed("m4"), CrewLiveEvent.Changed("m5"), CrewLiveEvent.Changed("m1"))
+        assertEquals(emptyList<String>(), bodies)
+        assertNull(state.error)
     }
 
     @Test
