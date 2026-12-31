@@ -6,6 +6,7 @@ import com.fernandocorreia.khepri.core.common.CrewUnread
 import com.fernandocorreia.khepri.core.common.SignOutCleaner
 import com.fernandocorreia.khepri.core.network.di.ApiServices
 import com.fernandocorreia.khepri.feature.crews.data.repository.CrewMessagesRepositoryImpl
+import com.fernandocorreia.khepri.feature.crews.data.repository.CrewPages
 import com.fernandocorreia.khepri.feature.crews.data.repository.CrewSpaceRepositoryImpl
 import com.fernandocorreia.khepri.feature.crews.data.repository.CrewUnreadCounts
 import com.fernandocorreia.khepri.feature.crews.data.repository.CrewsRepositoryImpl
@@ -31,10 +32,12 @@ internal abstract class CrewsDataModule {
 
     @Binds internal abstract fun unread(impl: CrewUnreadCounts): CrewUnread
 
-    // The session clears both at sign-out.
+    // The session clears these at sign-out.
     @Binds @IntoSet internal abstract fun outbox(outbox: CrewOutbox): SignOutCleaner
 
     @Binds @IntoSet internal abstract fun counts(counts: CrewUnreadCounts): SignOutCleaner
+
+    @Binds @IntoSet internal abstract fun pages(pages: CrewPages): SignOutCleaner
 
     internal companion object {
         @Provides internal fun crewsApi(services: ApiServices): CrewsApi = services.create()

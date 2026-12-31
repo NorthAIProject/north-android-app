@@ -54,7 +54,8 @@ internal class MessageWriter(
         feed.drop { it.id == message.id }
         pins.drop { it.id == message.id }
         val answer = change.report(crewId, message.id, reason, note)
-        if (answer is Outcome.Err && shown) feed.merge(listOf(message))
+        // Read again: a page asked for before the report may have brought it back, and others may quote it.
+        if (answer is Outcome.Ok) feed.load() else if (shown) feed.merge(listOf(message))
         pins.load()
         return (answer as? Outcome.Err)?.error
     }

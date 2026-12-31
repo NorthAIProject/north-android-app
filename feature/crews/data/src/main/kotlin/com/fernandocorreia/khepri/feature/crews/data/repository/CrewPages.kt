@@ -6,6 +6,8 @@ import com.fernandocorreia.khepri.core.api.model.CrewSpaceDto
 import com.fernandocorreia.khepri.core.common.ApplicationScope
 import com.fernandocorreia.khepri.core.common.Cached
 import com.fernandocorreia.khepri.core.common.DataChangeBus
+import com.fernandocorreia.khepri.core.common.SignOutCleaner
+import com.fernandocorreia.khepri.core.common.SignOutReason
 import com.fernandocorreia.khepri.core.common.reloads
 import com.fernandocorreia.khepri.core.database.snapshot.AccountSnapshots
 import com.fernandocorreia.khepri.core.database.snapshot.Prune
@@ -45,12 +47,11 @@ constructor(
     private val unread: CrewUnreadCounts,
     bus: DataChangeBus,
     @ApplicationScope scope: CoroutineScope,
-) {
+) : SignOutCleaner {
     /** A write and a [forget] never cross. */
     private val disk = Mutex()
 
     /** How often something was forgotten: an answer asked for before the last time may hold what was hidden. */
-    @Suppress("AccountStateNeedsCleaner") // A count; the pages are in AccountSnapshots.
     private var forgotten = 0
 
     init {
@@ -68,7 +69,7 @@ constructor(
         prune: (T) -> Prune? = { null },
         call: suspend () -> Response<D>,
     ): Outcome<T> {
-        val before = disk.withLock { forgotten }
+        val before = mark()
         val answer = apiCall(map = { it to snapshot.map(it) }, call)
         if (answer is Outcome.Ok) {
             val (body, value) = answer.value
@@ -79,6 +80,24 @@ constructor(
             }
         }
         return answer.map { it.second }
+    }
+
+    /** Taken before a question whose answer is to [revise] something. */
+    suspend fun mark(): Int = disk.withLock { forgotten }
+
+    /**
+     * Changes what is kept as [snapshot], if anything is and nothing was forgotten since [mark]. [how] answers null to
+     * leave it.
+     */
+    suspend fun <D : Any, T> revise(snapshot: Snapshot<D, T>, mark: Int, how: (D) -> D?) = disk.withLock {
+        val kept = if (mark == forgotten) stored(Snapshot(snapshot.key, snapshot.serializer) { it }) else null
+        val revised = kept?.let(how)
+        if (revised != null) snapshots.refresh(snapshot, fetch = { Outcome.Ok(revised) })
+    }
+
+    /** The database empties itself; an answer still on its way is not kept for whoever signs in next. */
+    override suspend fun afterLogout(reason: SignOutReason) {
+        disk.withLock { forgotten++ }
     }
 
     suspend fun forgetAll() = forget(ALL)

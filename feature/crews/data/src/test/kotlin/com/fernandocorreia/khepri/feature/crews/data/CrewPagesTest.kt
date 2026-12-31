@@ -74,6 +74,49 @@ class CrewPagesTest : CrewsDataTest() {
         }
 
     @Test
+    fun `what came after the newest page is kept with it, unless something is missing between`() =
+        runBlocking<Unit> {
+            readAll()
+            answer("""{"messages":[${message(4, "four")}]}""")
+            messages.page(CREW, GENERAL, PageCursor.After(3))
+            assertEquals(listOf(1L, 2L, 3L, 4L), messages.stored(CREW, GENERAL)?.messages?.map { it.seq })
+            answer("""{"messages":[${message(9, "nine")}]}""")
+            messages.page(CREW, GENERAL, PageCursor.After(8))
+            assertEquals(4, messages.stored(CREW, GENERAL)?.messages?.size)
+        }
+
+    @Test
+    fun `a message somebody deleted is deleted in the kept page, and one hidden from you takes the page away`() =
+        runBlocking<Unit> {
+            readAll()
+            answer("""{"id":"$THIRD","seq":3,"channelId":"$GENERAL","kind":"text","deleted":true}""")
+            messages.message(CREW, THIRD)
+            assertEquals(true, messages.stored(CREW, GENERAL)?.messages?.last()?.isDeleted)
+            answer("""{"error":{"code":"not_found","message":"Not found."}}""", code = 404)
+            messages.message(CREW, THIRD)
+            assertKept(crew = true, page = false)
+        }
+
+    @Test
+    fun `a page asked for before the sign-out is not kept for the next account`() =
+        runBlocking<Unit> {
+            server.enqueue(
+                MockResponse.Builder()
+                    .addHeader("Content-Type", "application/json")
+                    .body(golden("crew-messages"))
+                    .headersDelay(500, TimeUnit.MILLISECONDS)
+                    .build()
+            )
+            val page = async(Dispatchers.Default) { messages.page(CREW, GENERAL, PageCursor.Newest) }
+            sent()
+            account.value = null
+            pages.afterLogout(SignOutReason.Explicit)
+            account.value = LEO
+            assertEquals(true, page.await() is Outcome.Ok)
+            assertKept(crew = false, page = false)
+        }
+
+    @Test
     fun `a report and a block wherever it was made drop every crew and page, not the list`() =
         runBlocking<Unit> {
             readAll()
@@ -190,6 +233,18 @@ class CrewPagesTest : CrewsDataTest() {
         }
 
     @Test
+    fun `leaving a crew while the counts are asked for asks for the others' again`() =
+        runBlocking<Unit> {
+            count(4)
+            server.enqueue(counts(5).newBuilder().headersDelay(300, TimeUnit.MILLISECONDS).build())
+            unread.refresh()
+            sent()
+            answer("""{"crews":[{"crewId":"$GENERAL","unread":2}],"total":2}""")
+            pages.leave(CREW)
+            eventually { unread.counts.value == UnreadCounts(2, mapOf(GENERAL to 2)) }
+        }
+
+    @Test
     fun `it asks once the server knows what was read`() =
         runBlocking<Unit> {
             server.enqueue(MockResponse.Builder().code(204).headersDelay(300, TimeUnit.MILLISECONDS).build())
@@ -209,9 +264,17 @@ class CrewPagesTest : CrewsDataTest() {
         eventually { this.unread.counts.value.total == unread }
     }
 
+    private fun message(seq: Int, body: String) =
+        """{"id":"10000000-0000-0000-0000-00000000000$seq","seq":$seq,"channelId":"$GENERAL","kind":"text",""" +
+            """"body":"$body","author":{"id":"$LEO","name":"Leo"},"createdAt":"2026-10-20T08:00:00Z"}"""
+
     private fun counts(unread: Int) =
         MockResponse.Builder()
             .addHeader("Content-Type", "application/json")
             .body("""{"crews":[{"crewId":"$CREW","unread":$unread,"mentions":1}],"total":$unread}""")
             .build()
+
+    private companion object {
+        const val THIRD = "10000000-0000-0000-0000-000000000003"
+    }
 }

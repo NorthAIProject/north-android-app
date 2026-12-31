@@ -37,13 +37,18 @@ appear while it is open; and the More tab, the Crews row and each crew show what
 - **Leaving is not being removed.** The server may tell the stream of your leaving before it answers the request, so
   "You're no longer in this crew" also waits for that answer, on both halves.
 - **Read means seen:** the Chat half in front, the app started, and the newest message on screen.
+- **The channel knows how far it was read without a gap,** and reads on from there. iOS goes by the newest message it
+  shows, so one that crosses yours stays missing until the next connection. A change to a message from before what was
+  read stays out, or the messages between would seem not to exist.
+- **Somebody blocked anywhere in the app** goes from the open chat at once; the server's stream does not tell.
 - **A send outlives the page.** It runs on the account's scope, and what is on its way or failed is kept in memory for
   the account: leaving the page neither cuts it nor loses a failed one. iOS loses it.
 - **Offline (Android only):** the list of crews, each opened crew and each opened channel's newest page, cache first on
   `AccountSnapshots`. The list too, or nothing could be reached without a network. A page from disk can be read, not acted
   on, until the server has answered. Nothing hidden comes back from disk: a report, or a block made anywhere in the app,
   drops every stored crew and page; a message of yours deleted drops its crew's pages; and a crew you left, were taken out
-  of or no longer find in the list goes whole. An answer asked for before any of these is not stored after it.
+  of or no longer find in the list goes whole. An answer asked for before any of these, or before a sign-out, is not
+  stored after it. The newest page grows with what is read after it, and follows edits and deletions that are heard of.
 - **The unread counts** are an interface in `:core:common`, since the tab bar is in `:app` and More in settings. Asked
   again when the app comes forward, when Crews loads and when a space closes; emptied at sign-out. An older answer never
   overwrites a newer one, and a question waits for what is just being marked as read.

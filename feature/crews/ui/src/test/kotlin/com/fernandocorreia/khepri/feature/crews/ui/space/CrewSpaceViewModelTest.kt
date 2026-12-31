@@ -2,6 +2,7 @@ package com.fernandocorreia.khepri.feature.crews.ui.space
 
 import androidx.lifecycle.SavedStateHandle
 import com.fernandocorreia.khepri.core.model.AppError
+import com.fernandocorreia.khepri.core.model.DataScope
 import com.fernandocorreia.khepri.core.model.Outcome
 import com.fernandocorreia.khepri.core.navigation.Route
 import com.fernandocorreia.khepri.core.testing.immediateAccountWrites
@@ -63,6 +64,7 @@ class CrewSpaceViewModelTest : CrewsModelTest() {
                     SetCrewNotify(space, immediateAccountWrites()),
                     FakeSession(ME),
                     unread,
+                    bus,
                 ),
                 channelStores(chat, BlockMember(server, writes), outbox),
                 navigator,
@@ -187,6 +189,17 @@ class CrewSpaceViewModelTest : CrewsModelTest() {
         chat.readError = AppError.NotFound(null)
         channel(ChannelEvent.Reload)
         assertEquals("legs", state.channel?.id)
+    }
+
+    @Test
+    fun `somebody blocked anywhere else is gone from the chat too`() {
+        chat.seed("hello")
+        chat.seed("mine", ME)
+        assertEquals(2, state.chat?.feed?.messages?.size)
+        chat.hideAuthor("leo")
+        bus.changed(DataScope.Social)
+        settle()
+        assertEquals(listOf("mine"), state.chat?.feed?.messages?.map { it.body })
     }
 
     @Test

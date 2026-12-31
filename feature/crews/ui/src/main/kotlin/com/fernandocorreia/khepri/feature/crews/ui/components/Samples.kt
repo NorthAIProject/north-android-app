@@ -77,4 +77,8 @@ internal val previewSpace =
         listOf(CrewChannel("general", "general", isDefault = true), CrewChannel("legs", "leg-day", false, 3, 1)),
     )
 
-internal val previewChat = ChannelUiState("general", FeedState(previewMessages, hasOlder = true, isLoaded = true))
+internal val previewChat =
+    ChannelUiState(
+        "general",
+        FeedState(previewMessages, hasOlder = true, isLoaded = true, reached = previewMessages.last().seq),
+    )

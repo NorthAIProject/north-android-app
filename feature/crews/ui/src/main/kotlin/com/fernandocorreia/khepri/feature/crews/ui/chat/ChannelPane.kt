@@ -88,8 +88,8 @@ private fun Messages(
     val isAtEnd by remember(list, tolerance) { derivedStateOf { list.isAtEnd(tolerance) } }
     val send by rememberUpdatedState(onEvent)
     // Read is what somebody had in front of them: the app, this channel, and its end.
-    LifecycleStartEffect(isAtEnd, newest?.seq, chat.feed.isLoaded) {
-        if (isAtEnd && newest != null && chat.feed.isLoaded) send(ChannelEvent.SeenNewest)
+    LifecycleStartEffect(isAtEnd, chat.feed.reached, chat.feed.isLoaded) {
+        if (isAtEnd && chat.feed.reached > 0 && chat.feed.isLoaded) send(ChannelEvent.SeenNewest)
         onStopOrDispose {}
     }
     LazyColumn(

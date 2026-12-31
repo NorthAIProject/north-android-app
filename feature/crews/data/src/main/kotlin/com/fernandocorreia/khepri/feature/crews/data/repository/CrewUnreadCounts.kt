@@ -40,17 +40,29 @@ constructor(
     /** Moves on with each question and each thing forgotten, so a slow answer never brings back an older count. */
     private var generation = 0
 
+    /** The newest question has no answer yet. */
+    private var isAsking = false
+
     /** How many channels are being marked as read. */
     private val marking = MutableStateFlow(0)
 
     override fun refresh() {
         if (signedIn.get().account.value == null) return
-        val asked = synchronized(lock) { ++generation }
+        val asked =
+            synchronized(lock) {
+                isAsking = true
+                ++generation
+            }
         scope.launch {
             // The server would still count what it is being told was read.
             marking.first { it == 0 }
             val answer = apiCall(map = { it.toCounts() }) { crews.listCrewUnread() }
-            if (answer is Outcome.Ok) synchronized(lock) { if (asked == generation) mutable.value = answer.value }
+            synchronized(lock) {
+                if (asked == generation) {
+                    isAsking = false
+                    if (answer is Outcome.Ok) mutable.value = answer.value
+                }
+            }
         }
     }
 
@@ -64,16 +76,23 @@ constructor(
         }
     }
 
-    /** You are no longer in the crew. */
-    fun forget(crewId: String) =
-        synchronized(lock) {
-            generation++
-            mutable.update { it.without(crewId) }
-        }
+    /**
+     * You are no longer in the crew. An answer on its way may still count it, so the other crews are asked for again.
+     */
+    fun forget(crewId: String) {
+        val wasAsking =
+            synchronized(lock) {
+                generation++
+                mutable.update { it.without(crewId) }
+                isAsking
+            }
+        if (wasAsking) refresh()
+    }
 
     override suspend fun afterLogout(reason: SignOutReason) =
         synchronized(lock) {
             generation++
+            isAsking = false
             mutable.value = UnreadCounts()
         }
 }

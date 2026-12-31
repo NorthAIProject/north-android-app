@@ -209,6 +209,64 @@ class ChannelStoreTest : CrewsModelTest() {
     }
 
     @Test
+    fun `a change to a message from before what was read stays out`() {
+        repeat(5) { chat.seed("$it") }
+        chat.pageSize = 2
+        store
+        live(CrewLiveEvent.Changed("m1"))
+        assertEquals(listOf("3", "4"), bodies)
+        chat.asked.clear()
+        live(CrewLiveEvent.Connected)
+        assertEquals(listOf("newest"), chat.asked)
+        send(ChannelEvent.LoadOlder, ChannelEvent.LoadOlder)
+        assertEquals(listOf("1", "2", "3", "4"), bodies)
+    }
+
+    @Test
+    fun `somebody else's message from just before yours is not lost, and not told as read before it shows`() {
+        chat.seed("one")
+        store
+        val theirs = chat.seed("theirs")
+        val held = hold()
+        write("mine")
+        send(ChannelEvent.SeenNewest)
+        assertEquals(listOf("one", "mine"), bodies)
+        assertEquals(listOf("read 1"), chat.asked.filter { it.startsWith("read") })
+        held.complete(Unit)
+        settle()
+        live(posted(theirs))
+        assertEquals(listOf("one", "theirs", "mine"), bodies)
+        send(ChannelEvent.SeenNewest)
+        assertEquals(listOf("read 1", "read 3"), chat.asked.filter { it.startsWith("read") })
+    }
+
+    @Test
+    fun `a message that comes before the channel was ever read reads its newest page, not all of it`() {
+        repeat(5) { chat.seed("$it") }
+        chat.pageSize = 2
+        chat.readError = offline
+        store
+        chat.readError = null
+        live(posted(chat.seed("5")))
+        assertEquals(listOf("4", "5"), bodies)
+        assertTrue(state.feed.isLoaded)
+        assertTrue(state.feed.hasOlder)
+    }
+
+    @Test
+    fun `a page asked for before a report does not bring the message back`() {
+        val one = chat.seed("one")
+        chat.seed("two")
+        store
+        val held = hold()
+        live(CrewLiveEvent.Connected)
+        send(ChannelEvent.Act(MessageAction.Report, one), ChannelEvent.Report(ReportReason.Spam, ""))
+        held.complete(Unit)
+        settle()
+        assertEquals(listOf("two"), bodies)
+    }
+
+    @Test
     fun `a failed read says why and keeps what is there`() {
         chat.seed("one")
         store

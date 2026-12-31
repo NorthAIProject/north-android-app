@@ -3,10 +3,14 @@ package com.fernandocorreia.khepri.feature.crews.data.repository
 import com.fernandocorreia.khepri.core.api.endpoint.CrewsApi
 import com.fernandocorreia.khepri.core.api.endpoint.ModerationApi
 import com.fernandocorreia.khepri.core.api.model.CrewEditMessageDto
+import com.fernandocorreia.khepri.core.api.model.CrewMessageDto
+import com.fernandocorreia.khepri.core.api.model.CrewMessagePageDto
 import com.fernandocorreia.khepri.core.api.model.CrewReadRequestDto
 import com.fernandocorreia.khepri.core.api.model.CrewReportRequestDto
 import com.fernandocorreia.khepri.core.api.model.CrewSendMessageDto
+import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.Outcome
+import com.fernandocorreia.khepri.core.model.map
 import com.fernandocorreia.khepri.core.network.apiCall
 import com.fernandocorreia.khepri.core.network.apiCallUnit
 import com.fernandocorreia.khepri.feature.crews.data.remote.toMessage
@@ -19,6 +23,7 @@ import com.fernandocorreia.khepri.feature.crews.domain.model.ReportReason
 import com.fernandocorreia.khepri.feature.crews.domain.repository.CrewMessagesRepository
 import com.fernandocorreia.khepri.feature.crews.domain.repository.PageCursor
 import javax.inject.Inject
+import retrofit2.Response
 
 /** The messages of iOS `CrewChatService`. */
 @Suppress("TooManyFunctions") // One for each call.
@@ -39,12 +44,20 @@ constructor(
                 pages.ask(CrewPages.channel(crewId, channelId)) { crews.listCrewMessages(crewId, channelId) }
             is PageCursor.Before ->
                 apiCall(map = { it.toPage() }) { crews.listCrewMessages(crewId, channelId, before = cursor.seq) }
-            is PageCursor.After ->
-                apiCall(map = { it.toPage() }) { crews.listCrewMessages(crewId, channelId, after = cursor.seq) }
+            is PageCursor.After -> {
+                val mark = pages.mark()
+                apiCall(map = { it to it.toPage() }) { crews.listCrewMessages(crewId, channelId, after = cursor.seq) }
+                    .map { (more, page) ->
+                        pages.revise(CrewPages.channel(crewId, channelId), mark) { it.followedBy(more, cursor.seq) }
+                        page
+                    }
+            }
         }
 
     override suspend fun message(crewId: String, id: String): Outcome<CrewMessage> =
-        apiCall(map = { it.toMessage() }) { crews.getCrewMessage(crewId, id) }
+        keeping(crewId) { crews.getCrewMessage(crewId, id) }
+            // Hidden from you now: the kept pages may still show it.
+            .also { if ((it as? Outcome.Err)?.error is AppError.NotFound) pages.forgetMessages(crewId) }
 
     override suspend fun pins(crewId: String, channelId: String): Outcome<List<CrewMessage>> =
         apiCall(map = { list -> list.messages.map { it.toMessage() } }) { crews.listCrewPins(crewId, channelId) }
@@ -59,7 +72,16 @@ constructor(
         }
 
     override suspend fun edit(crewId: String, id: String, body: String): Outcome<CrewMessage> =
-        apiCall(map = { it.toMessage() }) { crews.editCrewMessage(crewId, id, CrewEditMessageDto(body)) }
+        keeping(crewId) { crews.editCrewMessage(crewId, id, CrewEditMessageDto(body)) }
+
+    /** The message [call] answers with, which takes its older self's place in the kept page. */
+    private suspend fun keeping(crewId: String, call: suspend () -> Response<CrewMessageDto>): Outcome<CrewMessage> {
+        val mark = pages.mark()
+        return apiCall(map = { it to it.toMessage() }, call).map { (dto, message) ->
+            dto.channelId?.let { channel -> pages.revise(CrewPages.channel(crewId, channel), mark) { it.with(dto) } }
+            message
+        }
+    }
 
     override suspend fun delete(crewId: String, id: String): Outcome<Unit> = apiCallUnit {
         crews.deleteCrewMessage(crewId, id)
@@ -88,3 +110,15 @@ constructor(
 
     override suspend fun acceptTerms(): Outcome<Unit> = apiCallUnit { moderation.acceptModerationTerms() }
 }
+
+/** The newest page with [more] after it, from [after] on; null when nothing came or it would leave a gap. */
+private fun CrewMessagePageDto.followedBy(more: CrewMessagePageDto, after: Long): CrewMessagePageDto? {
+    val top = messages.maxOfOrNull { it.seq ?: 0 } ?: 0
+    if (more.messages.isEmpty() || top < after) return null
+    val all = (messages + more.messages).associateBy(CrewMessageDto::id).values.toList()
+    return CrewMessagePageDto(all.takeLast(MessagePage.SIZE), hasMore == true || all.size > MessagePage.SIZE)
+}
+
+private fun CrewMessagePageDto.with(message: CrewMessageDto): CrewMessagePageDto? =
+    if (messages.none { it.id == message.id }) null
+    else copy(messages = messages.map { if (it.id == message.id) message else it })

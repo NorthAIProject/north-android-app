@@ -19,6 +19,8 @@ data class FeedState(
     val isLoadingOlder: Boolean = false,
     /** The server has answered once. */
     val isLoaded: Boolean = false,
+    /** The newest message up to which nothing is missing. One you sent may show beyond it. */
+    val reached: Long = 0,
     /** Why the last read failed; the messages stay. */
     val error: AppError? = null,
 )
@@ -36,10 +38,6 @@ internal class ChannelFeed(private val place: ChannelPlace, private val read: Re
 
     /** Moves on with each [load] that lands, so a page asked for before it can tell that it is stale. */
     private var generation = 0
-
-    /** The newest message there is, as far as is known: what [catchUp] reads after. */
-    val newest: Long
-        get() = state.value.messages.maxOfOrNull(CrewMessage::seq) ?: 0
 
     /** What was on disk, until the server answers: to be read, not acted on. */
     suspend fun showStored() {
@@ -70,6 +68,7 @@ internal class ChannelFeed(private val place: ChannelPlace, private val read: Re
                 messages = page.messages.with(arrived),
                 hasOlder = page.hasOlder,
                 isLoaded = true,
+                reached = top,
                 error = null,
             )
         }
@@ -82,33 +81,43 @@ internal class ChannelFeed(private val place: ChannelPlace, private val read: Re
         val asked = generation
         when (val page = read.page(place, PageCursor.Before(oldest.seq))) {
             // A page from before a reload may bring back what the reload dropped, or leave a gap.
-            is Outcome.Ok -> if (asked == generation) prepend(page.value)
+            is Outcome.Ok ->
+                if (asked == generation) {
+                    mutable.update {
+                        val messages = it.messages.with(page.value.messages)
+                        it.copy(messages = messages, hasOlder = page.value.hasOlder, error = null)
+                    }
+                }
             is Outcome.Err -> fail(page.error)
         }
         mutable.update { it.copy(isLoadingOlder = false) }
     }
 
-    private fun prepend(page: MessagePage) = mutable.update {
-        it.copy(messages = it.messages.with(page.messages), hasOlder = page.hasOlder, error = null)
-    }
+    /** Reads on from where nothing is missing. Before the first answer that is nowhere, and the newest page is read. */
+    suspend fun catchUp() = if (state.value.isLoaded) catchingUp.run(::readOn) else load()
 
-    /** Reads what came after the newest message. */
-    suspend fun catchUp() = catchingUp.run {
+    private suspend fun readOn() {
         do {
             val asked = generation
-            val page = read.page(place, PageCursor.After(newest))
+            val page = read.page(place, PageCursor.After(state.value.reached))
             if (page is Outcome.Err) fail(page.error)
             val isStale = asked != generation
             val messages = (page as? Outcome.Ok)?.value?.messages.orEmpty()
-            if (!isStale) merge(messages)
+            if (!isStale) {
+                merge(messages)
+                mutable.update { it.copy(reached = maxOf(it.reached, messages.lastOrNull()?.seq ?: 0)) }
+            }
             // A full page may not be the last one, and the server does not say.
         } while (page is Outcome.Ok && (isStale || messages.size >= MessagePage.SIZE))
     }
 
-    /** Reads one message again. One you may no longer see is gone, which is no error. */
+    /**
+     * Reads one message again. One you may no longer see is gone, which is no error; one from before what was read
+     * stays out, or the messages between would seem not to exist.
+     */
     suspend fun reread(id: String) {
         when (val answer = read.message(place, id)) {
-            is Outcome.Ok -> merge(listOf(answer.value))
+            is Outcome.Ok -> if (state.value.covers(answer.value)) merge(listOf(answer.value))
             is Outcome.Err -> if (answer.error is AppError.NotFound) drop { it.id == id } else fail(answer.error)
         }
     }
@@ -127,6 +136,11 @@ internal class ChannelFeed(private val place: ChannelPlace, private val read: Re
     fun forgetError() = mutable.update { it.copy(error = null) }
 
     private fun fail(error: AppError) = mutable.update { it.copy(error = error) }
+}
+
+private fun FeedState.covers(message: CrewMessage): Boolean {
+    if (messages.any { it.id == message.id }) return true
+    return isLoaded && (!hasOlder || message.seq >= messages.minOf(CrewMessage::seq))
 }
 
 /** Somebody reading history keeps their place: the pages before the newest are read too, as far as [oldest]. */

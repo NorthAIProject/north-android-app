@@ -66,7 +66,10 @@ constructor(
             is ChannelEvent.Retry -> outbox.retry(place, event.id)
             is ChannelEvent.Discard -> outbox.discard(place, event.id)
             ChannelEvent.LoadOlder -> scope.launch { feed.loadOlder() }
-            ChannelEvent.Reload -> scope.launch { feed.load() }
+            ChannelEvent.Reload -> {
+                scope.launch { feed.load() }
+                scope.launch { pins.load() }
+            }
             ChannelEvent.SeenNewest -> markRead()
             is ChannelEvent.OpenMenu -> own.update { it.copy(menuFor = event.message.id) }
             ChannelEvent.CloseMenu -> own.update { it.copy(menuFor = null) }
@@ -98,7 +101,8 @@ constructor(
             CrewLiveEvent.Connected,
             CrewLiveEvent.Resync -> scope.launch { feed.load() }
             is CrewLiveEvent.Posted ->
-                if (event.channelId == place.channelId && event.seq > feed.newest) scope.launch { feed.catchUp() }
+                if (event.channelId == place.channelId && event.seq > feed.state.value.reached)
+                    scope.launch { feed.catchUp() }
             is CrewLiveEvent.Changed -> scope.launch { feed.reread(event.messageId) }
             CrewLiveEvent.Channels,
             is CrewLiveEvent.Removed -> Unit
@@ -117,7 +121,10 @@ constructor(
         val isNew = stoppedByRules?.containsAll(stopped) == false
         stoppedByRules = stopped
         own.update { it.copy(outgoing = waiting, rules = if (isNew) it.rules ?: RulesState() else it.rules) }
-        if (sent.isNotEmpty()) outbox.taken(place, sent.mapTo(mutableSetOf(), Outgoing::id))
+        if (sent.isEmpty()) return
+        outbox.taken(place, sent.mapTo(mutableSetOf(), Outgoing::id))
+        // Somebody else's may have come just before it.
+        scope.launch { feed.catchUp() }
     }
 
     private fun compose(change: (ComposerState) -> ComposerState) = own.update {
@@ -186,7 +193,7 @@ constructor(
 
     /** Nobody asked for it, so a failure is not shown: the next message seen says it again. */
     private fun markRead() {
-        val newest = feed.newest
+        val newest = feed.state.value.reached
         if (newest <= read) return
         val before = read
         read = newest

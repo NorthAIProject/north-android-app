@@ -111,6 +111,7 @@ class CrewsNavigationTest {
                             SetCrewNotify(space, immediateAccountWrites()),
                             FakeSession("u1"),
                             unread,
+                            bus,
                         )
                     val stores = channelStores(chat, BlockMember(server, writes), outbox)
                     CrewSpaceViewModel(it, access, stores, navigator, clock, SavedStateHandle())

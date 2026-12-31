@@ -82,6 +82,7 @@ onFlowComplete:
 - takeScreenshot: pins
 - tapOn:
     id: "pins-done"
+- waitForAnimationToEnd
 - longPressOn: ".*Bring water.*"
 - tapOn:
     id: "message-reply"
@@ -99,7 +100,10 @@ onFlowComplete:
       id: "composer-about"
     timeout: 10000
 - extendedWaitUntil:
-    visible: ".*Two bottles.*"
+    visible:
+      id: "message-.*"
+      containsDescendants:
+        - text: ".*Two bottles.*"
     timeout: 20000
 - longPressOn: ".*Two bottles.*"
 - tapOn:
@@ -110,7 +114,10 @@ onFlowComplete:
 - tapOn:
     id: "send"
 - extendedWaitUntil:
-    visible: ".*Two bottles and a banana.*"
+    visible:
+      id: "message-.*"
+      containsDescendants:
+        - text: ".*Two bottles and a banana.*"
     timeout: 20000
 - takeScreenshot: replied
 - longPressOn: ".*Two bottles and a banana.*"
@@ -200,12 +207,21 @@ onFlowComplete:
 - killApp
 - launchApp:
     stopApp: false
-- openLink: khepri://crews
+# The chat is open again, from what is on disk; so is the list, and the crew from it.
 - extendedWaitUntil:
-    visible: "Morning runners.*"
+    visible: ".*Missed you.*"
     timeout: 30000
-- tapOn: "Morning runners.*"
+- assertVisible: ".*On the train.*"
+- takeScreenshot: offline
+- tapOn:
+    id: "section-back"
+- extendedWaitUntil:
+    visible:
+      id: "crew-.*"
+    timeout: 20000
+- takeScreenshot: offline-list
+- tapOn:
+    id: "crew-.*"
 - extendedWaitUntil:
     visible: ".*Missed you.*"
     timeout: 20000
-- takeScreenshot: offline

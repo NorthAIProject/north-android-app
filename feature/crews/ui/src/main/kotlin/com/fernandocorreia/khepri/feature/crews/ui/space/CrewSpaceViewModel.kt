@@ -4,7 +4,10 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.fernandocorreia.khepri.core.common.CrewUnread
+import com.fernandocorreia.khepri.core.common.DataChangeBus
 import com.fernandocorreia.khepri.core.common.SignedInState
+import com.fernandocorreia.khepri.core.common.reloads
+import com.fernandocorreia.khepri.core.model.DataScope
 import com.fernandocorreia.khepri.core.model.Outcome
 import com.fernandocorreia.khepri.core.navigation.Navigator
 import com.fernandocorreia.khepri.core.navigation.Route
@@ -16,6 +19,7 @@ import com.fernandocorreia.khepri.feature.crews.domain.model.closesCrew
 import com.fernandocorreia.khepri.feature.crews.domain.usecase.FollowCrew
 import com.fernandocorreia.khepri.feature.crews.domain.usecase.LoadCrewSpace
 import com.fernandocorreia.khepri.feature.crews.domain.usecase.SetCrewNotify
+import com.fernandocorreia.khepri.feature.crews.ui.chat.ChannelEvent
 import com.fernandocorreia.khepri.feature.crews.ui.chat.ChannelStore
 import com.fernandocorreia.khepri.feature.crews.ui.chat.OneAtATime
 import dagger.assisted.Assisted
@@ -42,6 +46,7 @@ constructor(
     internal val setNotify: SetCrewNotify,
     internal val signedIn: SignedInState,
     internal val unread: CrewUnread,
+    internal val bus: DataChangeBus,
 )
 
 /**
@@ -78,6 +83,10 @@ constructor(
         viewModelScope.launch {
             crew.load.stored(route.crewId)?.let(::showStored)
             load()
+        }
+        // Blocked on the other half or in Friends, somebody's messages go from the chat too; the stream does not say.
+        viewModelScope.launch {
+            crew.bus.reloads(DataScope.Social).collect { channel.store?.onEvent(ChannelEvent.Reload) }
         }
     }
 
