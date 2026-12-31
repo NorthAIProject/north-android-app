@@ -6,6 +6,7 @@
                          [--declined] [--conversation] [--reflection] [--memories] [--decision] [--inbox]
                          [--nudges] [--daily-post] [--lifts N] [--progress-check]
                          [--reports] [--goals] [--private] [--social] [--links]
+                         [--chat]
                          [--first-week N] [--missed-session] [--low-morning] [--news]
                          [--db-container NAME] [--base URL]
 
@@ -50,6 +51,9 @@ follows without sharing its XP. It also signs up Zoe ("+zoe", nobody's friend ye
 <password-file>.invite.
 --links signs up Kai ("+kai", nobody's friend yet), who starts a crew, and writes the crew's join code to
 <password-file>.crew and Kai's invite code to <password-file>.invite.
+--chat implies --crew: the friend accepts the crew rules, which the account has not, and writes twice in #general and twice
+in a second channel, #legs. For what is said while a flow runs, where #general's messages are posted goes to
+<password-file>.chat, and the friend's token to <password-file>.chat-token (local and thrown away, as the account is).
 
 --first-week N (1 to 7) is a first week on its day N, with the days before it done.
 --missed-session files the coach's message about yesterday's session. --low-morning sends 28 usual days of heart rate
@@ -109,6 +113,12 @@ HEADLINES = [
     ("Walking after meals", "https://example.test/walking-after-meals"),
 ]
 GOALS = [("Sleep by eleven", "health"), ("Squat 100 kg", "fitness")]
+CHAT = [
+    ("general", "Who is in for 5k?"),
+    ("general", "Bring water"),
+    ("legs", "Squats tomorrow"),
+    ("legs", "Then a rest day"),
+]
 BRIEFING = "You slept well. A short run before lunch fits today."
 
 
@@ -217,6 +227,7 @@ def main() -> None:
     parser.add_argument("--not-onboarded", action="store_true", help="stop after sign-up, before onboarding")
     parser.add_argument("--friend", action="store_true", help="a second account; the two follow each other")
     parser.add_argument("--crew", action="store_true", help="a crew this account owns, joined by the friend")
+    parser.add_argument("--chat", action="store_true", help="that crew talking, in two channels")
     parser.add_argument("--plan", action="store_true", help="a three-day training plan with a session today")
     parser.add_argument("--biometrics", action="store_true", help="weight, height, date of birth and sex")
     parser.add_argument("--declined", action="store_true", help="answer Decline to the AI data sharing question")
@@ -245,6 +256,7 @@ def main() -> None:
     parser.add_argument("--base", default=f"http://localhost:{os.environ.get('KHEPRI_API_PORT', '8090')}")
     args = parser.parse_args()
 
+    args.crew = args.crew or args.chat
     if args.consented and args.declined:
         sys.exit("--consented and --declined are two answers to one question")
     if args.conversation and not args.consented:
@@ -339,6 +351,21 @@ def main() -> None:
     if args.crew and friend:
         crew = call("POST", "/crews", {"name": "Morning runners"}, token)
         call("POST", "/crews/join/" + crew["joinUrl"].rstrip("/").rsplit("/", 1)[-1], None, friend)
+    if args.chat and friend:
+        call("POST", f"/crews/{crew['id']}/channels", {"name": "legs"}, token)
+        call("POST", "/moderation/terms", None, friend)
+        channels = {c["name"]: c["id"] for c in call("GET", f"/crews/{crew['id']}/space", None, token)["channels"]}
+        for name, body in CHAT:
+            message = {"body": body, "clientId": str(uuid.uuid4())}
+            call("POST", f"/crews/{crew['id']}/channels/{channels[name]}/messages", message, friend)
+        if call("GET", "/crews/unread", None, token)["total"] < len(CHAT):
+            sys.exit("the friend's messages did not count as unread")
+        for name, text in {
+            "chat": f"{args.base}/api/v1/crews/{crew['id']}/channels/{channels['general']}/messages",
+            "chat-token": friend,
+        }.items():
+            with os.fdopen(os.open(f"{args.password_file}.{name}", os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w") as f:
+                f.write(text)
     if args.links:
         kai = signup("{0}+kai@{1}".format(*args.email.split("@", 1)), "Kai", onboard=True)
         links = {

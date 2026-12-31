@@ -19,6 +19,8 @@ import kotlinx.coroutines.flow.Flow
 
 class LoadCrewSpace @Inject constructor(private val repository: CrewSpaceRepository) {
     suspend operator fun invoke(crewId: String): Outcome<CrewSpace> = repository.space(crewId)
+
+    suspend fun stored(crewId: String): CrewSpace? = repository.stored(crewId)
 }
 
 /** What happens in a crew while it is collected. */
@@ -36,6 +38,8 @@ constructor(private val repository: CrewSpaceRepository, private val writes: Acc
 
 /** Reads a channel. */
 class ReadChannel @Inject constructor(private val repository: CrewMessagesRepository) {
+    suspend fun stored(place: ChannelPlace): MessagePage? = repository.stored(place.crewId, place.channelId)
+
     suspend fun page(place: ChannelPlace, cursor: PageCursor): Outcome<MessagePage> =
         repository.page(place.crewId, place.channelId, cursor)
 

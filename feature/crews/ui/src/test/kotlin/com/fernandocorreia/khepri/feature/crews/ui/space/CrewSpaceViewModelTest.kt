@@ -1,188 +1,311 @@
 package com.fernandocorreia.khepri.feature.crews.ui.space
 
+import androidx.lifecycle.SavedStateHandle
 import com.fernandocorreia.khepri.core.model.AppError
-import com.fernandocorreia.khepri.core.model.DataScope
 import com.fernandocorreia.khepri.core.model.Outcome
 import com.fernandocorreia.khepri.core.navigation.Route
-import com.fernandocorreia.khepri.core.ui.Loadable
-import com.fernandocorreia.khepri.feature.crews.domain.model.Challenge
-import com.fernandocorreia.khepri.feature.crews.domain.model.ChallengeKind
-import com.fernandocorreia.khepri.feature.crews.domain.model.CrewBoard
+import com.fernandocorreia.khepri.core.testing.immediateAccountWrites
+import com.fernandocorreia.khepri.feature.crews.domain.CrewOutbox
+import com.fernandocorreia.khepri.feature.crews.domain.model.CrewChannel
+import com.fernandocorreia.khepri.feature.crews.domain.model.CrewLiveEvent
+import com.fernandocorreia.khepri.feature.crews.domain.model.MessageAction
+import com.fernandocorreia.khepri.feature.crews.domain.model.MessagePage
+import com.fernandocorreia.khepri.feature.crews.domain.model.NotifyLevel
 import com.fernandocorreia.khepri.feature.crews.domain.usecase.BlockMember
-import com.fernandocorreia.khepri.feature.crews.domain.usecase.LoadCrewBoard
-import com.fernandocorreia.khepri.feature.crews.domain.usecase.RemoveMember
-import com.fernandocorreia.khepri.feature.crews.domain.usecase.SetChallenge
+import com.fernandocorreia.khepri.feature.crews.domain.usecase.FollowCrew
+import com.fernandocorreia.khepri.feature.crews.domain.usecase.LoadCrewSpace
+import com.fernandocorreia.khepri.feature.crews.domain.usecase.SetCrewNotify
 import com.fernandocorreia.khepri.feature.crews.ui.CrewsModelTest
-import com.fernandocorreia.khepri.feature.crews.ui.components.previewAna
-import com.fernandocorreia.khepri.feature.crews.ui.components.previewBoard
-import com.fernandocorreia.khepri.feature.crews.ui.components.previewLeo
-import com.fernandocorreia.khepri.feature.crews.ui.components.previewMe
+import com.fernandocorreia.khepri.feature.crews.ui.FakeChat
+import com.fernandocorreia.khepri.feature.crews.ui.FakeChat.Companion.ME
+import com.fernandocorreia.khepri.feature.crews.ui.FakeSession
+import com.fernandocorreia.khepri.feature.crews.ui.FakeSpace
+import com.fernandocorreia.khepri.feature.crews.ui.FakeUnread
+import com.fernandocorreia.khepri.feature.crews.ui.channelStores
+import com.fernandocorreia.khepri.feature.crews.ui.chat.ChannelEvent
+import com.fernandocorreia.khepri.feature.crews.ui.components.previewSpace
+import java.time.Duration
+import java.time.Instant
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 class CrewSpaceViewModelTest : CrewsModelTest() {
+    private val space = FakeSpace()
+    private val chat = FakeChat()
+    private val unread = FakeUnread()
+    private val account = CoroutineScope(SupervisorJob() + main.dispatcher)
+    private val outbox = CrewOutbox(chat, account)
+    private val saved = SavedStateHandle()
     private val route = Route.CrewSpace("c1", null, "o1", "Runners")
     private val gone = Outcome.Err(AppError.NotFound(null))
-    private val model by lazy {
-        CrewSpaceViewModel(
-                route,
-                LoadCrewBoard(server),
-                BoardWrites(
-                    RemoveMember(server, writes),
-                    BlockMember(server, writes),
-                    SetChallenge(server, writes),
-                ),
-                navigator,
-                clock,
-                bus,
-            )
-            .also { watch(it.state) }
-    }
+    private val model by lazy { model() }
     private val state
         get() = model.state.value
 
-    private val board: CrewBoard
-        get() = (state.page.content as Loadable.Content).value
+    private val channels
+        get() = state.space?.channels.orEmpty().associate { it.id to it.unread }
+
+    private fun model(route: Route.CrewSpace = this.route, saved: SavedStateHandle = this.saved) =
+        CrewSpaceViewModel(
+                route,
+                SpaceAccess(
+                    LoadCrewSpace(space),
+                    FollowCrew(space),
+                    SetCrewNotify(space, immediateAccountWrites()),
+                    FakeSession(ME),
+                    unread,
+                ),
+                channelStores(chat, BlockMember(server, writes), outbox),
+                navigator,
+                clock,
+                saved,
+            )
+            .also { watch(it.state) }
 
     private fun send(vararg events: CrewSpaceEvent) {
         events.forEach(model::onEvent)
         settle()
     }
 
-    private fun pick(kind: ChallengeKind?) = CrewSpaceEvent.Challenge { it.copy(kind = kind) }
+    private fun channel(event: ChannelEvent) = send(CrewSpaceEvent.Channel(event))
 
-    private fun aim(target: Int) = CrewSpaceEvent.Challenge { it.copy(target = target) }
-
-    @Test
-    fun `it is called what the list called it until the board is here`() {
-        assertEquals("Runners", CrewSpaceUiState(route.name).title)
-        assertEquals("Morning runners", state.title)
-    }
-
-    @Test
-    fun `the owner takes somebody out, once, without a question`() {
-        model
-        server.gate = CompletableDeferred()
-        send(CrewSpaceEvent.Remove(previewLeo), CrewSpaceEvent.Remove(previewLeo))
-        assertEquals(setOf("u2"), state.changing)
-        server.board = Outcome.Ok(previewBoard.copy(members = listOf(previewMe, previewAna)))
-        server.gate?.complete(Unit)
+    private fun say(vararg events: CrewLiveEvent) {
+        events.forEach(space::say)
         settle()
-        assertEquals(listOf("remove u2"), server.asked)
-        assertEquals(listOf(previewMe, previewAna), board.members)
-        assertEquals(emptySet<String>(), state.changing)
+    }
+
+    @AfterEach fun close() = account.cancel()
+
+    @Test
+    fun `it opens on the chat of its first channel, under the name it was opened with`() {
+        chat.seed("hello")
+        val held = CompletableDeferred<Unit>().also(space.gates::addLast)
+        assertEquals("Runners", state.title)
+        assertNull(state.chat)
+        held.complete(Unit)
+        settle()
+        assertEquals("Morning runners", state.title)
+        assertEquals(CrewHalf.Chat, state.half)
+        assertEquals("general", state.channel?.name)
+        assertEquals(listOf("hello"), state.chat?.feed?.messages?.map { it.body })
+        assertEquals(ME, state.reader.id)
     }
 
     @Test
-    fun `a refusal stays with its member until it is tried again`() {
+    fun `a link opens its channel, however it spells it, and one that is gone opens the first`() {
+        assertEquals("legs", model(route.copy(channelId = "LEGS")).state.value.channel?.id)
+        assertEquals("general", model(route.copy(channelId = "arms"), SavedStateHandle()).state.value.channel?.id)
+    }
+
+    @Test
+    fun `opening a channel reads it and takes its count away`() {
+        chat.seed("squats", channel = "legs")
+        assertEquals(mapOf("general" to 0, "legs" to 3), channels)
+        assertTrue(state.hasUnreadElsewhere)
+        send(CrewSpaceEvent.OpenChannel("legs"))
+        assertEquals(listOf("squats"), state.chat?.feed?.messages?.map { it.body })
+        assertEquals(mapOf("general" to 0, "legs" to 0), channels)
+        assertFalse(state.hasUnreadElsewhere)
+    }
+
+    @Test
+    fun `a message in another channel counts there, and one here is shown`() {
+        send(CrewSpaceEvent.Started)
+        say(CrewLiveEvent.Posted("legs", 9))
+        assertEquals(mapOf("general" to 0, "legs" to 4), channels)
+        say(CrewLiveEvent.Posted("general", chat.seed("hello").seq))
+        assertEquals(listOf("hello"), state.chat?.feed?.messages?.map { it.body })
+        assertEquals(0, channels["general"])
+    }
+
+    @Test
+    fun `the crew is followed only while somebody looks, and every connection reads all of it again`() {
         model
-        server.refusal = offline
-        send(CrewSpaceEvent.Remove(previewLeo))
-        assertEquals(mapOf("u2" to offline), state.refused)
-        assertEquals(previewBoard, board)
-        server.refusal = null
-        send(CrewSpaceEvent.Remove(previewLeo))
-        assertEquals(emptyMap<String, AppError>(), state.refused)
+        assertEquals(0, space.followers)
+        send(CrewSpaceEvent.Started, CrewSpaceEvent.Started)
+        assertEquals(1, space.followers)
+        chat.seed("missed")
+        space.asked.clear()
+        say(CrewLiveEvent.Connected)
+        assertEquals(listOf("space"), space.asked)
+        assertEquals(listOf("missed"), state.chat?.feed?.messages?.map { it.body })
+        send(CrewSpaceEvent.Stopped)
+        assertEquals(0, space.followers)
+        send(CrewSpaceEvent.Started)
+        assertEquals(1, space.followers)
     }
 
     @Test
-    fun `blocking asks first, and Friends hears of it`() {
-        send(CrewSpaceEvent.AskToBlock(previewLeo))
-        assertEquals(BoardQuestion.Block(previewLeo), state.question)
-        send(CrewSpaceEvent.No)
-        assertNull(state.question)
-        assertEquals(emptyList<String>(), server.asked)
-        send(CrewSpaceEvent.AskToBlock(previewLeo), CrewSpaceEvent.Yes)
-        assertEquals(listOf("block u2"), server.asked)
-        assertEquals(listOf(DataScope.Social), bus.emitted)
+    fun `new channels are read, and the open one gives way when it is gone`() {
+        send(CrewSpaceEvent.OpenChannel("legs"), CrewSpaceEvent.Started)
+        val arms = CrewChannel("arms", "arms", unread = 1)
+        space.answer = Outcome.Ok(previewSpace.copy(channels = previewSpace.channels + arms))
+        say(CrewLiveEvent.Channels)
+        assertEquals("legs", state.channel?.id)
+        assertEquals(mapOf("general" to 0, "legs" to 0, "arms" to 1), channels)
+        space.answer = Outcome.Ok(previewSpace.copy(channels = previewSpace.channels.take(1)))
+        say(CrewLiveEvent.Channels)
+        assertEquals("general", state.channel?.id)
     }
 
     @Test
-    fun `leaving asks first, closes the page and is no news to you`() {
-        send(CrewSpaceEvent.AskToLeave)
-        assertEquals(BoardQuestion.Leave, state.question)
-        // The page hears its own write and finds no crew.
-        server.board = gone
-        send(CrewSpaceEvent.Yes)
-        assertEquals(listOf("remove u1"), server.asked)
-        assertEquals(setOf<Route>(route), navigator.closed.toSet())
+    fun `you are told when you are taken out, and not when somebody else is`() {
+        send(CrewSpaceEvent.Started)
+        say(CrewLiveEvent.Removed("u2"))
         assertFalse(state.isGone)
-    }
-
-    @Test
-    fun `leaving that fails says so and stays`() {
-        model
-        server.refusal = offline
-        send(CrewSpaceEvent.AskToLeave, CrewSpaceEvent.Yes)
-        assertEquals(offline, state.leaveError)
-        assertFalse(state.leaving)
-        assertEquals(emptyList<Route>(), navigator.closed)
-    }
-
-    @Test
-    fun `taken out by somebody else, it says so once it is read, whatever was being asked`() {
-        send(CrewSpaceEvent.AskToLeave)
-        server.board = gone
-        send(CrewSpaceEvent.Refresh)
+        say(CrewLiveEvent.Removed(ME))
         assertTrue(state.isGone)
-        assertNull(state.question)
+        assertEquals(0, space.followers)
+        send(CrewSpaceEvent.Started)
+        assertEquals(0, space.followers)
         send(CrewSpaceEvent.Back)
         assertEquals(listOf<Route>(route), navigator.closed)
     }
 
     @Test
-    fun `a change refused because you are out says that you are`() {
-        model
-        server.refusal = AppError.NotFound(null)
-        server.board = gone
-        send(aim(4), CrewSpaceEvent.SetChallenge)
+    fun `a crew that closed says so however it is found out`() {
+        send(CrewSpaceEvent.Started)
+        say(CrewLiveEvent.Removed(null))
         assertTrue(state.isGone)
+        space.answer = gone
+        assertTrue(model(saved = SavedStateHandle()).state.value.isGone)
     }
 
     @Test
-    fun `the challenge is edited from what it is, and set`() {
+    fun `a channel that is not found makes the crew look again`() {
         model
-        send(CrewSpaceEvent.SetChallenge)
-        assertEquals(emptyList<String>(), server.asked)
-        send(pick(ChallengeKind.Workouts), aim(4))
-        assertEquals(ChallengeDraft(ChallengeKind.Workouts, 4), state.draft)
-        val set = Challenge(ChallengeKind.Workouts, 4)
-        server.board = Outcome.Ok(previewBoard.copy(challenge = set))
-        send(CrewSpaceEvent.SetChallenge)
-        assertEquals(listOf("challenge $set"), server.asked)
-        assertEquals(set, board.challenge)
-        assertNull(state.draft)
+        space.answer = Outcome.Ok(previewSpace.copy(channels = previewSpace.channels.drop(1)))
+        chat.readError = AppError.NotFound(null)
+        channel(ChannelEvent.Reload)
+        assertEquals("legs", state.channel?.id)
     }
 
     @Test
-    fun `no challenge takes it away`() {
-        send(pick(null))
-        server.board = Outcome.Ok(previewBoard.copy(challenge = null))
-        send(CrewSpaceEvent.SetChallenge)
-        assertEquals(listOf("challenge null"), server.asked)
-        assertNull(board.challenge)
+    fun `the badges are asked for again once nobody looks`() {
+        send(CrewSpaceEvent.Started)
+        assertEquals(0, unread.asked)
+        send(CrewSpaceEvent.Stopped)
+        assertEquals(1, unread.asked)
     }
 
     @Test
-    fun `a refused challenge keeps what was chosen`() {
+    fun `what is on disk is there at once and stays without a network, to be read and not acted on`() {
+        val hello = chat.seed("hello")
+        space.kept = previewSpace
+        chat.kept["general"] = MessagePage(listOf(hello), hasOlder = true)
+        chat.readError = offline
+        space.answer = Outcome.Err(offline)
+        assertEquals("general", state.channel?.id)
+        assertEquals(listOf(hello), state.chat?.feed?.messages)
+        assertEquals(false, state.chat?.feed?.isLoaded)
+        assertEquals(offline, state.chat?.feed?.error)
+        chat.readError = null
+        chat.hide(hello.id)
+        channel(ChannelEvent.Reload)
+        assertEquals(true, state.chat?.feed?.isLoaded)
+        assertEquals(emptyList<Any>(), state.chat?.feed?.messages)
+    }
+
+    @Test
+    fun `a channel asked for that the disk does not know is waited for, not swapped for the first`() {
+        space.kept = previewSpace.copy(channels = previewSpace.channels.take(1))
+        val held = CompletableDeferred<Unit>().also(space.gates::addLast)
+        val opened = model(route.copy(channelId = "legs"))
+        assertEquals("Morning runners", opened.state.value.title)
+        assertNull(opened.state.value.channel)
+        held.complete(Unit)
+        settle()
+        assertEquals("legs", opened.state.value.channel?.id)
+    }
+
+    @Test
+    fun `it says why it did not load, and can be asked again`() {
+        space.answer = Outcome.Err(offline)
+        assertEquals(offline, state.error)
+        assertNull(state.space)
+        space.answer = Outcome.Ok(previewSpace)
+        send(CrewSpaceEvent.Reload)
+        assertNull(state.error)
+        assertNotNull(state.chat)
+    }
+
+    @Test
+    fun `a link for the crew already open goes to its chat and channel`() {
+        send(CrewSpaceEvent.Show(CrewHalf.Challenge), CrewSpaceEvent.Reopened("LEGS"))
+        assertEquals(CrewHalf.Chat, state.half)
+        assertEquals("legs", state.channel?.id)
+        send(CrewSpaceEvent.Reopened(null))
+        assertEquals("legs", state.channel?.id)
+    }
+
+    @Test
+    fun `a link for a channel this page has not heard of reads the crew first, whatever was on its way`() {
         model
-        server.refusal = offline
-        send(aim(6), CrewSpaceEvent.SetChallenge)
-        assertEquals(ChallengeDraft(ChallengeKind.CheckIns, 6), state.draft)
-        assertEquals(offline, state.challengeError)
-        assertEquals(previewBoard.challenge, board.challenge)
-        send(aim(7))
-        assertNull(state.challengeError)
+        val held = CompletableDeferred<Unit>().also(space.gates::addLast)
+        send(CrewSpaceEvent.Reload)
+        space.answer = Outcome.Ok(previewSpace.copy(channels = previewSpace.channels + CrewChannel("arms", "arms")))
+        send(CrewSpaceEvent.Reopened("arms"))
+        assertEquals("general", state.channel?.id)
+        held.complete(Unit)
+        settle()
+        assertEquals("arms", state.channel?.id)
     }
 
     @Test
-    fun `a link for the crew already open reads it again`() {
+    fun `what is being written is kept for its channel and over the end of the process, an edit is not`() {
+        val mine = chat.seed("5k at 7", ME)
         model
-        send(CrewSpaceEvent.Reopened)
-        assertEquals(2, server.reads)
+        channel(ChannelEvent.Typed("see you"))
+        send(CrewSpaceEvent.OpenChannel("legs"))
+        assertEquals("", state.chat?.composer?.draft)
+        channel(ChannelEvent.Typed("squats?"))
+        val again = model(saved = SavedStateHandle(saved.keys().associateWith { saved.get<Any>(it) }))
+        assertEquals("legs", again.state.value.channel?.id)
+        assertEquals("squats?", again.state.value.chat?.composer?.draft)
+        send(CrewSpaceEvent.OpenChannel("general"))
+        assertEquals("see you", state.chat?.composer?.draft)
+        channel(ChannelEvent.Act(MessageAction.Edit, mine))
+        send(CrewSpaceEvent.OpenChannel("legs"), CrewSpaceEvent.OpenChannel("general"))
+        assertEquals("see you", state.chat?.composer?.draft)
+    }
+
+    @Test
+    fun `notifications are saved with the mute's end, and one that is on is kept`() {
+        val until = Instant.parse("2026-10-21T08:00:00Z")
+        space.answer = Outcome.Ok(previewSpace.copy(mutedUntil = until))
+        model
+        assertTrue(state.isQuiet)
+        send(CrewSpaceEvent.ShowNotify, CrewSpaceEvent.EditNotify { it.copy(level = NotifyLevel.Mentions) })
+        send(CrewSpaceEvent.SaveNotify)
+        assertEquals("notify Mentions $until", space.asked.last())
+        assertNull(state.notifying)
+        assertEquals(NotifyLevel.Mentions, state.space?.notify)
+        send(CrewSpaceEvent.ShowNotify, CrewSpaceEvent.EditNotify { it.copy(mute = Mute.Hour) })
+        send(CrewSpaceEvent.SaveNotify)
+        assertEquals(clock.instant() + Duration.ofHours(1), state.space?.mutedUntil)
+        send(CrewSpaceEvent.ShowNotify, CrewSpaceEvent.EditNotify { it.copy(mute = Mute.Off) })
+        send(CrewSpaceEvent.SaveNotify)
+        assertFalse(state.isQuiet)
+    }
+
+    @Test
+    fun `notifications that were not saved say so and stay`() {
+        space.refusal = offline
+        send(CrewSpaceEvent.ShowNotify, CrewSpaceEvent.EditNotify { it.copy(level = NotifyLevel.Nothing) })
+        send(CrewSpaceEvent.SaveNotify)
+        assertEquals(offline, state.notifying?.error)
+        assertEquals(NotifyLevel.Nothing, state.notifying?.level)
+        assertEquals(NotifyLevel.All, state.space?.notify)
+        send(CrewSpaceEvent.CloseNotify)
+        assertNull(state.notifying)
     }
 }

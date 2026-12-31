@@ -9,6 +9,9 @@ import kotlinx.coroutines.flow.Flow
 
 /** The place a crew talks in. A crew you are not in does not exist. */
 interface CrewSpaceRepository {
+    /** The crew as it was last read; null when it never was. */
+    suspend fun stored(crewId: String): CrewSpace?
+
     suspend fun space(crewId: String): Outcome<CrewSpace>
 
     /** A null [mutedUntil] lifts the mute. */

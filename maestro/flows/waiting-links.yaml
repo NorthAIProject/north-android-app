@@ -77,6 +77,12 @@ appId: ${APP_ID}
 - tapOn:
     id: "join-crew-join"
 - extendedWaitUntil:
+    visible:
+      id: "channel-messages"
+    timeout: 20000
+- tapOn:
+    id: "crew-challenge"
+- extendedWaitUntil:
     visible: "Kai.*"
     timeout: 20000
 - openLink: khepri://friends

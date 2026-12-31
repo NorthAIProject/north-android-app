@@ -17,7 +17,11 @@ sealed interface PageCursor {
 }
 
 /** A channel's messages. One you may not see (hidden, reported by you, by somebody blocked) is not found. */
+@Suppress("TooManyFunctions") // One for each thing a message can have done to it.
 interface CrewMessagesRepository {
+    /** The newest page as it was last read; null when it never was. */
+    suspend fun stored(crewId: String, channelId: String): MessagePage?
+
     suspend fun page(crewId: String, channelId: String, cursor: PageCursor): Outcome<MessagePage>
 
     suspend fun message(crewId: String, id: String): Outcome<CrewMessage>

@@ -61,6 +61,7 @@ internal fun CrewsContent(state: CrewsUiState, onEvent: (CrewsEvent) -> Unit, mo
                         { onEvent(CrewsEvent.Open(crew)) },
                         Modifier.testTag("crew-${crew.id}"),
                         value = people(crew.members),
+                        badge = state.unread.of(crew.id),
                     )
                 }
             }

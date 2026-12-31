@@ -1,4 +1,4 @@
-package com.fernandocorreia.khepri.feature.crews.ui.space
+package com.fernandocorreia.khepri.feature.crews.ui.board
 
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
@@ -25,28 +25,28 @@ import com.fernandocorreia.khepri.feature.crews.domain.model.ChallengeKind
 @Composable
 internal fun ChallengeEditor(
     current: Challenge?,
-    state: CrewSpaceUiState,
-    onEvent: (CrewSpaceEvent) -> Unit,
+    state: CrewBoardUiState,
+    onEvent: (CrewBoardEvent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val draft = state.draft ?: current.toDraft()
     val canEdit = !state.settingChallenge
     GroupedSection(modifier, header = stringResource(R.string.weekly_challenge)) {
-        KindRow(draft.kind, canEdit) { kind -> onEvent(CrewSpaceEvent.Challenge { it.copy(kind = kind) }) }
+        KindRow(draft.kind, canEdit) { kind -> onEvent(CrewBoardEvent.Challenge { it.copy(kind = kind) }) }
         if (draft.kind != null) {
             StepperRow(
                 if (draft.target == 1) stringResource(R.string.once_a_week)
                 else stringResource(R.string.x_times_a_week, draft.target),
                 draft.target,
                 Challenge.TARGETS,
-                { target -> onEvent(CrewSpaceEvent.Challenge { it.copy(target = target) }) },
+                { target -> onEvent(CrewBoardEvent.Challenge { it.copy(target = target) }) },
                 "challenge-target",
                 enabled = canEdit,
             )
         }
         NavigationRow(
             stringResource(R.string.set_challenge),
-            { onEvent(CrewSpaceEvent.SetChallenge) },
+            { onEvent(CrewBoardEvent.SetChallenge) },
             Modifier.testTag("set-challenge"),
             chevron = false,
             tint = KhepriTheme.colors.signal,
@@ -90,5 +90,5 @@ private val ChallengeKind?.label: Int
 @Preview
 @Composable
 private fun ChallengeEditorPreview() {
-    KhepriTheme { ChallengeEditor(Challenge(ChallengeKind.CheckIns, 5), CrewSpaceUiState(""), onEvent = {}) }
+    KhepriTheme { ChallengeEditor(Challenge(ChallengeKind.CheckIns, 5), CrewBoardUiState(), onEvent = {}) }
 }

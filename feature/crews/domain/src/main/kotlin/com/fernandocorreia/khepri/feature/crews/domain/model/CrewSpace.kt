@@ -1,5 +1,6 @@
 package com.fernandocorreia.khepri.feature.crews.domain.model
 
+import com.fernandocorreia.khepri.core.model.AppError
 import java.time.Instant
 
 /** What you are in a crew. A role this version does not know is a plain member's. */
@@ -60,7 +61,14 @@ sealed interface CrewLiveEvent {
     data object Channels : CrewLiveEvent
 
     /** Null when the server refused the stream: you are out, or the crew is no more. */
-    data class Removed(val personId: String?) : CrewLiveEvent
+    data class Removed(val personId: String?) : CrewLiveEvent {
+        /** Whether [account] is the one who is out. */
+        fun isAbout(account: String?): Boolean = personId == null || personId == account
+    }
 
     data object Resync : CrewLiveEvent
 }
+
+/** A crew you are not in does not exist, or is not yours to see. */
+val AppError.closesCrew: Boolean
+    get() = this is AppError.NotFound || this is AppError.Refused

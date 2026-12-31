@@ -1,68 +1,79 @@
 package com.fernandocorreia.khepri.feature.crews.ui.space
 
 import com.fernandocorreia.khepri.core.model.AppError
-import com.fernandocorreia.khepri.core.ui.Loadable
-import com.fernandocorreia.khepri.core.ui.PageState
-import com.fernandocorreia.khepri.feature.crews.domain.model.Challenge
-import com.fernandocorreia.khepri.feature.crews.domain.model.ChallengeKind
-import com.fernandocorreia.khepri.feature.crews.domain.model.CrewBoard
-import com.fernandocorreia.khepri.feature.crews.domain.model.CrewMember
+import com.fernandocorreia.khepri.feature.crews.domain.model.CrewChannel
+import com.fernandocorreia.khepri.feature.crews.domain.model.CrewRole
+import com.fernandocorreia.khepri.feature.crews.domain.model.CrewSpace
+import com.fernandocorreia.khepri.feature.crews.ui.chat.ChannelEvent
+import com.fernandocorreia.khepri.feature.crews.ui.chat.ChannelUiState
+import java.time.ZonedDateTime
 
-/** The owner's challenge before it is set. Without a [kind] there is none, and [target] waits. */
-data class ChallengeDraft(val kind: ChallengeKind?, val target: Int) {
-    val challenge: Challenge?
-        get() = kind?.let { Challenge(it, target) }
+/** The two sides of a crew. */
+enum class CrewHalf {
+    Chat,
+    Challenge,
 }
 
-internal fun Challenge?.toDraft() = ChallengeDraft(this?.kind, this?.target ?: Challenge.USUAL_TARGET)
+/** Who reads, and when, in their own time zone. */
+data class Reader(val id: String, val now: ZonedDateTime)
 
-sealed interface BoardQuestion {
-    data class Block(val member: CrewMember) : BoardQuestion
-
-    data object Leave : BoardQuestion
-}
-
-/** [name] is what the crew was called where it was opened, until its board is here. */
 data class CrewSpaceUiState(
+    /** What the crew was called where it was opened, until it is here itself. */
     val name: String,
-    val page: PageState<CrewBoard> = PageState(),
-    /** Null while the owner has changed nothing. */
-    val draft: ChallengeDraft? = null,
-    val settingChallenge: Boolean = false,
-    val challengeError: AppError? = null,
-    /** Members being taken out or blocked, by id. */
-    val changing: Set<String> = emptySet(),
-    val refused: Map<String, AppError> = emptyMap(),
-    val question: BoardQuestion? = null,
-    /** Stays true once you have left, while the page closes. */
-    val leaving: Boolean = false,
-    val leaveError: AppError? = null,
+    val reader: Reader,
+    val half: CrewHalf = CrewHalf.Chat,
+    val space: CrewSpace? = null,
+    /** The open channel. */
+    val chat: ChannelUiState? = null,
+    val notifying: NotifyForm? = null,
+    val error: AppError? = null,
     /** Somebody took you out, or the crew is no more. */
     val isGone: Boolean = false,
 ) {
     val title: String
-        get() = (page.content as? Loadable.Content)?.value?.crew?.name ?: name
+        get() = space?.crew?.name ?: name
+
+    val channel: CrewChannel?
+        get() = space?.channel(chat?.channelId)
+
+    val role: CrewRole
+        get() = space?.myRole ?: CrewRole.Member
+
+    val isQuiet: Boolean
+        get() = space?.isQuiet(reader.now.toInstant()) == true
+
+    /** Something waits in a channel that is not open. */
+    val hasUnreadElsewhere: Boolean
+        get() = space?.channels.orEmpty().any { it.id != chat?.channelId && it.unread > 0 }
 }
 
 sealed interface CrewSpaceEvent {
-    data class Remove(val member: CrewMember) : CrewSpaceEvent
+    data class Show(val half: CrewHalf) : CrewSpaceEvent
 
-    data class AskToBlock(val member: CrewMember) : CrewSpaceEvent
+    data class OpenChannel(val id: String) : CrewSpaceEvent
 
-    data object AskToLeave : CrewSpaceEvent
+    /** A link or a row for the crew that is open already, perhaps for one of its channels. */
+    data class Reopened(val channelId: String?) : CrewSpaceEvent
 
-    data object Yes : CrewSpaceEvent
+    /** For the open channel. */
+    data class Channel(val event: ChannelEvent) : CrewSpaceEvent
 
-    data object No : CrewSpaceEvent
+    data object ShowNotify : CrewSpaceEvent
 
-    data class Challenge(val change: (ChallengeDraft) -> ChallengeDraft) : CrewSpaceEvent
+    data class EditNotify(val change: (NotifyForm) -> NotifyForm) : CrewSpaceEvent
 
-    data object SetChallenge : CrewSpaceEvent
+    data object SaveNotify : CrewSpaceEvent
 
-    /** A link or a row for the crew already open. */
-    data object Reopened : CrewSpaceEvent
+    data object CloseNotify : CrewSpaceEvent
 
-    data object Refresh : CrewSpaceEvent
+    data object Reload : CrewSpaceEvent
+
+    data object ForgetError : CrewSpaceEvent
+
+    /** Somebody looks at the page: the crew is followed until [Stopped]. */
+    data object Started : CrewSpaceEvent
+
+    data object Stopped : CrewSpaceEvent
 
     data object Back : CrewSpaceEvent
 }

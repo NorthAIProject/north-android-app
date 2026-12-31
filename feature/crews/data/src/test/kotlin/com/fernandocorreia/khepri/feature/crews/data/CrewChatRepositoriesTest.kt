@@ -1,14 +1,8 @@
 package com.fernandocorreia.khepri.feature.crews.data
 
-import com.fernandocorreia.khepri.core.api.endpoint.CrewsApi
-import com.fernandocorreia.khepri.core.api.endpoint.ModerationApi
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.Outcome
-import com.fernandocorreia.khepri.core.network.khepriRetrofit
-import com.fernandocorreia.khepri.core.network.sse.SseClient
-import com.fernandocorreia.khepri.feature.crews.data.remote.CrewLiveStream
-import com.fernandocorreia.khepri.feature.crews.data.repository.CrewMessagesRepositoryImpl
-import com.fernandocorreia.khepri.feature.crews.data.repository.CrewSpaceRepositoryImpl
 import com.fernandocorreia.khepri.feature.crews.domain.model.Crew
 import com.fernandocorreia.khepri.feature.crews.domain.model.CrewChannel
 import com.fernandocorreia.khepri.feature.crews.domain.model.CrewMessage
@@ -26,27 +20,14 @@ import com.fernandocorreia.khepri.feature.crews.domain.model.ReportReason
 import com.fernandocorreia.khepri.feature.crews.domain.repository.CrewMessagesRepository.Companion.TERMS_REQUIRED
 import com.fernandocorreia.khepri.feature.crews.domain.repository.PageCursor
 import java.time.Instant
-import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.test.runTest
-import mockwebserver3.MockResponse
-import mockwebserver3.MockWebServer
-import okhttp3.OkHttpClient
-import org.junit.jupiter.api.AfterEach
-import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Test
+import org.junit.Assert.assertEquals
+import org.junit.Test
+import org.junit.runner.RunWith
 
 /** iOS `CrewChatServiceTests`: every path and body, and the contract's golden responses. */
-class CrewChatRepositoriesTest {
-    private val server = MockWebServer().apply { start() }
-    private val base = server.url("/").toString()
-    private val client = OkHttpClient.Builder().retryOnConnectionFailure(false).build()
-    private val retrofit = khepriRetrofit(base, client)
-    private val crews = retrofit.create(CrewsApi::class.java)
-    private val space = CrewSpaceRepositoryImpl(crews, CrewLiveStream(SseClient(client), base))
-    private val messages = CrewMessagesRepositoryImpl(crews, retrofit.create(ModerationApi::class.java))
-
-    @AfterEach fun stop() = server.close()
-
+@RunWith(AndroidJUnit4::class)
+class CrewChatRepositoriesTest : CrewsDataTest() {
     @Test
     fun `the space maps its golden`() = runTest {
         answer(golden("crew-space"))
@@ -209,34 +190,11 @@ class CrewChatRepositoriesTest {
         change("""$place {"notify":"all"}""") { space.setNotify(CREW, NotifyLevel.All, null) }
     }
 
-    private suspend fun change(request: String, write: suspend () -> Outcome<Unit>) {
-        server.enqueue(MockResponse.Builder().code(204).build())
-        assertEquals(Outcome.Ok(Unit), write())
-        assertEquals(request, sent())
-    }
-
-    private fun answer(body: String, code: Int = 200) =
-        server.enqueue(
-            MockResponse.Builder().code(code).addHeader("Content-Type", "application/json").body(body).build()
-        )
-
-    /** The next request as `METHOD path?query body`. */
-    private fun sent(): String =
-        requireNotNull(server.takeRequest(1, TimeUnit.SECONDS)).let { request ->
-            val path = request.url.encodedPath + request.url.encodedQuery?.let { "?$it" }.orEmpty()
-            listOf(request.method, path, request.body?.utf8().orEmpty()).joinToString(" ").trim()
-        }
-
-    private fun golden(name: String): String =
-        requireNotNull(CrewChatRepositoriesTest::class.java.getResource("/$name.golden.json")) { name }.readText()
-
     private fun id(n: Int) = "10000000-0000-0000-0000-00000000000$n"
 
     private fun at(time: String): Instant = Instant.parse("2026-10-20T$time:00Z")
 
     private companion object {
-        const val CREW = "eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee"
-        const val GENERAL = "cccccccc-cccc-cccc-cccc-cccccccccccc"
         const val CLIENT = "20000000-0000-0000-0000-000000000001"
     }
 }

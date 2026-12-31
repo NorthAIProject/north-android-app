@@ -39,12 +39,14 @@ appear while it is open; and the More tab, the Crews row and each crew show what
 - **Read means seen:** the Chat half in front, the app started, and the newest message on screen.
 - **A send outlives the page.** It runs on the account's scope, and what is on its way or failed is kept in memory for
   the account: leaving the page neither cuts it nor loses a failed one. iOS loses it.
-- **Offline (Android only):** the space and each opened channel's newest page, cache first on `AccountSnapshots`. A page
-  from disk can be read, not acted on, until the server has answered. A report or a block drops every stored page of
-  the crews, and leaving or being removed drops that crew's, so nothing hidden comes back from disk.
+- **Offline (Android only):** the list of crews, each opened crew and each opened channel's newest page, cache first on
+  `AccountSnapshots`. The list too, or nothing could be reached without a network. A page from disk can be read, not acted
+  on, until the server has answered. Nothing hidden comes back from disk: a report, or a block made anywhere in the app,
+  drops every stored crew and page; a message of yours deleted drops its crew's pages; and a crew you left, were taken out
+  of or no longer find in the list goes whole. An answer asked for before any of these is not stored after it.
 - **The unread counts** are an interface in `:core:common`, since the tab bar is in `:app` and More in settings. Asked
   again when the app comes forward, when Crews loads and when a space closes; emptied at sign-out. An older answer never
-  overwrites a newer one.
+  overwrites a newer one, and a question waits for what is just being marked as read.
 - **No tab bar in a crew.** iOS hides it on the Chat half only. Android hides it by route, and a bar that comes and goes
   with the switch would move the page, so it stays away on both.
 - **A long press opens a sheet** with the reactions and what can be done, instead of iOS's context menu. Swiping a
@@ -54,10 +56,10 @@ appear while it is open; and the More tab, the Crews row and each crew show what
 
 - [x] **1. Data:** space, messages, writes, terms; `SseClient` says it opened; the live stream with its
   reconnects. The contract's goldens are the fixtures.
-- [ ] **2. `ChannelStore`,** with the iOS store's tests, and the rules of the message menu, mentions and length.
-- [ ] **3. The page:** the switch, the channel bar, rows, composer, and the rules, report, pins and notification sheets.
-- [ ] **4. Unread** on the tab, More's row and each crew.
-- [ ] **5. Offline.**
+- [x] **2. `ChannelStore`,** with the iOS store's tests, and the rules of the message menu, mentions and length.
+- [x] **3. The page:** the switch, the channel bar, rows, composer, and the rules, report, pins and notification sheets.
+- [x] **4. Unread** on the tab, More's row and each crew.
+- [x] **5. Offline.**
 - [ ] **6. Flows:** `crew-chat` (rules before the first post, a second channel, reply, react, edit, pin, report, block,
   mute, badges), a message posted while the channel is open, one posted while the network is off, and the cached page
   offline. The three E4 flows change: a crew now opens on its chat. `debug` and `minified`, Android 17 and 9.

@@ -1,0 +1,211 @@
+# A crew's chat: the rules before the first message, one said by somebody else while it is open, a reaction, a pin, a
+# reply, an edit, a deletion and a report; the other channel; notifications; and no connection, when what was read is
+# still there, what is written waits and what was missed comes in once it is back.
+# Needs a new account whose crew talks, and has not accepted the rules; see ../README.md.
+appId: ${APP_ID}
+onFlowComplete:
+  - setAirplaneMode: disabled
+---
+- runFlow: ../common/sign-in.yaml
+- runFlow: ../common/skip-tour.yaml
+# The badge on More, on its row and on the crew.
+- takeScreenshot: badge-tab
+- tapOn:
+    id: "tab-more"
+- takeScreenshot: badge-row
+- openLink: khepri://crews
+- extendedWaitUntil:
+    visible: "Morning runners.*"
+    timeout: 20000
+- takeScreenshot: badge-crew
+- tapOn: "Morning runners.*"
+- extendedWaitUntil:
+    visible: ".*Who is in for 5k\\?.*"
+    timeout: 20000
+- assertVisible: ".*Bring water.*"
+- takeScreenshot: chat
+# The first message waits for the rules.
+- tapOn:
+    id: "composer"
+- inputText: "I am in"
+- tapOn:
+    id: "send"
+- extendedWaitUntil:
+    visible:
+      id: "crew-rules-agree"
+    timeout: 20000
+- takeScreenshot: rules
+- tapOn:
+    id: "crew-rules-agree"
+- extendedWaitUntil:
+    visible:
+      id: "message-.*"
+      containsDescendants:
+        - text: "I am in"
+    timeout: 20000
+- assertNotVisible:
+    id: "outgoing"
+# Said while it is open.
+- runScript:
+    file: ../common/say.js
+    env:
+      SAY: "Live from the park"
+- extendedWaitUntil:
+    visible: ".*Live from the park.*"
+    timeout: 15000
+- longPressOn: ".*Live from the park.*"
+- extendedWaitUntil:
+    visible:
+      id: "message-menu"
+    timeout: 10000
+- takeScreenshot: menu
+- tapOn:
+    id: "react-fire"
+- extendedWaitUntil:
+    visible:
+      id: "reaction-fire"
+    timeout: 20000
+- longPressOn: ".*Live from the park.*"
+- tapOn:
+    id: "message-pin"
+- waitForAnimationToEnd
+- tapOn:
+    id: "crew-options"
+- tapOn:
+    id: "crew-pins"
+- extendedWaitUntil:
+    visible:
+      id: "pins"
+      containsDescendants:
+        - text: ".*Live from the park.*"
+    timeout: 20000
+- takeScreenshot: pins
+- tapOn:
+    id: "pins-done"
+- longPressOn: ".*Bring water.*"
+- tapOn:
+    id: "message-reply"
+- extendedWaitUntil:
+    visible:
+      id: "composer-about"
+    timeout: 10000
+- tapOn:
+    id: "composer"
+- inputText: "Two bottles"
+- tapOn:
+    id: "send"
+- extendedWaitUntil:
+    notVisible:
+      id: "composer-about"
+    timeout: 10000
+- extendedWaitUntil:
+    visible: ".*Two bottles.*"
+    timeout: 20000
+- longPressOn: ".*Two bottles.*"
+- tapOn:
+    id: "message-edit"
+- tapOn:
+    id: "composer"
+- inputText: " and a banana"
+- tapOn:
+    id: "send"
+- extendedWaitUntil:
+    visible: ".*Two bottles and a banana.*"
+    timeout: 20000
+- takeScreenshot: replied
+- longPressOn: ".*Two bottles and a banana.*"
+- tapOn:
+    id: "message-delete"
+- tapOn:
+    id: "message-yes"
+- extendedWaitUntil:
+    notVisible: ".*Two bottles and a banana.*"
+    timeout: 20000
+- longPressOn: ".*Who is in for 5k\\?.*"
+- tapOn:
+    id: "message-report"
+- extendedWaitUntil:
+    visible:
+      id: "report-spam"
+    timeout: 10000
+- tapOn:
+    id: "report-spam"
+- scrollUntilVisible:
+    element:
+      id: "report-send"
+- tapOn:
+    id: "report-send"
+- extendedWaitUntil:
+    notVisible: ".*Who is in for 5k\\?.*"
+    timeout: 20000
+# The other channel, and what notifies.
+- tapOn:
+    id: "channels"
+- takeScreenshot: channels
+- tapOn: ".*legs.*"
+- extendedWaitUntil:
+    visible: ".*Squats tomorrow.*"
+    timeout: 20000
+- tapOn:
+    id: "crew-options"
+- tapOn:
+    id: "crew-notifications"
+- extendedWaitUntil:
+    visible:
+      id: "notify-mentions"
+    timeout: 10000
+- tapOn:
+    id: "notify-mentions"
+- tapOn:
+    id: "sheet-save"
+- extendedWaitUntil:
+    notVisible:
+      id: "notify-mentions"
+    timeout: 20000
+- tapOn:
+    id: "channels"
+- tapOn: ".*general.*"
+- extendedWaitUntil:
+    visible: ".*Bring water.*"
+    timeout: 20000
+# No connection: written, it fails and stays; opened cold, what was read is there.
+- setAirplaneMode: enabled
+- tapOn:
+    id: "composer"
+- inputText: "On the train"
+- tapOn:
+    id: "send"
+- extendedWaitUntil:
+    visible:
+      id: "outgoing-retry"
+    timeout: 60000
+- takeScreenshot: not-sent
+- runScript:
+    file: ../common/say.js
+    env:
+      SAY: "Missed you"
+- setAirplaneMode: disabled
+- extendedWaitUntil:
+    visible: ".*Missed you.*"
+    timeout: 90000
+- tapOn:
+    id: "outgoing-retry"
+- extendedWaitUntil:
+    notVisible:
+      id: "outgoing-retry"
+    timeout: 30000
+- assertVisible: ".*On the train.*"
+- setAirplaneMode: enabled
+- pressKey: Home
+- killApp
+- launchApp:
+    stopApp: false
+- openLink: khepri://crews
+- extendedWaitUntil:
+    visible: "Morning runners.*"
+    timeout: 30000
+- tapOn: "Morning runners.*"
+- extendedWaitUntil:
+    visible: ".*Missed you.*"
+    timeout: 20000
+- takeScreenshot: offline

@@ -2,10 +2,12 @@ package com.fernandocorreia.khepri.feature.crews.data.di
 
 import com.fernandocorreia.khepri.core.api.endpoint.CrewsApi
 import com.fernandocorreia.khepri.core.api.endpoint.ModerationApi
+import com.fernandocorreia.khepri.core.common.CrewUnread
 import com.fernandocorreia.khepri.core.common.SignOutCleaner
 import com.fernandocorreia.khepri.core.network.di.ApiServices
 import com.fernandocorreia.khepri.feature.crews.data.repository.CrewMessagesRepositoryImpl
 import com.fernandocorreia.khepri.feature.crews.data.repository.CrewSpaceRepositoryImpl
+import com.fernandocorreia.khepri.feature.crews.data.repository.CrewUnreadCounts
 import com.fernandocorreia.khepri.feature.crews.data.repository.CrewsRepositoryImpl
 import com.fernandocorreia.khepri.feature.crews.domain.CrewOutbox
 import com.fernandocorreia.khepri.feature.crews.domain.repository.CrewMessagesRepository
@@ -27,8 +29,12 @@ internal abstract class CrewsDataModule {
 
     @Binds internal abstract fun messages(impl: CrewMessagesRepositoryImpl): CrewMessagesRepository
 
-    // The session clears it at sign-out.
+    @Binds internal abstract fun unread(impl: CrewUnreadCounts): CrewUnread
+
+    // The session clears both at sign-out.
     @Binds @IntoSet internal abstract fun outbox(outbox: CrewOutbox): SignOutCleaner
+
+    @Binds @IntoSet internal abstract fun counts(counts: CrewUnreadCounts): SignOutCleaner
 
     internal companion object {
         @Provides internal fun crewsApi(services: ApiServices): CrewsApi = services.create()

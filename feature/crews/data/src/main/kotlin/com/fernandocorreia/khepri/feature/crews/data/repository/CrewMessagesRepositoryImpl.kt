@@ -21,17 +21,26 @@ import com.fernandocorreia.khepri.feature.crews.domain.repository.PageCursor
 import javax.inject.Inject
 
 /** The messages of iOS `CrewChatService`. */
+@Suppress("TooManyFunctions") // One for each call.
 internal class CrewMessagesRepositoryImpl
 @Inject
-constructor(private val crews: CrewsApi, private val moderation: ModerationApi) : CrewMessagesRepository {
+constructor(
+    private val crews: CrewsApi,
+    private val moderation: ModerationApi,
+    private val pages: CrewPages,
+    private val unread: CrewUnreadCounts,
+) : CrewMessagesRepository {
+    override suspend fun stored(crewId: String, channelId: String): MessagePage? =
+        pages.stored(CrewPages.channel(crewId, channelId))
+
     override suspend fun page(crewId: String, channelId: String, cursor: PageCursor): Outcome<MessagePage> =
-        apiCall(map = { it.toPage() }) {
-            crews.listCrewMessages(
-                crewId,
-                channelId,
-                before = (cursor as? PageCursor.Before)?.seq,
-                after = (cursor as? PageCursor.After)?.seq,
-            )
+        when (cursor) {
+            PageCursor.Newest ->
+                pages.ask(CrewPages.channel(crewId, channelId)) { crews.listCrewMessages(crewId, channelId) }
+            is PageCursor.Before ->
+                apiCall(map = { it.toPage() }) { crews.listCrewMessages(crewId, channelId, before = cursor.seq) }
+            is PageCursor.After ->
+                apiCall(map = { it.toPage() }) { crews.listCrewMessages(crewId, channelId, after = cursor.seq) }
         }
 
     override suspend fun message(crewId: String, id: String): Outcome<CrewMessage> =
@@ -55,6 +64,7 @@ constructor(private val crews: CrewsApi, private val moderation: ModerationApi) 
     override suspend fun delete(crewId: String, id: String): Outcome<Unit> = apiCallUnit {
         crews.deleteCrewMessage(crewId, id)
     }
+        .also { if (it is Outcome.Ok) pages.forgetMessages(crewId) }
 
     override suspend fun react(crewId: String, id: String, reaction: Reaction, on: Boolean): Outcome<Unit> =
         apiCallUnit {
@@ -70,9 +80,10 @@ constructor(private val crews: CrewsApi, private val moderation: ModerationApi) 
         apiCallUnit {
             crews.reportCrewMessage(crewId, id, CrewReportRequestDto(reason.key, note))
         }
+        .also { if (it is Outcome.Ok) pages.forgetAll() }
 
-    override suspend fun markRead(crewId: String, channelId: String, seq: Long): Outcome<Unit> = apiCallUnit {
-        crews.markCrewChannelRead(crewId, channelId, CrewReadRequestDto(seq))
+    override suspend fun markRead(crewId: String, channelId: String, seq: Long): Outcome<Unit> = unread.marking {
+        apiCallUnit { crews.markCrewChannelRead(crewId, channelId, CrewReadRequestDto(seq)) }
     }
 
     override suspend fun acceptTerms(): Outcome<Unit> = apiCallUnit { moderation.acceptModerationTerms() }

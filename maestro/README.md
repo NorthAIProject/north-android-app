@@ -47,7 +47,8 @@ They are not part of `./gradlew check`. Run every flow on both `debug` and `mini
 | `health-connect-missing` | Android 13 or earlier without the Health Connect app: the page offers to install it, there is no switch, and the button does not crash a phone that has no store either | New, `--consented` |
 | `daily-post` | From More: kudos given to today's post and taken back, then a question to the coach with the post named in the composer | New, `--consented --daily-post` |
 | `friends` | From More: a friend's workout and goal in Recent, kudos given and still there on a new screen, the coin of an award they earned and the sheet it opens, the workout, the friend's profile and their awards, a handle nobody has, an invite link opened from outside that connects its sender, then the leaderboard joined | New, `--consented --social` (three accounts) |
-| `crews` | A crew's link tapped before signing in asks once there is a session, and joins; tapped twice more it finds the crew already open. Out of it again without a word; in a crew of your own, a challenge set, a member blocked, taken out, and still blocked in Friends; then a new crew, opened as it is made | New, `--consented --crew --links` (three accounts) |
+| `crews` | A crew's link tapped before signing in asks once there is a session, and joins; tapped twice more it finds the crew already open, on its chat. Out of it again without a word; in a crew of your own, a challenge set, a member blocked, taken out, and still blocked in Friends; then a new crew, opened as it is made | New, `--consented --crew --links` (three accounts) |
+| `crew-chat` | The badges; the crew rules before a first message; one said by somebody else while the chat is open; a reaction, a pin, a reply, an edit, a deletion and a report; the other channel and what notifies; without a connection a message waits to be tried again, what was missed comes in once it is back, and a cold start still shows what was read | New, `--consented --chat` (two accounts) |
 | `waiting-links` | A crew's link and a friend's, tapped before there is an account, outlive signing up, the app stopped at the first question, and the wizard; then the crew asks and the friend is connected. Signs up as `new-<the seeded one>` | New, `--links` (two accounts, and the one it makes) |
 | `waiting-link-consent` | The AI question comes first when a crew's link was tapped before signing in, with nothing over it; the crew asks once it is answered | New, `--links` (two accounts) |
 | `awards` | One earned elsewhere waits at sign-in, after the tour; it is there again after the app was stopped before Done, and gone after it. A first workout is celebrated once its summary is closed, View on Profile opens your own over Progress, whose card counts them, and `khepri://awards` lists them under this month's challenge | New, `--consented --plan --biometrics --friend --unseen-award` (two accounts) |
@@ -115,7 +116,7 @@ By hand:
    maestro/new-account.py <throwaway-email> <password-file> --consented
    ```
 
-   `--help` lists the other seeds (past check-ins, a briefing, an account mid-onboarding, a friend, a crew, a training plan, weeks of history). The inventory of what each lane needs, and how each seed is created and read back, is in `docs/plans/phase-3-feature-lanes.md`. A new seed is added only after it has been read back through the API on the local backend. Use a new email for every account. The backend allows 10 sign-ups, sign-ins and password resets a minute from one address, and `--friend` spends two of them, `--social` three, and `--links` one more.
+   `--help` lists the other seeds (past check-ins, a briefing, an account mid-onboarding, a friend, a crew, a crew that talks, a training plan, weeks of history). The inventory of what each lane needs, and how each seed is created and read back, is in `docs/plans/phase-3-feature-lanes.md`. A new seed is added only after it has been read back through the API on the local backend. Use a new email for every account. The backend allows 10 sign-ups, sign-ins and password resets a minute from one address, and `--friend` spends two of them, `--social` three, and `--links` one more.
 
 3. When another program holds port 8090, export `KHEPRI_API_PORT` (and start the backend with the same `PORT`) before building and before `run.sh`: the local builds and `new-account.py` both read it.
 
@@ -131,6 +132,7 @@ By hand:
      -e APP_ID=com.fernandocorreia.khepri.minified -e SDK=<API level> \
      -e EMAIL=<throwaway-email> -e PASSWORD="$(cat <password-file>)" \
      -e INVITE="$(cat <password-file>.invite 2> /dev/null)" -e DECISION="$(cat <password-file>.decision 2> /dev/null)" \
+     -e CHAT_URL="$(cat <password-file>.chat 2> /dev/null)" -e CHAT_TOKEN="$(cat <password-file>.chat-token 2> /dev/null)" \
      --test-output-dir <folder for screenshots> \
      maestro/flows/daily-loop.yaml
    adb logcat -d | grep -E 'StrictMode|FATAL EXCEPTION|ANR in com.fernando'   # expect nothing

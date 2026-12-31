@@ -113,6 +113,23 @@ constructor(
         }
     }
 
+    /**
+     * Drops everything the signed-in account keeps under [prefix], on disk and in memory. A disk that is broken now may
+     * still have it later. The caller sees to it that no [refresh] under it is running.
+     */
+    public suspend fun forget(prefix: String) {
+        val account = signedIn.account.value ?: return
+        write(account) {
+            errors.update { all -> all.filterKeys { !it.startsWith(prefix) } }
+            held.update { all -> all.filterKeys { !it.startsWith(prefix) } }
+        }
+        try {
+            cache.deleteUnder(account, prefix)
+        } catch (expected: SQLException) {
+            return
+        }
+    }
+
     override suspend fun afterLogout(reason: SignOutReason) {
         synchronized(lock) {
             errors.value = emptyMap()
