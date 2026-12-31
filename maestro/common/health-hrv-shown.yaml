@@ -1,0 +1,52 @@
+# The heart rate variability the seeder wrote, back from the server on two pages that read it apart from each other:
+# its own page from the health rows on Progress, and the heart section of Cardio. Health Connect measures it as RMSSD,
+# which the server must read beside Apple's SDNN.
+appId: ${APP_ID}
+---
+- tapOn:
+    id: "tab-progress"
+- extendedWaitUntil:
+    visible:
+      id: "insights-by-week"
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: "insights-health-hrv"
+    timeout: 30000
+    centerElement: true
+- takeScreenshot: hrv-insights
+- tapOn:
+    id: "insights-health-hrv"
+- extendedWaitUntil:
+    visible:
+      id: "metric-screen"
+    timeout: 20000
+- extendedWaitUntil:
+    visible: ".*\\b42 ?ms\\b.*"
+    timeout: 20000
+- takeScreenshot: hrv-metric
+- tapOn:
+    id: "section-back"
+- extendedWaitUntil:
+    visible:
+      id: "insights-screen"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "insights-cardio"
+    timeout: 30000
+    centerElement: true
+- tapOn:
+    id: "insights-cardio"
+- extendedWaitUntil:
+    visible:
+      id: "area-screen"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "area-heart"
+    timeout: 30000
+    centerElement: true
+- assertVisible: "HRV"
+- assertVisible: "42 ms"
+- takeScreenshot: hrv-cardio

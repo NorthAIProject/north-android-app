@@ -1,7 +1,8 @@
 # Health Connect, from the switch to the server: a day written by another app, everything allowed on Android's own
-# screen, a first sync, Sync Now twice, Stop Syncing, on again without a second question, and off again. Then run.sh
-# compares every reading on the server with maestro/fixtures/health-connect.txt. Android 14 or later, with the seeder
-# installed; needs a new account; see ../README.md.
+# screen, a first sync, Sync Now twice, Stop Syncing, on again without a second question, and off again. What was sent
+# stays, so its heart rate variability is on Progress and on Cardio. Then run.sh compares every reading on the server
+# with maestro/fixtures/health-connect.txt. Android 14 or later, with the seeder installed; needs a new account; see
+# ../README.md.
 appId: ${APP_ID}
 ---
 - runFlow: ../common/health-seed.yaml
@@ -39,3 +40,4 @@ appId: ${APP_ID}
       id: "health-connect-switch"
       checked: false
     timeout: 10000
+- runFlow: ../common/health-hrv-shown.yaml
