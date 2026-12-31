@@ -156,6 +156,12 @@ class NavPlannerTest {
     }
 
     @Test
+    fun `a crew opened from a list carries its name`() {
+        val plan = open(AppDestination.CrewChannel(crew, null, "Morning runners"))
+        assertEquals(Route.CrewSpace(crew, null, "o1", "Morning runners"), plan.state.stack(More).last())
+    }
+
+    @Test
     fun `a link for the crew already open asks its space to switch channel, twice is twice`() {
         val open = open(AppDestination.CrewChannel(crew, null)).state.copy(selected = Today)
         val link = AppDestination.CrewChannel(crew.uppercase(), "c2")
@@ -206,11 +212,25 @@ class NavPlannerTest {
     }
 
     @Test
-    fun `invites and crew joins open their section and ask it to redeem`() {
+    fun `an invite opens Friends and asks it to redeem`() {
         val invite = open(AppDestination.Invite("abc123xyz9"))
         assertEquals(listOf(root(More), Route.Section("friends")), invite.state.stack(More))
         assertEquals(listOf(ScreenAsk.RedeemInvite), invite.asks)
-        assertEquals(listOf(ScreenAsk.JoinCrew), open(AppDestination.CrewJoin("abc123xyz9")).asks)
+    }
+
+    @Test
+    fun `a crew's join link asks over Crews, once, and leaves an open crew where it was`() {
+        val link = AppDestination.CrewJoin("abc123xyz9")
+        val question = Sheet.JoinCrew("abc123xyz9")
+        val asked = open(link)
+        assertEquals(More, asked.state.selected)
+        assertEquals(listOf(root(More), Route.Section("crews"), question), asked.state.stack(More))
+        assertEquals(asked.state, open(link, asked.state).state)
+        val inCrew = open(AppDestination.CrewChannel(crew, null)).state
+        assertEquals(inCrew.stack(More) + question, open(link, inCrew).state.stack(More))
+        val newer = open(AppDestination.CrewJoin("zzz999aaa1"), asked.state).state
+        assertEquals(Sheet.JoinCrew("zzz999aaa1"), newer.stack(More).last())
+        assertEquals(asked.state.stack(More).size, newer.stack(More).size)
     }
 
     @Test

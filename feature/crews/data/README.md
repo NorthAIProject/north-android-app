@@ -1,5 +1,6 @@
 # :feature:crews:data
 
-DTO mappers, Room entities and DAOs, repository implementations, Hilt module.
+DTO mappers, `CrewsRepositoryImpl` (iOS `CrewsService`), Hilt module. Nothing is kept on disk: a crew is what other people
+did today.
 
-Empty until Phase 3. Spec: `docs/feature-specs/crews.md`.
+Spec: `docs/feature-specs/crews.md`.

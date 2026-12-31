@@ -17,13 +17,13 @@ import androidx.compose.ui.unit.dp
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 import com.fernandocorreia.khepri.core.ui.GroupedRow
 import com.fernandocorreia.khepri.core.ui.GroupedSection
+import com.fernandocorreia.khepri.core.ui.ProgressLine
 import com.fernandocorreia.khepri.core.ui.R
 import com.fernandocorreia.khepri.core.ui.groupedText
 import com.fernandocorreia.khepri.core.ui.medal.CoinMedal
 import com.fernandocorreia.khepri.core.ui.medal.MonthlyCoin
 import com.fernandocorreia.khepri.feature.friends.domain.model.Award
 import com.fernandocorreia.khepri.feature.friends.domain.model.MonthlyChallenge
-import com.fernandocorreia.khepri.feature.friends.ui.components.ProgressLine
 import com.fernandocorreia.khepri.feature.friends.ui.components.SignalChip
 
 /** The coin of a badge or of a month's challenge, grey until it is earned. TalkBack reads the name beside it. */

@@ -47,9 +47,6 @@ public sealed interface ScreenAsk {
     /** For Friends: an invite link was kept in `PendingLinks`; redeem it. */
     public data object RedeemInvite : ScreenAsk
 
-    /** For More's root: a crew join link was kept in `PendingLinks`; join it and open the crew. */
-    public data object JoinCrew : ScreenAsk
-
     /** For the open space of [crewId]: move to [channelId] (its default when null) and to Chat. */
     public data class SwitchChannel(val crewId: String, val channelId: String?) : ScreenAsk
 

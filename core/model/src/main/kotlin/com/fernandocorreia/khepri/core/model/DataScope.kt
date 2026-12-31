@@ -6,6 +6,7 @@ public enum class DataScope {
     Training,
     Nutrition,
     Social,
+    Crews,
     Goals,
     Profile,
     Decisions,

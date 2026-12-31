@@ -1,5 +1,9 @@
 # :feature:crews:domain
 
-Models, repository interfaces, use cases. Pure Kotlin.
+Models, repository interface, use cases. Pure Kotlin.
 
-Empty until Phase 3. Spec: `docs/feature-specs/crews.md`.
+- `CrewsUseCases.kt`: `CrewWrites` runs a change so it outlives the screen and tells the other screens (`DataScope.Crews`);
+  blocking somebody tells Friends instead. `LookBehindLink` reads the crew behind a join link without joining.
+- `CrewName.capped`: the server takes 40 characters and explains a refusal in English only, so the field stops there.
+
+Spec: `docs/feature-specs/crews.md`.

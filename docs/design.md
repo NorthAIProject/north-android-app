@@ -318,7 +318,7 @@ Clearing:
 | `push.fcmToken` | Last registered token |
 | `health.sync.enabled`, `health.sync.lastReport`, backfill flag | Health sync state |
 | `workoutReminders.enabled`, `workoutReminders.leadMinutes` (default 15) | On-device reminders |
-| `invite.pending`, `crew.pending` | Link tapped while signed out; redeemed after sign-in; kept again on failure |
+| `invite.pending`, `crew.pending` | Link tapped while signed out; an invite is redeemed after sign-in and kept again on failure, a crew's is kept until the person has answered whether to join |
 | `review.*` | Review prompt rules |
 | `guidedTour.finished` | Per device |
 | `quickCoach.muted`, `quickCoach.hasHeld` | Quick coach |
@@ -416,7 +416,7 @@ How it is built (proven in `docs/spikes/S9-navigation3.md`):
 | `Decision(id)`, `Goal(id)`, `Report(id)` | More → list → that item (`Report` is Android only) |
 | `CheckIn(mood)` | More → Check-ins with the mood preset |
 | `CheckInFlow`, `WeeklyReview`, `Horizon`, `FirstWeekReview` | Sheet over the current tab |
-| `Invite(code)`, `CrewJoin(code)` | Code persisted, redeemed once signed in; opens Friends or Crews |
+| `Invite(code)`, `CrewJoin(code)` | Code persisted. Once signed in an invite is redeemed over Friends; a crew's link asks first, in a sheet over Crews |
 | `CrewChannel(crewId, channelId?)` | More → Crews → that space; if already open, moves to the channel |
 | `Exercise(slug)`, `Muscle(id)` | Sheet over whatever is open |
 | `AskCoach(draft)` | Coach, new conversation with the draft in the composer, unsent |

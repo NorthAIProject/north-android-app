@@ -8,9 +8,9 @@ The Android app does everything the iOS app does, on the same backend. `docs/par
 
 ## Where it stands
 
-- Crews (E4) is under way on `feat/crews`, see Next steps. Everything else is merged.
+- Crews (E4) is under way on `feat/crews` (draft #45), plan in `docs/plans/phase-3-lane-e4-crews.md`. Done: tasks 1 to 3 (navigation, shared pieces, domain and data, with their unit tests). Not started: every screen, the flow, the full `check`. Everything else is merged.
 - Phase 3 (features in the app) is done except **finding friends (E3)** and **Crews (E4, E5)**. The **Fitness screen (Lane C item 7)** is in, and reads Health Connect, see below.
-- Phase 4 (push, reminders, widgets, share, Health Connect, speech): Health Connect is done, see below. The rest has not started: `core/notifications` and `core/speech` are empty, and so is `feature/crews`.
+- Phase 4 (push, reminders, widgets, share, Health Connect, speech): Health Connect is done, see below. The rest has not started: `core/notifications` and `core/speech` are empty.
 - Phase 5 (3D figure and mascot) and Phase 6 (hardening, release) have not started.
 - The backend contract is current: `core/api/contract.sha` is the head of `north-client`'s `main`.
 

@@ -29,17 +29,21 @@ on its board.
 
 - **A link always asks first** (Phase 1 review: any web page can fire a `khepri://` link). iOS joins at once. The link
   opens `Sheet.JoinCrew(code)` over More's Crews: the crew's name and size, what its members will see of you, Join and
-  Cancel. The route carries the code, so it comes back after process death, and a link tapped over an open crew leaves
-  that crew where it was. A crew you are already in opens without a question.
-- **The code on disk is only for before the session.** The sheet takes it out of `PendingLinks` as it opens. A code still
-  there at sign-in, in a process that never saw the link, opens the sheet then (`WaitingCrewLink`, started when the app
-  is first in front). `ScreenAsk.JoinCrew` goes: nothing would consume it.
+  Cancel. A link tapped over an open crew leaves that crew where it was. A crew you are already in opens without a
+  question. `ScreenAsk.JoinCrew` goes: nothing would consume it.
+- **The code stays on disk until the question is answered:** joined, already in, refused for good, or Cancel (Back says
+  the same; a swipe does not close the sheet, so nothing closes it unanswered but the app). `WaitingCrewLink` opens the
+  sheet for a code still waiting at sign-in and each time the app comes forward, so a killed app, a dropped connection or
+  another link does not lose it.
 - **A crew opens through `AppDestination.CrewChannel`,** from the list too, so a double tap opens one space. The route
-  gains the name, which heads the page before anything loads, as on iOS.
+  gains the name, when it is known, which heads the page before anything loads, as on iOS. A link for the crew already
+  open reads its board again; in E5 it will also change the channel.
 - **Not in the crew (any more)** says so once and closes the page, as the iOS space does; the board's own 404 on iOS is a
   bare error.
 - **A name being typed** stays in its dialog when the server refuses it, with the reason. iOS closes the alert and loses
-  it.
+  it. The field takes 40 characters at most, since the server's reason is in English only.
+- **Leaving does not trip the page's own "no longer in this crew":** the page closes before it hears its own write.
+- **A crew of one reads "1 person".** iOS says "1 people".
 - **Remove is the swipe and a menu row** and does not ask, as on iOS. **Block is a menu row** and asks, with the iOS
   words. **Leave** asks.
 - **Nothing is stored on disk:** it is what other people did today. Offline messages come with E5.
@@ -49,13 +53,14 @@ on its board.
 
 ## Tasks
 
-- [ ] **1. Navigation:** the name on `CrewSpace` and `CrewChannel`; `CrewJoin` opens `Sheet.JoinCrew`.
-- [ ] **2. Shared pieces moved:** `BlocksApi`, `ProgressLine`; `DataScope.Crews`.
-- [ ] **3. Domain and data:** crews, preview, join, create, board, remove and leave, challenge, block. Request tests pin
+- [x] **1. Navigation:** the name on `CrewSpace` and `CrewChannel`; `CrewJoin` opens `Sheet.JoinCrew`.
+- [x] **2. Shared pieces moved:** `BlocksApi`, `ProgressLine`; `DataScope.Crews`.
+- [x] **3. Domain and data:** crews, preview, join, create, board, remove and leave, challenge, block. Request tests pin
   every path and body; the contract's goldens are the fixtures.
 - [ ] **4. Crews list,** with New Crew.
 - [ ] **5. Join sheet** and `WaitingCrewLink`.
 - [ ] **6. The board:** members, challenge, its editor, invite, remove, block, leave, not in the crew.
-- [ ] **7. Flow `crews`:** a link tapped before signing in, the question, the board, a challenge set by its owner, a crew
-  started, a crew left; seeds, `debug` and `minified`, Android 17 and 9.
+- [ ] **7. Flow `crews`:** a link tapped before signing in, the question, the board, a challenge set by its owner, a
+  member blocked and removed, a crew started, a crew left, the same link twice; and a link tapped by somebody who then
+  goes through onboarding. Seeds, `debug` and `minified`, Android 17 and 9.
 - [ ] **8. Docs, parity rows, `check`, review.**

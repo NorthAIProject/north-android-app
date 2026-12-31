@@ -2,7 +2,6 @@ package com.fernandocorreia.khepri.feature.friends.data.di
 
 import com.fernandocorreia.khepri.core.api.endpoint.AchievementsApi
 import com.fernandocorreia.khepri.core.api.endpoint.AwardsApi
-import com.fernandocorreia.khepri.core.api.endpoint.BlocksApi
 import com.fernandocorreia.khepri.core.api.endpoint.FeedApi
 import com.fernandocorreia.khepri.core.api.endpoint.FollowersApi
 import com.fernandocorreia.khepri.core.api.endpoint.FollowsApi
@@ -51,8 +50,6 @@ internal abstract class FriendsDataModule {
         @Provides internal fun followsApi(services: ApiServices): FollowsApi = services.create()
 
         @Provides internal fun followersApi(services: ApiServices): FollowersApi = services.create()
-
-        @Provides internal fun blocksApi(services: ApiServices): BlocksApi = services.create()
 
         @Provides internal fun invitesApi(services: ApiServices): InvitesApi = services.create()
 

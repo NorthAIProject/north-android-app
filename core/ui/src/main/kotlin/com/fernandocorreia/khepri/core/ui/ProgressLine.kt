@@ -1,4 +1,4 @@
-package com.fernandocorreia.khepri.feature.friends.ui.components
+package com.fernandocorreia.khepri.core.ui
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.LinearProgressIndicator
@@ -10,7 +10,7 @@ import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 
 /** How far along, from 0 to 1. The line under it says it in numbers, so TalkBack skips it. */
 @Composable
-internal fun ProgressLine(progress: Float, modifier: Modifier = Modifier) {
+public fun ProgressLine(progress: Float, modifier: Modifier = Modifier) {
     LinearProgressIndicator(
         progress = { progress },
         modifier = modifier.fillMaxWidth().clearAndSetSemantics {},

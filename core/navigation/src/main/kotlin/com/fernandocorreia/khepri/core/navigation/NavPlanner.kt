@@ -90,7 +90,8 @@ internal object NavPlanner {
                 NavPlan(overMore(state, Route.Section("check-ins")), listOf(ScreenAsk.CheckInMood(destination.mood)))
             is AppDestination.Invite ->
                 NavPlan(overMore(state, Route.Section("friends")), listOf(ScreenAsk.RedeemInvite))
-            is AppDestination.CrewJoin -> NavPlan(overMore(state, Route.Section("crews")), listOf(ScreenAsk.JoinCrew))
+            is AppDestination.CrewJoin ->
+                NavPlan(push(overMore(state, Route.Section("crews")), AppTab.More, Sheet.JoinCrew(destination.code)))
             is AppDestination.CrewChannel -> crewChannel(state, destination, newOpening)
             is AppDestination.AskCoach ->
                 NavPlan(state.with(AppTab.Coach, root(AppTab.Coach)), listOf(ScreenAsk.CoachDraft(destination.draft)))
@@ -166,7 +167,7 @@ internal object NavPlanner {
         return if (open?.crewId.equals(link.crewId, ignoreCase = true)) {
             NavPlan(state.copy(selected = AppTab.More), listOf(ScreenAsk.SwitchChannel(link.crewId, link.channelId)))
         } else {
-            NavPlan(more(state, "crews", Route.CrewSpace(link.crewId, link.channelId, newOpening())))
+            NavPlan(more(state, "crews", Route.CrewSpace(link.crewId, link.channelId, newOpening(), link.name)))
         }
     }
 
