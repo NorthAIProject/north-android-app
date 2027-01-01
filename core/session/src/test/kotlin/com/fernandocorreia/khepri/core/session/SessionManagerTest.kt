@@ -1,5 +1,6 @@
 package com.fernandocorreia.khepri.core.session
 
+import com.fernandocorreia.khepri.core.common.SessionOutlook
 import com.fernandocorreia.khepri.core.common.SignOutReason
 import com.fernandocorreia.khepri.core.model.AccountProfile
 import com.fernandocorreia.khepri.core.model.AppError
@@ -8,8 +9,10 @@ import java.time.Instant
 import java.time.ZoneId
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -79,6 +82,41 @@ class SessionManagerTest {
         gate.complete(Unit)
         runCurrent()
         assertEquals(AppPhase.SignedIn, manager.phase.value)
+    }
+
+    @Test
+    fun `what is known of the session is being read, then signed in, then signed out`() = runTest {
+        val gate = CompletableDeferred<Unit>().also { remote.meGate = it }
+        val manager = manager()
+        val seen = mutableListOf<SessionOutlook>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { manager.outlook.collect(seen::add) }
+        backgroundScope.launch { manager.start() }
+        runCurrent()
+        gate.complete(Unit)
+        runCurrent()
+        manager.signOut(SignOutReason.Explicit)
+        assertEquals(listOf(SessionOutlook.Reading, SessionOutlook.SignedIn, SessionOutlook.SignedOut), seen)
+    }
+
+    @Test
+    fun `a session that cannot be used now is not signed out`() = runTest {
+        remote.me = Outcome.Err(AppError.Network(interrupted = false))
+        val offline = manager()
+        offline.start()
+        assertEquals(SessionOutlook.Unavailable, offline.outlook.first())
+        store.locked = true
+        val locked = manager()
+        locked.start()
+        assertEquals(AppPhase.Locked, locked.phase.value)
+        assertEquals(SessionOutlook.Unavailable, locked.outlook.first())
+    }
+
+    @Test
+    fun `an account still in the wizard is known as such`() = runTest {
+        remote.me = Outcome.Ok(false)
+        val manager = manager()
+        manager.start()
+        assertEquals(SessionOutlook.Onboarding, manager.outlook.first())
     }
 
     @Test

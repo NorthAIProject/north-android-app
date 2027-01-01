@@ -13,5 +13,10 @@
             android:name=".demo.DemoHealthProvider"
             android:authorities="${applicationId}.demo-health"
             android:exported="false" />
+        <!-- Places a widget for the flows (src/local). -->
+        <activity
+            android:name=".demo.PlaceWidgetActivity"
+            android:exported="true"
+            android:theme="@style/Theme.Khepri" />
     </application>
 </manifest>

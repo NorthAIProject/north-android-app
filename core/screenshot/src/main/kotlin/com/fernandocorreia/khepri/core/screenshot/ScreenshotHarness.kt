@@ -3,6 +3,7 @@ package com.fernandocorreia.khepri.core.screenshot
 import android.annotation.SuppressLint
 import android.content.res.Configuration
 import android.graphics.BitmapFactory
+import android.view.View
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -108,21 +109,25 @@ public class ScreenshotHarness(private val compose: ComposeContentTestRule) {
 
         /** Always writes its file, whether the run records or verifies. */
         @OptIn(ExperimentalRoborazziApi::class) val PROBE = RoborazziOptions(taskType = RoborazziTaskType.Record)
-
-        /**
-         * Linux and macOS antialias a curve up to 2 levels in 255 apart per channel (measured on CI), just over
-         * Roborazzi's 0.007. Two levels on all four channels are 0.0157; no pixel may differ by more.
-         */
-        val OPTIONS =
-            RoborazziOptions(
-                compareOptions =
-                    RoborazziOptions.CompareOptions(
-                        imageComparator = SimpleImageComparator(maxDistance = 0.016F),
-                        resultValidator = ThresholdValidator(0F),
-                    )
-            )
     }
 }
+
+/**
+ * Linux and macOS antialias a curve up to 2 levels in 255 apart per channel (measured on CI), just over Roborazzi's
+ * 0.007. Two levels on all four channels are 0.0157; no pixel may differ by more.
+ */
+private val OPTIONS =
+    RoborazziOptions(
+        compareOptions =
+            RoborazziOptions.CompareOptions(
+                imageComparator = SimpleImageComparator(maxDistance = 0.016F),
+                resultValidator = ThresholdValidator(0F),
+            )
+    )
+
+/** Captures a laid out [view] that no composition draws, as a widget is, to `src/test/screenshots/<name>.png`. */
+public fun captureView(view: View, name: String): Unit =
+    view.captureRoboImage("src/test/screenshots/$name.png", roborazziOptions = OPTIONS)
 
 // Screenshot tests only: no app bundle ever ships this locale switch.
 @SuppressLint("AppBundleLocaleChanges")

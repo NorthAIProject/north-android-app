@@ -64,6 +64,7 @@ abstract class VerifyReleaseManifest : DefaultTask() {
         val text = manifest.get().asFile.readText()
         check("android.permission.ACCESS_LOCAL_NETWORK" !in text) { "release must not ask for ACCESS_LOCAL_NETWORK" }
         check("DemoHealth" !in text) { "release must not have made-up movement" }
+        check("PlaceWidget" !in text) { "release must not have the flows' way to place a widget" }
         check("usesCleartextTraffic=\"true\"" !in text) { "release must not allow cleartext" }
         // What a provider hands out is reached through one grant at a time, never by asking.
         Regex("<provider[^>]*>")
@@ -142,6 +143,9 @@ dependencies {
     implementation(project(":feature:friends:ui"))
     implementation(project(":feature:crews:data"))
     implementation(project(":feature:crews:ui"))
+    implementation(project(":feature:widgets:domain"))
+    implementation(project(":feature:widgets:data"))
+    implementation(project(":feature:widgets:ui"))
     implementation(project(":feature:training:data"))
     implementation(project(":feature:training:ui"))
     implementation(project(":feature:workout:data"))

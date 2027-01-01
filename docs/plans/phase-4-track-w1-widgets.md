@@ -46,8 +46,10 @@ refresh after a finished workout.
     are two taps with the first one answered in between.
 11. **Refresh:** after any write that changes the day or the training, at sign-in, when the app is left, and every 30 minutes
     by the widget's own update period, the shortest Android allows. Only while a widget is placed.
-12. **Sizes:** small and medium, as on iOS, and the widget can be resized between them. At a large font size the water column
-    goes under the session, not beside it. Text and colours follow the system's light and dark.
+12. **Sizes:** small and medium, as on iOS, and the widget can be resized between them. Each is drawn for its exact size,
+    because Glance's text cannot shrink by itself: it is measured, shrunk to fit, and never below its normal size or 9 dp. A
+    low widget, or one with large text, leaves out the least important line; the glass button always stays. Text and
+    colours follow the system's light and dark. Today starts four cells wide, because the button needs the width.
 
 ## Who tells whom
 
@@ -60,16 +62,16 @@ refresh after a finished workout.
 
 ## Tasks
 
-- [ ] **1. A button that writes with the app closed (trial, before any design).** One plain widget whose button logs 250 ml.
+- [x] **1. A button that writes with the app closed (trial, before any design).** One plain widget whose button logs 250 ml.
   Android 9 and 17, `minified`, process killed: does the tap start the process, wait for the session and write once? Does
   Glance run with this app's WorkManager, which starts on demand with Hilt's factory? Does enqueuing work make the
   widgets update themselves in a loop? How can a flow place a widget: the system's pin request from a debug-only
   screen, or adb? What is found goes into `docs/spikes/S12-widgets.md`, and changes the decisions above if it must.
-- [ ] **2. `SessionReading`** in `:core:session`, with tests for a stored session, none, one that cannot be read, an account
+- [x] **2. `SessionReading`** in `:core:session`, with tests for a stored session, none, one that cannot be read, an account
   still in onboarding, and a sign-out.
-- [ ] **3. Domain.** `Glance` and what it shows, ported with iOS's tests; the held mood with its expiry; the refresh, the glass
+- [x] **3. Domain.** `Glance` and what it shows, ported with iOS's tests; the held mood with its expiry; the refresh, the glass
   and the two taps as use cases.
-- [ ] **4. Data.** The three answers from today, training and check-ins; the finished session's length from the activity list
+- [x] **4. Data.** The three answers from today, training and check-ins; the finished session's length from the activity list
   and its recap; the held mood and the last glance, both cleared at sign-out.
 - [ ] **5. The Today widget,** small and medium, its message when signed out or not reached, previews in the picker. Pictures
   in light, dark, font scale 2.0 and pt-PT.

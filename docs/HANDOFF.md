@@ -44,7 +44,14 @@ Open: a real phone with a real watch's data, and how long the first read takes t
 
 ## Widgets (Track W1, `feat/widgets`)
 
-Plan and decisions in `docs/plans/phase-4-track-w1-widgets.md`. **State (2027-01-01):** the plan is written, no code yet. Next is its task 1, a trial: one button on a widget that writes with the app closed, on Android 9 and 17.
+Draft pull request #52. Plan and decisions in `docs/plans/phase-4-track-w1-widgets.md`, the trial in `docs/spikes/S12-widgets.md`.
+
+**State (2027-01-01):** the trial passed on Android 9 and 17. Both widgets, their data, the refreshes and the sign-out are written, with tests and pictures (`feature/widgets/ui/src/test/screenshots`). Not done: the proof on emulators with the real widgets, the whole `./gradlew check`, and the review at the end.
+
+To prove it: `maestro/run.sh <variant> widgets` signs in, then `maestro/widgets.sh <variant>` places both widgets and does what no flow can, such as tapping with the app's process ended. One app variant on the emulator at a time. `install`ing again takes placed widgets away.
+
+- A widget's button is a class that Glance makes by its name, so `app/proguard-rules.pro` keeps those constructors. Without the rule a tap does nothing, in `minified` only.
+- The session holds all sign-out cleaners, so a cleaner that needs the session takes a `Provider` of it.
 
 ## Workout reminders (Track R, merged with #51, 2027-01-01)
 
