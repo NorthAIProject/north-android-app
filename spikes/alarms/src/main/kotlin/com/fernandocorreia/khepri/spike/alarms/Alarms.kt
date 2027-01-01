@@ -69,12 +69,31 @@ class Alarms(private val context: Context) {
                     "idle" -> manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, fire)
                     "window" -> manager.setWindow(AlarmManager.RTC_WAKEUP, at, 10 * 60_000L, fire)
                     "set" -> manager.set(AlarmManager.RTC_WAKEUP, at, fire)
+                    "deadline" -> manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, hop(now, at), fire)
                 }
                 log("set id=${wanted.id} kind=${wanted.kind} due=${Instant.ofEpochMilli(at)}")
             } catch (refused: SecurityException) {
                 log("REFUSED id=${wanted.id} kind=${wanted.kind} ${refused.message?.take(90)}")
             }
         }
+    }
+
+    /**
+     * When to aim an inexact alarm so that the latest it may come is [due]. The system lets one come later by three
+     * quarters of the wait, one hour at most.
+     */
+    private fun hop(now: Long, due: Long): Long {
+        val left = due - now
+        val aim = if (left > HOUR + HOUR * 4 / 3) left - HOUR else left * 4 / 7
+        log("hop left=${left / 1000}s aim=${aim / 1000}s")
+        return now + aim
+    }
+
+    /** One that came early waits again; true when it is time. */
+    fun isTime(wanted: Wanted): Boolean {
+        if (wanted.kind != "deadline" || wanted.due - System.currentTimeMillis() <= EARLY) return true
+        manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, hop(System.currentTimeMillis(), wanted.due), pending(wanted))
+        return false
     }
 
     private fun pending(wanted: Wanted): PendingIntent =
@@ -84,6 +103,11 @@ class Alarms(private val context: Context) {
             Intent(context, FireReceiver::class.java).putExtra("line", wanted.line()),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
+
+    private companion object {
+        const val HOUR = 3_600_000L
+        const val EARLY = 60_000L
+    }
 }
 
 class FireReceiver : BroadcastReceiver() {
@@ -91,7 +115,9 @@ class FireReceiver : BroadcastReceiver() {
         val now = System.currentTimeMillis()
         val wanted = Wanted.of(intent.getStringExtra("line") ?: return)
         val idle = context.getSystemService(PowerManager::class.java).isDeviceIdleMode
-        Alarms(context)
+        val alarms = Alarms(context)
+        if (!alarms.isTime(wanted)) return
+        alarms
             .log("FIRED id=${wanted.id} kind=${wanted.kind} late=${now - wanted.due}ms idle=$idle phone=${ZoneId.systemDefault()}")
     }
 }
