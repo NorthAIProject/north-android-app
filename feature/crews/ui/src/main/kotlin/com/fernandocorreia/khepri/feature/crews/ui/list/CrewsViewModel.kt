@@ -3,16 +3,20 @@ package com.fernandocorreia.khepri.feature.crews.ui.list
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.fernandocorreia.khepri.core.common.CrewUnread
 import com.fernandocorreia.khepri.core.common.DataChangeBus
+import com.fernandocorreia.khepri.core.common.UnreadCounts
 import com.fernandocorreia.khepri.core.common.reloads
 import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.DataScope
 import com.fernandocorreia.khepri.core.model.Outcome
 import com.fernandocorreia.khepri.core.model.isFinal
+import com.fernandocorreia.khepri.core.model.map
 import com.fernandocorreia.khepri.core.navigation.AppDestination
 import com.fernandocorreia.khepri.core.navigation.Navigator
 import com.fernandocorreia.khepri.core.navigation.Route
-import com.fernandocorreia.khepri.core.ui.LivePage
+import com.fernandocorreia.khepri.core.ui.Loadable
+import com.fernandocorreia.khepri.core.ui.LoadedPage
 import com.fernandocorreia.khepri.core.ui.PageState
 import com.fernandocorreia.khepri.core.ui.shown
 import com.fernandocorreia.khepri.feature.crews.domain.model.Crew
@@ -44,7 +48,11 @@ data class NewCrew(
         get() = name.isNotBlank() && !creating
 }
 
-data class CrewsUiState(val page: PageState<List<Crew>> = PageState(), val naming: NewCrew? = null)
+data class CrewsUiState(
+    val page: PageState<List<Crew>> = PageState(),
+    val naming: NewCrew? = null,
+    val unread: UnreadCounts = UnreadCounts(),
+)
 
 sealed interface CrewsEvent {
     data class Open(val crew: Crew) : CrewsEvent
@@ -71,19 +79,20 @@ class CrewsViewModel
 @Inject
 constructor(
     private val load: LoadCrews,
+    private val unread: CrewUnread,
     private val create: CreateCrew,
     private val navigator: Navigator,
     private val saved: SavedStateHandle,
     clock: Clock,
     bus: DataChangeBus,
 ) : ViewModel() {
-    private val page = LivePage(clock, viewModelScope) { load() }
+    private val page = LoadedPage(load.observe(), ::read, clock, viewModelScope)
     private val naming =
         MutableStateFlow(
             saved.get<String>(NAME)?.let { NewCrew(it, crewsBefore = saved.get<List<String>>(BEFORE)?.toSet()) }
         )
     val state: StateFlow<CrewsUiState> =
-        combine(page.state, naming, ::CrewsUiState)
+        combine(page.state, naming, unread.counts, ::CrewsUiState)
             .stateIn(
                 viewModelScope,
                 SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
@@ -106,8 +115,16 @@ constructor(
         }
     }
 
+    private suspend fun read(): Outcome<Unit> {
+        unread.refresh()
+        return load().map {}
+    }
+
     /** Through the planner, so a second tap finds the space the first one opened. */
     private fun open(crew: Crew) = navigator.open(AppDestination.CrewChannel(crew.id, null, crew.name))
+
+    private val known: List<Crew>?
+        get() = (state.value.page.content as? Loadable.Content)?.value
 
     private fun isEditable() = naming.value?.creating == false
 
@@ -122,7 +139,7 @@ constructor(
             new.copy(
                 creating = true,
                 error = null,
-                crewsBefore = new.crewsBefore ?: page.value?.map(Crew::id)?.toSet(),
+                crewsBefore = new.crewsBefore ?: known?.map(Crew::id)?.toSet(),
             )
         name(sent)
         viewModelScope.launch {

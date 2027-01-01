@@ -1,6 +1,8 @@
 package com.fernandocorreia.khepri.feature.crews.ui.list
 
 import androidx.lifecycle.SavedStateHandle
+import com.fernandocorreia.khepri.core.common.Cached
+import com.fernandocorreia.khepri.core.common.UnreadCounts
 import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.DataScope
 import com.fernandocorreia.khepri.core.model.Outcome
@@ -10,18 +12,21 @@ import com.fernandocorreia.khepri.core.ui.Loadable
 import com.fernandocorreia.khepri.feature.crews.domain.usecase.CreateCrew
 import com.fernandocorreia.khepri.feature.crews.domain.usecase.LoadCrews
 import com.fernandocorreia.khepri.feature.crews.ui.CrewsModelTest
+import com.fernandocorreia.khepri.feature.crews.ui.FakeUnread
 import com.fernandocorreia.khepri.feature.crews.ui.components.previewCrew
 import kotlinx.coroutines.CompletableDeferred
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
 
 class CrewsViewModelTest : CrewsModelTest() {
     private val saved = SavedStateHandle()
+    private val unread = FakeUnread()
 
     private fun model(handle: SavedStateHandle = saved) =
-        CrewsViewModel(LoadCrews(server), CreateCrew(server, writes), navigator, handle, clock, bus).also {
+        CrewsViewModel(LoadCrews(server), unread, CreateCrew(server, writes), navigator, handle, clock, bus).also {
             watch(it.state)
         }
 
@@ -41,6 +46,26 @@ class CrewsViewModelTest : CrewsModelTest() {
         assertEquals(listOf(AppDestination.CrewChannel("c1", null, "Morning runners")), navigator.opened)
         model.send(CrewsEvent.Back)
         assertEquals(listOf<Route>(Route.Section("crews")), navigator.closed)
+    }
+
+    @Test
+    fun `each read asks what is unread too, and a crew shows its own`() {
+        val model = model()
+        assertEquals(1, unread.asked)
+        model.send(CrewsEvent.Refresh)
+        assertEquals(2, unread.asked)
+        unread.counts.value = UnreadCounts(3, mapOf("c1" to 3))
+        settle()
+        assertEquals(3, model.state.value.unread.of("C1"))
+    }
+
+    @Test
+    fun `without a network the list on disk is there, and says that it is old`() {
+        server.kept.value = Cached(listOf(previewCrew), clock.instant())
+        server.crews = Outcome.Err(offline)
+        val page = model().state.value.page
+        assertEquals(listOf(previewCrew), (page.content as Loadable.Content).value)
+        assertNotNull(page.stale)
     }
 
     @Test

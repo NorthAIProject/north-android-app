@@ -11,13 +11,12 @@ What is left to match the iOS app, one line per piece of work. `docs/parity-chec
 
 States: **Building**, **Next** (can start), **Proof** (built, not proven), **Blocked**, **Later**.
 
-Written 2026-12-31 at `600db8c6`: 146 rows ticked, 73 open. The numbers below add up to the 73.
+Written 2026-12-31 at `600db8c6`, and changed since with crew chat (#46): 155 rows ticked, 64 open. The numbers below add up to the 64.
 
 ## The work
 
 | Work | Rows | State | Start with |
 |---|---|---|---|
-| Crew chat (E5): channels, live updates, unread badges | 9 | **Building**, `feat/crew-chat`, #46. Taken | Its plan, on that branch |
 | Workout reminders (Track R) | 3 | **Next** | Trial S6, below |
 | Widgets, share target, launcher shortcuts (Track W) | 5 | **Next** | A task plan; Track W in `plans/phase-4-system-integrations.md` |
 | Finding friends (E3): contacts, phone number, Facebook | 3 | **Next** | A task plan; Lane E, items 2 and 3, in `plans/phase-3-feature-lanes.md` |
@@ -44,7 +43,7 @@ The iOS code is `K/khepri/Core/Notifications/WorkoutReminders.swift`; port its t
 | Needs | Rows |
 |---|---|
 | Side by side with an iPhone (13) | Tab bar hidden in a coach thread; Sign In / Sign Up switch; sign-in error banner; three-step tour; Today's cards appear together; next-step card; vitals strip; timeline and trends; coach header ring; ended reflection; coin flip on an unlocked award; order of the More tab; failed refresh and failed save (a test, over all screens) |
-| A real phone (7) | App links open the app; what happens on return to the app (its unread count comes with crew chat); the health step and the notification step of onboarding; a coach reply and a new plan that go on while the app is away; the haptic when a rest ends |
+| A real phone (7) | App links open the app; what happens on return to the app (its unread count too); the health step and the notification step of onboarding; a coach reply and a new plan that go on while the app is away; the haptic when a rest ends |
 | Something else (2) | Importing a plan from the camera or a photo: `stub-ai.py` cannot read a photo of a plan. The partial-import message: iOS has it only for the Hevy import |
 
 Two differences from iOS on the sign-in screen are known and not fixed: see "Compare with iOS 1.0.6" in the handoff.

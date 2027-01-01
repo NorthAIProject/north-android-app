@@ -82,6 +82,10 @@ constructor(
         }
     }
 
+    /** Deletes the account's rows under [prefix]. Throws [SQLException] when the disk is broken. */
+    public suspend fun deleteUnder(accountId: String, prefix: String): Unit =
+        dao.deleteWithPrefixExcept(accountId, prefix, emptyList())
+
     private suspend fun <T> decode(row: CachedSnapshot, serializer: KSerializer<T>): StoredValue<T>? =
         try {
             StoredValue(json.decodeFromString(serializer, row.json), row.fetchedAt)

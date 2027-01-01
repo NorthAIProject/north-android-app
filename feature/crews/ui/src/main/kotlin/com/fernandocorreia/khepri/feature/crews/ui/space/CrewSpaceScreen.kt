@@ -1,45 +1,72 @@
 package com.fernandocorreia.khepri.feature.crews.ui.space
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 import com.fernandocorreia.khepri.core.navigation.ScreenAsk
 import com.fernandocorreia.khepri.core.navigation.ui.ConsumeAsks
-import com.fernandocorreia.khepri.core.ui.ControlRow
 import com.fernandocorreia.khepri.core.ui.DialogAnswer
-import com.fernandocorreia.khepri.core.ui.ErrorLine
-import com.fernandocorreia.khepri.core.ui.GroupedSection
-import com.fernandocorreia.khepri.core.ui.Loadable
-import com.fernandocorreia.khepri.core.ui.NavigationRow
-import com.fernandocorreia.khepri.core.ui.PageState
+import com.fernandocorreia.khepri.core.ui.ErrorState
 import com.fernandocorreia.khepri.core.ui.QuestionDialog
 import com.fernandocorreia.khepri.core.ui.R
-import com.fernandocorreia.khepri.core.ui.SectionPage
-import com.fernandocorreia.khepri.core.ui.shareText
-import com.fernandocorreia.khepri.feature.crews.domain.model.Crew
-import com.fernandocorreia.khepri.feature.crews.domain.model.CrewBoard
-import com.fernandocorreia.khepri.feature.crews.ui.R as CrewsR
-import com.fernandocorreia.khepri.feature.crews.ui.components.challengeText
-import com.fernandocorreia.khepri.feature.crews.ui.components.previewBoard
+import com.fernandocorreia.khepri.core.ui.Segment
+import com.fernandocorreia.khepri.core.ui.Segments
+import com.fernandocorreia.khepri.feature.crews.ui.board.CrewBoardContent
+import com.fernandocorreia.khepri.feature.crews.ui.board.CrewBoardViewModel
+import com.fernandocorreia.khepri.feature.crews.ui.chat.ChannelEvent
+import com.fernandocorreia.khepri.feature.crews.ui.chat.ChannelPane
+import com.fernandocorreia.khepri.feature.crews.ui.chat.ErrorBanner
+import com.fernandocorreia.khepri.feature.crews.ui.chat.MessageQuestion
+import com.fernandocorreia.khepri.feature.crews.ui.chat.PinsSheet
+import com.fernandocorreia.khepri.feature.crews.ui.chat.ReportSheet
+import com.fernandocorreia.khepri.feature.crews.ui.chat.RulesSheet
+import com.fernandocorreia.khepri.feature.crews.ui.components.previewChat
+import com.fernandocorreia.khepri.feature.crews.ui.components.previewReader
+import com.fernandocorreia.khepri.feature.crews.ui.components.previewSpace
 
-/** One crew: everybody's day, streak and week, the challenge, and the way out. */
+/** One crew: its chat, one channel at a time, and the week's challenge. */
 @Composable
-fun CrewSpaceScreen(crewId: String, viewModel: CrewSpaceViewModel, modifier: Modifier = Modifier) {
+fun CrewSpaceScreen(
+    crewId: String,
+    viewModel: CrewSpaceViewModel,
+    board: CrewBoardViewModel,
+    modifier: Modifier = Modifier,
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val isLeaving by board.leaving.collectAsStateWithLifecycle()
     ConsumeAsks(
         pick = { ask -> (ask as? ScreenAsk.SwitchChannel)?.takeIf { it.crewId.equals(crewId, ignoreCase = true) } }
     ) {
-        viewModel.onEvent(CrewSpaceEvent.Reopened)
+        viewModel.onEvent(CrewSpaceEvent.Reopened(it.channelId))
     }
-    CrewSpaceContent(state, viewModel::onEvent, modifier)
+    LifecycleStartEffect(viewModel) {
+        viewModel.onEvent(CrewSpaceEvent.Started)
+        onStopOrDispose { viewModel.onEvent(CrewSpaceEvent.Stopped) }
+    }
+    CrewSpaceContent(state, viewModel::onEvent, modifier) {
+        // Read each time it comes to the front.
+        val challenge by board.state.collectAsStateWithLifecycle()
+        CrewBoardContent(challenge, board::onEvent)
+        if (challenge.isGone && !state.isGone && !isLeaving) Gone { viewModel.onEvent(CrewSpaceEvent.Back) }
+    }
+    // The stream may tell of your own leaving before the server has answered it, which is no news.
+    if (state.isGone && !isLeaving) Gone { viewModel.onEvent(CrewSpaceEvent.Back) }
 }
 
 @Composable
@@ -47,93 +74,89 @@ internal fun CrewSpaceContent(
     state: CrewSpaceUiState,
     onEvent: (CrewSpaceEvent) -> Unit,
     modifier: Modifier = Modifier,
+    challenge: @Composable () -> Unit,
 ) {
-    SectionPage(
-        title = state.title,
-        page = state.page,
-        onBack = { onEvent(CrewSpaceEvent.Back) },
-        onRefresh = { onEvent(CrewSpaceEvent.Refresh) },
-        tag = "crew",
-        modifier = modifier,
-        failedTitle = stringResource(R.string.this_crew_did_not_load),
-    ) { board ->
-        Members(board, state, onEvent)
-        InviteSection(board.crew)
-        if (board.isOwner) ChallengeEditor(board.challenge, state, onEvent)
-        GroupedSection {
-            NavigationRow(
-                stringResource(R.string.leave_crew),
-                { onEvent(CrewSpaceEvent.AskToLeave) },
-                Modifier.testTag("leave-crew"),
-                chevron = false,
-                tint = KhepriTheme.colors.destructive,
-                enabled = !state.leaving,
+    val onChannel = { event: ChannelEvent -> onEvent(CrewSpaceEvent.Channel(event)) }
+    Scaffold(
+        modifier = modifier.testTag("crew"),
+        containerColor = KhepriTheme.colors.background,
+        contentColor = KhepriTheme.colors.foreground,
+        topBar = { CrewTopBar(state, onEvent) },
+    ) { padding ->
+        Column(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding).imePadding()) {
+            Segments(
+                listOf(
+                    Segment(CrewHalf.Chat, stringResource(R.string.chat), "crew-chat"),
+                    Segment(CrewHalf.Challenge, stringResource(R.string.challenge), "crew-challenge"),
+                ),
+                state.half,
+                { onEvent(CrewSpaceEvent.Show(it)) },
+                Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
             )
-            state.leaveError?.let { ControlRow { ErrorLine(it, "leave-crew-error") } }
-        }
-    }
-    if (state.isGone) Gone(onEvent) else state.question?.let { Question(it, onEvent) }
-}
-
-@Composable
-private fun Members(board: CrewBoard, state: CrewSpaceUiState, onEvent: (CrewSpaceEvent) -> Unit) {
-    GroupedSection(header = stringResource(R.string.today), footer = challengeText(board.challenge)) {
-        board.members.forEach { member ->
-            Column {
-                MemberRow(
-                    member,
-                    board.challenge,
-                    canRemove = board.isOwner,
-                    enabled = member.id !in state.changing,
-                    onEvent = onEvent,
-                )
-                state.refused[member.id]?.let { ControlRow { ErrorLine(it, "member-error") } }
+            when (state.half) {
+                CrewHalf.Chat -> Chat(state, onEvent, onChannel)
+                CrewHalf.Challenge -> challenge()
             }
         }
     }
+    PinsSheet(state.chat, state.role, state.reader, onChannel)
+    ReportSheet(state.chat, onChannel)
+    RulesSheet(state.chat?.rules, onChannel)
+    NotifySheet(state.notifying, state.reader.now, onEvent)
+    state.chat?.question?.let { Question(it, onChannel) }
 }
 
 @Composable
-private fun InviteSection(crew: Crew) {
-    val context = LocalContext.current
-    val message = stringResource(R.string.join_x_on_rumosol, crew.name)
-    GroupedSection(footer = stringResource(R.string.anyone_with_the_link_can_join)) {
-        NavigationRow(
-            stringResource(R.string.invite_to_the_crew),
-            onClick = { context.shareText("$message\n${crew.joinUrl}") },
-            modifier = Modifier.testTag("invite-to-crew"),
-            icon = painterResource(CrewsR.drawable.ic_person_add),
-            chevron = false,
-        )
+private fun Chat(state: CrewSpaceUiState, onEvent: (CrewSpaceEvent) -> Unit, onChannel: (ChannelEvent) -> Unit) {
+    val chat = state.chat
+    Box(Modifier.fillMaxSize()) {
+        when {
+            chat != null -> ChannelPane(chat, state.channel?.name.orEmpty(), state.role, state.reader, onChannel)
+            state.error != null ->
+                ErrorState(
+                    state.error,
+                    onRetry = { onEvent(CrewSpaceEvent.Reload) },
+                    title = stringResource(R.string.this_crew_did_not_load),
+                )
+            else ->
+                CircularProgressIndicator(
+                    Modifier.align(Alignment.Center).testTag("crew-loading"),
+                    color = KhepriTheme.colors.signal,
+                )
+        }
+        if (chat != null && chat.error == null) {
+            state.error?.let { ErrorBanner(it, onDismiss = { onEvent(CrewSpaceEvent.ForgetError) }) }
+        }
     }
 }
 
 @Composable
-private fun Question(question: BoardQuestion, onEvent: (CrewSpaceEvent) -> Unit) {
+private fun Question(question: MessageQuestion, onEvent: (ChannelEvent) -> Unit) {
+    val name = question.message.author?.name.orEmpty()
     val (title, yes) =
         when (question) {
-            is BoardQuestion.Block ->
-                stringResource(R.string.block_x_you_wont_see_each_others, question.member.name) to R.string.block
-            BoardQuestion.Leave -> stringResource(R.string.leave_this_crew) to R.string.leave
+            is MessageQuestion.Delete -> stringResource(R.string.delete_this_message) to R.string.delete
+            is MessageQuestion.Block ->
+                stringResource(R.string.block_x_you_wont_see_each_others, name) to R.string.block
         }
     QuestionDialog(
         title = title,
         text = null,
-        onDismiss = { onEvent(CrewSpaceEvent.No) },
+        onDismiss = { onEvent(ChannelEvent.No) },
         confirm = {
-            DialogAnswer(stringResource(yes), "crew-yes", { onEvent(CrewSpaceEvent.Yes) }, destructive = true)
+            DialogAnswer(stringResource(yes), "message-yes", { onEvent(ChannelEvent.Yes) }, destructive = true)
         },
-        dismiss = { DialogAnswer(stringResource(R.string.cancel), "crew-no", { onEvent(CrewSpaceEvent.No) }) },
+        dismiss = { DialogAnswer(stringResource(R.string.cancel), "message-no", { onEvent(ChannelEvent.No) }) },
     )
 }
 
 @Composable
-private fun Gone(onEvent: (CrewSpaceEvent) -> Unit) {
+internal fun Gone(onOk: () -> Unit) {
     QuestionDialog(
         title = stringResource(R.string.youre_no_longer_in_this_crew),
         text = null,
-        onDismiss = { onEvent(CrewSpaceEvent.Back) },
-        confirm = { DialogAnswer(stringResource(R.string.ok), "crew-gone", { onEvent(CrewSpaceEvent.Back) }) },
+        onDismiss = onOk,
+        confirm = { DialogAnswer(stringResource(R.string.ok), "crew-gone", onOk) },
         dismiss = {},
     )
 }
@@ -142,6 +165,9 @@ private fun Gone(onEvent: (CrewSpaceEvent) -> Unit) {
 @Composable
 private fun CrewSpacePreview() {
     KhepriTheme {
-        CrewSpaceContent(CrewSpaceUiState("", PageState(Loadable.Content(previewBoard))), onEvent = {})
+        CrewSpaceContent(
+            CrewSpaceUiState("", previewReader, space = previewSpace, chat = previewChat),
+            onEvent = {},
+        ) {}
     }
 }

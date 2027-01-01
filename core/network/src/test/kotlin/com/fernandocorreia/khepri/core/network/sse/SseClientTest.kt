@@ -2,6 +2,7 @@ package com.fernandocorreia.khepri.core.network.sse
 
 import com.fernandocorreia.khepri.core.model.AppError
 import java.io.IOException
+import java.time.Duration
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.toList
@@ -40,6 +41,30 @@ class SseClientTest {
         val events = sse.events(request()).toList()
         assertEquals(listOf(SseEvent("token", """{"text":"Hi"}"""), SseEvent("done", "{}")), events)
         assertEquals("text/event-stream", server.takeRequest().headers["Accept"])
+    }
+
+    @Test
+    fun `says once that the stream opened, before its events and though only a comment came`() = runBlocking {
+        server.enqueue(stream(": ping\n\n").build())
+        assertEquals(listOf(SseSignal.Opened), sse.signals(request()).toList())
+        server.enqueue(stream(": ping\n\ndata: {}\n\n").build())
+        assertEquals(listOf(SseSignal.Opened, SseSignal.Event(SseEvent(null, "{}"))), sse.signals(request()).toList())
+    }
+
+    @Test
+    fun `a stream silent for longer than it may be fails as a network error`() {
+        server.enqueue(
+            stream("data: {}\n\n" + ": ping\n\n".repeat(100))
+                .throttleBody("data: {}\n\n".length.toLong(), 30, TimeUnit.SECONDS)
+                .build()
+        )
+        val seen = mutableListOf<SseSignal>()
+        val failure =
+            assertThrows<SseException> {
+                runBlocking { sse.signals(request(), silence = Duration.ofMillis(300)).collect { seen += it } }
+            }
+        assertEquals(listOf(SseSignal.Opened, SseSignal.Event(SseEvent(null, "{}"))), seen)
+        assertEquals(true, failure.error is AppError.Network)
     }
 
     @Test

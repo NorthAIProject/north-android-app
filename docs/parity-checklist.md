@@ -19,7 +19,7 @@ Add a row when you find an iOS behaviour that is missing here; the Swift code is
 | ☑ | Declined consent: Coach tab shows "AI is off", orb hidden | 3 | M |
 | ☑ | Five tabs, each keeps its own stack | 1 | M |
 | ☑ | Re-selecting a tab pops to root and reloads | 1 | M |
-| ☐ | More tab badge shows crew unread count | 3 | M |
+| ☑ | More tab badge shows crew unread count | 3 | M |
 | ☐ | Tab bar hidden in a coach thread and full-screen flows | 3 | S |
 | ☑ | 401 signs out; workout snapshot kept for the same account | 3 | U |
 | ☐ | Explicit sign-out clears everything and unregisters push | 4 | U |
@@ -37,9 +37,9 @@ Proved 2026-12-29 by tests: the phases and their screens by `SessionManagerTest`
 | ☑ | Link while signed out is held and replayed after sign-in | 1 | U |
 | ☑ | Invite and crew-join codes survive sign-up and onboarding | 3 | M |
 | ☑ | Unknown link falls back to the browser | 1 | U |
-| ☐ | Same crew push tapped twice still lands | 3 | U |
+| ☑ | Same crew push tapped twice still lands | 3 | U |
 
-Proved 2026-12-29 by `DeepLinkParserTest`, `NavigationStateTest`, `LinkIntentTest` and `QueuedNavigatorTest`. Codes that survive sign-up and onboarding proved 2026-12-31 by `waiting-links` on `debug` and `minified`, Android 17 and 9. Open: a crew link tapped twice opens one space, which reads itself again (`CrewsNavigationTest`), but a push lands in a channel, which comes with E5.
+Proved 2026-12-29 by `DeepLinkParserTest`, `NavigationStateTest`, `LinkIntentTest` and `QueuedNavigatorTest`. Codes that survive sign-up and onboarding proved 2026-12-31 by `waiting-links` on `debug` and `minified`, Android 17 and 9. A crew link tapped twice opens one space and lands on its channel each time: `CrewsNavigationTest`, 2026-12-31; push itself does not exist yet and will open the same link.
 
 ## Auth
 
@@ -272,16 +272,18 @@ Awards proved 2026-12-28 by `awards` and `friends` on `debug` and `minified`, An
 | ☐ | Behaviour | Ph | How |
 |---|---|---|---|
 | ☑ | Crews list, new crew, join by link | 3 | M |
-| ☐ | Rules must be agreed before the first post | 3 | M |
-| ☐ | Channels, messages, replies, reactions, edits, pins, mentions | 3 | M |
-| ☐ | Report and mute | 3 | M |
-| ☐ | Live updates; reconnect after a drop | 3 | D |
-| ☐ | Pending message: retry or discard; no duplicates | 3 | U |
+| ☑ | Rules must be agreed before the first post | 3 | M |
+| ☑ | Channels, messages, replies, reactions, edits, pins, mentions | 3 | M |
+| ☑ | Report and mute | 3 | M |
+| ☑ | Live updates; reconnect after a drop | 3 | D |
+| ☑ | Pending message: retry or discard; no duplicates | 3 | U |
 | ☑ | Challenge board; remove or block a member; leave | 3 | M |
-| ☐ | Unread badges | 3 | M |
-| ☐ | Offline: cached messages (Android only) | 3 | M |
+| ☑ | Unread badges | 3 | M |
+| ☑ | Offline: cached messages (Android only) | 3 | M |
 
 The list, joining and the board proved 2026-12-31 by `crews` on `debug` and `minified`, Android 17 and 9: a link tapped before signing in asks, joins, and finds the crew open when tapped again; leaving; a challenge set by the owner; a member blocked, taken out, and still blocked in Friends; a new crew. Android asks before it joins; iOS joins at once. Open: side by side with an iPhone, and TalkBack.
+
+The chat proved 2026-12-31 by `crew-chat` on `debug` and `minified`, Android 17 and 9, against the local backend with a second member who writes while the app is open: the rules before the first message, a message that arrives live, a reaction, a pin, a reply, an edit, a deletion, a report, the second channel, notifications and muting; without a connection a message that fails, one that was missed and comes in afterwards, sending again, and the chat and the list opened cold from disk. Mentions, discarding, and that no message is there twice: `MessageRulesTest`, `CrewChatScreenshotTest`, `ChannelStoreTest` and `CrewOutboxTest`. The badges: `TabBarScreenshotTest`, `SettingsFlowTest`, `CrewsViewModelTest` and `CrewPagesTest`. Open: a real phone, TalkBack, and side by side with an iPhone.
 
 ## Settings and More
 

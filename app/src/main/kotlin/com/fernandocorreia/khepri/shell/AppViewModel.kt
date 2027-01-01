@@ -4,7 +4,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.viewModelScope
 import com.fernandocorreia.khepri.core.common.ApplicationScope
+import com.fernandocorreia.khepri.core.common.CrewUnread
 import com.fernandocorreia.khepri.core.common.SignOutReason
+import com.fernandocorreia.khepri.core.common.UnreadCounts
 import com.fernandocorreia.khepri.core.navigation.tour.GuidedTour
 import com.fernandocorreia.khepri.core.session.AppPhase
 import com.fernandocorreia.khepri.core.session.SessionManager
@@ -32,6 +34,7 @@ constructor(
     @ApplicationScope private val scope: CoroutineScope,
     /** The guided tour over the tabs; built here, at launch, so its flag is read before the tabs draw. */
     val tour: GuidedTour,
+    private val unread: CrewUnread,
 ) : ViewModel() {
     /**
      * The signed-out screens' ViewModels. It outlives rotation and is cleared when those screens leave
@@ -71,8 +74,19 @@ constructor(
     /** Whether [asksConsent] is known yet: the guided tour waits for it, so the question never lands on top of it. */
     val consentSettled: StateFlow<Boolean> = consentGate.settled
 
+    /** Crew messages waiting to be read, for the badge on More. */
+    val crewUnread: StateFlow<UnreadCounts> = unread.counts
+
+    init {
+        // Somebody who has just signed in has counts too; nobody has none.
+        viewModelScope.launch { phase.collect { if (it == AppPhase.SignedIn) unread.refresh() } }
+    }
+
     /** The activity came to the foreground. */
-    fun onForeground() = consentGate.foreground()
+    fun onForeground() {
+        consentGate.foreground()
+        unread.refresh()
+    }
 
     /** On the application scope: leaving the screen must not cancel a retry or a sign-out halfway. */
     fun retry() {

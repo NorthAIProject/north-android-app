@@ -118,6 +118,7 @@ for flow in "$@"; do
     awards) seed=(--consented --plan --biometrics --friend --unseen-award) ;;
     friends) seed=(--consented --social) ;;
     crews) seed=(--consented --crew --links) ;;
+    crew-chat) seed=(--consented --chat) ;;
     waiting-links | waiting-link-consent) seed=(--links) ;;
     first-week) seed=(--consented --first-week 7) ;;
     today-cards) seed=(--consented --plan --missed-session --low-morning --news --goals) ;;
@@ -128,7 +129,7 @@ for flow in "$@"; do
     esac
     # Flows that kill the app must see it start again, or they passed on a warm app.
     case $flow in
-    check-in-draft | offline-today | onboarding-resume | settings | language | waiting-links | workout) starts=2 ;;
+    check-in-draft | crew-chat | offline-today | onboarding-resume | settings | language | waiting-links | workout) starts=2 ;;
     training | awards) starts=3 ;;
     *) starts=1 ;;
     esac
@@ -206,6 +207,8 @@ for flow in "$@"; do
         -e APP_ID="$app" -e SDK="$sdk" -e EMAIL="$email" -e PASSWORD="$(cat "$secrets/$flow")" \
         -e INVITE="$(cat "$secrets/$flow.invite" 2> /dev/null)" \
         -e CREW="$(cat "$secrets/$flow.crew" 2> /dev/null)" \
+        -e CHAT_URL="$(cat "$secrets/$flow.chat" 2> /dev/null)" \
+        -e CHAT_TOKEN="$(cat "$secrets/$flow.chat-token" 2> /dev/null)" \
         -e DECISION="$(cat "$secrets/$flow.decision" 2> /dev/null)" \
         --test-output-dir "$out/$variant-$flow" \
         "maestro/flows/$flow.yaml" > "$out/$variant-$flow.log" 2>&1

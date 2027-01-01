@@ -51,16 +51,16 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
+import com.fernandocorreia.khepri.core.ui.MessageField
 import com.fernandocorreia.khepri.core.ui.R
 import com.fernandocorreia.khepri.core.ui.ShrinkingText
 import com.fernandocorreia.khepri.feature.coach.ui.R as CoachR
 import com.fernandocorreia.khepri.feature.coach.ui.header.CoachActivity
 import com.fernandocorreia.khepri.feature.coach.ui.header.CoachAvatar
-import com.fernandocorreia.khepri.feature.coach.ui.thread.MessageField
 import com.fernandocorreia.khepri.feature.coach.ui.thread.ReplyError
 import com.fernandocorreia.khepri.feature.coach.ui.thread.ReplyProblem
 import com.fernandocorreia.khepri.feature.coach.ui.thread.ScrollToNewest
-import com.fernandocorreia.khepri.feature.coach.ui.thread.SendButton
+import com.fernandocorreia.khepri.feature.coach.ui.thread.SendOrStop
 import com.fernandocorreia.khepri.feature.coach.ui.thread.threadRows
 
 /** How much of the height the conversation may take before it scrolls. */
@@ -253,7 +253,7 @@ private fun Composer(state: QuickCoachUiState, onEvent: (QuickCoachEvent) -> Uni
             modifier = Modifier.weight(1f).focusRequester(focus),
             placeholder = stringResource(R.string.ask_your_coach),
         )
-        SendButton(
+        SendOrStop(
             replying = state.replying,
             canSend = state.canSend,
             onSend = { onEvent(QuickCoachEvent.Send) },

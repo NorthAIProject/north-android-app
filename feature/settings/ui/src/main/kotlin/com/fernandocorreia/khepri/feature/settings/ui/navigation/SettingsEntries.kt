@@ -1,8 +1,11 @@
 package com.fernandocorreia.khepri.feature.settings.ui.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.EntryProviderScope
+import com.fernandocorreia.khepri.core.common.CrewUnread
 import com.fernandocorreia.khepri.core.navigation.AppTab
 import com.fernandocorreia.khepri.core.navigation.Navigator
 import com.fernandocorreia.khepri.core.navigation.Route
@@ -44,12 +47,21 @@ import javax.inject.Inject
  * [settings] gives Settings' entry its ViewModel; tests pass their own.
  */
 class SettingsEntries
-internal constructor(private val navigator: Navigator, private val settings: @Composable () -> SettingsViewModel) :
-    EntryInstaller {
-    @Inject constructor(navigator: Navigator) : this(navigator, { hiltViewModel() })
+internal constructor(
+    private val navigator: Navigator,
+    private val unread: CrewUnread,
+    private val settings: @Composable () -> SettingsViewModel,
+) : EntryInstaller {
+    @Inject constructor(navigator: Navigator, unread: CrewUnread) : this(navigator, unread, { hiltViewModel() })
 
     override val roots: Map<AppTab, @Composable () -> Unit> =
-        mapOf(AppTab.More to { MoreScreen(onOpen = navigator::open) })
+        mapOf(
+            AppTab.More to
+                {
+                    val counts by unread.counts.collectAsStateWithLifecycle()
+                    MoreScreen(onOpen = navigator::open, crewUnread = counts.total)
+                }
+        )
 
     /** The pages built so far; the rest land on the placeholder through `TabHost`. */
     override val settingsPages: Map<SettingsPageId, @Composable () -> Unit> =

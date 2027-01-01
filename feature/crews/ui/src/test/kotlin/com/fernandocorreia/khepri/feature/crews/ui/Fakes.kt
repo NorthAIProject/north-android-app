@@ -1,6 +1,9 @@
 package com.fernandocorreia.khepri.feature.crews.ui
 
+import com.fernandocorreia.khepri.core.common.Cached
+import com.fernandocorreia.khepri.core.common.CrewUnread
 import com.fernandocorreia.khepri.core.common.SignedInState
+import com.fernandocorreia.khepri.core.common.UnreadCounts
 import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.Outcome
 import com.fernandocorreia.khepri.core.navigation.AppDestination
@@ -14,6 +17,7 @@ import com.fernandocorreia.khepri.feature.crews.domain.model.CrewBoard
 import com.fernandocorreia.khepri.feature.crews.domain.repository.CrewsRepository
 import com.fernandocorreia.khepri.feature.crews.ui.components.previewBoard
 import com.fernandocorreia.khepri.feature.crews.ui.components.previewCrew
+import java.time.Instant
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableStateFlow
 
@@ -60,6 +64,16 @@ class FakeSession(id: String?) : SignedInState {
     override val account = MutableStateFlow(id)
 }
 
+/** What the badges show, and how often the server was asked. */
+class FakeUnread : CrewUnread {
+    override val counts = MutableStateFlow(UnreadCounts())
+    var asked = 0
+
+    override fun refresh() {
+        asked++
+    }
+}
+
 /** A server with one crew. [refusal] answers every change, [gate] holds it back, and [asked] is what was sent. */
 class FakeCrews : CrewsRepository {
     var crews: Outcome<List<Crew>> = Outcome.Ok(listOf(previewCrew))
@@ -82,7 +96,15 @@ class FakeCrews : CrewsRepository {
         return refusal?.let { Outcome.Err(it) } ?: Outcome.Ok(value)
     }
 
-    override suspend fun crews() = crews.also { reads++ }
+    /** The list on disk. */
+    val kept = MutableStateFlow<Cached<List<Crew>>?>(null)
+
+    override fun observe() = kept
+
+    override suspend fun crews() = crews.also {
+        reads++
+        if (it is Outcome.Ok) kept.value = Cached(it.value, Instant.EPOCH)
+    }
 
     override suspend fun create(name: String) =
         change("create $name", previewCrew.copy(name = name)).also {
