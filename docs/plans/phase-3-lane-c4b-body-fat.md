@@ -33,7 +33,7 @@ moves over time. Photos have their faces hidden on the phone before anything is 
 5. **Reading and saving are two calls.** The reading's id is kept with what it was made from, in `SavedStateHandle`, so a save
    that fails, or a process that ends, does not pay for a second reading. Anything that would change it drops it.
 6. **The lock is on unless it was switched off.** So it is on with the first photo kept, and for photos kept on the web too.
-   It is checked where photos are read (`PrivateCheckPhotos`), not where they are drawn: locked, nothing is fetched. It locks
+   It is checked where photos are read (`ShownPhotos`), not where they are drawn: locked, nothing is fetched. It locks
    again when the app leaves the screen. Any biometric or the phone's own lock opens it. A phone with no lock cannot lock
    photos, which the page says; one tap shows them.
 7. **Recents** show nothing of the pages with photos: `setRecentsScreenshotEnabled(false)` from Android 13, `FLAG_SECURE`
