@@ -7,6 +7,7 @@ import com.fernandocorreia.khepri.feature.progress.domain.model.FaceBox
 data class MaskedPhoto(val file: PickedFile, val hidden: FaceBox?)
 
 /** What a copy is for, and its longest side in pixels: reading needs less than comparing later. */
+@Suppress("MagicNumber")
 enum class CopySize(val longestSide: Int) {
     Read(1024),
     Keep(1600),

@@ -44,7 +44,7 @@ class PhotoLock @Inject constructor(private val store: PhotoLockStore) : SignOut
         opened.value = false
     }
 
-    /** Switching it off is asked for with the photos open, so they stay so; on, it holds from the next time. */
+    /** Off, photos show at once. On, they are locked at once, unless they were opened since the app came forward. */
     suspend fun switch(on: Boolean) {
         store.setOff(!on)
     }

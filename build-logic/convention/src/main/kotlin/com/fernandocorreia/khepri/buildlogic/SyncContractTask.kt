@@ -14,8 +14,9 @@ import org.gradle.api.tasks.options.Option
 import org.gradle.process.ExecOperations
 
 /**
- * Copies the API contract from `north-client` at the pinned commit into `contract/`: the spec, the medals file, the body
- * composition vectors the app's own maths is held to (as `vectors/`) and every `internal/<package>/testdata/<name>.golden.json` (as `golden/<name>.golden.json`; `profiles` goldens get a
+ * Copies the API contract from `north-client` at the pinned commit into `contract/`: the spec, the medals file, the
+ * body composition vectors the app's own maths is held to (as `vectors/`) and every
+ * `internal/<package>/testdata/<name>.golden.json` (as `golden/<name>.golden.json`; `profiles` goldens get a
  * `profiles-` prefix because `profile.golden.json` exists twice). Reads git objects with `git show`, never the working
  * tree. With `--check` it writes nothing and fails if any committed copy differs, is missing or is stale.
  */
