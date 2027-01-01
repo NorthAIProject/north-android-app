@@ -89,6 +89,12 @@ public sealed interface Route : NavKey {
     /** Movement from the phone's health store, from the week card on Today. */
     @Serializable public data object Fitness : Route
 
+    /** What one saved progress check came to. */
+    @Serializable public data class ProgressCheckResult(val id: String) : Route
+
+    /** The progress checks' numbers over time, and the person's scans. */
+    @Serializable public data object ProgressTrends : Route
+
     /** Training Stats, over Progress. */
     @Serializable public data object TrainingStats : Route
 
