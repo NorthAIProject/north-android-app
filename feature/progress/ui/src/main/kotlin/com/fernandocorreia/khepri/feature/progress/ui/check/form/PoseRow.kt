@@ -1,5 +1,6 @@
 package com.fernandocorreia.khepri.feature.progress.ui.check.form
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -13,11 +14,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -47,7 +49,7 @@ import com.fernandocorreia.khepri.feature.progress.ui.check.PhotoFrame
 import com.fernandocorreia.khepri.feature.progress.ui.check.label
 import com.fernandocorreia.khepri.feature.progress.ui.components.QuietText
 
-/** One pose: its last photo to compare with, and the new one, which a tap takes, chooses or removes. */
+/** One pose: its last photo to compare with, and the new one just as it will be sent. */
 @Composable
 internal fun PoseRow(
     pose: Pose,
@@ -57,6 +59,7 @@ internal fun PoseRow(
     modifier: Modifier = Modifier,
 ) {
     val spacing = KhepriTheme.spacing
+    val isChosen = pose in state.chosen.files
     ControlRow(modifier) {
         Column(verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
             FlowRow(
@@ -66,26 +69,75 @@ internal fun PoseRow(
             ) {
                 Column(Modifier.weight(1f)) {
                     Text(stringResource(pose.label), style = MaterialTheme.typography.titleMedium)
-                    if (pose == Pose.Back) QuietText(stringResource(R.string.optional))
+                    QuietText(stringResource(pose.use(state.reading != null)))
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(spacing.md)) {
                     LastPhoto(pose, state)
-                    NewPhoto(pose, state, onEvent, hasCamera)
+                    if (!isChosen) NewPhoto(pose, state, onEvent, hasCamera)
                 }
             }
-            state.chosen.problems[pose]?.let { problem ->
-                IconLine(
-                    stringResource(
-                        when (problem) {
-                            PhotoProblem.Unreadable -> R.string.that_photo_couldnt_be_read
-                            PhotoProblem.NoCamera -> R.string.plan_import_no_camera
-                        }
-                    ),
-                    R.drawable.ic_error,
-                    KhepriTheme.colors.destructive,
-                    Modifier.testTag("pose-problem").semantics { liveRegion = LiveRegionMode.Polite },
-                )
+            if (isChosen) ChosenPhoto(pose, state, onEvent, hasCamera)
+            PoseProblem(pose, state)
+        }
+    }
+}
+
+/** What a photo of this pose is good for. */
+private fun Pose.use(isRead: Boolean): Int =
+    when {
+        isRead && this == Pose.Front -> R.string.progress_photo_best
+        isRead -> R.string.progress_photo_helps
+        this == Pose.Back -> R.string.optional
+        else -> R.string.progress_photo_comparing
+    }
+
+@Composable
+private fun PoseProblem(pose: Pose, state: NewCheckUiState) {
+    val problem =
+        state.chosen.problems[pose] ?: PhotoProblem.Unreadable.takeIf { state.masks[pose]?.isUnreadable == true }
+    val text =
+        when (problem) {
+            PhotoProblem.Unreadable -> R.string.that_photo_couldnt_be_read
+            PhotoProblem.NoCamera -> R.string.plan_import_no_camera
+            null -> return
+        }
+    IconLine(
+        stringResource(text),
+        R.drawable.ic_error,
+        KhepriTheme.colors.destructive,
+        Modifier.testTag("pose-problem").semantics { liveRegion = LiveRegionMode.Polite },
+    )
+}
+
+@Composable
+private fun ChosenPhoto(pose: Pose, state: NewCheckUiState, onEvent: (NewCheckEvent) -> Unit, hasCamera: Boolean) {
+    val isPreparing = pose in state.chosen.preparing
+    val enabled = state.work == null && !isPreparing
+    MaskedPreview(
+        pose,
+        state.masks[pose] ?: MaskedFrame(),
+        state.choices.hideFace,
+        enabled,
+        onEvent,
+        Modifier.busy(isPreparing),
+    )
+    FlowRow {
+        Box {
+            TextButton(
+                onClick = { onEvent(NewCheckEvent.Show(FormOverlay.Source(pose))) },
+                enabled = enabled,
+                modifier = Modifier.testTag("pose-${pose.name.lowercase()}-change"),
+            ) {
+                Text(stringResource(R.string.progress_photo_change))
             }
+            SourceMenu(pose, state.overlay == FormOverlay.Source(pose), onEvent, hasCamera)
+        }
+        TextButton(
+            onClick = { onEvent(NewCheckEvent.RemovePhoto(pose)) },
+            enabled = enabled,
+            modifier = Modifier.testTag("pose-${pose.name.lowercase()}-remove"),
+        ) {
+            Text(stringResource(R.string.progress_photo_remove))
         }
     }
 }
@@ -97,19 +149,25 @@ private fun LastPhoto(pose: Pose, state: NewCheckUiState) {
     // Said only once it is known.
     val missing = if (state.last != null && last == null) stringResource(R.string.no_earlier_photo) else null
     val spoken = listOfNotNull(stringResource(pose.label), missing ?: caption).joinToString(", ")
-    Framed(caption, Modifier.clearAndSetSemantics { contentDescription = spoken }) { frame ->
-        if (missing == null) PhotoFrame(last?.let { state.lastFrames[it.mediaId] }, caption, frame)
-        else Placeholder(missing, frame)
+    val isLocked = last != null && !state.gate.isOpen
+    val locked = stringResource(R.string.progress_locked)
+    Framed(
+        caption,
+        Modifier.clearAndSetSemantics { contentDescription = if (isLocked) "$spoken, $locked" else spoken },
+    ) { frame ->
+        when {
+            missing != null -> Placeholder(missing, frame)
+            isLocked -> Placeholder("", frame, ProgressR.drawable.ic_lock)
+            else -> PhotoFrame(last?.let { state.lastFrames[it.mediaId] }, caption, frame)
+        }
     }
 }
 
 @Composable
 private fun NewPhoto(pose: Pose, state: NewCheckUiState, onEvent: (NewCheckEvent) -> Unit, hasCamera: Boolean) {
-    val photo = state.chosen.frames[pose]
     val isPreparing = pose in state.chosen.preparing
     val caption = stringResource(R.string.now)
     val invites = stringResource(if (isPreparing) R.string.preparing else R.string.take_or_choose)
-    val stands = if (photo == null || isPreparing) invites else stringResource(R.string.photo_chosen)
     val spoken = "${stringResource(pose.label)}, $caption"
     Box {
         Framed(
@@ -120,21 +178,19 @@ private fun NewPhoto(pose: Pose, state: NewCheckUiState, onEvent: (NewCheckEvent
                 }
                 .semantics {
                     contentDescription = spoken
-                    stateDescription = stands
+                    stateDescription = invites
                 }
                 .testTag("pose-${pose.name.lowercase()}"),
         ) { frame ->
-            if (photo == null) Placeholder(invites, frame, isInvitation = true)
-            else PhotoFrame(photo, caption, frame.busy(isPreparing).clearAndSetSemantics {})
+            Placeholder(invites, frame, ProgressR.drawable.ic_camera, KhepriTheme.colors.signal)
         }
-        SourceMenu(pose, photo, state.overlay == FormOverlay.Source(pose), onEvent, hasCamera)
+        SourceMenu(pose, state.overlay == FormOverlay.Source(pose), onEvent, hasCamera)
     }
 }
 
 @Composable
 private fun SourceMenu(
     pose: Pose,
-    photo: ImageBitmap?,
     open: Boolean,
     onEvent: (NewCheckEvent) -> Unit,
     hasCamera: Boolean,
@@ -149,10 +205,6 @@ private fun SourceMenu(
                     onEvent(NewCheckEvent.TakePhoto(pose))
                 }
                 .takeIf { hasCamera },
-            RowAction(stringResource(R.string.remove_photo), R.drawable.ic_delete, "pose-remove", destructive = true) {
-                    onEvent(NewCheckEvent.RemovePhoto(pose))
-                }
-                .takeIf { photo != null },
         ),
         onDismiss = { onEvent(NewCheckEvent.Show(null)) },
     )
@@ -171,22 +223,22 @@ private fun Framed(caption: String, modifier: Modifier = Modifier, content: @Com
     }
 }
 
-/** What stands where there is no photo; an [isInvitation] has the camera over it. */
+/** What stands where no photo shows: [text], with an [icon] over it. */
 @Composable
-private fun Placeholder(text: String, modifier: Modifier = Modifier, isInvitation: Boolean = false) {
+private fun Placeholder(
+    text: String,
+    modifier: Modifier = Modifier,
+    @DrawableRes icon: Int? = null,
+    color: Color = KhepriTheme.colors.mutedForeground,
+) {
     val shape = RoundedCornerShape(KhepriTheme.radii.small)
-    val color = if (isInvitation) KhepriTheme.colors.signal else KhepriTheme.colors.mutedForeground
     Column(
-        modifier
-            .border(1.dp, if (isInvitation) color else KhepriTheme.colors.border, shape)
-            .padding(KhepriTheme.spacing.xs)
-            .clearAndSetSemantics {},
+        modifier.border(1.dp, color, shape).padding(KhepriTheme.spacing.xs).clearAndSetSemantics {},
         verticalArrangement = Arrangement.spacedBy(KhepriTheme.spacing.xs, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        if (isInvitation) {
-            Icon(painterResource(ProgressR.drawable.ic_camera), contentDescription = null, tint = color)
-        }
+        if (icon != null) Icon(painterResource(icon), contentDescription = null, tint = color)
+        if (text.isEmpty()) return@Column
         ShrinkingText(
             text,
             style = MaterialTheme.typography.labelSmall,

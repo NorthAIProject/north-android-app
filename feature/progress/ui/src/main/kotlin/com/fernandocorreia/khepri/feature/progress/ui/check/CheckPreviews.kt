@@ -8,19 +8,52 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Paint
 import com.fernandocorreia.khepri.core.ui.Loadable
 import com.fernandocorreia.khepri.core.ui.PageState
+import com.fernandocorreia.khepri.feature.progress.domain.model.BmiBand
+import com.fernandocorreia.khepri.feature.progress.domain.model.BodyComposition
+import com.fernandocorreia.khepri.feature.progress.domain.model.BodyFat
 import com.fernandocorreia.khepri.feature.progress.domain.model.Cadence
 import com.fernandocorreia.khepri.feature.progress.domain.model.CheckComparison
 import com.fernandocorreia.khepri.feature.progress.domain.model.CheckPhoto
 import com.fernandocorreia.khepri.feature.progress.domain.model.CheckReminder
 import com.fernandocorreia.khepri.feature.progress.domain.model.Clarity
+import com.fernandocorreia.khepri.feature.progress.domain.model.EquationProfile
+import com.fernandocorreia.khepri.feature.progress.domain.model.FatConfidence
+import com.fernandocorreia.khepri.feature.progress.domain.model.FatSource
+import com.fernandocorreia.khepri.feature.progress.domain.model.Lighting
 import com.fernandocorreia.khepri.feature.progress.domain.model.Measure
 import com.fernandocorreia.khepri.feature.progress.domain.model.PhotoReader
+import com.fernandocorreia.khepri.feature.progress.domain.model.PhotoReading
 import com.fernandocorreia.khepri.feature.progress.domain.model.Pose
+import com.fernandocorreia.khepri.feature.progress.domain.model.PoseState
 import com.fernandocorreia.khepri.feature.progress.domain.model.ProgressCheck
 import com.fernandocorreia.khepri.feature.progress.domain.model.ProgressChecks
+import com.fernandocorreia.khepri.feature.progress.domain.model.Span
 import java.time.LocalDate
 
 private fun photo(id: String) = CheckPhoto("https://photos.test/$id.jpg", id)
+
+/** Worked out from a tape and photos that point the same way. */
+internal val previewComposition =
+    BodyComposition(
+        bmi = 25.2,
+        bmiBand = BmiBand.Overweight,
+        waistToHeight = 0.47,
+        tapePct = 17.4,
+        bodyFat = BodyFat(Span(15.0, 19.0), FatSource.Hybrid, FatConfidence.ModerateHigh, agrees = true),
+        leanKg = Span(66.1, 69.4),
+        ffmi = Span(20.4, 21.4),
+        targetPct = Span(8.0, 28.0),
+    )
+
+internal val previewReading =
+    PhotoReading(
+        "reading",
+        Span(14.0, 19.0),
+        Lighting.HarshDownlight,
+        cues = listOf("The outline of the upper abdomen shows.", "The waist is narrower than the chest."),
+        doubts = listOf("The arms cover part of the side."),
+        provider = "Anthropic (Claude)",
+    )
 
 internal val previewChecks =
     ProgressChecks(
@@ -30,13 +63,18 @@ internal val previewChecks =
                     "november",
                     LocalDate.of(2026, 11, 15),
                     mapOf(Measure.Weight to 81.6, Measure.Waist to 84.0, Measure.Hips to 98.5, Measure.Chest to 102.0),
-                    assisted = true,
                     photos = mapOf(Pose.Front to photo("front-2"), Pose.Side to photo("side-2")),
+                    profile = EquationProfile.Male,
+                    pose = PoseState.Relaxed,
+                    composition = previewComposition,
+                    reading = previewReading,
+                    basis = "hybrid claude-haiku",
                 ),
                 ProgressCheck(
                     "october",
                     LocalDate.of(2026, 10, 18),
                     mapOf(Measure.Weight to 82.4, Measure.Waist to 85.5, Measure.Hips to 98.5),
+                    assisted = true,
                     photos =
                         mapOf(
                             Pose.Front to photo("front-1"),
@@ -83,8 +121,10 @@ internal val previewCheckState by lazy {
     ProgressCheckUiState(
         PageState(Loadable.Content(previewChecks)),
         PhotoReader("Claude", own = false),
-        listOf("front-2", "side-2", "front-1", "side-1")
-            .zip(listOf(0xFF5B7C99, 0xFF6C8FA8, 0xFF8A7A66, 0xFF9C8C74))
-            .associate { (id, color) -> id to previewPhoto(Color(color)) },
+        gate = PhotoGate(isOpen = true),
+        photos =
+            listOf("front-2", "side-2", "front-1", "side-1")
+                .zip(listOf(0xFF5B7C99, 0xFF6C8FA8, 0xFF8A7A66, 0xFF9C8C74))
+                .associate { (id, color) -> id to previewPhoto(Color(color)) },
     )
 }

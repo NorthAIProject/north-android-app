@@ -15,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -25,7 +26,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fernandocorreia.khepri.core.designsystem.component.Eyebrow
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 import com.fernandocorreia.khepri.core.ui.ControlRow
-import com.fernandocorreia.khepri.core.ui.DialogAnswer
 import com.fernandocorreia.khepri.core.ui.ErrorLine
 import com.fernandocorreia.khepri.core.ui.GroupedRow
 import com.fernandocorreia.khepri.core.ui.GroupedSection
@@ -33,7 +33,6 @@ import com.fernandocorreia.khepri.core.ui.IconLine
 import com.fernandocorreia.khepri.core.ui.MenuRow
 import com.fernandocorreia.khepri.core.ui.NavigationRow
 import com.fernandocorreia.khepri.core.ui.PageFrame
-import com.fernandocorreia.khepri.core.ui.QuestionDialog
 import com.fernandocorreia.khepri.core.ui.R
 import com.fernandocorreia.khepri.core.ui.SectionTopBar
 import com.fernandocorreia.khepri.core.ui.StalenessLine
@@ -51,13 +50,22 @@ import com.fernandocorreia.khepri.feature.progress.ui.components.NothingHere
 @Composable
 fun ProgressCheckScreen(viewModel: ProgressCheckViewModel, modifier: Modifier = Modifier) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    ProgressCheckContent(state, viewModel::onEvent, modifier)
+    HiddenFromRecents()
+    val unlock = rememberPhotoUnlock { asked, isProved ->
+        when {
+            asked == UnlockFor.Showing -> viewModel.onEvent(ProgressCheckEvent.Unlocked(isProved))
+            isProved -> viewModel.onEvent(ProgressCheckEvent.SwitchLock(on = false))
+        }
+    }
+    ProgressCheckContent(state, viewModel::onEvent, unlock, LocalContext.current.hasScreenLock(), modifier)
 }
 
 @Composable
 internal fun ProgressCheckContent(
     state: ProgressCheckUiState,
     onEvent: (ProgressCheckEvent) -> Unit,
+    onUnlock: (UnlockFor) -> Unit,
+    hasScreenLock: Boolean,
     modifier: Modifier = Modifier,
 ) {
     Scaffold(
@@ -74,14 +82,32 @@ internal fun ProgressCheckContent(
             tag = "progress-check",
             modifier = Modifier.padding(padding),
         ) { checks ->
-            Checks(checks, state, onEvent)
+            Checks(checks, state, onEvent, onUnlock, hasScreenLock)
         }
     }
-    (state.overlay as? CheckOverlay.Delete)?.let { DeleteQuestion(it.id, onEvent) }
+    val close = { onEvent(ProgressCheckEvent.Show(null)) }
+    when (val overlay = state.overlay) {
+        is CheckOverlay.Delete -> DeleteCheckQuestion(close, { onEvent(ProgressCheckEvent.Delete(overlay.id)) })
+        CheckOverlay.Wipe ->
+            DeleteQuestion(
+                R.string.progress_wipe_title,
+                R.string.progress_wipe_body,
+                close,
+                { onEvent(ProgressCheckEvent.Wipe) },
+            )
+        CheckOverlay.Reminder,
+        null -> Unit
+    }
 }
 
 @Composable
-private fun Checks(checks: ProgressChecks, state: ProgressCheckUiState, onEvent: (ProgressCheckEvent) -> Unit) {
+private fun Checks(
+    checks: ProgressChecks,
+    state: ProgressCheckUiState,
+    onEvent: (ProgressCheckEvent) -> Unit,
+    onUnlock: (UnlockFor) -> Unit,
+    hasScreenLock: Boolean,
+) {
     val spacing = KhepriTheme.spacing
     LazyColumn(
         Modifier.fillMaxSize().testTag("progress-check-scroll"),
@@ -91,11 +117,26 @@ private fun Checks(checks: ProgressChecks, state: ProgressCheckUiState, onEvent:
             Column(Modifier.padding(bottom = spacing.lg), verticalArrangement = Arrangement.spacedBy(spacing.lg)) {
                 state.page.stale?.let { StalenessLine(it) }
                 AboutSection(checks.reminder.due, onEvent)
+                checks.checks.firstOrNull()?.let { LatestSection(it, state.units, onEvent) }
                 ComparisonSection(checks, state, onEvent)
                 ReminderSection(checks.reminder, state, onEvent)
             }
         }
-        history(checks, state, onEvent)
+        if (checks.checks.isEmpty()) {
+            item(key = "empty") {
+                NothingHere(
+                    ProgressR.drawable.ic_progress_check,
+                    stringResource(R.string.progress_first),
+                    stringResource(R.string.progress_first_help),
+                    Modifier.testTag("progress-empty"),
+                )
+            }
+        } else {
+            history(checks, state, onEvent, onUnlock = { onUnlock(UnlockFor.Showing) })
+            item(key = "photos") {
+                PhotosSection(state, onEvent, onUnlock, hasScreenLock, Modifier.padding(top = spacing.lg))
+            }
+        }
     }
 }
 
@@ -103,25 +144,21 @@ private fun LazyListScope.history(
     checks: ProgressChecks,
     state: ProgressCheckUiState,
     onEvent: (ProgressCheckEvent) -> Unit,
+    onUnlock: () -> Unit,
 ) {
     item(key = "header") {
         val spacing = KhepriTheme.spacing
-        Eyebrow(
-            stringResource(R.string.your_checks),
-            Modifier.padding(horizontal = spacing.lg).padding(bottom = spacing.sm).semantics { heading() },
-        )
-    }
-    if (checks.checks.isEmpty()) {
-        item(key = "empty") {
-            NothingHere(
-                ProgressR.drawable.ic_progress_check,
-                stringResource(R.string.no_checks_yet),
-                stringResource(R.string.your_first_one_sets_the_starting_point),
-                Modifier.testTag("progress-empty"),
+        Column(Modifier.padding(bottom = spacing.sm), verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
+            Eyebrow(
+                stringResource(R.string.your_checks),
+                Modifier.padding(horizontal = spacing.lg).semantics { heading() },
             )
+            if (!state.gate.isOpen && checks.checks.any { it.photos.isNotEmpty() }) {
+                GroupedSection { LockedPhotosRow(state.gate, onUnlock) }
+            }
         }
     }
-    val rows = checks.history
+    val rows = checks.history(state.units)
     itemsIndexed(rows, key = { _, (check) -> check.id }) { index, (check, readings) ->
         Column(Modifier.clip(groupedShape(index, rows.lastIndex))) {
             CheckRow(check, readings, state, onEvent)
@@ -131,12 +168,44 @@ private fun LazyListScope.history(
     }
 }
 
+/** The lock, and the way to be rid of every photo at once: there for as long as there is a check. */
+@Composable
+private fun PhotosSection(
+    state: ProgressCheckUiState,
+    onEvent: (ProgressCheckEvent) -> Unit,
+    onUnlock: (UnlockFor) -> Unit,
+    hasScreenLock: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val isPending = CheckPart.Photos in state.pending
+    GroupedSection(modifier, header = stringResource(R.string.photos)) {
+        PhotoLockSwitch(
+            state.gate,
+            hasScreenLock,
+            onSwitch = { on ->
+                if (on) onEvent(ProgressCheckEvent.SwitchLock(on = true)) else onUnlock(UnlockFor.SwitchingOff)
+            },
+        )
+        NavigationRow(
+            stringResource(R.string.progress_wipe),
+            onClick = { onEvent(ProgressCheckEvent.Show(CheckOverlay.Wipe)) },
+            icon = painterResource(R.drawable.ic_delete),
+            chevron = false,
+            tint = KhepriTheme.colors.destructive,
+            iconTint = KhepriTheme.colors.destructive,
+            enabled = !isPending,
+            modifier = Modifier.busy(isPending).testTag("progress-wipe"),
+        )
+        RefusalRow(state, CheckPart.Photos)
+    }
+}
+
 /** What a check is for, whether one is due, and the way to take one. */
 @Composable
 private fun AboutSection(due: Boolean, onEvent: (ProgressCheckEvent) -> Unit) {
     GroupedSection {
         GroupedRow {
-            BodyText(stringResource(R.string.photos_weight_and_a_few_measurements_on), quiet = true)
+            BodyText(stringResource(R.string.progress_intro), quiet = true)
         }
         if (due) {
             GroupedRow(Modifier.testTag("progress-due")) {
@@ -196,27 +265,8 @@ internal fun RefusalRow(state: ProgressCheckUiState, part: CheckPart, modifier: 
     ControlRow(modifier) { ErrorLine(refusal.error, "progress-error") }
 }
 
-@Composable
-private fun DeleteQuestion(id: String, onEvent: (ProgressCheckEvent) -> Unit) {
-    val close = { onEvent(ProgressCheckEvent.Show(null)) }
-    QuestionDialog(
-        title = stringResource(R.string.delete_this_check),
-        text = stringResource(R.string.its_photos_are_deleted_too_this_cannot),
-        onDismiss = close,
-        confirm = {
-            DialogAnswer(
-                stringResource(R.string.delete),
-                "progress-delete-confirm",
-                { onEvent(ProgressCheckEvent.Delete(id)) },
-                destructive = true,
-            )
-        },
-        dismiss = { DialogAnswer(stringResource(R.string.cancel), "progress-delete-cancel", close) },
-    )
-}
-
 @Preview
 @Composable
 private fun ProgressCheckPreview() {
-    KhepriTheme { ProgressCheckContent(previewCheckState, onEvent = {}) }
+    KhepriTheme { ProgressCheckContent(previewCheckState, onEvent = {}, onUnlock = {}, hasScreenLock = true) }
 }

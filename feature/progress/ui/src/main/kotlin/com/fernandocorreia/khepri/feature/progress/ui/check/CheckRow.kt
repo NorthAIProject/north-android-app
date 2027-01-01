@@ -43,6 +43,8 @@ import com.fernandocorreia.khepri.core.ui.busy
 import com.fernandocorreia.khepri.feature.progress.domain.model.Pose
 import com.fernandocorreia.khepri.feature.progress.domain.model.ProgressCheck
 import com.fernandocorreia.khepri.feature.progress.domain.model.Reading
+import com.fernandocorreia.khepri.feature.progress.domain.model.Span
+import com.fernandocorreia.khepri.feature.progress.domain.model.StatsUnits
 import com.fernandocorreia.khepri.feature.progress.ui.components.QuietText
 
 /** One saved check: its date, its numbers against the check before, and its photos. */
@@ -73,10 +75,12 @@ internal fun CheckRow(
         "progress-check-${check.id}",
         modifier.busy(isPending),
         enabled = !isPending,
+        onClick = { onEvent(ProgressCheckEvent.Open(check.id)) },
     ) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(KhepriTheme.spacing.sm)) {
             Heading(date, check.assisted)
-            if (readings.isNotEmpty()) Readings(readings)
+            val fat = check.composition?.bodyFat
+            if (fat != null || readings.isNotEmpty()) Readings(fat?.range, readings, state.units)
             if (check.photos.isNotEmpty()) Photos(check, state.photos)
         }
     }
@@ -101,29 +105,33 @@ private fun Heading(date: String, assisted: Boolean) {
 }
 
 @Composable
-private fun Readings(readings: List<Reading>) {
+private fun Readings(fat: Span?, readings: List<Reading>, units: StatsUnits) {
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(KhepriTheme.spacing.sm),
         verticalArrangement = Arrangement.spacedBy(KhepriTheme.spacing.sm),
     ) {
-        readings.forEach { ReadingChip(it) }
+        if (fat != null) Chip(stringResource(R.string.progress_trend_fat), fat.percentText(appLocale()))
+        readings.forEach { reading ->
+            Chip(stringResource(reading.measure.label), reading.measure.text(reading.value, units), reading.note())
+        }
     }
 }
 
+/** How a number moved, or that it was not read that day. */
+@Composable
+internal fun Reading.note(): String? =
+    if (carried) stringResource(R.string.last_known) else change?.let { changeText(it) }
+
 /** "Waist 84 cm −1.5" in one text, so a long one wraps. */
 @Composable
-private fun ReadingChip(reading: Reading) {
+private fun Chip(label: String, value: String, note: String? = null) {
     val quiet =
         MaterialTheme.typography.bodySmall.toSpanStyle().merge(SpanStyle(color = KhepriTheme.colors.mutedForeground))
-    val label = stringResource(reading.measure.label)
-    val value = reading.measure.text(reading.value)
-    val change = reading.change?.let { changeText(it) }
-    val carried = if (reading.carried) stringResource(R.string.last_known) else null
     Text(
         buildAnnotatedString {
             withStyle(quiet) { append(label) }
             append(" $value")
-            listOfNotNull(change, carried).forEach { withStyle(quiet) { append(" $it") } }
+            if (note != null) withStyle(quiet) { append(" $note") }
         },
         style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"),
         modifier =

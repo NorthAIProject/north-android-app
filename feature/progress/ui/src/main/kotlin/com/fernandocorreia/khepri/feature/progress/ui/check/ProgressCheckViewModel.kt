@@ -2,6 +2,7 @@ package com.fernandocorreia.khepri.feature.progress.ui.check
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.fernandocorreia.khepri.core.common.AccountUnits
 import com.fernandocorreia.khepri.core.common.Cached
 import com.fernandocorreia.khepri.core.common.DataChangeBus
 import com.fernandocorreia.khepri.core.common.reloads
@@ -9,17 +10,21 @@ import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.DataScope
 import com.fernandocorreia.khepri.core.model.Outcome
 import com.fernandocorreia.khepri.core.navigation.Navigator
+import com.fernandocorreia.khepri.core.navigation.Route
 import com.fernandocorreia.khepri.core.navigation.Sheet
 import com.fernandocorreia.khepri.core.ui.LoadedPage
 import com.fernandocorreia.khepri.core.ui.shown
 import com.fernandocorreia.khepri.feature.progress.domain.model.Cadence
 import com.fernandocorreia.khepri.feature.progress.domain.model.ProgressChecks
+import com.fernandocorreia.khepri.feature.progress.domain.model.StatsUnits
 import com.fernandocorreia.khepri.feature.progress.domain.usecase.CompareProgressChecks
+import com.fernandocorreia.khepri.feature.progress.domain.usecase.DeleteCheckPhotos
 import com.fernandocorreia.khepri.feature.progress.domain.usecase.DeleteProgressCheck
 import com.fernandocorreia.khepri.feature.progress.domain.usecase.LoadPhotoReader
 import com.fernandocorreia.khepri.feature.progress.domain.usecase.LoadProgressChecks
 import com.fernandocorreia.khepri.feature.progress.domain.usecase.SetCheckReminder
 import com.fernandocorreia.khepri.feature.progress.ui.page.STOP_TIMEOUT_MS
+import com.fernandocorreia.khepri.feature.progress.ui.page.know
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Clock
 import javax.inject.Inject
@@ -27,6 +32,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -38,6 +44,7 @@ constructor(
     val compare: CompareProgressChecks,
     val delete: DeleteProgressCheck,
     val remind: SetCheckReminder,
+    val deletePhotos: DeleteCheckPhotos,
 )
 
 /** iOS `ProgressCheckScreen`. A check saved or deleted anywhere has it read again. */
@@ -48,7 +55,8 @@ constructor(
     private val load: LoadProgressChecks,
     private val loadReader: LoadPhotoReader,
     private val actions: CheckActions,
-    frames: PhotoFrames,
+    private val kept: KeptPhotos,
+    private val units: AccountUnits,
     private val navigator: Navigator,
     private val clock: Clock,
     bus: DataChangeBus,
@@ -61,10 +69,14 @@ constructor(
     /** A comparison was made, and waits to be read. */
     private var isCompared = false
     private val page = LoadedPage(held, ::read, clock, viewModelScope)
-    private val photos = ShownPhotos(frames, FrameSize.Thumbnail, viewModelScope)
+    private val photos = ShownPhotos(kept, FrameSize.Thumbnail, viewModelScope)
     private val own = MutableStateFlow(ProgressCheckUiState())
     val state: StateFlow<ProgressCheckUiState> =
-        combine(own, page.state, photos.photos) { own, page, photos -> own.copy(page = page, photos = photos) }
+        combine(own, page.state, photos.photos, photos.gate, units.imperial) { own, page, photos, gate, imperial ->
+                val units = if (imperial == true) StatsUnits.Imperial else StatsUnits.Metric
+                own.copy(page = page, photos = photos, gate = gate, units = units)
+            }
+            .onStart { viewModelScope.launch { units.know() } }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), ProgressCheckUiState())
 
     init {
@@ -74,11 +86,16 @@ constructor(
     fun onEvent(event: ProgressCheckEvent) {
         when (event) {
             ProgressCheckEvent.New -> navigator.push(Sheet.NewProgressCheck)
+            is ProgressCheckEvent.Open -> navigator.push(Route.ProgressCheckResult(event.id))
+            ProgressCheckEvent.Trends -> navigator.push(Route.ProgressTrends)
             ProgressCheckEvent.Compare -> compare()
             is ProgressCheckEvent.Remind -> remind(event.cadence)
             is ProgressCheckEvent.Show -> own.update { it.copy(overlay = event.overlay) }
-            is ProgressCheckEvent.Delete -> delete(event.id)
+            is ProgressCheckEvent.Delete -> replace(CheckPart.Check(event.id)) { actions.delete(event.id) }
             is ProgressCheckEvent.Seen -> photos.ask(event.check.photos.values)
+            is ProgressCheckEvent.Unlocked -> photos.answered(event.done)
+            is ProgressCheckEvent.SwitchLock -> viewModelScope.launch { kept.lock.switch(event.on) }
+            ProgressCheckEvent.Wipe -> replace(CheckPart.Photos) { actions.deletePhotos() }
             ProgressCheckEvent.Refresh -> {
                 own.update { it.copy(refusal = null) }
                 page.refresh()
@@ -141,10 +158,10 @@ constructor(
         }
     }
 
-    private fun delete(id: String) {
+    /** Deletes something, and shows what the server says is left. */
+    private fun replace(part: CheckPart, ask: suspend () -> Outcome<ProgressChecks>) {
         own.update { it.copy(overlay = null) }
-        val part = CheckPart.Check(id)
-        change(part, { actions.delete(id) }) { left ->
+        change(part, ask) { left ->
             show(left)
             settle(part)
         }
