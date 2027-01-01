@@ -39,7 +39,9 @@ Start Workout button. Each also needs a real phone before it is ticked.
    is held back until an hour after the first. That first one is aimed an hour before the reminder, so on most phones the
    next is due just after the moment: it waits for that when it is late by a third of the lead at most, and five minutes.
    Otherwise it reminds at once: early and true is better than after the start. The first device run found the plain rule
-   ("none left, so remind") 59 minutes early. Where the exact alarm is allowed it simply waits, as that one is not rationed.
+   ("none left, so remind") 59 minutes early. The second found that after a restart Android can count the
+   app as never used, with no alarms at all: so a reminder no alarm was spent on, or more than an hour away, is always
+   waited for. Where the exact alarm is allowed it simply waits, as that one is not rationed.
 6. **The text is worked out when it is shown.** "Starts in 15 minutes" counts from now to the start, not from the setting, so
    a reminder that came early or late is still true. From one minute down it reads "Starting now." iOS writes it in advance
    and can, because its alarm is exact.

@@ -106,6 +106,15 @@ class PhoneRemindersTest {
     }
 
     @Test
+    fun `a restart after which Android counts the app as never used tells nothing`() = test { reminders ->
+        alarms.ration = Ration(0)
+        reminders.follow("ana", schedule(tomorrow, weekly))
+        reminders.settle()
+        assertEquals(Alarm(told, Woken()), alarms.set)
+        assertEquals(0, notice.shown.size)
+    }
+
+    @Test
     fun `with no alarm left but one a few minutes after the moment, it waits for that`() = test { reminders ->
         alarms.ration = Ration(1)
         reminders.follow("ana", schedule(tomorrow))

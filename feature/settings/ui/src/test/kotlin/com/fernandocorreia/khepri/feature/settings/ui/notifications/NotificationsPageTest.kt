@@ -88,6 +88,7 @@ class NotificationsPageTest {
         shots.capture("notifications_reminders_dark")
         shots.appearance = Appearance.Light
         shots.language = "pt-PT"
+        compose.onNodeWithTag("notifications-allow-exact").performScrollTo()
         shots.capture("notifications_reminders_pt_pt")
         shots.language = "en"
         shots.fontScale = 2f

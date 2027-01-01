@@ -40,12 +40,15 @@ internal object Waking {
     /**
      * Whether to wait again for [reminds]. Once the [ration] is used the next alarm is held back until the first one is
      * long enough ago. Mostly that is just after the reminder's moment, since the first is aimed an hour before it:
-     * then those few minutes late, up to [slack], are better than most of an hour early.
+     * then those few minutes late, up to [slack], are better than most of an hour early. Whatever the ration, a
+     * reminder that no alarm was spent on is waited for, and so is one more than an hour away: after a restart Android
+     * may say that the app was never used and gets none.
      */
     fun waits(now: Instant, reminds: Instant, woken: Woken, ration: Ration, slack: Duration): Boolean {
+        val left = Duration.between(now, reminds)
         val next = woken.first?.plus(ration.every)
         val isGiven = woken.times < ration.alarms || (next != null && next <= reminds.plus(slack))
-        return Duration.between(now, reminds) > CLOSE && isGiven
+        return left > LATEST || left > CLOSE && (woken.times == 0 || isGiven)
     }
 
     /** How late a reminder that comes [lead] before the start may be: a third of that, and five minutes at most. */

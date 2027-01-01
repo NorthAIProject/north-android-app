@@ -85,6 +85,22 @@ class WakingTest {
     }
 
     @Test
+    fun `whatever the ration, it is never told before an alarm came, nor more than an hour early`() {
+        listOf(5, 10, 20, 30, 40, 45, 50).map(Waking::ration).forEach { ration ->
+            waits
+                .filter { it > Waking.CLOSE }
+                .forEach { from ->
+                    val now = reminds.minus(from)
+                    assertTrue(Waking.waits(now, reminds, Woken(), ration, slack), "$from to go, $ration, none spent")
+                    val spent = Woken(9, now.minus(Duration.ofMinutes(1)))
+                    if (from > Duration.ofHours(1)) {
+                        assertTrue(Waking.waits(now, reminds, spent, ration, slack), "$from to go, $ration, all spent")
+                    }
+                }
+        }
+    }
+
+    @Test
     fun `each bucket has its ration`() {
         assertEquals(listOf(6, 6, 6, 2, 1, 1, 0), listOf(5, 10, 20, 30, 40, 45, 50).map { Waking.ration(it).alarms })
     }
