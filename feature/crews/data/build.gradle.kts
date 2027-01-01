@@ -6,6 +6,17 @@ android {
 }
 
 dependencies {
+    implementation(project(":core:common"))
+    implementation(project(":core:database"))
+    implementation(libs.okhttp)
+    implementation(libs.kotlinx.coroutines.core)
+    implementation(libs.kotlinx.serialization.json)
+
     testImplementation(libs.mockwebserver)
     testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.androidx.test.ext.junit)
+    testImplementation(libs.room3.runtime)
+    testImplementation(libs.sqlite.framework)
+    testRuntimeOnly(libs.robolectric)
+    testRuntimeOnly(libs.junit.vintage.engine)
 }

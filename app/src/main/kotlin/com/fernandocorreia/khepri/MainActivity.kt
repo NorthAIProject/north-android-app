@@ -126,7 +126,16 @@ internal fun AppRoot(
         onRetry = app::retry,
         onSignOut = app::signOut,
         signedOut = { ScopedViewModels(app.signedOutStore) { SignedOutRoot() } },
-        signedIn = { MainTabs(navigation, installers, app.tour, covered = asksConsent || !consentSettled) },
+        signedIn = {
+            val unread by app.crewUnread.collectAsStateWithLifecycle()
+            MainTabs(
+                navigation,
+                installers,
+                app.tour,
+                covered = asksConsent || !consentSettled,
+                unread = unread.total,
+            )
+        },
         onboarding = {
             ScopedViewModels(app.onboardingStore) { WizardScreen(onSignOut = app::signOut, covered = asksConsent) }
         },

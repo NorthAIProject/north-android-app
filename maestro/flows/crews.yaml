@@ -1,5 +1,5 @@
 # Crews: a crew's link tapped before signing in asks once there is a session, joins, and tapped again finds the crew
-# already open; then leaving it, a crew of your own with its challenge set by you, a member blocked and taken out, and a
+# already open, on its chat whichever half was left; then leaving it, a crew of your own with its challenge set by you, a member blocked and taken out, and a
 # new crew.
 # Needs a new account that owns a crew its friend is in, and the join code of somebody else's; see ../README.md.
 appId: ${APP_ID}
@@ -29,6 +29,12 @@ appId: ${APP_ID}
     id: "join-crew-join"
 - extendedWaitUntil:
     visible:
+      id: "channel-messages"
+    timeout: 20000
+- tapOn:
+    id: "crew-challenge"
+- extendedWaitUntil:
+    visible:
       id: "invite-to-crew"
     timeout: 20000
 - assertVisible: "Kai.*"
@@ -38,7 +44,7 @@ appId: ${APP_ID}
 - openLink: khepri://i/c/${CREW}
 - extendedWaitUntil:
     visible:
-      id: "invite-to-crew"
+      id: "channel-messages"
     timeout: 20000
 - openLink: khepri://i/c/${CREW}
 - waitForAnimationToEnd
@@ -60,6 +66,12 @@ appId: ${APP_ID}
 - takeScreenshot: list
 # Out of it again.
 - tapOn: "Evening lifters.*"
+- extendedWaitUntil:
+    visible:
+      id: "channel-messages"
+    timeout: 20000
+- tapOn:
+    id: "crew-challenge"
 - scrollUntilVisible:
     element:
       id: "leave-crew"
@@ -82,6 +94,12 @@ appId: ${APP_ID}
     id: "crew-gone"
 # The crew this account owns: a challenge, then Sam blocked and taken out.
 - tapOn: "Morning runners.*"
+- extendedWaitUntil:
+    visible:
+      id: "channel-messages"
+    timeout: 20000
+- tapOn:
+    id: "crew-challenge"
 - extendedWaitUntil:
     visible: "No challenge this week."
     timeout: 20000
@@ -167,7 +185,7 @@ appId: ${APP_ID}
     id: "new-crew-create"
 - extendedWaitUntil:
     visible:
-      id: "invite-to-crew"
+      id: "channel-messages"
     timeout: 20000
 - assertVisible: "Leg day"
 - back

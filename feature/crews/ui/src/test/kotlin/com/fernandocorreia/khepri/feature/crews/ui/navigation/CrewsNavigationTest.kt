@@ -24,22 +24,33 @@ import com.fernandocorreia.khepri.core.navigation.ui.TabHost
 import com.fernandocorreia.khepri.core.screenshot.ScreenshotHarness
 import com.fernandocorreia.khepri.core.testing.FakeDataChangeBus
 import com.fernandocorreia.khepri.core.testing.immediateAccountWrites
+import com.fernandocorreia.khepri.feature.crews.domain.CrewOutbox
+import com.fernandocorreia.khepri.feature.crews.domain.model.CrewLiveEvent
 import com.fernandocorreia.khepri.feature.crews.domain.usecase.BlockMember
 import com.fernandocorreia.khepri.feature.crews.domain.usecase.CreateCrew
 import com.fernandocorreia.khepri.feature.crews.domain.usecase.CrewWrites
+import com.fernandocorreia.khepri.feature.crews.domain.usecase.FollowCrew
 import com.fernandocorreia.khepri.feature.crews.domain.usecase.JoinCrew
 import com.fernandocorreia.khepri.feature.crews.domain.usecase.LoadCrewBoard
+import com.fernandocorreia.khepri.feature.crews.domain.usecase.LoadCrewSpace
 import com.fernandocorreia.khepri.feature.crews.domain.usecase.LoadCrews
 import com.fernandocorreia.khepri.feature.crews.domain.usecase.LookBehindLink
 import com.fernandocorreia.khepri.feature.crews.domain.usecase.RemoveMember
 import com.fernandocorreia.khepri.feature.crews.domain.usecase.SetChallenge
+import com.fernandocorreia.khepri.feature.crews.domain.usecase.SetCrewNotify
+import com.fernandocorreia.khepri.feature.crews.ui.FakeChat
 import com.fernandocorreia.khepri.feature.crews.ui.FakeCrews
 import com.fernandocorreia.khepri.feature.crews.ui.FakeLinks
 import com.fernandocorreia.khepri.feature.crews.ui.FakeSession
+import com.fernandocorreia.khepri.feature.crews.ui.FakeSpace
+import com.fernandocorreia.khepri.feature.crews.ui.FakeUnread
+import com.fernandocorreia.khepri.feature.crews.ui.board.BoardWrites
+import com.fernandocorreia.khepri.feature.crews.ui.board.CrewBoardViewModel
+import com.fernandocorreia.khepri.feature.crews.ui.channelStores
 import com.fernandocorreia.khepri.feature.crews.ui.join.JoinCrewViewModel
 import com.fernandocorreia.khepri.feature.crews.ui.list.CrewsViewModel
-import com.fernandocorreia.khepri.feature.crews.ui.space.BoardWrites
 import com.fernandocorreia.khepri.feature.crews.ui.space.CrewSpaceViewModel
+import com.fernandocorreia.khepri.feature.crews.ui.space.SpaceAccess
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneOffset
@@ -67,6 +78,11 @@ class CrewsNavigationTest {
     private val navigator = QueuedNavigator(links, CoroutineScope(Dispatchers.Unconfined))
     private val host = NavigationState(SavedStateHandle(), navigator, FakeSession("u1"), NavigationRegistry())
     private val models = mutableMapOf<Route, Any>()
+    private val boards = mutableMapOf<Route, CrewBoardViewModel>()
+    private val space = FakeSpace()
+    private val unread = FakeUnread()
+    private val chat = FakeChat()
+    private val outbox = CrewOutbox(chat, CoroutineScope(Dispatchers.Unconfined))
 
     @Suppress("UNCHECKED_CAST") // One kind of ViewModel per route.
     private fun <T : Any> kept(route: Route, create: () -> T): T = models.getOrPut(route, create) as T
@@ -77,6 +93,7 @@ class CrewsNavigationTest {
                 kept(crews) {
                     CrewsViewModel(
                         LoadCrews(server),
+                        unread,
                         CreateCrew(server, writes),
                         navigator,
                         SavedStateHandle(),
@@ -87,13 +104,28 @@ class CrewsNavigationTest {
             },
             space = {
                 kept(it) {
+                    val access =
+                        SpaceAccess(
+                            LoadCrewSpace(space),
+                            FollowCrew(space),
+                            SetCrewNotify(space, immediateAccountWrites()),
+                            FakeSession("u1"),
+                            unread,
+                            bus,
+                        )
+                    val stores = channelStores(chat, BlockMember(server, writes), outbox)
+                    CrewSpaceViewModel(it, access, stores, navigator, clock, SavedStateHandle())
+                }
+            },
+            board = {
+                boards.getOrPut(it) {
                     val board =
                         BoardWrites(
                             RemoveMember(server, writes),
                             BlockMember(server, writes),
                             SetChallenge(server, writes),
                         )
-                    CrewSpaceViewModel(it, LoadCrewBoard(server), board, navigator, clock, bus)
+                    CrewBoardViewModel(it, LoadCrewBoard(server), board, navigator, clock, bus)
                 }
             },
             join = {
@@ -128,7 +160,7 @@ class CrewsNavigationTest {
         assertEquals(listOf(Route.TabRoot(AppTab.More), crews, Sheet.JoinCrew("q8w3n5k2ht")), stack)
         assertEquals(listOf<AppDestination>(link), links.kept)
         tap("join-crew-join")
-        compose.onNodeWithTag("member-u2").assertIsDisplayed()
+        compose.onNodeWithTag("channel-empty").assertIsDisplayed()
         assertEquals(3, stack.size)
         assertEquals("c1", (stack.last() as Route.CrewSpace).crewId)
         assertTrue(links.kept.isEmpty())
@@ -151,17 +183,61 @@ class CrewsNavigationTest {
     @Test
     fun `the same crew opened twice is one space, which reads itself again`() {
         open(AppDestination.CrewChannel("c1", null))
-        val space = stack
-        val reads = server.reads
+        val opened = stack
+        tap("crew-challenge")
+        compose.onNodeWithTag("member-u2").assertIsDisplayed()
+        space.asked.clear()
         again(AppDestination.CrewChannel("C1", null))
-        assertEquals(space, stack)
-        assertEquals(reads + 1, server.reads)
+        assertEquals(opened, stack)
+        assertEquals(listOf("space"), space.asked)
+        compose.onNodeWithTag("channel-empty").assertIsDisplayed()
         assertTrue(host.requests.value.isEmpty())
+    }
+
+    @Test
+    fun `a link for the crew already open changes its channel, each time`() {
+        chat.seed("squats", channel = "legs")
+        open(AppDestination.CrewChannel("c1", null))
+        val opened = stack
+        again(AppDestination.CrewChannel("c1", "legs"))
+        compose.onNodeWithTag("message-1").assertIsDisplayed()
+        again(AppDestination.CrewChannel("c1", "general"))
+        compose.onNodeWithTag("channel-empty").assertIsDisplayed()
+        again(AppDestination.CrewChannel("c1", "legs"))
+        compose.onNodeWithTag("message-1").assertIsDisplayed()
+        assertEquals(opened, stack)
+    }
+
+    @Test
+    fun `the stream telling of your leaving before the answer says nothing, on either half`() {
+        open(AppDestination.CrewChannel("c1", null))
+        server.gate = CompletableDeferred()
+        tap("crew-challenge")
+        tap("leave-crew")
+        tap("crew-yes")
+        compose.runOnIdle { space.say(CrewLiveEvent.Removed("u1")) }
+        compose.waitForIdle()
+        compose.onNodeWithTag("crew-gone").assertDoesNotExist()
+        tap("crew-chat")
+        compose.onNodeWithTag("crew-gone").assertDoesNotExist()
+        server.gate?.complete(Unit)
+        compose.waitForIdle()
+        assertEquals(listOf(Route.TabRoot(AppTab.More), crews), stack)
+    }
+
+    @Test
+    fun `taken out while the chat is open, you are told and go back to the list`() {
+        open(AppDestination.CrewChannel("c1", null))
+        compose.runOnIdle { space.say(CrewLiveEvent.Removed("u1")) }
+        compose.waitForIdle()
+        tap("crew-gone")
+        assertEquals(listOf(Route.TabRoot(AppTab.More), crews), stack)
     }
 
     @Test
     fun `leaving goes back to the list without a word`() {
         open(AppDestination.CrewChannel("c1", null))
+        tap("crew-challenge")
         tap("leave-crew")
         server.board = Outcome.Err(AppError.NotFound(null))
         tap("crew-yes")
@@ -174,6 +250,7 @@ class CrewsNavigationTest {
     fun `left from another tab by the time the server answers, the crew is gone from More`() {
         open(AppDestination.CrewChannel("c1", null))
         server.gate = CompletableDeferred()
+        tap("crew-challenge")
         tap("leave-crew")
         tap("crew-yes")
         compose.runOnIdle { host.select(AppTab.Today) }
@@ -186,6 +263,7 @@ class CrewsNavigationTest {
     @Test
     fun `taken out of a crew under a link's question, you are told once and the question stays`() {
         open(AppDestination.CrewChannel("c1", null))
+        tap("crew-challenge")
         again(link)
         server.board = Outcome.Err(AppError.NotFound(null))
         compose.runOnIdle { bus.changed(DataScope.Crews) }

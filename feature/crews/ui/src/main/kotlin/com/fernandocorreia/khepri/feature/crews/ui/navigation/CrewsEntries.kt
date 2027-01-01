@@ -8,6 +8,7 @@ import com.fernandocorreia.khepri.core.navigation.Sheet
 import com.fernandocorreia.khepri.core.navigation.ui.EntryInstaller
 import com.fernandocorreia.khepri.core.navigation.ui.screen
 import com.fernandocorreia.khepri.core.ui.R
+import com.fernandocorreia.khepri.feature.crews.ui.board.CrewBoardViewModel
 import com.fernandocorreia.khepri.feature.crews.ui.join.JoinCrewSheet
 import com.fernandocorreia.khepri.feature.crews.ui.join.JoinCrewViewModel
 import com.fernandocorreia.khepri.feature.crews.ui.list.CrewsScreen
@@ -26,6 +27,7 @@ class CrewsPages
 internal constructor(
     internal val crews: @Composable () -> CrewsViewModel,
     internal val space: @Composable (Route.CrewSpace) -> CrewSpaceViewModel,
+    internal val board: @Composable (Route.CrewSpace) -> CrewBoardViewModel,
     internal val join: @Composable (Sheet.JoinCrew) -> JoinCrewViewModel,
 ) {
     @Inject
@@ -33,13 +35,14 @@ internal constructor(
         this(
             crews = { hiltViewModel() },
             space = { route -> hiltViewModel<CrewSpaceViewModel, CrewSpaceViewModel.Factory> { it.create(route) } },
+            board = { route -> hiltViewModel<CrewBoardViewModel, CrewBoardViewModel.Factory> { it.create(route) } },
             join = { route -> hiltViewModel<JoinCrewViewModel, JoinCrewViewModel.Factory> { it.create(route) } },
         )
 }
 
 class CrewsEntries @Inject constructor(private val pages: CrewsPages) : EntryInstaller {
     override fun EntryProviderScope<Route>.install() {
-        screen<Route.CrewSpace> { CrewSpaceScreen(it.crewId, pages.space(it)) }
+        screen<Route.CrewSpace> { CrewSpaceScreen(it.crewId, pages.space(it), pages.board(it)) }
         screen<Sheet.JoinCrew>(sheetTitle = R.string.join_a_crew) { JoinCrewSheet(pages.join(it)) }
     }
 

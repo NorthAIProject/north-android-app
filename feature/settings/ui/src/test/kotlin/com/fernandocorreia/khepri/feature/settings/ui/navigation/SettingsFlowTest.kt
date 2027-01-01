@@ -4,6 +4,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -15,8 +18,10 @@ import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.fernandocorreia.khepri.core.common.AppVersion
+import com.fernandocorreia.khepri.core.common.CrewUnread
 import com.fernandocorreia.khepri.core.common.SignOutAction
 import com.fernandocorreia.khepri.core.common.SignedInState
+import com.fernandocorreia.khepri.core.common.UnreadCounts
 import com.fernandocorreia.khepri.core.common.review.ReviewPrompter
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 import com.fernandocorreia.khepri.core.navigation.AppDestination
@@ -77,8 +82,14 @@ class SettingsFlowTest {
             NavigationRegistry(),
         )
     private val tour = GuidedTour(FakeTourFlags(), CoroutineScope(Dispatchers.Unconfined))
+    private val unread =
+        object : CrewUnread {
+            override val counts = MutableStateFlow(UnreadCounts())
+
+            override fun refresh() = Unit
+        }
     private val entries =
-        SettingsEntries(navigator) {
+        SettingsEntries(navigator, unread) {
             viewModel {
                 SettingsViewModel(
                     LoadProfile(FakeSettingsRepository()),
@@ -144,6 +155,15 @@ class SettingsFlowTest {
         compose.waitForIdle()
         assertEquals(AppTab.More, host.selected)
         compose.onNodeWithTag("settings-screen").assertIsDisplayed()
+    }
+
+    @Test
+    fun `what is unread in the crews is on their row, as it changes`() {
+        show()
+        val row = compose.onNodeWithTag("more-row-crews")
+        row.assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.StateDescription))
+        compose.runOnIdle { unread.counts.value = UnreadCounts(4) }
+        row.assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Unread: 4"))
     }
 
     @Test

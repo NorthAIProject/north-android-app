@@ -25,7 +25,7 @@ public sealed interface Route : NavKey {
 
     /**
      * One crew's space over Crews. [opening] is new for every opening, so the same crew opened again is a new screen.
-     * [name], when it is known, heads the page before anything loads.
+     * [name], when it is known, heads the page before anything loads. Without the tab bar, as iOS under a chat.
      */
     @Serializable
     public data class CrewSpace(
@@ -33,7 +33,7 @@ public sealed interface Route : NavKey {
         val channelId: String?,
         val opening: String,
         val name: String = "",
-    ) : Route
+    ) : FullScreen
 
     /** You and your friends ranked, and your own XP, over Friends. */
     @Serializable public data object Leaderboard : Route

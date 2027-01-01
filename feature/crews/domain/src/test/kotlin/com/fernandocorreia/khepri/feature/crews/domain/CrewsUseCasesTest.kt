@@ -1,6 +1,7 @@
 package com.fernandocorreia.khepri.feature.crews.domain
 
 import com.fernandocorreia.khepri.core.common.AccountWrites
+import com.fernandocorreia.khepri.core.common.Cached
 import com.fernandocorreia.khepri.core.common.DataChangeBus
 import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.DataScope
@@ -83,6 +84,8 @@ class CrewsUseCasesTest {
         var behind: Outcome<Crew> = Outcome.Ok(runners)
         var write: Outcome<Unit> = Outcome.Ok(Unit)
         var named: String? = null
+
+        override fun observe() = emptyFlow<Cached<List<Crew>>?>()
 
         override suspend fun crews() = mine
 

@@ -125,8 +125,8 @@ public fun GroupedRow(
 /**
  * iOS `NavigationLink` with a `Label` (and `LabeledContent`): an [icon], the [label] with an optional [detail] line
  * under it, a [value] at the end (under the label at large text), an unread [badge] when above zero, and a chevron.
- * [tint] colours the label (a destructive or plain button row leaves out the chevron with [chevron] false); a row not
- * [enabled] is muted.
+ * [tint] colours the label and [iconTint] the icon (a destructive or plain button row leaves out the chevron with
+ * [chevron] false); a row not [enabled] is muted.
  */
 @Composable
 public fun NavigationRow(
@@ -139,6 +139,7 @@ public fun NavigationRow(
     badge: Int = 0,
     chevron: Boolean = true,
     tint: Color = KhepriTheme.colors.foreground,
+    iconTint: Color = KhepriTheme.colors.signal,
     enabled: Boolean = true,
 ) {
     val unread = if (badge > 0) stringResource(R.string.x_unread, badge) else null
@@ -149,7 +150,7 @@ public fun NavigationRow(
         enabled = enabled,
     ) {
         if (icon != null) {
-            Icon(icon, contentDescription = null, tint = KhepriTheme.colors.signal, modifier = Modifier.size(ICON_SIZE))
+            Icon(icon, contentDescription = null, tint = iconTint, modifier = Modifier.size(ICON_SIZE))
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
@@ -164,7 +165,7 @@ public fun NavigationRow(
         }
         if (value != null && !isStacked) RowValue(value, Modifier.weight(1f), TextAlign.End)
         // Read through the row's state description instead.
-        if (badge > 0) Badge(Modifier.clearAndSetSemantics {}) { Text(badge.toString()) }
+        if (badge > 0) CountBadge(badge)
         if (chevron) {
             Icon(
                 painterResource(R.drawable.ic_chevron_right),
@@ -174,6 +175,12 @@ public fun NavigationRow(
             )
         }
     }
+}
+
+/** How many wait, up to 999; what it sits on says the number to TalkBack. */
+@Composable
+public fun CountBadge(count: Int, modifier: Modifier = Modifier) {
+    Badge(modifier.clearAndSetSemantics {}) { Text(if (count > MOST_COUNTED) "$MOST_COUNTED+" else count.toString()) }
 }
 
 @Composable
@@ -187,6 +194,7 @@ private fun RowValue(value: String, modifier: Modifier = Modifier, align: TextAl
     )
 }
 
+private const val MOST_COUNTED = 999
 private val MIN_ROW_HEIGHT = 48.dp
 private val ICON_SIZE = 24.dp
 private val CHEVRON_SIZE = 16.dp

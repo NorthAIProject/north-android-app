@@ -89,6 +89,20 @@ class SnapshotCacheTest {
     }
 
     @Test
+    fun `what is under a prefix goes, for that account only`() = runTest {
+        val day = Day("2026-11-26", 4200)
+        listOf("crews/a/space", "crews/a/channels/1", "crews/ab/space", "crew-list").forEach {
+            cache.putIf({ true }, "a", it, day, Day.serializer())
+        }
+        cache.putIf({ true }, "b", "crews/a/space", day, Day.serializer())
+        cache.deleteUnder("a", "crews/a/")
+        suspend fun has(account: String, key: String) = cache.observe(account, key, Day.serializer()).first() != null
+        assertEquals(listOf(false, false), listOf("crews/a/space", "crews/a/channels/1").map { has("a", it) })
+        assertEquals(listOf(true, true), listOf("crews/ab/space", "crew-list").map { has("a", it) })
+        assertEquals(true, has("b", "crews/a/space"))
+    }
+
+    @Test
     fun `a write whose account is gone writes and prunes nothing`() = runTest {
         cache.putIf({ true }, "a", "day:2026-11-24", Day("x", 1), Day.serializer())
         val wrote =

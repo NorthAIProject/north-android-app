@@ -282,6 +282,13 @@ class NavPlannerTest {
     }
 
     @Test
+    fun `a crew hides the tab bar, and Crews under it does not`() {
+        val plan = open(AppDestination.CrewChannel(crew, null))
+        assertTrue(plan.state.stack(More).hidesTabBar())
+        assertFalse(plan(plan.state, NavCommand.Pop).state.stack(More).hidesTabBar())
+    }
+
+    @Test
     fun `pop stops at the root, re-select pops to the root and asks for a reload`() {
         val deep = open(AppDestination.Goal("g1")).state
         val popped = plan(deep, NavCommand.Pop).state

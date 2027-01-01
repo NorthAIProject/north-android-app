@@ -1,4 +1,4 @@
-package com.fernandocorreia.khepri.feature.crews.ui.space
+package com.fernandocorreia.khepri.feature.crews.ui.board
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -40,7 +40,7 @@ internal fun MemberRow(
     challenge: Challenge?,
     canRemove: Boolean,
     enabled: Boolean,
-    onEvent: (CrewSpaceEvent) -> Unit,
+    onEvent: (CrewBoardEvent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val remove = stringResource(R.string.remove)
@@ -48,9 +48,9 @@ internal fun MemberRow(
     val actions = buildList {
         if (member.isMe) return@buildList
         if (canRemove) {
-            add(RowAction(remove, null, "member-remove", destructive = true) { onEvent(CrewSpaceEvent.Remove(member)) })
+            add(RowAction(remove, null, "member-remove", destructive = true) { onEvent(CrewBoardEvent.Remove(member)) })
         }
-        add(RowAction(block, null, "member-block", destructive = true) { onEvent(CrewSpaceEvent.AskToBlock(member)) })
+        add(RowAction(block, null, "member-block", destructive = true) { onEvent(CrewBoardEvent.AskToBlock(member)) })
     }
     val name = if (member.isMe) stringResource(R.string.you_2) else member.name
     ActionRow(name, actions, "member-${member.id}", modifier.busy(!enabled), enabled = enabled) {

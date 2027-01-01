@@ -1,6 +1,7 @@
 package com.fernandocorreia.khepri.feature.crews.domain.usecase
 
 import com.fernandocorreia.khepri.core.common.AccountWrites
+import com.fernandocorreia.khepri.core.common.Cached
 import com.fernandocorreia.khepri.core.common.DataChangeBus
 import com.fernandocorreia.khepri.core.model.DataScope
 import com.fernandocorreia.khepri.core.model.Outcome
@@ -12,9 +13,12 @@ import com.fernandocorreia.khepri.feature.crews.domain.repository.CrewsRepositor
 import javax.inject.Inject
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.Flow
 
 class LoadCrews @Inject constructor(private val repository: CrewsRepository) {
     suspend operator fun invoke(): Outcome<List<Crew>> = repository.crews()
+
+    fun observe(): Flow<Cached<List<Crew>>?> = repository.observe()
 }
 
 class LoadCrewBoard @Inject constructor(private val repository: CrewsRepository) {
