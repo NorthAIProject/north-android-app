@@ -1385,7 +1385,6 @@
     <string name="remind_me">Recordármelo</string>
     <string name="reminder">Recordatorio</string>
     <string name="reminders">Recordatorios</string>
-    <string name="reminders_may_come_a_little_early">Android puede adelantar un poco los recordatorios si no permites las alarmas exactas.</string>
     <string name="remove">Quitar</string>
     <string name="remove_attachment">Quitar adjunto</string>
     <string name="remove_day">Quitar día</string>
@@ -1988,6 +1987,7 @@
     <string name="with_a_start_time_your_phone_reminds">Si pones una hora de inicio, tu teléfono te lo recordará poco antes.</string>
     <string name="within_10_x_of_x_kcal">dentro del 10%% de %1$d kcal</string>
     <string name="within_your_usual">Dentro de lo habitual</string>
+    <string name="without_exact_alarms_a_reminder_can_come_early">Sin alarmas exactas, un recordatorio puede llegar antes, sobre todo tras varios días sin abrir la app.</string>
     <string name="wizard_health_title">Traer Health Connect</string>
     <string name="woke_up">Te despertaste</string>
     <string name="work">Trabajo</string>

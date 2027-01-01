@@ -1385,7 +1385,6 @@
     <string name="remind_me">Lembrar-me</string>
     <string name="reminder">Lembrete</string>
     <string name="reminders">Lembretes</string>
-    <string name="reminders_may_come_a_little_early">O Android pode adiantar um pouco os lembretes se não permitires alarmes exatos.</string>
     <string name="remove">Remover</string>
     <string name="remove_attachment">Remover anexo</string>
     <string name="remove_day">Remover dia</string>
@@ -1988,6 +1987,7 @@
     <string name="with_a_start_time_your_phone_reminds">Com uma hora de início, o teu telemóvel lembra-te pouco antes.</string>
     <string name="within_10_x_of_x_kcal">dentro de 10%% de %1$d kcal</string>
     <string name="within_your_usual">Dentro do habitual</string>
+    <string name="without_exact_alarms_a_reminder_can_come_early">Sem alarmes exatos, um lembrete pode chegar mais cedo, sobretudo após vários dias sem abrires a app.</string>
     <string name="wizard_health_title">Trazer o Health Connect</string>
     <string name="woke_up">Acordaste</string>
     <string name="work">Trabalho</string>

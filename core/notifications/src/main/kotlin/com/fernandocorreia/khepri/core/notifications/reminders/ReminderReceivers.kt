@@ -4,6 +4,7 @@ import android.app.AlarmManager
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import com.fernandocorreia.khepri.core.common.ApplicationScope
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -20,7 +21,7 @@ internal class ReminderReceiver : BroadcastReceiver() {
     @Inject @ApplicationScope lateinit var scope: CoroutineScope
 
     override fun onReceive(context: Context, intent: Intent) =
-        finish(scope) { reminders.woke(intent.getIntExtra(SystemReminderAlarms.WOKEN, 0)) }
+        finish(scope) { reminders.woke(SystemReminderAlarms.woken(intent)) }
 }
 
 /** A restart takes every alarm away; the permission for exact ones, once given, makes the next one exact. */
@@ -31,15 +32,11 @@ internal class ReminderSystemReceiver : BroadcastReceiver() {
     @Inject @ApplicationScope lateinit var scope: CoroutineScope
 
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action in HEARD) finish(scope) { reminders.settle() }
-    }
-
-    private companion object {
-        val HEARD =
-            setOf(
-                Intent.ACTION_BOOT_COMPLETED,
-                AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED,
-            )
+        val isHeard =
+            intent.action == Intent.ACTION_BOOT_COMPLETED ||
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                    intent.action == AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED
+        if (isHeard) finish(scope) { reminders.settle() }
     }
 }
 

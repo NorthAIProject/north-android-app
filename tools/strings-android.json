@@ -884,11 +884,11 @@
     "pt-PT": "Lembrar no minuto exato",
     "pt-BR": "Lembrar no minuto exato"
   },
-  "reminders_may_come_a_little_early": {
-    "en": "Android may bring reminders a little early unless you allow exact alarms.",
-    "es": "Android puede adelantar un poco los recordatorios si no permites las alarmas exactas.",
-    "pt-PT": "O Android pode adiantar um pouco os lembretes se não permitires alarmes exatos.",
-    "pt-BR": "O Android pode adiantar um pouco os lembretes se você não permitir alarmes exatos."
+  "without_exact_alarms_a_reminder_can_come_early": {
+    "en": "Without exact alarms a reminder can come early, mostly after days without opening the app.",
+    "es": "Sin alarmas exactas, un recordatorio puede llegar antes, sobre todo tras varios días sin abrir la app.",
+    "pt-PT": "Sem alarmes exatos, um lembrete pode chegar mais cedo, sobretudo após vários dias sem abrires a app.",
+    "pt-BR": "Sem alarmes exatos, um lembrete pode chegar mais cedo, principalmente após vários dias sem abrir o app."
   },
   "notifications_are_off_on_this_phone": {
     "en": "Notifications are off for this app, so no reminder can arrive.",

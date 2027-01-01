@@ -116,6 +116,14 @@ class ReminderNotificationTest {
     }
 
     @Test
+    fun `two with the same link each take only themselves away`() {
+        show(dated, minutes = 15)
+        show(dated.copy(focus = "Upper B", date = dated.date.plusDays(1)), minutes = 15)
+        notification.opened(intent(shown().first { it.title.startsWith("Lower") }.actions.single().actionIntent))
+        assertEquals(listOf("Upper B at 18:00"), shown().map { it.title })
+    }
+
+    @Test
     fun `the same session told again takes its own place, and clearing leaves other notifications`() {
         show(dated, minutes = 15)
         show(dated, minutes = 10)
@@ -143,10 +151,41 @@ class ReminderNotificationTest {
     }
 
     @Test
-    @Config(sdk = [Build.VERSION_CODES.P])
+    @Config(qualifiers = "es")
+    fun `in Spanish`() {
+        show(dated, minutes = 15)
+        assertEquals("Lower A a las 18:00", shown().single().title)
+        assertEquals("Empieza en 15 minutos.", shown().single().text)
+    }
+
+    @Test
+    @Config(qualifiers = "pt-rBR")
+    fun `in Brazilian Portuguese`() {
+        show(dated, minutes = 15)
+        assertEquals("Lower A às 18:00", shown().single().title)
+        assertEquals("Começa em 15 minutos.", shown().single().text)
+    }
+
+    /** The app's own language is in a file of AppCompat's then, and no service or receiver speaks it by itself. */
+    @Test
+    @Config(sdk = [Build.VERSION_CODES.R], qualifiers = "en-rUS")
+    fun `before Android 13 in the language chosen in the app`() {
+        context.openFileOutput(LOCALES, Context.MODE_PRIVATE).use {
+            it.write("""<?xml version='1.0' encoding='UTF-8'?><locales application_locales="es" />""".toByteArray())
+        }
+        show(dated, minutes = 15)
+        context.deleteFile(LOCALES)
+        assertEquals("Empieza en 15 minutos.", shown().single().text)
+    }
+
+    @Test
     fun `on a phone that counts to twelve the time does too`() {
         Settings.System.putString(context.contentResolver, Settings.System.TIME_12_24, "12")
         show(dated, minutes = 15)
         assertTrue(shown().single().title, shown().single().title.matches(Regex("Lower A at 6:00\\sPM")))
+    }
+
+    private companion object {
+        const val LOCALES = "androidx.appcompat.app.AppCompatDelegate.application_locales_record_file"
     }
 }

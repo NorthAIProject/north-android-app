@@ -1,6 +1,7 @@
 package com.fernandocorreia.khepri.core.notifications.reminders
 
 import java.time.Duration
+import java.time.Instant
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -24,43 +25,82 @@ class WakingTest {
         }
     }
 
-    /** Woken as early as it can be each time: how long before the moment it reminds, and after how many alarms. */
-    private fun earliest(from: Duration, ration: Int): Pair<Duration, Int> {
-        var left = from
-        var woken = 0
+    private val reminds = Instant.parse("2026-10-07T17:45:00Z")
+    private val slack = Duration.ofMinutes(5)
+
+    /**
+     * When it reminds, counted from its moment: with [from] to go, [ration] alarms, and a phone that brings each one
+     * [delay] after it may, unless that is later than it must. An alarm over the ration is held back, and then comes.
+     */
+    private fun told(from: Duration, ration: Ration, delay: Duration): Duration {
+        val came = mutableListOf<Instant>()
+        var now = reminds.minus(from)
         do {
-            left -= Waking.aim(left)
-            woken++
-        } while (Waking.waits(left, woken, ration))
-        return left to woken
+            val wait = Waking.aim(Duration.between(now, reminds))
+            val asked = now.plus(minOf(wait.plus(delay), latest(wait)))
+            val held = came.getOrNull(came.size - ration.alarms)?.plus(ration.every)
+            now = maxOf(asked, held ?: asked)
+            came += now
+        } while (Waking.waits(now, reminds, Woken(came.size, came.first()), ration, slack))
+        return Duration.between(reminds, now)
     }
 
     @Test
-    fun `an app in use is never more than a minute early`() {
+    fun `an app in use is never more than a minute early, and not late`() {
+        val delays = listOf(Duration.ZERO, Duration.ofMinutes(5), Duration.ofMinutes(20), Duration.ofHours(1))
         waits.forEach { from ->
-            val (early, woken) = earliest(from, Waking.ration(bucket = 20))
-            assertTrue(early <= Waking.CLOSE, "$early early from $from")
-            assertTrue(woken <= Waking.ration(bucket = 20))
+            delays.forEach { delay ->
+                val told = told(from, Waking.ration(bucket = 20), delay)
+                assertTrue(told >= Waking.CLOSE.negated() && told <= Duration.ZERO, "$told from $from, $delay late")
+            }
         }
     }
 
     @Test
-    fun `an app hardly used reminds with the last alarm it gets, an hour early at most`() {
-        waits.forEach { from ->
-            val (early, woken) = earliest(from, Waking.ration(bucket = 40))
-            assertEquals(1, woken)
-            assertTrue(early <= Duration.ofHours(1))
+    fun `an app hardly used is at most five minutes late on a phone that is awake, or asleep`() {
+        listOf(30, 40).map(Waking::ration).forEach { ration ->
+            waits
+                .filter { it >= Duration.ofMinutes(140) }
+                .forEach { from ->
+                    // Asleep, each alarm comes at the last moment it may; awake, a few minutes after the first.
+                    val asleep = told(from, ration, Duration.ofDays(1))
+                    assertTrue(asleep.abs() < Duration.ofSeconds(1), "$asleep from $from, asleep with $ration")
+                    val awake = told(from, ration, Duration.ofMinutes(4))
+                    assertTrue(awake >= Waking.CLOSE.negated() && awake <= slack, "$awake from $from with $ration")
+                }
+        }
+    }
+
+    @Test
+    fun `with the last alarm gone half an hour before, it reminds at once`() {
+        val now = reminds.minus(Duration.ofMinutes(30))
+        assertEquals(false, Waking.waits(now, reminds, Woken(1, now), Ration(1), slack))
+        assertEquals(true, Waking.waits(now, reminds, Woken(1, now), Ration(2), slack))
+        // One a day, or none at all: an hour before is no better.
+        val early = reminds.minus(Duration.ofMinutes(59))
+        assertEquals(true, Waking.waits(early, reminds, Woken(1, early), Waking.ration(bucket = 40), slack))
+        listOf(45, 50).map(Waking::ration).forEach {
+            assertEquals(false, Waking.waits(early, reminds, Woken(1, early), it, slack))
         }
     }
 
     @Test
     fun `each bucket has its ration`() {
-        assertEquals(listOf(6, 6, 6, 2, 1, 1), listOf(5, 10, 20, 30, 40, 45).map(Waking::ration))
+        assertEquals(listOf(6, 6, 6, 2, 1, 1, 0), listOf(5, 10, 20, 30, 40, 45, 50).map { Waking.ration(it).alarms })
+    }
+
+    @Test
+    fun `late by a third of the lead, one minute at least and five at most`() {
+        val leads = listOf(0L, 5, 10, 15, 30, 60)
+        assertEquals(
+            listOf(60L, 100, 200, 300, 300, 300),
+            leads.map { Waking.slack(Duration.ofMinutes(it)).seconds },
+        )
     }
 
     @Test
     fun `a moment that has passed is not waited for`() {
         assertEquals(Duration.ZERO, Waking.aim(Duration.ofMinutes(-3)))
-        assertEquals(false, Waking.waits(Duration.ofMinutes(-3), woken = 0, ration = 6))
+        assertEquals(false, Waking.waits(reminds.plusSeconds(180), reminds, Woken(), Ration(6), slack))
     }
 }

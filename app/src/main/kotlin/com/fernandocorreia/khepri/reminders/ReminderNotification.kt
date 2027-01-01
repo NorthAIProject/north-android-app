@@ -73,7 +73,8 @@ class ReminderNotification @Inject constructor(@ApplicationContext private val c
     private fun open(link: String, tag: String): PendingIntent =
         PendingIntent.getActivity(
             context,
-            0,
+            // Two dated ones have the same link: without a number of its own, one would take the other's tag.
+            tag.hashCode(),
             Intent(Intent.ACTION_VIEW, link.toUri()).setPackage(context.packageName).putExtra(TAG, tag),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )

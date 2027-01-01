@@ -243,7 +243,7 @@ private fun OnThisPhone(state: NotificationsUiState, onEvent: (NotificationsEven
                     label = stringResource(R.string.remind_at_the_exact_minute),
                     onClick = { onEvent(NotificationsEvent.AllowExact) },
                     modifier = Modifier.testTag("notifications-allow-exact"),
-                    detail = stringResource(R.string.reminders_may_come_a_little_early),
+                    detail = stringResource(R.string.without_exact_alarms_a_reminder_can_come_early),
                 )
             }
         }

@@ -4,7 +4,7 @@
 #
 #   maestro/reminder.sh <debug|minified>
 #
-# Ends the app's process, takes the phone to another zone and restarts it. Then it moves the clock on: an hour before the
+# Ends the app's process, restarts the phone and takes it to another zone. Then it moves the clock on: an hour before the
 # time the app may be woken, and must say nothing; at the time it must remind, with the account's hour, and the app never
 # opened. Last it presses Start Workout on the reminder. Takes about two minutes.
 set -u
@@ -51,7 +51,6 @@ sleep 1
 expect "the app's process has ended" "$("$adb" shell pidof "$app" | tr -d '\r')" ""
 expect "an alarm is set" "$([ "$(alarms)" -ge 1 ] && echo yes)" yes
 
-zone Asia/Tokyo
 "$adb" reboot
 sleep 5
 "$adb" wait-for-device
@@ -63,8 +62,12 @@ for _ in $(seq 1 45); do
     [ "$(alarms)" -ge 1 ] && break
     sleep 2
 done
+# Not before the restart: an emulator starts in the computer's zone.
+zone Asia/Tokyo
 expect "the phone is in Tokyo" "$("$adb" shell getprop persist.sys.timezone | tr -d '\r')" Asia/Tokyo
 expect "the restart set the alarm again" "$([ "$(alarms)" -ge 1 ] && echo yes)" yes
+# An emulator that restarts soon after an install forgets that the app was used, and then gives it no second alarm.
+[ "$sdk" -lt 31 ] || "$adb" shell am set-standby-bucket "$app" working_set
 "$adb" logcat -c
 
 clock $((at - 3540))

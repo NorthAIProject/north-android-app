@@ -26,10 +26,10 @@ class SystemReminderAlarmsTest {
     private val reminds = now.plus(Duration.ofHours(10))
 
     /** The moment each alarm was asked for, by its action, with the count it carries. */
-    private fun set(): Map<String?, Pair<Instant, Int>> =
+    private fun set(): Map<String?, Pair<Instant, Woken>> =
         shadowOf(manager).scheduledAlarms.associate {
             val intent = shadowOf(it.operation).savedIntent
-            val woken = intent.getIntExtra(SystemReminderAlarms.WOKEN, -1)
+            val woken = SystemReminderAlarms.woken(intent)
             intent.action?.substringAfterLast('_') to (Instant.ofEpochMilli(it.triggerAtMs) to woken)
         }
 
@@ -37,17 +37,17 @@ class SystemReminderAlarmsTest {
     fun `without the permission one alarm, early enough to be late`() {
         ShadowAlarmManager.setCanScheduleExactAlarms(false)
         assertFalse(alarms.isExact)
-        alarms.set(now, reminds, woken = 2)
-        assertEquals(mapOf("INEXACT" to (reminds.minus(Duration.ofHours(1)) to 3)), set())
+        alarms.set(now, reminds, Woken(2, now))
+        assertEquals(mapOf("INEXACT" to (reminds.minus(Duration.ofHours(1)) to Woken(3, now))), set())
         assertTrue(shadowOf(manager).scheduledAlarms.single().isAllowWhileIdle)
     }
 
     @Test
     fun `with it an exact one too, beside the other`() {
         ShadowAlarmManager.setCanScheduleExactAlarms(true)
-        alarms.set(now, reminds, woken = 0)
+        alarms.set(now, reminds, Woken())
         assertEquals(
-            mapOf("INEXACT" to (reminds.minus(Duration.ofHours(1)) to 1), "EXACT" to (reminds to 0)),
+            mapOf("INEXACT" to (reminds.minus(Duration.ofHours(1)) to Woken(1)), "EXACT" to (reminds to Woken())),
             set(),
         )
     }
@@ -56,16 +56,16 @@ class SystemReminderAlarmsTest {
     @Config(sdk = [Build.VERSION_CODES.P])
     fun `before Android 12 the exact one is enough`() {
         assertTrue(alarms.isExact)
-        alarms.set(now, reminds, woken = 0)
-        assertEquals(mapOf("EXACT" to (reminds to 0)), set())
+        alarms.set(now, reminds, Woken())
+        assertEquals(mapOf("EXACT" to (reminds to Woken())), set())
     }
 
     @Test
     fun `a new one takes the old one's place, and none is left once cancelled`() {
         ShadowAlarmManager.setCanScheduleExactAlarms(true)
-        alarms.set(now, reminds, woken = 0)
+        alarms.set(now, reminds, Woken())
         ShadowAlarmManager.setCanScheduleExactAlarms(false)
-        alarms.set(now, reminds.plusSeconds(60), woken = 0)
+        alarms.set(now, reminds.plusSeconds(60), Woken())
         assertEquals(setOf("INEXACT"), set().keys)
         alarms.cancel()
         assertEquals(emptyMap<String?, Any>(), set())
@@ -75,8 +75,8 @@ class SystemReminderAlarmsTest {
     fun `the ration follows how much the app is used`() {
         val usage = shadowOf(context.getSystemService(UsageStatsManager::class.java))
         usage.setCurrentAppStandbyBucket(UsageStatsManager.STANDBY_BUCKET_ACTIVE)
-        assertEquals(6, alarms.ration)
+        assertEquals(Ration(6), alarms.ration)
         usage.setCurrentAppStandbyBucket(UsageStatsManager.STANDBY_BUCKET_RARE)
-        assertEquals(1, alarms.ration)
+        assertEquals(Ration(1), alarms.ration)
     }
 }

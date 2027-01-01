@@ -73,7 +73,7 @@ The `health-connect` flows need the app that writes the made-up day: `cd spikes 
 
 `maestro/workout-return.sh <debug|minified>` checks what becomes of a workout under way when the system starts the app's process and nobody opens the app: right after `workout-health` it starts a workout, crashes the app, restarts the emulator and runs the hourly work. The workout's service must bring the workout back; the hourly work must not; opening the app must.
 
-`maestro/reminder.sh <debug|minified>` checks the workout reminder with the app closed: right after `reminder` it ends the app's process, takes the phone to another time zone, restarts it and moves its clock on. An hour before the time nothing may be said; at the time the reminder must be there, with the account's hour and not the phone's; and Start Workout on it must start one. It needs an emulator, whose clock can be set.
+`maestro/reminder.sh <debug|minified>` checks the workout reminder with the app closed: right after `reminder` it ends the app's process, restarts the phone, takes it to another time zone and moves its clock on. An hour before the time nothing may be said; at the time the reminder must be there, with the account's hour and not the phone's; and Start Workout on it must start one. It needs an emulator, whose clock can be set.
 
 `settings` cannot pass on `debug` on an Android 9 emulator: that emulator shares its clipboard with the computer, its system writes to disk while the app copies a token, and StrictMode ends the debug build for it (`HostClipboardMonitor` in the log). Run `minified` there. Phones do not have that code.
 

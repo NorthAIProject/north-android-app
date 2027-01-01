@@ -38,12 +38,12 @@ The app stores a local time and a zone, works the instant out at each arming, an
 - **Another zone:** an alarm is an instant, so a change of the phone's zone does not move it. It came 7 ms late with no re-arming.
 - **Restart, then another zone:** the boot broadcast came 10 s after the start and set the alarm again. It came 70 ms late.
 - **An update** of the app keeps its alarms.
-- **A ration.** The system gives an app so many inexact alarms an hour: 10 in the `working` bucket, 2 in `frequent`, 1 in `rare`, and 7 through idle whatever the bucket (`dumpsys alarm`). In `rare`, a second one within the hour was put off by 41 minutes. An exact alarm with the permission is outside it: in deep idle, in `rare`, with the ration used, it came 76 ms late.
+- **A ration.** The system gives an app so many inexact alarms an hour: 10 in the `working` bucket, 2 in `frequent`, 1 in `rare`, 1 a day in `restricted`, none for an app that was never used, and 7 through idle whatever the bucket (`dumpsys alarm`). In `rare`, a second one within the hour was put off by 41 minutes. An exact alarm with the permission is outside it: in deep idle, in `rare`, with the ration used, it came 76 ms late.
 - **Aimed early.** Since the system says how late it may be, an inexact alarm can be aimed so that its *latest* moment is the right one, and one that comes early waits again. In deep idle, without the permission, 12 minutes ahead in the `working` bucket: woken 195 s early, aimed again, and then 55 ms late. The plain inexact alarm was 9 minutes late in the same place. Awake, 5 minutes ahead, it came 41 s early, which is close enough to remind.
 
 ## Decision
 
-1. **Without the permission:** `setAndAllowWhileIdle`, aimed early as above. It waits again while the bucket has another alarm to give, and otherwise reminds early rather than late.
+1. **Without the permission:** `setAndAllowWhileIdle`, aimed early as above. It waits again while the bucket has another alarm to give. With the ration used the next comes an hour after the first, which was aimed an hour ahead: if that is at most a third of the lead late, and five minutes, it waits for it; if not it reminds at once. So in `rare` (an app not opened for days) a reminder is a few minutes late when the first alarm came promptly, on time in deep idle, and up to 55 minutes early in between. That last case was worked out, not measured.
 2. **With it:** the exact alarm, and the inexact one beside it, since a permission taken away removes the first and tells nobody.
 3. **Before Android 12** the exact alarm alone: there is no permission to lose.
 4. **One reminder at a time** is set, always from a schedule kept on the phone. It is set again at boot, when the permission is given, when the app starts and when the schedule changes. Not for a change of zone, and not after an update.

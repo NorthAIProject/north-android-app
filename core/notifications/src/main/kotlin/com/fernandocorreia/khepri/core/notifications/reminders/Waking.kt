@@ -1,12 +1,22 @@
 package com.fernandocorreia.khepri.core.notifications.reminders
 
 import java.time.Duration
+import java.time.Instant
+
+/**
+ * The inexact alarms that the next reminder has used up: how many [times] they came, and when the [first] did. Android
+ * gives the next one after the ration an hour after that.
+ */
+internal data class Woken(val times: Int = 0, val first: Instant? = null)
+
+/** How many inexact alarms Android gives an app, and in what time. */
+internal data class Ration(val alarms: Int, val every: Duration = Duration.ofHours(1))
 
 /**
  * How an inexact alarm is made to come in time. Android lets one be late by three quarters of its wait, an hour at most
  * (measured in `docs/spikes/S6-alarms.md`), and a sleeping phone uses all of it. So it is aimed early enough that the
  * latest it may come is the reminder's moment. One that comes early waits again, as long as the system has another to
- * give.
+ * give in time.
  */
 internal object Waking {
     /** Close enough to the moment to say so. */
@@ -28,24 +38,39 @@ internal object Waking {
         }
 
     /**
-     * Whether to wait again, with [left] until the reminder and [woken] alarms of the last hour spent on it, out of
-     * [ration].
+     * Whether to wait again for [reminds]. Once the [ration] is used the next alarm is held back until the first one is
+     * long enough ago. Mostly that is just after the reminder's moment, since the first is aimed an hour before it:
+     * then those few minutes late, up to [slack], are better than most of an hour early.
      */
-    fun waits(left: Duration, woken: Int, ration: Int): Boolean = left > CLOSE && woken < ration
+    fun waits(now: Instant, reminds: Instant, woken: Woken, ration: Ration, slack: Duration): Boolean {
+        val next = woken.first?.plus(ration.every)
+        val isGiven = woken.times < ration.alarms || (next != null && next <= reminds.plus(slack))
+        return Duration.between(now, reminds) > CLOSE && isGiven
+    }
+
+    /** How late a reminder that comes [lead] before the start may be: a third of that, and five minutes at most. */
+    fun slack(lead: Duration): Duration = lead.dividedBy(THIRD).coerceIn(CLOSE, MOST_SLACK)
 
     /**
-     * How many inexact alarms an hour the system gives an app in the standby [bucket]. A sleeping phone gives seven
-     * whatever the bucket; one is left aside.
+     * The ration in the standby [bucket]. A sleeping phone gives seven whatever the bucket; one is left aside. An app
+     * that was never used gets none.
      */
-    fun ration(bucket: Int): Int =
+    fun ration(bucket: Int): Ration =
         when {
-            bucket <= WORKING_SET -> PLENTY
-            bucket <= FREQUENT -> 2
-            else -> 1
+            bucket <= WORKING_SET -> Ration(PLENTY)
+            bucket <= FREQUENT -> Ration(2)
+            bucket <= RARE -> Ration(1)
+            bucket <= RESTRICTED -> Ration(1, Duration.ofDays(1))
+            else -> Ration(0, Duration.ofDays(1))
         }
 
-    /** `UsageStatsManager.STANDBY_BUCKET_WORKING_SET` and `STANDBY_BUCKET_FREQUENT`. */
+    private const val THIRD = 3L
+    private val MOST_SLACK = Duration.ofMinutes(5)
+
+    /** The `STANDBY_BUCKET_` constants of `UsageStatsManager`. */
     private const val WORKING_SET = 20
     private const val FREQUENT = 30
+    private const val RARE = 40
+    private const val RESTRICTED = 45
     private const val PLENTY = 6
 }

@@ -35,8 +35,11 @@ Start Workout button. Each also needs a real phone before it is ticked.
      again. It is the only one for most people, since the permission is off by default. It is also what is left when the
      permission is taken away, which cancels the exact alarm and tells the app nothing.
 5. **The ration.** The system allows an app this many inexact alarms an hour: 10 in the `working` bucket, 2 in `frequent`, 1 in
-   `rare`. So an early one waits again only while the bucket has another to give. With none left it reminds at once: early
-   and true is better than after the start. Where the exact alarm is allowed it simply waits, as that one is not rationed.
+   `rare`; one a day in `restricted`. An early one waits again while the bucket has another to give. With none left the next
+   is held back until an hour after the first. That first one is aimed an hour before the reminder, so on most phones the
+   next is due just after the moment: it waits for that when it is late by a third of the lead at most, and five minutes.
+   Otherwise it reminds at once: early and true is better than after the start. The first device run found the plain rule
+   ("none left, so remind") 59 minutes early. Where the exact alarm is allowed it simply waits, as that one is not rationed.
 6. **The text is worked out when it is shown.** "Starts in 15 minutes" counts from now to the start, not from the setting, so
    a reminder that came early or late is still true. From one minute down it reads "Starting now." iOS writes it in advance
    and can, because its alarm is exact.
@@ -48,7 +51,7 @@ Start Workout button. Each also needs a real phone before it is ticked.
    and stay.
 9. **The permission is asked for where reminders are set, never by itself.** Settings shows a row "Remind at the exact minute"
    while the phone does not allow it; it opens the system's page. Without it most reminders still come within a minute of
-   their time. The plan said "ask once"; a system page nobody asked for, over a screen about something else, is worse.
+   their time, and the row says when they do not. The plan said "ask once"; a system page nobody asked for, over a screen about something else, is worse.
 10. **Notifications switched off:** turning the switch on asks for the permission. Refused, or blocked in the system, a line
     says so and opens the app's notification settings. iOS says nothing there and the switch does nothing.
 11. **Tap and button open links,** the ones iOS uses: `khepri://training/next[/start]` for a dated one, whose session may be any

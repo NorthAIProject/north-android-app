@@ -11,14 +11,13 @@ appId: ${APP_ID}
     visible:
       id: "plan-name"
     timeout: 20000
+# The seeded plan keeps its order: today's Push, then Pull in two days.
 - scrollUntilVisible:
     element:
-      id: "plan-day-.*"
-      text: ".*Pull.*"
+      id: "plan-day-1"
     centerElement: true
 - tapOn:
-    id: "plan-day-.*"
-    text: ".*Pull.*"
+    id: "plan-day-1"
 - extendedWaitUntil:
     visible:
       text: ".*your phone reminds you.*"
@@ -44,6 +43,10 @@ appId: ${APP_ID}
     direction: DOWN
 - tapOn:
     id: "more-row-settings"
+- scrollUntilVisible:
+    element:
+      id: "settings-row-notifications"
+    centerElement: true
 - tapOn:
     id: "settings-row-notifications"
 - extendedWaitUntil:
@@ -63,9 +66,9 @@ appId: ${APP_ID}
 - tapOn:
     id: "notifications-reminder-lead"
 - tapOn: "30 minutes before"
+# The menu has closed, and the row has the new time.
 - extendedWaitUntil:
-    visible:
-      id: "notifications-reminder-lead"
-      text: ".*30 minutes before.*"
+    notVisible: "At the start time"
     timeout: 10000
+- assertVisible: "30 minutes before"
 - takeScreenshot: settings

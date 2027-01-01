@@ -36,18 +36,20 @@ constructor(
         store.choose(choice)
         // What the new lead would have told already is not told now.
         store.followed()?.let { store.dealtWith(maxOf(it.dealtWith, clock.instant())) }
-        settle(woken = 0)
+        settle(Woken())
     }
 
     override suspend fun follow(account: String, schedule: ReminderSchedule): Unit = turn.withLock {
         store.follow(account, schedule, clock.instant())
-        settle(woken = 0)
+        settle(Woken())
     }
 
-    override suspend fun settle(): Unit = woke(woken = 0)
+    override suspend fun settle(): Unit = woke(Woken())
 
-    /** An alarm came, the [woken]th that the next reminder has used up. */
-    suspend fun woke(woken: Int): Unit = turn.withLock { settle(woken) }
+    /** An alarm came, and [woken] is what the next reminder has used up with it. */
+    suspend fun woke(woken: Woken): Unit = turn.withLock {
+        settle(if (woken.times > 0 && woken.first == null) woken.copy(first = clock.instant()) else woken)
+    }
 
     /** Whatever the reason: the next person on this phone is not told of somebody else's workouts. */
     override suspend fun afterLogout(reason: SignOutReason): Unit = turn.withLock {
@@ -56,7 +58,7 @@ constructor(
         notice.clear()
     }
 
-    private suspend fun settle(woken: Int) {
+    private suspend fun settle(woken: Woken) {
         val followed = store.followed()
         val choice = store.choice.first()
         if (followed == null || !choice.enabled) alarms.cancel()
@@ -64,24 +66,22 @@ constructor(
     }
 
     /** Tells all that is due, and sets the alarm for what comes after. */
-    private suspend fun tell(followed: Followed, lead: Duration, woken: Int) {
+    private suspend fun tell(followed: Followed, lead: Duration, woken: Woken) {
         var now = clock.instant()
         var next = followed.schedule.next(followed.dealtWith, now, lead)
         var spent = woken
-        while (next.isNotEmpty() && isTime(now, next.first().reminds, spent)) {
+        while (next.isNotEmpty() && isTime(now, next.first().reminds, lead, spent)) {
             next.forEach { notice.show(it, now) }
             // Counted here too: on a disk that takes no writes the store would give the same one for ever.
             val dealtWith = next.first().reminds
             store.dealtWith(dealtWith)
-            spent = 0
+            spent = Woken()
             now = clock.instant()
             next = followed.schedule.next(dealtWith, now, lead)
         }
         if (next.isEmpty()) alarms.cancel() else alarms.set(now, next.first().reminds, spent)
     }
 
-    private fun isTime(now: Instant, reminds: Instant, woken: Int): Boolean {
-        val left = Duration.between(now, reminds)
-        return if (alarms.isExact) left <= Duration.ZERO else !Waking.waits(left, woken, alarms.ration)
-    }
+    private fun isTime(now: Instant, reminds: Instant, lead: Duration, woken: Woken): Boolean =
+        if (alarms.isExact) now >= reminds else !Waking.waits(now, reminds, woken, alarms.ration, Waking.slack(lead))
 }

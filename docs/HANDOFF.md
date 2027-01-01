@@ -45,7 +45,7 @@ Open: a real phone with a real watch's data, and how long the first read takes t
 
 Plan and decisions in `docs/plans/phase-4-track-r-reminders.md`; what Android's alarms do in `docs/spikes/S6-alarms.md`. **State (2027-01-01):** written, and not proven. Training tells `:core:notifications` what is planned after every load, edit and saved week; it keeps that on the phone, sets one alarm at a time and has `:app` show the reminder. Settings → Notifications has the switch and the lead time; the plan's day says what will happen.
 
-Passed locally: the tests of `:core:notifications`, Settings, the plan's day and the permission questions; their screenshots are recorded. Unfinished: the tests of training's data and of the notification itself have not run yet, and neither have the flow `reminder` and `maestro/reminder.sh` (the process ended, another zone, a restart, Start Workout), which are written. After that: a review, and the three parity rows, which also need a real phone.
+Passed locally: the tests of every module it touches, and the screenshots. On an emulator (Android 17, `debug`) the flow `reminder` passes, and `maestro/reminder.sh` showed that a restart, another zone and Start Workout work; it also showed a reminder 59 minutes early, which is fixed (decision 5 of the plan). Unfinished: `reminder.sh` with that fix, `minified`, and Android 9. After that: a review, and the three parity rows, which also need a real phone.
 
 ## The Health Connect trial
 

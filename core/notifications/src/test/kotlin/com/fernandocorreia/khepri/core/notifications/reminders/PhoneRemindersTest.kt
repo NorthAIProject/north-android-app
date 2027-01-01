@@ -65,12 +65,12 @@ class PhoneRemindersTest {
     @Test
     fun `sets the next reminder, and the one after it once it was told`() = test { reminders ->
         reminders.follow("ana", schedule(weekly, tomorrow))
-        assertEquals(Alarm(told, woken = 0), alarms.set)
+        assertEquals(Alarm(told, Woken()), alarms.set)
 
         now = told
-        reminders.woke(woken = 1)
+        reminders.woke(Woken(1))
         assertEquals(listOf(tomorrow), notice.shown.map { it.session })
-        assertEquals(Alarm(Instant.parse("2026-10-09T07:15:00Z"), woken = 0), alarms.set)
+        assertEquals(Alarm(Instant.parse("2026-10-09T07:15:00Z"), Woken()), alarms.set)
     }
 
     @Test
@@ -86,17 +86,17 @@ class PhoneRemindersTest {
     fun `an early alarm waits again and keeps count`() = test { reminders ->
         reminders.follow("ana", schedule(tomorrow))
         now = told.minus(Duration.ofMinutes(40))
-        reminders.woke(woken = 1)
-        assertEquals(Alarm(told, woken = 1), alarms.set)
+        reminders.woke(Woken(1))
+        assertEquals(Alarm(told, Woken(1, now)), alarms.set)
         assertEquals(0, notice.shown.size)
     }
 
     @Test
     fun `with no alarm left it tells early, and not again at the moment itself`() = test { reminders ->
-        alarms.ration = 1
+        alarms.ration = Ration(1)
         reminders.follow("ana", schedule(tomorrow))
         now = told.minus(Duration.ofMinutes(40))
-        reminders.woke(woken = 1)
+        reminders.woke(Woken(1))
         assertEquals(1, notice.shown.size)
 
         reminders.follow("ana", schedule(tomorrow))
@@ -106,15 +106,29 @@ class PhoneRemindersTest {
     }
 
     @Test
+    fun `with no alarm left but one a few minutes after the moment, it waits for that`() = test { reminders ->
+        alarms.ration = Ration(1)
+        reminders.follow("ana", schedule(tomorrow))
+        now = told.minus(Duration.ofMinutes(57))
+        reminders.woke(Woken(1))
+        assertEquals(Alarm(told, Woken(1, now)), alarms.set)
+        assertEquals(0, notice.shown.size)
+        val first = now
+        now = told.plus(Duration.ofMinutes(3))
+        reminders.woke(Woken(2, first))
+        assertEquals(listOf(tomorrow), notice.shown.map { it.session })
+    }
+
+    @Test
     fun `where the exact alarm is allowed an early one is never told`() = test { reminders ->
-        alarms.ration = 1
+        alarms.ration = Ration(1)
         alarms.isExact = true
         reminders.follow("ana", schedule(tomorrow))
         now = told.minusSeconds(30)
-        reminders.woke(woken = 1)
+        reminders.woke(Woken(1))
         assertEquals(0, notice.shown.size)
         now = told
-        reminders.woke(woken = 1)
+        reminders.woke(Woken(1))
         assertEquals(1, notice.shown.size)
     }
 
@@ -175,7 +189,7 @@ class PhoneRemindersTest {
             reminders.settle()
             assertEquals(told.minus(Duration.ofMinutes(15)), alarms.set?.reminds)
             now = Instant.parse("2026-10-09T07:00:00Z")
-            reminders.woke(woken = 1)
+            reminders.woke(Woken(1))
             assertEquals(listOf(weekly), notice.shown.map { it.session })
         }
     }
@@ -222,14 +236,14 @@ class PhoneRemindersTest {
     }
 }
 
-internal data class Alarm(val reminds: Instant, val woken: Int)
+internal data class Alarm(val reminds: Instant, val woken: Woken)
 
 internal class FakeAlarms : ReminderAlarms {
     override var isExact = false
-    override var ration = 6
+    override var ration = Ration(6)
     var set: Alarm? = null
 
-    override fun set(now: Instant, reminds: Instant, woken: Int) {
+    override fun set(now: Instant, reminds: Instant, woken: Woken) {
         set = Alarm(reminds, woken)
     }
 

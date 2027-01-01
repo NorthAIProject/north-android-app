@@ -16,11 +16,11 @@ internal interface ReminderAlarms {
     /** Whether the phone lets an alarm come at its exact moment. Above Android 11 it needs the person's permission. */
     val isExact: Boolean
 
-    /** How many inexact alarms an hour the phone gives this app now. */
-    val ration: Int
+    /** How many inexact alarms the phone gives this app now. */
+    val ration: Ration
 
-    /** Wakes the app for [reminds], [woken] alarms having been spent on it, in the place of what was set before. */
-    fun set(now: Instant, reminds: Instant, woken: Int)
+    /** Wakes the app for [reminds], on which [woken] was spent already, in the place of what was set before. */
+    fun set(now: Instant, reminds: Instant, woken: Woken)
 
     fun cancel()
 }
@@ -32,18 +32,22 @@ internal class SystemReminderAlarms @Inject constructor(@ApplicationContext priv
     override val isExact: Boolean
         get() = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarms.canScheduleExactAlarms()
 
-    override val ration: Int
+    override val ration: Ration
         get() = Waking.ration(context.getSystemService(UsageStatsManager::class.java).appStandbyBucket)
 
     /**
      * The inexact one goes beside the exact one too: the permission can be taken away, which cancels the exact alarm
      * and tells the app nothing. Before Android 12 there is no permission to lose.
      */
-    override fun set(now: Instant, reminds: Instant, woken: Int) {
+    override fun set(now: Instant, reminds: Instant, woken: Woken) {
         cancel()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             val at = now.plus(Waking.aim(Duration.between(now, reminds)))
-            alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at.toEpochMilli(), wake(INEXACT, woken + 1))
+            alarms.setAndAllowWhileIdle(
+                AlarmManager.RTC_WAKEUP,
+                at.toEpochMilli(),
+                wake(INEXACT, woken.copy(times = woken.times + 1)),
+            )
         }
         if (isExact) {
             try {
@@ -56,22 +60,35 @@ internal class SystemReminderAlarms @Inject constructor(@ApplicationContext priv
     }
 
     override fun cancel() {
-        alarms.cancel(wake(INEXACT, 0))
-        alarms.cancel(wake(EXACT, 0))
+        alarms.cancel(wake(INEXACT))
+        alarms.cancel(wake(EXACT))
     }
 
-    /** The action tells the two apart; the extra does not. */
-    private fun wake(action: String, woken: Int): PendingIntent =
+    /** The action tells the two apart; the extras do not. */
+    private fun wake(action: String, woken: Woken = Woken()): PendingIntent =
         PendingIntent.getBroadcast(
             context,
             0,
-            Intent(context, ReminderReceiver::class.java).setAction(action).putExtra(WOKEN, woken),
+            Intent(context, ReminderReceiver::class.java).setAction(action).put(woken),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
 
     internal companion object {
-        const val WOKEN = "woken"
+        private const val TIMES = "times"
+        private const val FIRST = "first"
         private const val EXACT = "com.fernandocorreia.khepri.REMIND_EXACT"
         private const val INEXACT = "com.fernandocorreia.khepri.REMIND_INEXACT"
+
+        private fun Intent.put(woken: Woken): Intent {
+            woken.first?.let { putExtra(FIRST, it.toEpochMilli()) }
+            return putExtra(TIMES, woken.times)
+        }
+
+        /** What was spent, with the alarm that brought [intent]. */
+        fun woken(intent: Intent): Woken =
+            Woken(
+                intent.getIntExtra(TIMES, 0),
+                if (intent.hasExtra(FIRST)) Instant.ofEpochMilli(intent.getLongExtra(FIRST, 0)) else null,
+            )
     }
 }

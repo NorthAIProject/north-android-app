@@ -1392,7 +1392,6 @@
     <string name="remind_me">Remind me</string>
     <string name="reminder">Reminder</string>
     <string name="reminders">Reminders</string>
-    <string name="reminders_may_come_a_little_early">Android may bring reminders a little early unless you allow exact alarms.</string>
     <string name="remove">Remove</string>
     <string name="remove_attachment">Remove attachment</string>
     <string name="remove_day">Remove Day</string>
@@ -1999,6 +1998,7 @@
     <string name="with_a_start_time_your_phone_reminds">With a start time, your phone reminds you shortly before.</string>
     <string name="within_10_x_of_x_kcal">within 10%% of %1$d kcal</string>
     <string name="within_your_usual">Within your usual</string>
+    <string name="without_exact_alarms_a_reminder_can_come_early">Without exact alarms a reminder can come early, mostly after days without opening the app.</string>
     <string name="wizard_health_title">Bring in Health Connect</string>
     <string name="woke_up">Woke up</string>
     <string name="work">Work</string>
