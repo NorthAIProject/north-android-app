@@ -19,7 +19,7 @@ Written 2026-12-31 at `600db8c6`, and changed since with crew chat (#46), workou
 |---|---|---|---|
 | Workout reminders (Track R) | 3 | **Proof**, built with #51 | A real phone; `HANDOFF.md` says what to look at |
 | Widgets (Track W1) | 0 | **Building**, `feat/widgets`, #52. Taken. Built and reviewed; one tap on `minified`, Android 17, is still to be explained, see the handoff | `plans/phase-4-track-w1-widgets.md`, on that branch |
-| Share target, launcher shortcuts (Track W2) | 2 | **Next**, by the session that has W1 | A task plan; the end of W1's plan |
+| Share target, launcher shortcuts (Track W2) | 2 | **Planned**, `feat/share-shortcuts`. Taken by the session that has W1; no code yet | `plans/phase-4-track-w2-share-and-shortcuts.md`, on that branch |
 | Finding friends (E3): contacts, phone number, Facebook | 3 | **Next** | A task plan; Lane E, items 2 and 3, in `plans/phase-3-feature-lanes.md` |
 | Speech: dictation, spoken replies, the coach orb's voice, speaking a meal | 5 | **Next**, needs real phones | Trial S7 in `plans/phase-0-spikes.md` |
 | Built, waiting for proof | 22 | **Proof** | The list below |

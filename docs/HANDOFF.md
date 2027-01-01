@@ -57,6 +57,10 @@ To prove it: `maestro/run.sh <variant> widgets` signs in, then `maestro/widgets.
 - Glance's progress bar has colours of its own before Android 12, so the water bar is drawn by hand.
 - The session holds all sign-out cleaners, so a cleaner that needs the session takes a `Provider` of it.
 
+## Share target and shortcuts (Track W2, `feat/share-shortcuts`)
+
+Plan and decisions in `docs/plans/phase-4-track-w2-share-and-shortcuts.md`. **State (2027-01-01):** the plan only, no code yet; nothing was run. The branch is made from `feat/widgets` and its draft pull request points there: aim it at `main` once #52 is merged. Next: task 1 needs an emulator, tasks 2 and 3 do not.
+
 ## Workout reminders (Track R, merged with #51, 2027-01-01)
 
 Plan and decisions in `docs/plans/phase-4-track-r-reminders.md`; what Android's alarms do in `docs/spikes/S6-alarms.md`. **State (2027-01-01):** built, reviewed and proven on emulators. Training tells `:core:notifications` what is planned after every load, edit and saved week; it keeps that on the phone, sets one alarm at a time and has `:app` show the reminder. Settings → Notifications has the switch and the lead time; the plan's day says what will happen.
