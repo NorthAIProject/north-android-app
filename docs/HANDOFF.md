@@ -43,9 +43,11 @@ Open: a real phone with a real watch's data, and how long the first read takes t
 
 ## Workout reminders (Track R, `feat/workout-reminders`, #51)
 
-Plan and decisions in `docs/plans/phase-4-track-r-reminders.md`; what Android's alarms do in `docs/spikes/S6-alarms.md`. **State (2027-01-01):** written, and not proven. Training tells `:core:notifications` what is planned after every load, edit and saved week; it keeps that on the phone, sets one alarm at a time and has `:app` show the reminder. Settings → Notifications has the switch and the lead time; the plan's day says what will happen.
+Plan and decisions in `docs/plans/phase-4-track-r-reminders.md`; what Android's alarms do in `docs/spikes/S6-alarms.md`. **State (2027-01-01):** built, reviewed and proven on emulators; waits for the owner to merge it. Training tells `:core:notifications` what is planned after every load, edit and saved week; it keeps that on the phone, sets one alarm at a time and has `:app` show the reminder. Settings → Notifications has the switch and the lead time; the plan's day says what will happen.
 
-Passed locally: the tests of every module it touches, and the screenshots. On emulators (Android 17 and 9, `debug` and `minified`) the flow `reminder` and `maestro/reminder.sh` pass, and on Android 17 `settings`, `training`, `onboarding`, `workout` and `smoke-sign-in` too; all of that before the review. The review found six faults, all fixed with this commit. Unfinished: `reminder` and `reminder.sh` once more with those fixes. After that the three parity rows, which also need a real phone.
+Passed: the tests and screenshots of every module it touches. On emulators (Android 17 and 9, `debug` and `minified`) the flow `reminder` and `maestro/reminder.sh`: a restart, another zone, silence an hour before, the reminder on time and Start Workout, with the app never opened. On Android 17 also `settings`, `training`, `onboarding`, `workout` and `smoke-sign-in`; the last three, and those two on `debug`, ran before the review's fixes and not again.
+
+Left: the three parity rows need a real phone. Worth a look there: how the reminder comes on a phone whose maker ends apps in the background, and without exact alarms after days of not opening the app.
 
 ## The Health Connect trial
 
@@ -71,7 +73,7 @@ Before starting, read `CLAUDE.md`, then `docs/feature-template.md`, then the mod
 
 ## Start here (2026-12-31)
 
-**`docs/BACKLOG.md` lists what is left, what is taken and what comes next.** It is newer than the steps below. Next is workout reminders, beginning with trial S6; crew chat is taken (#46). Heart rate variability is done, so ignore what step 2 says is left.
+**`docs/BACKLOG.md` lists what is left, what is taken and what comes next.** It is newer than the steps below. Crew chat (#46) and workout reminders (#51) are built and wait to be merged; next is Track W, widgets, the share target and launcher shortcuts. Heart rate variability is done, so ignore what step 2 says is left.
 
 The health seeder changed in #48: build and install it again on any emulator that has it. Two accounts that share a computer sign debug builds with different keys, so one cannot update the other's app on an emulator; use an emulator of your own.
 

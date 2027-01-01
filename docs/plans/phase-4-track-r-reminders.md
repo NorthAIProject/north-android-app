@@ -84,22 +84,26 @@ was painted from disk. It runs on `@AccountScope`, the newest request replacing 
 
 Each ends with its tests green, a commit and a push.
 
-- [ ] **1. Which reminder is next** (`Schedule`, plain Kotlin): dated and weekly sessions, lead, zone, midnight, `next(after)`,
+- [x] **1. Which reminder is next** (`Schedule`, plain Kotlin): dated and weekly sessions, lead, zone, midnight, `next(after)`,
       what is due now. Port `WorkoutReminderTests` and `WeekReminderTests`; add a day the clocks change, a phone in another
       zone, a week that repeats, two sessions in one week.
-- [ ] **2. When to wake** (`Waking`, plain Kotlin): where to aim the inexact alarm, whether to wait again or remind, by time
+- [x] **2. When to wake** (`Waking`, plain Kotlin): where to aim the inexact alarm, whether to wait again or remind, by time
       left and ration. Test every wait from a minute to two weeks: with the system as late as it may be, never later than the
       reminder; woken as early as possible each time, never more alarms than the ration.
-- [ ] **3. The store:** schedule and dealt-with mark for the account, choice for the phone, in one DataStore file. A write for
+- [x] **3. The store:** schedule and dealt-with mark for the account, choice for the phone, in one DataStore file. A write for
       an account that has gone changes nothing; sign-out clears one and keeps the other.
-- [ ] **4. Alarms, receivers, notification:** Robolectric tests for both alarms, boot, permission given, process start, the texts
+- [x] **4. Alarms, receivers, notification:** Robolectric tests for both alarms, boot, permission given, process start, the texts
       in four languages, both links, no reminder when switched off or signed out.
-- [ ] **5. Training feeds it:** loads, edits, follow, this week and next, a failed next week, no plan. Tests over the stub server.
-- [ ] **6. Settings:** "On this phone" with the switch, the lead menu, the two rows about permissions. Screenshots light, dark,
+      *Boot, process start and the permission were proven on a device instead, see 8.*
+- [x] **5. Training feeds it:** loads, edits, follow, this week and next, a failed next week, no plan. Tests over the stub server.
+- [x] **6. Settings:** "On this phone" with the switch, the lead menu, the two rows about permissions. Screenshots light, dark,
       font scale 2.0, pt-PT. It saves at once; the page's Save is for the server's settings.
-- [ ] **7. The day's footer:** the two iOS texts, in Android's words.
-- [ ] **8. Proof:** `maestro/reminder.sh`, after the `settings` or `training` flow's sign-in: a start time a few minutes ahead, the
+- [x] **7. The day's footer:** the two iOS texts, in Android's words.
+- [x] **8. Proof:** `maestro/reminder.sh`, after the `settings` or `training` flow's sign-in: a start time a few minutes ahead, the
       process ended, the phone in another zone; then again through a restart. It reads the notification from the system and
       presses Start Workout. On `debug` and `minified`, Android 17 and Android 9.
-- [ ] **9. Close:** review, fixes, design 11.2 and `platform-integrations.md`, feature specs, parity rows (left open for a real
+      *Passed on all four, 2027-01-01. The start time is two days ahead and the clock is moved, which is quicker and surer. By
+      hand on Android 17, `minified`, with the process ended: allowing exact alarms adds the exact one at the very minute, and
+      taking the permission away leaves the inexact one.*
+- [x] **9. Close:** review, fixes, design 11.2 and `platform-integrations.md`, feature specs, parity rows (left open for a real
       phone), handoff and backlog.
