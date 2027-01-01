@@ -42,7 +42,11 @@ On `minified` these passed too: `onboarding`, `onboarding-resume`, `health-conne
 
 Open: a real phone with a real watch's data, and how long the first read takes there (39 calls and more per workout; 2 s on an idle emulator, many times that on a busy one). Before a release: the health permissions declaration in Play Console, which must also name saving workouts and reading in the background.
 
-## Workout reminders (Track R, #51)
+## Widgets (Track W1, `feat/widgets`)
+
+Plan and decisions in `docs/plans/phase-4-track-w1-widgets.md`. **State (2027-01-01):** the plan is written, no code yet. Next is its task 1, a trial: one button on a widget that writes with the app closed, on Android 9 and 17.
+
+## Workout reminders (Track R, merged with #51, 2027-01-01)
 
 Plan and decisions in `docs/plans/phase-4-track-r-reminders.md`; what Android's alarms do in `docs/spikes/S6-alarms.md`. **State (2027-01-01):** built, reviewed and proven on emulators. Training tells `:core:notifications` what is planned after every load, edit and saved week; it keeps that on the phone, sets one alarm at a time and has `:app` show the reminder. Settings → Notifications has the switch and the lead time; the plan's day says what will happen.
 
@@ -74,7 +78,7 @@ Before starting, read `CLAUDE.md`, then `docs/feature-template.md`, then the mod
 
 ## Start here (2026-12-31)
 
-**`docs/BACKLOG.md` lists what is left, what is taken and what comes next.** It is newer than the steps below. Crew chat (#46) and workout reminders (#51) are built; next is Track W: widgets, the share target and launcher shortcuts. Heart rate variability is done, so ignore what step 2 says is left.
+**`docs/BACKLOG.md` lists what is left, what is taken and what comes next.** It is newer than the steps below. Crew chat (#46) and workout reminders (#51) are merged; Track W is under way: widgets first, then the share target and launcher shortcuts. Heart rate variability is done, so ignore what step 2 says is left.
 
 The health seeder changed in #48: build and install it again on any emulator that has it. Two accounts that share a computer sign debug builds with different keys, so one cannot update the other's app on an emulator; use an emulator of your own.
 

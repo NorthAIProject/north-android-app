@@ -18,7 +18,8 @@ Written 2026-12-31 at `600db8c6`, and changed since with crew chat (#46) and wor
 | Work | Rows | State | Start with |
 |---|---|---|---|
 | Workout reminders (Track R) | 3 | **Proof**, built with #51 | A real phone; `HANDOFF.md` says what to look at |
-| Widgets, share target, launcher shortcuts (Track W) | 5 | **Next** | A task plan; Track W in `plans/phase-4-system-integrations.md` |
+| Widgets (Track W1) | 3 | **Building**, `feat/widgets`. Taken | `plans/phase-4-track-w1-widgets.md`, on that branch |
+| Share target, launcher shortcuts (Track W2) | 2 | **Next**, by the session that has W1 | A task plan; the end of W1's plan |
 | Finding friends (E3): contacts, phone number, Facebook | 3 | **Next** | A task plan; Lane E, items 2 and 3, in `plans/phase-3-feature-lanes.md` |
 | Speech: dictation, spoken replies, the coach orb's voice, speaking a meal | 5 | **Next**, needs real phones | Trial S7 in `plans/phase-0-spikes.md` |
 | Built, waiting for proof | 22 | **Proof** | The list below |
