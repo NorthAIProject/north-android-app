@@ -39,7 +39,7 @@ The app stores a local time and a zone, works the instant out at each arming, an
 - **Restart, then another zone:** the boot broadcast came 10 s after the start and set the alarm again. It came 70 ms late.
 - **An update** of the app keeps its alarms.
 - **A ration.** The system gives an app so many inexact alarms an hour: 10 in the `working` bucket, 2 in `frequent`, 1 in `rare`, and 7 through idle whatever the bucket (`dumpsys alarm`). In `rare`, a second one within the hour was put off by 41 minutes. An exact alarm with the permission is outside it: in deep idle, in `rare`, with the ration used, it came 76 ms late.
-- **Aimed early.** Since the system says how late it may be, an inexact alarm can be aimed so that its *latest* moment is the right one, and one that comes early waits again. In deep idle, without the permission, 12 minutes ahead in the `working` bucket: woken 195 s early, aimed again, and then 55 ms late. The plain inexact alarm was 9 minutes late in the same place.
+- **Aimed early.** Since the system says how late it may be, an inexact alarm can be aimed so that its *latest* moment is the right one, and one that comes early waits again. In deep idle, without the permission, 12 minutes ahead in the `working` bucket: woken 195 s early, aimed again, and then 55 ms late. The plain inexact alarm was 9 minutes late in the same place. Awake, 5 minutes ahead, it came 41 s early, which is close enough to remind.
 
 ## Decision
 

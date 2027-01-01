@@ -8,6 +8,7 @@ import com.fernandocorreia.khepri.core.common.TimedSession
 import com.fernandocorreia.khepri.core.common.WorkoutReminders
 import com.fernandocorreia.khepri.core.model.Outcome
 import com.fernandocorreia.khepri.feature.training.data.local.StoredTraining
+import com.fernandocorreia.khepri.feature.training.data.remote.toPlan
 import com.fernandocorreia.khepri.feature.training.data.remote.toWeek
 import com.fernandocorreia.khepri.feature.training.domain.model.Plan
 import com.fernandocorreia.khepri.feature.training.domain.model.WEEKDAYS
