@@ -18,11 +18,13 @@ failed=0
 
 out=$here/../build/maestro
 mkdir -p "$out"
-rm -f "$out/$variant-widgets-"*.png
-# With a picture of the screen as it was.
+rm -f "$out/$variant-widgets-"*.png "$out/$variant-widgets-"[0-9]*.log
+# With a picture of the screen as it was, and the system log: whether a tap reached the app (`am_proc_start`, when its process
+# had ended) tells an app that was slow from a tap that the launcher lost.
 fail() {
     failed=$((failed + 1))
     "$adb" exec-out screencap -p > "$out/$variant-widgets-$failed.png"
+    "$adb" logcat -b all -d > "$out/$variant-widgets-$failed.log"
     echo "FAIL: $1"
 }
 expect() { if [ "$2" = "$3" ]; then echo "ok: $1"; else fail "$1 (expected '$3', found '$2')"; fi; }

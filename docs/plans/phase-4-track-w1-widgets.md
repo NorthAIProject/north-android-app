@@ -89,8 +89,8 @@ refresh after a finished workout.
 - [x] **8. Proof on devices:** a flow, with a script for what Maestro cannot do, on Android 9 and 17, `debug` and `minified`: a
   glass with the app killed, counted once by the server; a check-in in two taps; a check-in already there is not
   overwritten; an expired mood; offline; signed out.
-- [ ] **9. Review** of the whole branch, its fixes, and the docs: settings of the parity rows, design 11.4, `HANDOFF.md`,
-  `BACKLOG.md`.
+- [x] **9. Review** of the whole branch, its fixes, and the docs: settings of the parity rows, design 11.4, `HANDOFF.md`,
+  `BACKLOG.md`. Of task 8, one tap on `minified`, Android 17, is still to be explained: see `HANDOFF.md`.
 
 ## Left for W2
 

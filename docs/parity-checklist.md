@@ -339,7 +339,7 @@ The bell and the Daily Post proved 2026-12-24 by `nudges` and `daily-post` on `d
 | ☐ | Share to Khepri: Knowledge, Inbox, parse and log | 4 | D |
 | ☐ | Launcher shortcuts | 4 | D |
 
-The widgets proved 2027-01-01 by `maestro/widgets.sh` after the `widgets` flow, on `debug` and `minified`, Android 17 and 9, with the app's process ended before the first glass and the first mood: a glass logged once; a mood that lapses after ten minutes; a check-in made elsewhere not written over; two taps file one check-in; no connection, midnight, a workout finished today with its length, and signed out. That a lapsed mood files nothing: `WidgetActionsTest`. Open: a real phone, with its maker's launcher.
+The widgets proved 2027-01-01 by `maestro/widgets.sh` after the `widgets` flow, on `debug` and `minified`, Android 9, and on `debug`, Android 17, with the app's process ended before the first glass and the first mood: a glass logged once; a mood that lapses after ten minutes; a check-in made elsewhere not written over; two taps file one check-in; no connection, midnight, a workout finished today with its length, and signed out. That a lapsed mood files nothing: `WidgetActionsTest`. Open: one tap on `minified`, Android 17, where the widget did not change in time (`HANDOFF.md`), and a real phone, with its maker's launcher.
 
 ## Health and speech
 
