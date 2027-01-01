@@ -901,5 +901,959 @@
     "es": "Permitir notificaciones",
     "pt-PT": "Permitir notificações",
     "pt-BR": "Permitir notificações"
+  },
+  "progress_age_birth_date": {
+    "en": "Body fat is only worked out for adults, so it needs your date of birth.",
+    "es": "La grasa corporal solo se calcula para adultos, así que hace falta tu fecha de nacimiento.",
+    "pt-PT": "A gordura corporal só é calculada para adultos, por isso é precisa a tua data de nascimento.",
+    "pt-BR": "A gordura corporal só é calculada para adultos, então é preciso informar sua data de nascimento."
+  },
+  "progress_age_under_18": {
+    "en": "Body fat and BMI categories are for people aged 18 and over, so they are not shown.",
+    "es": "La grasa corporal y las categorías de IMC son para mayores de 18 años, así que no se muestran.",
+    "pt-PT": "A gordura corporal e as categorias de IMC são para maiores de 18 anos, por isso não aparecem.",
+    "pt-BR": "A gordura corporal e as categorias de IMC são para maiores de 18 anos, então não aparecem."
+  },
+  "progress_bmi": {
+    "en": "BMI",
+    "es": "IMC",
+    "pt-PT": "IMC",
+    "pt-BR": "IMC"
+  },
+  "progress_bmi_note": {
+    "en": "*BMI cannot tell muscle from fat. Waist to height and the trend say more.",
+    "es": "*El IMC no distingue músculo de grasa. La cintura respecto a la altura y la tendencia dicen más.",
+    "pt-PT": "*O IMC não distingue músculo de gordura. A cintura em relação à altura e a tendência dizem mais.",
+    "pt-BR": "*O IMC não distingue músculo de gordura. A cintura em relação à altura e a tendência dizem mais."
+  },
+  "progress_coach": {
+    "en": "Ask the coach",
+    "es": "Preguntar al coach",
+    "pt-PT": "Perguntar ao coach",
+    "pt-BR": "Perguntar ao coach"
+  },
+  "progress_coach_draft": {
+    "en": "What does my progress check from %1$s tell us, and what should I watch next?",
+    "es": "¿Qué nos dice mi registro de progreso del %1$s y en qué debería fijarme ahora?",
+    "pt-PT": "O que nos diz o meu registo de progresso de %1$s, e a que devo estar atento a seguir?",
+    "pt-BR": "O que meu registro de progresso de %1$s nos diz, e no que devo prestar atenção agora?"
+  },
+  "progress_cues": {
+    "en": "What the photos showed",
+    "es": "Lo que mostraron las fotos",
+    "pt-PT": "O que as fotografias mostraram",
+    "pt-BR": "O que as fotos mostraram"
+  },
+  "progress_cues_by": {
+    "en": "Read by %1$s, which gave %2$s from the photos alone.",
+    "es": "Leído por %1$s, que dio %2$s solo con las fotos.",
+    "pt-PT": "Lido por %1$s, que deu %2$s só com as fotografias.",
+    "pt-BR": "Lido por %1$s, que deu %2$s só com as fotos."
+  },
+  "progress_cues_uncertain": {
+    "en": "What makes this less certain",
+    "es": "Lo que lo hace menos seguro",
+    "pt-PT": "O que torna isto menos certo",
+    "pt-BR": "O que torna isso menos certo"
+  },
+  "progress_equation": {
+    "en": "Tape equation",
+    "es": "Ecuación de la cinta",
+    "pt-PT": "Equação da fita métrica",
+    "pt-BR": "Equação da fita métrica"
+  },
+  "progress_equation_female": {
+    "en": "Female",
+    "es": "Femenina",
+    "pt-PT": "Feminina",
+    "pt-BR": "Feminina"
+  },
+  "progress_equation_help": {
+    "en": "Estimates body fat from tape measurements. Each equation uses different ones.",
+    "es": "Estima la grasa corporal a partir de medidas con cinta. Cada ecuación usa unas distintas.",
+    "pt-PT": "Estima a gordura corporal a partir de medidas com fita. Cada equação usa medidas diferentes.",
+    "pt-BR": "Estima a gordura corporal a partir de medidas com fita. Cada equação usa medidas diferentes."
+  },
+  "progress_equation_male": {
+    "en": "Male",
+    "es": "Masculina",
+    "pt-PT": "Masculina",
+    "pt-BR": "Masculina"
+  },
+  "progress_equation_skip": {
+    "en": "No tape",
+    "es": "Sin cinta",
+    "pt-PT": "Sem fita",
+    "pt-BR": "Sem fita"
+  },
+  "progress_error": {
+    "en": "Something went wrong. Try again.",
+    "es": "Algo ha fallado. Inténtalo de nuevo.",
+    "pt-PT": "Algo correu mal. Tenta outra vez.",
+    "pt-BR": "Algo deu errado. Tente de novo."
+  },
+  "progress_error_number": {
+    "en": "Enter a number.",
+    "es": "Escribe un número.",
+    "pt-PT": "Introduz um número.",
+    "pt-BR": "Digite um número."
+  },
+  "progress_error_range": {
+    "en": "Enter a number from %1$s to %2$s.",
+    "es": "Escribe un número entre %1$s y %2$s.",
+    "pt-PT": "Introduz um número entre %1$s e %2$s.",
+    "pt-BR": "Digite um número entre %1$s e %2$s."
+  },
+  "progress_face_bigger": {
+    "en": "Bigger box",
+    "es": "Recuadro más grande",
+    "pt-PT": "Caixa maior",
+    "pt-BR": "Caixa maior"
+  },
+  "progress_face_box": {
+    "en": "Box that hides your face",
+    "es": "Recuadro que oculta tu cara",
+    "pt-PT": "Caixa que esconde a tua cara",
+    "pt-BR": "Caixa que esconde seu rosto"
+  },
+  "progress_face_hide": {
+    "en": "Hide my face",
+    "es": "Ocultar mi cara",
+    "pt-PT": "Esconder a minha cara",
+    "pt-BR": "Esconder meu rosto"
+  },
+  "progress_face_smaller": {
+    "en": "Smaller box",
+    "es": "Recuadro más pequeño",
+    "pt-PT": "Caixa menor",
+    "pt-BR": "Caixa menor"
+  },
+  "progress_fat_agrees": {
+    "en": "The photos and the tape agree.",
+    "es": "Las fotos y la cinta coinciden.",
+    "pt-PT": "As fotografias e a fita concordam.",
+    "pt-BR": "As fotos e a fita concordam."
+  },
+  "progress_fat_confidence_low": {
+    "en": "Low confidence",
+    "es": "Confianza baja",
+    "pt-PT": "Confiança baixa",
+    "pt-BR": "Confiança baixa"
+  },
+  "progress_fat_confidence_moderate": {
+    "en": "Moderate confidence",
+    "es": "Confianza moderada",
+    "pt-PT": "Confiança moderada",
+    "pt-BR": "Confiança moderada"
+  },
+  "progress_fat_confidence_moderate_high": {
+    "en": "Moderate to high confidence",
+    "es": "Confianza de moderada a alta",
+    "pt-PT": "Confiança moderada a alta",
+    "pt-BR": "Confiança moderada a alta"
+  },
+  "progress_fat_confidence_tape_only": {
+    "en": "Tape only",
+    "es": "Solo cinta",
+    "pt-PT": "Só fita",
+    "pt-BR": "Só fita"
+  },
+  "progress_fat_differs": {
+    "en": "The photos and the tape disagree",
+    "es": "Las fotos y la cinta no coinciden",
+    "pt-PT": "As fotografias e a fita não concordam",
+    "pt-BR": "As fotos e a fita não concordam"
+  },
+  "progress_fat_differs_body": {
+    "en": "The tape suggests %1$s and the photos suggest %2$s. The range covers both. Tape tension, light and where you carry fat can all cause this.",
+    "es": "La cinta indica %1$s y las fotos %2$s. El rango cubre ambos. Puede deberse a la tensión de la cinta, la luz o dónde acumulas grasa.",
+    "pt-PT": "A fita sugere %1$s e as fotografias %2$s. O intervalo cobre os dois. A tensão da fita, a luz e o sítio onde acumulas gordura podem causar isto.",
+    "pt-BR": "A fita sugere %1$s e as fotos %2$s. O intervalo cobre os dois. A tensão da fita, a luz e onde você acumula gordura podem causar isso."
+  },
+  "progress_fat_legend_range": {
+    "en": "Range %1$s",
+    "es": "Rango %1$s",
+    "pt-PT": "Intervalo %1$s",
+    "pt-BR": "Intervalo %1$s"
+  },
+  "progress_fat_legend_tape": {
+    "en": "Tape %1$s",
+    "es": "Cinta %1$s",
+    "pt-PT": "Fita %1$s",
+    "pt-BR": "Fita %1$s"
+  },
+  "progress_fat_none": {
+    "en": "Not enough to estimate body fat. A tape estimate needs your height, neck and waist, and the female equation also needs the narrowest waist and hips.",
+    "es": "No hay datos suficientes para estimar la grasa corporal. Con cinta hacen falta altura, cuello y cintura, y la ecuación femenina también la cintura más estrecha y la cadera.",
+    "pt-PT": "Não chega para estimar a gordura corporal. Com fita são precisos altura, pescoço e cintura, e a equação feminina também precisa da cintura mais estreita e da anca.",
+    "pt-BR": "Não há dados suficientes para estimar a gordura corporal. Com fita são necessários altura, pescoço e cintura, e a equação feminina também precisa da cintura mais estreita e do quadril."
+  },
+  "progress_fat_none_skip": {
+    "en": "No tape equation was chosen for this check, so there is no body fat estimate.",
+    "es": "No se eligió ecuación de cinta para este registro, así que no hay estimación de grasa corporal.",
+    "pt-PT": "Não foi escolhida uma equação de fita neste registo, por isso não há estimativa de gordura corporal.",
+    "pt-BR": "Nenhuma equação de fita foi escolhida neste registro, então não há estimativa de gordura corporal."
+  },
+  "progress_fat_source_hybrid": {
+    "en": "From your tape measurements and photos.",
+    "es": "A partir de tus medidas con cinta y tus fotos.",
+    "pt-PT": "A partir das tuas medidas com fita e das fotografias.",
+    "pt-BR": "A partir das suas medidas com fita e das fotos."
+  },
+  "progress_fat_source_photo": {
+    "en": "From your photos only.",
+    "es": "Solo a partir de tus fotos.",
+    "pt-PT": "Só a partir das tuas fotografias.",
+    "pt-BR": "Só a partir das suas fotos."
+  },
+  "progress_fat_source_tape": {
+    "en": "From your tape measurements only. The range is the equation's published error.",
+    "es": "Solo a partir de tus medidas con cinta. El rango es el error publicado de la ecuación.",
+    "pt-PT": "Só a partir das tuas medidas com fita. O intervalo é o erro publicado da equação.",
+    "pt-BR": "Só a partir das suas medidas com fita. O intervalo é o erro publicado da equação."
+  },
+  "progress_fat_title": {
+    "en": "Estimated body fat",
+    "es": "Grasa corporal estimada",
+    "pt-PT": "Gordura corporal estimada",
+    "pt-BR": "Gordura corporal estimada"
+  },
+  "progress_ffmi": {
+    "en": "Fat-free mass index",
+    "es": "Índice de masa libre de grasa",
+    "pt-PT": "Índice de massa livre de gordura",
+    "pt-BR": "Índice de massa livre de gordura"
+  },
+  "progress_ffmi_note": {
+    "en": "Adjusted to a height of 1.8 m",
+    "es": "Ajustado a una altura de 1,8 m",
+    "pt-PT": "Ajustado a uma altura de 1,8 m",
+    "pt-BR": "Ajustado a uma altura de 1,8 m"
+  },
+  "progress_first": {
+    "en": "Your first check",
+    "es": "Tu primer registro",
+    "pt-PT": "O teu primeiro registo",
+    "pt-BR": "Seu primeiro registro"
+  },
+  "progress_first_help": {
+    "en": "Start with a weight and a tape, photos, or both. Each later check shows what changed.",
+    "es": "Empieza con el peso y una cinta, con fotos o con ambas cosas. Cada registro posterior muestra qué cambió.",
+    "pt-PT": "Começa com o peso e uma fita, com fotografias ou com ambos. Cada registo seguinte mostra o que mudou.",
+    "pt-BR": "Comece com o peso e uma fita, com fotos ou com os dois. Cada registro seguinte mostra o que mudou."
+  },
+  "progress_intro": {
+    "en": "Your weight, a tape and photos if you want them, on a schedule you choose. You get a body fat range, never a single number. The figure on Today takes its shape from your latest check.",
+    "es": "Tu peso, una cinta y fotos si quieres, con la frecuencia que elijas. Obtienes un rango de grasa corporal, nunca un solo número. La figura de Hoy toma la forma de tu último registro.",
+    "pt-PT": "O teu peso, uma fita métrica e fotografias se quiseres, com a frequência que escolheres. Recebes um intervalo de gordura corporal, nunca um número só. A figura de Hoje ganha a forma do teu último registo.",
+    "pt-BR": "Seu peso, uma fita métrica e fotos se quiser, na frequência que você escolher. Você recebe um intervalo de gordura corporal, nunca um número só. A figura de Hoje ganha a forma do seu último registro."
+  },
+  "progress_keep": {
+    "en": "Keep these photos",
+    "es": "Guardar estas fotos",
+    "pt-PT": "Guardar estas fotografias",
+    "pt-BR": "Guardar estas fotos"
+  },
+  "progress_keep_off": {
+    "en": "Off: only the estimate is saved. Rumosol doesn't keep the photos.",
+    "es": "Desactivado: solo se guarda la estimación. Rumosol no guarda las fotos.",
+    "pt-PT": "Desligado: só a estimativa é guardada. A Rumosol não guarda as fotografias.",
+    "pt-BR": "Desligado: só a estimativa é salva. A Rumosol não guarda as fotos."
+  },
+  "progress_latest": {
+    "en": "Latest check",
+    "es": "Último registro",
+    "pt-PT": "Último registo",
+    "pt-BR": "Último registro"
+  },
+  "progress_latest_view": {
+    "en": "View latest",
+    "es": "Ver el último",
+    "pt-PT": "Ver o último",
+    "pt-BR": "Ver o último"
+  },
+  "progress_lean": {
+    "en": "Lean mass",
+    "es": "Masa magra",
+    "pt-PT": "Massa magra",
+    "pt-BR": "Massa magra"
+  },
+  "progress_lean_note": {
+    "en": "Worked out from the range",
+    "es": "Calculada a partir del rango",
+    "pt-PT": "Calculada a partir do intervalo",
+    "pt-BR": "Calculada a partir do intervalo"
+  },
+  "progress_light_backlit": {
+    "en": "The light came from behind you.",
+    "es": "La luz venía de detrás.",
+    "pt-PT": "A luz vinha de trás.",
+    "pt-BR": "A luz vinha de trás."
+  },
+  "progress_light_dim": {
+    "en": "The light was dim.",
+    "es": "Había poca luz.",
+    "pt-PT": "Havia pouca luz.",
+    "pt-BR": "Havia pouca luz."
+  },
+  "progress_light_harsh_downlight": {
+    "en": "Hard light from above deepens shadows and can make you look leaner.",
+    "es": "Una luz dura desde arriba marca las sombras y puede hacerte parecer con menos grasa.",
+    "pt-PT": "Uma luz dura vinda de cima acentua as sombras e pode fazer-te parecer com menos gordura.",
+    "pt-BR": "Uma luz dura vinda de cima acentua as sombras e pode fazer você parecer com menos gordura."
+  },
+  "progress_live_tape": {
+    "en": "Tape about %1$s",
+    "es": "Cinta: cerca del %1$s",
+    "pt-PT": "Fita: cerca de %1$s",
+    "pt-BR": "Fita: cerca de %1$s"
+  },
+  "progress_m_height": {
+    "en": "Height",
+    "es": "Altura",
+    "pt-PT": "Altura",
+    "pt-BR": "Altura"
+  },
+  "progress_m_neck": {
+    "en": "Neck",
+    "es": "Cuello",
+    "pt-PT": "Pescoço",
+    "pt-BR": "Pescoço"
+  },
+  "progress_m_neck_help": {
+    "en": "Just below the larynx, tape sloping slightly down to the front.",
+    "es": "Justo debajo de la nuez, con la cinta algo inclinada hacia abajo por delante.",
+    "pt-PT": "Logo abaixo da maçã de Adão, com a fita ligeiramente inclinada para baixo à frente.",
+    "pt-BR": "Logo abaixo do pomo de Adão, com a fita levemente inclinada para baixo na frente."
+  },
+  "progress_m_waist_help": {
+    "en": "At the navel, relaxed, tape level.",
+    "es": "A la altura del ombligo, relajado, con la cinta nivelada.",
+    "pt-PT": "À altura do umbigo, descontraído, com a fita nivelada.",
+    "pt-BR": "Na altura do umbigo, relaxado, com a fita nivelada."
+  },
+  "progress_m_waist_narrow": {
+    "en": "Narrowest waist",
+    "es": "Cintura más estrecha",
+    "pt-PT": "Cintura mais estreita",
+    "pt-BR": "Cintura mais estreita"
+  },
+  "progress_m_waist_narrow_help": {
+    "en": "The narrowest point between ribs and navel.",
+    "es": "El punto más estrecho entre las costillas y el ombligo.",
+    "pt-PT": "O ponto mais estreito entre as costelas e o umbigo.",
+    "pt-BR": "O ponto mais estreito entre as costelas e o umbigo."
+  },
+  "progress_measured": {
+    "en": "What you measured",
+    "es": "Lo que mediste",
+    "pt-PT": "O que mediste",
+    "pt-BR": "O que você mediu"
+  },
+  "progress_more": {
+    "en": "More measurements",
+    "es": "Más medidas",
+    "pt-PT": "Mais medidas",
+    "pt-BR": "Mais medidas"
+  },
+  "progress_more_help": {
+    "en": "Optional. Chest also shapes the figure on Today.",
+    "es": "Opcional. El pecho también da forma a la figura de Hoy.",
+    "pt-PT": "Opcional. O peito também dá forma à figura de Hoje.",
+    "pt-BR": "Opcional. O peito também dá forma à figura de Hoje."
+  },
+  "progress_photo_best": {
+    "en": "Best angle",
+    "es": "Mejor ángulo",
+    "pt-PT": "Melhor ângulo",
+    "pt-BR": "Melhor ângulo"
+  },
+  "progress_photo_change": {
+    "en": "Change",
+    "es": "Cambiar",
+    "pt-PT": "Trocar",
+    "pt-BR": "Trocar"
+  },
+  "progress_photo_comparing": {
+    "en": "For comparing later",
+    "es": "Para comparar después",
+    "pt-PT": "Para comparar depois",
+    "pt-BR": "Para comparar depois"
+  },
+  "progress_photo_helps": {
+    "en": "Narrows the range",
+    "es": "Afina el rango",
+    "pt-PT": "Estreita o intervalo",
+    "pt-BR": "Estreita o intervalo"
+  },
+  "progress_photo_preview": {
+    "en": "%1$s photo as it will be sent",
+    "es": "Foto de %1$s tal como se enviará",
+    "pt-PT": "Fotografia de %1$s tal como será enviada",
+    "pt-BR": "Foto de %1$s como será enviada"
+  },
+  "progress_photo_remove": {
+    "en": "Remove",
+    "es": "Quitar",
+    "pt-PT": "Remover",
+    "pt-BR": "Remover"
+  },
+  "progress_photos_kept": {
+    "en": "Photos you add here are kept privately with this check, so you can compare later. You can delete them at any time.",
+    "es": "Las fotos que añadas aquí se guardan en privado con este registro para compararlas después. Puedes eliminarlas cuando quieras.",
+    "pt-PT": "As fotografias que juntares aqui ficam guardadas em privado neste registo, para comparares mais tarde. Podes apagá-las quando quiseres.",
+    "pt-BR": "As fotos que você adicionar aqui ficam salvas em privado neste registro, para comparar depois. Você pode excluí-las quando quiser."
+  },
+  "progress_posestate": {
+    "en": "Pose",
+    "es": "Postura",
+    "pt-PT": "Pose",
+    "pt-BR": "Pose"
+  },
+  "progress_posestate_flexed": {
+    "en": "Flexed",
+    "es": "En tensión",
+    "pt-PT": "Contraído",
+    "pt-BR": "Contraído"
+  },
+  "progress_posestate_help": {
+    "en": "Relaxed is best. Flexed photos read leaner, so the two are kept on separate trends.",
+    "es": "Mejor en reposo. En tensión se aparenta menos grasa, así que cada postura tiene su propia tendencia.",
+    "pt-PT": "Descontraído é melhor. Contraído parece ter menos gordura, por isso cada pose tem a sua própria tendência.",
+    "pt-BR": "Relaxado é melhor. Contraído aparenta menos gordura, então cada pose tem sua própria tendência."
+  },
+  "progress_posestate_relaxed": {
+    "en": "Relaxed",
+    "es": "En reposo",
+    "pt-PT": "Descontraído",
+    "pt-BR": "Relaxado"
+  },
+  "progress_read": {
+    "en": "Estimate and save",
+    "es": "Estimar y guardar",
+    "pt-PT": "Estimar e guardar",
+    "pt-BR": "Estimar e salvar"
+  },
+  "progress_read_consent": {
+    "en": "Estimating sends these photos with your height, weight, equation and pose to %1$s. Your tape measurements are not sent. Rumosol doesn't keep the photos unless you choose to above, and Anthropic normally deletes them within 30 days.",
+    "es": "Al estimar se envían estas fotos con tu altura, peso, ecuación y postura a %1$s. Tus medidas con cinta no se envían. Rumosol no guarda las fotos salvo que lo elijas arriba, y Anthropic normalmente las elimina en un plazo de 30 días.",
+    "pt-PT": "Ao estimar, estas fotografias são enviadas com a tua altura, peso, equação e pose para %1$s. As medidas com fita não são enviadas. A Rumosol não guarda as fotografias a não ser que o escolhas acima, e a Anthropic normalmente apaga-as no prazo de 30 dias.",
+    "pt-BR": "Ao estimar, estas fotos são enviadas com sua altura, peso, equação e pose para %1$s. As medidas com fita não são enviadas. A Rumosol não guarda as fotos a menos que você escolha acima, e a Anthropic normalmente as exclui em até 30 dias."
+  },
+  "progress_read_consent_own": {
+    "en": "Estimating sends these photos with your height, weight, equation and pose to %1$s, on your own key. That provider's terms say how long it keeps them. Your tape measurements are not sent, and Rumosol doesn't keep the photos unless you choose to above.",
+    "es": "Al estimar se envían estas fotos con tu altura, peso, ecuación y postura a %1$s, con tu propia clave. Los términos de ese proveedor indican cuánto tiempo las conserva. Tus medidas con cinta no se envían, y Rumosol no guarda las fotos salvo que lo elijas arriba.",
+    "pt-PT": "Ao estimar, estas fotografias são enviadas com a tua altura, peso, equação e pose para %1$s, com a tua própria chave. Os termos desse fornecedor dizem durante quanto tempo as guarda. As medidas com fita não são enviadas, e a Rumosol não guarda as fotografias a não ser que o escolhas acima.",
+    "pt-BR": "Ao estimar, estas fotos são enviadas com sua altura, peso, equação e pose para %1$s, com sua própria chave. Os termos desse provedor dizem por quanto tempo ele as guarda. As medidas com fita não são enviadas, e a Rumosol não guarda as fotos a menos que você escolha acima."
+  },
+  "progress_read_consent_needed": {
+    "en": "Estimating body fat from photos is off because you turned off AI data sharing.",
+    "es": "La estimación de grasa corporal con fotos está desactivada porque desactivaste el uso de datos con IA.",
+    "pt-PT": "A estimativa de gordura corporal por fotografia está desligada porque desligaste a partilha de dados com IA.",
+    "pt-BR": "A estimativa de gordura corporal por foto está desligada porque você desligou o compartilhamento de dados com IA."
+  },
+  "progress_read_consent_needed_link": {
+    "en": "Change this in Settings",
+    "es": "Cambiarlo en Ajustes",
+    "pt-PT": "Alterar nas Definições",
+    "pt-BR": "Alterar nas Configurações"
+  },
+  "progress_read_failed": {
+    "en": "The photos couldn't be read right now. Try again, or save the numbers only.",
+    "es": "No se han podido leer las fotos ahora. Inténtalo de nuevo o guarda solo los números.",
+    "pt-PT": "Não foi possível ler as fotografias agora. Tenta outra vez ou guarda só os números.",
+    "pt-BR": "Não foi possível ler as fotos agora. Tente de novo ou salve só os números."
+  },
+  "progress_read_today": {
+    "en": "Photos can only be estimated for today. Use today's date, or save the numbers only.",
+    "es": "Las fotos solo se pueden estimar para hoy. Usa la fecha de hoy o guarda solo los números.",
+    "pt-PT": "As fotografias só podem ser estimadas para hoje. Usa a data de hoje ou guarda só os números.",
+    "pt-BR": "As fotos só podem ser estimadas para hoje. Use a data de hoje ou salve só os números."
+  },
+  "progress_read_working": {
+    "en": "Reading the photos…",
+    "es": "Leyendo las fotos…",
+    "pt-PT": "A ler as fotografias…",
+    "pt-BR": "Lendo as fotos…"
+  },
+  "progress_rejected_blurry": {
+    "en": "The photo is blurry.",
+    "es": "La foto está borrosa.",
+    "pt-PT": "A fotografia está desfocada.",
+    "pt-BR": "A foto está desfocada."
+  },
+  "progress_rejected_body": {
+    "en": "No body fat was guessed, and nothing was saved.",
+    "es": "No se ha supuesto ninguna grasa corporal ni se ha guardado nada.",
+    "pt-PT": "Não se adivinhou nenhuma gordura corporal e nada foi guardado.",
+    "pt-BR": "Nenhuma gordura corporal foi adivinhada e nada foi salvo."
+  },
+  "progress_rejected_extreme_angle": {
+    "en": "The camera angle is too steep.",
+    "es": "El ángulo de la cámara es demasiado inclinado.",
+    "pt-PT": "O ângulo da câmara é demasiado inclinado.",
+    "pt-BR": "O ângulo da câmera é inclinado demais."
+  },
+  "progress_rejected_loose_clothing": {
+    "en": "Loose clothing hides your outline.",
+    "es": "La ropa holgada oculta tu contorno.",
+    "pt-PT": "A roupa larga esconde o teu contorno.",
+    "pt-BR": "A roupa larga esconde seu contorno."
+  },
+  "progress_rejected_multiple_subjects": {
+    "en": "There is more than one person in the photo.",
+    "es": "Hay más de una persona en la foto.",
+    "pt-PT": "Há mais de uma pessoa na fotografia.",
+    "pt-BR": "Há mais de uma pessoa na foto."
+  },
+  "progress_rejected_non_adult_or_uncertain": {
+    "en": "The photo could not be confirmed to show an adult.",
+    "es": "No se ha podido confirmar que la foto muestre a una persona adulta.",
+    "pt-PT": "Não foi possível confirmar que a fotografia mostra um adulto.",
+    "pt-BR": "Não foi possível confirmar que a foto mostra um adulto."
+  },
+  "progress_rejected_not_body_photo": {
+    "en": "The photo doesn't show a body.",
+    "es": "La foto no muestra un cuerpo.",
+    "pt-PT": "A fotografia não mostra um corpo.",
+    "pt-BR": "A foto não mostra um corpo."
+  },
+  "progress_rejected_other": {
+    "en": "The photos can't be read well enough.",
+    "es": "Las fotos no se pueden leer lo bastante bien.",
+    "pt-PT": "Não é possível ler as fotografias suficientemente bem.",
+    "pt-BR": "Não é possível ler as fotos bem o bastante."
+  },
+  "progress_rejected_overexposed": {
+    "en": "The photo is too bright.",
+    "es": "La foto tiene demasiada luz.",
+    "pt-PT": "A fotografia tem luz a mais.",
+    "pt-BR": "A foto tem luz demais."
+  },
+  "progress_rejected_retake": {
+    "en": "Retake photos",
+    "es": "Repetir las fotos",
+    "pt-PT": "Tirar outras fotografias",
+    "pt-BR": "Tirar outras fotos"
+  },
+  "progress_rejected_tape": {
+    "en": "Save the numbers only",
+    "es": "Guardar solo los números",
+    "pt-PT": "Guardar só os números",
+    "pt-BR": "Salvar só os números"
+  },
+  "progress_rejected_tips": {
+    "en": "For the next photos",
+    "es": "Para las próximas fotos",
+    "pt-PT": "Para as próximas fotografias",
+    "pt-BR": "Para as próximas fotos"
+  },
+  "progress_rejected_title": {
+    "en": "These photos can't be used for an estimate",
+    "es": "Estas fotos no sirven para una estimación",
+    "pt-PT": "Estas fotografias não servem para uma estimativa",
+    "pt-BR": "Estas fotos não servem para uma estimativa"
+  },
+  "progress_rejected_too_dark": {
+    "en": "The photo is too dark.",
+    "es": "La foto está demasiado oscura.",
+    "pt-PT": "A fotografia está demasiado escura.",
+    "pt-BR": "A foto está escura demais."
+  },
+  "progress_rejected_torso_obscured": {
+    "en": "Your torso is partly covered.",
+    "es": "Tu torso está cubierto en parte.",
+    "pt-PT": "O teu tronco está parcialmente tapado.",
+    "pt-BR": "Seu tronco está parcialmente coberto."
+  },
+  "progress_save": {
+    "en": "Save check",
+    "es": "Guardar registro",
+    "pt-PT": "Guardar registo",
+    "pt-BR": "Salvar registro"
+  },
+  "progress_save_numbers": {
+    "en": "Save numbers only",
+    "es": "Guardar solo los números",
+    "pt-PT": "Guardar só os números",
+    "pt-BR": "Salvar só os números"
+  },
+  "progress_save_unread": {
+    "en": "Save without an estimate",
+    "es": "Guardar sin estimación",
+    "pt-PT": "Guardar sem estimativa",
+    "pt-BR": "Salvar sem estimativa"
+  },
+  "progress_scan_add": {
+    "en": "Add scan",
+    "es": "Añadir escáner",
+    "pt-PT": "Adicionar exame",
+    "pt-BR": "Adicionar exame"
+  },
+  "progress_scan_bod_pod": {
+    "en": "Bod Pod",
+    "es": "Bod Pod",
+    "pt-PT": "Bod Pod",
+    "pt-BR": "Bod Pod"
+  },
+  "progress_scan_delete_body": {
+    "en": "It is removed from your trend. This cannot be undone.",
+    "es": "Se quita de tu tendencia. No se puede deshacer.",
+    "pt-PT": "É removido da tua tendência. Não dá para desfazer.",
+    "pt-BR": "Ele é removido da sua tendência. Não dá para desfazer."
+  },
+  "progress_scan_delete_title": {
+    "en": "Delete this scan?",
+    "es": "¿Eliminar este escáner?",
+    "pt-PT": "Apagar este exame?",
+    "pt-BR": "Excluir este exame?"
+  },
+  "progress_scan_dexa": {
+    "en": "DEXA",
+    "es": "DEXA",
+    "pt-PT": "DEXA",
+    "pt-BR": "DEXA"
+  },
+  "progress_scan_hydrostatic": {
+    "en": "Underwater weighing",
+    "es": "Pesaje bajo el agua",
+    "pt-PT": "Pesagem debaixo de água",
+    "pt-BR": "Pesagem subaquática"
+  },
+  "progress_scan_method": {
+    "en": "Kind of scan",
+    "es": "Tipo de escáner",
+    "pt-PT": "Tipo de exame",
+    "pt-BR": "Tipo de exame"
+  },
+  "progress_scan_mri": {
+    "en": "MRI",
+    "es": "Resonancia magnética",
+    "pt-PT": "Ressonância magnética",
+    "pt-BR": "Ressonância magnética"
+  },
+  "progress_scan_other": {
+    "en": "Another method",
+    "es": "Otro método",
+    "pt-PT": "Outro método",
+    "pt-BR": "Outro método"
+  },
+  "progress_scans": {
+    "en": "Scans",
+    "es": "Escáneres",
+    "pt-PT": "Exames",
+    "pt-BR": "Exames"
+  },
+  "progress_scans_help": {
+    "en": "Had a DEXA or similar? Add the result as its own point on the trend. It doesn't change your estimates.",
+    "es": "¿Te has hecho una DEXA o algo parecido? Añade el resultado como un punto propio en la tendencia. No cambia tus estimaciones.",
+    "pt-PT": "Fizeste uma DEXA ou algo parecido? Adiciona o resultado como um ponto próprio na tendência. Não altera as tuas estimativas.",
+    "pt-BR": "Fez uma DEXA ou algo parecido? Adicione o resultado como um ponto próprio na tendência. Ele não muda suas estimativas."
+  },
+  "progress_step": {
+    "en": "Step %1$d of %2$d",
+    "es": "Paso %1$d de %2$d",
+    "pt-PT": "Passo %1$d de %2$d",
+    "pt-BR": "Passo %1$d de %2$d"
+  },
+  "progress_step_back": {
+    "en": "Back to numbers",
+    "es": "Volver a los números",
+    "pt-PT": "Voltar aos números",
+    "pt-BR": "Voltar aos números"
+  },
+  "progress_step_next": {
+    "en": "Continue to photos",
+    "es": "Continuar con las fotos",
+    "pt-PT": "Continuar para as fotografias",
+    "pt-BR": "Continuar para as fotos"
+  },
+  "progress_step_numbers": {
+    "en": "Your numbers",
+    "es": "Tus números",
+    "pt-PT": "Os teus números",
+    "pt-BR": "Seus números"
+  },
+  "progress_step_photos": {
+    "en": "Your photos",
+    "es": "Tus fotos",
+    "pt-PT": "As tuas fotografias",
+    "pt-BR": "Suas fotos"
+  },
+  "progress_target_at": {
+    "en": "Weight at %1$s body fat",
+    "es": "Peso con un %1$s de grasa corporal",
+    "pt-PT": "Peso com %1$s de gordura corporal",
+    "pt-BR": "Peso com %1$s de gordura corporal"
+  },
+  "progress_target_low": {
+    "en": "Low for most people. Talk to a professional before aiming here.",
+    "es": "Bajo para la mayoría. Habla con un profesional antes de buscarlo.",
+    "pt-PT": "Baixo para a maioria das pessoas. Fala com um profissional antes de apontares para aqui.",
+    "pt-BR": "Baixo para a maioria das pessoas. Fale com um profissional antes de mirar aqui."
+  },
+  "progress_target_note": {
+    "en": "Your lean mass kept the same. A what-if, not a goal.",
+    "es": "Con la misma masa magra. Es una hipótesis, no un objetivo.",
+    "pt-PT": "Mantendo a mesma massa magra. É uma hipótese, não um objetivo.",
+    "pt-BR": "Mantendo a mesma massa magra. É uma hipótese, não uma meta."
+  },
+  "progress_tip_clothes": {
+    "en": "Fitted clothes, so your waist outline shows.",
+    "es": "Ropa ajustada, para que se vea el contorno de la cintura.",
+    "pt-PT": "Roupa justa, para se ver o contorno da cintura.",
+    "pt-BR": "Roupa justa, para mostrar o contorno da cintura."
+  },
+  "progress_tip_distance": {
+    "en": "Phone upright at chest height, about 2 m away.",
+    "es": "Teléfono vertical a la altura del pecho, a unos 2 m.",
+    "pt-PT": "Telemóvel na vertical à altura do peito, a cerca de 2 m.",
+    "pt-BR": "Celular na vertical na altura do peito, a cerca de 2 m."
+  },
+  "progress_tip_light": {
+    "en": "Even, neutral light in front of you.",
+    "es": "Luz uniforme y neutra delante de ti.",
+    "pt-PT": "Luz uniforme e neutra à tua frente.",
+    "pt-BR": "Luz uniforme e neutra à sua frente."
+  },
+  "progress_tip_same": {
+    "en": "Same time of day and same pose as last time.",
+    "es": "A la misma hora del día y en la misma postura que la última vez.",
+    "pt-PT": "À mesma hora do dia e na mesma pose da última vez.",
+    "pt-BR": "No mesmo horário e na mesma pose da última vez."
+  },
+  "progress_trend_break": {
+    "en": "Worked out differently from here",
+    "es": "Calculado de otra forma desde aquí",
+    "pt-PT": "Calculado de outra forma a partir daqui",
+    "pt-BR": "Calculado de outra forma a partir daqui"
+  },
+  "progress_trend_empty": {
+    "en": "Nothing to show here yet. Each check that has this number adds a point.",
+    "es": "Aún no hay nada que mostrar. Cada registro con este número añade un punto.",
+    "pt-PT": "Ainda não há nada para mostrar. Cada registo com este número acrescenta um ponto.",
+    "pt-BR": "Ainda não há nada para mostrar. Cada registro com este número acrescenta um ponto."
+  },
+  "progress_trend_fat": {
+    "en": "Body fat",
+    "es": "Grasa corporal",
+    "pt-PT": "Gordura corporal",
+    "pt-BR": "Gordura corporal"
+  },
+  "progress_trend_lean": {
+    "en": "Lean mass",
+    "es": "Masa magra",
+    "pt-PT": "Massa magra",
+    "pt-BR": "Massa magra"
+  },
+  "progress_trend_metric": {
+    "en": "What to show",
+    "es": "Qué mostrar",
+    "pt-PT": "O que mostrar",
+    "pt-BR": "O que mostrar"
+  },
+  "progress_trend_pose": {
+    "en": "Flexed checks have their own trend, because flexing changes how photos read.",
+    "es": "Los registros en tensión tienen su propia tendencia, porque tensar cambia la lectura de las fotos.",
+    "pt-PT": "Os registos em pose contraída têm a sua própria tendência, porque contrair muda a leitura das fotografias.",
+    "pt-BR": "Os registros em pose contraída têm sua própria tendência, porque contrair muda a leitura das fotos."
+  },
+  "progress_trend_scan": {
+    "en": "Scan",
+    "es": "Escáner",
+    "pt-PT": "Exame",
+    "pt-BR": "Exame"
+  },
+  "progress_trend_table": {
+    "en": "Show as a table",
+    "es": "Ver como tabla",
+    "pt-PT": "Ver como tabela",
+    "pt-BR": "Ver como tabela"
+  },
+  "progress_trend_value": {
+    "en": "Value",
+    "es": "Valor",
+    "pt-PT": "Valor",
+    "pt-BR": "Valor"
+  },
+  "progress_trends": {
+    "en": "Trends",
+    "es": "Tendencias",
+    "pt-PT": "Tendências",
+    "pt-BR": "Tendências"
+  },
+  "progress_wellness": {
+    "en": "A wellness estimate, not a medical scan or a diagnosis.",
+    "es": "Una estimación de bienestar, no una prueba médica ni un diagnóstico.",
+    "pt-PT": "Uma estimativa de bem-estar, não um exame médico nem um diagnóstico.",
+    "pt-BR": "Uma estimativa de bem-estar, não um exame médico nem um diagnóstico."
+  },
+  "progress_whtr": {
+    "en": "Waist to height",
+    "es": "Cintura respecto a la altura",
+    "pt-PT": "Cintura em relação à altura",
+    "pt-BR": "Cintura em relação à altura"
+  },
+  "progress_whtr_over": {
+    "en": "%1$s and over",
+    "es": "%1$s o más",
+    "pt-PT": "%1$s ou mais",
+    "pt-BR": "%1$s ou mais"
+  },
+  "progress_whtr_under": {
+    "en": "Under %1$s",
+    "es": "Menos de %1$s",
+    "pt-PT": "Abaixo de %1$s",
+    "pt-BR": "Abaixo de %1$s"
+  },
+  "progress_wipe": {
+    "en": "Delete all photos",
+    "es": "Eliminar todas las fotos",
+    "pt-PT": "Apagar todas as fotografias",
+    "pt-BR": "Excluir todas as fotos"
+  },
+  "progress_wipe_body": {
+    "en": "Every photo kept with your checks is deleted, with the comparison and the notes written about them. Your numbers stay. This cannot be undone.",
+    "es": "Se eliminan todas las fotos guardadas con tus registros, con la comparación y las notas escritas sobre ellas. Tus números se quedan. No se puede deshacer.",
+    "pt-PT": "Todas as fotografias guardadas nos teus registos são apagadas, com a comparação e as notas escritas sobre elas. Os teus números ficam. Não dá para desfazer.",
+    "pt-BR": "Todas as fotos salvas nos seus registros são excluídas, com a comparação e as notas escritas sobre elas. Seus números ficam. Não dá para desfazer."
+  },
+  "progress_wipe_title": {
+    "en": "Delete all progress photos?",
+    "es": "¿Eliminar todas las fotos de progreso?",
+    "pt-PT": "Apagar todas as fotografias de progresso?",
+    "pt-BR": "Excluir todas as fotos de progresso?"
+  },
+  "bmi_band_healthy": {
+    "en": "Healthy",
+    "es": "Saludable",
+    "pt-PT": "Saudável",
+    "pt-BR": "Saudável"
+  },
+  "bmi_band_obese": {
+    "en": "Obese",
+    "es": "Obesidad",
+    "pt-PT": "Obesidade",
+    "pt-BR": "Obesidade"
+  },
+  "bmi_band_overweight": {
+    "en": "Overweight",
+    "es": "Sobrepeso",
+    "pt-PT": "Excesso de peso",
+    "pt-BR": "Sobrepeso"
+  },
+  "bmi_band_underweight": {
+    "en": "Underweight",
+    "es": "Bajo peso",
+    "pt-PT": "Abaixo do peso",
+    "pt-BR": "Abaixo do peso"
+  },
+  "progress_face_help": {
+    "en": "Drag the box over your face, or use the buttons under the photo. It is hidden in the photo itself before anything is sent.",
+    "es": "Arrastra el recuadro sobre tu cara o usa los botones bajo la foto. Se oculta en la propia foto antes de enviar nada.",
+    "pt-PT": "Arrasta a caixa para cima da tua cara ou usa os botões por baixo da fotografia. Fica escondida na própria fotografia antes de qualquer envio.",
+    "pt-BR": "Arraste a caixa para cima do seu rosto ou use os botões abaixo da foto. Ele é escondido na própria foto antes de qualquer envio."
+  },
+  "progress_face_looking": {
+    "en": "Looking for a face…",
+    "es": "Buscando una cara…",
+    "pt-PT": "À procura de uma cara…",
+    "pt-BR": "Procurando um rosto…"
+  },
+  "progress_face_found": {
+    "en": "A face was found. Check that the box covers it.",
+    "es": "Se ha encontrado una cara. Comprueba que el recuadro la cubre.",
+    "pt-PT": "Foi encontrada uma cara. Confirma que a caixa a cobre.",
+    "pt-BR": "Um rosto foi encontrado. Confira se a caixa o cobre."
+  },
+  "progress_face_none": {
+    "en": "No face was found, so the box is only a guess. Move it over your face if it shows.",
+    "es": "No se ha encontrado ninguna cara, así que el recuadro es solo una suposición. Muévelo sobre tu cara si se ve.",
+    "pt-PT": "Não foi encontrada nenhuma cara, por isso a caixa é só um palpite. Move-a para cima da tua cara, se aparecer.",
+    "pt-BR": "Nenhum rosto foi encontrado, então a caixa é só um palpite. Mova para cima do seu rosto, se aparecer."
+  },
+  "progress_face_left": {
+    "en": "Move the box left",
+    "es": "Mover el recuadro a la izquierda",
+    "pt-PT": "Mover a caixa para a esquerda",
+    "pt-BR": "Mover a caixa para a esquerda"
+  },
+  "progress_face_right": {
+    "en": "Move the box right",
+    "es": "Mover el recuadro a la derecha",
+    "pt-PT": "Mover a caixa para a direita",
+    "pt-BR": "Mover a caixa para a direita"
+  },
+  "progress_face_up": {
+    "en": "Move the box up",
+    "es": "Mover el recuadro hacia arriba",
+    "pt-PT": "Mover a caixa para cima",
+    "pt-BR": "Mover a caixa para cima"
+  },
+  "progress_face_down": {
+    "en": "Move the box down",
+    "es": "Mover el recuadro hacia abajo",
+    "pt-PT": "Mover a caixa para baixo",
+    "pt-BR": "Mover a caixa para baixo"
+  },
+  "progress_keep_on": {
+    "en": "Saved privately with this check, so you can compare later. This app asks for your fingerprint, face or screen lock before showing them. On the web they are not locked.",
+    "es": "Se guardan en privado con este registro para compararlas después. Esta app pide tu huella, tu cara o el bloqueo de pantalla antes de mostrarlas. En la web no están bloqueadas.",
+    "pt-PT": "Ficam guardadas em privado neste registo, para comparares mais tarde. Esta app pede a tua impressão digital, a cara ou o bloqueio de ecrã antes de as mostrar. Na web não estão bloqueadas.",
+    "pt-BR": "Ficam salvas em privado neste registro, para você comparar depois. Este app pede sua digital, seu rosto ou o bloqueio de tela antes de mostrá-las. Na web elas não ficam bloqueadas."
+  },
+  "progress_age_birth_date_link": {
+    "en": "Add it in Body & Goal",
+    "es": "Añádela en Cuerpo y objetivo",
+    "pt-PT": "Adiciona-a em Corpo e objetivo",
+    "pt-BR": "Adicione em Corpo e objetivo"
+  },
+  "progress_lock": {
+    "en": "Lock photos on this phone",
+    "es": "Bloquear las fotos en este teléfono",
+    "pt-PT": "Bloquear as fotografias neste telemóvel",
+    "pt-BR": "Bloquear as fotos neste celular"
+  },
+  "progress_lock_help": {
+    "en": "Asks for your fingerprint, face or screen lock before showing them.",
+    "es": "Pide tu huella, tu cara o el bloqueo de pantalla antes de mostrarlas.",
+    "pt-PT": "Pede a tua impressão digital, a cara ou o bloqueio de ecrã antes de as mostrar.",
+    "pt-BR": "Pede sua digital, seu rosto ou o bloqueio de tela antes de mostrá-las."
+  },
+  "progress_locked": {
+    "en": "Your photos are locked",
+    "es": "Tus fotos están bloqueadas",
+    "pt-PT": "As tuas fotografias estão bloqueadas",
+    "pt-BR": "Suas fotos estão bloqueadas"
+  },
+  "progress_lock_none": {
+    "en": "This phone has no screen lock, so photos cannot be locked here.",
+    "es": "Este teléfono no tiene bloqueo de pantalla, así que las fotos no se pueden bloquear aquí.",
+    "pt-PT": "Este telemóvel não tem bloqueio de ecrã, por isso as fotografias não podem ser bloqueadas aqui.",
+    "pt-BR": "Este celular não tem bloqueio de tela, então as fotos não podem ser bloqueadas aqui."
+  },
+  "progress_lock_show": {
+    "en": "Show photos",
+    "es": "Mostrar las fotos",
+    "pt-PT": "Mostrar as fotografias",
+    "pt-BR": "Mostrar as fotos"
+  },
+  "progress_lock_prompt": {
+    "en": "Unlock your progress photos",
+    "es": "Desbloquea tus fotos de progreso",
+    "pt-PT": "Desbloqueia as tuas fotografias de progresso",
+    "pt-BR": "Desbloqueie suas fotos de progresso"
+  },
+  "progress_lock_off_prompt": {
+    "en": "Switch off the photo lock",
+    "es": "Desactivar el bloqueo de las fotos",
+    "pt-PT": "Desligar o bloqueio das fotografias",
+    "pt-BR": "Desligar o bloqueio das fotos"
+  },
+  "progress_lock_failed": {
+    "en": "The photos are still locked. Try again.",
+    "es": "Las fotos siguen bloqueadas. Inténtalo de nuevo.",
+    "pt-PT": "As fotografias continuam bloqueadas. Tenta outra vez.",
+    "pt-BR": "As fotos continuam bloqueadas. Tente de novo."
   }
 }
