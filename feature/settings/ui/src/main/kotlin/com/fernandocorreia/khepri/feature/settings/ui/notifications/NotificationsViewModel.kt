@@ -92,7 +92,7 @@ constructor(
             NotificationsEvent.Retry -> card.load()
             is NotificationsEvent.Remind -> remind(event)
             NotificationsEvent.InFront -> permissions.value = access.read()
-            NotificationsEvent.AllowNotifications -> asks.trySend(NotificationsEffect.AskNotifications)
+            NotificationsEvent.AllowNotifications -> asks.trySend(NotificationsEffect.AllowNotifications)
             NotificationsEvent.AllowExact -> asks.trySend(NotificationsEffect.OpenExactAlarms)
         }
     }
@@ -238,7 +238,11 @@ sealed interface NotificationsEvent {
 
 /** What only the system can give. */
 sealed interface NotificationsEffect {
+    /** The system's question, where it still asks it. */
     data object AskNotifications : NotificationsEffect
+
+    /** The question, or the system's settings where it is not asked any more. */
+    data object AllowNotifications : NotificationsEffect
 
     data object OpenExactAlarms : NotificationsEffect
 }

@@ -24,6 +24,10 @@ public class FakeReminders : WorkoutReminders {
         followed.value = account to schedule
     }
 
+    override suspend fun keepFor(account: String?) {
+        if (followed.value?.first != account) followed.value = null
+    }
+
     override suspend fun settle(): Unit = Unit
 
     /** Nobody waits for a schedule, so a test has to: the first one that is as [wanted]. */

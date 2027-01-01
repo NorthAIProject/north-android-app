@@ -92,6 +92,8 @@ class NotificationsViewModelTest {
         model.send(NotificationsEvent.Remind(on = true))
         assertEquals(listOf<NotificationsEffect>(NotificationsEffect.AskNotifications), model.asked())
         assertTrue(reminders.choice.value.enabled)
+        model.send(NotificationsEvent.AllowNotifications)
+        assertEquals(listOf<NotificationsEffect>(NotificationsEffect.AllowNotifications), model.asked())
         allowed = ReminderPermissions(exact = false)
         model.send(NotificationsEvent.InFront)
         assertEquals(allowed, model.state.value.permissions)

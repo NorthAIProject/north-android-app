@@ -54,6 +54,10 @@ class ReminderNotification @Inject constructor(@ApplicationContext private val c
                 .setContentTitle(words.getString(R.string.x_at_x, session.focus, words.clock(session.time)))
                 .setContentText(words.startsIn(reminder, now))
                 .setContentIntent(open(link, session.tag))
+                // Beside the app's name the system counts down to the start, and then up from it.
+                .setWhen(reminder.starts.toEpochMilli())
+                .setShowWhen(true)
+                .setTimeoutAfter(Duration.between(now, reminder.starts).plus(STAYS).toMillis())
                 .setCategory(Notification.CATEGORY_REMINDER)
                 .setAutoCancel(true)
                 .addAction(start)
@@ -91,6 +95,9 @@ class ReminderNotification @Inject constructor(@ApplicationContext private val c
     private companion object {
         const val ID = 61
         const val TAG = "reminder"
+
+        /** After the start, for who begins late. */
+        val STAYS: Duration = Duration.ofHours(2)
     }
 }
 

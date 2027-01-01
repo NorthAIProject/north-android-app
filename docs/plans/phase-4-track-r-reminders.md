@@ -50,12 +50,15 @@ Start Workout button. Each also needs a real phone before it is ticked.
    time" could never be late). A new schedule never reminds of what was due before it, as on iOS.
 8. **Signing out clears the schedule, the alarms and a reminder on screen, whatever the reason.** iOS leaves them pending, so a
    signed-out iPhone goes on naming the last person's workouts; not copied. On or off and the lead time are the phone's,
-   and stay.
+   and stay. The schedule is stored with its account, so one left by a process that ended in the middle of a sign-out goes
+   at the next start.
 9. **The permission is asked for where reminders are set, never by itself.** Settings shows a row "Remind at the exact minute"
    while the phone does not allow it; it opens the system's page. Without it most reminders still come within a minute of
-   their time, and the row says when they do not. The plan said "ask once"; a system page nobody asked for, over a screen about something else, is worse.
+   their time, and the row says when they do not. The plan said "ask once"; a system
+   page nobody asked for, over a screen about something else, is worse.
 10. **Notifications switched off:** turning the switch on asks for the permission. Refused, or blocked in the system, a line
-    says so and opens the app's notification settings. iOS says nothing there and the switch does nothing.
+    says so and opens the app's notification settings when tapped, never by itself. iOS says nothing there and the switch does
+    nothing. The plan's day promises no reminder then; iOS does.
 11. **Tap and button open links,** the ones iOS uses: `khepri://training/next[/start]` for a dated one, whose session may be any
     plan's, and `khepri://training/<plan>/<day>[/start]` for a weekly one. `DeepLinkParser` knows both, and the links open
     an activity directly: Android forbids a receiver to do it.
@@ -87,7 +90,7 @@ Each ends with its tests green, a commit and a push.
 - [ ] **2. When to wake** (`Waking`, plain Kotlin): where to aim the inexact alarm, whether to wait again or remind, by time
       left and ration. Test every wait from a minute to two weeks: with the system as late as it may be, never later than the
       reminder; woken as early as possible each time, never more alarms than the ration.
-- [ ] **3. The store:** schedule and dealt-with mark for the account, choice for the phone, one DataStore file each. A write for
+- [ ] **3. The store:** schedule and dealt-with mark for the account, choice for the phone, in one DataStore file. A write for
       an account that has gone changes nothing; sign-out clears one and keeps the other.
 - [ ] **4. Alarms, receivers, notification:** Robolectric tests for both alarms, boot, permission given, process start, the texts
       in four languages, both links, no reminder when switched off or signed out.

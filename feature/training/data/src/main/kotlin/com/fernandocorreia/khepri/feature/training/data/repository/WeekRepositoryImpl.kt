@@ -21,7 +21,8 @@ constructor(
     private val shelf: TrainingShelf,
     private val holder: HeldTraining,
 ) : WeekRepository {
-    override suspend fun nextWeek(): Outcome<Week> = remote.week(next = true).map { it.toWeek() }
+    override suspend fun nextWeek(): Outcome<Week> =
+        apiCall(map = { it.toWeek() }) { api.getTrainingWeek(TrainingApi.WeekGetTrainingWeek.NEXT) }
 
     override suspend fun suggest(request: WeekRequest, next: Boolean): Outcome<WeekSuggestion> =
         apiCall(map = { it.toSuggestion() }) {

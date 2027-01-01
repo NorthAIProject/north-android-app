@@ -18,6 +18,12 @@ public interface WorkoutReminders {
     /** Takes the place of what [account] was reminded of until now. Nothing changes once it has signed out. */
     public suspend fun follow(account: String, schedule: ReminderSchedule)
 
+    /**
+     * Forgets what anybody but [account] was reminded of; null is nobody. A sign-out does it too, unless the process
+     * ended in the middle of it.
+     */
+    public suspend fun keepFor(account: String?)
+
     /** Tells what is due and sets the next alarm again: a forced stop, for one, takes it away. */
     public suspend fun settle()
 }

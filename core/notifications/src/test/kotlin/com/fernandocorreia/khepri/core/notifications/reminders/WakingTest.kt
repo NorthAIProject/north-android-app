@@ -57,7 +57,7 @@ class WakingTest {
     }
 
     @Test
-    fun `an app hardly used is at most five minutes late on a phone that is awake, or asleep`() {
+    fun `an app hardly used, with over two hours to go, is at most five minutes late, awake or asleep`() {
         listOf(30, 40).map(Waking::ration).forEach { ration ->
             waits
                 .filter { it >= Duration.ofMinutes(140) }

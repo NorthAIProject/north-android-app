@@ -21,7 +21,9 @@ internal data class Ration(val alarms: Int, val every: Duration = Duration.ofHou
 internal object Waking {
     /** Close enough to the moment to say so. */
     val CLOSE: Duration = Duration.ofMinutes(1)
-    private val LATEST = Duration.ofHours(1)
+
+    /** As late as an inexact alarm can be, so as early as it is aimed and as a reminder can come. */
+    val LATEST: Duration = Duration.ofHours(1)
 
     /** A wait of four parts may come three parts late, which makes seven. */
     private const val WAIT = 4L

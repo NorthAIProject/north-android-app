@@ -26,8 +26,12 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.job
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
 import mockwebserver3.MockWebServer
 import okhttp3.OkHttpClient
 import org.junit.jupiter.api.AfterEach
@@ -135,14 +139,17 @@ class PlanRemindersTest {
 
     @Test
     fun `a newer call takes an older one's place`() = runTest {
-        hold(planDto("v1", "06:00"))
+        hold(planDto("v1"))
+        nextWeek(weekDto(session("2026-10-13", "07:00")))
         val gate = server.hold(NEXT)
         plan.follow("a")
-        hold(planDto("v2", "08:00"))
-        plan.follow("a")
+        withContext(Dispatchers.Default) { withTimeout(5_000) { while (server.sent(NEXT).isEmpty()) delay(5) } }
+        nextWeek(weekDto(session("2026-10-14", "08:00")))
+        server.hold(NEXT).countDown()
+        assertEquals(listOf(dated("2026-10-14", "08:00")), schedule().sessions)
         gate.countDown()
-        val first = reminders.await { true }.sessions.single() as TimedSession.Weekly
-        assertEquals("v2", first.planId)
+        scope.coroutineContext.job.children.forEach { it.join() }
+        assertEquals(listOf(dated("2026-10-14", "08:00")), reminders.await().sessions)
     }
 
     @Test

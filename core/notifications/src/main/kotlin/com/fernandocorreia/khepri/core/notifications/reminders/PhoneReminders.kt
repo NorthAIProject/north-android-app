@@ -35,13 +35,19 @@ constructor(
     override suspend fun choose(choice: ReminderChoice): Unit = turn.withLock {
         store.choose(choice)
         // What the new lead would have told already is not told now.
-        store.followed()?.let { store.dealtWith(maxOf(it.dealtWith, clock.instant())) }
+        followed()?.let { store.dealtWith(maxOf(it.dealtWith, clock.instant())) }
         settle(Woken())
     }
 
     override suspend fun follow(account: String, schedule: ReminderSchedule): Unit = turn.withLock {
+        followed() // corrects the mark that the new schedule takes over
         store.follow(account, schedule, clock.instant())
         settle(Woken())
+    }
+
+    override suspend fun keepFor(account: String?): Unit = turn.withLock {
+        val owner = store.followed()?.account
+        if (owner != null && owner != account) forget()
     }
 
     override suspend fun settle(): Unit = woke(Woken())
@@ -52,14 +58,28 @@ constructor(
     }
 
     /** Whatever the reason: the next person on this phone is not told of somebody else's workouts. */
-    override suspend fun afterLogout(reason: SignOutReason): Unit = turn.withLock {
+    override suspend fun afterLogout(reason: SignOutReason): Unit = turn.withLock { forget() }
+
+    private suspend fun forget() {
         store.forget()
         alarms.cancel()
         notice.clear()
     }
 
-    private suspend fun settle(woken: Woken) {
+    /**
+     * What is followed. No reminder is told more than an hour early, so a mark further ahead is left from a clock that
+     * was set forward and back: it would keep every reminder away until then.
+     */
+    private suspend fun followed(): Followed? {
+        val now = clock.instant()
         val followed = store.followed()
+        if (followed == null || followed.dealtWith <= now.plus(Waking.LATEST)) return followed
+        store.dealtWith(now)
+        return followed.copy(dealtWith = now)
+    }
+
+    private suspend fun settle(woken: Woken) {
+        val followed = followed()
         val choice = store.choice.first()
         if (followed == null || !choice.enabled) alarms.cancel()
         else tell(followed, Duration.ofMinutes(choice.leadMinutes.toLong()), woken)

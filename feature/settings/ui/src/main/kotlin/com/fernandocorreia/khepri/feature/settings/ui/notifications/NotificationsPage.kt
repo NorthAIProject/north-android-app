@@ -21,6 +21,7 @@ import com.fernandocorreia.khepri.core.ui.TimeDialog
 import com.fernandocorreia.khepri.core.ui.TimeRow
 import com.fernandocorreia.khepri.core.ui.rememberExactAlarmSettings
 import com.fernandocorreia.khepri.core.ui.rememberNotificationAllow
+import com.fernandocorreia.khepri.core.ui.rememberNotificationAsk
 import com.fernandocorreia.khepri.feature.settings.domain.model.NotificationSettings
 import com.fernandocorreia.khepri.feature.settings.domain.model.StatsDigestCadence
 import com.fernandocorreia.khepri.feature.settings.ui.edit.Editable
@@ -33,11 +34,13 @@ internal fun NotificationsPage(
     viewModel: NotificationsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val askNotifications = rememberNotificationAsk { viewModel.onEvent(NotificationsEvent.InFront) }
     val allowNotifications = rememberNotificationAllow()
     val allowExact = rememberExactAlarmSettings()
     CollectEffects(viewModel.effects) {
         when (it) {
-            NotificationsEffect.AskNotifications -> allowNotifications()
+            NotificationsEffect.AskNotifications -> askNotifications()
+            NotificationsEffect.AllowNotifications -> allowNotifications()
             NotificationsEffect.OpenExactAlarms -> allowExact()
         }
     }

@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.fernandocorreia.khepri.core.common.AccountClock
 import com.fernandocorreia.khepri.core.common.ExerciseCatalog
+import com.fernandocorreia.khepri.core.common.ReminderAccess
 import com.fernandocorreia.khepri.core.common.WorkoutReminders
 import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.Outcome
@@ -51,6 +52,7 @@ constructor(
     @AccountClock private val clock: Clock,
     catalog: ExerciseCatalog,
     reminders: WorkoutReminders,
+    access: ReminderAccess,
 ) : ViewModel() {
     private val thumbnails = Thumbnails(catalog, viewModelScope)
 
@@ -68,7 +70,7 @@ constructor(
                     training?.notice,
                     training?.isEditing == true,
                     art,
-                    choice.leadMinutes.takeIf { choice.enabled },
+                    choice.leadMinutes.takeIf { choice.enabled && access.read().notifications },
                 )
             }
             .onStart { launchRefresh() }

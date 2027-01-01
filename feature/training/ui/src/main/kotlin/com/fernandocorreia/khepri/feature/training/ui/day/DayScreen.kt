@@ -182,7 +182,7 @@ private fun StartTime(page: DayPage.Content, lead: Int?, enabled: Boolean, onEve
     }
 }
 
-/** What a start time brings. iOS promises it with reminders off too; this says nothing then. */
+/** What a start time brings. iOS promises it with reminders or notifications off too; this says nothing then. */
 @Composable
 private fun reminderText(lead: Int, isTimed: Boolean): String =
     when {

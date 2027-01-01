@@ -53,6 +53,17 @@ class SystemReminderAlarmsTest {
     }
 
     @Test
+    fun `in the last minutes the exact one is enough, and without it the other goes on`() {
+        ShadowAlarmManager.setCanScheduleExactAlarms(true)
+        val close = reminds.minus(Duration.ofMinutes(5))
+        alarms.set(close, reminds, Woken(3, now))
+        assertEquals(setOf("EXACT"), set().keys)
+        ShadowAlarmManager.setCanScheduleExactAlarms(false)
+        alarms.set(close, reminds, Woken(3, now))
+        assertEquals(setOf("INEXACT"), set().keys)
+    }
+
+    @Test
     @Config(sdk = [Build.VERSION_CODES.P])
     fun `before Android 12 the exact one is enough`() {
         assertTrue(alarms.isExact)

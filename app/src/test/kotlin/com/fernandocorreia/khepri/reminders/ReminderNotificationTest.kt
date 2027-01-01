@@ -90,6 +90,14 @@ class ReminderNotificationTest {
     }
 
     @Test
+    fun `it counts to the start, and is gone two hours after it`() {
+        show(dated, minutes = 15)
+        assertEquals(starts.toEpochMilli(), shown().single().`when`)
+        assertTrue(shown().single().extras.getBoolean(Notification.EXTRA_SHOW_WHEN))
+        assertEquals(Duration.ofMinutes(135).toMillis(), shown().single().timeoutAfter)
+    }
+
+    @Test
     fun `a tap opens the session and the button starts it, with links the app knows`() {
         mapOf(dated to "khepri://training/next", weekly to "khepri://training/plan-1/2").forEach { (session, link) ->
             notification.clear()

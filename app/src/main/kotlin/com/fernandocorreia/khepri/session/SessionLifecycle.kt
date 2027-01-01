@@ -17,6 +17,7 @@ import com.fernandocorreia.khepri.feature.workout.ui.navigation.WorkoutReturn
 import javax.inject.Inject
 import javax.inject.Provider
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
 
@@ -49,6 +50,9 @@ constructor(
 ) {
     fun install() {
         scope.launch { manager.start() }
+        // A process that ended in the middle of a sign-out leaves reminders behind, which a restart would set again.
+        scope.launch { manager.phase.filter { it == AppPhase.SignedOut }.collect { reminders.keepFor(null) } }
+        scope.launch { signedIn.account.filterNotNull().collect { reminders.keepFor(it) } }
         ProcessLifecycleOwner.get()
             .lifecycle
             .addObserver(

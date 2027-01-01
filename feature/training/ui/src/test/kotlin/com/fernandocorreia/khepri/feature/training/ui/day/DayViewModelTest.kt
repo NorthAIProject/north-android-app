@@ -2,6 +2,7 @@ package com.fernandocorreia.khepri.feature.training.ui.day
 
 import com.fernandocorreia.khepri.core.common.Cached
 import com.fernandocorreia.khepri.core.common.ReminderChoice
+import com.fernandocorreia.khepri.core.common.ReminderPermissions
 import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.Outcome
 import com.fernandocorreia.khepri.core.navigation.AppDestination
@@ -46,6 +47,7 @@ class DayViewModelTest {
     private val navigator = FakeNavigator()
     private val catalog = FakeExerciseCatalog()
     private val reminders = FakeReminders()
+    private var allowed = ReminderPermissions()
     private val watching = CoroutineScope(SupervisorJob())
     private val offline = Outcome.Err(AppError.Network(interrupted = false))
     private lateinit var model: DayViewModel
@@ -70,6 +72,7 @@ class DayViewModelTest {
                 Clock.fixed(NOW, ZoneOffset.UTC),
                 catalog,
                 reminders,
+                { allowed },
             )
         watching.launch(main.dispatcher) { model.state.collect {} }
         settle()
@@ -114,6 +117,14 @@ class DayViewModelTest {
         assertEquals(0, state.reminderLead)
         reminders.choice.value = ReminderChoice(enabled = false)
         settle()
+        assertEquals(null, state.reminderLead)
+    }
+
+    @Test
+    fun `with notifications off it promises no reminder`() {
+        allowed = ReminderPermissions(notifications = false)
+        stored()
+        open(DayTarget(0))
         assertEquals(null, state.reminderLead)
     }
 

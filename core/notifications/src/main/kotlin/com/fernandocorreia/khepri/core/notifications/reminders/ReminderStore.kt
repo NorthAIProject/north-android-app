@@ -29,8 +29,8 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 
-/** What the signed-in account is reminded of, and up to when its reminders were dealt with. */
-internal data class Followed(val schedule: ReminderSchedule, val dealtWith: Instant)
+/** What [account] is reminded of, and up to when its reminders were dealt with. */
+internal data class Followed(val account: String, val schedule: ReminderSchedule, val dealtWith: Instant)
 
 /**
  * All that the alarms are set from, so that a restart needs neither the network nor the session. What is followed
@@ -61,12 +61,12 @@ internal class ReminderStore(
         // Asked inside the write: a sign-out clears the account first and this file after.
         if (signedIn.get().account.value == account) {
             val dealtWith = maxOf(now, read(it)?.dealtWith ?: now)
-            it[FOLLOWED] = Json.encodeToString(StoredSchedule.of(schedule, dealtWith))
+            it[FOLLOWED] = Json.encodeToString(StoredSchedule.of(Followed(account, schedule, dealtWith)))
         }
     }
 
     suspend fun dealtWith(upTo: Instant) = change { held ->
-        read(held)?.let { held[FOLLOWED] = Json.encodeToString(StoredSchedule.of(it.schedule, upTo)) }
+        read(held)?.let { held[FOLLOWED] = Json.encodeToString(StoredSchedule.of(it.copy(dealtWith = upTo))) }
     }
 
     suspend fun forget() = change { it -= FOLLOWED }
@@ -98,19 +98,26 @@ internal class ReminderStore(
 
 /** ISO texts, as they read on the wire. */
 @Serializable
-private data class StoredSchedule(val zone: String, val dealtWith: Long, val sessions: List<StoredSession>) {
+private data class StoredSchedule(
+    val account: String,
+    val zone: String,
+    val dealtWith: Long,
+    val sessions: List<StoredSession>,
+) {
     fun toFollowed() =
         Followed(
+            account,
             ReminderSchedule(sessions.map(StoredSession::toSession), ZoneId.of(zone)),
             Instant.ofEpochMilli(dealtWith),
         )
 
     companion object {
-        fun of(schedule: ReminderSchedule, dealtWith: Instant) =
+        fun of(followed: Followed) =
             StoredSchedule(
-                schedule.zone.id,
-                dealtWith.toEpochMilli(),
-                schedule.sessions.map(StoredSession::of),
+                followed.account,
+                followed.schedule.zone.id,
+                followed.dealtWith.toEpochMilli(),
+                followed.schedule.sessions.map(StoredSession::of),
             )
     }
 }

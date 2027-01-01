@@ -37,27 +37,30 @@ internal class SystemReminderAlarms @Inject constructor(@ApplicationContext priv
 
     /**
      * The inexact one goes beside the exact one too: the permission can be taken away, which cancels the exact alarm
-     * and tells the app nothing. Before Android 12 there is no permission to lose.
+     * and tells the app nothing. In the last minutes that is no longer worth waking the phone for. Before Android 12
+     * there is no permission to lose.
      */
     override fun set(now: Instant, reminds: Instant, woken: Woken) {
         cancel()
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            val at = now.plus(Waking.aim(Duration.between(now, reminds)))
+        val left = Duration.between(now, reminds)
+        val isSet = isExact && setExact(reminds, woken)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && (!isSet || left > SURE)) {
             alarms.setAndAllowWhileIdle(
                 AlarmManager.RTC_WAKEUP,
-                at.toEpochMilli(),
+                now.plus(Waking.aim(left)).toEpochMilli(),
                 wake(INEXACT, woken.copy(times = woken.times + 1)),
             )
         }
-        if (isExact) {
-            try {
-                val at = reminds.toEpochMilli()
-                alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, wake(EXACT, woken))
-            } catch (expected: SecurityException) {
-                // The permission went between the question and the call; the inexact one is set.
-            }
-        }
     }
+
+    /** False when the permission went between the question and the call. */
+    private fun setExact(reminds: Instant, woken: Woken): Boolean =
+        try {
+            alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, reminds.toEpochMilli(), wake(EXACT, woken))
+            true
+        } catch (expected: SecurityException) {
+            false
+        }
 
     override fun cancel() {
         alarms.cancel(wake(INEXACT))
@@ -74,6 +77,7 @@ internal class SystemReminderAlarms @Inject constructor(@ApplicationContext priv
         )
 
     internal companion object {
+        private val SURE = Duration.ofMinutes(5)
         private const val TIMES = "times"
         private const val FIRST = "first"
         private const val EXACT = "com.fernandocorreia.khepri.REMIND_EXACT"

@@ -111,7 +111,44 @@ class PhoneRemindersTest {
         reminders.follow("ana", schedule(tomorrow, weekly))
         reminders.settle()
         assertEquals(Alarm(told, Woken()), alarms.set)
+        now = told.minus(Duration.ofMinutes(30))
+        reminders.settle()
+        assertEquals(Alarm(told, Woken()), alarms.set)
         assertEquals(0, notice.shown.size)
+    }
+
+    @Test
+    fun `what another account left behind goes, and one's own stays`() = test { reminders ->
+        reminders.follow("ana", schedule(tomorrow))
+        reminders.keepFor("ana")
+        reminders.settle()
+        assertEquals(told, alarms.set?.reminds)
+        assertEquals(false, notice.isCleared)
+        reminders.keepFor("ben")
+        assertEquals(true, notice.isCleared)
+        reminders.settle()
+        assertNull(alarms.set)
+
+        reminders.follow("ana", schedule(tomorrow))
+        reminders.keepFor(null)
+        reminders.settle()
+        assertNull(alarms.set)
+    }
+
+    @Test
+    fun `a clock set forward and back does not keep reminders away`() = test { reminders ->
+        reminders.follow("ana", schedule(tomorrow))
+        val right = now
+        now = right.plus(Duration.ofDays(30))
+        reminders.settle()
+        assertNull(alarms.set)
+        reminders.choose(ReminderChoice())
+        now = right
+        reminders.settle()
+        assertEquals(told, alarms.set?.reminds)
+        now = told
+        reminders.woke(Woken(1))
+        assertEquals(listOf(tomorrow), notice.shown.map { it.session })
     }
 
     @Test
@@ -208,6 +245,7 @@ class PhoneRemindersTest {
         SignOutReason.entries.forEach { reason ->
             test { reminders ->
                 signedIn.account.value = "ana"
+                notice.isCleared = false
                 reminders.choose(ReminderChoice(leadMinutes = 30))
                 reminders.follow("ana", schedule(tomorrow))
                 signedIn.account.value = null
@@ -238,7 +276,8 @@ class PhoneRemindersTest {
         val file = PreferenceDataStoreFactory.create(scope = backgroundScope) { File(dir, "odd.preferences_pb") }
         file.updateData {
             it.toMutablePreferences().apply {
-                this[stringPreferencesKey("followed")] = """{"zone":"Mars/Base","dealtWith":0,"sessions":[]}"""
+                this[stringPreferencesKey("followed")] =
+                    """{"account":"ana","zone":"Mars/Base","dealtWith":0,"sessions":[]}"""
             }
         }
         assertNull(ReminderStore(file, { signedIn }).followed())
