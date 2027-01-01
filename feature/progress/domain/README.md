@@ -31,5 +31,5 @@ Wire strings are open: a status, state, family, direction, position, unit or rev
 maps to `Other`, `None` or the metric default, never to a failure. Values stay in kg and cm; the screen converts.
 
 Progress checks: `liveFigures` is the one place that repeats the server's maths, for the line under the form, and
-`LiveFiguresTest` holds it to `core/api/contract/vectors/composition_vectors.json`. `hideFace` paints the box over a face,
+`CheckFormTest` holds it to `core/api/contract/vectors/composition_vectors.json`. `hideFace` paints the box over a face,
 `FaceFinder` looks for one on the phone, and `PhotoLock` says whether kept photos may be read at all.
