@@ -10,9 +10,9 @@
 - **Training Stats (built, a page of Insights):** what changed by month, planned and done sessions, strength per lift, sets against the plan, balance, sets per week. A lift opens `Route.LiftStats`: Month, 3 Months or Year, records and plan changes marked, and rep records asked for when opened. The weight trend and measurements of the same API are on the Body page, as on iOS. The lift page links to the same lift's forecast.
 - **Fitness:** week, workouts, weight, steps and VO2 max trends read directly from Health Connect on the phone. Built against `FitnessSource`, see `docs/plans/phase-3-lane-c7-fitness.md`. Where Android differs: "min active" is the time in workouts, since Health Connect has no exercise minutes; a weight or a movement that did not load says so with Try Again, and is not called missing; no Sync or Connect button until Track H.
 - **Horizon (built, a sheet; the figure comes in Phase 5):** a slider from today to 12 weeks out, how tired each muscle would be, each forecast as a range bar, what-ifs, a lighter week worth considering, and what is missing when there is too little to forecast. A lift opens `Route.HorizonLift` over the sheet: fan chart, track record, last form check and how earlier forecasts landed. Opened from More, Insights, Today's body card, `khepri://horizon` and a lift's Training Stats page. The share card is an image at 4:5.
-- **Progress check (built):** front/side/back photos and measurements, camera, estimates (300 s), reminder cadence, first-vs-latest comparison (300 s), delete.
+- **Progress check (built):** numbers and then front/side/back photos, camera, faces hidden on the phone, a body fat range from a tape, photos (300 s) or both, BMI, waist to height, lean mass and the "weight at" slider on a page per check, trends with scans, a lock on kept photos, reminder cadence, first-vs-latest comparison (300 s), delete one check or every photo.
 - **Goals (built, a section of More):** list, detail (milestones add/edit/re-date/delete, progress notes, status, delete), goal form sheet.
-- **API:** insights (14), stats (5), training stats (6, built), horizon (3, built), progress checks (7, built), goals and milestones (11), `getXP`.
+- **API:** insights (14), stats (5), training stats (6, built), horizon (3, built), progress checks and scans (11, built), goals and milestones (11), `getXP`.
 - 14 screens use charts; build them on `:core:charts`.
 - **Tests to port:** Horizon, progress check.
 
@@ -67,7 +67,14 @@
 
 - **The form survives process death.** The camera often costs a phone the app behind it, so what was typed, the date and the
   chosen photos come back. The photos wait in the app's own cache folder, never the gallery, and go when the check is saved
-  or the form is left. One left by a process that ended goes at the first launch a day later.
+  or the form is left. One left by a process that ended goes at the first launch a day later. Where each face is hidden,
+  and a range that was read and not saved yet, come back too, so photos are never read twice for one check.
+- **Faces are hidden on the phone**, in every pose and before anything is sent. The form shows the very copy it sends. ML Kit
+  looks for the face; where it finds none the box starts where a head usually is, and the form says to place it.
+- **Kept photos are behind the phone's lock.** Until it is opened none is fetched, and it closes when the app leaves the
+  screen. The pages with photos are blank in the recents screen.
+- **Always a range.** The server's numbers are shown; only the line under the form works them out, and it is held to the
+  server's `composition_vectors.json` in metric and imperial. A trend breaks where the way of measuring changed.
 - **Back leaves the form**, as Cancel does. A swipe or a tap outside does not while there is something in it, as on iOS.
 - **Body photos are never on disk otherwise.** The page reads them again each time; nothing of this section is cached.
 - **The comparison section hides** when there is nothing to show and no provider may read photos. iOS keeps its

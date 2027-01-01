@@ -12,3 +12,6 @@ tested against the `insights-*`, `stats_*` and `lift_stats` goldens. Icons, verd
 this module does not depend on `:core:database`: trends are never on disk (design 6.5), so every open asks the server.
 A 404 is `AppError.NotFound` like any other error. The mappers in `remote/` are tested against every
 `trainingstats_*` golden; a month that is not `YYYY-MM` is `InvalidResponse`.
+
+`ProgressCheckRepositoryImpl` and `BodyScanRepositoryImpl` keep nothing. Photos go out as copies made in memory
+(`MaskedPhotoCopies`), with the face already hidden; `MlKitFaceDetection` runs on the phone with the model in the app.

@@ -1,9 +1,11 @@
 # Progress check, from the More section link: a check is due, so one is saved
-# with a photo and numbers, the waist and hips from an estimate that leaves the
-# weight as it was typed; the page then shows both, the two are compared, the
+# in two steps, numbers typed in and then a photo to keep; its result opens,
+# and behind it the page shows both. The first and latest are compared, the
 # reminder is changed, and the newer check is deleted, which takes the
-# comparison with it. Needs a new account with one earlier check, the local S3
-# and stub-ai.py for the backend's Anthropic client; see ../README.md.
+# comparison with it. The server reads no body fat off photos here, as it does
+# by default. Needs a new account with one earlier check, the local S3 and
+# stub-ai.py for the backend's Anthropic client; see ../README.md.
+# Rewritten 2027-01-01 for the two steps, and not run since.
 appId: ${APP_ID}
 ---
 - runFlow: ../common/sign-in.yaml
@@ -16,6 +18,28 @@ appId: ${APP_ID}
 - takeScreenshot: due
 - tapOn:
     id: "progress-new"
+- extendedWaitUntil:
+    visible:
+      id: "progress-weight"
+    timeout: 10000
+- tapOn:
+    id: "progress-weight"
+- inputText: "71.5"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: "progress-waist"
+    centerElement: true
+- tapOn:
+    id: "progress-waist"
+- inputText: "84.5"
+- hideKeyboard
+- takeScreenshot: numbers
+- scrollUntilVisible:
+    element:
+      id: "progress-next"
+- tapOn:
+    id: "progress-next"
 - extendedWaitUntil:
     visible:
       id: "pose-front"
@@ -40,44 +64,36 @@ appId: ${APP_ID}
     commands:
       - tapOn:
           text: "khepri-attach-photo.jpg"
-# Asked for only once a photo is there to read.
+# The photo with its face hidden: a test picture has none, so the box is to be placed.
+- extendedWaitUntil:
+    visible:
+      id: "preview-front"
+    timeout: 20000
 - scrollUntilVisible:
     element:
-      id: "progress-estimate"
-    centerElement: true
+      id: "progress-kept-note"
 - takeScreenshot: photo
 - scrollUntilVisible:
     element:
-      id: "progress-weight"
-    centerElement: true
+      id: "progress-save"
 - tapOn:
-    id: "progress-weight"
-- inputText: "71.5"
-- hideKeyboard
-- scrollUntilVisible:
-    element:
-      id: "progress-estimate"
-    direction: UP
-    centerElement: true
-- tapOn:
-    id: "progress-estimate"
+    id: "progress-save"
 - extendedWaitUntil:
     visible:
-      id: "progress-estimate-note"
+      id: "progress-result"
     timeout: 20000
-- takeScreenshot: estimate
-- tapOn:
-    id: "sheet-save"
+- takeScreenshot: result
+- back
 - extendedWaitUntil:
-    notVisible:
-      id: "progress-new-check"
-    timeout: 20000
+    visible:
+      id: "progress-check"
+    timeout: 10000
 - assertNotVisible:
     id: "progress-due"
-- extendedWaitUntil:
-    visible:
+- scrollUntilVisible:
+    element:
       id: "progress-compare"
-    timeout: 10000
+    centerElement: true
 - tapOn:
     id: "progress-compare"
 - extendedWaitUntil:
@@ -94,7 +110,7 @@ appId: ${APP_ID}
 - extendedWaitUntil:
     visible: "Next check: .*"
     timeout: 10000
-# What was typed and what was estimated were both saved with the photo.
+# Both numbers were saved with the photo.
 - scrollUntilVisible:
     element: ".*71.5 kg.*"
     centerElement: true
