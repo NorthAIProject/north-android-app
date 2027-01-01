@@ -18,7 +18,7 @@ Written 2026-12-31 at `600db8c6`: 146 rows ticked, 73 open. The numbers below ad
 | Work | Rows | State | Start with |
 |---|---|---|---|
 | Crew chat (E5): channels, live updates, unread badges | 9 | **Building**, `feat/crew-chat`, #46. Taken | Its plan, on that branch |
-| Workout reminders (Track R) | 3 | **Next** | Trial S6, below |
+| Workout reminders (Track R) | 3 | **Building**, `feat/workout-reminders`. Taken | Trial S6, below |
 | Widgets, share target, launcher shortcuts (Track W) | 5 | **Next** | A task plan; Track W in `plans/phase-4-system-integrations.md` |
 | Finding friends (E3): contacts, phone number, Facebook | 3 | **Next** | A task plan; Lane E, items 2 and 3, in `plans/phase-3-feature-lanes.md` |
 | Speech: dictation, spoken replies, the coach orb's voice, speaking a meal | 5 | **Next**, needs real phones | Trial S7 in `plans/phase-0-spikes.md` |
