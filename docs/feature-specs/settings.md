@@ -94,7 +94,7 @@ Lane D2:
   - The sync also runs about once an hour with the app closed, if the person allowed that; iOS is woken by Apple Health. The system decides when, so the page promises no time, only whether it is allowed ("Sync with Rumosol Closed"), which iOS has no need to say.
   - "Allow New Health Data" is about more than reading: saving workouts and the background are asked for with the kinds.
   - A failed read says that Health Connect did not answer. iOS shows the system's own words.
-- **Workout reminders** ("On this phone") are saved at once, as on iOS, not by the page's Save. Android adds a row while notifications are off, which asks for them or opens the system's settings, and one while exact alarms are not allowed, which opens the system's page for them.
+- **Workout reminders** ("On this phone") are saved at once, as on iOS, not by the page's Save. Switching them on with notifications off asks for the permission and opens nothing else. Android adds a row while notifications are off, which asks for them or opens the system's settings, and one while exact alarms are not allowed, which opens the system's page for them.
 - **Not yet:** dictation in Coaching Style.
 
 ## Done when

@@ -649,6 +649,7 @@ Read `WorkoutSession.swift` in full before starting; it is the specification.
 
 - Weekly from the plan, or up to 14 dated ones from the server's two-week schedule. Fire in the **account's** time zone (07:00 at home still fires at home-07:00 while travelling). Lead time can push a reminder into the previous day.
 - AlarmManager, one reminder at a time, from a schedule kept on the phone; set again on boot, when the app starts, when the exact-alarm permission is given, and whenever Training loads or is edited. A change of zone does not move an alarm (`docs/spikes/S6-alarms.md`).
+- The schedule is stored with its account and goes at sign-out, or at the next start if the process ended in the middle of one. A reminder counts down to the start and goes two hours after it.
 - Without the exact-alarm permission it comes within a minute of its time while the app is in use. After days without opening the app Android gives it one alarm an hour: then it can be five minutes late, or most of an hour early. Settings offers the permission; the app does not ask by itself.
 - Signing out forgets the schedule. iOS leaves it pending.
 - Rest-over alert: scheduled only if notification permission is granted; hidden while the app is in front.
