@@ -6,7 +6,15 @@ android {
 }
 
 dependencies {
+    implementation(project(":core:common"))
+    implementation(libs.kotlinx.coroutines.core)
     implementation(libs.kotlinx.serialization.json)
+    implementation(libs.mlkit.face.detection)
+    implementation(libs.okhttp)
     testImplementation(libs.mockwebserver)
     testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.androidx.test.ext.junit)
+    testImplementation(libs.robolectric.annotations)
+    testRuntimeOnly(libs.robolectric)
+    testRuntimeOnly(libs.junit.vintage.engine)
 }
