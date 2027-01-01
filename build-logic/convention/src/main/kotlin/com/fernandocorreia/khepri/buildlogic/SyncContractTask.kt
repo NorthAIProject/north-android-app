@@ -14,8 +14,8 @@ import org.gradle.api.tasks.options.Option
 import org.gradle.process.ExecOperations
 
 /**
- * Copies the API contract from `north-client` at the pinned commit into `contract/`: the spec, the medals file and
- * every `internal/<package>/testdata/<name>.golden.json` (as `golden/<name>.golden.json`; `profiles` goldens get a
+ * Copies the API contract from `north-client` at the pinned commit into `contract/`: the spec, the medals file, the body
+ * composition vectors the app's own maths is held to (as `vectors/`) and every `internal/<package>/testdata/<name>.golden.json` (as `golden/<name>.golden.json`; `profiles` goldens get a
  * `profiles-` prefix because `profile.golden.json` exists twice). Reads git objects with `git show`, never the working
  * tree. With `--check` it writes nothing and fails if any committed copy differs, is missing or is stale.
  */
@@ -77,6 +77,7 @@ abstract class SyncContractTask @Inject constructor(private val exec: ExecOperat
         when {
             path == "docs/api/openapi.yaml" -> "openapi.yaml"
             path == "docs/medals/medals.json" -> "medals.json"
+            path == COMPOSITION_VECTORS -> "vectors/composition_vectors.json"
             else ->
                 GOLDEN.matchEntire(path)?.destructured?.let { (pkg, name) ->
                     "golden/" + (if (pkg == "profiles") "profiles-" else "") + "$name.golden.json"
@@ -93,6 +94,7 @@ abstract class SyncContractTask @Inject constructor(private val exec: ExecOperat
     }
 
     private companion object {
+        const val COMPOSITION_VECTORS = "internal/progresschecks/testdata/composition_vectors.json"
         val GOLDEN = Regex("internal/([^/]+)/testdata/([^/]+)\\.golden\\.json")
     }
 }
