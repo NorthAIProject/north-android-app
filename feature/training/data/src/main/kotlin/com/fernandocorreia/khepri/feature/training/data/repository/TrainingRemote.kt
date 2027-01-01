@@ -39,7 +39,9 @@ constructor(private val api: TrainingApi, @AccountClock private val clock: Clock
 
     suspend fun created(intake: TrainingIntake): Outcome<PlanDetailDto> = plan { api.createPlan(intake.toDto()) }
 
-    suspend fun week(): Outcome<TrainingWeekDto> = week { api.getTrainingWeek() }
+    suspend fun week(next: Boolean = false): Outcome<TrainingWeekDto> = week {
+        api.getTrainingWeek(TrainingApi.WeekGetTrainingWeek.NEXT.takeIf { next })
+    }
 
     suspend fun saveWeek(request: WeekRequest, next: Boolean): Outcome<TrainingWeekDto> = week {
         api.setTrainingWeek(request.toDto(), TrainingApi.WeekSetTrainingWeek.NEXT.takeIf { next })

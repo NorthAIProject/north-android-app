@@ -35,6 +35,7 @@ constructor(
     private val remote: TrainingRemote,
     private val snapshots: AccountSnapshots,
     private val holder: HeldTraining,
+    private val reminders: PlanReminders,
     @AccountClock private val clock: Clock,
 ) {
     /** Two writes to disk never cross, so the last one written is the newest. */
@@ -82,7 +83,7 @@ constructor(
                         )
                     } else it
                 }
-                persist().also { readOthers(account) }
+                persist(account).also { readOthers(account) }
             }
         }
     }
@@ -110,7 +111,7 @@ constructor(
                 notice = TrainingNotice.ChangedElsewhere.takeIf { edited.superseded },
             )
         }
-        persist()
+        persist(account)
     }
 
     /** Shows [plan] as the followed one at once, then reads everything again. */
@@ -119,7 +120,7 @@ constructor(
             val others = it.stored?.others.orEmpty().filter { other -> other.id != plan.id }
             Held(StoredTraining(plan, others), clock.instant(), it.changes + 1, isEditing = it.isEditing)
         }
-        persist()
+        persist(account)
         load(account)
     }
 
@@ -130,7 +131,7 @@ constructor(
                 it.stored?.let { stored -> it.copy(stored = stored.copy(week = week), changes = it.changes + 1) } ?: it
             }
         if (hasPlan) {
-            persist()
+            persist(account)
             readOthers(account)
         } else {
             load(account)
@@ -149,8 +150,14 @@ constructor(
         held.stored?.week?.days.orEmpty().map { it.planId }.distinct().forEach { launch { read(account, it) } }
     }
 
-    private suspend fun persist(): Outcome<Unit> = disk.withLock {
-        held.stored?.let { snapshots.refresh(StoredTraining.SNAPSHOT, fetch = { Outcome.Ok(it) }) }
-            ?: Outcome.Err(AppError.SignedOut)
+    /** For a change that is not in what is shown: next week. */
+    fun remind(account: String): Unit = reminders.follow(account)
+
+    private suspend fun persist(account: String): Outcome<Unit> {
+        reminders.follow(account)
+        return disk.withLock {
+            held.stored?.let { snapshots.refresh(StoredTraining.SNAPSHOT, fetch = { Outcome.Ok(it) }) }
+                ?: Outcome.Err(AppError.SignedOut)
+        }
     }
 }

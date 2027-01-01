@@ -99,6 +99,7 @@
     <string name="allow_contacts_for_rumosol_in_settings">Allow Contacts for Rumosol in Settings to see who is already here.</string>
     <string name="allow_new_health_data">Allow New Health Data</string>
     <string name="allow_new_health_data_footer">Rumosol can now do more with Health Connect. Health Connect lists what is new, and you choose what to allow.</string>
+    <string name="allow_notifications">Allow notifications</string>
     <string name="allow_the_microphone_and_speech_2">Allow the microphone and speech recognition for Rumosol in Settings to dictate.</string>
     <string name="allowing">Allowing</string>
     <string name="already_checked_in_today">Already checked in today</string>
@@ -658,6 +659,7 @@
     <string name="from_apple_health_against_your_own_last">From Apple Health, against your own last four weeks. Connect it in Settings → Connections.</string>
     <string name="from_contacts">From Contacts</string>
     <string name="from_health_connect_against_your_usual">From Health Connect, against your own last four weeks. Connect it in Settings → Connections.</string>
+    <string name="from_the_start_times_on_this_phone">From the start times on your training days. Scheduled on this phone, so they arrive even offline.</string>
     <string name="from_the_start_times_on_your_training">From the start times on your training days. Scheduled on this iPhone, so they arrive even offline.</string>
     <string name="from_x_follow_that_plan_to_edit_its">From %1$s. Follow that plan to edit its sessions.</string>
     <string name="from_your_coach">From Your Coach</string>
@@ -1175,6 +1177,7 @@
     <string name="nothing_yet_finish_a_workout_keep_a">Nothing yet. Finish a workout, keep a streak or complete a goal, and it shows here.</string>
     <string name="notification">Notification</string>
     <string name="notifications">Notifications</string>
+    <string name="notifications_are_off_on_this_phone">Notifications are off for this app, so no reminder can arrive.</string>
     <string name="notifications_x_unread">Notifications, %1$d unread</string>
     <string name="now">Now</string>
     <string name="nudges">Nudges</string>
@@ -1210,6 +1213,7 @@
     <string name="on_target">On target</string>
     <string name="on_the_plate">On the plate</string>
     <string name="on_this_iphone">On this iPhone</string>
+    <string name="on_this_phone">On this phone</string>
     <string name="once_a_week">Once a week</string>
     <string name="once_an_evening_a_check_in_if_you_havent">Once an evening: a check-in if you haven\'t done one, otherwise a line in your journal.</string>
     <string name="once_connected_ask_it_things_like">Once connected, ask it things like:</string>
@@ -1384,9 +1388,11 @@
     <string name="rem">REM</string>
     <string name="remembered">Remembered</string>
     <string name="remind_after_x_days">Remind after %1$d days</string>
+    <string name="remind_at_the_exact_minute">Remind at the exact minute</string>
     <string name="remind_me">Remind me</string>
     <string name="reminder">Reminder</string>
     <string name="reminders">Reminders</string>
+    <string name="reminders_may_come_a_little_early">Android may bring reminders a little early unless you allow exact alarms.</string>
     <string name="remove">Remove</string>
     <string name="remove_attachment">Remove attachment</string>
     <string name="remove_day">Remove Day</string>
@@ -1990,6 +1996,7 @@
     <string name="why_it_matters_x">Why it matters: %1$s</string>
     <string name="widget">Widget</string>
     <string name="with_a_start_time_your_iphone_reminds">With a start time, your iPhone reminds you shortly before.</string>
+    <string name="with_a_start_time_your_phone_reminds">With a start time, your phone reminds you shortly before.</string>
     <string name="within_10_x_of_x_kcal">within 10%% of %1$d kcal</string>
     <string name="within_your_usual">Within your usual</string>
     <string name="wizard_health_title">Bring in Health Connect</string>
@@ -2005,6 +2012,7 @@
     <string name="working_sets_by_week">Working sets by week</string>
     <string name="workout">Workout</string>
     <string name="workout_done">Workout done</string>
+    <string name="workout_reminders">Workout reminders</string>
     <string name="workout_set_x_of_x">Set %1$d of %2$d</string>
     <string name="workout_time">Workout time</string>
     <string name="workout_up_next_set_x_of_x">Up next: set %1$d of %2$d</string>
@@ -2199,6 +2207,7 @@
     <string name="you_have_a_newer_check_since_compare">You have a newer check since. Compare again to include it.</string>
     <string name="you_have_no_macro_target_yet_work_it_out">You have no macro target yet. Work it out in Body &amp; Goal first; meal plans are built on it.</string>
     <string name="you_have_two_checks_with_photos_compare">You have two checks with photos. Compare them to see what changed.</string>
+    <string name="youll_get_a_reminder_at_the_start_time">You\'ll get a reminder at the start time, with a button to start. The web plan shows the same time.</string>
     <string name="youll_get_a_reminder_x_minutes_before">You\'ll get a reminder %1$d minutes before, with a button to start. The web plan shows the same time.</string>
     <string name="your_awards">Your awards</string>
     <string name="your_body_hasnt_caught_up_this_morning" formatted="false">Your body hasn\'t caught up this morning. Train about 60% of today\'s sets, or keep the plan.</string>

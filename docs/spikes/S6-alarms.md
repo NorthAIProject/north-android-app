@@ -37,3 +37,19 @@ The app stores a local time and a zone, works the instant out at each arming, an
 - **Taken away,** the exact alarm is gone, the process is stopped, and the app hears nothing. An inexact alarm set beside it stays.
 - **Another zone:** an alarm is an instant, so a change of the phone's zone does not move it. It came 7 ms late with no re-arming.
 - **Restart, then another zone:** the boot broadcast came 10 s after the start and set the alarm again. It came 70 ms late.
+- **An update** of the app keeps its alarms.
+- **A ration.** The system gives an app so many inexact alarms an hour: 10 in the `working` bucket, 2 in `frequent`, 1 in `rare`, and 7 through idle whatever the bucket (`dumpsys alarm`). In `rare`, a second one within the hour was put off by 41 minutes. An exact alarm with the permission is outside it: in deep idle, in `rare`, with the ration used, it came 76 ms late.
+- **Aimed early.** Since the system says how late it may be, an inexact alarm can be aimed so that its *latest* moment is the right one, and one that comes early waits again. In deep idle, without the permission, 12 minutes ahead in the `working` bucket: woken 195 s early, aimed again, and then 55 ms late. The plain inexact alarm was 9 minutes late in the same place.
+
+## Decision
+
+1. **Without the permission:** `setAndAllowWhileIdle`, aimed early as above. It waits again while the bucket has another alarm to give, and otherwise reminds early rather than late.
+2. **With it:** the exact alarm, and the inexact one beside it, since a permission taken away removes the first and tells nobody.
+3. **Before Android 12** the exact alarm alone: there is no permission to lose.
+4. **One reminder at a time** is set, always from a schedule kept on the phone. It is set again at boot, when the permission is given, when the app starts and when the schedule changes. Not for a change of zone, and not after an update.
+5. `USE_EXACT_ALARM` is for alarm clocks and calendars; the app asks for `SCHEDULE_EXACT_ALARM`, which the person gives on the system's page.
+
+## Follow-ups
+
+- **Android 9,** where the alarm is exact: shown by `maestro/reminder.sh`, which goes through a restart and another zone.
+- **A real phone:** a phone maker's battery saver, a whole night, and a restart that nobody unlocks. The stored schedule can be read only after the first unlock, and so is the boot broadcast sent.

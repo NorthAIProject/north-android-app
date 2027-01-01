@@ -24,6 +24,8 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.fernandocorreia.khepri.core.common.ReminderChoice
+import com.fernandocorreia.khepri.core.common.ReminderPermissions
 import com.fernandocorreia.khepri.core.designsystem.theme.Appearance
 import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.screenshot.ScreenshotHarness
@@ -74,6 +76,50 @@ class NotificationsPageTest {
         shots.fontScale = 2f
         compose.onNodeWithTag("notifications-photo-remind").performScrollTo()
         shots.capture("notifications_bottom_2x")
+    }
+
+    @Test
+    fun `this phone's workout reminders, and what Android does not allow yet`() {
+        state = loaded().copy(permissions = ReminderPermissions(exact = false))
+        show()
+        compose.onNodeWithTag("notifications-allow-exact").performScrollTo()
+        shots.capture("notifications_reminders")
+        shots.appearance = Appearance.Dark
+        shots.capture("notifications_reminders_dark")
+        shots.appearance = Appearance.Light
+        shots.language = "pt-PT"
+        shots.capture("notifications_reminders_pt_pt")
+        shots.language = "en"
+        shots.fontScale = 2f
+        compose.onNodeWithTag("notifications-allow-exact").performScrollTo()
+        shots.capture("notifications_reminders_2x")
+        shots.fontScale = 1f
+        state = loaded().copy(permissions = ReminderPermissions(notifications = false, exact = false))
+        compose.onNodeWithTag("notifications-allow").performScrollTo()
+        compose.onNodeWithTag("notifications-allow-exact").assertDoesNotExist()
+        shots.capture("notifications_reminders_blocked")
+        state = loaded().copy(picker = NotificationPicker.ReminderLead)
+        shots.captureScreen("notifications_reminders_menu")
+    }
+
+    @Test
+    fun `the reminder rows send what was chosen, and go while reminders are off`() {
+        state = loaded().copy(permissions = ReminderPermissions(exact = false))
+        show()
+        compose.onNodeWithTag("notifications-allow-exact").performScrollTo().performClick()
+        compose.onNodeWithTag("notifications-reminder-lead").performScrollTo().performClick()
+        compose.onNodeWithTag("notifications-before-workout").performScrollTo().assertIsOn().performClick()
+        assertEquals(
+            listOf(
+                NotificationsEvent.AllowExact,
+                NotificationsEvent.Open(NotificationPicker.ReminderLead),
+                NotificationsEvent.Remind(on = false),
+            ),
+            events,
+        )
+        state = state.copy(reminders = ReminderChoice(enabled = false))
+        compose.onNodeWithTag("notifications-reminder-lead").assertDoesNotExist()
+        compose.onNodeWithTag("notifications-allow-exact").assertDoesNotExist()
     }
 
     @Test

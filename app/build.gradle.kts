@@ -110,6 +110,7 @@ dependencies {
     implementation(project(":core:datastore"))
     implementation(project(":core:database"))
     implementation(project(":core:health"))
+    implementation(project(":core:notifications"))
     implementation(project(":core:navigation"))
     implementation(libs.datastore.preferences)
     implementation(libs.work.runtime)

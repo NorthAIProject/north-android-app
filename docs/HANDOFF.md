@@ -41,6 +41,12 @@ On `minified` these passed too: `onboarding`, `onboarding-resume`, `health-conne
 
 Open: a real phone with a real watch's data, and how long the first read takes there (39 calls and more per workout; 2 s on an idle emulator, many times that on a busy one). Before a release: the health permissions declaration in Play Console, which must also name saving workouts and reading in the background.
 
+## Workout reminders (Track R, `feat/workout-reminders`, #51)
+
+Plan and decisions in `docs/plans/phase-4-track-r-reminders.md`; what Android's alarms do in `docs/spikes/S6-alarms.md`. **State (2027-01-01):** written, and not proven. Training tells `:core:notifications` what is planned after every load, edit and saved week; it keeps that on the phone, sets one alarm at a time and has `:app` show the reminder. Settings → Notifications has the switch and the lead time; the plan's day says what will happen.
+
+Unfinished: the tests have not run yet, the new screenshots are not recorded, and neither are the flow `reminder` and `maestro/reminder.sh` (the process ended, another zone, a restart, Start Workout), which are written. After that: a review, and the three parity rows, which also need a real phone.
+
 ## The Health Connect trial
 
 Merged 2026-12-30 (#39). Plan in `docs/plans/phase-4-s4-health-connect.md`, result in `docs/spikes/S4-health-connect.md`. It passed on emulators: 90 days are readable with the history permission, and a worker reads in the background. On an early Android 14 there is no background read, and one returns nothing instead of failing, so a worker must check for the feature on every run. Throwaway code in `spikes/` and docs only. Track H can start from its decisions.

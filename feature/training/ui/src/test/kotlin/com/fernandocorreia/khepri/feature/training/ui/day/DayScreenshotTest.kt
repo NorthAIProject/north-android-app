@@ -69,7 +69,7 @@ class DayScreenshotTest {
             usualStart = LocalTime.of(18, 0),
             week = InWeek.Open(LocalDate.of(2026, 12, 21)),
         )
-    private var state by mutableStateOf(DayUiState(page, art = mapOf("goblet-squat" to artwork)))
+    private var state by mutableStateOf(DayUiState(page, art = mapOf("goblet-squat" to artwork), reminderLead = 15))
 
     private fun show() = shots.show { DayContent(state, { events += it }) }
 
@@ -142,6 +142,18 @@ class DayScreenshotTest {
         assertEquals(listOf(DayEvent.Swap(1), DayEvent.Remove(1)), events)
         compose.onNodeWithText("Hip thrust").performClick()
         assertEquals(DayEvent.Open("hip-thrust"), events.last())
+    }
+
+    @Test
+    fun `under the start time, what the phone will do about it`() {
+        show()
+        compose.onNodeWithText("15 minutes before", substring = true).assertExists()
+        state = state.copy(reminderLead = 0)
+        compose.onNodeWithText("You'll get a reminder at the start time", substring = true).assertExists()
+        state = state.copy(page = page.copy(day = day.copy(startTime = null)))
+        compose.onNodeWithText("your phone reminds you", substring = true).assertExists()
+        state = state.copy(reminderLead = null)
+        compose.onNodeWithText("remind", substring = true).assertDoesNotExist()
     }
 
     @Test

@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.fernandocorreia.khepri.core.common.AccountClock
 import com.fernandocorreia.khepri.core.common.ExerciseCatalog
+import com.fernandocorreia.khepri.core.common.WorkoutReminders
 import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.Outcome
 import com.fernandocorreia.khepri.core.navigation.AppDestination
@@ -49,6 +50,7 @@ constructor(
     private val navigator: Navigator,
     @AccountClock private val clock: Clock,
     catalog: ExerciseCatalog,
+    reminders: WorkoutReminders,
 ) : ViewModel() {
     private val thumbnails = Thumbnails(catalog, viewModelScope)
 
@@ -59,9 +61,15 @@ constructor(
     private var starting: Job? = null
 
     val state: StateFlow<DayUiState> =
-        combine(observe(), error, thumbnails.drawn) { cached, error, art ->
+        combine(observe(), error, thumbnails.drawn, reminders.choice) { cached, error, art, choice ->
                 val training = cached?.value
-                DayUiState(page(training, error), training?.notice, training?.isEditing == true, art)
+                DayUiState(
+                    page(training, error),
+                    training?.notice,
+                    training?.isEditing == true,
+                    art,
+                    choice.leadMinutes.takeIf { choice.enabled },
+                )
             }
             .onStart { launchRefresh() }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), DayUiState())

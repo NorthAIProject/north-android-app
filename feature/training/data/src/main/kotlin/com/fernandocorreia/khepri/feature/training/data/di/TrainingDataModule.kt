@@ -4,6 +4,7 @@ import com.fernandocorreia.khepri.core.api.endpoint.ActivityApi
 import com.fernandocorreia.khepri.core.api.endpoint.BodyApi
 import com.fernandocorreia.khepri.core.api.endpoint.ExercisesApi
 import com.fernandocorreia.khepri.core.common.ExerciseCatalog
+import com.fernandocorreia.khepri.core.common.PlannedSessions
 import com.fernandocorreia.khepri.core.common.SignOutCleaner
 import com.fernandocorreia.khepri.core.common.WorkoutDays
 import com.fernandocorreia.khepri.core.network.di.ApiServices
@@ -14,6 +15,7 @@ import com.fernandocorreia.khepri.feature.training.data.repository.IntakeReposit
 import com.fernandocorreia.khepri.feature.training.data.repository.LibraryRepositoryImpl
 import com.fernandocorreia.khepri.feature.training.data.repository.MuscleRepositoryImpl
 import com.fernandocorreia.khepri.feature.training.data.repository.PlannedWorkoutDays
+import com.fernandocorreia.khepri.feature.training.data.repository.RefreshedSessions
 import com.fernandocorreia.khepri.feature.training.data.repository.RemoteExerciseCatalog
 import com.fernandocorreia.khepri.feature.training.data.repository.TrainingRepositoryImpl
 import com.fernandocorreia.khepri.feature.training.data.repository.WeekRepositoryImpl
@@ -39,6 +41,8 @@ internal abstract class TrainingDataModule {
     @Binds internal abstract fun repository(impl: TrainingRepositoryImpl): TrainingRepository
 
     @Binds internal abstract fun workoutDays(impl: PlannedWorkoutDays): WorkoutDays
+
+    @Binds internal abstract fun plannedSessions(impl: RefreshedSessions): PlannedSessions
 
     @Binds internal abstract fun weeks(impl: WeekRepositoryImpl): WeekRepository
 

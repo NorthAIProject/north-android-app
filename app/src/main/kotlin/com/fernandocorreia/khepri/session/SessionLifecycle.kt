@@ -6,6 +6,7 @@ import androidx.lifecycle.ProcessLifecycleOwner
 import com.fernandocorreia.khepri.core.common.ApplicationScope
 import com.fernandocorreia.khepri.core.common.HealthConnection
 import com.fernandocorreia.khepri.core.common.SignedInState
+import com.fernandocorreia.khepri.core.common.WorkoutReminders
 import com.fernandocorreia.khepri.core.network.multipart.PhotoLeftovers
 import com.fernandocorreia.khepri.core.session.AppPhase
 import com.fernandocorreia.khepri.core.session.SessionManager
@@ -29,7 +30,8 @@ import kotlinx.coroutines.launch
  * sync: it builds [WorkoutReturn], so a workout left under way opens as soon as its account is signed in; it has
  * [AwardsCenter] ask what was earned at sign-in, after a write and each time the app comes forward; it has
  * [HealthConnection] send what is new at sign-in and each time the app comes forward; it has [WaitingCrewLink] ask
- * again about a crew's link nobody answered; and it clears the photos an earlier process left in the cache.
+ * again about a crew's link nobody answered; it has [WorkoutReminders] set its alarm again each time the app comes
+ * forward, since a forced stop takes it away; and it clears the photos an earlier process left in the cache.
  */
 class SessionLifecycle
 @Inject
@@ -40,6 +42,7 @@ constructor(
     private val awards: AwardsCenter,
     private val health: HealthConnection,
     private val crewLink: WaitingCrewLink,
+    private val reminders: WorkoutReminders,
     private val signedIn: SignedInState,
     private val leftovers: Provider<PhotoLeftovers>,
     @ApplicationScope private val scope: CoroutineScope,
@@ -60,6 +63,7 @@ constructor(
                         invites.redeem()
                         awards.refresh()
                         health.refresh()
+                        scope.launch { reminders.settle() }
                     }
                 }
             )

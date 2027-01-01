@@ -156,7 +156,12 @@ class AlarmActivity : Activity() {
         val count = intent.getIntExtra("count", 1)
         alarms.replace(
             (0 until count).flatMap { day ->
-                kinds.mapIndexed { index, kind -> Wanted(day * 10 + index, kind, first.plusDays(day.toLong()), zone) }
+                kinds.mapIndexed { index, kind ->
+                    // "idle@300" is due 300 s from now instead.
+                    val own = kind.substringAfter('@', "").toLongOrNull()
+                    val at = own?.let { Instant.now().plusSeconds(it).atZone(zone).toLocalDateTime().withNano(0) }
+                    Wanted(day * 10 + index, kind.substringBefore('@'), (at ?: first).plusDays(day.toLong()), zone)
+                }
             },
         )
     }

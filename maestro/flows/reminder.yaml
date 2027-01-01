@@ -1,0 +1,71 @@
+# Gets the app ready for maestro/reminder.sh: the plan's day in two days gets a start time, which is 07:00 in the
+# account's zone, and Settings has the phone remind 30 minutes before. That page also says what Android does not allow
+# yet: exact alarms, from Android 12. Needs a new account that has consented and follows a plan; see ../README.md.
+appId: ${APP_ID}
+---
+- runFlow: ../common/sign-in.yaml
+- runFlow: ../common/skip-tour.yaml
+- tapOn:
+    id: "tab-training"
+- extendedWaitUntil:
+    visible:
+      id: "plan-name"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "plan-day-.*"
+      text: ".*Pull.*"
+    centerElement: true
+- tapOn:
+    id: "plan-day-.*"
+    text: ".*Pull.*"
+- extendedWaitUntil:
+    visible:
+      text: ".*your phone reminds you.*"
+    timeout: 10000
+- tapOn:
+    id: "start-time"
+- extendedWaitUntil:
+    visible:
+      id: "starts-at"
+    timeout: 20000
+- assertVisible:
+    text: ".*15 minutes before.*"
+- extendedWaitUntil:
+    notVisible:
+      id: "day-saving"
+    timeout: 20000
+- takeScreenshot: day
+- tapOn:
+    id: "tab-more"
+- scrollUntilVisible:
+    element:
+      id: "more-row-settings"
+    direction: DOWN
+- tapOn:
+    id: "more-row-settings"
+- tapOn:
+    id: "settings-row-notifications"
+- extendedWaitUntil:
+    visible:
+      id: "notifications-page"
+    timeout: 15000
+- scrollUntilVisible:
+    element:
+      id: "notifications-reminder-lead"
+    centerElement: true
+- runFlow:
+    when:
+      true: ${SDK >= 31}
+    commands:
+      - assertVisible:
+          id: "notifications-allow-exact"
+- tapOn:
+    id: "notifications-reminder-lead"
+- tapOn: "30 minutes before"
+- extendedWaitUntil:
+    visible:
+      id: "notifications-reminder-lead"
+      text: ".*30 minutes before.*"
+    timeout: 10000
+- takeScreenshot: settings

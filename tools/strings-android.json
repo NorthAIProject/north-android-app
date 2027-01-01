@@ -847,5 +847,59 @@
     "es": "Una vez a la semana",
     "pt-PT": "Uma vez por semana",
     "pt-BR": "Uma vez por semana"
+  },
+  "workout_reminders": {
+    "en": "Workout reminders",
+    "es": "Recordatorios de entreno",
+    "pt-PT": "Lembretes de treino",
+    "pt-BR": "Lembretes de treino"
+  },
+  "on_this_phone": {
+    "en": "On this phone",
+    "es": "En este teléfono",
+    "pt-PT": "Neste telemóvel",
+    "pt-BR": "Neste celular"
+  },
+  "from_the_start_times_on_this_phone": {
+    "en": "From the start times on your training days. Scheduled on this phone, so they arrive even offline.",
+    "es": "Según las horas de inicio de tus días de entreno. Se programan en este teléfono, así que llegan incluso sin conexión.",
+    "pt-PT": "Com base nas horas de início dos teus dias de treino. São agendados neste telemóvel, por isso chegam mesmo sem ligação.",
+    "pt-BR": "Com base nos horários de início dos seus dias de treino. São agendados neste celular, então chegam mesmo offline."
+  },
+  "with_a_start_time_your_phone_reminds": {
+    "en": "With a start time, your phone reminds you shortly before.",
+    "es": "Si pones una hora de inicio, tu teléfono te lo recordará poco antes.",
+    "pt-PT": "Com uma hora de início, o teu telemóvel lembra-te pouco antes.",
+    "pt-BR": "Com um horário de início, seu celular lembra você pouco antes."
+  },
+  "youll_get_a_reminder_at_the_start_time": {
+    "en": "You'll get a reminder at the start time, with a button to start. The web plan shows the same time.",
+    "es": "Recibirás un recordatorio a la hora de inicio, con un botón para empezar. El plan en la web muestra la misma hora.",
+    "pt-PT": "Vais receber um lembrete à hora de início, com um botão para começar. O plano na web mostra a mesma hora.",
+    "pt-BR": "Você vai receber um lembrete no horário de início, com um botão para começar. O plano na web mostra o mesmo horário."
+  },
+  "remind_at_the_exact_minute": {
+    "en": "Remind at the exact minute",
+    "es": "Recordar en el minuto exacto",
+    "pt-PT": "Lembrar no minuto exato",
+    "pt-BR": "Lembrar no minuto exato"
+  },
+  "reminders_may_come_a_little_early": {
+    "en": "Android may bring reminders a little early unless you allow exact alarms.",
+    "es": "Android puede adelantar un poco los recordatorios si no permites las alarmas exactas.",
+    "pt-PT": "O Android pode adiantar um pouco os lembretes se não permitires alarmes exatos.",
+    "pt-BR": "O Android pode adiantar um pouco os lembretes se você não permitir alarmes exatos."
+  },
+  "notifications_are_off_on_this_phone": {
+    "en": "Notifications are off for this app, so no reminder can arrive.",
+    "es": "Las notificaciones de esta app están desactivadas, así que no puede llegar ningún recordatorio.",
+    "pt-PT": "As notificações desta app estão desligadas, por isso nenhum lembrete pode chegar.",
+    "pt-BR": "As notificações deste app estão desativadas, então nenhum lembrete pode chegar."
+  },
+  "allow_notifications": {
+    "en": "Allow notifications",
+    "es": "Permitir notificaciones",
+    "pt-PT": "Permitir notificações",
+    "pt-BR": "Permitir notificações"
   }
 }

@@ -1,11 +1,15 @@
 package com.fernandocorreia.khepri.feature.settings.ui.notifications
 
+import com.fernandocorreia.khepri.core.common.ReminderChoice
+import com.fernandocorreia.khepri.core.common.ReminderPermissions
 import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.Outcome
+import com.fernandocorreia.khepri.core.testing.FakeReminders
 import com.fernandocorreia.khepri.core.testing.MainDispatcherExtension
 import com.fernandocorreia.khepri.core.testing.immediateAccountWrites
 import com.fernandocorreia.khepri.feature.settings.domain.model.NotificationSettings
 import com.fernandocorreia.khepri.feature.settings.domain.model.StatsDigestCadence
+import com.fernandocorreia.khepri.feature.settings.domain.usecase.ChooseReminders
 import com.fernandocorreia.khepri.feature.settings.domain.usecase.LoadNotificationSettings
 import com.fernandocorreia.khepri.feature.settings.domain.usecase.SaveNotificationSettings
 import com.fernandocorreia.khepri.feature.settings.ui.FakeSettingsRepository
@@ -14,6 +18,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.cancelChildren
+import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import org.junit.jupiter.api.AfterEach
@@ -29,11 +34,17 @@ class NotificationsViewModelTest {
 
     private val repository = FakeSettingsRepository()
     private val watching = CoroutineScope(SupervisorJob())
+    private val reminders = FakeReminders()
+    private var allowed = ReminderPermissions()
+    private var plansRead = 0
 
     private fun build() =
         NotificationsViewModel(
                 LoadNotificationSettings(repository),
                 SaveNotificationSettings(repository, immediateAccountWrites()),
+                reminders,
+                ChooseReminders(reminders, { plansRead++ }, immediateAccountWrites()),
+                { allowed },
             )
             .also { model -> watching.launch(main.dispatcher) { model.state.collect {} } }
 
@@ -45,6 +56,48 @@ class NotificationsViewModelTest {
     }
 
     @AfterEach fun stop() = watching.cancel()
+
+    private fun NotificationsViewModel.asked(): List<NotificationsEffect> {
+        val seen = mutableListOf<NotificationsEffect>()
+        val job = watching.launch(main.dispatcher) { effects.toList(seen) }
+        settle()
+        job.cancel()
+        return seen
+    }
+
+    @Test
+    fun `workout reminders are kept at once, and Save has nothing to do with them`() {
+        val model = build()
+        settle()
+        assertEquals(ReminderChoice(), model.state.value.reminders)
+        model.send(NotificationsEvent.Open(NotificationPicker.ReminderLead))
+        model.send(NotificationsEvent.Remind(leadMinutes = 30))
+        assertEquals(ReminderChoice(enabled = true, leadMinutes = 30), reminders.choice.value)
+        assertNull(model.state.value.picker)
+        model.send(NotificationsEvent.Remind(on = false))
+        assertEquals(ReminderChoice(enabled = false, leadMinutes = 30), model.state.value.reminders)
+        assertFalse(model.state.value.canSave)
+        assertEquals(1, plansRead)
+        assertEquals(emptyList<Any>(), repository.sent)
+        assertEquals(emptyList<NotificationsEffect>(), model.asked())
+    }
+
+    @Test
+    fun `switching reminders on with notifications off asks for them, and the answer shows on coming back`() {
+        allowed = ReminderPermissions(notifications = false)
+        reminders.choice.value = ReminderChoice(enabled = false)
+        val model = build()
+        settle()
+        assertFalse(model.state.value.permissions.notifications)
+        model.send(NotificationsEvent.Remind(on = true))
+        assertEquals(listOf<NotificationsEffect>(NotificationsEffect.AskNotifications), model.asked())
+        assertTrue(reminders.choice.value.enabled)
+        allowed = ReminderPermissions(exact = false)
+        model.send(NotificationsEvent.InFront)
+        assertEquals(allowed, model.state.value.permissions)
+        model.send(NotificationsEvent.AllowExact)
+        assertEquals(listOf<NotificationsEffect>(NotificationsEffect.OpenExactAlarms), model.asked())
+    }
 
     @Test
     fun `a saved edit sends the whole card, coach switches it never touched still absent`() {

@@ -2,8 +2,13 @@ package com.fernandocorreia.khepri.feature.settings.ui.notifications
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.fernandocorreia.khepri.core.common.ReminderAccess
+import com.fernandocorreia.khepri.core.common.ReminderChoice
+import com.fernandocorreia.khepri.core.common.ReminderPermissions
+import com.fernandocorreia.khepri.core.common.WorkoutReminders
 import com.fernandocorreia.khepri.feature.settings.domain.model.NotificationSettings
 import com.fernandocorreia.khepri.feature.settings.domain.model.StatsDigestCadence
+import com.fernandocorreia.khepri.feature.settings.domain.usecase.ChooseReminders
 import com.fernandocorreia.khepri.feature.settings.domain.usecase.LoadNotificationSettings
 import com.fernandocorreia.khepri.feature.settings.domain.usecase.SaveNotificationSettings
 import com.fernandocorreia.khepri.feature.settings.ui.edit.Editable
@@ -11,17 +16,22 @@ import com.fernandocorreia.khepri.feature.settings.ui.edit.EditableCard
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.LocalTime
 import javax.inject.Inject
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 /**
  * Settings → Notifications (iOS `NotificationSettings`): what the server sends and when, saved from the top bar. A
  * digest cadence this build does not know shows unpicked and keeps Save off until one is. A reload keeps unsaved edits.
- * Which picker is open is not kept across process death: the edits it belongs to are not either.
+ * Which picker is open is not kept across process death: the edits it belongs to are not either. The workout reminders
+ * are this phone's own, and changed at once.
  */
 @HiltViewModel
 class NotificationsViewModel
@@ -29,17 +39,23 @@ class NotificationsViewModel
 constructor(
     load: LoadNotificationSettings,
     private val saveSettings: SaveNotificationSettings,
+    reminders: WorkoutReminders,
+    private val chooseReminders: ChooseReminders,
+    private val access: ReminderAccess,
 ) : ViewModel() {
     private val card = EditableCard(viewModelScope, { load() })
     private val picker = MutableStateFlow<NotificationPicker?>(null)
+    private val permissions = MutableStateFlow(access.read())
+    private val asks = Channel<NotificationsEffect>(Channel.BUFFERED)
+    val effects: Flow<NotificationsEffect> = asks.receiveAsFlow()
 
     val state: StateFlow<NotificationsUiState> =
-        combine(card.state, picker, ::NotificationsUiState)
+        combine(card.state, picker, reminders.choice, permissions, ::NotificationsUiState)
             .onStart { card.load() }
             .stateIn(
                 viewModelScope,
                 SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
-                NotificationsUiState(card.state.value, picker.value),
+                NotificationsUiState(card.state.value, picker.value, permissions = permissions.value),
             )
 
     fun onEvent(event: NotificationsEvent) {
@@ -74,6 +90,22 @@ constructor(
             NotificationsEvent.Save ->
                 if (NotificationsUiState(card.state.value).canSave) card.save({ saveSettings(it) })
             NotificationsEvent.Retry -> card.load()
+            is NotificationsEvent.Remind -> remind(event)
+            NotificationsEvent.InFront -> permissions.value = access.read()
+            NotificationsEvent.AllowNotifications -> asks.trySend(NotificationsEffect.AskNotifications)
+            NotificationsEvent.AllowExact -> asks.trySend(NotificationsEffect.OpenExactAlarms)
+        }
+    }
+
+    /** Kept at once, without Save: it is this phone's, not the server's. */
+    private fun remind(event: NotificationsEvent.Remind) {
+        open(null)
+        val before = state.value.reminders
+        val choice = ReminderChoice(event.on ?: before.enabled, event.leadMinutes ?: before.leadMinutes)
+        if (choice == before) return
+        viewModelScope.launch { chooseReminders(choice) }
+        if (choice.enabled && !before.enabled && !access.read().notifications) {
+            asks.trySend(NotificationsEffect.AskNotifications)
         }
     }
 
@@ -85,6 +117,9 @@ constructor(
         /** iOS's steppers: a photo every 1 to 90 days, a reminder 0 to 30 days after. */
         val EVERY_DAYS: IntRange = 1..90
         val REMIND_DAYS: IntRange = 0..30
+
+        /** How many minutes before a workout its reminder can come (iOS). */
+        val LEADS: List<Int> = listOf(0, 5, 10, 15, 30, 60)
         private const val STOP_TIMEOUT_MS = 5_000L
     }
 }
@@ -93,6 +128,8 @@ constructor(
 data class NotificationsUiState(
     val settings: Editable<NotificationSettings> = Editable(),
     val picker: NotificationPicker? = null,
+    val reminders: ReminderChoice = ReminderChoice(),
+    val permissions: ReminderPermissions = ReminderPermissions(),
 ) {
     /** A cadence this build does not know is never sent back: Save waits until one is picked. */
     val needsCadence: Boolean
@@ -114,6 +151,7 @@ enum class NotificationPicker {
     StatsDigest,
     QuietStart,
     QuietEnd,
+    ReminderLead,
 }
 
 /**
@@ -186,4 +224,21 @@ sealed interface NotificationsEvent {
     data object Save : NotificationsEvent
 
     data object Retry : NotificationsEvent
+
+    /** Before each workout: on or off, or how early. What is null stays as it is. */
+    data class Remind(val on: Boolean? = null, val leadMinutes: Int? = null) : NotificationsEvent
+
+    /** The page came to the front, perhaps back from the system's settings. */
+    data object InFront : NotificationsEvent
+
+    data object AllowNotifications : NotificationsEvent
+
+    data object AllowExact : NotificationsEvent
+}
+
+/** What only the system can give. */
+sealed interface NotificationsEffect {
+    data object AskNotifications : NotificationsEffect
+
+    data object OpenExactAlarms : NotificationsEffect
 }

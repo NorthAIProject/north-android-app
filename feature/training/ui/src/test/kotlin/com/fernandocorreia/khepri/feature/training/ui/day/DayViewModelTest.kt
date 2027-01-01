@@ -1,12 +1,14 @@
 package com.fernandocorreia.khepri.feature.training.ui.day
 
 import com.fernandocorreia.khepri.core.common.Cached
+import com.fernandocorreia.khepri.core.common.ReminderChoice
 import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.Outcome
 import com.fernandocorreia.khepri.core.navigation.AppDestination
 import com.fernandocorreia.khepri.core.navigation.Route
 import com.fernandocorreia.khepri.core.navigation.Sheet
 import com.fernandocorreia.khepri.core.testing.FakeDataChangeBus
+import com.fernandocorreia.khepri.core.testing.FakeReminders
 import com.fernandocorreia.khepri.core.testing.MainDispatcherExtension
 import com.fernandocorreia.khepri.core.testing.immediateAccountWrites
 import com.fernandocorreia.khepri.feature.training.domain.model.PlanEdit
@@ -43,6 +45,7 @@ class DayViewModelTest {
     private val repository = FakeTrainingRepository()
     private val navigator = FakeNavigator()
     private val catalog = FakeExerciseCatalog()
+    private val reminders = FakeReminders()
     private val watching = CoroutineScope(SupervisorJob())
     private val offline = Outcome.Err(AppError.Network(interrupted = false))
     private lateinit var model: DayViewModel
@@ -66,6 +69,7 @@ class DayViewModelTest {
                 navigator,
                 Clock.fixed(NOW, ZoneOffset.UTC),
                 catalog,
+                reminders,
             )
         watching.launch(main.dispatcher) { model.state.collect {} }
         settle()
@@ -98,6 +102,19 @@ class DayViewModelTest {
             ),
             repository.edits,
         )
+    }
+
+    @Test
+    fun `it knows how early the phone reminds, and when it does not`() {
+        stored()
+        open(DayTarget(0))
+        assertEquals(15, state.reminderLead)
+        reminders.choice.value = ReminderChoice(enabled = true, leadMinutes = 0)
+        settle()
+        assertEquals(0, state.reminderLead)
+        reminders.choice.value = ReminderChoice(enabled = false)
+        settle()
+        assertEquals(null, state.reminderLead)
     }
 
     @Test

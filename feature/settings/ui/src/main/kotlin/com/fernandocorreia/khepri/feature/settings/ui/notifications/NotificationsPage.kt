@@ -7,15 +7,20 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
+import com.fernandocorreia.khepri.core.ui.CollectEffects
 import com.fernandocorreia.khepri.core.ui.GroupedSection
 import com.fernandocorreia.khepri.core.ui.MenuRow
+import com.fernandocorreia.khepri.core.ui.NavigationRow
 import com.fernandocorreia.khepri.core.ui.R
 import com.fernandocorreia.khepri.core.ui.StepperRow
 import com.fernandocorreia.khepri.core.ui.SwitchRow
 import com.fernandocorreia.khepri.core.ui.TimeDialog
 import com.fernandocorreia.khepri.core.ui.TimeRow
+import com.fernandocorreia.khepri.core.ui.rememberExactAlarmSettings
+import com.fernandocorreia.khepri.core.ui.rememberNotificationAllow
 import com.fernandocorreia.khepri.feature.settings.domain.model.NotificationSettings
 import com.fernandocorreia.khepri.feature.settings.domain.model.StatsDigestCadence
 import com.fernandocorreia.khepri.feature.settings.ui.edit.Editable
@@ -28,12 +33,24 @@ internal fun NotificationsPage(
     viewModel: NotificationsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val allowNotifications = rememberNotificationAllow()
+    val allowExact = rememberExactAlarmSettings()
+    CollectEffects(viewModel.effects) {
+        when (it) {
+            NotificationsEffect.AskNotifications -> allowNotifications()
+            NotificationsEffect.OpenExactAlarms -> allowExact()
+        }
+    }
+    LifecycleResumeEffect(viewModel) {
+        viewModel.onEvent(NotificationsEvent.InFront)
+        onPauseOrDispose {}
+    }
     NotificationsContent(state, viewModel::onEvent, onBack, modifier)
 }
 
 /**
  * iOS `NotificationSettings`: nudges, the coach's own messages, what is written for the person and when, the evening
- * reflection, quiet hours and progress photos. Saved from the top bar.
+ * reflection, quiet hours and progress photos, saved from the top bar; and this phone's own workout reminders.
  */
 @Composable
 internal fun NotificationsContent(
@@ -88,6 +105,7 @@ internal fun NotificationsContent(
             }
         }
         QuietHours(state, settings, onEvent, toggle)
+        OnThisPhone(state, onEvent)
         GroupedSection {
             Toggle(NotificationSwitch.PhotoAsk, R.string.ask_for_progress_photos, settings, toggle)
             if (settings.photoAskEnabled) {
@@ -186,6 +204,55 @@ private fun QuietHours(
         )
     }
 }
+
+/** iOS `WorkoutReminderSection`, and what Android must allow for it. */
+@Composable
+private fun OnThisPhone(state: NotificationsUiState, onEvent: (NotificationsEvent) -> Unit) {
+    GroupedSection(
+        header = stringResource(R.string.on_this_phone),
+        footer = stringResource(R.string.from_the_start_times_on_this_phone),
+    ) {
+        SwitchRow(
+            label = stringResource(R.string.before_each_workout),
+            checked = state.reminders.enabled,
+            onCheckedChange = { onEvent(NotificationsEvent.Remind(on = it)) },
+            modifier = Modifier.testTag("notifications-before-workout"),
+        )
+        if (state.reminders.enabled) {
+            val leads = NotificationsViewModel.LEADS.map { it to leadText(it) }
+            MenuRow(
+                label = stringResource(R.string.remind_me),
+                value = leadText(state.reminders.leadMinutes),
+                options = leads,
+                chosen = state.reminders.leadMinutes,
+                open = state.picker == NotificationPicker.ReminderLead,
+                onOpen = { onEvent(NotificationsEvent.Open(NotificationPicker.ReminderLead)) },
+                onDismiss = { onEvent(NotificationsEvent.Close) },
+                onPick = { onEvent(NotificationsEvent.Remind(leadMinutes = it)) },
+                tag = "notifications-reminder-lead",
+            )
+            if (!state.permissions.notifications) {
+                NavigationRow(
+                    label = stringResource(R.string.allow_notifications),
+                    onClick = { onEvent(NotificationsEvent.AllowNotifications) },
+                    modifier = Modifier.testTag("notifications-allow"),
+                    detail = stringResource(R.string.notifications_are_off_on_this_phone),
+                )
+            } else if (!state.permissions.exact) {
+                NavigationRow(
+                    label = stringResource(R.string.remind_at_the_exact_minute),
+                    onClick = { onEvent(NotificationsEvent.AllowExact) },
+                    modifier = Modifier.testTag("notifications-allow-exact"),
+                    detail = stringResource(R.string.reminders_may_come_a_little_early),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun leadText(minutes: Int): String =
+    if (minutes == 0) stringResource(R.string.at_the_start_time) else stringResource(R.string.x_minutes_before, minutes)
 
 @Composable
 private fun Toggle(
