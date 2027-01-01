@@ -59,6 +59,7 @@ import com.fernandocorreia.khepri.core.ui.LocalReduceMotion
 import com.fernandocorreia.khepri.core.ui.R
 import com.fernandocorreia.khepri.core.ui.description
 import com.fernandocorreia.khepri.core.ui.rememberHealthAsk
+import com.fernandocorreia.khepri.core.ui.rememberNotificationAsk
 import com.fernandocorreia.khepri.feature.onboarding.domain.model.WizardStep
 import com.fernandocorreia.khepri.feature.onboarding.ui.R as OnboardingR
 import com.fernandocorreia.khepri.feature.onboarding.ui.wizard.steps.FocusStep
@@ -67,7 +68,6 @@ import com.fernandocorreia.khepri.feature.onboarding.ui.wizard.steps.HealthStep
 import com.fernandocorreia.khepri.feature.onboarding.ui.wizard.steps.NotificationsStep
 import com.fernandocorreia.khepri.feature.onboarding.ui.wizard.steps.StyleStep
 import com.fernandocorreia.khepri.feature.onboarding.ui.wizard.steps.WelcomeStep
-import com.fernandocorreia.khepri.feature.onboarding.ui.wizard.steps.rememberNotificationAsk
 
 /** The widest the wizard's column grows on a tablet or in landscape. */
 internal const val WIZARD_MAX_WIDTH = 560

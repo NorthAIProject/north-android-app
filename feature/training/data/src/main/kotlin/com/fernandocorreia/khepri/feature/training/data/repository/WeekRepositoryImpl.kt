@@ -30,10 +30,10 @@ constructor(
         }
 
     override suspend fun save(request: WeekRequest, next: Boolean): Outcome<Unit> = holder.signedIn { account ->
-        remote.saveWeek(request, next).map { if (!next) shelf.show(account, it) }
+        remote.saveWeek(request, next).map { if (next) shelf.remind(account) else shelf.show(account, it) }
     }
 
     override suspend fun reset(next: Boolean): Outcome<Unit> = holder.signedIn { account ->
-        remote.resetWeek(next).map { if (!next) shelf.show(account, it) }
+        remote.resetWeek(next).map { if (next) shelf.remind(account) else shelf.show(account, it) }
     }
 }

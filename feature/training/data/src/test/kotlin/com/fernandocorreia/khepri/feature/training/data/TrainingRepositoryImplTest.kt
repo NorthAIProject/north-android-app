@@ -12,6 +12,7 @@ import com.fernandocorreia.khepri.core.api.model.ExerciseListDto
 import com.fernandocorreia.khepri.core.api.model.ExerciseSummaryDto
 import com.fernandocorreia.khepri.core.common.AccountWrites
 import com.fernandocorreia.khepri.core.common.DispatcherProvider
+import com.fernandocorreia.khepri.core.common.ReminderSchedule
 import com.fernandocorreia.khepri.core.common.SignOutReason
 import com.fernandocorreia.khepri.core.common.SignedInState
 import com.fernandocorreia.khepri.core.database.KhepriDatabase
@@ -20,10 +21,12 @@ import com.fernandocorreia.khepri.core.database.snapshot.SnapshotCache
 import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.Outcome
 import com.fernandocorreia.khepri.core.network.khepriRetrofit
+import com.fernandocorreia.khepri.core.testing.FakeReminders
 import com.fernandocorreia.khepri.feature.training.data.local.StoredTraining
 import com.fernandocorreia.khepri.feature.training.data.repository.ExerciseFinderImpl
 import com.fernandocorreia.khepri.feature.training.data.repository.HeldTraining
 import com.fernandocorreia.khepri.feature.training.data.repository.IntakeRepositoryImpl
+import com.fernandocorreia.khepri.feature.training.data.repository.PlanReminders
 import com.fernandocorreia.khepri.feature.training.data.repository.PlannedWorkoutDays
 import com.fernandocorreia.khepri.feature.training.data.repository.TrainingRemote
 import com.fernandocorreia.khepri.feature.training.data.repository.TrainingRepositoryImpl
@@ -89,6 +92,7 @@ class TrainingRepositoryImplTest {
     private val accountScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val snapshots by lazy { AccountSnapshots(cache, Provider { signedIn }, accountScope, clock) }
     private val holder = HeldTraining(Provider { signedIn })
+    private val reminders = FakeReminders()
     private lateinit var repository: TrainingRepositoryImpl
     private lateinit var weeks: WeekRepositoryImpl
     private lateinit var intake: IntakeRepositoryImpl
@@ -102,7 +106,8 @@ class TrainingRepositoryImplTest {
         val retrofit = khepriRetrofit(web.url("/").toString(), client)
         val api = retrofit.create(TrainingApi::class.java)
         val remote = TrainingRemote(api, clock)
-        val shelf = TrainingShelf(remote, snapshots, holder, clock)
+        val plan = PlanReminders(remote, holder, reminders, FakeZone(null), clock, accountScope)
+        val shelf = TrainingShelf(remote, snapshots, holder, plan, clock)
         repository = TrainingRepositoryImpl(api, remote, shelf, holder, AccountWrites(accountScope))
         weeks = WeekRepositoryImpl(api, remote, shelf, holder)
         intake = IntakeRepositoryImpl(api, remote, shelf, holder)
@@ -466,6 +471,38 @@ class TrainingRepositoryImplTest {
         assertTrue(days.day("v1", 0, "Monday") is Outcome.Ok)
         assertTrue(days.day("p2", 0, "Monday") is Outcome.Err)
         assertEquals(Outcome.Err(AppError.NotFound(null)), days.day("v1", 5, "Monday"))
+    }
+
+    private fun times(schedule: ReminderSchedule) = schedule.sessions.map { "${it.time}" }
+
+    @Test
+    fun `a load, an edit and a saved week each change what is reminded of`() = runTest {
+        server.plan(planDto("v1", "06:00"))
+        server.week(weekDto(sessionDto("v1", date = "2026-10-08").copy(startTime = "06:00")))
+        repository.refresh()
+        reminders.await { times(it) == listOf("06:00") }
+
+        startTimeAnswers("v2", "07:00")
+        server.plan(planDto("v2", "07:00"))
+        server.week(weekDto(sessionDto("v2", date = "2026-10-08").copy(startTime = "07:00")))
+        repository.edit("v1", SEVEN)
+        reminders.await { times(it) == listOf("07:00") }
+
+        val next = TrainingServer.weekAnswer(weekDto(sessionDto("v2", date = "2026-10-13").copy(startTime = "09:30")))
+        server.answer("PUT training/week?week=next", next)
+        server.answer("GET training/week?week=next", next)
+        weeks.save(WeekRequest.forCount("v2", 1), next = true)
+        reminders.await { times(it) == listOf("07:00", "09:30") }
+        assertEquals("a", reminders.followed.value?.first)
+    }
+
+    @Test
+    fun `what is painted from disk, with no connection, changes nothing that is reminded of`() = runTest {
+        seed(StoredTraining(planDto("v1", "06:00")))
+        web.close()
+        assertTrue(repository.refresh() is Outcome.Err)
+        assertEquals("v1", shown().plan?.id)
+        assertNull(reminders.followed.value)
     }
 
     private fun exercise(name: String, sets: Int, thisWeek: Int? = null) =

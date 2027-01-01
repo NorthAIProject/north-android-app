@@ -99,6 +99,7 @@
     <string name="allow_contacts_for_rumosol_in_settings">Permite el acceso a Contactos para Rumosol en Ajustes para ver quién ya está aquí.</string>
     <string name="allow_new_health_data">Permitir nuevos datos de salud</string>
     <string name="allow_new_health_data_footer">Rumosol ahora puede hacer más con Health Connect. Health Connect muestra lo nuevo y tú eliges qué permitir.</string>
+    <string name="allow_notifications">Permitir notificaciones</string>
     <string name="allow_the_microphone_and_speech_2">Permite el micrófono y el reconocimiento de voz para Rumosol en Ajustes para dictar.</string>
     <string name="allowing">Permitiendo</string>
     <string name="already_checked_in_today">Ya te registraste hoy</string>
@@ -653,6 +654,7 @@
     <string name="from_apple_health_against_your_own_last">De Apple Health, comparado con tus últimas cuatro semanas. Conéctalo en Ajustes → Conexiones.</string>
     <string name="from_contacts">De Contactos</string>
     <string name="from_health_connect_against_your_usual">De Health Connect, comparado con tus últimas cuatro semanas. Conéctalo en Ajustes → Conexiones.</string>
+    <string name="from_the_start_times_on_this_phone">Según las horas de inicio de tus días de entreno. Se programan en este teléfono, así que llegan incluso sin conexión.</string>
     <string name="from_the_start_times_on_your_training">Según las horas de inicio de tus días de entreno. Se programan en este iPhone, así que llegan incluso sin conexión.</string>
     <string name="from_x_follow_that_plan_to_edit_its">De %1$s. Sigue ese plan para editar sus sesiones.</string>
     <string name="from_your_coach">De tu coach</string>
@@ -1169,6 +1171,7 @@
     <string name="nothing_yet_finish_a_workout_keep_a">Aún no hay nada. Termina un entreno, mantén una racha o completa un objetivo, y aparecerá aquí.</string>
     <string name="notification">Notificación</string>
     <string name="notifications">Notificaciones</string>
+    <string name="notifications_are_off_on_this_phone">Las notificaciones de esta app están desactivadas, así que no puede llegar ningún recordatorio.</string>
     <string name="notifications_x_unread">Notificaciones, %1$d sin leer</string>
     <string name="now">Ahora</string>
     <string name="nudges">Avisos</string>
@@ -1204,6 +1207,7 @@
     <string name="on_target">En objetivo</string>
     <string name="on_the_plate">En el plato</string>
     <string name="on_this_iphone">En este iPhone</string>
+    <string name="on_this_phone">En este teléfono</string>
     <string name="once_a_week">Una vez a la semana</string>
     <string name="once_an_evening_a_check_in_if_you_havent">Una vez por la noche: un registro diario si no lo has hecho; si no, una línea en tu diario.</string>
     <string name="once_connected_ask_it_things_like">Una vez conectado, pregúntale cosas como:</string>
@@ -1377,6 +1381,7 @@
     <string name="rem">Fase REM</string>
     <string name="remembered">Recordado</string>
     <string name="remind_after_x_days">Recordar tras %1$d días</string>
+    <string name="remind_at_the_exact_minute">Recordar en el minuto exacto</string>
     <string name="remind_me">Recordármelo</string>
     <string name="reminder">Recordatorio</string>
     <string name="reminders">Recordatorios</string>
@@ -1979,8 +1984,10 @@
     <string name="why_it_matters_x">Por qué importa: %1$s</string>
     <string name="widget">Widget</string>
     <string name="with_a_start_time_your_iphone_reminds">Si pones una hora de inicio, tu iPhone te lo recordará poco antes.</string>
+    <string name="with_a_start_time_your_phone_reminds">Si pones una hora de inicio, tu teléfono te lo recordará poco antes.</string>
     <string name="within_10_x_of_x_kcal">dentro del 10%% de %1$d kcal</string>
     <string name="within_your_usual">Dentro de lo habitual</string>
+    <string name="without_exact_alarms_a_reminder_can_come_early">Sin alarmas exactas, un recordatorio puede llegar antes, sobre todo tras varios días sin abrir la app.</string>
     <string name="wizard_health_title">Traer Health Connect</string>
     <string name="woke_up">Te despertaste</string>
     <string name="work">Trabajo</string>
@@ -1994,6 +2001,7 @@
     <string name="working_sets_by_week">Series efectivas por semana</string>
     <string name="workout">Entreno</string>
     <string name="workout_done">Entreno hecho</string>
+    <string name="workout_reminders">Recordatorios de entreno</string>
     <string name="workout_set_x_of_x">Serie %1$d de %2$d</string>
     <string name="workout_time">Hora del entreno</string>
     <string name="workout_up_next_set_x_of_x">A continuación: serie %1$d de %2$d</string>
@@ -2191,6 +2199,7 @@
     <string name="you_have_a_newer_check_since_compare">Tienes un registro más reciente. Vuelve a comparar para incluirlo.</string>
     <string name="you_have_no_macro_target_yet_work_it_out">Aún no tienes objetivo de macros. Calcúlalo primero en Cuerpo y objetivo; los planes de comidas se basan en él.</string>
     <string name="you_have_two_checks_with_photos_compare">Tienes dos registros con fotos. Compáralos para ver qué ha cambiado.</string>
+    <string name="youll_get_a_reminder_at_the_start_time">Recibirás un recordatorio a la hora de inicio, con un botón para empezar. El plan en la web muestra la misma hora.</string>
     <string name="youll_get_a_reminder_x_minutes_before">Recibirás un recordatorio %1$d minutos antes, con un botón para empezar. El plan en la web muestra la misma hora.</string>
     <string name="your_awards">Tus premios</string>
     <string name="your_body_hasnt_caught_up_this_morning" formatted="false">Tu cuerpo no se ha recuperado esta mañana. Haz alrededor del 60% de las series de hoy, o mantén el plan.</string>

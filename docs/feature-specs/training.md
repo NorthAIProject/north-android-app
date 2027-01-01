@@ -34,7 +34,8 @@ Activity history and the log-activity sheet belong to this module, but their Swi
 
 ## Where Android differs
 
-- **Reminders are Phase 4.** The start time is saved and shown; its footer says nothing about a reminder until they exist. Dictating the goal of a new plan is Phase 4 too, as in the coach.
+- **Under the start time** stands what the phone will do about it, and nothing while reminders or notifications are off; iOS promises one then too. A reminder at the start time has its own words, not "0 minutes before".
+- **Not yet:** dictating the goal of a new plan, as in the coach.
 - **Exercise rows** have a visible menu (sets and reps, swap, move, remove) as well as the swipes; iOS has a touch-and-hold menu.
 - **A plan with no number of weeks** (an imported one) says only its days a week. iOS says "0 weeks".
 - **Offline** the plan, this week and the unfiltered library open from what is kept, with a line that says they may be old. A kept plan is not edited until the server has answered. The history and the heat of the muscles are never written to disk.

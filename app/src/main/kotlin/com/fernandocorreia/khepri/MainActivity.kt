@@ -28,6 +28,7 @@ import com.fernandocorreia.khepri.feature.auth.ui.consent.AiConsentScreen
 import com.fernandocorreia.khepri.feature.auth.ui.navigation.SignedOutRoot
 import com.fernandocorreia.khepri.feature.onboarding.ui.wizard.WizardScreen
 import com.fernandocorreia.khepri.feature.settings.domain.appearance.AppearanceChoice
+import com.fernandocorreia.khepri.reminders.ReminderNotification
 import com.fernandocorreia.khepri.shell.AppViewModel
 import com.fernandocorreia.khepri.shell.MainTabs
 import com.fernandocorreia.khepri.shell.ScopedViewModels
@@ -42,6 +43,8 @@ class MainActivity : AppCompatActivity() {
     @Inject lateinit var installers: Set<@JvmSuppressWildcards EntryInstaller>
 
     @Inject lateinit var appearance: AppearanceChoice
+
+    @Inject lateinit var reminders: ReminderNotification
 
     /**
      * Below API 33 AppCompat reads the app's own language here, and stores a new one, both on the main thread: a tag in
@@ -91,6 +94,7 @@ class MainActivity : AppCompatActivity() {
 
     /** Hands a link to the navigator; an own web link it does not know opens in the browser. Either way, once. */
     private fun consume(intent: Intent) {
+        reminders.opened(intent)
         setIntent(LinkIntent.consume(intent, navigator::open, ::openInBrowser))
     }
 

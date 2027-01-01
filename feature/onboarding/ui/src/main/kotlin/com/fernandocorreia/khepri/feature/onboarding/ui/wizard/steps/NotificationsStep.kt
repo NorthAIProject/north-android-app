@@ -1,16 +1,7 @@
 package com.fernandocorreia.khepri.feature.onboarding.ui.wizard.steps
 
-import android.Manifest
-import android.content.pm.PackageManager
-import android.os.Build
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.fernandocorreia.khepri.core.ui.R
 import com.fernandocorreia.khepri.feature.onboarding.ui.R as OnboardingR
@@ -46,25 +37,5 @@ internal fun NotificationsStep(working: Boolean, onContinue: () -> Unit, modifie
         modifier = modifier,
     ) {
         PrimerList(notificationPrimers)
-    }
-}
-
-/**
- * Asks for `POST_NOTIFICATIONS` and calls [onAnswer] once the person has answered, whatever the answer. Below API 33,
- * or with the permission already granted, there is nothing to ask and it answers at once.
- */
-@Composable
-internal fun rememberNotificationAsk(onAnswer: () -> Unit): () -> Unit {
-    val context = LocalContext.current
-    val answered by rememberUpdatedState(onAnswer)
-    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { answered() }
-    return remember(context, launcher) {
-        {
-            val granted =
-                Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
-                    context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) ==
-                        PackageManager.PERMISSION_GRANTED
-            if (granted) answered() else launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
-        }
     }
 }

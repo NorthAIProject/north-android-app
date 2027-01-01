@@ -21,6 +21,8 @@ data class DayUiState(
     /** An edit is on its way; the plan takes one at a time. */
     val isEditing: Boolean = false,
     val art: Map<String, ExerciseArtwork> = emptyMap(),
+    /** How many minutes before its start the phone reminds of a workout; null while none can come. */
+    val reminderLead: Int? = null,
 )
 
 sealed interface DayPage {

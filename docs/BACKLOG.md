@@ -11,13 +11,13 @@ What is left to match the iOS app, one line per piece of work. `docs/parity-chec
 
 States: **Building**, **Next** (can start), **Proof** (built, not proven), **Blocked**, **Later**.
 
-Written 2026-12-31 at `600db8c6`, and changed since with crew chat (#46): 155 rows ticked, 64 open. The numbers below add up to the 64.
+Written 2026-12-31 at `600db8c6`, and changed since with crew chat (#46) and workout reminders (#51): 155 rows ticked, 64 open. The numbers below add up to the 64.
 
 ## The work
 
 | Work | Rows | State | Start with |
 |---|---|---|---|
-| Workout reminders (Track R) | 3 | **Next** | Trial S6, below |
+| Workout reminders (Track R) | 3 | **Proof**, built with #51 | A real phone; `HANDOFF.md` says what to look at |
 | Widgets, share target, launcher shortcuts (Track W) | 5 | **Next** | A task plan; Track W in `plans/phase-4-system-integrations.md` |
 | Finding friends (E3): contacts, phone number, Facebook | 3 | **Next** | A task plan; Lane E, items 2 and 3, in `plans/phase-3-feature-lanes.md` |
 | Speech: dictation, spoken replies, the coach orb's voice, speaking a meal | 5 | **Next**, needs real phones | Trial S7 in `plans/phase-0-spikes.md` |
@@ -28,15 +28,9 @@ Written 2026-12-31 at `600db8c6`, and changed since with crew chat (#46): 155 ro
 | Languages, large text, screen reader, reduced motion, themes, rotation | 6 | **Later**, Phase 6 | `plans/phase-6-hardening-release.md` |
 | The one-time 90-day health backfill | 1 | **Owner decides.** On iOS it is only for installs older than it, so Android leaves it out | |
 
-## Next: workout reminders
+## Workout reminders
 
-Nothing is built. First the trial, because the design depends on it:
-
-1. **Trial S6** (`plans/phase-0-spikes.md`), throwaway code in `spikes/`. Set an exact alarm for a time in a zone other than the phone's. Check that it still fires at that time after a restart and after a change of the phone's zone. Then take the exact-alarm permission away and measure how late a windowed alarm is.
-2. Write the result in `docs/spikes/S6-alarms.md`, from `TEMPLATE.md`.
-3. Write the task plan for Track R, then build it. The rules are in `platform-integrations.md`, 11.2: the account's time zone, up to 14 dated reminders, and a lead time that may cross midnight.
-
-The iOS code is `K/khepri/Core/Notifications/WorkoutReminders.swift`; port its tests. An emulator is enough for the trial and the build. The three rows also need a real phone before they are ticked.
+Trial S6 is done (`docs/spikes/S6-alarms.md`) and the task plan is `docs/plans/phase-4-track-r-reminders.md`; how far it is stands in `docs/HANDOFF.md`. It is built and proven on emulators. The three rows also need a real phone before they are ticked.
 
 ## Built, waiting for proof
 

@@ -113,7 +113,7 @@ private fun Day(state: DayUiState, page: DayPage.Content, onEvent: (DayEvent) ->
             modifier = Modifier.testTag("start-workout"),
         )
         page.week?.let { InWeekSection(it, onEvent) }
-        if (page.isFollowed) StartTime(page, !state.isEditing, onEvent)
+        if (page.isFollowed) StartTime(page, state.reminderLead, !state.isEditing, onEvent)
         Exercises(state, page, onEvent)
     }
 }
@@ -148,10 +148,10 @@ private fun InWeekSection(week: InWeek, onEvent: (DayEvent) -> Unit) {
 }
 
 @Composable
-private fun StartTime(page: DayPage.Content, enabled: Boolean, onEvent: (DayEvent) -> Unit) {
+private fun StartTime(page: DayPage.Content, lead: Int?, enabled: Boolean, onEvent: (DayEvent) -> Unit) {
     var picking by rememberSaveable { mutableStateOf(false) }
     val time = page.day.startTime
-    GroupedSection {
+    GroupedSection(footer = lead?.let { reminderText(it, isTimed = time != null) }) {
         SwitchRow(
             stringResource(R.string.set_a_start_time),
             checked = time != null,
@@ -181,6 +181,15 @@ private fun StartTime(page: DayPage.Content, enabled: Boolean, onEvent: (DayEven
         )
     }
 }
+
+/** What a start time brings. iOS promises it with reminders or notifications off too; this says nothing then. */
+@Composable
+private fun reminderText(lead: Int, isTimed: Boolean): String =
+    when {
+        !isTimed -> stringResource(R.string.with_a_start_time_your_phone_reminds)
+        lead == 0 -> stringResource(R.string.youll_get_a_reminder_at_the_start_time)
+        else -> stringResource(R.string.youll_get_a_reminder_x_minutes_before, lead)
+    }
 
 @Composable
 private fun Exercises(state: DayUiState, page: DayPage.Content, onEvent: (DayEvent) -> Unit) {
