@@ -42,6 +42,10 @@ On `minified` these passed too: `onboarding`, `onboarding-resume`, `health-conne
 
 Open: a real phone with a real watch's data, and how long the first read takes there (39 calls and more per workout; 2 s on an idle emulator, many times that on a busy one). Before a release: the health permissions declaration in Play Console, which must also name saving workouts and reading in the background.
 
+## Body fat range in Progress check (Lane C4b, `feat/body-fat`)
+
+Plan and decisions in `docs/plans/phase-3-lane-c4b-body-fat.md`. **State (2027-01-01):** the contract, strings, domain and data are written; the screens are being written. Local builds were paused on the machine it was written on, so GitHub's CI is the only thing that compiles and tests it.
+
 ## Workout reminders (Track R, #51)
 
 Plan and decisions in `docs/plans/phase-4-track-r-reminders.md`; what Android's alarms do in `docs/spikes/S6-alarms.md`. **State (2027-01-01):** built, reviewed and proven on emulators. Training tells `:core:notifications` what is planned after every load, edit and saved week; it keeps that on the phone, sets one alarm at a time and has `:app` show the reminder. Settings → Notifications has the switch and the lead time; the plan's day says what will happen.

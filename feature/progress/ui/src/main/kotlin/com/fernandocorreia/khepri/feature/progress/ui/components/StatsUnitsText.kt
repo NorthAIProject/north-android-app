@@ -7,16 +7,8 @@ import com.fernandocorreia.khepri.core.ui.appLocale
 import com.fernandocorreia.khepri.core.ui.upToOneDecimal
 import com.fernandocorreia.khepri.core.ui.wholeNumber
 import com.fernandocorreia.khepri.feature.progress.domain.model.StatsUnits
-
-/** iOS `LiftMath.poundsPerKg`, so both apps read a weight alike. */
-private const val POUNDS_PER_KG = 2.20462
-private const val CM_PER_INCH = 2.54
-
-/** [kg] in the response's units, not rounded: a slow trend drawn from tenths would climb in steps. */
-internal fun StatsUnits.weight(kg: Double): Double = if (this == StatsUnits.Imperial) kg * POUNDS_PER_KG else kg
-
-/** [cm] in the response's units, not rounded. A difference converts the same way, before it is rounded. */
-internal fun StatsUnits.length(cm: Double): Double = if (this == StatsUnits.Imperial) cm / CM_PER_INCH else cm
+import com.fernandocorreia.khepri.feature.progress.domain.model.length
+import com.fernandocorreia.khepri.feature.progress.domain.model.weight
 
 @Composable
 internal fun StatsUnits.weightUnit(): String =
