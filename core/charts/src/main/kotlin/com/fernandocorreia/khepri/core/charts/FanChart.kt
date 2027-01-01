@@ -90,12 +90,12 @@ private data class RangeBand(val days: List<DatedRange>, val color: Color, val s
         if (days.size < 2) return
         with(context) {
             val band = Path()
-            days.forEachIndexed { at, day -> band.to(at, xOf(day.x), yOf(day.high)) }
-            days.asReversed().forEach { band.lineTo(xOf(it.x), yOf(it.low)) }
+            days.forEachIndexed { at, day -> band.to(at, xOf(day.x), yOf(day.high, scale)) }
+            days.asReversed().forEach { band.lineTo(xOf(it.x), yOf(it.low, scale)) }
             band.close()
             canvas.drawPath(band, Paint().apply { color = this@RangeBand.color.copy(alpha = BAND_ALPHA) })
             val middle = Path()
-            days.forEachIndexed { at, day -> middle.to(at, xOf(day.x), yOf(day.mid)) }
+            days.forEachIndexed { at, day -> middle.to(at, xOf(day.x), yOf(day.mid, scale)) }
             canvas.drawPath(
                 middle,
                 Paint().apply {
@@ -107,15 +107,12 @@ private data class RangeBand(val days: List<DatedRange>, val color: Color, val s
             )
         }
     }
-
-    private fun CartesianDrawingContext.yOf(value: Double): Float =
-        layerBounds.bottom - layerBounds.height * ((value - scale.min) / (scale.max - scale.min)).toFloat()
 }
 
 private val DatedRange.x: Double
     get() = date.toEpochDay().toDouble()
 
-private fun Path.to(at: Int, x: Float, y: Float) = if (at == 0) moveTo(x, y) else lineTo(x, y)
+internal fun Path.to(at: Int, x: Float, y: Float) = if (at == 0) moveTo(x, y) else lineTo(x, y)
 
 private const val FAN_TICKS = 4
 private const val LARGE_TEXT_FAN_TICKS = 2
