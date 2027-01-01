@@ -10,4 +10,5 @@ dependencies {
 
     testImplementation(project(":core:screenshot"))
     testImplementation(libs.robolectric)
+    testImplementation(libs.work.testing)
 }

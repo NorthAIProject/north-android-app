@@ -37,25 +37,32 @@ constructor(@ApplicationContext private val context: Context, private val clock:
         CheckInWidget().updateAll(context)
     }
 
-    override fun refreshSoon() {
+    override fun refreshSoon(after: Duration) {
         val request =
             OneTimeWorkRequestBuilder<WidgetRefreshWorker>()
                 .setConstraints(Constraints(requiredNetworkType = NetworkType.CONNECTED))
+                .setInitialDelay(after)
                 .build()
         work.enqueueUniqueWork(REFRESH, ExistingWorkPolicy.REPLACE, request)
     }
 
-    override fun lapseMood(at: Instant) {
-        val request =
-            OneTimeWorkRequestBuilder<MoodLapseWorker>()
-                .setInitialDelay(Duration.between(clock.instant(), at).coerceAtLeast(Duration.ZERO))
-                .build()
-        work.enqueueUniqueWork(LAPSE, ExistingWorkPolicy.REPLACE, request)
+    override fun lapseMood(at: Instant) = lapse(LAPSE, at)
+
+    override fun endDay(at: Instant) = lapse(MIDNIGHT, at)
+
+    private fun lapse(name: String, at: Instant) {
+        val wait = Duration.between(clock.instant(), at).coerceAtLeast(Duration.ZERO)
+        val request = OneTimeWorkRequestBuilder<LapseWorker>().setInitialDelay(wait + MARGIN).build()
+        work.enqueueUniqueWork(name, ExistingWorkPolicy.REPLACE, request)
     }
 
     private companion object {
         const val REFRESH = "widget-refresh"
         const val LAPSE = "widget-mood-lapse"
+        const val MIDNIGHT = "widget-midnight"
+
+        /** A moment too early, and nothing has lapsed yet. */
+        val MARGIN: Duration = Duration.ofSeconds(1)
         val RECEIVERS = listOf(TodayWidgetReceiver::class.java, CheckInWidgetReceiver::class.java)
     }
 }

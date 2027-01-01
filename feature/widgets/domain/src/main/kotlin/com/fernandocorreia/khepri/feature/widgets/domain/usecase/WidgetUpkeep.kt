@@ -5,6 +5,7 @@ import com.fernandocorreia.khepri.core.common.SessionOutlook
 import com.fernandocorreia.khepri.core.common.SessionReading
 import com.fernandocorreia.khepri.core.common.reloads
 import com.fernandocorreia.khepri.core.model.DataScope
+import java.time.Duration
 import java.time.Instant
 import javax.inject.Inject
 import kotlinx.coroutines.coroutineScope
@@ -19,10 +20,13 @@ interface WidgetBoard {
     suspend fun redraw()
 
     /** Reads everything again, also when this process ends first, and draws them. Takes the place of one waiting. */
-    fun refreshSoon()
+    fun refreshSoon(after: Duration = Duration.ZERO)
 
-    /** Lets go of the held mood and draws them, [at] that moment or a little later. */
+    /** Goes back to the mood question [at] that moment or a little later. */
     fun lapseMood(at: Instant)
+
+    /** Takes the day off the home screen [at] its end or a little later: nothing else draws at midnight. */
+    fun endDay(at: Instant)
 }
 
 /** Keeps the widgets in step with the app, while there are any (iOS `WidgetCenter.reloadAllTimelines`). */

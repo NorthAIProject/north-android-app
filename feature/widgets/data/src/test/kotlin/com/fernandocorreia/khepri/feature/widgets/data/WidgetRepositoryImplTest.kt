@@ -86,6 +86,15 @@ class WidgetRepositoryImplTest {
     }
 
     @Test
+    fun `a day let go is gone for the next process too, and the mood stays`() = runTest {
+        widgets().keep(glance)
+        widgets().hold(mood)
+        widgets().forgetDay()
+        assertNull(widgets().glance().first())
+        assertEquals(mood, widgets().mood().first())
+    }
+
+    @Test
     fun `nothing is left after a sign-out, nor written by what was still running`() = runTest {
         widgets().keep(glance)
         widgets().hold(mood)

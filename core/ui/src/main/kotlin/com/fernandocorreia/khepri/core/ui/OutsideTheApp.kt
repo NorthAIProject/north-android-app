@@ -1,5 +1,6 @@
 package com.fernandocorreia.khepri.core.ui
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.res.Configuration
 import android.os.Build
@@ -12,8 +13,9 @@ import java.util.Locale
 
 /**
  * Words for what is shown outside the app's own screens, as a notification or a widget is. From Android 13 the process
- * speaks the app's language; before, only an activity does.
+ * speaks the app's language; before, only an activity does, and this reads it from a file, so never on the main thread.
  */
+@SuppressLint("AppBundleLocaleChanges") // `:app` turns the split by language off; lint does not see it from here.
 public fun Context.inAppLanguage(): Context {
     val own = LocaleManagerCompat.getApplicationLocales(this)
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU || own.isEmpty) return this

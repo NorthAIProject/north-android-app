@@ -1,5 +1,6 @@
 package com.fernandocorreia.khepri.feature.widgets.domain.repository
 
+import com.fernandocorreia.khepri.core.model.Outcome
 import com.fernandocorreia.khepri.feature.widgets.domain.model.Glance
 import com.fernandocorreia.khepri.feature.widgets.domain.model.HeldMood
 import kotlinx.coroutines.flow.Flow
@@ -10,7 +11,10 @@ import kotlinx.coroutines.flow.Flow
 interface WidgetRepository {
     fun glance(): Flow<Glance?>
 
-    suspend fun keep(glance: Glance)
+    suspend fun keep(glance: Glance): Outcome<Unit>
+
+    /** The caller sees to it that no [keep] is running. */
+    suspend fun forgetDay()
 
     fun mood(): Flow<HeldMood?>
 

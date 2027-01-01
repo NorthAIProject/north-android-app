@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.getAndUpdate
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withTimeoutOrNull
 
 /**
@@ -28,12 +29,15 @@ class WidgetTaps @Inject constructor(private val session: Provider<SessionReadin
     private val current = MutableStateFlow(TapState.Idle)
     val state: StateFlow<TapState> = current.asStateFlow()
 
-    /** Runs [work] once it is known that somebody is signed in: a tap can be what started the process. */
-    suspend fun save(work: suspend () -> Outcome<Unit>) {
+    /**
+     * [otherwise] is what to say when it did not save. Runs [work] once it is known that somebody is signed in: a tap
+     * can be what started the process.
+     */
+    suspend fun save(otherwise: TapState, work: suspend () -> Outcome<Unit>) {
         if (current.getAndUpdate { TapState.Saving } == TapState.Saving) return
-        var end = TapState.Failed
+        var end = otherwise
         try {
-            end = if (isSaved(work)) TapState.Idle else TapState.Failed
+            end = if (isSaved(work)) TapState.Idle else otherwise
         } finally {
             current.value = end
         }
@@ -41,14 +45,15 @@ class WidgetTaps @Inject constructor(private val session: Provider<SessionReadin
 
     /** What the server has is on screen now, so what became of the last tap can be seen. */
     fun shown() {
-        current.compareAndSet(TapState.Failed, TapState.Idle)
+        current.update { if (it == TapState.Saving) it else TapState.Idle }
     }
 
     /** With nobody signed in there is nothing to save, and the widget says so itself. */
     private suspend fun isSaved(work: suspend () -> Outcome<Unit>): Boolean =
         when (session.get().settled(TAP_LIMIT)) {
             SessionOutlook.SignedIn ->
-                work().let { it is Outcome.Ok || it is Outcome.Err && it.error is AppError.SignedOut }
+                withTimeoutOrNull(SAVE_LIMIT) { work() }
+                    .let { it is Outcome.Ok || it is Outcome.Err && it.error is AppError.SignedOut }
             SessionOutlook.SignedOut,
             SessionOutlook.Onboarding -> true
             SessionOutlook.Reading,
@@ -61,6 +66,12 @@ class WidgetTaps @Inject constructor(private val session: Provider<SessionReadin
 
     private companion object {
         val TAP_LIMIT = 8.seconds
+
+        /**
+         * No button works meanwhile. Not shorter: one that was only slow is saved all the same, and being told
+         * otherwise asks for a second glass.
+         */
+        val SAVE_LIMIT = 20.seconds
     }
 }
 

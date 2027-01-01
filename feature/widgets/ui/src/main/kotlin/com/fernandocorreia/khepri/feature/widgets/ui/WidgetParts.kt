@@ -2,6 +2,7 @@ package com.fernandocorreia.khepri.feature.widgets.ui
 
 import android.content.Context
 import com.fernandocorreia.khepri.core.common.ApplicationScope
+import com.fernandocorreia.khepri.core.common.DispatcherProvider
 import com.fernandocorreia.khepri.core.common.SessionReading
 import com.fernandocorreia.khepri.feature.widgets.domain.usecase.FileCheckIn
 import com.fernandocorreia.khepri.feature.widgets.domain.usecase.LetGoOfMood
@@ -10,6 +11,7 @@ import com.fernandocorreia.khepri.feature.widgets.domain.usecase.PickMood
 import com.fernandocorreia.khepri.feature.widgets.domain.usecase.RefreshGlance
 import com.fernandocorreia.khepri.feature.widgets.domain.usecase.WidgetBoard
 import com.fernandocorreia.khepri.feature.widgets.domain.usecase.WidgetFaces
+import com.fernandocorreia.khepri.feature.widgets.domain.usecase.WidgetTaps
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
@@ -28,6 +30,8 @@ internal interface WidgetParts {
 
     fun board(): WidgetBoard
 
+    fun taps(): WidgetTaps
+
     fun logGlass(): LogGlass
 
     fun pickMood(): PickMood
@@ -35,6 +39,8 @@ internal interface WidgetParts {
     fun fileCheckIn(): FileCheckIn
 
     fun letGoOfMood(): LetGoOfMood
+
+    fun dispatchers(): DispatcherProvider
 
     @ApplicationScope fun scope(): CoroutineScope
 }

@@ -4,10 +4,10 @@
 #
 #   maestro/widgets.sh <debug|minified>
 #
-# Places both widgets, ends the app's process before every tap that matters, and compares what the server holds: a glass
-# logged once; a mood that lapsed files nothing; a check-in made elsewhere is not written over; two taps file one; with no
-# connection the widget says it did not save, and the next day does not show the old numbers; signed out it says so. Takes
-# about four minutes. Places widgets on the emulator's home screen and leaves them there.
+# Places both widgets and compares what the server holds. With the app's process ended: a glass is logged once; a picked
+# mood lapses; a check-in made elsewhere is not written over. Then: two taps file one; with no connection the widget says it
+# did not save, and after midnight does not show the old numbers; a workout finished today is shown with its length; signed
+# out it says so. Takes four to seven minutes. Places widgets on the emulator's home screen and leaves them there.
 set -u
 variant=${1:?debug or minified}
 app=com.fernandocorreia.khepri.$variant
@@ -16,7 +16,16 @@ maestro=${MAESTRO:-maestro}
 here=$(cd "$(dirname "$0")" && pwd)
 failed=0
 
-expect() { if [ "$2" = "$3" ]; then echo "ok: $1"; else echo "FAIL: $1 (expected '$3', found '$2')"; failed=1; fi; }
+out=$here/../build/maestro
+mkdir -p "$out"
+rm -f "$out/$variant-widgets-"*.png
+# With a picture of the screen as it was.
+fail() {
+    failed=$((failed + 1))
+    "$adb" exec-out screencap -p > "$out/$variant-widgets-$failed.png"
+    echo "FAIL: $1"
+}
+expect() { if [ "$2" = "$3" ]; then echo "ok: $1"; else fail "$1 (expected '$3', found '$2')"; fi; }
 sql() {
     docker exec "${KHEPRI_DB_CONTAINER:-north-client-pinned-postgres-1}" psql -U north -d north -v ON_ERROR_STOP=1 -tA -F ' ' -c "
         WITH me AS (SELECT id FROM users WHERE email LIKE '%-widgets.$variant@example.test' ORDER BY created_at DESC LIMIT 1) $1"
@@ -33,7 +42,7 @@ trap restore EXIT
 
 # The middle of what on the screen reads, or is called, exactly $1 (a regular expression), or nothing.
 find_on_screen() {
-    "$adb" shell 'uiautomator dump /sdcard/khepri-widgets.xml > /dev/null 2>&1; cat /sdcard/khepri-widgets.xml' | python3 -c '
+    "$adb" shell 'rm -f /sdcard/khepri-widgets.xml; uiautomator dump /sdcard/khepri-widgets.xml > /dev/null 2>&1; cat /sdcard/khepri-widgets.xml' | python3 -c '
 import re, sys, xml.etree.ElementTree as tree
 wanted = re.compile(sys.argv[1], re.I)
 try:
@@ -61,8 +70,7 @@ press() {
         [ -n "$at" ] && { "$adb" shell input tap $at; return 0; }
         sleep 1
     done
-    echo "FAIL: '$1' is not on the screen"
-    failed=1
+    fail "'$1' is not on the screen"
 }
 # Twice: the first takes the home screen forward, the second its first page. The widgets may be on a later one.
 home_with() {
@@ -73,17 +81,19 @@ home_with() {
         "$adb" shell input swipe 900 1300 150 1300 200
         sleep 1
     done
-    echo "FAIL: '$1' is on no page of the home screen"
-    failed=1
+    fail "'$1' is on no page of the home screen"
     return 1
 }
-# As root where Android still holds the process as recent; never a forced stop, which also takes the widgets' updates away.
+# Never a forced stop, which also takes the widgets' updates away. Android does not end what it holds as recent: on an
+# emulator with root that is done for it, on the others this waits until it lets go, a minute or so after the last use.
 end_app() {
-    "$adb" shell am kill "$app"
-    sleep 1
-    pid=$("$adb" shell pidof "$app" | tr -d '\r')
-    [ -z "$pid" ] || "$adb" shell su 0 kill -9 "$pid"
-    sleep 1
+    for _ in $(seq 1 45); do
+        "$adb" shell am kill "$app"
+        pid=$("$adb" shell pidof "$app" | tr -d '\r')
+        [ -n "$pid" ] || break
+        "$adb" shell su 0 kill -9 "$pid" > /dev/null 2>&1
+        sleep 2
+    done
     expect "the app's process has ended" "$("$adb" shell pidof "$app" | tr -d '\r')" ""
 }
 # Has the system run the app's waiting work: a clock moved on does not. WorkManager then runs what is due by that clock.
@@ -103,13 +113,19 @@ place() {
     sleep 3
 }
 
+# The launcher can still hold the resources of a version uninstalled before this one, and then draws no widget at all.
+launcher=$("$adb" shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME |
+    tr -d '\r' | tail -1 | cut -d/ -f1)
+"$adb" shell su 0 pkill -f "$launcher" > /dev/null 2>&1 || "$adb" shell am force-stop "$launcher"
+sleep 4
 "$adb" shell input keyevent HOME
 "$adb" logcat -c
 place TodayWidgetReceiver
 place CheckInWidgetReceiver
-today='250 ml|Log Water, 250 ml'
+# By its spoken name: once a glass is logged, the amount reads "250 ml" too.
+today='Log Water, 250 ml'
 home_with "$today" || exit 1
-expect "Today shows the plan's next session" "$(shows 'Lower A|Upper A|Full body.*')" yes
+expect "Today shows the plan's next session" "$(shows 'Push')" yes
 
 end_app
 before=$(glasses)
@@ -156,14 +172,27 @@ sleep 3
 press "$today"
 expect "without a connection it says it did not save" "$(shows 'That did not save' 30)" yes
 clock $(($(date +%s) + 86400))
-press "$today"
-expect "and the next day it does not show these numbers" "$(shows 'Rumosol could not be reached\.' 30)" yes
+run_work
+expect "after midnight it does not show these numbers, and nobody tapped" "$(shows 'Rumosol could not be reached\.' 30)" yes
 clock "$(date +%s)"
 offline enable
 sleep 8
 expect "the tap is not made again by itself" "$(($(glasses) - before))" 0
 
-MAESTRO_CLI_NO_ANALYTICS=1 "$maestro" test -e APP_ID="$app" "$here/common/sign-out.yaml" > /dev/null
+flow() { MAESTRO_CLI_NO_ANALYTICS=1 "$maestro" test -e APP_ID="$app" "$here/common/$1.yaml" > "$out/$variant-widgets-$1.log" 2>&1; }
+flow finish-todays-workout
+expect "finishing today's workout" "$?" 0
+home_with "$today"
+expect "a finished workout is shown" "$(shows 'TODAY . DONE' 20)" yes
+sql "UPDATE activity_sessions SET started_at = ended_at - interval '1 hour 52 minutes', total_paused_seconds = 0
+    WHERE user_id = (SELECT id FROM me) AND status = 'completed'" > /dev/null
+"$adb" shell am start -n "$app/com.fernandocorreia.khepri.MainActivity" > /dev/null
+sleep 6
+home_with "$today"
+expect "with how long it took" "$(shows 'Push . 1h 52m' 20)" yes
+"$adb" exec-out screencap -p > "$out/$variant-widgets.png"
+
+flow sign-out
 expect "signing out" "$?" 0
 "$adb" shell input keyevent HOME; sleep 1
 "$adb" shell input keyevent HOME; sleep 1

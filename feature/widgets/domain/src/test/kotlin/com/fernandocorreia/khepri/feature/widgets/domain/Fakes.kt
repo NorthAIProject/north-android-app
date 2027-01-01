@@ -33,8 +33,16 @@ internal class FakeWidgets(glance: Glance? = null) : WidgetRepository {
 
     override fun glance() = glance
 
-    override suspend fun keep(glance: Glance) {
+    var full = false
+
+    override suspend fun keep(glance: Glance): Outcome<Unit> {
+        if (full) return Outcome.Err(AppError.Storage)
         this.glance.value = glance
+        return Outcome.Ok(Unit)
+    }
+
+    override suspend fun forgetDay() {
+        glance.value = null
     }
 
     override fun mood() = mood

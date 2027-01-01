@@ -116,9 +116,9 @@ class WidgetScreenshotTest {
         listOf(
             lowSmall to today(day),
             lowMedium to today(day),
-            lowMedium to today(day.copy(tap = TapState.Failed)),
+            lowMedium to today(day.copy(tap = TapState.GlassNotSaved)),
             lowSmall to checkIn(day.copy(mood = 4)),
-            lowMedium to checkIn(day.copy(mood = 4, tap = TapState.Failed)),
+            lowMedium to checkIn(day.copy(mood = 4, tap = TapState.CheckInNotSaved)),
             lowSmall to checkIn(done),
         )
 
@@ -152,9 +152,10 @@ class WidgetScreenshotTest {
             Look(),
             listOf(
                 small to today(day.copy(glance.copy(session = null))),
-                small to today(done),
+                small to today(day.copy(glance.copy(session = null, isSessionKnown = false))),
+                small to today(done.copy(done.glance.copy(session = GlanceSession.Done("Push", Duration.ofHours(1))))),
                 medium to today(later.copy(tap = TapState.Saving)),
-                medium to today(later.copy(tap = TapState.Failed)),
+                medium to today(later.copy(tap = TapState.GlassNotSaved)),
             ),
         )
 
@@ -173,7 +174,7 @@ class WidgetScreenshotTest {
             Look(language = "pt-PT"),
             listOf(
                 small to checkIn(day),
-                small to checkIn(day.copy(mood = 4, tap = TapState.Failed)),
+                small to checkIn(day.copy(mood = 4, tap = TapState.CheckInNotSaved)),
                 medium to checkIn(day.copy(mood = 4, tap = TapState.Saving)),
             ),
         )

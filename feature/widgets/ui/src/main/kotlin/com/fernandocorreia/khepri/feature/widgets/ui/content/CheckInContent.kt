@@ -66,12 +66,13 @@ private fun ColumnScope.Mood(face: WidgetFace.Day, words: Context) {
 
 @Composable
 private fun ColumnScope.Energy(face: WidgetFace.Day, words: Context) {
+    val back = if (isLow) LOW_BACK else BACK
     Row(GlanceModifier.fillMaxWidth()) {
         Column(GlanceModifier.defaultWeight()) {
-            Question(R.string.and_your_energy, face, words, contentWidth - BACK)
+            Question(R.string.and_your_energy, face, words, contentWidth - back)
         }
         Box(
-            GlanceModifier.size(BACK).clickable(actionRunCallback<BackToMoodTap>()).semantics {
+            GlanceModifier.size(back).clickable(actionRunCallback<BackToMoodTap>()).semantics {
                 contentDescription = words.getString(R.string.back_to_mood)
             },
             contentAlignment = Alignment.Center,
@@ -84,7 +85,8 @@ private fun ColumnScope.Energy(face: WidgetFace.Day, words: Context) {
     Choices(ENERGIES, face, words) { actionRunCallback<FileCheckInTap>(it) }
 }
 
-private val BACK = 36.dp
+private val BACK = 48.dp
+private val LOW_BACK = 36.dp
 
 /** Without room for both, a tap that did not save is said in the question's place. */
 private val isCrowded: Boolean
@@ -92,7 +94,7 @@ private val isCrowded: Boolean
 
 @Composable
 private fun Question(@StringRes text: Int, face: WidgetFace.Day, words: Context, room: Dp) {
-    val isFailure = isCrowded && face.tap == TapState.Failed
+    val isFailure = isCrowded && face.tap == TapState.CheckInNotSaved
     Line(
         words.getString(if (isFailure) R.string.that_did_not_save else text),
         16.sp,
@@ -106,7 +108,7 @@ private fun Question(@StringRes text: Int, face: WidgetFace.Day, words: Context,
 
 @Composable
 private fun Failure(face: WidgetFace.Day, words: Context) {
-    if (!isCrowded && face.tap == TapState.Failed) {
+    if (!isCrowded && face.tap == TapState.CheckInNotSaved) {
         Line(
             words.getString(R.string.that_did_not_save),
             12.sp,

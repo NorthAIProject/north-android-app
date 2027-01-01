@@ -18,8 +18,12 @@ enum class TapState {
     Saving,
 
     /**
-     * Until the next tap, or until the numbers are read again. The server may have it all the same, so nothing tries
-     * again by itself.
+     * Until the next tap, or until the numbers are read again, and only on the widget that was tapped. The server may
+     * have it all the same, so nothing tries again by itself.
      */
-    Failed,
+    GlassNotSaved,
+    CheckInNotSaved;
+
+    val isFailure: Boolean
+        get() = this == GlassNotSaved || this == CheckInNotSaved
 }

@@ -2,6 +2,7 @@ package com.fernandocorreia.khepri.feature.widgets.ui.content
 
 import android.content.Context
 import android.graphics.Typeface
+import android.os.Build
 import android.text.StaticLayout
 import android.text.TextPaint
 import android.util.TypedValue
@@ -22,7 +23,7 @@ private fun Context.pixels(sp: Float) =
 internal fun Context.fitting(text: String, size: TextUnit, room: Dp, lines: Int, least: Dp): TextUnit? {
     val width = (room.value * resources.displayMetrics.density).toInt()
     if (width <= 0) return null
-    val paint = TextPaint().apply { typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL) }
+    val paint = TextPaint().apply { typeface = widest }
     return sizes(size, least)
         .firstOrNull { sp ->
             paint.textSize = pixels(sp)
@@ -35,6 +36,12 @@ internal fun Context.fitting(text: String, size: TextUnit, room: Dp, lines: Int,
 /** As [fitting], or [least] when even that is too large: the end is then cut off. */
 internal fun Context.shrunk(text: String, size: TextUnit, room: Dp, lines: Int, least: Dp): TextUnit =
     fitting(text, size, room, lines, least) ?: sizes(size, least).lastOrNull()?.sp ?: size
+
+/** Before Android 12 Glance draws medium text bold. */
+private val widest: Typeface
+    get() =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) Typeface.create("sans-serif-medium", Typeface.NORMAL)
+        else Typeface.DEFAULT_BOLD
 
 private const val STEP = 0.5f
 private const val ROUNDING = 0.01f

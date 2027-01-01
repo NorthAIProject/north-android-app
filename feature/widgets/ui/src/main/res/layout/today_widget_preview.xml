@@ -9,13 +9,13 @@
     android:orientation="horizontal"
     android:padding="14dp">
 
-    <LinearLayout
+    <RelativeLayout
         android:layout_width="0dp"
         android:layout_height="match_parent"
-        android:layout_weight="1"
-        android:orientation="vertical">
+        android:layout_weight="1">
 
         <TextView
+            android:id="@+id/preview_day"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:fontFamily="sans-serif-medium"
@@ -26,6 +26,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_below="@id/preview_day"
             android:layout_marginTop="2dp"
             android:ellipsize="end"
             android:fontFamily="sans-serif-medium"
@@ -34,42 +35,27 @@
             android:textColor="@color/widget_text"
             android:textSize="16sp" />
 
-        <FrameLayout
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1" />
-
-        <LinearLayout
+        <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_alignParentBottom="true"
+            android:drawableStart="@drawable/ic_widget_not_checked_in"
+            android:drawablePadding="6dp"
+            android:drawableTint="@color/widget_quiet"
             android:gravity="center_vertical"
-            android:orientation="horizontal">
+            android:text="@string/text_1_day"
+            android:textColor="@color/widget_text"
+            android:textSize="14sp" />
+    </RelativeLayout>
 
-            <ImageView
-                android:layout_width="20dp"
-                android:layout_height="20dp"
-                android:importantForAccessibility="no"
-                android:src="@drawable/ic_widget_not_checked_in"
-                android:tint="@color/widget_quiet" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
-                android:text="@string/text_1_day"
-                android:textColor="@color/widget_text"
-                android:textSize="14sp" />
-        </LinearLayout>
-    </LinearLayout>
-
-    <LinearLayout
+    <RelativeLayout
         android:layout_width="0dp"
         android:layout_height="match_parent"
         android:layout_marginStart="16dp"
-        android:layout_weight="1"
-        android:orientation="vertical">
+        android:layout_weight="1">
 
         <TextView
+            android:id="@+id/preview_water"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:fontFamily="sans-serif-medium"
@@ -81,20 +67,17 @@
             style="@android:style/Widget.Material.ProgressBar.Horizontal"
             android:layout_width="match_parent"
             android:layout_height="6dp"
+            android:layout_below="@id/preview_water"
             android:layout_marginTop="8dp"
             android:max="100"
             android:progress="50"
             android:progressBackgroundTint="@color/widget_button"
             android:progressTint="@color/widget_water" />
 
-        <FrameLayout
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1" />
-
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="48dp"
+            android:layout_alignParentBottom="true"
             android:background="@drawable/widget_button"
             android:backgroundTint="@color/widget_button"
             android:gravity="center"
@@ -116,5 +99,5 @@
                 android:textColor="@color/widget_action"
                 android:textSize="14sp" />
         </LinearLayout>
-    </LinearLayout>
+    </RelativeLayout>
 </LinearLayout>

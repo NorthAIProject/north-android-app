@@ -20,6 +20,7 @@ internal data class StoredGlance(
     val waterMl: Int,
     val waterTargetMl: Int,
     val session: StoredSession? = null,
+    val isSessionKnown: Boolean = true,
 )
 
 @Serializable
@@ -42,6 +43,7 @@ internal fun Glance.toStored() =
         day.waterMl,
         day.waterTargetMl,
         session?.toStored(),
+        isSessionKnown,
     )
 
 private fun GlanceSession.toStored() =
@@ -62,6 +64,7 @@ internal fun StoredGlance.toGlance() =
         LocalDate.parse(date),
         DayNumbers(streak, isCheckedIn, waterMl, waterTargetMl),
         session?.toSession(),
+        isSessionKnown,
     )
 
 private fun StoredSession.toSession(): GlanceSession =

@@ -34,11 +34,11 @@ private fun SmallToday(glance: Glance, words: Context) {
     val isForToday = (glance.session as? GlanceSession.Planned)?.isToday == true
     WidgetCard(if (isForToday) "khepri://training/next" else "khepri://today") {
         Column(GlanceModifier.fillMaxSize()) {
-            SessionLabel(glance.session, words, contentWidth, hasEyebrow = !(isLow && isLargeText))
+            SessionLabel(glance, words, contentWidth, hasEyebrow = !(isLow && isLargeText))
             Spacer(GlanceModifier.defaultWeight())
             StreakLine(glance.day, words, contentWidth)
             Spacer(GlanceModifier.height(if (isLow) 4.dp else 8.dp))
-            WaterBar(glance, words)
+            WaterBar(glance, contentWidth, GlanceModifier.spoken(glance.day, words))
         }
     }
 }
@@ -54,17 +54,17 @@ private fun WideToday(face: WidgetFace.Day, words: Context) {
     val half = (contentWidth - COLUMN_GAP) / 2
     Row(GlanceModifier.fillMaxSize()) {
         Column(GlanceModifier.defaultWeight().fillMaxHeight()) {
-            SessionLabel(face.glance.session, words, half)
+            SessionLabel(face.glance, words, half)
             Spacer(GlanceModifier.defaultWeight())
             StreakLine(face.glance.day, words, half)
         }
         Spacer(GlanceModifier.width(COLUMN_GAP))
         Column(GlanceModifier.defaultWeight().fillMaxHeight()) {
-            val isFailed = face.tap == TapState.Failed
+            val isFailed = face.tap == TapState.GlassNotSaved
             if (isFailed) NotSaved(words, half) else if (!isLow) Eyebrow(words.getString(R.string.water_2))
             if (!isFailed || !isLow) WaterAmount(face.glance.day, words, half)
             Spacer(GlanceModifier.height(if (isLow) 2.dp else 6.dp))
-            WaterBar(face.glance, words)
+            WaterBar(face.glance, half)
             Spacer(GlanceModifier.defaultWeight())
             Row(GlanceModifier.fillMaxWidth()) {
                 GlassButton(face, words, GlanceModifier.defaultWeight())
@@ -81,9 +81,14 @@ private fun LargeTextToday(face: WidgetFace.Day, words: Context) {
     val hasCheckIn = !day.isCheckedIn && contentWidth >= LARGE_TEXT_CHECK_IN
     val besides = GLASS + COLUMN_GAP / 2 + if (hasCheckIn) CHECK_IN + BUTTON_GAP else 0.dp
     Column(GlanceModifier.fillMaxSize()) {
-        if (face.tap == TapState.Failed) NotSaved(words, contentWidth)
-        if (face.tap != TapState.Failed || !isLow) {
-            SessionLabel(face.glance.session, words, contentWidth, hasEyebrow = !isLow && face.tap != TapState.Failed)
+        if (face.tap == TapState.GlassNotSaved) NotSaved(words, contentWidth)
+        if (face.tap != TapState.GlassNotSaved || !isLow) {
+            SessionLabel(
+                face.glance,
+                words,
+                contentWidth,
+                hasEyebrow = !isLow && face.tap != TapState.GlassNotSaved,
+            )
         }
         Spacer(GlanceModifier.defaultWeight())
         Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {

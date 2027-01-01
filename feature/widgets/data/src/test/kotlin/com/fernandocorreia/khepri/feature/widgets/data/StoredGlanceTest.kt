@@ -15,8 +15,8 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
 class StoredGlanceTest {
-    private fun afterDisk(session: GlanceSession?): GlanceSession? {
-        val glance = Glance(LocalDate.of(2026, 9, 23), DayNumbers(6, true, 1250, 2500), session)
+    private fun afterDisk(session: GlanceSession?, isKnown: Boolean = true): GlanceSession? {
+        val glance = Glance(LocalDate.of(2026, 9, 23), DayNumbers(6, true, 1250, 2500), session, isKnown)
         val json = Json.encodeToString(StoredGlance.serializer(), glance.toStored())
         val read = Json.decodeFromString(StoredGlance.serializer(), json).toGlance()
         assertEquals(glance, read)
@@ -26,6 +26,7 @@ class StoredGlanceTest {
     @Test
     fun `a day comes back from disk as it was`() {
         afterDisk(null)
+        afterDisk(null, isKnown = false)
         afterDisk(GlanceSession.Done("Upper A", Duration.ofMinutes(52)))
         afterDisk(GlanceSession.Done("Upper A", null))
         afterDisk(GlanceSession.Planned("Legs", DayOfWeek.FRIDAY, LocalTime.of(7, 30), isToday = true))

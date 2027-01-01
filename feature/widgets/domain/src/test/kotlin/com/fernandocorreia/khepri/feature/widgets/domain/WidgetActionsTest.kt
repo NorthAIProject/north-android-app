@@ -9,10 +9,15 @@ import com.fernandocorreia.khepri.core.model.Outcome
 import com.fernandocorreia.khepri.feature.widgets.domain.model.HeldMood
 import com.fernandocorreia.khepri.feature.widgets.domain.model.QuickChoice
 import com.fernandocorreia.khepri.feature.widgets.domain.model.TapState
+import com.fernandocorreia.khepri.feature.widgets.domain.model.WidgetFace
+import com.fernandocorreia.khepri.feature.widgets.domain.model.nextMidnight
 import com.fernandocorreia.khepri.feature.widgets.domain.usecase.FileCheckIn
+import com.fernandocorreia.khepri.feature.widgets.domain.usecase.LapseShown
 import com.fernandocorreia.khepri.feature.widgets.domain.usecase.LetGoOfMood
 import com.fernandocorreia.khepri.feature.widgets.domain.usecase.LogGlass
 import com.fernandocorreia.khepri.feature.widgets.domain.usecase.PickMood
+import com.fernandocorreia.khepri.feature.widgets.domain.usecase.RefreshGlance
+import com.fernandocorreia.khepri.feature.widgets.domain.usecase.WidgetFaces
 import com.fernandocorreia.khepri.feature.widgets.domain.usecase.WidgetTaps
 import java.time.Duration
 import java.time.Instant
@@ -20,6 +25,7 @@ import java.time.ZoneOffset
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -73,7 +79,18 @@ class WidgetActionsTest {
         logGlass()
         assertEquals(listOf(250), day.logged)
         assertEquals(1250, water)
-        assertEquals(TapState.Failed, taps.state.value)
+        assertEquals(TapState.GlassNotSaved, taps.state.value)
+    }
+
+    @Test
+    fun `a save nobody answers gives the buttons back`() = runTest {
+        day.gate = CompletableDeferred()
+        logGlass()
+        assertEquals(20_000, currentTime)
+        assertEquals(TapState.GlassNotSaved, taps.state.value)
+        day.gate = null
+        logGlass()
+        assertEquals(TapState.Idle, taps.state.value)
     }
 
     @Test
@@ -91,10 +108,10 @@ class WidgetActionsTest {
     fun `a session that cannot be read saves nothing and says so, and no session is not a failure`() = runTest {
         session.outlook.value = SessionOutlook.Reading
         logGlass()
-        assertEquals(TapState.Failed, taps.state.value)
+        assertEquals(TapState.GlassNotSaved, taps.state.value)
         session.outlook.value = SessionOutlook.Unavailable
         logGlass()
-        assertEquals(TapState.Failed, taps.state.value)
+        assertEquals(TapState.GlassNotSaved, taps.state.value)
         session.outlook.value = SessionOutlook.SignedOut
         logGlass()
         assertEquals(TapState.Idle, taps.state.value)
@@ -107,7 +124,7 @@ class WidgetActionsTest {
 
     @Test
     fun `signing out forgets what became of the last tap`() = runTest {
-        taps.save { OFFLINE }
+        taps.save(TapState.GlassNotSaved) { OFFLINE }
         taps.afterLogout(SignOutReason.Explicit)
         assertEquals(TapState.Idle, taps.state.value)
     }
@@ -138,7 +155,7 @@ class WidgetActionsTest {
         pick(QuickChoice.Middle)
         file(QuickChoice.Middle)
         assertEquals(HeldMood(3, now), widgets.mood.value)
-        assertEquals(TapState.Failed, taps.state.value)
+        assertEquals(TapState.CheckInNotSaved, taps.state.value)
         assertEquals(false, widgets.glance.value?.day?.isCheckedIn)
     }
 
@@ -147,6 +164,34 @@ class WidgetActionsTest {
         pick(QuickChoice.Middle)
         letGo()
         assertNull(widgets.mood.value)
+    }
+
+    @Test
+    fun `a mood goes when it lapses and no sooner, and the day when it is over`() = runTest {
+        val lapse = LapseShown(widgets, RefreshGlance(day, FakeTraining(), widgets, taps, clock), clock)
+        pick(QuickChoice.Middle)
+        assertEquals(false, lapse())
+        assertEquals(HeldMood(3, now), widgets.mood.value)
+        clock.now = now + Duration.ofMinutes(10)
+        assertEquals(false, lapse())
+        assertNull(widgets.mood.value)
+        assertEquals(glance(), widgets.glance.value)
+        clock.now = now.nextMidnight(ZoneOffset.UTC)
+        assertEquals(true, lapse())
+        assertNull(widgets.glance.value)
+    }
+
+    @Test
+    fun `a widget still being drawn lets go of the day at midnight, and of what became of the last tap`() = runTest {
+        val shown = mutableListOf<WidgetFace?>()
+        day.answer = OFFLINE
+        logGlass()
+        backgroundScope.launch { WidgetFaces(session, widgets, taps, clock).observe().collect { shown += it } }
+        runCurrent()
+        clock.now = now.nextMidnight(ZoneOffset.UTC)
+        LapseShown(widgets, RefreshGlance(day, FakeTraining(), widgets, taps, clock), clock)()
+        runCurrent()
+        assertEquals(listOf(WidgetFace.Day(glance(), tap = TapState.GlassNotSaved), WidgetFace.Unreachable), shown)
     }
 
     @Test

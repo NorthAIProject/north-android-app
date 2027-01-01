@@ -1,0 +1,52 @@
+# For maestro/widgets.sh: today's session started from the link the small Today widget opens, one set, and finished.
+appId: ${APP_ID}
+---
+- launchApp:
+    stopApp: false
+# The check-ins before this can have earned one.
+- extendedWaitUntil:
+    visible:
+      id: "celebration-done"
+    timeout: 8000
+    optional: true
+- tapOn:
+    id: "celebration-done"
+    optional: true
+- openLink: khepri://training/next
+- extendedWaitUntil:
+    visible:
+      id: "start-workout"
+    timeout: 20000
+- tapOn:
+    id: "start-workout"
+- extendedWaitUntil:
+    visible:
+      id: "workout-exercise"
+    timeout: 20000
+- tapOn:
+    id: "set-done"
+- extendedWaitUntil:
+    visible:
+      id: "set-entry-sheet"
+    timeout: 10000
+- tapOn:
+    id: "set-weight"
+- inputText: "20"
+- pressKey: Enter
+- tapOn:
+    id: "log-set"
+- extendedWaitUntil:
+    notVisible:
+      id: "set-entry-sheet"
+    timeout: 10000
+- tapOn:
+    id: "workout-end"
+- tapOn:
+    id: "end-finish"
+- extendedWaitUntil:
+    visible:
+      text: "Saved to your activity.*"
+    timeout: 60000
+- tapOn:
+    id: "summary-done"
+- runFlow: close-award.yaml

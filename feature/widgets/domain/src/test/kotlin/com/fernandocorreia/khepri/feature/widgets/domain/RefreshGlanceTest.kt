@@ -2,6 +2,7 @@ package com.fernandocorreia.khepri.feature.widgets.domain
 
 import com.fernandocorreia.khepri.core.common.DayNumbers
 import com.fernandocorreia.khepri.core.common.GlanceSession
+import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.Outcome
 import com.fernandocorreia.khepri.feature.widgets.domain.model.Glance
 import com.fernandocorreia.khepri.feature.widgets.domain.model.TapState
@@ -44,9 +45,19 @@ class RefreshGlanceTest {
         training.session = OFFLINE
         assertEquals(Outcome.Ok(Unit), refresh())
         assertEquals(Glance(TODAY, numbers, done), widgets.glance.value)
+    }
+
+    @Test
+    fun `without the training the day is shown all the same, and a later answer fills it in`() = runTest {
         widgets.glance.value = glance(TODAY.minusDays(1)).copy(session = done)
-        assertEquals(OFFLINE, refresh())
-        assertEquals(TODAY.minusDays(1), widgets.glance.value?.date)
+        training.session = OFFLINE
+        assertEquals(Outcome.Ok(Unit), refresh())
+        assertEquals(Glance(TODAY, numbers, null, isSessionKnown = false), widgets.glance.value)
+        refresh()
+        assertEquals(false, widgets.glance.value?.isSessionKnown)
+        training.session = Outcome.Ok(null)
+        refresh()
+        assertEquals(Glance(TODAY, numbers, null), widgets.glance.value)
     }
 
     @Test
@@ -61,11 +72,15 @@ class RefreshGlanceTest {
 
     @Test
     fun `numbers read again take away that the last tap did not save`() = runTest {
-        taps.save { OFFLINE }
+        taps.save(TapState.GlassNotSaved) { OFFLINE }
         day.numbers = OFFLINE
         refresh()
-        assertEquals(TapState.Failed, taps.state.value)
+        assertEquals(TapState.GlassNotSaved, taps.state.value)
         day.numbers = Outcome.Ok(numbers)
+        widgets.full = true
+        assertEquals(Outcome.Err(AppError.Storage), refresh())
+        assertEquals(TapState.GlassNotSaved, taps.state.value)
+        widgets.full = false
         refresh()
         assertEquals(TapState.Idle, taps.state.value)
     }

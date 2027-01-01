@@ -5,6 +5,7 @@ import com.fernandocorreia.khepri.core.model.DataScope
 import com.fernandocorreia.khepri.core.testing.FakeDataChangeBus
 import com.fernandocorreia.khepri.feature.widgets.domain.usecase.WidgetBoard
 import com.fernandocorreia.khepri.feature.widgets.domain.usecase.WidgetUpkeep
+import java.time.Duration
 import java.time.Instant
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
@@ -34,7 +35,7 @@ class WidgetUpkeepTest {
     }
 
     @Test
-    fun `a finished workout, a glass or a check-in is read again, and nothing else`() = runTest {
+    fun `a change of the training or of the day is read again, and nothing else`() = runTest {
         backgroundScope.launch { upkeep.follow() }
         runCurrent()
         bus.changed(DataScope.Journal)
@@ -70,10 +71,12 @@ class WidgetUpkeepTest {
             drawn++
         }
 
-        override fun refreshSoon() {
+        override fun refreshSoon(after: Duration) {
             refreshes++
         }
 
         override fun lapseMood(at: Instant) = Unit
+
+        override fun endDay(at: Instant) = Unit
     }
 }

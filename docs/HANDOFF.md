@@ -46,11 +46,15 @@ Open: a real phone with a real watch's data, and how long the first read takes t
 
 Draft pull request #52. Plan and decisions in `docs/plans/phase-4-track-w1-widgets.md`, the trial in `docs/spikes/S12-widgets.md`.
 
-**State (2027-01-01):** the trial passed on Android 9 and 17. Both widgets, their data, the refreshes and the sign-out are written, with tests and pictures (`feature/widgets/ui/src/test/screenshots`). Not done: the proof on emulators with the real widgets, the whole `./gradlew check`, and the review at the end.
+**State (2027-01-01):** both widgets are built and proven on emulators: `maestro/widgets.sh` passes on `debug` and `minified`, Android 9, and on `debug`, Android 17. **Open:** on `minified`, Android 17, every check passed but one, the first tap on a mood with the app closed: the widget did not change within the script's wait, on a very busy Mac. The run before, a later tap there failed the same way. It is not known yet whether the tap, the app or only the emulator was slow. The branch was reviewed as a whole and the fixes are in; they were not reviewed again. Merging needs the owner's yes.
 
 To prove it: `maestro/run.sh <variant> widgets` signs in, then `maestro/widgets.sh <variant>` places both widgets and does what no flow can, such as tapping with the app's process ended. One app variant on the emulator at a time. `install`ing again takes placed widgets away.
 
 - A widget's button is a class that Glance makes by its name, so `app/proguard-rules.pro` keeps those constructors. Without the rule a tap does nothing, in `minified` only.
+- Before Android 13 the app's language is read from a file. Glance calls a widget on the main thread, so `inAppLanguage()` goes to another: `debug` crashes otherwise, on Android 9 only.
+- Glance goes on drawing a widget for about a minute after a tap, and a redraw then does not ask again what there is to show: only a change of what is stored does. So what depends on the time alone (a lapsed mood, a day that is over) is also let go of in the store.
+- A launcher can keep the resources of a version that was uninstalled, and then says "Problem loading widget" for the next. The script restarts it.
+- Glance's progress bar has colours of its own before Android 12, so the water bar is drawn by hand.
 - The session holds all sign-out cleaners, so a cleaner that needs the session takes a `Provider` of it.
 
 ## Workout reminders (Track R, merged with #51, 2027-01-01)

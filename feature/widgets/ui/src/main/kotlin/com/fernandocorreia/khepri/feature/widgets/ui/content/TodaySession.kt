@@ -20,19 +20,22 @@ import com.fernandocorreia.khepri.core.common.GlanceSession
 import com.fernandocorreia.khepri.core.ui.R
 import com.fernandocorreia.khepri.core.ui.clock
 import com.fernandocorreia.khepri.core.ui.language
+import com.fernandocorreia.khepri.feature.widgets.domain.model.Glance
 import com.fernandocorreia.khepri.feature.widgets.ui.R as WidgetR
 import java.time.Duration
 import java.time.format.TextStyle
 
 /** Today's session once it is done, otherwise the next one, or a quiet note when there is no plan. */
 @Composable
-internal fun SessionLabel(session: GlanceSession?, words: Context, room: Dp, hasEyebrow: Boolean = true) {
+internal fun SessionLabel(glance: Glance, words: Context, room: Dp, hasEyebrow: Boolean = true) {
+    val session = glance.session
     Column {
         if (hasEyebrow) {
             Eyebrow(session.eyebrow(words), room)
             Spacer(GlanceModifier.height(2.dp))
         }
-        val headline = session.headline(words)
+        val headline =
+            if (glance.isSessionKnown) session.headline(words) else words.getString(R.string.training_did_not_load)
         val isDone = session is GlanceSession.Done
         Row(
             GlanceModifier.semantics {
@@ -80,8 +83,12 @@ internal fun GlanceSession?.headline(words: Context): String =
 
 private fun Context.length(length: Duration): String {
     val hours = length.toHours().toInt()
-    val minutes = length.toMinutesPart()
-    return if (hours == 0) getString(R.string.x_m, minutes) else getString(R.string.x_h_x_m, hours, minutes)
+    val minutes = length.minusHours(length.toHours()).toMinutes().toInt()
+    return when {
+        hours == 0 -> getString(R.string.x_m, minutes)
+        minutes == 0 -> getString(R.string.x_h_3, hours)
+        else -> getString(R.string.x_h_x_m, hours, minutes)
+    }
 }
 
 @Composable

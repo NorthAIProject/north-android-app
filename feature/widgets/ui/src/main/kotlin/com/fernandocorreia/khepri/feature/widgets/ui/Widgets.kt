@@ -18,6 +18,7 @@ import com.fernandocorreia.khepri.feature.widgets.ui.content.TodayContent
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
 /** What the two widgets have in common: they show the same day (iOS `TodayProvider`). */
@@ -33,9 +34,10 @@ internal abstract class DayWidget : GlanceAppWidget() {
             withTimeoutOrNull(FIRST_READ_LIMIT) { parts.refresh().ifNothingOfToday() }
         }
         val first = faces.first() ?: WidgetFace.Unreachable
-        val words = context.inAppLanguage()
+        val words = withContext(parts.dispatchers().io) { context.inAppLanguage() }
+        val shown = faces.filterNotNull()
         provideContent {
-            val face by faces.filterNotNull().collectAsState(first)
+            val face by shown.collectAsState(first)
             Content(face, words)
         }
     }

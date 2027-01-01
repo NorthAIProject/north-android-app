@@ -19,9 +19,10 @@ import kotlinx.coroutines.flow.map
 internal class WidgetRepositoryImpl @Inject constructor(private val snapshots: AccountSnapshots) : WidgetRepository {
     override fun glance(): Flow<Glance?> = snapshots.observe(GLANCE).map { it?.value }
 
-    override suspend fun keep(glance: Glance) {
+    override suspend fun keep(glance: Glance): Outcome<Unit> =
         snapshots.refresh(GLANCE, fetch = { Outcome.Ok(glance.toStored()) })
-    }
+
+    override suspend fun forgetDay() = snapshots.forget(GLANCE.key)
 
     override fun mood(): Flow<HeldMood?> = snapshots.observe(MOOD).map { it?.value }
 

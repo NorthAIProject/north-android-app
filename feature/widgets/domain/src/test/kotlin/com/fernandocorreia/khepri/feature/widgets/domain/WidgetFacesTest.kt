@@ -55,7 +55,7 @@ class WidgetFacesTest {
 
     @Test
     fun `a tap that did not save is said`() = runTest {
-        taps.save { OFFLINE }
-        assertEquals(WidgetFace.Day(glance(), tap = TapState.Failed), face())
+        taps.save(TapState.GlassNotSaved) { OFFLINE }
+        assertEquals(WidgetFace.Day(glance(), tap = TapState.GlassNotSaved), face())
     }
 }

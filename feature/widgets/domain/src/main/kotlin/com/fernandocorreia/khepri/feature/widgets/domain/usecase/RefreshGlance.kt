@@ -2,6 +2,7 @@ package com.fernandocorreia.khepri.feature.widgets.domain.usecase
 
 import com.fernandocorreia.khepri.core.common.AccountClock
 import com.fernandocorreia.khepri.core.common.DayAtAGlance
+import com.fernandocorreia.khepri.core.common.DayNumbers
 import com.fernandocorreia.khepri.core.common.GlanceSession
 import com.fernandocorreia.khepri.core.common.SessionAtAGlance
 import com.fernandocorreia.khepri.core.model.Outcome
@@ -37,6 +38,17 @@ constructor(
         turn.withLock { if (repository.glance().first()?.date != LocalDate.now(clock)) read() }
     }
 
+    /**
+     * Lets go of a day that is over, and answers whether there is nothing of today. A widget that was touched in the
+     * last minute is still being drawn by Glance, and looks at the date again only when what is stored changes.
+     */
+    suspend fun letGoOfYesterday(): Boolean = turn.withLock {
+        val date = repository.glance().first()?.date
+        val isOver = date != LocalDate.now(clock)
+        if (date != null && isOver) repository.forgetDay()
+        isOver
+    }
+
     private suspend fun read(): Outcome<Unit> {
         // Before the answer: one that crosses midnight is then yesterday's, and not shown.
         val date = LocalDate.now(clock)
@@ -45,23 +57,19 @@ constructor(
             when (val numbers = day.read()) {
                 is Outcome.Err -> numbers.also { session.cancel() }
                 is Outcome.Ok ->
-                    keep(date, session.await()) { Glance(date, numbers.value, it) }
-                        .also { if (it is Outcome.Ok) taps.shown() }
+                    repository.keep(glance(date, numbers.value, session.await())).also {
+                        if (it is Outcome.Ok) taps.shown()
+                    }
             }
         }
     }
 
-    /** Without an answer about the training, today's last one stands: "No plan yet" would be untrue. */
-    private suspend fun keep(
-        date: LocalDate,
-        session: Outcome<GlanceSession?>,
-        glance: (GlanceSession?) -> Glance,
-    ): Outcome<Unit> {
-        val shown = repository.glance().first()?.takeIf { it.date == date }
-        return when {
-            session is Outcome.Ok -> Outcome.Ok(repository.keep(glance(session.value)))
-            shown != null -> Outcome.Ok(repository.keep(glance(shown.session)))
-            else -> session as Outcome.Err
+    /** Without an answer about the training, today's last one stands. The day does not wait for it. */
+    private suspend fun glance(date: LocalDate, day: DayNumbers, session: Outcome<GlanceSession?>): Glance =
+        when (session) {
+            is Outcome.Ok -> Glance(date, day, session.value)
+            is Outcome.Err ->
+                repository.glance().first()?.takeIf { it.date == date }?.copy(day = day)
+                    ?: Glance(date, day, session = null, isSessionKnown = false)
         }
-    }
 }
