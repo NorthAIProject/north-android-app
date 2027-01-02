@@ -9,8 +9,10 @@ import com.fernandocorreia.khepri.core.api.endpoint.ScreenTimeApi
 import com.fernandocorreia.khepri.core.api.endpoint.SupplementsApi
 import com.fernandocorreia.khepri.core.api.endpoint.TodayApi
 import com.fernandocorreia.khepri.core.api.endpoint.TrackersApi
+import com.fernandocorreia.khepri.core.common.DayAtAGlance
 import com.fernandocorreia.khepri.core.network.di.ApiServices
 import com.fernandocorreia.khepri.feature.today.data.repository.DailyPostRepositoryImpl
+import com.fernandocorreia.khepri.feature.today.data.repository.DayAtAGlanceImpl
 import com.fernandocorreia.khepri.feature.today.data.repository.DayLogRepositoryImpl
 import com.fernandocorreia.khepri.feature.today.data.repository.NudgeRepositoryImpl
 import com.fernandocorreia.khepri.feature.today.data.repository.TodayRepositoryImpl
@@ -32,6 +34,8 @@ internal abstract class TodayDataModule {
     @Binds internal abstract fun repository(impl: TodayRepositoryImpl): TodayRepository
 
     @Binds internal abstract fun log(impl: DayLogRepositoryImpl): DayLogRepository
+
+    @Binds internal abstract fun glance(impl: DayAtAGlanceImpl): DayAtAGlance
 
     @Binds internal abstract fun nudges(impl: NudgeRepositoryImpl): NudgeRepository
 

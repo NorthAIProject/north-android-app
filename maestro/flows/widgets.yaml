@@ -1,0 +1,18 @@
+# Signs in and stays signed in, for maestro/widgets.sh.
+appId: ${APP_ID}
+---
+- runFlow: ../common/sign-in.yaml
+- extendedWaitUntil:
+    visible:
+      id: "ai-consent|tour-skip"
+    timeout: 20000
+- runFlow:
+    when:
+      visible:
+        id: "ai-consent-allow"
+    commands:
+      - tapOn:
+          id: "ai-consent-allow"
+- runFlow: ../common/skip-tour.yaml
+- assertVisible:
+    id: "today-screen"

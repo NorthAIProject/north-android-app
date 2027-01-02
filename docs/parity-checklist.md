@@ -170,7 +170,7 @@ Built 2026-12-23. `workout` passes on `debug` and `minified`, Android 17 and 9, 
 | ☑ | Ongoing notification with set x of y and countdown | 3 | D |
 | ☑ | Rest-over alert when the app is in the background | 3 | D |
 | ☑ | Finished workout written to Health Connect | 4 | D |
-| ☐ | Widgets refresh after finish | 4 | D |
+| ☑ | Widgets refresh after finish | 4 | D |
 
 ## Plan import
 
@@ -336,10 +336,12 @@ The bell and the Daily Post proved 2026-12-24 by `nudges` and `daily-post` on `d
 | ☐ | Workout reminders in the account time zone with lead time | 4 | D |
 | ☐ | Reminders survive reboot and zone change | 4 | D |
 | ☐ | Reminder Start Workout button | 4 | D |
-| ☐ | Today widget; log water in place | 4 | D |
-| ☐ | Check-in widget, two taps; half-made check-in expires | 4 | D |
+| ☑ | Today widget; log water in place | 4 | D |
+| ☑ | Check-in widget, two taps; half-made check-in expires | 4 | D |
 | ☐ | Share to Khepri: Knowledge, Inbox, parse and log | 4 | D |
 | ☐ | Launcher shortcuts | 4 | D |
+
+The widgets proved 2027-01-01 by `maestro/widgets.sh` after the `widgets` flow, on `debug` and `minified`, Android 9 and 17 (the last of them on 2027-01-02), with the app's process ended before the first glass and the first mood: a glass logged once; a mood that lapses after ten minutes; a check-in made elsewhere not written over; two taps file one check-in; no connection, midnight, a workout finished today with its length, and signed out. That a lapsed mood files nothing: `WidgetActionsTest`. Open: a real phone, with its maker's launcher.
 
 ## Health and speech
 

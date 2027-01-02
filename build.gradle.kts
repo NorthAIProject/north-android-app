@@ -40,6 +40,17 @@ dependencyAnalysis {
         project(":core:screenshot") { onUnusedDependencies { exclude("androidx.compose.material3:material3") } }
         // Reads only, so nothing from :core:common yet: khepri.feature.domain adds it to every domain module.
         project(":feature:progress:domain") { onUnusedDependencies { exclude(":core:common") } }
+        // Asks the other features, never the server: khepri.feature.data adds the API to every data module.
+        project(":feature:widgets:data") {
+            onUnusedDependencies { exclude(":core:api", "com.squareup.retrofit2:retrofit") }
+            onRuntimeOnly { exclude(":core:network") }
+        }
+        // Drawn by Glance, not by Compose UI: khepri.feature.ui adds both.
+        project(":feature:widgets:ui") {
+            onUnusedDependencies {
+                exclude("androidx.compose.material3:material3", "androidx.compose.ui:ui-test-junit4")
+            }
+        }
     }
     structure {
         bundle("junit-jupiter") { includeGroup("org.junit.jupiter") }

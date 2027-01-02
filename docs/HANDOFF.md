@@ -50,7 +50,22 @@ Local builds were paused on the machine it was written on, so CI alone compiled 
 
 Left: nothing ran on a device or an emulator, so the camera, face detection on a real photo, the biometric prompt, the recents screen, TalkBack and the rewritten flow `progress-check` are open. Photo reading is off in production and was never tried against a model from here. Before a release: the Play data safety form has to name the usage data ML Kit sends, and the face model adds to the download.
 
-## Workout reminders (Track R, #51)
+## Widgets (Track W1, `feat/widgets`)
+
+Draft pull request #52. Plan and decisions in `docs/plans/phase-4-track-w1-widgets.md`, the trial in `docs/spikes/S12-widgets.md`.
+
+**State (2027-01-01):** both widgets are built and proven on emulators: `maestro/widgets.sh` passes on `debug` and `minified`, Android 9 and 17. On `minified`, Android 17, two earlier runs failed at a tap, each at another one, while the Mac was overloaded. On a calmer Mac the same first tap, with the app's process ended, then worked ten times out of ten within 3 s, and the whole script passed. Run it when nothing else is busy; each failure now keeps its system log. The branch was reviewed as a whole and the fixes are in; they were not reviewed again. Merging needs the owner's yes.
+
+To prove it: `maestro/run.sh <variant> widgets` signs in, then `maestro/widgets.sh <variant>` places both widgets and does what no flow can, such as tapping with the app's process ended. One app variant on the emulator at a time. `install`ing again takes placed widgets away.
+
+- A widget's button is a class that Glance makes by its name, so `app/proguard-rules.pro` keeps those constructors. Without the rule a tap does nothing, in `minified` only.
+- Before Android 13 the app's language is read from a file. Glance calls a widget on the main thread, so `inAppLanguage()` goes to another: `debug` crashes otherwise, on Android 9 only.
+- Glance goes on drawing a widget for about a minute after a tap, and a redraw then does not ask again what there is to show: only a change of what is stored does. So what depends on the time alone (a lapsed mood, a day that is over) is also let go of in the store.
+- A launcher can keep the resources of a version that was uninstalled, and then says "Problem loading widget" for the next. The script restarts it.
+- Glance's progress bar has colours of its own before Android 12, so the water bar is drawn by hand.
+- The session holds all sign-out cleaners, so a cleaner that needs the session takes a `Provider` of it.
+
+## Workout reminders (Track R, merged with #51, 2027-01-01)
 
 Plan and decisions in `docs/plans/phase-4-track-r-reminders.md`; what Android's alarms do in `docs/spikes/S6-alarms.md`. **State (2027-01-01):** built, reviewed and proven on emulators. Training tells `:core:notifications` what is planned after every load, edit and saved week; it keeps that on the phone, sets one alarm at a time and has `:app` show the reminder. Settings → Notifications has the switch and the lead time; the plan's day says what will happen.
 
@@ -82,7 +97,7 @@ Before starting, read `CLAUDE.md`, then `docs/feature-template.md`, then the mod
 
 ## Start here (2026-12-31)
 
-**`docs/BACKLOG.md` lists what is left, what is taken and what comes next.** It is newer than the steps below. Crew chat (#46) and workout reminders (#51) are built; next is Track W: widgets, the share target and launcher shortcuts. Heart rate variability is done, so ignore what step 2 says is left.
+**`docs/BACKLOG.md` lists what is left, what is taken and what comes next.** It is newer than the steps below. Crew chat (#46) and workout reminders (#51) are merged; Track W is under way: widgets first, then the share target and launcher shortcuts. Heart rate variability is done, so ignore what step 2 says is left.
 
 The health seeder changed in #48: build and install it again on any emulator that has it. Two accounts that share a computer sign debug builds with different keys, so one cannot update the other's app on an emulator; use an emulator of your own.
 

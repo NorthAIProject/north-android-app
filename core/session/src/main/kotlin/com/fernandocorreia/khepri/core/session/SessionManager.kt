@@ -4,6 +4,8 @@ import com.fernandocorreia.khepri.core.common.AccountZone
 import com.fernandocorreia.khepri.core.common.ApplicationScope
 import com.fernandocorreia.khepri.core.common.OnboardingGateway
 import com.fernandocorreia.khepri.core.common.SessionGateway
+import com.fernandocorreia.khepri.core.common.SessionOutlook
+import com.fernandocorreia.khepri.core.common.SessionReading
 import com.fernandocorreia.khepri.core.common.SignOutCleaner
 import com.fernandocorreia.khepri.core.common.SignOutReason
 import com.fernandocorreia.khepri.core.common.SignedInState
@@ -21,9 +23,12 @@ import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -48,7 +53,7 @@ constructor(
     private val cleaners: Set<@JvmSuppressWildcards SignOutCleaner>,
     @ApplicationScope private val scope: CoroutineScope,
     private val accountWork: AccountWork,
-) : SessionGateway, SignedInState, OnboardingGateway, AccountZone {
+) : SessionGateway, SignedInState, SessionReading, OnboardingGateway, AccountZone {
     private val lock = Mutex()
     private val current = MutableStateFlow<AppPhase>(AppPhase.Launching)
     private val accountFlow = MutableStateFlow<String?>(null)
@@ -61,6 +66,7 @@ constructor(
 
     public val phase: StateFlow<AppPhase> = current.asStateFlow()
     override val account: StateFlow<String?> = accountFlow.asStateFlow()
+    override val outlook: Flow<SessionOutlook> = current.map { it.outlook() }.distinctUntilChanged()
 
     /** One this device does not know counts as none. */
     override val zone: ZoneId?
@@ -232,6 +238,16 @@ constructor(
         const val SERVER_STEPS_MS = 5_000L
     }
 }
+
+private fun AppPhase.outlook(): SessionOutlook =
+    when (this) {
+        AppPhase.Launching -> SessionOutlook.Reading
+        AppPhase.Locked,
+        is AppPhase.Failed -> SessionOutlook.Unavailable
+        AppPhase.SignedOut -> SessionOutlook.SignedOut
+        AppPhase.Onboarding -> SessionOutlook.Onboarding
+        AppPhase.SignedIn -> SessionOutlook.SignedIn
+    }
 
 private suspend fun bestEffort(step: suspend () -> Unit) {
     try {
