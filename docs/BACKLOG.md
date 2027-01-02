@@ -26,6 +26,7 @@ Written 2026-12-31 at `600db8c6`, and changed since with crew chat (#46) and wor
 | Google, Apple and passkey sign-in; verified invite links | 5 | **Blocked** by B2, B5 and B6 | `backend-prerequisites.md` |
 | 3D emblem and mascot, body figure | 5 | **Later**, Phase 5 | `plans/phase-5-3d-and-brand.md` |
 | Languages, large text, screen reader, reduced motion, themes, rotation | 6 | **Later**, Phase 6 | `plans/phase-6-hardening-release.md` |
+| UI rules of 2027-01-02 (UIX-301 to UIX-307) | – | **Next** | The UI/UX audit at the end of this page; UIX-301 first |
 | The one-time 90-day health backfill | 1 | **Owner decides.** On iOS it is only for installs older than it, so Android leaves it out | |
 
 ## Workout reminders
@@ -55,3 +56,90 @@ Not done:
 - A real phone with a real watch's data. The same check is open for the rest of Health Connect.
 - Android 14 to 16.
 - The other flows that use the health seeder, since #48 changed what it clears: `fitness-health-connect`, `onboarding-health`, `health-background`, `health-connect-delete` and `workout-health`. Install the new seeder first.
+
+## UI/UX audit (2027-01-02)
+
+Measured against the UI rules in this repo's agent files (`bc26ff5f` on `main`). Code was read and public pages and stored screenshots were looked at; nothing was run on a phone. Order: what blocks use or access first, then what people see, then tokens. Where a rule and `docs/design.md` disagreed, the rule won and `docs/design.md` was changed, so until an item here is done the code is behind the document.
+
+| Rule | Android |
+| --- | --- |
+| Tokens only | partly |
+| No starter-kit look | pass |
+| Stop boxing everything | pass |
+| Cut badge and icon noise | pass |
+| Typography discipline | **no** |
+| Tight, specific copy | partly |
+| No gratuitous gamification | pass |
+| Contrast | partly |
+| Native navigation | partly |
+| Platform fidelity | partly |
+| Safe areas and gestures | pass |
+| Ergonomics and targets | pass |
+| Font scale | partly |
+| True dark mode | pass |
+| Offline states | pass |
+| Single framework era | pass |
+
+**Not verified visually:**
+
+- Only 13 of the 1,278 goldens were opened (11 at font scale 2, 2 dark); the rest were not looked at, and insights_content_2x is too tall to read in detail
+- Font scale 2 together with dark on a whole screen: only design-system components and one medal sheet have that golden; no small-screen size
+- TalkBack order and labels on a device (open in the backlog under Phase 6)
+- Keyboard covering the focused field or the submit button
+- Predictive back animation and edge-to-edge insets on a real phone
+- Landscape and rotation
+
+### UIX-301 · Set eyebrow labels in sentence case · M
+
+Every label drawn with Eyebrow() is turned to capitals with 1.5 sp tracking, so Today, My Day, More, the workout and the award screen all carry small all-caps labels; at font scale 2 they wrap ("EXERCÍCIO 1 DE 2"). Rule: Typography discipline. Severity: visible.
+
+**Evidence:** `core/designsystem/src/main/kotlin/com/fernandocorreia/khepri/core/designsystem/component/Eyebrow.kt:16`, `core/designsystem/src/main/kotlin/com/fernandocorreia/khepri/core/designsystem/theme/Type.kt:44`, `feature/checkins/ui/src/main/kotlin/com/fernandocorreia/khepri/feature/checkins/ui/components/CheckInReplyBubble.kt:64`, `core/ui/src/main/res/values/strings.xml:256`, `core/ui/src/main/kotlin/com/fernandocorreia/khepri/core/ui/GroupedList.kt:54`. 66 matches: `git grep -nP '(?<![\w.])Eyebrow\(' -- ':(glob)**/src/main/**/*.kt' ':!spikes' ':!core/designsystem' ':!*Preview*'`.
+
+**Done when:** Eyebrow.kt no longer calls toUpperCase, the eyebrow style has no wide tracking, the all-caps strings (CARBS, PROTEIN, ENERGY, KG LIFTED, LB LIFTED, YOURS) are sentence case in every language, and the goldens are re-recorded.
+
+### UIX-302 · Name the action on the onboarding "Continue" button and break up middot chains · S
+
+Five onboarding steps share one Continue label, and summary lines join facts with middots, such as "Mood · Energy · 9:30 AM" on the Today check-in tile. Rule: Tight, specific copy. Severity: visible.
+
+**Evidence:** `core/ui/src/main/res/values/strings.xml:367`, `feature/onboarding/ui/src/main/kotlin/com/fernandocorreia/khepri/feature/onboarding/ui/wizard/steps/FocusStep.kt:50`, `core/ui/src/main/res/values/strings.xml:1007`, `feature/today/ui/src/main/kotlin/com/fernandocorreia/khepri/feature/today/ui/components/StatGrid.kt:103`. 5 matches: `git grep -nP 'R\.string\.continue_text\b' -- ':(glob)**/src/main/**/*.kt' ':!spikes' ':!*Preview*'`.
+
+**Done when:** The count is 0: each step button names what it does, and no string in values/strings.xml holds two middots.
+
+### UIX-303 · Decide whether the first-run spotlight tour and the "Hold to ask" hint stay · OPEN, owner
+
+After onboarding a three-step tour dims the screen and shows callout cards ("1 OF 3", Skip tour, Next), and the coach orb shows a "Hold to ask" hint beside it. The rules forbid tutorial tooltips and the owner has not listed the tour as an exception. Rule: Native navigation. Severity: tokens and consistency.
+
+**Evidence:** `app/src/main/kotlin/com/fernandocorreia/khepri/shell/TourOverlay.kt:112`, `app/src/main/kotlin/com/fernandocorreia/khepri/shell/TourOverlay.kt:227`, `feature/coach/ui/src/main/kotlin/com/fernandocorreia/khepri/feature/coach/ui/quick/CoachOrb.kt:60`.
+
+**Done when:** The owner has either listed the tour as an allowed exception in the rules, or it no longer starts by itself and the hint is gone; the tour goldens are re-recorded or removed.
+
+### UIX-304 · Replace literal dp paddings with spacing tokens · M
+
+Spacing tokens exist and are used 560 times, but 147 padding calls still pass literal dp values, including 3, 6, 7, 10 and 14 dp that are not on the 4 / 8 / 12 / 16 / 20 / 24 scale. Rule: Tokens only. Severity: tokens and consistency.
+
+**Evidence:** `core/ui/src/main/kotlin/com/fernandocorreia/khepri/core/ui/MessageField.kt:72`, `core/ui/src/main/kotlin/com/fernandocorreia/khepri/core/ui/markdown/MarkdownBlockText.kt:109`, `core/ui/src/main/kotlin/com/fernandocorreia/khepri/core/ui/ChoiceMenu.kt:54`, `core/ui/src/main/kotlin/com/fernandocorreia/khepri/core/ui/Segment.kt:91`. 147 matches: `git grep -nP 'padding\([^)]*\b\d+\.dp' -- ':(glob)**/src/main/**/*.kt' ':!spikes' ':!*Preview*'`.
+
+**Done when:** The count is 0 outside canvas drawing code: paddings read KhepriTheme.spacing, and a detekt rule rejects a literal dp in padding().
+
+### UIX-305 · Let Back leave or cancel while the onboarding answers are being sent · S
+
+While the wizard is sending its answers the BackHandler is enabled but does nothing, so system back (and the predictive back preview) is swallowed until the request ends. Rule: Platform fidelity. Severity: tokens and consistency.
+
+**Evidence:** `feature/onboarding/ui/src/main/kotlin/com/fernandocorreia/khepri/feature/onboarding/ui/wizard/WizardScreen.kt:118`, `feature/onboarding/ui/src/main/kotlin/com/fernandocorreia/khepri/feature/onboarding/ui/wizard/WizardScreen.kt:119`.
+
+**Done when:** With the request in flight, Back either cancels the send and returns to the step or leaves the app; it is never a no-op.
+
+### UIX-306 · Build the Nudges and Pins rows lazily · S
+
+The notifications list and the pinned-messages sheet emit every row inside a scrolling Column, so a long list is composed all at once. Rule: Font scale. Severity: tokens and consistency.
+
+**Evidence:** `feature/today/ui/src/main/kotlin/com/fernandocorreia/khepri/feature/today/ui/nudges/NudgesScreen.kt:86`, `feature/crews/ui/src/main/kotlin/com/fernandocorreia/khepri/feature/crews/ui/chat/PinsSheet.kt:80`.
+
+**Done when:** Both lists use LazyColumn items with stable keys, or the repository caps the list and the cap is stated beside the loop.
+
+### UIX-307 · Make CI enforce the UI rules · M
+
+Many goldens exist, but no main screen has one at font scale 2 in dark, and no test catches small targets, low contrast or missing labels. Rule: self-check. Severity: tokens and consistency.
+
+**Done when:** Compose tests run the Accessibility Test Framework checks on every main screen in CI (target size, contrast, labels), each main screen has a golden at font scale 2 in dark, and a detekt rule refuses literal dp in `padding()`. Each exception names the element and the reason.
+
