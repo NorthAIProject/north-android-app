@@ -78,10 +78,9 @@ class NewCheckTouchTest {
         compose.onNodeWithTag(BOX).performScrollTo()
         val before = box
         val photo = compose.onNodeWithTag("preview-front").fetchSemanticsNode()
-        touchBox {
-            down(center)
-            advanceEventTime(viewConfiguration.longPressTimeoutMillis + 1)
-        }
+        touchBox { down(center) }
+        // The finger rests: nothing but the clock moves.
+        compose.mainClock.advanceTimeBy(LONG_PRESS_MS)
         assertEquals(before, box)
         shots.capture("new_check_face_held")
         touchBox {
@@ -106,6 +105,7 @@ class NewCheckTouchTest {
 
     private companion object {
         const val BOX = "face-box-front"
+        const val LONG_PRESS_MS = 1_000L
         const val STEPS = 8
         const val UP = 12f
         const val ACROSS = 6f
