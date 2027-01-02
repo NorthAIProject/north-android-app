@@ -51,6 +51,7 @@ public class ScreenshotHarness(private val compose: ComposeContentTestRule) {
 
     public fun capture(name: String) {
         awaitDrawn(name) { compose.onRoot().captureRoboImage(it, roborazziOptions = PROBE) }
+        if (isNew(name)) return compose.onRoot().captureRoboImage(newGolden(name), roborazziOptions = PROBE)
         compose.onRoot().captureRoboImage("src/test/screenshots/$name.png", roborazziOptions = OPTIONS)
     }
 
@@ -61,8 +62,13 @@ public class ScreenshotHarness(private val compose: ComposeContentTestRule) {
     @OptIn(ExperimentalRoborazziApi::class)
     public fun captureScreen(name: String) {
         awaitDrawn(name) { captureScreenRoboImage(it, roborazziOptions = PROBE) }
+        if (isNew(name)) return captureScreenRoboImage(newGolden(name), roborazziOptions = PROBE)
         captureScreenRoboImage("src/test/screenshots/$name.png", roborazziOptions = OPTIONS)
     }
+
+    private fun isNew(name: String) = !File("src/test/screenshots/$name.png").exists()
+
+    private fun newGolden(name: String) = File("build/outputs/roborazzi/new/$name.png").also { it.parentFile?.mkdirs() }
 
     /**
      * On a busy machine a window can be captured before its content is drawn: one flat colour, its own background. So
