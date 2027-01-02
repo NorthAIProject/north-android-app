@@ -1,6 +1,7 @@
 package com.fernandocorreia.khepri.feature.progress.ui.check
 
 import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -86,10 +87,15 @@ class CheckNavigationTest {
     private val repository = FakeProgressChecks()
     private val bus = FakeDataChangeBus()
     private val writes = immediateAccountWrites()
+    private val askedFor = mutableListOf<String>()
+
     /** The page draws what it is given; an empty frame will do. */
     private val frames =
         object : PhotoFrames {
-            override suspend fun frame(address: String, size: FrameSize) = null
+            override suspend fun frame(address: String, size: FrameSize): ImageBitmap? {
+                askedFor += address
+                return null
+            }
 
             override suspend fun frame(copy: PhotoCopy) = null
         }
@@ -229,10 +235,10 @@ class CheckNavigationTest {
     fun `a phone without a screen lock opens its kept photos with one tap`() {
         show()
         compose.onNodeWithTag("progress-check-scroll").performScrollToNode(hasTestTag("progress-unlock"))
-        assertEquals(emptyList<String>(), frames.asked)
+        assertEquals(emptyList<String>(), askedFor)
         tap("progress-unlock")
         compose.onNodeWithTag("progress-unlock").assertDoesNotExist()
-        assertTrue(frames.asked.isNotEmpty())
+        assertTrue(askedFor.isNotEmpty())
     }
 
     @Test
