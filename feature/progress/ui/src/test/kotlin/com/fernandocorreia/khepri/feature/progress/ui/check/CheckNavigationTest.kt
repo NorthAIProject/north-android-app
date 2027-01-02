@@ -70,6 +70,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -221,6 +222,17 @@ class CheckNavigationTest {
         compose.onNodeWithTag("progress-check-scroll").performScrollToNode(hasTestTag("progress-check-october"))
         tap("progress-check-october")
         assertEquals(Route.ProgressCheckResult("october"), top)
+    }
+
+    /** The phone of these tests has no PIN, pattern or password, so there is nothing to ask the person for. */
+    @Test
+    fun `a phone without a screen lock opens its kept photos with one tap`() {
+        show()
+        compose.onNodeWithTag("progress-check-scroll").performScrollToNode(hasTestTag("progress-unlock"))
+        assertEquals(emptyList<String>(), frames.asked)
+        tap("progress-unlock")
+        compose.onNodeWithTag("progress-unlock").assertDoesNotExist()
+        assertTrue(frames.asked.isNotEmpty())
     }
 
     @Test
