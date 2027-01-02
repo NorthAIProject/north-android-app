@@ -3,6 +3,7 @@ package com.fernandocorreia.khepri.core.screenshot
 import android.annotation.SuppressLint
 import android.content.res.Configuration
 import android.graphics.BitmapFactory
+import android.view.View
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -51,7 +52,6 @@ public class ScreenshotHarness(private val compose: ComposeContentTestRule) {
 
     public fun capture(name: String) {
         awaitDrawn(name) { compose.onRoot().captureRoboImage(it, roborazziOptions = PROBE) }
-        if (isNew(name)) return compose.onRoot().captureRoboImage(newGolden(name), roborazziOptions = PROBE)
         compose.onRoot().captureRoboImage("src/test/screenshots/$name.png", roborazziOptions = OPTIONS)
     }
 
@@ -62,13 +62,8 @@ public class ScreenshotHarness(private val compose: ComposeContentTestRule) {
     @OptIn(ExperimentalRoborazziApi::class)
     public fun captureScreen(name: String) {
         awaitDrawn(name) { captureScreenRoboImage(it, roborazziOptions = PROBE) }
-        if (isNew(name)) return captureScreenRoboImage(newGolden(name), roborazziOptions = PROBE)
         captureScreenRoboImage("src/test/screenshots/$name.png", roborazziOptions = OPTIONS)
     }
-
-    private fun isNew(name: String) = !File("src/test/screenshots/$name.png").exists()
-
-    private fun newGolden(name: String) = File("build/outputs/roborazzi/new/$name.png").also { it.parentFile?.mkdirs() }
 
     /**
      * On a busy machine a window can be captured before its content is drawn: one flat colour, its own background. So
@@ -114,21 +109,25 @@ public class ScreenshotHarness(private val compose: ComposeContentTestRule) {
 
         /** Always writes its file, whether the run records or verifies. */
         @OptIn(ExperimentalRoborazziApi::class) val PROBE = RoborazziOptions(taskType = RoborazziTaskType.Record)
-
-        /**
-         * Linux and macOS antialias a curve up to 2 levels in 255 apart per channel (measured on CI), just over
-         * Roborazzi's 0.007. Two levels on all four channels are 0.0157; no pixel may differ by more.
-         */
-        val OPTIONS =
-            RoborazziOptions(
-                compareOptions =
-                    RoborazziOptions.CompareOptions(
-                        imageComparator = SimpleImageComparator(maxDistance = 0.016F),
-                        resultValidator = ThresholdValidator(0F),
-                    )
-            )
     }
 }
+
+/**
+ * Linux and macOS antialias a curve up to 2 levels in 255 apart per channel (measured on CI), just over Roborazzi's
+ * 0.007. Two levels on all four channels are 0.0157; no pixel may differ by more.
+ */
+private val OPTIONS =
+    RoborazziOptions(
+        compareOptions =
+            RoborazziOptions.CompareOptions(
+                imageComparator = SimpleImageComparator(maxDistance = 0.016F),
+                resultValidator = ThresholdValidator(0F),
+            )
+    )
+
+/** Captures a laid out [view] that no composition draws, as a widget is, to `src/test/screenshots/<name>.png`. */
+public fun captureView(view: View, name: String): Unit =
+    view.captureRoboImage("src/test/screenshots/$name.png", roborazziOptions = OPTIONS)
 
 // Screenshot tests only: no app bundle ever ships this locale switch.
 @SuppressLint("AppBundleLocaleChanges")
