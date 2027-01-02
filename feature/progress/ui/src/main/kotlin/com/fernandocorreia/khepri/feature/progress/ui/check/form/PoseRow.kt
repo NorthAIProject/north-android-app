@@ -168,6 +168,7 @@ private fun LastPhoto(pose: Pose, state: NewCheckUiState) {
 @Composable
 private fun NewPhoto(pose: Pose, state: NewCheckUiState, onEvent: (NewCheckEvent) -> Unit, hasCamera: Boolean) {
     val isPreparing = pose in state.chosen.preparing
+    val enabled = !isPreparing && state.work == null
     val caption = stringResource(R.string.now)
     val invites = stringResource(if (isPreparing) R.string.preparing else R.string.take_or_choose)
     val spoken = "${stringResource(pose.label)}, $caption"
@@ -175,7 +176,7 @@ private fun NewPhoto(pose: Pose, state: NewCheckUiState, onEvent: (NewCheckEvent
         Framed(
             caption,
             Modifier.clip(RoundedCornerShape(KhepriTheme.radii.small))
-                .clickable(enabled = !isPreparing && state.work == null, role = Role.Button) {
+                .clickable(enabled = enabled, role = Role.Button) {
                     onEvent(NewCheckEvent.Show(FormOverlay.Source(pose)))
                 }
                 .semantics {
@@ -184,7 +185,8 @@ private fun NewPhoto(pose: Pose, state: NewCheckUiState, onEvent: (NewCheckEvent
                 }
                 .testTag("pose-${pose.name.lowercase()}"),
         ) { frame ->
-            Placeholder(invites, frame, ProgressR.drawable.ic_camera, KhepriTheme.colors.signal)
+            val color = if (enabled) KhepriTheme.colors.signal else KhepriTheme.colors.mutedForeground
+            Placeholder(invites, frame, ProgressR.drawable.ic_camera, color)
         }
         SourceMenu(pose, state.overlay == FormOverlay.Source(pose), onEvent, hasCamera)
     }

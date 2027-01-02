@@ -15,6 +15,7 @@ import com.fernandocorreia.khepri.core.navigation.Sheet
 import com.fernandocorreia.khepri.core.ui.LoadedPage
 import com.fernandocorreia.khepri.core.ui.shown
 import com.fernandocorreia.khepri.feature.progress.domain.model.Cadence
+import com.fernandocorreia.khepri.feature.progress.domain.model.ProgressCheck
 import com.fernandocorreia.khepri.feature.progress.domain.model.ProgressChecks
 import com.fernandocorreia.khepri.feature.progress.domain.model.StatsUnits
 import com.fernandocorreia.khepri.feature.progress.domain.usecase.CompareProgressChecks
@@ -162,7 +163,7 @@ constructor(
     private fun replace(part: CheckPart, ask: suspend () -> Outcome<ProgressChecks>) {
         own.update { it.copy(overlay = null) }
         change(part, ask) { left ->
-            show(left)
+            show(left.withOlder(held.value?.value?.checks.orEmpty(), part))
             settle(part)
         }
     }
@@ -187,4 +188,17 @@ constructor(
         val refusal = error?.shown()?.let { shown -> CheckRefusal(part, shown) }
         it.copy(pending = it.pending - part, refusal = refusal ?: it.refusal)
     }
+}
+
+/** A deletion answers with the last dozen checks. The [known] ones before those stay, without what [part] says went. */
+private fun ProgressChecks.withOlder(known: List<ProgressCheck>, part: CheckPart): ProgressChecks {
+    val last = checks.lastOrNull() ?: return this
+    val older = known.takeLastWhile { it.id != last.id }.takeIf { it.size < known.size }.orEmpty()
+    return copy(
+        checks =
+            checks +
+                older
+                    .filter { part != CheckPart.Check(it.id) }
+                    .map { if (part == CheckPart.Photos) it.copy(photos = emptyMap()) else it }
+    )
 }

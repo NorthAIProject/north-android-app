@@ -28,8 +28,10 @@ import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 import com.fernandocorreia.khepri.core.navigation.ui.HoldSheet
 import com.fernandocorreia.khepri.core.ui.CollectEffects
 import com.fernandocorreia.khepri.core.ui.DateDialog
+import com.fernandocorreia.khepri.core.ui.DialogAnswer
 import com.fernandocorreia.khepri.core.ui.ErrorLine
 import com.fernandocorreia.khepri.core.ui.IconLine
+import com.fernandocorreia.khepri.core.ui.QuestionDialog
 import com.fernandocorreia.khepri.core.ui.R
 import com.fernandocorreia.khepri.core.ui.SheetHeader
 import com.fernandocorreia.khepri.core.ui.hasCamera
@@ -97,6 +99,26 @@ internal fun NewCheckContent(
             onPick = { onEvent(NewCheckEvent.Date(it)) },
         )
     }
+    if (state.overlay == FormOverlay.Discard) DiscardQuestion(onEvent)
+}
+
+@Composable
+private fun DiscardQuestion(onEvent: (NewCheckEvent) -> Unit) {
+    val stay = { onEvent(NewCheckEvent.Show(null)) }
+    QuestionDialog(
+        title = stringResource(R.string.progress_discard_title),
+        text = stringResource(R.string.progress_discard_text),
+        onDismiss = stay,
+        confirm = {
+            DialogAnswer(
+                stringResource(R.string.discard),
+                "progress-discard",
+                onClick = { onEvent(NewCheckEvent.Discard) },
+                destructive = true,
+            )
+        },
+        dismiss = { DialogAnswer(stringResource(R.string.progress_discard_keep), "progress-discard-keep", stay) },
+    )
 }
 
 @Composable

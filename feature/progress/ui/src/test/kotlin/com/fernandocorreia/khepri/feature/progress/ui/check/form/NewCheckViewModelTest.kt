@@ -261,6 +261,8 @@ class NewCheckViewModelTest : CheckModelTest() {
         send(NewCheckEvent.Show(FormOverlay.Calendar), NewCheckEvent.Date(LocalDate.of(2026, 11, 2)))
         assertEquals(LocalDate.of(2026, 11, 2), state.draft.measuredOn)
         assertNull(state.overlay)
+        send(NewCheckEvent.Date(LocalDate.of(2026, 11, 19)))
+        assertNull(state.draft.measuredOn)
     }
 
     @Test
@@ -294,8 +296,66 @@ class NewCheckViewModelTest : CheckModelTest() {
         assertEquals(FormStep.Photos, state.step)
         send(NewCheckEvent.Back)
         assertEquals(FormStep.Numbers, state.step)
+        // Leaving would lose the waist, so it is asked first.
+        send(NewCheckEvent.Back)
+        assertEquals(FormOverlay.Discard, state.overlay)
+        assertEquals(emptyList<Route>(), navigator.closed)
+        send(NewCheckEvent.Show(null))
+        assertEquals("84", state.draft.typed[Measure.Waist])
+        send(NewCheckEvent.Cancel, NewCheckEvent.Discard)
+        assertEquals(listOf<Route>(Sheet.NewProgressCheck), navigator.closed)
+    }
+
+    @Test
+    fun `a form with nothing in it closes without a question`() {
+        watch(model.state)
         send(NewCheckEvent.Back)
         assertEquals(listOf<Route>(Sheet.NewProgressCheck), navigator.closed)
+    }
+
+    @Test
+    fun `no number is asked for or sent before the account's units are known`() {
+        units.imperial.value = null
+        units.next = null
+        watch(model.state)
+        assertNull(state.units)
+        assertTrue(state.hasNoUnits)
+        units.next = true
+        send(NewCheckEvent.AskUnits)
+        assertEquals(StatsUnits.Imperial, state.units)
+        assertFalse(state.hasNoUnits)
+        send(NewCheckEvent.Type(Measure.Weight, "180"))
+        // Restored, the units are there before anything is asked: pounds are never saved as kilograms.
+        open()
+        assertEquals(StatsUnits.Imperial, state.units)
+        send(NewCheckEvent.Save(Finish.NumbersOnly))
+        assertEquals(mapOf(Measure.Weight to 81.6), (repository.sent.single() as SentCheck).check.values)
+    }
+
+    @Test
+    fun `a check is saved once, however often it is tapped while the form closes`() {
+        watch(model.state)
+        typeTape()
+        send(NewCheckEvent.Save(Finish.NumbersOnly), NewCheckEvent.Save(Finish.NumbersOnly))
+        send(NewCheckEvent.Save(Finish.NumbersOnly), NewCheckEvent.Back, NewCheckEvent.Cancel)
+        assertEquals(1, repository.sent.size)
+        assertEquals(1, navigator.closed.size)
+        assertEquals(1, navigator.pushed.size)
+    }
+
+    @Test
+    fun `a photo that is ready only after the numbers were saved is let go with the form`() {
+        watch(model.state)
+        typeTape()
+        val slow = CompletableDeferred<Unit>()
+        pictures.gates["late"] = slow
+        choose(Pose.Front, "late")
+        send(NewCheckEvent.Save(Finish.NumbersOnly))
+        slow.complete(Unit)
+        settle()
+        close()
+        settle()
+        assertEquals(emptySet<String>(), pictures.here)
     }
 
     @Test
@@ -515,6 +575,20 @@ class NewCheckViewModelTest : CheckModelTest() {
     }
 
     @Test
+    fun `Cancel stops a reading too, and asks before the photos are lost`() {
+        watch(model.state)
+        choose(Pose.Front, "a")
+        repository.gate = CompletableDeferred()
+        send(NewCheckEvent.Save(Finish.WithEstimate))
+        send(NewCheckEvent.Cancel)
+        assertNull(state.work)
+        assertEquals(FormOverlay.Discard, state.overlay)
+        assertEquals(emptyList<Route>(), navigator.closed)
+        send(NewCheckEvent.Discard)
+        assertEquals(listOf<Route>(Sheet.NewProgressCheck), navigator.closed)
+    }
+
+    @Test
     fun `Back stops a reading and leaves the form as it was`() {
         watch(model.state)
         choose(Pose.Front, "a")
@@ -668,7 +742,7 @@ class NewCheckViewModelTest : CheckModelTest() {
         assertEquals(FormProblem.Failed(offline), state.problem)
         assertEquals(setOf("file:///a"), pictures.here)
         assertEquals(emptyList<Route>(), navigator.closed)
-        send(NewCheckEvent.Cancel)
+        send(NewCheckEvent.Cancel, NewCheckEvent.Discard)
         close()
         assertEquals(emptySet<String>(), pictures.here)
     }

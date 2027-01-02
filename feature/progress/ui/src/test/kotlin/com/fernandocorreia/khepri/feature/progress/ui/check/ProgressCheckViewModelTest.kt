@@ -107,6 +107,38 @@ class ProgressCheckViewModelTest : CheckModelTest() {
         assertEquals(3, frames.asked.size)
     }
 
+    @Test
+    fun `a link that ran out on a screen left open is replaced without being asked`() {
+        watchOpen()
+        frames.broken += listOf("https://photos.test/front-2.jpg", "https://photos.test/side-2.jpg")
+        repository.checks = withLinks("https://photos.test/new/")
+        val before = repository.reads
+        see("november")
+        assertEquals(setOf("front-2", "side-2"), state.photos.keys)
+        // Both photos share one answer.
+        assertEquals(before + 1, repository.reads)
+    }
+
+    @Test
+    fun `every check the server gives is asked for`() {
+        watch(model.state)
+        assertEquals(listOf<Int?>(52), repository.askedFor.distinct())
+    }
+
+    @Test
+    fun `a deletion, which answers with the last checks alone, leaves the older ones on the page`() {
+        watchOpen()
+        see("october")
+        repository.answersWith = 1
+        // What is read again after it never comes, so the page is what the deletion left.
+        repository.readGate = CompletableDeferred()
+        send(ProgressCheckEvent.Delete("november"))
+        assertEquals(listOf("october", "september"), shown.checks.map { it.id })
+        send(ProgressCheckEvent.Wipe)
+        assertEquals(listOf("october", "september"), shown.checks.map { it.id })
+        assertTrue(shown.checks.all { it.photos.isEmpty() })
+    }
+
     private fun withLinks(start: String) =
         previewChecks.copy(
             checks =

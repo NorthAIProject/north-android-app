@@ -42,9 +42,14 @@ class FakeProgressChecks : ProgressCheckRepository {
     var readGate: CompletableDeferred<Unit>? = null
     val sent = mutableListOf<Any?>()
     var reads = 0
+    val askedFor = mutableListOf<Int?>()
+
+    /** How many checks a deletion answers with. */
+    var answersWith = Int.MAX_VALUE
 
     override suspend fun checks(most: Int?): Outcome<ProgressChecks> {
         reads++
+        askedFor += most
         val answer = unread?.let { Outcome.Err(it) } ?: Outcome.Ok(checks)
         readGate?.await()
         return answer
@@ -68,13 +73,17 @@ class FakeProgressChecks : ProgressCheckRepository {
         }
 
     override suspend fun delete(id: String) =
-        write("delete $id") { checks.copy(checks = checks.checks.filterNot { it.id == id }).also { checks = it } }
+        write("delete $id") {
+            checks.copy(checks = checks.checks.filterNot { it.id == id }).also { checks = it }.newest()
+        }
 
     override suspend fun deletePhotos() =
         write("delete photos") {
             val bare = checks.checks.map { it.copy(photos = emptyMap()) }
-            checks.copy(checks = bare, comparison = null, canCompare = false).also { checks = it }
+            checks.copy(checks = bare, comparison = null, canCompare = false).also { checks = it }.newest()
         }
+
+    private fun ProgressChecks.newest() = copy(checks = checks.take(answersWith))
 
     override suspend fun remind(cadence: Cadence?) =
         write(cadence) { CheckReminder(cadence).also { checks = checks.copy(reminder = it) } }

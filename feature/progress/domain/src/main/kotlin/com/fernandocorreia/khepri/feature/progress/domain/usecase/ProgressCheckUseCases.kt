@@ -25,11 +25,9 @@ import com.fernandocorreia.khepri.feature.progress.domain.repository.CheckPerson
 import com.fernandocorreia.khepri.feature.progress.domain.repository.ProgressCheckRepository
 import javax.inject.Inject
 
+/** As far back as the server goes, which on its own gives the last twelve. */
 class LoadProgressChecks @Inject constructor(private val repository: ProgressCheckRepository) {
-    suspend operator fun invoke(): Outcome<ProgressChecks> = repository.checks()
-
-    /** As far back as the server goes, for trends and to find one check. */
-    suspend fun all(): Outcome<ProgressChecks> = repository.checks(MOST)
+    suspend operator fun invoke(): Outcome<ProgressChecks> = repository.checks(MOST)
 
     private companion object {
         const val MOST = 52

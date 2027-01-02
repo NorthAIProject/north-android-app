@@ -79,7 +79,7 @@ constructor(
     }
 
     private suspend fun read(): Outcome<ShownCheck> =
-        when (val answer = load.all()) {
+        when (val answer = load()) {
             is Outcome.Err -> answer
             is Outcome.Ok -> {
                 val checks = answer.value.checks

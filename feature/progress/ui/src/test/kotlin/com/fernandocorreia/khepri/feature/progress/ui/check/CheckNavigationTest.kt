@@ -114,7 +114,7 @@ class CheckNavigationTest {
             },
             NavigationRegistry(),
         )
-    private val kept = KeptPhotos(frames, PhotoLock(FakeLockStore()))
+    private val kept = KeptPhotos(frames, PhotoLock(FakeLockStore()), LoadProgressChecks(repository))
     private val units = FakeAccountUnits(imperial = false)
     private val sharing =
         object : AiSharing {

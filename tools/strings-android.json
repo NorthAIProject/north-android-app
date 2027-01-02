@@ -956,6 +956,24 @@
     "pt-PT": "O que torna isto menos certo",
     "pt-BR": "O que torna isso menos certo"
   },
+  "progress_discard_keep": {
+    "en": "Keep Editing",
+    "es": "Seguir editando",
+    "pt-PT": "Continuar a editar",
+    "pt-BR": "Continuar editando"
+  },
+  "progress_discard_text": {
+    "en": "The numbers and photos you put in will be lost.",
+    "es": "Se perderán los números y las fotos que pusiste.",
+    "pt-PT": "Os números e as fotografias que puseste perdem-se.",
+    "pt-BR": "Os números e as fotos que você colocou serão perdidos."
+  },
+  "progress_discard_title": {
+    "en": "Discard this check?",
+    "es": "¿Descartar este registro?",
+    "pt-PT": "Descartar este registo?",
+    "pt-BR": "Descartar este registro?"
+  },
   "progress_equation": {
     "en": "Tape equation",
     "es": "Ecuación de la cinta",

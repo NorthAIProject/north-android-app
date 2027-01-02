@@ -34,6 +34,9 @@ sealed interface FormOverlay {
     data object Equation : FormOverlay
 
     data class Source(val pose: Pose) : FormOverlay
+
+    /** Whether to close the form and lose what is in it. */
+    data object Discard : FormOverlay
 }
 
 /** What goes on, one at a time. */
@@ -80,9 +83,10 @@ sealed interface FormProblem {
 }
 
 /**
- * The form. [units] are null until the account's are known, and no number is asked for before. [person] is null while
- * nothing is known of them. [reader] is null while it is asked who could read photos. [last] are the newest photos of
- * each pose so far, null until they are known; [lastFrames] show them, by `mediaId`, while the [gate] is open.
+ * The form. [units] are null until the account's are known, and no number is asked for before; [hasNoUnits] says that
+ * nobody could tell them. [person] is null while nothing is known of them. [reader] is null while it is asked who could
+ * read photos. [last] are the newest photos of each pose so far, null until they are known; [lastFrames] show them, by
+ * `mediaId`, while the [gate] is open.
  */
 data class NewCheckUiState(
     val today: LocalDate,
@@ -104,6 +108,7 @@ data class NewCheckUiState(
     val work: FormWork? = null,
     val problem: FormProblem? = null,
     val overlay: FormOverlay? = null,
+    val hasNoUnits: Boolean = false,
 ) {
     val date: LocalDate
         get() = draft.measuredOn ?: today
@@ -135,9 +140,13 @@ data class NewCheckUiState(
     val hasContent: Boolean
         get() = chosen.files.isNotEmpty() || draft.hasText
 
-    /** Not to be lost to a swipe: a photo on its way counts too, and Back goes to the numbers first. */
+    /** Closing would lose something, and a photo on its way counts too. */
+    val isFilled: Boolean
+        get() = hasContent || chosen.preparing.isNotEmpty()
+
+    /** Not to be lost to a swipe. Back goes to the numbers first. */
     val isHeld: Boolean
-        get() = hasContent || chosen.preparing.isNotEmpty() || work != null || step == FormStep.Photos
+        get() = isFilled || work != null || step == FormStep.Photos
 
     /** The chosen photos as they would be sent now. */
     val toSend: Map<Pose, MaskedPhoto>
@@ -148,10 +157,14 @@ data class NewCheckUiState(
                 }
                 .toMap()
 
+    /** Nothing is sent before it is known what the numbers were typed in. */
+    private val isReady: Boolean
+        get() = work == null && units != null
+
     /** Every photo is ready and seen just as it will be sent. */
     private val isSettled: Boolean
         get() =
-            work == null &&
+            isReady &&
                 chosen.preparing.isEmpty() &&
                 chosen.files.keys.all { pose -> masks[pose]?.shows(toSend[pose]) == true }
 
@@ -160,7 +173,7 @@ data class NewCheckUiState(
             Finish.WithEstimate ->
                 isSettled && reading != null && (Pose.Front in chosen.files || Pose.Side in chosen.files)
             Finish.WithPhotos -> isSettled && hasContent && isKeeping
-            Finish.NumbersOnly -> work == null && draft.hasText
+            Finish.NumbersOnly -> isReady && draft.hasText
         }
 }
 
@@ -205,6 +218,9 @@ sealed interface NewCheckEvent {
     /** Asks again who could read the photos. */
     data object AskReader : NewCheckEvent
 
+    /** Asks again for the account's units, and for the rest with them. */
+    data object AskUnits : NewCheckEvent
+
     /** The person proved who they are, or did not, to see the last photos. */
     data class Unlocked(val done: Boolean) : NewCheckEvent
 
@@ -214,10 +230,14 @@ sealed interface NewCheckEvent {
 
     data object OpenSharing : NewCheckEvent
 
-    /** Stops a reading, goes back to the numbers, or closes the form. */
+    /** Stops a reading, goes back to the numbers, or closes the form, which asks first when something would be lost. */
     data object Back : NewCheckEvent
 
+    /** Closes the form from either step, and asks first as [Back] does. */
     data object Cancel : NewCheckEvent
+
+    /** Closes the form with what is in it. */
+    data object Discard : NewCheckEvent
 }
 
 sealed interface NewCheckEffect {

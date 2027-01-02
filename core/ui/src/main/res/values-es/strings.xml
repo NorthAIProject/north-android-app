@@ -1349,6 +1349,9 @@
     <string name="progress_cues_by">Leído por %1$s, que dio %2$s solo con las fotos.</string>
     <string name="progress_cues_uncertain">Lo que lo hace menos seguro</string>
     <string name="progress_did_not_load">No se pudo cargar el progreso</string>
+    <string name="progress_discard_keep">Seguir editando</string>
+    <string name="progress_discard_text">Se perderán los números y las fotos que pusiste.</string>
+    <string name="progress_discard_title">¿Descartar este registro?</string>
     <string name="progress_equation">Ecuación de la cinta</string>
     <string name="progress_equation_female">Femenina</string>
     <string name="progress_equation_help">Estima la grasa corporal a partir de medidas con cinta. Cada ecuación usa unas distintas.</string>

@@ -69,13 +69,19 @@
   chosen photos come back. The photos wait in the app's own cache folder, never the gallery, and go when the check is saved
   or the form is left. One left by a process that ended goes at the first launch a day later. Where each face is hidden,
   and a range that was read and not saved yet, come back too, so photos are never read twice for one check.
-- **Faces are hidden on the phone**, in every pose and before anything is sent. The form shows a copy made the same way as the one it sends. ML Kit
-  looks for the face; where it finds none the box starts where a head usually is, and the form says to place it.
+- **Faces are hidden on the phone**, in every pose and before anything is sent. The form shows a copy made the same way as
+  the one it sends. ML Kit looks for the face; where it finds none the box starts where a head usually is, and the form
+  says to place it.
 - **Kept photos are behind the phone's lock.** Until it is opened none is fetched, and it closes when the app leaves the
   screen. The pages with photos are blank in the recents screen.
 - **Always a range.** The server's numbers are shown; only the line under the form works them out, and it is held to the
   server's `composition_vectors.json` in metric and imperial. A trend breaks where the way of measuring changed.
-- **Back leaves the form**, as Cancel does. A swipe or a tap outside does not while there is something in it, as on iOS.
+- **Back goes from the photos to the numbers, then leaves the form**, as Cancel does from either. Both ask first when
+  something was typed or chosen. A swipe or a tap outside does not close it then.
+- **No number is asked for before the account's units are known.** When nobody can tell them the form says so, with a way
+  to ask again; it never falls back to kilograms.
+- **Today is the server's to say.** The date is sent only when another day was picked.
+- **A photo link lasts two hours.** On a screen left open for longer the photo is asked for once more, with a new link.
 - **Body photos are never on disk otherwise.** The page reads them again each time; nothing of this section is cached.
 - **The comparison section hides** when there is nothing to show and no provider may read photos. iOS keeps its
   heading and a line that says to compare, with no button to do it.

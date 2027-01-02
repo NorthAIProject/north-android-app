@@ -23,8 +23,10 @@ import androidx.compose.ui.text.input.KeyboardType
 import com.fernandocorreia.khepri.core.designsystem.component.KhepriTextField
 import com.fernandocorreia.khepri.core.designsystem.component.ProminentButton
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
+import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.ui.ControlRow
 import com.fernandocorreia.khepri.core.ui.DateRow
+import com.fernandocorreia.khepri.core.ui.ErrorLine
 import com.fernandocorreia.khepri.core.ui.GroupedRow
 import com.fernandocorreia.khepri.core.ui.GroupedSection
 import com.fernandocorreia.khepri.core.ui.IconLine
@@ -56,6 +58,10 @@ import com.fernandocorreia.khepri.feature.progress.ui.components.QuietText
 internal fun ColumnScope.NumbersStep(state: NewCheckUiState, onEvent: (NewCheckEvent) -> Unit) {
     val units = state.units
     ProblemLine(state.problem)
+    if (units == null && state.hasNoUnits) {
+        val unknown = AppError.Network(interrupted = false)
+        return ErrorLine(unknown, "progress-units-error", onRetry = { onEvent(NewCheckEvent.AskUnits) })
+    }
     if (units == null) {
         Box(Modifier.fillMaxWidth().padding(KhepriTheme.spacing.xl), Alignment.Center) { CircularProgressIndicator() }
         return

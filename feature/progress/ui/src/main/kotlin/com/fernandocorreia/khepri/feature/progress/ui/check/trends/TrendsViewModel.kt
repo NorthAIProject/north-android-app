@@ -91,7 +91,7 @@ constructor(
 
     private suspend fun read(): Outcome<TrendsPage> = coroutineScope {
         val scans = async { actions.scans() }
-        when (val checks = actions.checks.all()) {
+        when (val checks = actions.checks()) {
             is Outcome.Err -> checks
             is Outcome.Ok -> Outcome.Ok(TrendsPage(checks.value.checks, (scans.await() as? Outcome.Ok)?.value))
         }

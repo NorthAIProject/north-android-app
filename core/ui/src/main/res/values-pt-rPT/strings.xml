@@ -1349,6 +1349,9 @@
     <string name="progress_cues_by">Lido por %1$s, que deu %2$s só com as fotografias.</string>
     <string name="progress_cues_uncertain">O que torna isto menos certo</string>
     <string name="progress_did_not_load">Não foi possível carregar o progresso</string>
+    <string name="progress_discard_keep">Continuar a editar</string>
+    <string name="progress_discard_text">Os números e as fotografias que puseste perdem-se.</string>
+    <string name="progress_discard_title">Descartar este registo?</string>
     <string name="progress_equation">Equação da fita métrica</string>
     <string name="progress_equation_female">Feminina</string>
     <string name="progress_equation_help">Estima a gordura corporal a partir de medidas com fita. Cada equação usa medidas diferentes.</string>

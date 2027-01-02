@@ -76,10 +76,13 @@ constructor(
         }
     }
 
-    /** Asked for before the first number: one typed in the wrong unit would be wrong for good. */
-    suspend fun statsUnits(): StatsUnits {
+    /**
+     * Asked for before the first number: one typed in the wrong unit would be wrong for good. Null when nobody could
+     * say: kilograms are not a safe guess.
+     */
+    suspend fun statsUnits(): StatsUnits? {
         units.know()
-        return if (units.imperial.first() == true) StatsUnits.Imperial else StatsUnits.Metric
+        return units.imperial.first()?.let { if (it) StatsUnits.Imperial else StatsUnits.Metric }
     }
 }
 
@@ -105,8 +108,13 @@ constructor(
     private val last = ShownPhotos(photos.kept, FrameSize.Form, viewModelScope)
     private val sender = CheckSender(send, saved)
     private val own =
-        MutableStateFlow(NewCheckUiState(LocalDate.now(clock), saved.step, saved.draft(), choices = saved.choices))
+        MutableStateFlow(
+            NewCheckUiState(LocalDate.now(clock), saved.step, saved.draft(), saved.units, choices = saved.choices)
+        )
     private var sending: Job? = null
+
+    /** Saved and closing. The form stays [FormWork.Saving] meanwhile, so that a second tap saves nothing. */
+    private var isSaved = false
     val state: StateFlow<NewCheckUiState> =
         combine(own, desk.chosen, desk.frames, combine(last.photos, last.gate, ::Pair)) { own, chosen, masks, last ->
                 own.copy(
@@ -143,7 +151,8 @@ constructor(
         when (event) {
             is NewCheckEvent.Show -> own.update { it.copy(overlay = event.overlay) }
             is NewCheckEvent.Go -> go(event.step)
-            is NewCheckEvent.Date -> edit { copy(measuredOn = event.date) }
+            // Today is the server's to say: the phone may be a day ahead of it, or the form still open at midnight.
+            is NewCheckEvent.Date -> edit { copy(measuredOn = event.date.takeIf { it != LocalDate.now(clock) }) }
             is NewCheckEvent.Type -> {
                 edit { with(event.measure, event.text) }
                 own.update { it.copy(fields = it.fields - event.measure) }
@@ -156,23 +165,26 @@ constructor(
             }
             is NewCheckEvent.Choose -> {
                 saved.choices = event.choices
-                own.update { it.copy(choices = event.choices) }
+                own.update { it.copy(choices = event.choices, problem = null) }
             }
             NewCheckEvent.AskReader -> viewModelScope.launch { askReader() }
+            NewCheckEvent.AskUnits -> viewModelScope.load()
             is NewCheckEvent.Unlocked -> last.answered(event.done)
             is NewCheckEvent.Save -> send(event.finish)
             NewCheckEvent.OpenBodyAndGoal -> navigator.push(Route.BodyAndGoal)
             NewCheckEvent.OpenSharing -> navigator.push(Route.AiDataSharing)
-            NewCheckEvent.Back -> back()
-            NewCheckEvent.Cancel -> navigator.close(Sheet.NewProgressCheck)
+            NewCheckEvent.Back -> back(closes = false)
+            NewCheckEvent.Cancel -> back(closes = true)
+            NewCheckEvent.Discard -> navigator.close(Sheet.NewProgressCheck)
         }
     }
 
     /** The form does without any of it but the units. */
     private fun CoroutineScope.load() {
         launch {
+            own.update { it.copy(hasNoUnits = false) }
             val units = saved.units ?: sources.statsUnits().also { saved.units = it }
-            own.update { it.copy(units = units) }
+            own.update { it.copy(units = units, hasNoUnits = units == null) }
         }
         launch {
             val asked = launch { askReader() }
@@ -219,14 +231,21 @@ constructor(
         own.update { it.pointing(fields) }
     }
 
-    private fun back() {
+    /** Back stops a reading, or goes a step back. Leaving the form asks first when something in it would be lost. */
+    private fun back(closes: Boolean) {
+        val wasReading = own.value.work == FormWork.Reading
+        if (wasReading) {
+            sending?.cancel()
+            own.update { it.copy(work = null) }
+        }
         when {
-            own.value.work == FormWork.Reading -> {
-                sending?.cancel()
-                own.update { it.copy(work = null) }
-            }
-            own.value.step == FormStep.Photos -> go(FormStep.Numbers)
-            else -> navigator.close(Sheet.NewProgressCheck)
+            closes || (!wasReading && own.value.step == FormStep.Numbers) ->
+                if (own.value.copy(chosen = desk.chosen.value).isFilled) {
+                    own.update { it.copy(overlay = FormOverlay.Discard) }
+                } else {
+                    navigator.close(Sheet.NewProgressCheck)
+                }
+            !wasReading -> go(FormStep.Numbers)
         }
     }
 
@@ -241,6 +260,7 @@ constructor(
             val sent = sender.send(form, finish) { own.update { it.copy(work = FormWork.Saving) } }
             when (sent) {
                 is Sent.Saved -> {
+                    isSaved = true
                     navigator.close(Sheet.NewProgressCheck)
                     navigator.push(Route.ProgressCheckResult(sent.id))
                 }
@@ -253,9 +273,9 @@ constructor(
         }
     }
 
-    /** A save goes on without the form, and lets the photos go itself. */
+    /** A save goes on without the form, and lets its photos go itself; one that came too late for it goes here. */
     override fun onCleared() {
-        if (own.value.work != FormWork.Saving) desk.letGo()
+        if (isSaved || own.value.work != FormWork.Saving) desk.letGo()
     }
 }
 

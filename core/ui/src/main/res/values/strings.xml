@@ -1356,6 +1356,9 @@
     <string name="progress_cues_by">Read by %1$s, which gave %2$s from the photos alone.</string>
     <string name="progress_cues_uncertain">What makes this less certain</string>
     <string name="progress_did_not_load">Progress did not load</string>
+    <string name="progress_discard_keep">Keep Editing</string>
+    <string name="progress_discard_text">The numbers and photos you put in will be lost.</string>
+    <string name="progress_discard_title">Discard this check?</string>
     <string name="progress_equation">Tape equation</string>
     <string name="progress_equation_female">Female</string>
     <string name="progress_equation_help">Estimates body fat from tape measurements. Each equation uses different ones.</string>

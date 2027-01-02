@@ -174,5 +174,9 @@ class NewCheckScreenshotTest {
         shots.captureScreen("new_check_source")
         state = previewNewCheck.copy(overlay = FormOverlay.Equation)
         shots.captureScreen("new_check_equation")
+        state = previewNewCheck.copy(overlay = FormOverlay.Discard)
+        shots.captureScreen("new_check_discard")
+        state = NewCheckUiState(previewNewCheck.today, hasNoUnits = true)
+        shots.capture("new_check_units_unknown")
     }
 }

@@ -218,7 +218,10 @@ private fun WorkingLine() {
     }
 }
 
-/** Who gets the photos is said right over the button that sends them. */
+/**
+ * Who gets the photos is said right over the button that sends them. Refused ones are not sent again as they are, and
+ * [RefusedSection] has the way on without them.
+ */
 @Composable
 private fun Buttons(state: NewCheckUiState, onEvent: (NewCheckEvent) -> Unit) {
     val reader = state.reading
@@ -234,31 +237,31 @@ private fun Buttons(state: NewCheckUiState, onEvent: (NewCheckEvent) -> Unit) {
                 loading = state.work == FormWork.Saving,
             )
         } else {
-            BodyText(
-                stringResource(reader.consent, reader.provider),
-                Modifier.testTag("progress-consent"),
-                quiet = true,
-            )
-            ProminentButton(
-                stringResource(R.string.progress_read),
-                onClick = { save(Finish.WithEstimate) },
-                modifier = Modifier.testTag("progress-estimate"),
-                enabled = state.can(Finish.WithEstimate),
-                loading = state.work != null,
-            )
-            val other =
-                if (state.choices.keep && state.chosen.files.isNotEmpty()) Finish.WithPhotos else Finish.NumbersOnly
-            OutlinedButton(
-                onClick = { save(other) },
-                enabled = state.can(other),
-                modifier = Modifier.fillMaxWidth().testTag("progress-save"),
-            ) {
-                Text(
-                    stringResource(
-                        if (other == Finish.WithPhotos) R.string.progress_save_unread
-                        else R.string.progress_save_numbers
-                    )
+            val isRefused = state.problem is FormProblem.Refused
+            if (!isRefused) {
+                BodyText(
+                    stringResource(reader.consent, reader.provider),
+                    Modifier.testTag("progress-consent"),
+                    quiet = true,
                 )
+                ProminentButton(
+                    stringResource(R.string.progress_read),
+                    onClick = { save(Finish.WithEstimate) },
+                    modifier = Modifier.testTag("progress-estimate"),
+                    enabled = state.can(Finish.WithEstimate),
+                    loading = state.work != null,
+                )
+            }
+            val keeps = state.choices.keep && state.chosen.files.isNotEmpty()
+            val other = if (keeps) Finish.WithPhotos else Finish.NumbersOnly
+            if (keeps || !isRefused) {
+                OutlinedButton(
+                    onClick = { save(other) },
+                    enabled = state.can(other),
+                    modifier = Modifier.fillMaxWidth().testTag("progress-save"),
+                ) {
+                    Text(stringResource(if (keeps) R.string.progress_save_unread else R.string.progress_save_numbers))
+                }
             }
         }
         TextButton(

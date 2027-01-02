@@ -5,6 +5,7 @@ import com.fernandocorreia.khepri.core.testing.FakeDataChangeBus
 import com.fernandocorreia.khepri.core.testing.MainDispatcherExtension
 import com.fernandocorreia.khepri.core.testing.immediateAccountWrites
 import com.fernandocorreia.khepri.feature.progress.domain.lock.PhotoLock
+import com.fernandocorreia.khepri.feature.progress.domain.usecase.LoadProgressChecks
 import com.fernandocorreia.khepri.feature.progress.ui.FakeAccountUnits
 import com.fernandocorreia.khepri.feature.progress.ui.FakeNavigator
 import java.time.Clock
@@ -29,7 +30,7 @@ abstract class CheckModelTest {
     protected val repository = FakeProgressChecks()
     protected val frames = FakeFrames()
     protected val lock = PhotoLock(FakeLockStore())
-    protected val kept = KeptPhotos(frames, lock)
+    protected val kept = KeptPhotos(frames, lock, LoadProgressChecks(repository))
     protected val units = FakeAccountUnits(imperial = false)
     protected val navigator = FakeNavigator()
     protected val bus = FakeDataChangeBus()

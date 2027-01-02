@@ -144,7 +144,9 @@ internal fun ScanQuestions(state: TrendsUiState, onEvent: (TrendsEvent) -> Unit)
                 state.draft.scannedOn ?: state.today,
                 latest = state.today,
                 onDismiss = close,
-                onPick = { onEvent(TrendsEvent.Draft(state.draft.copy(scannedOn = it))) },
+                onPick = {
+                    onEvent(TrendsEvent.Draft(state.draft.copy(scannedOn = it.takeIf { day -> day != state.today })))
+                },
             )
         is TrendsOverlay.Delete ->
             DeleteQuestion(
