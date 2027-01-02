@@ -1181,8 +1181,8 @@
   "progress_keep_off": {
     "en": "Off: only the estimate is saved. Rumosol doesn't keep the photos.",
     "es": "Desactivado: solo se guarda la estimación. Rumosol no guarda las fotos.",
-    "pt-PT": "Desligado: só a estimativa é guardada. A Rumosol não guarda as fotografias.",
-    "pt-BR": "Desligado: só a estimativa é salva. A Rumosol não guarda as fotos."
+    "pt-PT": "Desligado: só a estimativa é guardada. O Rumosol não guarda as fotografias.",
+    "pt-BR": "Desligado: só a estimativa é salva. O Rumosol não guarda as fotos."
   },
   "progress_latest": {
     "en": "Latest check",
@@ -1361,14 +1361,14 @@
   "progress_read_consent": {
     "en": "Estimating sends these photos with your height, weight, equation and pose to %1$s. Your tape measurements are not sent. Rumosol doesn't keep the photos unless you choose to above, and Anthropic normally deletes them within 30 days.",
     "es": "Al estimar se envían estas fotos con tu altura, peso, ecuación y postura a %1$s. Tus medidas con cinta no se envían. Rumosol no guarda las fotos salvo que lo elijas arriba, y Anthropic normalmente las elimina en un plazo de 30 días.",
-    "pt-PT": "Ao estimar, estas fotografias são enviadas com a tua altura, peso, equação e pose para %1$s. As medidas com fita não são enviadas. A Rumosol não guarda as fotografias a não ser que o escolhas acima, e a Anthropic normalmente apaga-as no prazo de 30 dias.",
-    "pt-BR": "Ao estimar, estas fotos são enviadas com sua altura, peso, equação e pose para %1$s. As medidas com fita não são enviadas. A Rumosol não guarda as fotos a menos que você escolha acima, e a Anthropic normalmente as exclui em até 30 dias."
+    "pt-PT": "Ao estimar, estas fotografias são enviadas com a tua altura, peso, equação e pose para %1$s. As medidas com fita não são enviadas. O Rumosol não guarda as fotografias a não ser que o escolhas acima, e a Anthropic normalmente apaga-as no prazo de 30 dias.",
+    "pt-BR": "Ao estimar, estas fotos são enviadas com sua altura, peso, equação e pose para %1$s. As medidas com fita não são enviadas. O Rumosol não guarda as fotos a menos que você escolha acima, e a Anthropic normalmente as exclui em até 30 dias."
   },
   "progress_read_consent_own": {
     "en": "Estimating sends these photos with your height, weight, equation and pose to %1$s, on your own key. That provider's terms say how long it keeps them. Your tape measurements are not sent, and Rumosol doesn't keep the photos unless you choose to above.",
     "es": "Al estimar se envían estas fotos con tu altura, peso, ecuación y postura a %1$s, con tu propia clave. Los términos de ese proveedor indican cuánto tiempo las conserva. Tus medidas con cinta no se envían, y Rumosol no guarda las fotos salvo que lo elijas arriba.",
-    "pt-PT": "Ao estimar, estas fotografias são enviadas com a tua altura, peso, equação e pose para %1$s, com a tua própria chave. Os termos desse fornecedor dizem durante quanto tempo as guarda. As medidas com fita não são enviadas, e a Rumosol não guarda as fotografias a não ser que o escolhas acima.",
-    "pt-BR": "Ao estimar, estas fotos são enviadas com sua altura, peso, equação e pose para %1$s, com sua própria chave. Os termos desse provedor dizem por quanto tempo ele as guarda. As medidas com fita não são enviadas, e a Rumosol não guarda as fotos a menos que você escolha acima."
+    "pt-PT": "Ao estimar, estas fotografias são enviadas com a tua altura, peso, equação e pose para %1$s, com a tua própria chave. Os termos desse fornecedor dizem durante quanto tempo as guarda. As medidas com fita não são enviadas, e o Rumosol não guarda as fotografias a não ser que o escolhas acima.",
+    "pt-BR": "Ao estimar, estas fotos são enviadas com sua altura, peso, equação e pose para %1$s, com sua própria chave. Os termos desse provedor dizem por quanto tempo ele as guarda. As medidas com fita não são enviadas, e o Rumosol não guarda as fotos a menos que você escolha acima."
   },
   "progress_read_consent_needed": {
     "en": "Estimating body fat from photos is off because you turned off AI data sharing.",

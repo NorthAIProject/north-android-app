@@ -1394,7 +1394,7 @@
     <string name="progress_first_help">Comece com o peso e uma fita, com fotos ou com os dois. Cada registro seguinte mostra o que mudou.</string>
     <string name="progress_intro">Seu peso, uma fita métrica e fotos se quiser, na frequência que você escolher. Você recebe um intervalo de gordura corporal, nunca um número só. A figura de Hoje ganha a forma do seu último registro.</string>
     <string name="progress_keep">Guardar estas fotos</string>
-    <string name="progress_keep_off">Desligado: só a estimativa é salva. A Rumosol não guarda as fotos.</string>
+    <string name="progress_keep_off">Desligado: só a estimativa é salva. O Rumosol não guarda as fotos.</string>
     <string name="progress_keep_on">Ficam salvas em privado neste registro, para você comparar depois. Este app pede sua digital, seu rosto ou o bloqueio de tela antes de mostrá-las. Na web elas não ficam bloqueadas.</string>
     <string name="progress_latest">Último registro</string>
     <string name="progress_latest_view">Ver o último</string>
@@ -1434,10 +1434,10 @@
     <string name="progress_posestate_help">Relaxado é melhor. Contraído aparenta menos gordura, então cada pose tem sua própria tendência.</string>
     <string name="progress_posestate_relaxed">Relaxado</string>
     <string name="progress_read">Estimar e salvar</string>
-    <string name="progress_read_consent">Ao estimar, estas fotos são enviadas com sua altura, peso, equação e pose para %1$s. As medidas com fita não são enviadas. A Rumosol não guarda as fotos a menos que você escolha acima, e a Anthropic normalmente as exclui em até 30 dias.</string>
+    <string name="progress_read_consent">Ao estimar, estas fotos são enviadas com sua altura, peso, equação e pose para %1$s. As medidas com fita não são enviadas. O Rumosol não guarda as fotos a menos que você escolha acima, e a Anthropic normalmente as exclui em até 30 dias.</string>
     <string name="progress_read_consent_needed">A estimativa de gordura corporal por foto está desligada porque você desligou o compartilhamento de dados com IA.</string>
     <string name="progress_read_consent_needed_link">Alterar nas Configurações</string>
-    <string name="progress_read_consent_own">Ao estimar, estas fotos são enviadas com sua altura, peso, equação e pose para %1$s, com sua própria chave. Os termos desse provedor dizem por quanto tempo ele as guarda. As medidas com fita não são enviadas, e a Rumosol não guarda as fotos a menos que você escolha acima.</string>
+    <string name="progress_read_consent_own">Ao estimar, estas fotos são enviadas com sua altura, peso, equação e pose para %1$s, com sua própria chave. Os termos desse provedor dizem por quanto tempo ele as guarda. As medidas com fita não são enviadas, e o Rumosol não guarda as fotos a menos que você escolha acima.</string>
     <string name="progress_read_failed">Não foi possível ler as fotos agora. Tente de novo ou salve só os números.</string>
     <string name="progress_read_today">As fotos só podem ser estimadas para hoje. Use a data de hoje ou salve só os números.</string>
     <string name="progress_read_working">Lendo as fotos…</string>

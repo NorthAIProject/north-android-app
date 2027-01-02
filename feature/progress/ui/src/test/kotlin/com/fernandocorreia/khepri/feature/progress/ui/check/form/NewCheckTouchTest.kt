@@ -55,21 +55,21 @@ class NewCheckTouchTest {
         compose.waitForIdle()
     }
 
-    private fun topOfBox() = compose.onNodeWithTag(BOX).fetchSemanticsNode().positionInRoot.y
+    private fun topOf(tag: String) = compose.onNodeWithTag(tag).fetchSemanticsNode().positionInRoot.y
 
     @Test
     fun `a swipe that starts on the box scrolls the page and leaves the face covered`() {
         show()
         compose.onNodeWithTag(BOX).performScrollTo()
         val before = box
-        val top = topOfBox()
+        val top = topOf(BOX)
         touchBox {
             down(center)
             repeat(STEPS) { moveBy(Offset(0f, -UP)) }
             up()
         }
         assertEquals(before, box)
-        assertNotEquals(top, topOfBox())
+        assertNotEquals(top, topOf(BOX))
     }
 
     @Test
@@ -77,7 +77,8 @@ class NewCheckTouchTest {
         show()
         compose.onNodeWithTag(BOX).performScrollTo()
         val before = box
-        val photo = compose.onNodeWithTag("preview-front").fetchSemanticsNode()
+        val photo = compose.onNodeWithTag("preview-front").fetchSemanticsNode().size
+        val photoTop = topOf("preview-front")
         touchBox { down(center) }
         // The finger rests: nothing but the clock moves.
         compose.mainClock.advanceTimeBy(LONG_PRESS_MS)
@@ -87,9 +88,9 @@ class NewCheckTouchTest {
             repeat(STEPS) { moveBy(Offset(ACROSS, UP)) }
             up()
         }
-        assertEquals(before.x + STEPS * ACROSS / photo.size.width, box.x, CLOSE)
-        assertEquals(before.y + STEPS * UP / photo.size.height, box.y, CLOSE)
-        assertEquals(photo.positionInRoot, compose.onNodeWithTag("preview-front").fetchSemanticsNode().positionInRoot)
+        assertEquals(before.x + STEPS * ACROSS / photo.width, box.x, CLOSE)
+        assertEquals(before.y + STEPS * UP / photo.height, box.y, CLOSE)
+        assertEquals(photoTop, topOf("preview-front"), 0f)
     }
 
     @Test
