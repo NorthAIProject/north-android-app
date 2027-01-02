@@ -104,7 +104,7 @@ class NewCheckScreenshotTest {
     fun `the photos, with a face found and one to be placed`() {
         state = previewPhotosStep
         show()
-        compose.onNodeWithTag("pose-front").assertExists()
+        compose.onNodeWithTag("preview-front").assertExists()
         everyVariant("new_check_photos")
         compose.onNodeWithTag("progress-save").performScrollTo()
         shots.capture("new_check_photos_end_2x_pt_pt")

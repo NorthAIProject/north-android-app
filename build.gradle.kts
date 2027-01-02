@@ -43,6 +43,11 @@ dependencyAnalysis {
     }
     structure {
         bundle("junit-jupiter") { includeGroup("org.junit.jupiter") }
+        // The library holds only the face model; its classes come with what it depends on.
+        bundle("mlkit-face-detection") {
+            includeGroup("com.google.mlkit")
+            includeDependency("com.google.android.gms:play-services-mlkit-face-detection")
+        }
         bundle("roborazzi") { includeGroup("io.github.takahirom.roborazzi") }
     }
 }
