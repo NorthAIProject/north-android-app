@@ -31,16 +31,17 @@ class WidgetTaps @Inject constructor(private val session: Provider<SessionReadin
 
     /**
      * [otherwise] is what to say when it did not save. Runs [work] once it is known that somebody is signed in: a tap
-     * can be what started the process.
+     * can be what started the process. Answers how it ended, or [TapState.Saving] when another was being saved.
      */
-    suspend fun save(otherwise: TapState, work: suspend () -> Outcome<Unit>) {
-        if (current.getAndUpdate { TapState.Saving } == TapState.Saving) return
+    suspend fun save(otherwise: TapState, work: suspend () -> Outcome<Unit>): TapState {
+        if (current.getAndUpdate { TapState.Saving } == TapState.Saving) return TapState.Saving
         var end = otherwise
         try {
             end = if (isSaved(work)) TapState.Idle else otherwise
         } finally {
             current.value = end
         }
+        return end
     }
 
     /** What the server has is on screen now, so what became of the last tap can be seen. */

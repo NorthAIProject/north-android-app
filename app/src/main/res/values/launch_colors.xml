@@ -3,4 +3,6 @@
     <!-- iOS LaunchBackground: KhepriColors.background, which LaunchThemeTest holds it to. -->
     <color name="launch_background">#FBFAFF</color>
     <bool name="launch_is_light">true</bool>
+    <!-- KhepriColors.signal, which LaunchThemeTest holds it to. -->
+    <color name="shortcut_sign">#076798</color>
 </resources>

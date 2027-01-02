@@ -13,7 +13,9 @@ interface WidgetRepository {
 
     suspend fun keep(glance: Glance): Outcome<Unit>
 
-    /** The caller sees to it that no [keep] is running. */
+    /**
+     * A [keep] at the same moment, as after a tap, may be forgotten with it: the widgets then wait for the next read.
+     */
     suspend fun forgetDay()
 
     fun mood(): Flow<HeldMood?>

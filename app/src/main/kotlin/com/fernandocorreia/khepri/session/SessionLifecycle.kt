@@ -15,6 +15,7 @@ import com.fernandocorreia.khepri.feature.friends.domain.AwardsCenter
 import com.fernandocorreia.khepri.feature.friends.ui.navigation.PendingInvite
 import com.fernandocorreia.khepri.feature.widgets.domain.usecase.WidgetUpkeep
 import com.fernandocorreia.khepri.feature.workout.ui.navigation.WorkoutReturn
+import com.fernandocorreia.khepri.shortcuts.LauncherShortcuts
 import javax.inject.Inject
 import javax.inject.Provider
 import kotlinx.coroutines.CoroutineScope
@@ -27,6 +28,8 @@ import kotlinx.coroutines.launch
  * when protected data becomes available. (The app is not direct-boot aware, so it never runs before the first unlock.)
  *
  * It also builds [PendingInvite], so a friend's link tapped before there was an account counts.
+ *
+ * It has [LauncherShortcuts] offer theirs to who is signed in.
  *
  * It has [WidgetUpkeep] draw the widgets when somebody signs in or out, and read them again after a write and when the
  * app is left.
@@ -49,6 +52,7 @@ constructor(
     private val crewLink: WaitingCrewLink,
     private val reminders: WorkoutReminders,
     private val widgets: WidgetUpkeep,
+    private val shortcuts: LauncherShortcuts,
     private val signedIn: SignedInState,
     private val leftovers: Provider<PhotoLeftovers>,
     @ApplicationScope private val scope: CoroutineScope,
@@ -57,7 +61,9 @@ constructor(
         scope.launch { manager.start() }
         // A process that ended in the middle of a sign-out leaves reminders behind, which a restart would set again.
         scope.launch { manager.phase.filter { it == AppPhase.SignedOut }.collect { reminders.keepFor(null) } }
+        scope.launch { manager.phase.filter { it == AppPhase.SignedOut }.collect { shortcuts.clear() } }
         scope.launch { signedIn.account.filterNotNull().collect { reminders.keepFor(it) } }
+        scope.launch { signedIn.account.filterNotNull().collect { shortcuts.offer() } }
         scope.launch { widgets.follow() }
         ProcessLifecycleOwner.get()
             .lifecycle

@@ -15,7 +15,7 @@ import java.time.Instant
 import javax.inject.Inject
 import kotlinx.coroutines.flow.first
 
-/** The Today widget's button (iOS `LogWaterIntent`). */
+/** The Today widget's button and the launcher's shortcut (iOS `LogWaterIntent`). */
 class LogGlass
 @Inject
 constructor(
@@ -23,7 +23,7 @@ constructor(
     private val repository: WidgetRepository,
     private val taps: WidgetTaps,
 ) {
-    suspend operator fun invoke(ml: Int = GLASS_ML) =
+    suspend operator fun invoke(ml: Int = GLASS_ML): TapState =
         taps.save(TapState.GlassNotSaved) {
             day.logWater(ml).also { answer ->
                 if (answer is Outcome.Ok) repository.show { it.copy(waterMl = it.waterMl + ml) }

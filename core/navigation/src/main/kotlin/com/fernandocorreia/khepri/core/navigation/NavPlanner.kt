@@ -106,6 +106,7 @@ internal object NavPlanner {
                     listOfNotNull(destination.draft?.let { ScreenAsk.ThreadDraft(destination.id, it) }),
                 )
             AppDestination.CheckInFlow -> NavPlan(push(state, state.selected, Sheet.CheckInFlow))
+            AppDestination.QuickAdd -> NavPlan(push(state, AppTab.Today, Sheet.QuickAdd))
             AppDestination.WeeklyReview -> NavPlan(push(state, state.selected, Sheet.WeeklyReview))
             AppDestination.Horizon -> NavPlan(push(state, state.selected, Sheet.Horizon))
             AppDestination.FirstWeekReview -> NavPlan(push(state, state.selected, Sheet.FirstWeekReview))

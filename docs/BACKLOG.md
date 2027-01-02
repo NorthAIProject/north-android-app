@@ -18,8 +18,8 @@ Written 2026-12-31 at `600db8c6`, and changed since with crew chat (#46), workou
 | Work | Rows | State | Start with |
 |---|---|---|---|
 | Workout reminders (Track R) | 3 | **Proof**, built with #51 | A real phone; `HANDOFF.md` says what to look at |
-| Widgets (Track W1) | 0 | **Building**, `feat/widgets`, #52. Taken. Built, proven on emulators and reviewed; waits for the owner's yes | `plans/phase-4-track-w1-widgets.md`, on that branch |
-| Share target, launcher shortcuts (Track W2) | 2 | **Next**, by the session that has W1 | A task plan; the end of W1's plan |
+| Widgets (Track W1) | 0 | **Proof**, built with #52 | A real phone; the list "On a real phone, in one go" says what to look at |
+| Share target, launcher shortcuts (Track W2) | 2 | **Building**, `feat/share-shortcuts`, #54. Taken by the session that has W1 | `plans/phase-4-track-w2-share-and-shortcuts.md`, on that branch |
 | Finding friends (E3): contacts, phone number, Facebook | 3 | **Next** | A task plan; Lane E, items 2 and 3, in `plans/phase-3-feature-lanes.md` |
 | Speech: dictation, spoken replies, the coach orb's voice, speaking a meal | 5 | **Next**, needs real phones | Trial S7 in `plans/phase-0-spikes.md` |
 | Built, waiting for proof | 22 | **Proof** | The list below |
@@ -37,6 +37,8 @@ The owner tries the app on a phone once more features are in (2027-01-01). Until
 |---|---|
 | Workout reminders | They come on time on a phone whose maker ends apps in the background, and after days of not opening the app |
 | Widgets | The picker's picture, both widgets in the maker's own launcher and at its font size, and that the numbers are fresh in the morning |
+| Sharing | From Chrome, YouTube and a notes app: what arrives as the title, the link and the text, and that the other app is in front again after a save |
+| Launcher shortcuts | A long press on the icon in the maker's own launcher: the order, the icons, Log Water without the app opening, and one kept on the home screen after signing out |
 | Health Connect | A real watch's data, how long the first read takes, and saving a workout |
 | Coach, plans, uploads | A reply and a new plan go on while the app is away |
 | Workout | The haptic when a rest ends |

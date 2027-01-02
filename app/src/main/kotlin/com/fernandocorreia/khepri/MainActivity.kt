@@ -1,14 +1,10 @@
 package com.fernandocorreia.khepri
 
 import android.content.ActivityNotFoundException
-import android.content.Context
 import android.content.Intent
-import android.os.Build
 import android.os.Bundle
-import android.os.StrictMode
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
@@ -19,6 +15,7 @@ import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 import com.fernandocorreia.khepri.core.navigation.NavigationState
 import com.fernandocorreia.khepri.core.navigation.Navigator
@@ -32,12 +29,14 @@ import com.fernandocorreia.khepri.reminders.ReminderNotification
 import com.fernandocorreia.khepri.shell.AppViewModel
 import com.fernandocorreia.khepri.shell.MainTabs
 import com.fernandocorreia.khepri.shell.ScopedViewModels
+import com.fernandocorreia.khepri.shortcuts.LauncherShortcuts
+import com.fernandocorreia.khepri.shortcuts.ShortcutIntent
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
+import kotlinx.coroutines.launch
 
-/** An `AppCompatActivity` because only that one follows the app's own language below API 33. */
 @AndroidEntryPoint
-class MainActivity : AppCompatActivity() {
+class MainActivity : LocalizedActivity() {
     @Inject lateinit var navigator: Navigator
 
     @Inject lateinit var installers: Set<@JvmSuppressWildcards EntryInstaller>
@@ -46,28 +45,14 @@ class MainActivity : AppCompatActivity() {
 
     @Inject lateinit var reminders: ReminderNotification
 
-    /**
-     * Below API 33 AppCompat reads the app's own language here, and stores a new one, both on the main thread: a tag in
-     * one small file, needed before anything is drawn. Only that is let past StrictMode.
-     */
-    override fun attachBaseContext(newBase: Context) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            super.attachBaseContext(newBase)
-            return
-        }
-        val policy = StrictMode.allowThreadDiskWrites()
-        try {
-            super.attachBaseContext(newBase)
-        } finally {
-            StrictMode.setThreadPolicy(policy)
-        }
-    }
+    @Inject lateinit var shortcuts: LauncherShortcuts
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         // A recreated activity gets its original intent again; the link was handled the first time.
         if (savedInstanceState == null) consume(intent)
+        lifecycleScope.launch { shortcuts.offerIn(this@MainActivity) }
         var composed = false
         holdFirstFrameUntil { composed }
         setContent {
@@ -95,6 +80,11 @@ class MainActivity : AppCompatActivity() {
     /** Hands a link to the navigator; an own web link it does not know opens in the browser. Either way, once. */
     private fun consume(intent: Intent) {
         reminders.opened(intent)
+        ShortcutIntent.destination(intent)?.let {
+            navigator.open(it)
+            setIntent(LinkIntent.consumed(intent))
+            return
+        }
         setIntent(LinkIntent.consume(intent, navigator::open, ::openInBrowser))
     }
 

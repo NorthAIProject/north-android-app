@@ -40,6 +40,8 @@ dependencyAnalysis {
         project(":core:screenshot") { onUnusedDependencies { exclude("androidx.compose.material3:material3") } }
         // Reads only, so nothing from :core:common yet: khepri.feature.domain adds it to every domain module.
         project(":feature:progress:domain") { onUnusedDependencies { exclude(":core:common") } }
+        // What was shared and how it is kept, in plain text: khepri.feature.domain adds both to every domain module.
+        project(":feature:share:domain") { onUnusedDependencies { exclude(":core:common", ":core:model") } }
         // Asks the other features, never the server: khepri.feature.data adds the API to every data module.
         project(":feature:widgets:data") {
             onUnusedDependencies { exclude(":core:api", "com.squareup.retrofit2:retrofit") }

@@ -9,6 +9,7 @@ dependencies {
     implementation(project(":core:common"))
     implementation(libs.okhttp)
 
+    testImplementation(project(":core:testing"))
     testImplementation(libs.mockwebserver)
     testImplementation(libs.kotlinx.coroutines.test)
 }

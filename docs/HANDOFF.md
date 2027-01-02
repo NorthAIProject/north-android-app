@@ -42,11 +42,11 @@ On `minified` these passed too: `onboarding`, `onboarding-resume`, `health-conne
 
 Open: a real phone with a real watch's data, and how long the first read takes there (39 calls and more per workout; 2 s on an idle emulator, many times that on a busy one). Before a release: the health permissions declaration in Play Console, which must also name saving workouts and reading in the background.
 
-## Widgets (Track W1, `feat/widgets`)
+## Widgets (Track W1, merged with #52, 2027-01-02)
 
-Draft pull request #52. Plan and decisions in `docs/plans/phase-4-track-w1-widgets.md`, the trial in `docs/spikes/S12-widgets.md`.
+Plan and decisions in `docs/plans/phase-4-track-w1-widgets.md`, the trial in `docs/spikes/S12-widgets.md`.
 
-**State (2027-01-01):** both widgets are built and proven on emulators: `maestro/widgets.sh` passes on `debug` and `minified`, Android 9 and 17. On `minified`, Android 17, two earlier runs failed at a tap, each at another one, while the Mac was overloaded. On a calmer Mac the same first tap, with the app's process ended, then worked ten times out of ten within 3 s, and the whole script passed. Run it when nothing else is busy; each failure now keeps its system log. The branch was reviewed as a whole and the fixes are in; they were not reviewed again. Merging needs the owner's yes.
+**State (2027-01-01):** both widgets are built and proven on emulators: `maestro/widgets.sh` passes on `debug` and `minified`, Android 9 and 17. On `minified`, Android 17, two earlier runs failed at a tap, each at another one, while the Mac was overloaded. On a calmer Mac the same first tap, with the app's process ended, then worked ten times out of ten within 3 s, and the whole script passed. Run it when nothing else is busy; each failure now keeps its system log. The branch was reviewed as a whole and the fixes are in; they were not reviewed again.
 
 To prove it: `maestro/run.sh <variant> widgets` signs in, then `maestro/widgets.sh <variant>` places both widgets and does what no flow can, such as tapping with the app's process ended. One app variant on the emulator at a time. `install`ing again takes placed widgets away.
 
@@ -56,6 +56,10 @@ To prove it: `maestro/run.sh <variant> widgets` signs in, then `maestro/widgets.
 - A launcher can keep the resources of a version that was uninstalled, and then says "Problem loading widget" for the next. The script restarts it.
 - Glance's progress bar has colours of its own before Android 12, so the water bar is drawn by hand.
 - The session holds all sign-out cleaners, so a cleaner that needs the session takes a `Provider` of it.
+
+## Share target and shortcuts (Track W2, `feat/share-shortcuts`)
+
+Plan and decisions in `docs/plans/phase-4-track-w2-share-and-shortcuts.md`. **State (2027-01-02):** sharing is built, with its unit tests and pictures. `maestro/share.sh` passes on Android 17, `debug` and `minified`. Android 9 has not been tried. The launcher shortcuts are built, with their unit tests. Tried by hand on Android 17, `minified`: Google's launcher shows all four, and Log Water logs one glass with the app's process ended and the home screen still in front. `maestro/shortcuts.sh` has not passed as a whole yet. The branch was reviewed on 2027-01-02 at `e9c06811`; its fixes are in, and no script has run on them yet. Draft pull request #54, against `main`.
 
 ## Workout reminders (Track R, merged with #51, 2027-01-01)
 
