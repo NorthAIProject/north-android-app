@@ -398,6 +398,21 @@ class NewCheckViewModelTest : CheckModelTest() {
     }
 
     @Test
+    fun `an age that could not be learned has no photo read or kept, and can be asked for again`() {
+        person = Outcome.Err(offline)
+        watch(model.state)
+        typeTape()
+        choose(Pose.Front, "a")
+        assertEquals(Outcome.Err(offline), state.reader)
+        assertNull(state.live.tapePct)
+        assertFalse(state.can(Finish.WithEstimate))
+        assertFalse(state.can(Finish.WithPhotos))
+        person = Outcome.Ok(CheckPerson(80.0, 180.0, EquationProfile.Male))
+        send(NewCheckEvent.AskReader)
+        assertTrue(state.can(Finish.WithEstimate))
+    }
+
+    @Test
     fun `with AI data sharing off nothing is read, and the way to switch it on is there`() {
         declined.value = true
         watch(model.state)

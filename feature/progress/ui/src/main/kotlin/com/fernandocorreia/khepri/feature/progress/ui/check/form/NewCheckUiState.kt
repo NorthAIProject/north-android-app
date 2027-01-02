@@ -117,7 +117,7 @@ data class NewCheckUiState(
 
     /** Who could read the photos of an adult, whether or not the person lets them. */
     private val offered: PhotoReader?
-        get() = (reader as? Outcome.Ok)?.value?.takeIf { it.readsBodyFat && person?.ageGate == null }
+        get() = (reader as? Outcome.Ok)?.value?.takeIf { it.readsBodyFat && person != null && person.ageGate == null }
 
     /** Who reads the photos when asked to; null where they are only kept. */
     val reading: PhotoReader?

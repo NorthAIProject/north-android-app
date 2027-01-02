@@ -12,8 +12,10 @@ import com.fernandocorreia.khepri.core.navigation.Navigator
 import com.fernandocorreia.khepri.core.navigation.Route
 import com.fernandocorreia.khepri.core.navigation.Sheet
 import com.fernandocorreia.khepri.feature.progress.domain.model.CheckDraft
+import com.fernandocorreia.khepri.feature.progress.domain.model.CheckPerson
 import com.fernandocorreia.khepri.feature.progress.domain.model.EquationProfile
 import com.fernandocorreia.khepri.feature.progress.domain.model.Measure
+import com.fernandocorreia.khepri.feature.progress.domain.model.PhotoReader
 import com.fernandocorreia.khepri.feature.progress.domain.model.StatsUnits
 import com.fernandocorreia.khepri.feature.progress.domain.model.layout
 import com.fernandocorreia.khepri.feature.progress.domain.photo.CopySize
@@ -33,6 +35,7 @@ import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -56,6 +59,23 @@ constructor(
     val units: AccountUnits,
     val sharing: AiSharing,
 ) {
+    /**
+     * Who could read the photos, and the person they are of when that is known. Photos are read of adults alone, so an
+     * age that could not be learned fails as the reader does, and both are asked for again.
+     */
+    suspend fun readerAndPerson(known: CheckPerson?): Pair<Outcome<PhotoReader?>, CheckPerson?> = coroutineScope {
+        val answer = async { reader() }
+        val who = known?.let { Outcome.Ok(it) } ?: person()
+        val reader = answer.await()
+        when (who) {
+            is Outcome.Ok -> reader to who.value
+            is Outcome.Err -> {
+                val isNeeded = (reader as? Outcome.Ok)?.value?.readsBodyFat == true
+                (if (isNeeded) who else reader) to null
+            }
+        }
+    }
+
     /** Asked for before the first number: one typed in the wrong unit would be wrong for good. */
     suspend fun statsUnits(): StatsUnits {
         units.know()
@@ -154,24 +174,25 @@ constructor(
             val units = saved.units ?: sources.statsUnits().also { saved.units = it }
             own.update { it.copy(units = units) }
         }
-        launch { askReader() }
         launch {
-            val checks = async { sources.checks() }
-            val person = async { sources.person() }
-            (person.await() as? Outcome.Ok)?.let { known -> own.update { it.copy(person = known.value) } }
-            (checks.await() as? Outcome.Ok)?.value?.let { known ->
+            val asked = launch { askReader() }
+            (sources.checks() as? Outcome.Ok)?.value?.let { known ->
                 own.update { it.copy(last = known.lastPhotos) }
                 last.ask(known.lastPhotos.values)
                 known.lastProfile?.let(::suggest)
             }
+            asked.join()
             own.value.person?.profile?.let(::suggest)
         }
     }
 
     private suspend fun askReader() {
         own.update { if (it.reader is Outcome.Ok) it else it.copy(reader = null) }
-        val answer = sources.reader()
-        own.update { if (answer is Outcome.Err && it.reader is Outcome.Ok) it else it.copy(reader = answer) }
+        val (reader, person) = sources.readerAndPerson(own.value.person)
+        own.update {
+            val isWorse = reader is Outcome.Err && it.reader is Outcome.Ok
+            it.copy(person = person ?: it.person, reader = if (isWorse) it.reader else reader)
+        }
     }
 
     /** The equation of the last check, or the one on file, unless one was chosen. */

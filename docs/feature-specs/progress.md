@@ -69,7 +69,7 @@
   chosen photos come back. The photos wait in the app's own cache folder, never the gallery, and go when the check is saved
   or the form is left. One left by a process that ended goes at the first launch a day later. Where each face is hidden,
   and a range that was read and not saved yet, come back too, so photos are never read twice for one check.
-- **Faces are hidden on the phone**, in every pose and before anything is sent. The form shows the very copy it sends. ML Kit
+- **Faces are hidden on the phone**, in every pose and before anything is sent. The form shows a copy made the same way as the one it sends. ML Kit
   looks for the face; where it finds none the box starts where a head usually is, and the form says to place it.
 - **Kept photos are behind the phone's lock.** Until it is opened none is fetched, and it closes when the app leaves the
   screen. The pages with photos are blank in the recents screen.

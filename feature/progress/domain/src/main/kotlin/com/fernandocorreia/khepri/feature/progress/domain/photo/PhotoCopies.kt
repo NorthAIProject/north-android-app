@@ -17,8 +17,8 @@ enum class CopySize(val longestSide: Int) {
 class PhotoCopy(val bytes: ByteArray)
 
 /**
- * Makes the copies that leave the phone. The form shows one of them, so what is seen there is what is sent. The chosen
- * photo itself never leaves.
+ * Makes the copies that leave the phone. The form shows one made the same way, so a face hidden there is hidden in what
+ * is sent. The chosen photo itself never leaves.
  */
 fun interface PhotoCopies {
     /** Null when the photo cannot be read any more. */

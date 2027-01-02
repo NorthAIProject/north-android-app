@@ -26,7 +26,7 @@ moves over time. Photos have their faces hidden on the phone before anything is 
 2. **The old "Estimate from photos" is gone from the form.** It filled numbers in; the new reading never does. Checks saved
    with it still say so.
 3. **One code path hides a face.** `hideFace` (domain, pure) paints flat blocks over a box. The copy that is sent is made in
-   memory, and the form shows that very copy. 1024 px for reading, 1600 px for keeping. Nothing more goes on the disk than
+   memory, and the form shows one made by the same code with the same box. 1024 px for reading, 1600 px for keeping. Nothing more goes on the disk than
    the photo chosen, in the folder that was there before.
 4. **ML Kit finds the face** (`com.google.mlkit:face-detection`, the model inside the app). No face, an error or no answer in
    a few seconds all mean the same: the box starts where a head usually is, and the form says to move it. It never blocks.

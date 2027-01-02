@@ -23,7 +23,7 @@ and so are progress checks (`EntryInstaller.sections`); Horizon is a sheet.
 - `horizon/`: the forecast with its slider and what-ifs, one lift in `lift/`, and `HorizonShareCard`, the picture it is
   shared as: lifts only, always ranges, and never for a what-if.
 - `check/`: the progress checks. `form/` is a new check in two steps; `MaskedPhotos` keeps the copy of each photo with its
-  face hidden, which is both what is shown and what is sent, and `CheckSender` reads once and saves. `result/` is one check,
+  face hidden, made by the same code and with the same box as the one that is sent, and `CheckSender` reads once and saves. `result/` is one check,
   `trends/` how they move, with the scans. `ShownPhotos` is the only reader of kept photos: it asks `PhotoLock` first and
   drops them when it closes.
 - `block/`: `BlockLoader` runs one block's requests. Each block loads, fails and retries on its own; a failed refresh

@@ -25,8 +25,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
- * A chosen photo on its way out. [place] is where a face is hidden in it, null while one is looked for. [image] is the
- * very copy that [photo] is sent as, or null when it could not be made.
+ * A chosen photo on its way out. [place] is where a face is hidden in it, null while one is looked for. [image] is
+ * [photo] as a copy for sending is made: the same code, and the same box. Null when it could not be made.
  */
 data class MaskedFrame(
     val place: FacePlace? = null,

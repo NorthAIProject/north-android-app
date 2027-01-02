@@ -47,7 +47,7 @@ internal fun PhotoLockSwitch(
 ) {
     SwitchRow(
         stringResource(R.string.progress_lock),
-        checked = gate.isOn,
+        checked = gate.isOn && hasScreenLock,
         onCheckedChange = onSwitch,
         detail = stringResource(if (hasScreenLock) R.string.progress_lock_help else R.string.progress_lock_none),
         enabled = hasScreenLock,
