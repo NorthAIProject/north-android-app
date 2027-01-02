@@ -134,6 +134,7 @@ dependencies {
     implementation(project(":feature:settings:domain"))
     implementation(project(":feature:settings:data"))
     implementation(project(":feature:settings:ui"))
+    implementation(project(":feature:progress:domain"))
     implementation(project(":feature:progress:data"))
     implementation(project(":feature:progress:ui"))
     implementation(project(":feature:reviews:data"))

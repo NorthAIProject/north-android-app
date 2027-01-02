@@ -228,7 +228,9 @@ The `nutrition` flow. Say a Meal takes typed text there; speaking it is Phase 4.
 | ☐ | Horizon: body figure follows the slider | 5 | D |
 | ☑ | Horizon lift detail | 3 | M |
 | ☑ | Horizon share card | 3 | M |
-| ☑ | Progress check: photos, measurements, estimate, compare, cadence, delete | 3 | M |
+| ☐ | Progress check: numbers, photos, compare, cadence, delete (proven before the two-step form, which has not run on a device) | 3 | M |
+| ☐ | Progress check: body fat range, BMI, result, trends, scans | 3 | M |
+| ☐ | Progress check: faces hidden before anything is sent; kept photos locked and hidden in recents | 3 | D |
 | ☑ | Goals: list, detail, milestones, notes, status, form | 3 | M |
 
 ## Reviews

@@ -27,6 +27,7 @@ import com.fernandocorreia.khepri.feature.progress.domain.model.LiftedExercise
 import com.fernandocorreia.khepri.feature.progress.domain.model.Lifting
 import com.fernandocorreia.khepri.feature.progress.domain.model.MuscleSets
 import com.fernandocorreia.khepri.feature.progress.domain.model.StatsUnits
+import com.fernandocorreia.khepri.feature.progress.domain.model.weight
 import com.fernandocorreia.khepri.feature.progress.ui.R as ProgressR
 import com.fernandocorreia.khepri.feature.progress.ui.block.StatsBlock
 import com.fernandocorreia.khepri.feature.progress.ui.components.BlockContent
@@ -40,7 +41,6 @@ import com.fernandocorreia.khepri.feature.progress.ui.components.MeterRow
 import com.fernandocorreia.khepri.feature.progress.ui.components.QuietText
 import com.fernandocorreia.khepri.feature.progress.ui.components.ValueRow
 import com.fernandocorreia.khepri.feature.progress.ui.components.volumeText
-import com.fernandocorreia.khepri.feature.progress.ui.components.weight
 import com.fernandocorreia.khepri.feature.progress.ui.components.weightText
 import kotlin.math.abs
 

@@ -42,6 +42,14 @@ On `minified` these passed too: `onboarding`, `onboarding-resume`, `health-conne
 
 Open: a real phone with a real watch's data, and how long the first read takes there (39 calls and more per workout; 2 s on an idle emulator, many times that on a busy one). Before a release: the health permissions declaration in Play Console, which must also name saving workouts and reading in the background.
 
+## Body fat range in Progress check (Lane C4b, `feat/body-fat`)
+
+Plan and decisions in `docs/plans/phase-3-lane-c4b-body-fat.md`. **State (2027-01-02):** built, draft #53. In: the two-step form with the live line, faces hidden on the phone, the reading with its refusals, the result with the "weight at" slider, trends with scans, the lock on kept photos, and deleting every photo.
+
+Local builds were paused on the machine it was written on, so CI alone compiled and tested it, and the screenshots were recorded there and looked at. `SessionLifecycle` closes the photo lock when the app leaves the screen.
+
+Left: nothing ran on a device or an emulator, so the camera, face detection on a real photo, the biometric prompt, the recents screen, TalkBack and the rewritten flow `progress-check` are open. Photo reading is off in production and was never tried against a model from here. Before a release: the Play data safety form has to name the usage data ML Kit sends, and the face model adds to the download.
+
 ## Widgets (Track W1, `feat/widgets`)
 
 Draft pull request #52. Plan and decisions in `docs/plans/phase-4-track-w1-widgets.md`, the trial in `docs/spikes/S12-widgets.md`.

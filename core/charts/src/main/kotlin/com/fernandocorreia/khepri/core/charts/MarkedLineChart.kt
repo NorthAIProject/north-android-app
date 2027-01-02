@@ -218,6 +218,10 @@ internal fun CartesianDrawingContext.xOf(day: Double): Float {
         scroll
 }
 
+/** Where [value] is up the chart. */
+internal fun CartesianDrawingContext.yOf(value: Double, scale: ValueScale): Float =
+    layerBounds.bottom - layerBounds.height * ((value - scale.min) / (scale.max - scale.min)).toFloat()
+
 /** Dashed vertical rules on their days, each with its label at the top, on the side of the rule that has room. */
 internal class DayRules(
     private val rules: List<DateRule>,

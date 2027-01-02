@@ -15,6 +15,7 @@ import com.fernandocorreia.khepri.core.common.review.ReviewPrompter
 import com.fernandocorreia.khepri.core.common.review.ReviewStore
 import com.fernandocorreia.khepri.core.navigation.tour.GuidedTour
 import com.fernandocorreia.khepri.core.navigation.tour.TourFlagStore
+import com.fernandocorreia.khepri.feature.progress.domain.lock.PhotoLockStore
 import com.fernandocorreia.khepri.feature.settings.domain.appearance.AppearanceStore
 import com.fernandocorreia.khepri.feature.settings.domain.language.LanguageSwitch
 import dagger.Module
@@ -53,6 +54,10 @@ internal object TourBindings {
     @Provides @Singleton fun tourFlags(@DeviceStore store: DataStore<Preferences>): TourFlagStore = TourFlags(store)
 
     @Provides @Singleton fun orbHint(@DeviceStore store: DataStore<Preferences>): OrbHint = OrbFlag(store)
+
+    @Provides
+    @Singleton
+    fun photoLock(@DeviceStore store: DataStore<Preferences>): PhotoLockStore = PhotoLockFlag(store)
 
     @Provides @Singleton fun reviewStore(@DeviceStore store: DataStore<Preferences>): ReviewStore = ReviewFlags(store)
 

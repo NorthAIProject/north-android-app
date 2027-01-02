@@ -1,58 +1,103 @@
 package com.fernandocorreia.khepri.feature.progress.domain.model
 
-import java.math.BigDecimal
-import java.math.RoundingMode
 import java.time.LocalDate
+import kotlin.math.roundToLong
 
 /**
- * The numbers of a new check, as typed: a half-written "82," stays as it is, and either decimal mark reads. A blank one
- * was not measured. [measuredOn] is null until the person picks a date: the server then takes its own today, which is
- * the day where the account lives and not always where the phone is.
+ * The numbers of a new check, as typed in the person's own units: a half-written "82," stays as it is, and either
+ * decimal mark reads. A blank one was not measured. [measuredOn] is null until the person picks a date: the server then
+ * takes its own today, which is the day where the account lives and not always where the phone is.
  */
 data class CheckDraft(
     val measuredOn: LocalDate? = null,
     val typed: Map<Measure, String> = emptyMap(),
-    /** The estimate some of the numbers came from; null when all were typed. */
-    val assist: Assist? = null,
+    /** Null until one is chosen. */
+    val profile: EquationProfile? = null,
 ) {
-    data class Assist(val clarity: Clarity, val notes: String)
-
-    /**
-     * What an estimate did to the draft: the empty fields it [filled], and those it left because a number was there.
-     */
-    data class Applied(val draft: CheckDraft, val clarity: Clarity, val notes: String, val filled: Int, val kept: Int)
-
-    /** Typed, but not a number: nothing is saved until these are put right. */
-    val invalid: Set<Measure>
-        get() = Measure.entries.filterTo(mutableSetOf()) { !typed[it].isNullOrBlank() && number(it) == null }
-
-    val hasNumber: Boolean
-        get() = Measure.entries.any { number(it) != null }
-
-    fun number(measure: Measure): Double? =
-        typed[measure]?.trim()?.replace(',', '.')?.takeIf(NUMBER::matches)?.toDoubleOrNull()
+    val hasText: Boolean
+        get() = typed.values.any { it.isNotBlank() }
 
     fun with(measure: Measure, text: String): CheckDraft = copy(typed = typed + (measure to text))
 
-    /** Fills the fields without a number from [estimate], written with the language's [decimalMark]. */
-    fun apply(estimate: PhotoEstimate, decimalMark: Char): Applied {
-        val guesses = Measure.ESTIMATED.mapNotNull { at -> estimate.values[at]?.takeIf { it > 0 }?.let { at to it } }
-        val (kept, open) = guesses.partition { (measure) -> number(measure) != null }
-        val filled = open.associate { (measure, guess) -> measure to written(guess, decimalMark) }
-        val draft =
-            if (filled.isEmpty()) this
-            else copy(typed = typed + filled, assist = Assist(estimate.clarity, estimate.notes))
-        return Applied(draft, estimate.clarity, estimate.notes, filled.size, kept.size)
+    /**
+     * The typed numbers in metric, to a tenth. Only the fields on screen count: one typed before the equation changed,
+     * and hidden since, is not read.
+     */
+    fun read(units: StatsUnits): CheckNumbers {
+        val values = mutableMapOf<Measure, Double>()
+        val problems = mutableMapOf<Measure, NumberProblem>()
+        profile.layout.all.forEach { measure ->
+            val text = typed[measure].orEmpty().trim().replace(',', '.')
+            if (text.isEmpty()) return@forEach
+            val metric = text.takeIf(NUMBER::matches)?.let { tenths(measure.metric(it.toDouble(), units)) }
+            when {
+                metric == null -> problems[measure] = NumberProblem.NotANumber
+                metric !in measure.least..measure.most -> problems[measure] = NumberProblem.OutOfBounds
+                else -> values[measure] = metric
+            }
+        }
+        return CheckNumbers(values, problems)
     }
 
-    private fun written(value: Double, decimalMark: Char): String =
-        BigDecimal.valueOf(value)
-            .setScale(1, RoundingMode.HALF_EVEN)
-            .stripTrailingZeros()
-            .toPlainString()
-            .replace('.', decimalMark)
+    private fun tenths(value: Double) = (value * TENTHS).roundToLong() / TENTHS
 
     private companion object {
-        val NUMBER = Regex("""[-+]?(\d+\.?\d*|\.\d+)""")
+        val NUMBER = Regex("""\d+\.?\d*|\.\d+""")
+        const val TENTHS = 10.0
     }
 }
+
+/** The numbers of a check in metric, and what is wrong with the ones that could not be read. */
+data class CheckNumbers(
+    val values: Map<Measure, Double> = emptyMap(),
+    val problems: Map<Measure, NumberProblem> = emptyMap(),
+)
+
+enum class NumberProblem {
+    NotANumber,
+    OutOfBounds,
+}
+
+/** Which fields a form asks for: [body] and [tape] at once, [more] when opened. */
+data class CheckLayout(val body: List<Measure>, val tape: List<Measure>, val more: List<Measure>) {
+    val all: List<Measure>
+        get() = body + tape + more
+}
+
+/** Each equation asks for the places it measures. The rest are optional, and never all gone. */
+val EquationProfile?.layout: CheckLayout
+    get() {
+        val body = listOf(Measure.Height, Measure.Weight)
+        val limbs = listOf(Measure.Chest, Measure.Thigh, Measure.Arm)
+        return when (this) {
+            EquationProfile.Male -> CheckLayout(body, listOf(Measure.Waist, Measure.Neck), listOf(Measure.Hips) + limbs)
+            EquationProfile.Female ->
+                CheckLayout(body, listOf(Measure.Waist, Measure.NarrowWaist, Measure.Hips, Measure.Neck), limbs)
+            EquationProfile.Skip,
+            null -> CheckLayout(body, listOf(Measure.Waist), listOf(Measure.Hips) + limbs)
+        }
+    }
+
+/**
+ * What goes to the model beside the photos. It has no place for a tape measurement: the photos are read without one, or
+ * the two could not be compared.
+ */
+data class ReadingSetup(
+    val heightCm: Double?,
+    val weightKg: Double?,
+    val profile: EquationProfile?,
+    val pose: PoseState,
+)
+
+fun CheckNumbers.setup(profile: EquationProfile?, pose: PoseState, person: CheckPerson): ReadingSetup =
+    ReadingSetup(values[Measure.Height] ?: person.heightCm, values[Measure.Weight] ?: person.weightKg, profile, pose)
+
+/** A check as it is saved. [pose] belongs to photos: with one, a check without any would move to another trend. */
+data class NewCheck(
+    val measuredOn: LocalDate?,
+    val values: Map<Measure, Double>,
+    val profile: EquationProfile?,
+    val pose: PoseState? = null,
+    /** What was read off its photos, to be saved with it. */
+    val readingId: String? = null,
+)

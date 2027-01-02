@@ -13,6 +13,7 @@ import com.fernandocorreia.khepri.core.session.SessionManager
 import com.fernandocorreia.khepri.feature.crews.ui.navigation.WaitingCrewLink
 import com.fernandocorreia.khepri.feature.friends.domain.AwardsCenter
 import com.fernandocorreia.khepri.feature.friends.ui.navigation.PendingInvite
+import com.fernandocorreia.khepri.feature.progress.domain.lock.PhotoLock
 import com.fernandocorreia.khepri.feature.widgets.domain.usecase.WidgetUpkeep
 import com.fernandocorreia.khepri.feature.workout.ui.navigation.WorkoutReturn
 import javax.inject.Inject
@@ -36,7 +37,8 @@ import kotlinx.coroutines.launch
  * [AwardsCenter] ask what was earned at sign-in, after a write and each time the app comes forward; it has
  * [HealthConnection] send what is new at sign-in and each time the app comes forward; it has [WaitingCrewLink] ask
  * again about a crew's link nobody answered; it has [WorkoutReminders] set its alarm again each time the app comes
- * forward, since a forced stop takes it away; and it clears the photos an earlier process left in the cache.
+ * forward, since a forced stop takes it away; and it clears the photos an earlier process left in the cache. Leaving
+ * the app closes the [PhotoLock].
  */
 class SessionLifecycle
 @Inject
@@ -51,6 +53,7 @@ constructor(
     private val widgets: WidgetUpkeep,
     private val signedIn: SignedInState,
     private val leftovers: Provider<PhotoLeftovers>,
+    private val photoLock: PhotoLock,
     @ApplicationScope private val scope: CoroutineScope,
 ) {
     fun install() {
@@ -77,6 +80,7 @@ constructor(
                     }
 
                     override fun onStop(owner: LifecycleOwner) {
+                        photoLock.close()
                         scope.launch { widgets.refresh() }
                     }
                 }

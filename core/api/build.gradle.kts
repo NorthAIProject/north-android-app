@@ -41,6 +41,7 @@ val longOperations =
         "parseMealImport",
         "generateMealPlan",
         "estimateProgressCheck",
+        "estimateBodyFat",
         "compareProgressChecks",
         "decideToolCalls",
         "uploadChatAttachment",
@@ -48,8 +49,8 @@ val longOperations =
     )
 
 /** Counts at the pinned contract. A change means the spec moved: check the new operations, then update these. */
-val expectedRemoved = 14
-val expectedOperations = 385
+val expectedRemoved = 15
+val expectedOperations = 389
 val expectedInterfaces = 69
 
 val normalizeSpec by tasks.registering {

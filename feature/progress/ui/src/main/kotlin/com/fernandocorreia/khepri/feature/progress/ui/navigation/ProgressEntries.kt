@@ -19,6 +19,10 @@ import com.fernandocorreia.khepri.feature.progress.ui.check.ProgressCheckScreen
 import com.fernandocorreia.khepri.feature.progress.ui.check.ProgressCheckViewModel
 import com.fernandocorreia.khepri.feature.progress.ui.check.form.NewCheckScreen
 import com.fernandocorreia.khepri.feature.progress.ui.check.form.NewCheckViewModel
+import com.fernandocorreia.khepri.feature.progress.ui.check.result.CheckResultScreen
+import com.fernandocorreia.khepri.feature.progress.ui.check.result.CheckResultViewModel
+import com.fernandocorreia.khepri.feature.progress.ui.check.trends.TrendsScreen
+import com.fernandocorreia.khepri.feature.progress.ui.check.trends.TrendsViewModel
 import com.fernandocorreia.khepri.feature.progress.ui.consistency.ConsistencyScreen
 import com.fernandocorreia.khepri.feature.progress.ui.consistency.ConsistencyViewModel
 import com.fernandocorreia.khepri.feature.progress.ui.fitness.FitnessScreen
@@ -100,7 +104,11 @@ internal constructor(
         screen<Route.InsightsTimeline> { route -> TimelineScreen(viewModel = pages.timeline(route)) }
         screen<Sheet.Horizon>(sheetTitle = R.string.horizon) { HorizonScreen(viewModel = horizon.sheet()) }
         screen<Route.HorizonLift> { route -> HorizonLiftScreen(viewModel = horizon.lift(route)) }
-        screen<Sheet.NewProgressCheck>(sheetTitle = R.string.new_check) { NewCheckScreen(viewModel = checks.form()) }
+        screen<Sheet.NewProgressCheck>(sheetTitle = R.string.progress_new_check) {
+            NewCheckScreen(viewModel = checks.form())
+        }
+        screen<Route.ProgressCheckResult> { route -> CheckResultScreen(viewModel = checks.result(route)) }
+        screen<Route.ProgressTrends> { TrendsScreen(viewModel = checks.trends()) }
         screen<Route.Goal> { route -> GoalScreen(viewModel = goals.goal(route)) }
         screen<Sheet.GoalForm>(sheetTitle = R.string.goal) { route -> GoalFormScreen(viewModel = goals.form(route)) }
         screen<Sheet.GoalNote>(sheetTitle = R.string.add_a_note) { route ->
@@ -159,10 +167,14 @@ internal class GoalPages(
     },
 )
 
-/** Where the progress checks and a new one get their ViewModels. */
+/** Where the progress checks, a new one, and what they come to get their ViewModels. */
 internal class CheckPages(
     val list: @Composable () -> ProgressCheckViewModel = { hiltViewModel() },
     val form: @Composable () -> NewCheckViewModel = { hiltViewModel() },
+    val result: @Composable (Route.ProgressCheckResult) -> CheckResultViewModel = { route ->
+        hiltViewModel<CheckResultViewModel, CheckResultViewModel.Factory>(creationCallback = { it.create(route) })
+    },
+    val trends: @Composable () -> TrendsViewModel = { hiltViewModel() },
 )
 
 @Module

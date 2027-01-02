@@ -6,7 +6,10 @@ awards Awards
 awards-monthly Awards
 board Leaderboard
 body_current BodyCurrent
+body_fat BodyFatResult
+body_fat_rejected BodyFatResult
 body_map BodyMap
+body_scans BodyScans
 caffeine CaffeineToday
 calculator Calculator
 calendar CalendarSettings

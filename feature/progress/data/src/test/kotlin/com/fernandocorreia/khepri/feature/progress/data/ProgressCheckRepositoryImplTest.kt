@@ -4,26 +4,37 @@ import com.fernandocorreia.khepri.core.api.ApiJson
 import com.fernandocorreia.khepri.core.api.endpoint.ProgressApi
 import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.Outcome
-import com.fernandocorreia.khepri.core.model.PickedFile
-import com.fernandocorreia.khepri.core.network.multipart.PickedFileBodies
 import com.fernandocorreia.khepri.feature.progress.data.remote.ProgressUploadApi
 import com.fernandocorreia.khepri.feature.progress.data.repository.ProgressCheckRepositoryImpl
+import com.fernandocorreia.khepri.feature.progress.domain.model.BmiBand
+import com.fernandocorreia.khepri.feature.progress.domain.model.BodyComposition
+import com.fernandocorreia.khepri.feature.progress.domain.model.BodyFat
 import com.fernandocorreia.khepri.feature.progress.domain.model.Cadence
 import com.fernandocorreia.khepri.feature.progress.domain.model.CheckComparison
-import com.fernandocorreia.khepri.feature.progress.domain.model.CheckDraft
 import com.fernandocorreia.khepri.feature.progress.domain.model.CheckPhoto
 import com.fernandocorreia.khepri.feature.progress.domain.model.CheckReminder
 import com.fernandocorreia.khepri.feature.progress.domain.model.Clarity
+import com.fernandocorreia.khepri.feature.progress.domain.model.EquationProfile
+import com.fernandocorreia.khepri.feature.progress.domain.model.FatConfidence
+import com.fernandocorreia.khepri.feature.progress.domain.model.FatSource
 import com.fernandocorreia.khepri.feature.progress.domain.model.Measure
-import com.fernandocorreia.khepri.feature.progress.domain.model.PhotoEstimate
+import com.fernandocorreia.khepri.feature.progress.domain.model.NewCheck
 import com.fernandocorreia.khepri.feature.progress.domain.model.PhotoReader
+import com.fernandocorreia.khepri.feature.progress.domain.model.PhotoReading
+import com.fernandocorreia.khepri.feature.progress.domain.model.PhotoRefusal
 import com.fernandocorreia.khepri.feature.progress.domain.model.Pose
+import com.fernandocorreia.khepri.feature.progress.domain.model.PoseState
 import com.fernandocorreia.khepri.feature.progress.domain.model.ProgressCheck
+import com.fernandocorreia.khepri.feature.progress.domain.model.ReadingAnswer
+import com.fernandocorreia.khepri.feature.progress.domain.model.ReadingSetup
+import com.fernandocorreia.khepri.feature.progress.domain.model.Span
+import com.fernandocorreia.khepri.feature.progress.domain.photo.PhotoCopy
 import java.time.LocalDate
 import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonObject
-import okhttp3.RequestBody.Companion.toRequestBody
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -36,12 +47,11 @@ class ProgressCheckRepositoryImplTest {
         ProgressCheckRepositoryImpl(
             server.retrofit.create(ProgressApi::class.java),
             server.retrofit.create(ProgressUploadApi::class.java),
-            PickedFileBodies { file, type -> file.uri.toRequestBody(type) },
         )
     private val photos =
         mapOf(
-            Pose.Side to PickedFile("side bytes", "photo.jpg", "image/jpeg", 10),
-            Pose.Front to PickedFile("front bytes", "photo.jpg", "image/jpeg", 11),
+            Pose.Side to PhotoCopy("side bytes".encodeToByteArray()),
+            Pose.Front to PhotoCopy("front bytes".encodeToByteArray()),
         )
     private val created = """{"check":${first()},"body":${Goldens.file("body_current")}}"""
 
@@ -67,6 +77,7 @@ class ProgressCheckRepositoryImplTest {
                         mapOf(
                             Measure.Weight to 100.0,
                             Measure.Waist to 96.0,
+                            Measure.Neck to 40.0,
                             Measure.Hips to 108.0,
                             Measure.Chest to 104.0,
                         ),
@@ -84,6 +95,29 @@ class ProgressCheckRepositoryImplTest {
                                     "99999999-9999-9999-9999-999999999992",
                                 ),
                         ),
+                    profile = EquationProfile.Male,
+                    pose = PoseState.Relaxed,
+                    composition =
+                        BodyComposition(
+                            bmi = 29.2,
+                            bmiBand = BmiBand.Overweight,
+                            waistToHeight = 0.52,
+                            tapePct = 21.7,
+                            bodyFat =
+                                BodyFat(Span(18.0, 22.0), FatSource.Hybrid, FatConfidence.ModerateHigh, agrees = true),
+                            leanKg = Span(78.0, 82.0),
+                            ffmi = Span(22.5, 23.7),
+                            targetPct = Span(8.0, 28.0),
+                        ),
+                    reading =
+                        PhotoReading(
+                            id = "55555555-5555-5555-5555-555555555555",
+                            range = Span(18.0, 21.0),
+                            cues = listOf("Waist outline visible from the front."),
+                            doubts = listOf("No back photo."),
+                            provider = "Anthropic (Claude)",
+                        ),
+                    basis = "hybrid claude-haiku-5-5",
                 )
             ),
             list.checks,
@@ -121,21 +155,71 @@ class ProgressCheckRepositoryImplTest {
     }
 
     @Test
+    fun `words this build does not know are left out, and still break a trend`() = runTest {
+        val word = JsonPrimitive("something_new")
+        server.answer(
+            Goldens.file("progress_checks") { list ->
+                list.editFirst("checks") { check ->
+                    check
+                        .with("equationProfile", word)
+                        .with("poseState", word)
+                        .edit("photoEstimate") { it.with("lighting", word).with("quality", word) }
+                        .edit("composition") { composition ->
+                            composition.with("bmiBand", word).with("unavailable", word).edit("bodyFat") {
+                                it.with("source", word).with("confidence", word).with("agreement", word)
+                            }
+                        }
+                }
+            }
+        )
+        val check = repository.checks().value().checks.single()
+        assertEquals(null, check.profile)
+        assertEquals(null, check.pose)
+        assertEquals(null, check.reading?.lighting)
+        assertEquals(null, check.composition?.bmiBand)
+        assertEquals(null, check.composition?.ageGate)
+        assertEquals(BodyFat(Span(18.0, 22.0)), check.composition?.bodyFat)
+        assertEquals("something_new claude-haiku-5-5", check.basis)
+    }
+
+    @Test
+    fun `a check from before the body fat range has none, and no basis`() = runTest {
+        server.answer(
+            Goldens.file("progress_checks") { list ->
+                list.editFirst("checks") { JsonObject(it - listOf("composition", "photoEstimate", "poseState")) }
+            }
+        )
+        val check = repository.checks(52).value().checks.single()
+        assertEquals("GET /api/v1/progress/checks", server.sent())
+        assertEquals(listOf(null, null, null), listOf(check.composition, check.reading, check.basis))
+    }
+
+    @Test
+    fun `as many checks are asked for as are wanted`() = runTest {
+        server.answer(Goldens.file("progress_checks"))
+        repository.checks(52)
+        assertEquals("/api/v1/progress/checks?limit=52", server.asked())
+    }
+
+    @Test
     fun `a check goes up with its numbers as a field, not a file, and a photo per pose`() = runTest {
         server.answer(created, 201)
-        val draft =
-            CheckDraft(
+        val check =
+            NewCheck(
                 measuredOn = LocalDate.of(2026, 10, 12),
-                typed = mapOf(Measure.Weight to "80", Measure.Waist to "85,5"),
-                assist = CheckDraft.Assist(Clarity.Medium, "Loose shirt."),
+                values = mapOf(Measure.Weight to 80.0, Measure.Waist to 85.5, Measure.NarrowWaist to 80.0),
+                profile = EquationProfile.Female,
+                pose = PoseState.Flexed,
+                readingId = "r1",
             )
-        assertEquals(Outcome.Ok(Unit), repository.save(draft, photos))
+        assertEquals(Outcome.Ok("88888888-8888-8888-8888-888888888888"), repository.save(check, photos))
         val sent = server.sent()
         assertTrue(sent.startsWith("POST /api/v1/progress/checks "), sent)
         assertTrue("""form-data; name="check"""" + "\r\n" in sent, sent)
         assertTrue(
-            """{"measuredOn":"2026-10-12","weightKg":80.0,"waistCm":85.5,"source":"assisted",""" +
-                """"assistConfidence":"medium","assistNotes":"Loose shirt."}""" in sent,
+            """{"measuredOn":"2026-10-12","weightKg":80.0,"waistCm":85.5,"waistNarrowCm":80.0,""" +
+                """"equationProfile":"female","poseState":"flexed","estimatedFields":[],"photoEstimateId":"r1"}""" in
+                sent,
             sent,
         )
         assertTrue("""name="front"; filename="front.jpg"""" in sent, sent)
@@ -145,33 +229,59 @@ class ProgressCheckRepositoryImplTest {
     }
 
     @Test
-    fun `a date nobody picked is left to the server, and typed numbers are the person's`() = runTest {
+    fun `a date nobody picked is left to the server, and a check without photos has no pose`() = runTest {
         server.answer(created, 201)
-        repository.save(CheckDraft(typed = mapOf(Measure.Arm to "33")), emptyMap())
+        repository.save(NewCheck(null, mapOf(Measure.Arm to 33.0, Measure.Height to 180.0), null), emptyMap())
         val sent = server.sent()
-        assertTrue("""{"armCm":33.0,"source":"manual"}""" in sent, sent)
+        assertTrue("""{"armCm":33.0,"heightCm":180.0,"estimatedFields":[]}""" in sent, sent)
     }
 
     @Test
-    fun `an estimate sends only photos and maps its golden`() = runTest {
-        server.answer(Goldens.file("progress_estimate"))
+    fun `a reading gets the photos and no tape, its setup as a field and not a file`() = runTest {
+        server.answer(Goldens.file("body_fat"))
+        val setup = ReadingSetup(182.0, 97.0, EquationProfile.Male, PoseState.Relaxed)
         assertEquals(
-            PhotoEstimate(
-                mapOf(Measure.Waist to 95.2, Measure.Hips to 104.0),
-                Clarity.Medium,
-                "Chest hidden by arms.",
-            ),
-            repository.estimate(photos).value(),
+            ReadingAnswer.Read("55555555-5555-5555-5555-555555555555"),
+            repository.read(setup, photos).value(),
         )
         val sent = server.sent()
-        assertTrue(sent.startsWith("POST /api/v1/progress/checks/estimate "), sent)
-        assertFalse("""name="check"""" in sent, sent)
+        assertTrue(sent.startsWith("POST /api/v1/progress/checks/body-fat "), sent)
+        assertTrue("""form-data; name="setup"""" + "\r\n" in sent, sent)
+        assertTrue(
+            """{"heightCm":182.0,"weightKg":97.0,"equationProfile":"male","poseState":"relaxed"}""" in sent,
+            sent,
+        )
+        assertTrue("""name="front"; filename="front.jpg"""" in sent, sent)
+    }
+
+    @Test
+    fun `refused photos say why, and a reason this build does not know is some other one`() = runTest {
+        server.answer(Goldens.file("body_fat_rejected"))
+        val setup = ReadingSetup(null, null, null, PoseState.Relaxed)
+        assertEquals(
+            ReadingAnswer.Refused(setOf(PhotoRefusal.LooseClothing), listOf("Wear fitted clothing.")),
+            repository.read(setup, photos).value(),
+        )
+        server.answer(
+            Goldens.file("body_fat_rejected") {
+                it.with("status", JsonPrimitive("held"))
+                    .with("rejectionReasons", JsonArray(listOf("non_adult_or_uncertain", "fog").map(::JsonPrimitive)))
+            }
+        )
+        assertEquals(
+            setOf(PhotoRefusal.NonAdultOrUncertain, PhotoRefusal.Other),
+            (repository.read(setup, photos).value() as ReadingAnswer.Refused).reasons,
+        )
     }
 
     @Test
     fun `whoever would read the photos is named, or there is nobody`() = runTest {
         server.answer(Goldens.file("progress_assist"))
-        assertEquals(PhotoReader("OpenAI", own = true), repository.reader().value())
+        assertEquals(PhotoReader("OpenAI", own = true, readsBodyFat = true), repository.reader().value())
+        server.answer(
+            """{"available":true,"ownProvider":false,"providerLabel":"Anthropic (Claude)","bodyFatUnavailable":"off"}"""
+        )
+        assertEquals(PhotoReader("Anthropic (Claude)", own = false), repository.reader().value())
         server.answer("""{"available":false,"ownProvider":false}""")
         assertEquals(null, repository.reader().value())
         server.answer("""{"available":true,"ownProvider":false}""")
@@ -188,6 +298,10 @@ class ProgressCheckRepositoryImplTest {
         assertEquals(1, repository.delete("c1").value().checks.size)
         assertEquals("DELETE /api/v1/progress/checks/c1", server.sent())
 
+        server.answer(Goldens.file("progress_checks"))
+        assertEquals(1, repository.deletePhotos().value().checks.size)
+        assertEquals("DELETE /api/v1/progress/photos", server.sent())
+
         server.answer("""{"cadence":"biweekly","nextDueOn":"2026-10-22","due":true}""")
         assertEquals(
             CheckReminder(Cadence.Biweekly, LocalDate.of(2026, 10, 22), due = true),
@@ -203,7 +317,8 @@ class ProgressCheckRepositoryImplTest {
     @Test
     fun `a photo nobody can read says so in the server's words`() = runTest {
         server.answer("""{"error":{"message":"Photo estimates aren't available."}}""", 503)
-        val refused = repository.estimate(photos) as Outcome.Err
+        val setup = ReadingSetup(null, null, null, PoseState.Relaxed)
+        val refused = repository.read(setup, photos) as Outcome.Err
         assertTrue("Photo estimates aren't available." in refused.error.toString(), refused.toString())
         server.answer("""{"error":{"message":"No."}}""", 422)
         assertTrue(repository.compare() is Outcome.Err)

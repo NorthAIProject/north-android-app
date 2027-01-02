@@ -79,3 +79,20 @@ internal fun sampleWeightTrend(): List<MarkedPoint> {
         )
     return kilos.mapIndexed { i, kilo -> MarkedPoint(SAMPLE_START.plusDays(2L * i), kilo) }
 }
+
+/** Body fat worked out from the tape until the second stretch, where photos came in. */
+internal val sampleStretches: List<List<DatedRange>> =
+    listOf(
+        listOf(
+            DatedRange(SAMPLE_START, low = 18.0, mid = 21.0, high = 24.0),
+            DatedRange(SAMPLE_START.plusDays(28), low = 17.0, mid = 20.0, high = 23.0),
+            DatedRange(SAMPLE_START.plusDays(56), low = 16.0, mid = 19.0, high = 22.0),
+        ),
+        listOf(
+            DatedRange(SAMPLE_START.plusDays(84), low = 15.0, mid = 17.0, high = 19.0),
+            DatedRange(SAMPLE_START.plusDays(112), low = 14.0, mid = 16.0, high = 18.0),
+        ),
+    )
+
+internal val sampleReadings: List<DatedValue> =
+    listOf(DatedValue(SAMPLE_START.plusDays(50), 20.5), DatedValue(SAMPLE_START.plusDays(112), 17.2))

@@ -31,6 +31,8 @@ import com.fernandocorreia.khepri.feature.progress.domain.model.BodyStats
 import com.fernandocorreia.khepri.feature.progress.domain.model.Girth
 import com.fernandocorreia.khepri.feature.progress.domain.model.StatsUnits
 import com.fernandocorreia.khepri.feature.progress.domain.model.WeightTrend
+import com.fernandocorreia.khepri.feature.progress.domain.model.length
+import com.fernandocorreia.khepri.feature.progress.domain.model.weight
 import com.fernandocorreia.khepri.feature.progress.ui.block.StatsBlock
 import com.fernandocorreia.khepri.feature.progress.ui.components.BlockContent
 import com.fernandocorreia.khepri.feature.progress.ui.components.BodyText
@@ -39,10 +41,8 @@ import com.fernandocorreia.khepri.feature.progress.ui.components.KeyMark
 import com.fernandocorreia.khepri.feature.progress.ui.components.MissingData
 import com.fernandocorreia.khepri.feature.progress.ui.components.QuietText
 import com.fernandocorreia.khepri.feature.progress.ui.components.TABULAR
-import com.fernandocorreia.khepri.feature.progress.ui.components.length
 import com.fernandocorreia.khepri.feature.progress.ui.components.lengthText
 import com.fernandocorreia.khepri.feature.progress.ui.components.lengthUnit
-import com.fernandocorreia.khepri.feature.progress.ui.components.weight
 import com.fernandocorreia.khepri.feature.progress.ui.components.weightUnit
 import com.fernandocorreia.khepri.feature.progress.ui.stats.sentences
 import java.util.Locale

@@ -23,6 +23,7 @@ import com.fernandocorreia.khepri.feature.progress.domain.model.LiftHistory
 import com.fernandocorreia.khepri.feature.progress.domain.model.LiftPoint
 import com.fernandocorreia.khepri.feature.progress.domain.model.PlanRevision
 import com.fernandocorreia.khepri.feature.progress.domain.model.StatsUnits
+import com.fernandocorreia.khepri.feature.progress.domain.model.weight
 import com.fernandocorreia.khepri.feature.progress.ui.components.BodyText
 import com.fernandocorreia.khepri.feature.progress.ui.components.ChartKeys
 import com.fernandocorreia.khepri.feature.progress.ui.components.EstimatedMax
@@ -34,7 +35,6 @@ import com.fernandocorreia.khepri.feature.progress.ui.components.QuietText
 import com.fernandocorreia.khepri.feature.progress.ui.components.drawnPoints
 import com.fernandocorreia.khepri.feature.progress.ui.components.latest
 import com.fernandocorreia.khepri.feature.progress.ui.components.planRules
-import com.fernandocorreia.khepri.feature.progress.ui.components.weight
 import com.fernandocorreia.khepri.feature.progress.ui.components.weightText
 import com.fernandocorreia.khepri.feature.progress.ui.components.weightUnit
 import com.fernandocorreia.khepri.feature.progress.ui.stats.sentences

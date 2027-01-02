@@ -1,6 +1,5 @@
 package com.fernandocorreia.khepri.feature.progress.ui.check.form
 
-import androidx.compose.ui.graphics.ImageBitmap
 import androidx.lifecycle.SavedStateHandle
 import com.fernandocorreia.khepri.core.model.PickedFile
 import com.fernandocorreia.khepri.feature.progress.domain.model.Pose
@@ -25,10 +24,9 @@ enum class PhotoProblem {
     NoCamera,
 }
 
-/** The photos chosen so far: the [files] to send and how they look. */
+/** The photos chosen so far, each one readable. How they look is [MaskedPhotos]' to say, with the face hidden. */
 data class Chosen(
     val files: Map<Pose, PickedFile> = emptyMap(),
-    val frames: Map<Pose, ImageBitmap> = emptyMap(),
     val preparing: Set<Pose> = emptySet(),
     val problems: Map<Pose, PhotoProblem> = emptyMap(),
 )
@@ -97,7 +95,7 @@ internal class ChosenPhotos(
         val file = mutable.value.files[pose]
         saved.remove<String>(key(pose))
         mutable.update {
-            it.copy(files = it.files - pose, frames = it.frames - pose, problems = it.problems - pose)
+            it.copy(files = it.files - pose, problems = it.problems - pose)
         }
         if (file != null) files.letGo(listOf(file))
     }
@@ -123,9 +121,8 @@ internal class ChosenPhotos(
                 turn.withLock {
                     withContext(NonCancellable) {
                         val file = ready()
-                        val frame = file?.let { frames.frame(it.uri, FrameSize.Form) }
-                        if (file != null && frame != null && scope.isActive) keep(pose, file, frame)
-                        else drop(pose, file)
+                        val isReadable = file != null && frames.frame(file.uri, FrameSize.Thumbnail) != null
+                        if (file != null && isReadable && scope.isActive) keep(pose, file) else drop(pose, file)
                     }
                 }
             } finally {
@@ -142,10 +139,10 @@ internal class ChosenPhotos(
         mutable.fail(pose, PhotoProblem.Unreadable)
     }
 
-    private fun keep(pose: Pose, file: PickedFile, frame: ImageBitmap) {
+    private fun keep(pose: Pose, file: PickedFile) {
         val last = mutable.value.files[pose]
         saved[key(pose)] = file.uri
-        mutable.update { it.copy(files = it.files + (pose to file), frames = it.frames + (pose to frame)) }
+        mutable.update { it.copy(files = it.files + (pose to file)) }
         if (last != null) files.letGo(listOf(last))
     }
 

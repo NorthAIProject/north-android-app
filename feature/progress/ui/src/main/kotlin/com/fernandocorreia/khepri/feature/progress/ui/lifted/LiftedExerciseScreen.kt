@@ -24,13 +24,13 @@ import com.fernandocorreia.khepri.core.ui.wholeNumber
 import com.fernandocorreia.khepri.feature.progress.domain.model.DatedAmount
 import com.fernandocorreia.khepri.feature.progress.domain.model.LiftedExercise
 import com.fernandocorreia.khepri.feature.progress.domain.model.StatsUnits
+import com.fernandocorreia.khepri.feature.progress.domain.model.weight
 import com.fernandocorreia.khepri.feature.progress.ui.components.BodyText
 import com.fernandocorreia.khepri.feature.progress.ui.components.ChartRow
 import com.fernandocorreia.khepri.feature.progress.ui.components.EstimatedMax
 import com.fernandocorreia.khepri.feature.progress.ui.components.ValueRow
 import com.fernandocorreia.khepri.feature.progress.ui.components.spokenSeries
 import com.fernandocorreia.khepri.feature.progress.ui.components.volumeText
-import com.fernandocorreia.khepri.feature.progress.ui.components.weight
 import com.fernandocorreia.khepri.feature.progress.ui.components.weightText
 import com.fernandocorreia.khepri.feature.progress.ui.page.AnswerScreen
 import com.fernandocorreia.khepri.feature.progress.ui.page.PageEvent
