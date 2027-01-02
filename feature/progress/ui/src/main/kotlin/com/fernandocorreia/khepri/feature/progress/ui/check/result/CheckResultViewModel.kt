@@ -85,6 +85,8 @@ constructor(
                 val checks = answer.value.checks
                 val at = checks.indexOfFirst { it.id == route.id }
                 if (at < 0) {
+                    // Deleted somewhere else: there is nothing to come back to.
+                    navigator.close(route)
                     Outcome.Err(AppError.NotFound(null))
                 } else {
                     photos.refresh(checks[at].photos.values)

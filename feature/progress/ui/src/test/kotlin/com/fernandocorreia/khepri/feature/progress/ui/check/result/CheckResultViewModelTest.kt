@@ -1,6 +1,5 @@
 package com.fernandocorreia.khepri.feature.progress.ui.check.result
 
-import com.fernandocorreia.khepri.core.model.AppError
 import com.fernandocorreia.khepri.core.model.DataScope
 import com.fernandocorreia.khepri.core.navigation.Route
 import com.fernandocorreia.khepri.core.ui.Loadable
@@ -80,9 +79,9 @@ class CheckResultViewModelTest : CheckModelTest() {
     }
 
     @Test
-    fun `a check that is gone is said to be`() {
+    fun `a check deleted somewhere else closes its page`() {
         repository.checks = previewChecks.copy(checks = emptyList())
         watch(model.state)
-        assertEquals(Loadable.Failed(AppError.NotFound(null)), state.page.content)
+        assertEquals(listOf<Route>(route), navigator.closed)
     }
 }

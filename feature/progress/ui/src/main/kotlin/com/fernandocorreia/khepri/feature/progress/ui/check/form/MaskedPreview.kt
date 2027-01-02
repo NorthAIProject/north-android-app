@@ -104,8 +104,8 @@ private fun FaceOutline(pose: Pose, box: FaceBox, enabled: Boolean, onEvent: (Ne
         Box(
             Modifier.offset(maxWidth * box.x.toFloat(), maxHeight * box.y.toFloat())
                 .size(maxWidth * box.width.toFloat(), maxHeight * box.height.toFloat())
-                .border(3.dp, KhepriTheme.colors.background)
                 .border(1.5.dp, KhepriTheme.colors.foreground)
+                .border(3.dp, KhepriTheme.colors.background)
                 .semantics { contentDescription = name }
                 .testTag("face-box-${pose.name.lowercase()}")
                 .pointerInput(pose, enabled, wide, tall) {

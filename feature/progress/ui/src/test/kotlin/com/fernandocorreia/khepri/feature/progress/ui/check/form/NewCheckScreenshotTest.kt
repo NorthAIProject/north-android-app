@@ -57,6 +57,12 @@ class NewCheckScreenshotTest {
         shots.capture("${name}_2x_pt_pt")
     }
 
+    /** The end of the form, where the buttons are and what came of them. */
+    private fun captureEnd(name: String) {
+        compose.onNodeWithTag("progress-back").performScrollTo()
+        shots.capture(name)
+    }
+
     private fun inEnglish() {
         shots.language = "en"
         shots.fontScale = 1f
@@ -120,11 +126,11 @@ class NewCheckScreenshotTest {
         val nobody = Outcome.Ok(PhotoReader("Anthropic (Claude)", own = false, readsBodyFat = false))
         state = previewPhotosStep.copy(reader = nobody)
         show()
-        shots.capture("new_check_photos_kept")
+        captureEnd("new_check_photos_kept")
         state = previewPhotosStep.copy(isSharingOff = true)
-        shots.capture("new_check_photos_sharing_off")
+        captureEnd("new_check_photos_sharing_off")
         state = previewPhotosStep.copy(reader = Outcome.Err(AppError.Network(interrupted = false)))
-        shots.capture("new_check_photos_reader_unknown")
+        captureEnd("new_check_photos_reader_unknown")
     }
 
     @Test
@@ -132,14 +138,20 @@ class NewCheckScreenshotTest {
     fun `what goes on and what went wrong`() {
         state = previewPhotosStep.copy(work = FormWork.Reading)
         show()
-        shots.capture("new_check_reading")
+        captureEnd("new_check_reading")
         val refused =
             ReadingAnswer.Refused(
                 setOf(PhotoRefusal.TooDark, PhotoRefusal.LooseClothing),
                 listOf("Stand facing a window.", "Wear something close to the body."),
             )
         state = previewPhotosStep.copy(problem = FormProblem.Refused(refused))
-        everyVariant("new_check_refused")
+        captureEnd("new_check_refused")
+        shots.appearance = Appearance.Dark
+        shots.capture("new_check_refused_dark")
+        shots.appearance = Appearance.Light
+        shots.language = "pt-PT"
+        shots.fontScale = 2f
+        captureEnd("new_check_refused_2x_pt_pt")
         inEnglish()
         state =
             previewPhotosStep.copy(
@@ -151,7 +163,7 @@ class NewCheckScreenshotTest {
                 masks = mapOf(Pose.Front to MaskedFrame()),
                 problem = FormProblem.ReadFailed,
             )
-        shots.capture("new_check_photos_wrong")
+        captureEnd("new_check_photos_wrong")
     }
 
     @Test

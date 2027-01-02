@@ -37,12 +37,12 @@ internal fun LatestSection(
     GroupedSection(
         modifier.testTag("progress-latest"),
         header = stringResource(R.string.progress_latest),
-        footer = abbreviatedDate(check.measuredOn, appLocale()),
     ) {
         check.composition?.let { Summary(it, units) }
         NavigationRow(
             stringResource(R.string.progress_latest_view),
             onClick = { onEvent(ProgressCheckEvent.Open(check.id)) },
+            detail = abbreviatedDate(check.measuredOn, appLocale()),
             modifier = Modifier.testTag("progress-latest-view"),
         )
         NavigationRow(

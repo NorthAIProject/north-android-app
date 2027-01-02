@@ -10,6 +10,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 import com.fernandocorreia.khepri.core.ui.ControlRow
 import com.fernandocorreia.khepri.core.ui.IconLine
@@ -22,7 +23,7 @@ import com.fernandocorreia.khepri.feature.progress.ui.R as ProgressR
 @Composable
 internal fun LockedPhotosRow(gate: PhotoGate, onUnlock: () -> Unit, modifier: Modifier = Modifier) {
     if (gate.isOpen) return
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(KhepriTheme.spacing.xs)) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(1.dp)) {
         NavigationRow(
             stringResource(R.string.progress_lock_show),
             onClick = onUnlock,

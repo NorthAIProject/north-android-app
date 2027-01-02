@@ -45,6 +45,7 @@ import com.fernandocorreia.khepri.feature.progress.domain.model.tapeRange
 import com.fernandocorreia.khepri.feature.progress.ui.check.decimals
 import com.fernandocorreia.khepri.feature.progress.ui.check.label
 import com.fernandocorreia.khepri.feature.progress.ui.check.percentText
+import com.fernandocorreia.khepri.feature.progress.ui.check.text
 import com.fernandocorreia.khepri.feature.progress.ui.check.unit
 import com.fernandocorreia.khepri.feature.progress.ui.check.withUnit
 import com.fernandocorreia.khepri.feature.progress.ui.components.BodyText
@@ -108,7 +109,7 @@ private fun EquationSection(state: NewCheckUiState, onEvent: (NewCheckEvent) -> 
     GroupedSection(footer = stringResource(R.string.progress_equation_help)) {
         MenuRow(
             stringResource(R.string.progress_equation),
-            chosen?.let { stringResource(it.label) }.orEmpty(),
+            stringResource(chosen?.label ?: R.string.choose),
             EquationProfile.entries.map { it to stringResource(it.label) },
             chosen,
             state.overlay == FormOverlay.Equation,
@@ -146,6 +147,10 @@ private fun MeasureField(
                 modifier = Modifier.testTag("progress-${measure.name.lowercase()}"),
             )
             measure.help?.let { QuietText(stringResource(it)) }
+            if (onFile != null && state.draft.typed[measure].isNullOrBlank()) {
+                val value = measure.text(measure.shown(onFile, units), units)
+                QuietText(stringResource(R.string.x_x_4, value, stringResource(R.string.last_known)))
+            }
         }
     }
 }

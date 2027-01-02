@@ -105,14 +105,14 @@ class CheckResultScreenshotTest {
 
     @Test
     @Config(qualifiers = "w360dp-h900dp-xhdpi")
-    fun `locked photos, the question to delete, and a check that is gone`() {
+    fun `locked photos, the question to delete, and no connection`() {
         state = previewResult.copy(gate = PhotoGate(), photos = emptyMap())
         show()
         scrollTo("progress-unlock")
         shots.capture("check_result_locked")
         state = previewResult.copy(isAsking = true)
         shots.captureScreen("check_result_delete")
-        state = CheckResultUiState(PageState(Loadable.Failed(AppError.NotFound(null))))
-        shots.capture("check_result_gone")
+        state = CheckResultUiState(PageState(Loadable.Failed(AppError.Network(interrupted = false))))
+        shots.capture("check_result_failed")
     }
 }

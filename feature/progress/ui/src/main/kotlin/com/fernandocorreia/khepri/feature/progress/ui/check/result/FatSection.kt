@@ -3,7 +3,7 @@ package com.fernandocorreia.khepri.feature.progress.ui.check.result
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
@@ -112,7 +112,7 @@ private fun Agreement(fat: BodyFat, tape: Double, reading: PhotoReading) {
 
 @Composable
 private fun Legend(range: Span, tape: Double) {
-    Row(horizontalArrangement = Arrangement.spacedBy(KhepriTheme.spacing.lg)) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(KhepriTheme.spacing.lg)) {
         QuietText(stringResource(R.string.progress_fat_legend_range, range.percentText(appLocale())))
         QuietText(stringResource(R.string.progress_fat_legend_tape, tapeText(tape)))
     }
