@@ -90,7 +90,7 @@ refresh after a finished workout.
   glass with the app killed, counted once by the server; a check-in in two taps; a check-in already there is not
   overwritten; an expired mood; offline; signed out.
 - [x] **9. Review** of the whole branch, its fixes, and the docs: settings of the parity rows, design 11.4, `HANDOFF.md`,
-  `BACKLOG.md`. Of task 8, one tap on `minified`, Android 17, is still to be explained: see `HANDOFF.md`.
+  `BACKLOG.md`.
 
 ## Left for W2
 
