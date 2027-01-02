@@ -79,6 +79,8 @@ The `health-connect` flows need the app that writes the made-up day: `cd spikes 
 
 `maestro/widgets.sh <debug|minified>` checks the home-screen widgets with the app closed: right after `widgets` it places both, ends the app's process before the first glass and the first mood, and compares what the server holds. A glass is logged once; a picked mood lapses; a check-in made elsewhere is not written over; two taps file one check-in; without a connection the widget says it did not save, and after midnight it does not show the old numbers; today's workout finished in the app is shown as done, with its length; signed out, it says so. It needs an emulator, whose clock can be set. A picture of each failure and the system log of that moment are kept in `build/maestro`.
 
+`maestro/share.sh <debug|minified>` checks sharing into the app, over Android's own Settings: right after `widgets` it shares a page with the app's process ended, a text and a sentence, and compares what Knowledge, the Inbox and the food log hold on the server. Without a connection nothing is lost; without AI data sharing a sentence is not read, and the window leads to that page in the app's Settings; signed out, it says so. The backend needs `AI_CONSENT_REQUIRED=true`, as in production; its default is off. Pictures and logs as for `widgets.sh`; what both use is in `common/device.sh`.
+
 `settings` cannot pass on `debug` on an Android 9 emulator: that emulator shares its clipboard with the computer, its system writes to disk while the app copies a token, and StrictMode ends the debug build for it (`HostClipboardMonitor` in the log). Run `minified` there. Phones do not have that code.
 
 ## Run them
@@ -114,6 +116,7 @@ By hand:
    - `progress-check` needs an Anthropic client, the only one Khepri sends body photos to: `ANTHROPIC_API_KEY=local ANTHROPIC_BASE_URL=http://127.0.0.1:8099 ANTHROPIC_FIRST=false`. The SDK reads the address from the environment; without it the photo would go to Anthropic. `stub-ai.py` answers it.
    - In development the backend refuses to start without `POSTHOG_API_KEY`. Give it a dummy key and point `POSTHOG_HOST` at a closed local port, so no events leave the machine.
    - `today-cards` needs news: start the backend with `FEEDS_BASE_URL=http://127.0.0.1:9`, a closed local port. Without it there is no news at all; with it, only what `--news` writes.
+   - `share.sh` needs `AI_CONSENT_REQUIRED=true`: without it the backend never refuses to read a sentence.
    - `settings` expects Strava to be set up: start the backend with any `STRAVA_CLIENT_ID` and `STRAVA_CLIENT_SECRET`. The flow never opens strava.com.
 
 2. Create a throwaway account for each run. A check-in and a consent answer cannot be taken back, so a used account fails the flow. The script generates the password into the file, never prints it, and refuses a host that is not local:

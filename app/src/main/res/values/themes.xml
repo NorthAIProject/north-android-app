@@ -8,4 +8,11 @@
         <item name="android:navigationBarColor">@color/launch_background</item>
         <item name="android:windowLightNavigationBar">@bool/launch_is_light</item>
     </style>
+    <!-- ShareActivity: only its sheet is drawn, over the app that shares. The sheet brings its own movement. -->
+    <style name="Theme.Khepri.Share">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowAnimationStyle">@null</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
 </resources>

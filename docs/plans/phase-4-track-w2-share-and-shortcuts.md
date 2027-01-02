@@ -36,11 +36,12 @@ app's icon to capture, check in, start the workout or log water.
 7. **The question about AI data sharing** covers the app, and this window is outside it. The server saves a
    note or an inbox item whatever the answer, and the coach's later suggestion for an item is skipped without a yes
    (`internal/ai/consent.go`, `internal/jobs/worker.go`). Only reading a sentence needs it at once. When the reading is refused with `ai_consent_required`, the window
-   offers "Review AI Data Sharing", which opens the app on its own question. The two saves stay possible.
-8. **A save goes on when the window closes:** through `AccountWrites`, and it tells `DataChangeBus`, so an open Knowledge or
-   Inbox screen behind it reloads. It is never tried again by itself.
+   offers "Review AI Data Sharing", which opens the app on that page of Settings, as the Coach tab does: an account that said
+   no is not asked again by itself. The two saves stay possible.
+8. **A save goes on when the window closes:** through `AccountWrites`, and a note tells `DataChangeBus`, so an open
+   Knowledge screen behind it reloads. The Inbox is read each time it opens. A save is never tried again by itself.
 9. **After a save** the window says so and closes after 1.2 s, as on iOS, or later when the person's accessibility settings
-   ask for more time. After a failure everything typed is still there, also after Android ended the process.
+   ask for more time. When part of a sentence was not logged it stays until it is closed. After a failure everything typed is still there, also after Android ended the process.
 
 ## Decisions: shortcuts
 
@@ -66,7 +67,7 @@ app's icon to capture, check in, start the workout or log water.
 | Interface in `:core:common` | Made by | Used by |
 | --- | --- | --- |
 | `KnowledgeNotes`: adds a note | wellbeing's data | the share window |
-| `InboxNotes`: adds a text, from a named source | check-ins' data | the share window |
+| `SharedToInbox`: adds a text, as shared | check-ins' data | the share window |
 | `CaptureGateway`, `SessionReading`, `DayAtAGlance` | there already | the share window; Log Water |
 
 The window is a new feature, `share` (`domain`, `ui`; it stores nothing, so it has no `data`). The shortcuts live in `:app`,

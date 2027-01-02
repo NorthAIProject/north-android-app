@@ -47,6 +47,20 @@
                 <data android:pathPrefix="/i/" />
             </intent-filter>
         </activity>
+        <!-- Text and links only. Its own task affinity keeps it out of the app's task when another app starts one for it. -->
+        <activity
+            android:name=".ShareActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:taskAffinity=""
+            android:theme="@style/Theme.Khepri.Share"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity>
         <service
             android:name=".background.GraceService"
             android:exported="false"

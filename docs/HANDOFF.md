@@ -59,7 +59,7 @@ To prove it: `maestro/run.sh <variant> widgets` signs in, then `maestro/widgets.
 
 ## Share target and shortcuts (Track W2, `feat/share-shortcuts`)
 
-Plan and decisions in `docs/plans/phase-4-track-w2-share-and-shortcuts.md`. **State (2027-01-01):** the plan only, no code yet; nothing was run. The branch is made from `feat/widgets` and its draft pull request points there: aim it at `main` once #52 is merged. Next: task 1 needs an emulator, tasks 2 and 3 do not.
+Plan and decisions in `docs/plans/phase-4-track-w2-share-and-shortcuts.md`. **State (2027-01-02):** sharing is built, with its unit tests and pictures; On Android 17, `debug` and `minified`, `maestro/share.sh` passes up to the last step of its AI part, where the script did not scroll to the switch; that is corrected and not run again yet. Android 9 has not been tried. The launcher shortcuts are not started (task 5; its trial, task 1, is made with them). The branch is made from `feat/widgets` and its draft pull request points there: aim it at `main` once #52 is merged. Next: task 1 needs an emulator, tasks 2 and 3 do not.
 
 ## Workout reminders (Track R, merged with #51, 2027-01-01)
 

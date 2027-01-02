@@ -65,6 +65,8 @@ include(":feature:crews:domain", ":feature:crews:data", ":feature:crews:ui")
 
 include(":feature:widgets:domain", ":feature:widgets:data", ":feature:widgets:ui")
 
+include(":feature:share:domain", ":feature:share:ui")
+
 include(":detekt-rules")
 
 project(":detekt-rules").projectDir = file("build-logic/detekt-rules")
