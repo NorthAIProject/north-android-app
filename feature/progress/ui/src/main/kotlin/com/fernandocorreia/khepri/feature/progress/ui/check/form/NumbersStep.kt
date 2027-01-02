@@ -46,6 +46,7 @@ import com.fernandocorreia.khepri.feature.progress.ui.check.decimals
 import com.fernandocorreia.khepri.feature.progress.ui.check.label
 import com.fernandocorreia.khepri.feature.progress.ui.check.percentText
 import com.fernandocorreia.khepri.feature.progress.ui.check.unit
+import com.fernandocorreia.khepri.feature.progress.ui.check.withUnit
 import com.fernandocorreia.khepri.feature.progress.ui.components.BodyText
 import com.fernandocorreia.khepri.feature.progress.ui.components.QuietText
 
@@ -138,7 +139,7 @@ private fun MeasureField(
             KhepriTextField(
                 value = state.draft.typed[measure].orEmpty(),
                 onValueChange = { onEvent(NewCheckEvent.Type(measure, it)) },
-                label = "${stringResource(measure.label)} (${measure.unit(units)})",
+                label = withUnit(stringResource(measure.label), measure.unit(units)),
                 error = state.fields[measure]?.text(measure, units),
                 placeholder = onFile?.let { upToOneDecimal(measure.shown(it, units), appLocale()) },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),

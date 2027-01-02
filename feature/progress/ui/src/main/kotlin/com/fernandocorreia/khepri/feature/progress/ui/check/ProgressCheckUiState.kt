@@ -79,3 +79,9 @@ sealed interface ProgressCheckEvent {
 
     data object Back : ProgressCheckEvent
 }
+
+/** What the person is asked to prove who they are for. */
+enum class UnlockFor {
+    Showing,
+    SwitchingOff,
+}

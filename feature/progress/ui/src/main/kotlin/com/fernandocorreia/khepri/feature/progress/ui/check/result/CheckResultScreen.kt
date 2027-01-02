@@ -89,16 +89,7 @@ internal fun CheckResultContent(
             tag = "progress-result",
             modifier = Modifier.padding(padding),
         ) { shown ->
-            Column(
-                Modifier.fillMaxSize()
-                    .testTag("progress-result-scroll")
-                    .verticalScroll(rememberScrollState())
-                    .padding(KhepriTheme.spacing.lg),
-                verticalArrangement = Arrangement.spacedBy(KhepriTheme.spacing.lg),
-            ) {
-                state.page.stale?.let { StalenessLine(it) }
-                Result(shown, state, onEvent, onUnlock)
-            }
+            Result(shown, state, onEvent, onUnlock)
         }
     }
     if (state.isAsking) {
@@ -118,22 +109,31 @@ private fun Result(
 ) {
     val check = shown.check
     val composition = check.composition
-    Text(
-        abbreviatedDate(check.measuredOn, appLocale()),
-        Modifier.padding(horizontal = KhepriTheme.spacing.lg).semantics { heading() },
-        style = MaterialTheme.typography.titleLarge,
-    )
-    FatSection(check, onOpenBodyAndGoal = { onEvent(CheckResultEvent.OpenBodyAndGoal) })
-    if (composition != null) FiguresSection(check, state.units)
-    composition?.target?.let { TargetSection(check.id, it, composition.leanKg, state.units) }
-    check.reading?.let { CuesSection(it) }
-    MeasuredSection(shown, state.units)
-    if (check.photos.isNotEmpty()) PhotosSection(check, state, onUnlock)
-    ActionsSection(check, state, onEvent)
-    QuietText(
-        stringResource(R.string.progress_wellness),
-        Modifier.padding(horizontal = KhepriTheme.spacing.lg),
-    )
+    Column(
+        Modifier.fillMaxSize()
+            .testTag("progress-result-scroll")
+            .verticalScroll(rememberScrollState())
+            .padding(KhepriTheme.spacing.lg),
+        verticalArrangement = Arrangement.spacedBy(KhepriTheme.spacing.lg),
+    ) {
+        state.page.stale?.let { StalenessLine(it) }
+        Text(
+            abbreviatedDate(check.measuredOn, appLocale()),
+            Modifier.padding(horizontal = KhepriTheme.spacing.lg).semantics { heading() },
+            style = MaterialTheme.typography.titleLarge,
+        )
+        FatSection(check, onOpenBodyAndGoal = { onEvent(CheckResultEvent.OpenBodyAndGoal) })
+        if (composition != null) FiguresSection(check, state.units)
+        composition?.target?.let { TargetSection(check.id, it, composition.leanKg, state.units) }
+        check.reading?.let { CuesSection(it) }
+        MeasuredSection(shown, state.units)
+        if (check.photos.isNotEmpty()) PhotosSection(check, state, onUnlock)
+        ActionsSection(check, state, onEvent)
+        QuietText(
+            stringResource(R.string.progress_wellness),
+            Modifier.padding(horizontal = KhepriTheme.spacing.lg),
+        )
+    }
 }
 
 @Composable

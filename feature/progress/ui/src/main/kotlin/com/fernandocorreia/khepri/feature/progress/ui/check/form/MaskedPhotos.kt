@@ -119,7 +119,8 @@ private fun SavedStateHandle.keep(pose: Pose, file: PickedFile, place: FacePlace
 /** Null when the box that was kept belongs to another photo. */
 private fun SavedStateHandle.place(pose: Pose, file: PickedFile): FacePlace? {
     val box = get<DoubleArray>("${key(pose)}-box")?.takeIf { it.size == NUMBERS && get<String>(key(pose)) == file.uri }
-    return box?.let { (x, y, width, height) ->
-        FacePlace(FaceBox(x, y, width, height), get<Boolean>("${key(pose)}-found") == true)
+    return box?.iterator()?.run {
+        val at = FaceBox(x = nextDouble(), y = nextDouble(), width = nextDouble(), height = nextDouble())
+        FacePlace(at, isFound = get<Boolean>("${key(pose)}-found") == true)
     }
 }

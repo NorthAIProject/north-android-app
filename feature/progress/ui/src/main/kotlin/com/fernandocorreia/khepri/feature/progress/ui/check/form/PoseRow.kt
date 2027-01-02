@@ -113,31 +113,33 @@ private fun PoseProblem(pose: Pose, state: NewCheckUiState) {
 private fun ChosenPhoto(pose: Pose, state: NewCheckUiState, onEvent: (NewCheckEvent) -> Unit, hasCamera: Boolean) {
     val isPreparing = pose in state.chosen.preparing
     val enabled = state.work == null && !isPreparing
-    MaskedPreview(
-        pose,
-        state.masks[pose] ?: MaskedFrame(),
-        state.choices.hideFace,
-        enabled,
-        onEvent,
-        Modifier.busy(isPreparing),
-    )
-    FlowRow {
-        Box {
-            TextButton(
-                onClick = { onEvent(NewCheckEvent.Show(FormOverlay.Source(pose))) },
-                enabled = enabled,
-                modifier = Modifier.testTag("pose-${pose.name.lowercase()}-change"),
-            ) {
-                Text(stringResource(R.string.progress_photo_change))
+    Column(verticalArrangement = Arrangement.spacedBy(KhepriTheme.spacing.sm)) {
+        MaskedPreview(
+            pose,
+            state.masks[pose] ?: MaskedFrame(),
+            state.choices.hideFace,
+            enabled,
+            onEvent,
+            Modifier.busy(isPreparing),
+        )
+        FlowRow {
+            Box {
+                TextButton(
+                    onClick = { onEvent(NewCheckEvent.Show(FormOverlay.Source(pose))) },
+                    enabled = enabled,
+                    modifier = Modifier.testTag("pose-${pose.name.lowercase()}-change"),
+                ) {
+                    Text(stringResource(R.string.progress_photo_change))
+                }
+                SourceMenu(pose, state.overlay == FormOverlay.Source(pose), onEvent, hasCamera)
             }
-            SourceMenu(pose, state.overlay == FormOverlay.Source(pose), onEvent, hasCamera)
-        }
-        TextButton(
-            onClick = { onEvent(NewCheckEvent.RemovePhoto(pose)) },
-            enabled = enabled,
-            modifier = Modifier.testTag("pose-${pose.name.lowercase()}-remove"),
-        ) {
-            Text(stringResource(R.string.progress_photo_remove))
+            TextButton(
+                onClick = { onEvent(NewCheckEvent.RemovePhoto(pose)) },
+                enabled = enabled,
+                modifier = Modifier.testTag("pose-${pose.name.lowercase()}-remove"),
+            ) {
+                Text(stringResource(R.string.progress_photo_remove))
+            }
         }
     }
 }

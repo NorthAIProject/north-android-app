@@ -33,6 +33,7 @@ import com.fernandocorreia.khepri.feature.progress.domain.model.NumberProblem
 import com.fernandocorreia.khepri.feature.progress.domain.model.ScanMethod
 import com.fernandocorreia.khepri.feature.progress.ui.check.DeleteQuestion
 import com.fernandocorreia.khepri.feature.progress.ui.check.label
+import com.fernandocorreia.khepri.feature.progress.ui.check.withUnit
 import com.fernandocorreia.khepri.feature.progress.ui.components.BodyText
 import com.fernandocorreia.khepri.feature.progress.ui.components.QuietText
 import java.util.Locale
@@ -106,7 +107,7 @@ private fun NewScan(state: TrendsUiState, onEvent: (TrendsEvent) -> Unit) {
         KhepriTextField(
             value = draft.text,
             onValueChange = { onEvent(TrendsEvent.Draft(draft.copy(text = it))) },
-            label = "${stringResource(R.string.progress_trend_fat)} (%)",
+            label = withUnit(stringResource(R.string.progress_trend_fat), "%"),
             error = draft.problem?.text(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions(onDone = { onEvent(TrendsEvent.AddScan) }),

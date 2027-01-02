@@ -55,7 +55,13 @@ constructor(
     val reader: LoadPhotoReader,
     val units: AccountUnits,
     val sharing: AiSharing,
-)
+) {
+    /** Asked for before the first number: one typed in the wrong unit would be wrong for good. */
+    suspend fun statsUnits(): StatsUnits {
+        units.know()
+        return if (units.imperial.first() == true) StatsUnits.Imperial else StatsUnits.Metric
+    }
+}
 
 /** What becomes of the photos chosen, and the ones to stand beside. */
 class NewCheckPhotos @Inject constructor(val files: CheckPhotoFiles, val hiding: FaceHiding, val kept: KeptPhotos)
@@ -145,7 +151,7 @@ constructor(
     /** The form does without any of it but the units. */
     private fun CoroutineScope.load() {
         launch {
-            val units = saved.units ?: accountUnits().also { saved.units = it }
+            val units = saved.units ?: sources.statsUnits().also { saved.units = it }
             own.update { it.copy(units = units) }
         }
         launch { askReader() }
@@ -160,11 +166,6 @@ constructor(
             }
             own.value.person?.profile?.let(::suggest)
         }
-    }
-
-    private suspend fun accountUnits(): StatsUnits {
-        sources.units.know()
-        return if (sources.units.imperial.first() == true) StatsUnits.Imperial else StatsUnits.Metric
     }
 
     private suspend fun askReader() {
@@ -194,10 +195,7 @@ constructor(
     /** Back at the numbers, with what is wrong under each. */
     private fun point(fields: Map<Measure, FieldProblem>) {
         saved.step = FormStep.Numbers
-        own.update {
-            val isHidden = it.draft.profile.layout.more.any(fields::containsKey)
-            it.copy(step = FormStep.Numbers, fields = fields, isMoreOpen = it.isMoreOpen || isHidden, work = null)
-        }
+        own.update { it.pointing(fields) }
     }
 
     private fun back() {
@@ -226,21 +224,11 @@ constructor(
                     navigator.push(Route.ProgressCheckResult(sent.id))
                 }
                 is Sent.Failed -> own.update { it.copy(work = null, problem = sent.problem) }
-                is Sent.Invalid -> refuse(sent.error)
+                is Sent.Invalid -> {
+                    own.update { it.refused(sent.error) }
+                    saved.step = own.value.step
+                }
             }
-        }
-    }
-
-    /** What the server would not take, where it can be put right. */
-    private fun refuse(error: AppError.FieldValidation) {
-        val fields =
-            Measure.entries.mapNotNull { at -> error.fields[at.field]?.let { at to FieldProblem.Said(it) } }.toMap()
-        val date = error.fields[DATE]
-        val rest = error.copy(message = error.fields.values.firstOrNull() ?: error.message)
-        if (fields.isNotEmpty() || date != null || EQUATION in error.fields) point(fields)
-        own.update {
-            val isPlaced = fields.isNotEmpty() || date != null
-            it.copy(work = null, dateProblem = date, problem = FormProblem.Failed(rest).takeUnless { isPlaced })
         }
     }
 
@@ -248,9 +236,23 @@ constructor(
     override fun onCleared() {
         if (own.value.work != FormWork.Saving) desk.letGo()
     }
+}
 
-    private companion object {
-        const val DATE = "measured_on"
-        const val EQUATION = "equation_profile"
-    }
+private const val DATE = "measured_on"
+private const val EQUATION = "equation_profile"
+
+/** At the numbers, with what is wrong under each. */
+private fun NewCheckUiState.pointing(fields: Map<Measure, FieldProblem>): NewCheckUiState {
+    val isHidden = draft.profile.layout.more.any(fields::containsKey)
+    return copy(step = FormStep.Numbers, fields = fields, isMoreOpen = isMoreOpen || isHidden, work = null)
+}
+
+/** What the server would not take, where it can be put right. */
+private fun NewCheckUiState.refused(error: AppError.FieldValidation): NewCheckUiState {
+    val wrong = Measure.entries.mapNotNull { at -> error.fields[at.field]?.let { at to FieldProblem.Said(it) } }.toMap()
+    val date = error.fields[DATE]
+    val isPlaced = wrong.isNotEmpty() || date != null
+    val rest = error.copy(message = error.fields.values.firstOrNull() ?: error.message)
+    val at = if (isPlaced || EQUATION in error.fields) pointing(wrong) else this
+    return at.copy(work = null, dateProblem = date, problem = FormProblem.Failed(rest).takeUnless { isPlaced })
 }

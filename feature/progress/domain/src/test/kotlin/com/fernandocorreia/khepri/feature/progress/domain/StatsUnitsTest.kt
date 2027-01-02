@@ -1,6 +1,8 @@
-package com.fernandocorreia.khepri.feature.progress.ui.components
+package com.fernandocorreia.khepri.feature.progress.domain
 
 import com.fernandocorreia.khepri.feature.progress.domain.model.StatsUnits
+import com.fernandocorreia.khepri.feature.progress.domain.model.length
+import com.fernandocorreia.khepri.feature.progress.domain.model.weight
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 

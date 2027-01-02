@@ -73,3 +73,6 @@ internal fun Measure.text(value: Double, units: StatsUnits): String =
 @Composable
 internal fun changeText(change: Double): String =
     if (change > 0) "+${upToOneDecimal(change, appLocale())}" else "−${upToOneDecimal(-change, appLocale())}"
+
+/** "Waist (cm)": the name of a field, and the unit it is typed in. */
+internal fun withUnit(name: String, unit: String): String = "$name ($unit)"

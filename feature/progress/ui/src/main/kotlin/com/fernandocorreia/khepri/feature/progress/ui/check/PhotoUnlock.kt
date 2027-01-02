@@ -18,12 +18,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.fragment.app.FragmentActivity
 import com.fernandocorreia.khepri.core.ui.R
 
-/** What the person is asked to prove who they are for. */
-enum class UnlockFor {
-    Showing,
-    SwitchingOff,
-}
-
 /**
  * Asks for a fingerprint, a face or the phone's own lock, and hands [onAnswer] what it was for and whether the person
  * is who they say. A phone without a lock has nothing to ask, so the answer is yes at once: the page says that photos
