@@ -72,6 +72,8 @@
 - **Faces are hidden on the phone**, in every pose and before anything is sent. The form shows a copy made the same way as
   the one it sends. ML Kit looks for the face; where it finds none the box starts where a head usually is, and the form
   says to place it.
+- **The face box moves only once it is held**, so a swipe that starts on it scrolls the page and uncovers nothing. The
+  buttons under the photo move it without a finger on it.
 - **Kept photos are behind the phone's lock.** Until it is opened none is fetched, and it closes when the app leaves the
   screen. The pages with photos are blank in the recents screen.
 - **Always a range.** The server's numbers are shown; only the line under the form works them out, and it is held to the

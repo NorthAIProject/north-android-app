@@ -1364,8 +1364,9 @@
     <string name="progress_face_box">Caixa que esconde a tua cara</string>
     <string name="progress_face_down">Mover a caixa para baixo</string>
     <string name="progress_face_found">Foi encontrada uma cara. Confirma que a caixa a cobre.</string>
-    <string name="progress_face_help">Arrasta a caixa para cima da tua cara ou usa os botões por baixo da fotografia. Fica escondida na própria fotografia antes de qualquer envio.</string>
+    <string name="progress_face_help">Mantém o dedo na caixa e arrasta-a para cima da tua cara ou usa os botões por baixo da fotografia. Fica escondida na própria fotografia antes de qualquer envio.</string>
     <string name="progress_face_hide">Esconder a minha cara</string>
+    <string name="progress_face_hold">Mantém o dedo na caixa para a mover.</string>
     <string name="progress_face_left">Mover a caixa para a esquerda</string>
     <string name="progress_face_looking">À procura de uma cara…</string>
     <string name="progress_face_none">Não foi encontrada nenhuma cara, por isso a caixa é só um palpite. Move-a para cima da tua cara, se aparecer.</string>
@@ -1420,6 +1421,7 @@
     <string name="progress_measured">O que mediste</string>
     <string name="progress_more">Mais medidas</string>
     <string name="progress_more_help">Opcional. O peito também dá forma à figura de Hoje.</string>
+    <string name="progress_new_check">Novo registo</string>
     <string name="progress_photo_best">Melhor ângulo</string>
     <string name="progress_photo_change">Trocar</string>
     <string name="progress_photo_comparing">Para comparar depois</string>

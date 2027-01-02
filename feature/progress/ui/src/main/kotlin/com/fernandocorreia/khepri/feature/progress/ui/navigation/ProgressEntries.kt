@@ -104,7 +104,9 @@ internal constructor(
         screen<Route.InsightsTimeline> { route -> TimelineScreen(viewModel = pages.timeline(route)) }
         screen<Sheet.Horizon>(sheetTitle = R.string.horizon) { HorizonScreen(viewModel = horizon.sheet()) }
         screen<Route.HorizonLift> { route -> HorizonLiftScreen(viewModel = horizon.lift(route)) }
-        screen<Sheet.NewProgressCheck>(sheetTitle = R.string.new_check) { NewCheckScreen(viewModel = checks.form()) }
+        screen<Sheet.NewProgressCheck>(sheetTitle = R.string.progress_new_check) {
+            NewCheckScreen(viewModel = checks.form())
+        }
         screen<Route.ProgressCheckResult> { route -> CheckResultScreen(viewModel = checks.result(route)) }
         screen<Route.ProgressTrends> { TrendsScreen(viewModel = checks.trends()) }
         screen<Route.Goal> { route -> GoalScreen(viewModel = goals.goal(route)) }

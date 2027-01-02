@@ -1364,8 +1364,9 @@
     <string name="progress_face_box">Caixa que esconde seu rosto</string>
     <string name="progress_face_down">Mover a caixa para baixo</string>
     <string name="progress_face_found">Um rosto foi encontrado. Confira se a caixa o cobre.</string>
-    <string name="progress_face_help">Arraste a caixa para cima do seu rosto ou use os botões abaixo da foto. Ele é escondido na própria foto antes de qualquer envio.</string>
+    <string name="progress_face_help">Segure e arraste a caixa para cima do seu rosto ou use os botões abaixo da foto. Ele é escondido na própria foto antes de qualquer envio.</string>
     <string name="progress_face_hide">Esconder meu rosto</string>
+    <string name="progress_face_hold">Segure a caixa para movê-la.</string>
     <string name="progress_face_left">Mover a caixa para a esquerda</string>
     <string name="progress_face_looking">Procurando um rosto…</string>
     <string name="progress_face_none">Nenhum rosto foi encontrado, então a caixa é só um palpite. Mova para cima do seu rosto, se aparecer.</string>
@@ -1420,6 +1421,7 @@
     <string name="progress_measured">O que você mediu</string>
     <string name="progress_more">Mais medidas</string>
     <string name="progress_more_help">Opcional. O peito também dá forma à figura de Hoje.</string>
+    <string name="progress_new_check">Novo registro</string>
     <string name="progress_photo_best">Melhor ângulo</string>
     <string name="progress_photo_change">Trocar</string>
     <string name="progress_photo_comparing">Para comparar depois</string>

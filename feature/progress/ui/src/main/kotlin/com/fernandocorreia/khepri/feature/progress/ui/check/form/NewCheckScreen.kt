@@ -74,7 +74,7 @@ internal fun NewCheckContent(
 ) {
     Column(modifier.fillMaxWidth().imePadding().testTag("progress-new-check")) {
         SheetHeader(
-            stringResource(R.string.new_check),
+            stringResource(R.string.progress_new_check),
             onCancel = { onEvent(NewCheckEvent.Cancel) },
             canCancel = state.work != FormWork.Saving,
         )

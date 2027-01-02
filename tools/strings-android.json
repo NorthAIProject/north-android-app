@@ -974,6 +974,12 @@
     "pt-PT": "Descartar este registo?",
     "pt-BR": "Descartar este registro?"
   },
+  "progress_new_check": {
+    "en": "New check",
+    "es": "Nuevo registro",
+    "pt-PT": "Novo registo",
+    "pt-BR": "Novo registro"
+  },
   "progress_equation": {
     "en": "Tape equation",
     "es": "Ecuación de la cinta",
@@ -1767,10 +1773,16 @@
     "pt-BR": "Abaixo do peso"
   },
   "progress_face_help": {
-    "en": "Drag the box over your face, or use the buttons under the photo. It is hidden in the photo itself before anything is sent.",
-    "es": "Arrastra el recuadro sobre tu cara o usa los botones bajo la foto. Se oculta en la propia foto antes de enviar nada.",
-    "pt-PT": "Arrasta a caixa para cima da tua cara ou usa os botões por baixo da fotografia. Fica escondida na própria fotografia antes de qualquer envio.",
-    "pt-BR": "Arraste a caixa para cima do seu rosto ou use os botões abaixo da foto. Ele é escondido na própria foto antes de qualquer envio."
+    "en": "Hold and drag the box over your face, or use the buttons under the photo. It is hidden in the photo itself before anything is sent.",
+    "es": "Mantén pulsado y arrastra el recuadro sobre tu cara o usa los botones bajo la foto. Se oculta en la propia foto antes de enviar nada.",
+    "pt-PT": "Mantém o dedo na caixa e arrasta-a para cima da tua cara ou usa os botões por baixo da fotografia. Fica escondida na própria fotografia antes de qualquer envio.",
+    "pt-BR": "Segure e arraste a caixa para cima do seu rosto ou use os botões abaixo da foto. Ele é escondido na própria foto antes de qualquer envio."
+  },
+  "progress_face_hold": {
+    "en": "Hold the box to move it.",
+    "es": "Mantén pulsado el recuadro para moverlo.",
+    "pt-PT": "Mantém o dedo na caixa para a mover.",
+    "pt-BR": "Segure a caixa para movê-la."
   },
   "progress_face_looking": {
     "en": "Looking for a face…",

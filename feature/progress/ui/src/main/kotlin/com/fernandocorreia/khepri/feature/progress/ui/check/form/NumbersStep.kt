@@ -149,7 +149,8 @@ private fun MeasureField(
                 label = withUnit(stringResource(measure.label), measure.unit(units)),
                 error = state.fields[measure]?.text(measure, units),
                 placeholder = onFile?.let { upToOneDecimal(measure.shown(it, units), appLocale()) },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
+                keyboardOptions =
+                    KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = state.actionAfter(measure)),
                 modifier = Modifier.testTag("progress-${measure.name.lowercase()}"),
             )
             measure.help?.let { QuietText(stringResource(it)) }
@@ -159,6 +160,13 @@ private fun MeasureField(
             }
         }
     }
+}
+
+/** The keyboard goes on to the next number, and closes after the last one shown. */
+private fun NewCheckUiState.actionAfter(measure: Measure): ImeAction {
+    val layout = draft.profile.layout
+    val last = (if (isMoreOpen) layout.more else layout.tape).lastOrNull()
+    return if (measure == last) ImeAction.Done else ImeAction.Next
 }
 
 private val Measure.help: Int?

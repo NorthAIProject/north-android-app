@@ -1371,8 +1371,9 @@
     <string name="progress_face_box">Box that hides your face</string>
     <string name="progress_face_down">Move the box down</string>
     <string name="progress_face_found">A face was found. Check that the box covers it.</string>
-    <string name="progress_face_help">Drag the box over your face, or use the buttons under the photo. It is hidden in the photo itself before anything is sent.</string>
+    <string name="progress_face_help">Hold and drag the box over your face, or use the buttons under the photo. It is hidden in the photo itself before anything is sent.</string>
     <string name="progress_face_hide">Hide my face</string>
+    <string name="progress_face_hold">Hold the box to move it.</string>
     <string name="progress_face_left">Move the box left</string>
     <string name="progress_face_looking">Looking for a face…</string>
     <string name="progress_face_none">No face was found, so the box is only a guess. Move it over your face if it shows.</string>
@@ -1427,6 +1428,7 @@
     <string name="progress_measured">What you measured</string>
     <string name="progress_more">More measurements</string>
     <string name="progress_more_help">Optional. Chest also shapes the figure on Today.</string>
+    <string name="progress_new_check">New check</string>
     <string name="progress_photo_best">Best angle</string>
     <string name="progress_photo_change">Change</string>
     <string name="progress_photo_comparing">For comparing later</string>

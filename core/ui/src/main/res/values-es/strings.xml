@@ -1364,8 +1364,9 @@
     <string name="progress_face_box">Recuadro que oculta tu cara</string>
     <string name="progress_face_down">Mover el recuadro hacia abajo</string>
     <string name="progress_face_found">Se ha encontrado una cara. Comprueba que el recuadro la cubre.</string>
-    <string name="progress_face_help">Arrastra el recuadro sobre tu cara o usa los botones bajo la foto. Se oculta en la propia foto antes de enviar nada.</string>
+    <string name="progress_face_help">Mantén pulsado y arrastra el recuadro sobre tu cara o usa los botones bajo la foto. Se oculta en la propia foto antes de enviar nada.</string>
     <string name="progress_face_hide">Ocultar mi cara</string>
+    <string name="progress_face_hold">Mantén pulsado el recuadro para moverlo.</string>
     <string name="progress_face_left">Mover el recuadro a la izquierda</string>
     <string name="progress_face_looking">Buscando una cara…</string>
     <string name="progress_face_none">No se ha encontrado ninguna cara, así que el recuadro es solo una suposición. Muévelo sobre tu cara si se ve.</string>
@@ -1420,6 +1421,7 @@
     <string name="progress_measured">Lo que mediste</string>
     <string name="progress_more">Más medidas</string>
     <string name="progress_more_help">Opcional. El pecho también da forma a la figura de Hoy.</string>
+    <string name="progress_new_check">Nuevo registro</string>
     <string name="progress_photo_best">Mejor ángulo</string>
     <string name="progress_photo_change">Cambiar</string>
     <string name="progress_photo_comparing">Para comparar después</string>

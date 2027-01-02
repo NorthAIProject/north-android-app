@@ -218,7 +218,7 @@ private fun AboutSection(due: Boolean, onEvent: (ProgressCheckEvent) -> Unit) {
             }
         }
         NavigationRow(
-            stringResource(R.string.new_check),
+            stringResource(R.string.progress_new_check),
             onClick = { onEvent(ProgressCheckEvent.New) },
             icon = painterResource(R.drawable.ic_add),
             chevron = false,
