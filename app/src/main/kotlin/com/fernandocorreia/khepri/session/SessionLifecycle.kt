@@ -13,6 +13,7 @@ import com.fernandocorreia.khepri.core.session.SessionManager
 import com.fernandocorreia.khepri.feature.crews.ui.navigation.WaitingCrewLink
 import com.fernandocorreia.khepri.feature.friends.domain.AwardsCenter
 import com.fernandocorreia.khepri.feature.friends.ui.navigation.PendingInvite
+import com.fernandocorreia.khepri.feature.widgets.domain.usecase.WidgetUpkeep
 import com.fernandocorreia.khepri.feature.workout.ui.navigation.WorkoutReturn
 import javax.inject.Inject
 import javax.inject.Provider
@@ -26,6 +27,9 @@ import kotlinx.coroutines.launch
  * when protected data becomes available. (The app is not direct-boot aware, so it never runs before the first unlock.)
  *
  * It also builds [PendingInvite], so a friend's link tapped before there was an account counts.
+ *
+ * It has [WidgetUpkeep] draw the widgets when somebody signs in or out, and read them again after a write and when the
+ * app is left.
  *
  * The rest waits until the app is first in front, because the system also starts the process by itself, for the health
  * sync: it builds [WorkoutReturn], so a workout left under way opens as soon as its account is signed in; it has
@@ -44,6 +48,7 @@ constructor(
     private val health: HealthConnection,
     private val crewLink: WaitingCrewLink,
     private val reminders: WorkoutReminders,
+    private val widgets: WidgetUpkeep,
     private val signedIn: SignedInState,
     private val leftovers: Provider<PhotoLeftovers>,
     @ApplicationScope private val scope: CoroutineScope,
@@ -53,6 +58,7 @@ constructor(
         // A process that ended in the middle of a sign-out leaves reminders behind, which a restart would set again.
         scope.launch { manager.phase.filter { it == AppPhase.SignedOut }.collect { reminders.keepFor(null) } }
         scope.launch { signedIn.account.filterNotNull().collect { reminders.keepFor(it) } }
+        scope.launch { widgets.follow() }
         ProcessLifecycleOwner.get()
             .lifecycle
             .addObserver(
@@ -68,6 +74,10 @@ constructor(
                         awards.refresh()
                         health.refresh()
                         scope.launch { reminders.settle() }
+                    }
+
+                    override fun onStop(owner: LifecycleOwner) {
+                        scope.launch { widgets.refresh() }
                     }
                 }
             )

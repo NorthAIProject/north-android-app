@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- `KhepriColors` for the picker's previews, which are plain layouts. The widgets read the theme itself. -->
+<resources>
+    <color name="widget_card">#131C2B</color>
+    <color name="widget_text">#F3F3F9</color>
+    <color name="widget_quiet">#A9ADBE</color>
+    <color name="widget_button">#1D2940</color>
+    <color name="widget_action">#5FBCF4</color>
+    <color name="widget_water">#7CE3F7</color>
+</resources>

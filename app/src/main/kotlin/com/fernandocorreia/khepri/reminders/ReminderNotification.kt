@@ -6,22 +6,17 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import android.content.res.Configuration
 import android.graphics.drawable.Icon
-import android.os.Build
-import android.os.LocaleList
-import android.text.format.DateFormat
-import androidx.core.app.LocaleManagerCompat
 import androidx.core.net.toUri
 import com.fernandocorreia.khepri.core.common.TimedSession
 import com.fernandocorreia.khepri.core.notifications.reminders.Reminder
 import com.fernandocorreia.khepri.core.notifications.reminders.ReminderNotice
 import com.fernandocorreia.khepri.core.ui.R
+import com.fernandocorreia.khepri.core.ui.clock
+import com.fernandocorreia.khepri.core.ui.inAppLanguage
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.time.Duration
 import java.time.Instant
-import java.time.LocalTime
-import java.time.format.DateTimeFormatter
 import javax.inject.Inject
 
 /** "Lower A at 18:00. Starts in 15 minutes.", with a button that starts it (iOS `WorkoutReminders.request`). */
@@ -29,7 +24,7 @@ class ReminderNotification @Inject constructor(@ApplicationContext private val c
     private val manager = context.getSystemService(NotificationManager::class.java)
 
     override fun show(reminder: Reminder, now: Instant) {
-        val words = inAppLanguage()
+        val words = context.inAppLanguage()
         manager.createNotificationChannel(
             NotificationChannel(
                 ReminderNotice.CHANNEL,
@@ -83,15 +78,6 @@ class ReminderNotification @Inject constructor(@ApplicationContext private val c
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
 
-    /** From Android 13 the process speaks the app's language; before, only an activity does. */
-    private fun inAppLanguage(): Context {
-        val own = LocaleManagerCompat.getApplicationLocales(context)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU || own.isEmpty) return context
-        val configuration = Configuration(context.resources.configuration)
-        configuration.setLocales(LocaleList.forLanguageTags(own.toLanguageTags()))
-        return context.createConfigurationContext(configuration)
-    }
-
     private companion object {
         const val ID = 61
         const val TAG = "reminder"
@@ -115,13 +101,6 @@ private val TimedSession.tag: String
             is TimedSession.Dated -> "$date"
             is TimedSession.Weekly -> "day-$dayIndex"
         }
-
-/** The account's time on the clock, in the words' language and the phone's 24-hour setting. */
-private fun Context.clock(time: LocalTime): String {
-    val locale = resources.configuration.locales[0]
-    val skeleton = if (DateFormat.is24HourFormat(this)) "Hm" else "hm"
-    return DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, skeleton), locale).format(time)
-}
 
 /** Counted from now, so it is true of a reminder that came early or late. */
 private fun Context.startsIn(reminder: Reminder, now: Instant): String {

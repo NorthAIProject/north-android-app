@@ -104,7 +104,7 @@ for flow in "$@"; do
     ai-off) seed=(--declined) ;;
     memories) seed=(--consented --memories) ;;
     decisions) seed=(--consented --decision) ;;
-    training | workout | workout-health | reminder) seed=(--consented --plan --biometrics) ;;
+    training | workout | workout-health | reminder | widgets) seed=(--consented --plan --biometrics) ;;
     insights) seed=(--consented --history 14 --past-days 6 --checked-in --plan --biometrics) ;;
     horizon) seed=(--consented --history 25 --lifts 10 --plan) ;;
     progress-check) seed=(--consented --progress-check) ;;

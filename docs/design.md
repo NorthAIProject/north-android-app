@@ -665,7 +665,7 @@ Read `WorkoutSession.swift` in full before starting; it is the specification.
 
 ### 11.4 Widgets, share target, shortcuts
 
-- **Widgets (Glance):** Today (small and medium; "log 250 ml water" runs in place) and Check-in (two taps, mood then energy). Show "Offline" when there is nothing. Refresh after any write and every 30 minutes. iOS reference: `K/KhepriWidgets/`, `K/Shared/Glance.swift`, `QuickCheckIn.swift`, `CheckInStreak.swift`.
+- **Widgets (Glance):** Today (small and medium; "log 250 ml water" runs in place) and Check-in (two taps, mood then energy). Today starts four cells wide, because the button needs the width. A widget shows today's numbers or says that the app could not be reached, never yesterday's. Refresh after any write, when the app is left, at midnight and every 30 minutes. iOS reference: `K/KhepriWidgets/`, `K/Shared/Glance.swift`, `QuickCheckIn.swift`, `CheckInStreak.swift`.
 - **Share target:** accepts text, one URL or one web page; save to Knowledge, save to Inbox, or parse and log with a preview first (`K/KhepriShare/ShareView.swift`).
 - **Shortcuts:** capture, log check-in, start today's workout, open exercise, log water, routed through deep links (`K/khepri/App/Intents/`).
 
