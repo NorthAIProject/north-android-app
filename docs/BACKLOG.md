@@ -18,7 +18,7 @@ Written 2026-12-31 at `600db8c6`, and changed since with crew chat (#46) and wor
 | Work | Rows | State | Start with |
 |---|---|---|---|
 | Workout reminders (Track R) | 3 | **Proof**, built with #51 | A real phone; `HANDOFF.md` says what to look at |
-| Progress check: body fat range, BMI and trends (Lane C4b) | 0 | **Building** on `feat/body-fat` | `plans/phase-3-lane-c4b-body-fat.md` |
+| Progress check: body fat range, BMI and trends (Lane C4b) | 0 | Built, draft #53; device checks left | `plans/phase-3-lane-c4b-body-fat.md` |
 | Widgets, share target, launcher shortcuts (Track W) | 5 | **Next** | A task plan; Track W in `plans/phase-4-system-integrations.md` |
 | Finding friends (E3): contacts, phone number, Facebook | 3 | **Next** | A task plan; Lane E, items 2 and 3, in `plans/phase-3-feature-lanes.md` |
 | Speech: dictation, spoken replies, the coach orb's voice, speaking a meal | 5 | **Next**, needs real phones | Trial S7 in `plans/phase-0-spikes.md` |
