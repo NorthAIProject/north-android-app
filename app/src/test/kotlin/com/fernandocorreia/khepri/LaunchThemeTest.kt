@@ -27,6 +27,17 @@ class LaunchThemeTest {
         return (attributes.getDrawable(0) as ColorDrawable).color.also { attributes.recycle() }
     }
 
+    private fun sign() = ApplicationProvider.getApplicationContext<Context>().getColor(R.color.shortcut_sign)
+
+    @Test
+    @Config(qualifiers = "notnight")
+    fun `the shortcuts are signed in the app's colour, light`() =
+        assertEquals(KhepriColors.Light.signal.toArgb(), sign())
+
+    @Test
+    @Config(qualifiers = "night")
+    fun `the shortcuts are signed in the app's colour, dark`() = assertEquals(KhepriColors.Dark.signal.toArgb(), sign())
+
     @Test
     @Config(qualifiers = "notnight")
     fun `light on a light phone`() = assertEquals(KhepriColors.Light.background.toArgb(), launchBackground())

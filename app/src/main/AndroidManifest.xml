@@ -53,7 +53,7 @@
             android:excludeFromRecents="true"
             android:exported="true"
             android:taskAffinity=""
-            android:theme="@style/Theme.Khepri.Share"
+            android:theme="@style/Theme.Khepri.Clear"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
@@ -61,6 +61,12 @@
                 <data android:mimeType="text/plain" />
             </intent-filter>
         </activity>
+        <activity
+            android:name=".shortcuts.LogWaterActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:taskAffinity=""
+            android:theme="@style/Theme.Khepri.Clear" />
         <service
             android:name=".background.GraceService"
             android:exported="false"

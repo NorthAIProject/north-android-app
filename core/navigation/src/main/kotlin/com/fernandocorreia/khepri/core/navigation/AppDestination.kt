@@ -42,6 +42,9 @@ public sealed interface AppDestination {
     /** The check-in flow as a sheet on the current tab. */
     public data object CheckInFlow : AppDestination
 
+    /** Quick Add as a sheet on Today. */
+    public data object QuickAdd : AppDestination
+
     /** Somebody's invite link (`/i/<code>`): kept, redeemed once there is a session, then Friends opens. */
     public data class Invite(val code: String) : AppDestination
 

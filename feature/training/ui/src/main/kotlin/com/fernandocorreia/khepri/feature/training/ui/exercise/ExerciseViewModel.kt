@@ -3,6 +3,7 @@ package com.fernandocorreia.khepri.feature.training.ui.exercise
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.fernandocorreia.khepri.core.common.ExerciseCatalog
+import com.fernandocorreia.khepri.core.common.RecentExercise
 import com.fernandocorreia.khepri.core.model.ExerciseDetail
 import com.fernandocorreia.khepri.core.model.Outcome
 import com.fernandocorreia.khepri.core.navigation.Navigator
@@ -38,6 +39,7 @@ constructor(
     @Assisted private val route: Sheet.Exercise,
     private val catalog: ExerciseCatalog,
     private val navigator: Navigator,
+    private val recent: RecentExercise,
 ) : ViewModel() {
     private val mutableState = MutableStateFlow(ExerciseUiState())
     private var loading = false
@@ -71,6 +73,7 @@ constructor(
                         }
                 )
             }
+            if (outcome is Outcome.Ok) recent.opened(route.slug, outcome.value.name)
         }
     }
 

@@ -41,6 +41,13 @@ class NavPlannerTest {
     }
 
     @Test
+    fun `Quick Add opens over Today, from any tab`() {
+        val plan = open(AppDestination.QuickAdd, TabStacks.Roots.copy(selected = Training))
+        assertEquals(Today, plan.state.selected)
+        assertEquals(listOf(root(Today), Sheet.QuickAdd), plan.state.stack(Today))
+    }
+
+    @Test
     fun `the check-in flow is a sheet on the current tab`() {
         val onTraining = TabStacks.Roots.copy(selected = Training)
         val plan = open(AppDestination.CheckInFlow, onTraining)

@@ -28,6 +28,8 @@ import com.fernandocorreia.khepri.reminders.ReminderNotification
 import com.fernandocorreia.khepri.shell.AppViewModel
 import com.fernandocorreia.khepri.shell.MainTabs
 import com.fernandocorreia.khepri.shell.ScopedViewModels
+import com.fernandocorreia.khepri.shortcuts.LauncherShortcuts
+import com.fernandocorreia.khepri.shortcuts.ShortcutIntent
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
@@ -41,11 +43,14 @@ class MainActivity : LocalizedActivity() {
 
     @Inject lateinit var reminders: ReminderNotification
 
+    @Inject lateinit var shortcuts: LauncherShortcuts
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         // A recreated activity gets its original intent again; the link was handled the first time.
         if (savedInstanceState == null) consume(intent)
+        shortcuts.offerIn(this)
         var composed = false
         holdFirstFrameUntil { composed }
         setContent {
@@ -73,6 +78,11 @@ class MainActivity : LocalizedActivity() {
     /** Hands a link to the navigator; an own web link it does not know opens in the browser. Either way, once. */
     private fun consume(intent: Intent) {
         reminders.opened(intent)
+        ShortcutIntent.destination(intent)?.let {
+            navigator.open(it)
+            setIntent(LinkIntent.consumed(intent))
+            return
+        }
         setIntent(LinkIntent.consume(intent, navigator::open, ::openInBrowser))
     }
 
