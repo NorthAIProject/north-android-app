@@ -116,6 +116,8 @@ class ShareScreenshotTest {
         state = ShareUiState()
         show()
         shots.capture("reading")
+        state = page.copy(outlook = SessionOutlook.Reading, isSlow = true)
+        shots.capture("reading_slow")
         state = page.copy(outlook = SessionOutlook.SignedOut)
         shots.capture("signed_out")
         state = page.copy(outlook = SessionOutlook.Unavailable)

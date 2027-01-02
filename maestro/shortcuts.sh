@@ -5,8 +5,7 @@
 #   maestro/shortcuts.sh <debug|minified>
 #
 # With the app's process ended, Log Water logs one glass and leaves the home screen in front. Capture opens Quick Add, Check
-# In the check-in, and Start Workout today's workout. An exercise that was opened becomes a shortcut too, and opens again.
-# Signed out there are none. Takes about three minutes.
+# In the check-in, and Start Workout today's workout. Signed out there are none.
 set -u
 variant=${1:?debug or minified}
 script=shortcuts
@@ -20,13 +19,14 @@ offered() { "$adb" shell dumpsys shortcut | tr -d '\r' | sed -n "/Package: $app 
 shortcut() {
     "$adb" shell input keyevent HOME; sleep 1
     "$adb" shell input keyevent HOME; sleep 1
-    "$adb" shell input swipe 540 1900 540 500 250
-    sleep 2
+    # A launcher that does not know this opens all apps with a swipe, and the later ones scroll.
+    "$adb" shell am start -a android.intent.action.ALL_APPS > /dev/null 2>&1
+    sleep 1
     at=
     for _ in 1 2 3 4 5 6; do
         at=$(find_on_screen 'Rumosol')
         [ -n "$at" ] && break
-        "$adb" shell input swipe 540 1700 540 900 400
+        "$adb" shell input swipe 540 1500 540 500 250
         sleep 1
     done
     [ -n "$at" ] || { fail "the app is not among all apps"; return; }
@@ -56,11 +56,6 @@ shortcut 'Capture'
 expect "Capture opens Quick Add with the app closed" "$(shows 'capture-text' 30)" yes
 shortcut 'Check In'
 expect "Check In opens the check-in" "$(shows 'check-in-sheet' 20)" yes
-
-"$adb" shell am start -a android.intent.action.VIEW -d 'khepri://exercises/goblet-squat' -p "$app" > /dev/null
-expect "an exercise is opened" "$(shows 'exercise-sheet' 20)" yes
-sleep 2
-expect "and is offered as the fifth" "$(offered)" 5
 
 shortcut 'Start Workout'
 expect "Start Workout starts today's" "$(shows 'workout-exercise' 30)" yes

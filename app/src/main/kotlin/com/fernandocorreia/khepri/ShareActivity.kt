@@ -7,7 +7,10 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.runtime.getValue
+import androidx.lifecycle.DEFAULT_ARGS_KEY
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.CreationExtras
+import androidx.lifecycle.viewmodel.MutableCreationExtras
 import com.fernandocorreia.khepri.core.common.ApplicationScope
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 import com.fernandocorreia.khepri.core.navigation.Navigator
@@ -38,6 +41,13 @@ class ShareActivity : LocalizedActivity() {
     @Inject @ApplicationScope lateinit var scope: CoroutineScope
 
     private val model: ShareViewModel by viewModels()
+
+    /**
+     * Without the intent's extras, which a ViewModel's saved state would otherwise read and copy whole: another app put
+     * them there, and one that cannot be read would end this one.
+     */
+    override val defaultViewModelCreationExtras: CreationExtras
+        get() = MutableCreationExtras(super.defaultViewModelCreationExtras).apply { set(DEFAULT_ARGS_KEY, Bundle()) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()

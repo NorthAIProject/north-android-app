@@ -138,12 +138,13 @@ class ShareViewModelTest {
         outlook.value = SessionOutlook.Reading
         val model = model()
         advance(7_900)
-        assertEquals(SessionOutlook.Reading, model.state.value.outlook)
+        assertFalse(model.state.value.isSlow)
         advance(200)
-        assertEquals(SessionOutlook.Unavailable, model.state.value.outlook)
+        assertTrue(model.state.value.isSlow)
         outlook.value = SessionOutlook.SignedIn
         advance()
         assertEquals(SessionOutlook.SignedIn, model.state.value.outlook)
+        assertFalse(model.state.value.isSlow)
     }
 
     @Test

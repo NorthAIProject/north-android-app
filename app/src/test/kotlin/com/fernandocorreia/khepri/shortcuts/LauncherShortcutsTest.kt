@@ -12,7 +12,6 @@ import com.fernandocorreia.khepri.core.common.SignedInState
 import com.fernandocorreia.khepri.core.navigation.AppDestination
 import java.util.Locale
 import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
@@ -42,7 +41,6 @@ class LauncherShortcutsTest {
                 }
             },
             dispatchers,
-            CoroutineScope(Dispatchers.Unconfined),
         )
 
     private fun offered() = manager.dynamicShortcuts.sortedBy { it.rank }
@@ -50,7 +48,7 @@ class LauncherShortcutsTest {
     private fun labels() = offered().map { it.shortLabel.toString() }
 
     @Test
-    fun `who is signed in has the four, in the order of iOS`() = runBlocking {
+    fun `who is signed in has the four, in the order they are offered`() = runBlocking {
         shortcuts.offer()
         assertEquals(listOf("Capture", "Check In", "Start Workout", "Log Water"), labels())
         assertEquals(
@@ -61,33 +59,18 @@ class LauncherShortcutsTest {
     }
 
     @Test
-    fun `they speak the language of the activity that asks`() {
+    fun `they speak the language of the activity that asks`() = runBlocking {
         val portuguese = Configuration().apply { setLocale(Locale.forLanguageTag("pt-PT")) }
         shortcuts.offerIn(context.createConfigurationContext(portuguese))
         assertEquals("Registar água", labels().last())
     }
 
     @Test
-    fun `the exercise opened last comes after them, alone`() = runBlocking {
-        shortcuts.offer()
-        shortcuts.opened("push-up", "Push-up")
-        shortcuts.opened("goblet-squat", "Goblet squat")
-        shortcuts.offer()
-        assertEquals(listOf("Capture", "Check In", "Start Workout", "Log Water", "Goblet squat"), labels())
-        assertEquals(
-            AppDestination.Exercise("goblet-squat"),
-            ShortcutIntent.destination(checkNotNull(offered().last().intent)),
-        )
-    }
-
-    @Test
     fun `signing out takes them all away, and nothing that comes late brings one back`() = runBlocking {
         shortcuts.offer()
-        shortcuts.opened("push-up", "Push-up")
         account.value = null
         shortcuts.afterLogout(SignOutReason.Explicit)
         shortcuts.offer()
-        shortcuts.opened("push-up", "Push-up")
         assertEquals(emptyList<String>(), labels())
     }
 

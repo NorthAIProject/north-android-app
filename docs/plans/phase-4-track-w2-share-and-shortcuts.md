@@ -49,17 +49,20 @@ app's icon to capture, check in, start the workout or log water.
     own language below Android 13; a file would need the first written out and would ignore the second. They are made again
     when the language changes and at each start.
 11. **Four, in this order,** because launchers show about four: Capture, Check In, Start Workout, Log Water. iOS's order, with
-    its "Show Exercise" left for decision 14.
-12. **The first three open the app** where a link could: Capture opens Quick Add, Check In `CheckInFlow`, Start Workout
+    its "Show Exercise" left out (decision 14).
+12. **The first three open the app** with an action of their own, as no link leads to Quick Add or the check-in: Capture opens Quick Add, Check In `CheckInFlow`, Start Workout
     `NextWorkout(start = true)`. Quick Add gets an `AppDestination`. Signed out, the destination waits for the sign-in, as a
     link does.
 13. **Log Water logs 250 ml at once** and says so, as iOS does without opening the app. It is never a link: links can come
-    from any web page, and one must not write. It goes to an activity without a window that other apps cannot start. **To be
-    tried first (task 1).** If launchers cannot start such an activity, it opens Quick Add instead.
-14. **An exercise that was opened** becomes a shortcut too, below the four, and the launcher decides whether it shows. iOS
-    puts all exercises and goals into Spotlight; Android has nothing like it.
-15. **Signing out removes them all,** with the pinned ones turned off, through a `SignOutCleaner`: an exercise's name is the
-    account's. The first four come back at the next sign-in.
+    from any web page, and one must not write. It goes to an activity that other apps cannot start and that shows nothing
+    but the message. Google's launcher on Android 17 starts it with the app's process ended (task 1). It works on
+    `@ApplicationScope`, an exception to the rule for scopes: it waits for the session first, and a sign-in ends the
+    account's scope. The save itself runs through `AccountWrites`.
+14. **No exercise among them.** The one opened last was built as a fifth and taken out again (2027-01-02): Google's launcher
+    on Android 17 shows four, and its search did not find the fifth. iOS puts exercises into Spotlight; Android has nothing
+    like it.
+15. **Signing out removes them all,** with the pinned ones turned off, through a `SignOutCleaner`. They come back at the next
+    sign-in.
 16. **No voice.** Assistant phrases wait for spike S11.
 
 ## Who tells whom

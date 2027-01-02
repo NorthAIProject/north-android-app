@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.Timeout
 
 class SharedItemTest {
     @Test
@@ -54,6 +55,13 @@ class SharedItemTest {
                 assertEquals(link, item.link)
                 assertEquals(host, item.host)
             }
+    }
+
+    @Test
+    @Timeout(5)
+    fun `a link with no end to its brackets does not hold up the window`() {
+        val link = SharedItem.of("https://example.com/a" + ")".repeat(300_000), null).link
+        assertEquals("https://example.com/a", link)
     }
 
     @Test

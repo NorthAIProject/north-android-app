@@ -26,11 +26,19 @@ constructor(private val session: SessionReading, private val logGlass: LogGlass,
 
     private suspend fun log(): WaterSaid? =
         when (logGlass()) {
-            TapState.Idle -> WaterSaid.Logged(LogGlass.GLASS_ML, (day.read() as? Outcome.Ok)?.value?.waterMl)
+            TapState.Idle -> logged()
             TapState.Saving -> null
             TapState.GlassNotSaved,
             TapState.CheckInNotSaved -> WaterSaid.NotSaved
         }
+
+    /**
+     * A session that turned out to be over ends the same way as a glass that was saved: a widget then redraws itself.
+     */
+    private suspend fun logged(): WaterSaid {
+        if (session.settled(SESSION_LIMIT) != SessionOutlook.SignedIn) return WaterSaid.SignInFirst
+        return WaterSaid.Logged(LogGlass.GLASS_ML, (day.read() as? Outcome.Ok)?.value?.waterMl)
+    }
 
     private companion object {
         val SESSION_LIMIT = 8.seconds

@@ -25,10 +25,7 @@ class ExerciseViewModelTest {
     private val catalog = FakeExerciseCatalog()
     private val navigator = FakeNavigator()
     private val watching = CoroutineScope(SupervisorJob())
-    private val recent = mutableListOf<String>()
-    private val model by lazy {
-        ExerciseViewModel(Sheet.Exercise("push-up"), catalog, navigator) { slug, name -> recent += "$slug $name" }
-    }
+    private val model by lazy { ExerciseViewModel(Sheet.Exercise("push-up"), catalog, navigator) }
 
     private fun settle() = main.dispatcher.scheduler.runCurrent()
 
@@ -60,13 +57,11 @@ class ExerciseViewModelTest {
         catalog.answer = Outcome.Err(offline)
         watch()
         assertEquals(Loadable.Failed(offline), model.state.value.exercise)
-        assertEquals(emptyList<String>(), recent)
         catalog.answer = Outcome.Ok(pushUp)
         send(ExerciseEvent.Reload)
         assertEquals(Loadable.Content(pushUp), model.state.value.exercise)
         send(ExerciseEvent.Reload)
         assertEquals(listOf("push-up", "push-up"), catalog.asked)
-        assertEquals(listOf("push-up ${pushUp.name}"), recent)
     }
 
     @Test

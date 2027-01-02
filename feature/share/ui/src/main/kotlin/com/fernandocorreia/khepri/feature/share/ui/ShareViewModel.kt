@@ -50,10 +50,10 @@ constructor(
     init {
         viewModelScope.launch {
             session.outlook.collectLatest { now ->
-                mutable.update { it.copy(outlook = now) }
+                mutable.update { it.copy(outlook = now, isSlow = false) }
                 if (now == SessionOutlook.Reading) {
                     delay(PATIENCE)
-                    mutable.update { it.copy(outlook = SessionOutlook.Unavailable) }
+                    mutable.update { it.copy(isSlow = true) }
                 }
             }
         }

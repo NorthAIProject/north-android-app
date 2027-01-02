@@ -63,12 +63,16 @@ internal fun ShareContent(
             val item = state.item
             when {
                 state.end != null -> End(state.end)
-                item == null || state.outlook == SessionOutlook.Reading -> Waiting()
+                item == null -> Waiting()
                 item.isEmpty ->
                     Notice(
                         stringResource(R.string.nothing_to_save),
                         stringResource(R.string.rumosol_can_save_links_and_text),
                     )
+                state.outlook == SessionOutlook.Reading -> {
+                    if (state.isSlow) Notice(stringResource(R.string.rumosol_could_not_be_reached), body = null)
+                    Waiting()
+                }
                 state.outlook == SessionOutlook.Unavailable ->
                     Notice(stringResource(R.string.rumosol_could_not_be_reached), body = null) {
                         OutlinedButton(onRetry, Modifier.testTag("share-retry")) {

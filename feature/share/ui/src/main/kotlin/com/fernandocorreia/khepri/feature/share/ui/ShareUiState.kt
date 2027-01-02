@@ -10,6 +10,8 @@ import com.fernandocorreia.khepri.feature.share.domain.model.SharedItem
 data class ShareUiState(
     val item: SharedItem? = null,
     val outlook: SessionOutlook = SessionOutlook.Reading,
+    /** The session is taking long to be read. It is still being read, so there is nothing to try again. */
+    val isSlow: Boolean = false,
     val title: String = "",
     val why: String = "",
     val saving: ShareTo? = null,

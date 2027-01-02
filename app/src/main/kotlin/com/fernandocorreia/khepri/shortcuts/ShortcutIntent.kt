@@ -12,20 +12,15 @@ import com.fernandocorreia.khepri.core.navigation.AppDestination
 internal object ShortcutIntent {
     private const val ACTION = "com.fernandocorreia.khepri.SHORTCUT"
     private const val PLACE = "place"
-    private const val EXERCISE = "exercise"
 
     enum class Place {
         Capture,
         CheckIn,
         Workout,
-        Exercise,
     }
 
-    fun to(context: Context, place: Place, exercise: String? = null): Intent =
-        Intent(context, MainActivity::class.java)
-            .setAction(ACTION)
-            .putExtra(PLACE, place.name)
-            .putExtra(EXERCISE, exercise)
+    fun to(context: Context, place: Place): Intent =
+        Intent(context, MainActivity::class.java).setAction(ACTION).putExtra(PLACE, place.name)
 
     /** Where [intent] leads, unless it is no shortcut's or Android replays it from the recents list. */
     fun destination(intent: Intent): AppDestination? {
@@ -35,7 +30,6 @@ internal object ShortcutIntent {
             Place.Capture -> AppDestination.QuickAdd
             Place.CheckIn -> AppDestination.CheckInFlow
             Place.Workout -> AppDestination.NextWorkout(start = true)
-            Place.Exercise -> intent.getStringExtra(EXERCISE)?.let(AppDestination::Exercise)
             null -> null
         }
     }

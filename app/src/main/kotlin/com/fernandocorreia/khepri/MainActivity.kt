@@ -15,6 +15,7 @@ import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
 import com.fernandocorreia.khepri.core.designsystem.theme.KhepriTheme
 import com.fernandocorreia.khepri.core.navigation.NavigationState
 import com.fernandocorreia.khepri.core.navigation.Navigator
@@ -32,6 +33,7 @@ import com.fernandocorreia.khepri.shortcuts.LauncherShortcuts
 import com.fernandocorreia.khepri.shortcuts.ShortcutIntent
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
+import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
 class MainActivity : LocalizedActivity() {
@@ -50,7 +52,7 @@ class MainActivity : LocalizedActivity() {
         super.onCreate(savedInstanceState)
         // A recreated activity gets its original intent again; the link was handled the first time.
         if (savedInstanceState == null) consume(intent)
-        shortcuts.offerIn(this)
+        lifecycleScope.launch { shortcuts.offerIn(this@MainActivity) }
         var composed = false
         holdFirstFrameUntil { composed }
         setContent {

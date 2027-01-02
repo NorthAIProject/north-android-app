@@ -37,6 +37,8 @@ The owner tries the app on a phone once more features are in (2027-01-01). Until
 |---|---|
 | Workout reminders | They come on time on a phone whose maker ends apps in the background, and after days of not opening the app |
 | Widgets | The picker's picture, both widgets in the maker's own launcher and at its font size, and that the numbers are fresh in the morning |
+| Sharing | From Chrome, YouTube and a notes app: what arrives as the title, the link and the text, and that the other app is in front again after a save |
+| Launcher shortcuts | A long press on the icon in the maker's own launcher: the order, the icons, Log Water without the app opening, and one kept on the home screen after signing out |
 | Health Connect | A real watch's data, how long the first read takes, and saving a workout |
 | Coach, plans, uploads | A reply and a new plan go on while the app is away |
 | Workout | The haptic when a rest ends |

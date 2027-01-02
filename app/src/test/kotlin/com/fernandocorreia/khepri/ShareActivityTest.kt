@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.lifecycle.DEFAULT_ARGS_KEY
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
@@ -61,6 +62,14 @@ class ShareActivityTest {
 
     @Test
     fun `without a text there is nothing to keep`() = opened(share) { assertEquals(true, it.state.value.item?.isEmpty) }
+
+    @Test
+    fun `no ViewModel is handed what another app put in`() {
+        val named = Intent(share).putExtra("theirs", "anything").setClass(context, ShareActivity::class.java)
+        ActivityScenario.launch<ShareActivity>(named).use { scenario ->
+            scenario.onActivity { assertEquals(true, it.defaultViewModelCreationExtras[DEFAULT_ARGS_KEY]?.isEmpty) }
+        }
+    }
 
     @Test
     fun `it draws its sheet`() {

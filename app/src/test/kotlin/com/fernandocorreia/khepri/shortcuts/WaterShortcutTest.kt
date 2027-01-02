@@ -79,6 +79,17 @@ class WaterShortcutTest {
     }
 
     @Test
+    fun `a session that turns out to be over is not a glass that was logged`() = runTest {
+        answer = Outcome.Err(AppError.SignedOut)
+        gate = CompletableDeferred()
+        val said = async { water() }
+        runCurrent()
+        outlook.value = SessionOutlook.SignedOut
+        gate?.complete(Unit)
+        assertEquals(WaterSaid.SignInFirst, said.await())
+    }
+
+    @Test
     fun `two taps log one glass`() = runTest {
         gate = CompletableDeferred()
         val first = async { water() }

@@ -81,6 +81,8 @@ The `health-connect` flows need the app that writes the made-up day: `cd spikes 
 
 `maestro/share.sh <debug|minified>` checks sharing into the app, over Android's own Settings: right after `widgets` it shares a page with the app's process ended, a text and a sentence, and compares what Knowledge, the Inbox and the food log hold on the server. Without a connection nothing is lost; without AI data sharing a sentence is not read, and the window leads to that page in the app's Settings; signed out, it says so. The backend needs `AI_CONSENT_REQUIRED=true`, as in production; its default is off. Pictures and logs as for `widgets.sh`; what both use is in `common/device.sh`.
 
+`maestro/shortcuts.sh <debug|minified>` checks the launcher's shortcuts with a long press on the app's icon: right after `widgets`, with the app's process ended, Log Water logs one glass and leaves the home screen in front; Capture, Check In and Start Workout open their places; signed out there are none. It needs a launcher that lists all apps, as the emulator's does. Pictures and logs as for `widgets.sh`.
+
 `settings` cannot pass on `debug` on an Android 9 emulator: that emulator shares its clipboard with the computer, its system writes to disk while the app copies a token, and StrictMode ends the debug build for it (`HostClipboardMonitor` in the log). Run `minified` there. Phones do not have that code.
 
 ## Run them

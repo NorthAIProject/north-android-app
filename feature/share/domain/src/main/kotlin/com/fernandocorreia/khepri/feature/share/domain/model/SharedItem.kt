@@ -37,11 +37,14 @@ private val LINK = Regex("""https?://\S+""", RegexOption.IGNORE_CASE)
 
 /** Without the end of the sentence the link stands in. A bracket belongs to it only if it was opened in it. */
 private fun String.withoutEnding(): String {
-    var link = this
-    while (link.last() in ".,;:!?\"'»”’" || link.last() == ')' && link.count { it == ')' } > link.count { it == '(' }) {
-        link = link.dropLast(1)
+    var unopened = count { it == ')' } - count { it == '(' }
+    var end = length
+    while (end > 0) {
+        val last = this[end - 1]
+        if (last == ')' && unopened > 0) unopened-- else if (last !in ".,;:!?\"'»”’") break
+        end--
     }
-    return link
+    return substring(0, end)
 }
 
 /**

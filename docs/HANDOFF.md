@@ -59,7 +59,7 @@ To prove it: `maestro/run.sh <variant> widgets` signs in, then `maestro/widgets.
 
 ## Share target and shortcuts (Track W2, `feat/share-shortcuts`)
 
-Plan and decisions in `docs/plans/phase-4-track-w2-share-and-shortcuts.md`. **State (2027-01-02):** sharing is built, with its unit tests and pictures. `maestro/share.sh` passes on Android 17, `debug` and `minified`. Android 9 has not been tried. The launcher shortcuts are built, with their unit tests; `maestro/shortcuts.sh`, which takes them from the real launcher, has not been run yet, so whether Log Water may start an activity that is not exported (task 1) is open. Draft pull request #54, against `main`.
+Plan and decisions in `docs/plans/phase-4-track-w2-share-and-shortcuts.md`. **State (2027-01-02):** sharing is built, with its unit tests and pictures. `maestro/share.sh` passes on Android 17, `debug` and `minified`. Android 9 has not been tried. The launcher shortcuts are built, with their unit tests. Tried by hand on Android 17, `minified`: Google's launcher shows all four, and Log Water logs one glass with the app's process ended and the home screen still in front. `maestro/shortcuts.sh` has not passed as a whole yet. The branch was reviewed on 2027-01-02 at `e9c06811`; its fixes are in, and no script has run on them yet. Draft pull request #54, against `main`.
 
 ## Workout reminders (Track R, merged with #51, 2027-01-01)
 

@@ -32,9 +32,13 @@ class LogWaterActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.addFlags(WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE)
+        // From Android 12 touches go through a window of another app only when it is wholly transparent.
+        window.attributes = window.attributes.apply { alpha = 0f }
         // Made again, as by a rotation: the first one's glass is on its way.
         if (savedInstanceState != null) return finish()
         val app = applicationContext
+        // Not the account's scope: it waits for the session first, and a sign-in ends that one. The save itself is on
+        // it.
         scope.launch {
             val said = water()
             val words = said?.let { withContext(dispatchers.io) { app.inAppLanguage().say(it) } }
